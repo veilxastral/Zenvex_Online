@@ -4,4 +4,4 @@ set -euo pipefail
 cd "$(dirname "$0")"
 install -m 755 zenvex_server /opt/zenvex/zenvex_server
 systemctl restart zenvex-server
-sleep 1 && curl -s 127.0.0.1:7778 && echo
+sleep 1 && curl -s "$(sed -n s/^HEALTH_BIND=//p /etc/zenvex/server.env)" && echo

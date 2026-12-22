@@ -35,6 +35,8 @@ Kendi sunucumuzda böyle bir sınır yok; 100 botluk yük testinde ortalama ping
    ```
    Betik Supabase **servis anahtarını** sorar (Supabase → Project Settings → API Keys → `service_role`). Bu anahtar
    yalnız sunucuda, `/etc/zenvex/server.env` içinde (yalnız root okur) durur; depoya ya da uygulamaya girmez.
+   Kendi alan adın ve portların için: `DOMAIN=zenvex.ornek.com PORT=7787 HEALTH_PORT=7788 ./install.sh`. Betik dolu
+   porta kurmaz; sunucuda nginx çalışıyorsa ona yalnız `conf.d/zenvex.conf` dosyasını ekler, diğer sitelere dokunmaz.
 4. Betik sonunda adresi yazar (`wss://<ip>.sslip.io`). Oyunu sunucuya geçirmek için bu adresi `app_config`'e yaz
    (ya da Claude'a söyle): oyuncuların uygulamayı güncellemesi gerekmez, bir sonraki girişte geçerler.
 
@@ -44,7 +46,7 @@ Yeni paketi indirip `./update.sh`.
 
 ## İzleme
 
-Sunucuda `curl -s 127.0.0.1:7778` → oyuncu sayısı, oda başına oyuncu, saniyelik mesaj. Günlük:
+Sunucuda `curl -s 127.0.0.1:7788` → oyuncu sayısı, oda başına oyuncu, saniyelik mesaj. Günlük:
 `journalctl -u zenvex-server -f`.
 
 ## Yük testi

@@ -36,7 +36,7 @@ Secret varsa yayın sürümü otomatik onunla imzalanır; yoksa geliştirme anah
 ## 3. Sunucu (Rust oyun sunucusu)
 - **Oyun Sunucusu** iş akışı x64 ve ARM64 için `zenvex-server-<mimari>.tar.gz` üretir (clippy sıfır uyarı, testler, 100 botluk yük testi).
 - Kurulum (Ubuntu 22.04/24.04, Oracle Cloud Ampere dahil): arşivi sunucuya aç, `sudo ./install.sh`. Betik servisi (`systemd`) ve HTTPS'yi (Caddy, `<ip>.sslip.io`) kurar; yalnızca Supabase `service_role` anahtarını sorar.
-- Güncelleme: `sudo ./update.sh` (yeni `zenvex_server` dosyasıyla). Sağlık: `curl 127.0.0.1:7778`.
+- Güncelleme: `sudo ./update.sh` (yeni `zenvex_server` dosyasıyla). Sağlık: `curl 127.0.0.1:7788`.
 - Ayrıntı: `docs/teknik/OYUN_SUNUCUSU.md`.
 
 ## 4. Supabase
