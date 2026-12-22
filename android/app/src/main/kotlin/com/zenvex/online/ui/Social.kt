@@ -85,7 +85,7 @@ fun FriendsPanel(modifier: Modifier = Modifier) {
                     Spacer(Modifier.width(6.dp))
                     Box(Modifier.size(8.dp).clip(CircleShape).background(if (f.optBoolean("online")) Px.Name else Px.Sub))
                     Spacer(Modifier.width(6.dp))
-                    PT(f.optString("name"), 14.sp, modifier = Modifier.weight(1f))
+                    PT(f.optString("name"), 14.sp, modifier = Modifier.weight(1f), raw = true)
                     PT("Sv ${f.optInt("level")}", 12.sp, Px.Level)
                     if (f.optInt("unread") > 0) Box(Modifier.padding(start = 6.dp).size(18.dp).clip(CircleShape).background(Color(0xFFE02828)), contentAlignment = Alignment.Center) {
                         PT("${f.optInt("unread")}", 10.sp)
@@ -119,7 +119,7 @@ private fun DmThread(f: JSONObject, modifier: Modifier, back: () -> Unit) {
             Spacer(Modifier.width(8.dp))
             ProfileAvatar(f.optInt("avatar"), f.optString("frame"), 30.dp, account = f.optLong("id", -1))
             Spacer(Modifier.width(6.dp))
-            PT(f.optString("name"), 16.sp, Px.Name, Modifier.weight(1f))
+            PT(f.optString("name"), 16.sp, Px.Name, Modifier.weight(1f), raw = true)
             PxIcon("trash", size = 34.dp, tint = Color(0xFFE07060)) { confirm = true }
         }
         Spacer(Modifier.height(6.dp))

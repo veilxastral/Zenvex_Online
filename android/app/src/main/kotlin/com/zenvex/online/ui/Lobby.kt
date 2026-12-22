@@ -320,8 +320,7 @@ fun PxDialog(title: String, close: () -> Unit, width: Dp = 480.dp, content: @Com
         Column(Modifier.width(width).metalFrame(px = 0.9.dp, name = "frame_panel", corner = 32)
             .clickable(remember { MutableInteractionSource() }, null) {}.padding(horizontal = 30.dp, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PT(title, 22.sp, Px.Orange)
-                Spacer(Modifier.weight(1f))
+                PT(title, 22.sp, Px.Orange, Modifier.weight(1f), fit = true)
                 CloseButton(36.dp) { close() }
             }
             Spacer(Modifier.height(8.dp))

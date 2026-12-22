@@ -232,8 +232,6 @@ fun GameScreen(toLobby: () -> Unit) {
         cheat("tp deep"); cheat("spawn walker 4 3"); cheat("spawn dog 2 3")
         kotlinx.coroutines.delay(3500)
         Demo.shot(act, "12_combat")
-        cheat("night"); kotlinx.coroutines.delay(1500)
-        Demo.shot(act, "13_night")
         Demo.done(act)
     }
     Box(Modifier.fillMaxSize()) {
@@ -576,7 +574,7 @@ internal fun SideMenu(close: () -> Unit, open: (Overlay) -> Unit, toLobby: () ->
                 Triple("Devam Et", "play", Overlay.None), Triple("Klan", "people", Overlay.Clan),
                 Triple("Profil", "profile", Overlay.Me), Triple("Sıralama", "trophy", Overlay.Top),
                 // Elmas Sandığı henüz kapalı (HUD tuşu da "çok yakında" der): menüden de açılmaz; yerine Görevler
-                Triple("Battle Pass", "crown", Overlay.Pass), Triple("Görevler", "quest", Overlay.Quests),
+                Triple("Sezon Bileti", "crown", Overlay.Pass), Triple("Görevler", "quest", Overlay.Quests),
                 Triple("Karakterler", "profile", Overlay.Chars), Triple("Mağaza", "crate", Overlay.Shop),
                 Triple("Ayarlar", "gear", Overlay.Settings),
             )
@@ -599,7 +597,7 @@ internal fun DeadDialog(respawned: () -> Unit, toLobby: () -> Unit) {
     val hard = GameSession.server.value.hardcore
     Dim {
         PxPanel(Modifier.width(380.dp), pad = 14.dp) {
-            PT("ÖLDÜN", 44.sp, Color(0xFFE04040), Modifier.align(Alignment.CenterHorizontally), outline = true)
+            PT("ÖLDÜN", 44.sp, Color(0xFFE04040), Modifier.align(Alignment.CenterHorizontally), outline = true, fit = true)
             PT(if (hard) "Hardcore: çantan ölüm yerinde kaldı. Koş, geri al!" else "Ekipmanın sende kalır. Bu bölgenin giriş meydanında doğarsın.",
                 14.sp, Px.Sub, Modifier.align(Alignment.CenterHorizontally), maxLines = 2)
             Spacer(Modifier.height(14.dp))
@@ -621,7 +619,7 @@ internal fun DogDialog(close: () -> Unit) {
         val near = d.optBoolean("near")
         if (!d.optBoolean("owned")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SpriteImage("z/dog/idle_0_0", Modifier.size(90.dp))
+                SpriteImage("p/dog0/idle_0_0", Modifier.size(90.dp))   // satılan köpek (zombi köpeği değil)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     PT("Sadık bir yol arkadaşı", 18.sp)

@@ -220,7 +220,10 @@ fun PxButton(
                 Audio.play("click", bus = Audio.Bus.Ui, pitch = if (enabled) 1f else 0.7f)
                 if (enabled) onClick()
             }
-            .padding(start = 14.dp, end = 14.dp, top = (2 + 4 * sink).dp, bottom = (6 - 4 * sink).dp),
+            .padding(start = 14.dp, end = 14.dp,
+                // görselli tuşların iç plakası ortadan aşağıdadır: yazı süslemenin üstüne binmesin
+                top = when { art == null -> (2 + 4 * sink).dp; enabled -> height * 0.22f; else -> height * 0.1f },
+                bottom = if (art == null) (6 - 4 * sink).dp else 0.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

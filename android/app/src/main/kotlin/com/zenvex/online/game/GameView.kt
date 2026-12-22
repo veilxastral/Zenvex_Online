@@ -3300,6 +3300,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val myLevel = hud[Native.LEVEL].toInt()
         var named = 0
         for (p in plates) {
+            // boss'un canı üstteki panelde: aynı bar bir de başının üstünde (panelle çakışarak) çizilmez
+            if (p.boss && hud[Native.BOSS_HP] >= 0 && p.y < 110 * d) continue
             if (p.lvl > 0) { drawCreaturePlate(c, p, myLevel); continue }
             val ts = if (p.boss) 15 * d else if (p.small) 9.5f * d else 11.5f * d
             val y = p.y - (if (p.hp >= 0) 10 * d else 2 * d)
@@ -3597,13 +3599,14 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // ---- üst orta: bölge, saat
         val zi = hud[Native.ZONE].toInt()
         val zone = if (zi == zoneLabelOf && zoneLabel.isNotEmpty()) zoneLabel else zones.getOrElse(zi) { "" }
+        val bossOn = hud[Native.BOSS_HP] >= 0 && hud[Native.BOSS_MAX] > 0
         drawText(c, if (serverTitle.isNotEmpty()) "$serverTitle => $zone" else zone, sw / 2f, 26 * d, 15 * d, 0xFFFFE9A8.toInt(), true, fontDisplay)
         if (hud[Native.PVP] > 0f) {
             val a = 0.65f + 0.35f * kotlin.math.sin(time * 4f)
             drawText(c, "⚔ PvP Bölgesi · Oyuncular Saldırabilir", sw / 2f, 44 * d, 12 * d, alphaC(0xFFFF5A4A.toInt(), a), true)
         }
         // boss barı (üst orta bağlamsal panel)
-        if (hud[Native.BOSS_HP] >= 0 && hud[Native.BOSS_MAX] > 0) {
+        if (bossOn) {
             val w = sw * 0.42f
             drawText(c, "TİTAN", sw / 2f, 64 * d, 16 * d, 0xFFFF6A50.toInt(), true, fontDisplay)
             hudBar(c, sw / 2f - w / 2, 70 * d, w, 12 * d, hud[Native.BOSS_HP] / hud[Native.BOSS_MAX], 0xFFD02A20.toInt(),

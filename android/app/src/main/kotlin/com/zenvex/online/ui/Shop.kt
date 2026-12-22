@@ -238,7 +238,7 @@ private fun CardsTab(s: JSONObject, products: Map<String, JSONObject>, now: Long
             val c = cards[id]
             val days = m.optInt("days")
             val total = p.optInt("gems") + m.optInt("daily_gems") * days
-            ProductCard(Modifier.weight(1f).height(300.dp), if (id == "card_month") GOLD else Color(0xFFDCE4EE), t,
+            ProductCard(Modifier.weight(1f).height(268.dp), if (id == "card_month") GOLD else Color(0xFFDCE4EE), t,
                 ribbon = "TOPLAM ${fmtL(total.toLong())} ELMAS", price = Store.price(id, p.optDouble("price")), onBuy = { Store.buy(id) }) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (UiArt.has(LocalContext.current, id)) ArtImage(id, Modifier.size(90.dp)) else Icon("calendar", 60.dp, GOLD)

@@ -471,7 +471,7 @@ private fun MapLegend(marks: List<MapMark>, open: Boolean, t: Float, modifier: M
         Triple(MK_PLACE, "Önemli Yer", marks.count { it.kind == MK_PLACE }),
     )
     val bases = listOf("map_gov" to "Devlet Üssü", "map_clan" to "Klanının Üssü", "map_war" to "Rakip Klan Üssü")
-    Column(modifier.width(212.dp).metalFrame(1.dp, "panel_base", 24).padding(horizontal = 16.dp, vertical = 14.dp)) {
+    Column(modifier.width(224.dp).metalFrame(1.dp, "panel_base", 24).padding(horizontal = 26.dp, vertical = 23.dp)) {
         Row(Modifier.fillMaxWidth().clickable { toggle() }, verticalAlignment = Alignment.CenterVertically) {
             Icon("map", 16.dp, Px.Clan); Spacer(Modifier.width(6.dp))
             PT("Lejant", 14.sp, Px.Clan, Modifier.weight(1f))

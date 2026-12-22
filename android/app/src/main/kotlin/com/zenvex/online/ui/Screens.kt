@@ -770,7 +770,7 @@ fun TradeScreen(close: () -> Unit) {
                         if (wait == 0 && !st.changedAfterReady) Online.setTradeReady(!st.myOk)
                     }
                 }
-                T("İki taraf da onaylayınca eşyalar takas edilir. Ekipman dayanıklılığıyla gider. Onayından sonra karşı teklif değişirse takas tamamlanmaz.", 11.sp, Pal.Sub, maxLines = 3)
+                if (!st.changedAfterReady) T("İki taraf da onaylayınca eşyalar takas edilir. Ekipman dayanıklılığıyla gider. Onayından sonra karşı teklif değişirse takas tamamlanmaz.", 11.sp, Pal.Sub, maxLines = 3)
             }
         }
     }

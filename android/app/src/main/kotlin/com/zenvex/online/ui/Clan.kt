@@ -120,7 +120,7 @@ private fun ClanRow(o: JSONObject, action: String, sub: String? = null, onAction
         ClanEmblem(o.optInt("level"), o.optInt("top"), 42.dp)
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-            PT(o.optString("name"), 16.sp, Px.Clan)
+            PT(o.optString("name"), 16.sp, Px.Clan, raw = true)
             PT(sub ?: "${o.optString("title")} · Sv ${o.optInt("level")} · ${o.optInt("members")}/${o.optInt("cap", 30)}", 11.sp, Px.Sub)
         }
         PxButton(action, height = 34.dp, size = 13.sp) { onAction(o.optLong("id")) }
@@ -217,7 +217,7 @@ private fun ClanOverview(c: JSONObject, myRank: Int, changed: () -> Unit) {
                 ClanEmblem(c.optInt("level"), c.optInt("top"), 72.dp, c.optInt("color").takeIf { c.has("color") })
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    PT(c.optString("name"), 24.sp, Px.Clan, outline = true)
+                    PT(c.optString("name"), 24.sp, Px.Clan, outline = true, raw = true)
                     PT("${c.optString("title")} · Seviye ${c.optInt("level")} / 9", 15.sp, Px.Text)
                     if (c.optInt("top") in 1..3) PT("Genel Sıralama #${c.optInt("top")}", 12.sp, Px.Orange)
                 }
@@ -228,9 +228,9 @@ private fun ClanOverview(c: JSONObject, myRank: Int, changed: () -> Unit) {
             PT(if (c.optInt("level") >= 9) "En Yüksek Seviye" else "${fmt(xp.toInt())} / ${fmt(need.toInt())} Klan XP", 12.sp, Px.Sub)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                PT("Üye ${c.optInt("member_count")}/${c.optInt("cap")}", 15.sp)
-                PT("Bu Hafta ${fmt(c.optLong("week_xp").toInt())} XP", 15.sp, Px.Level)
-                PT("Depo ${fmt(c.optLong("gold").toInt())} Altın", 15.sp, Px.Clan)
+                PT("Üye ${c.optInt("member_count")}/${c.optInt("cap")}", 15.sp, fit = true)
+                PT("Bu Hafta ${fmt(c.optLong("week_xp").toInt())} XP", 15.sp, Px.Level, fit = true)
+                PT("Depo ${fmt(c.optLong("gold").toInt())} Altın", 15.sp, Px.Clan, fit = true)
             }
             Spacer(Modifier.height(10.dp))
             PT("Seviye atlayınca tüm üyelere hesaba bağlı elmas ödülü gelir. Her hafta ilk 10 klanın en aktif 10 üyesine altın ve elmas verilir.",
@@ -282,7 +282,7 @@ private fun ClanMembers(c: JSONObject, myRank: Int, changed: () -> Unit) {
                     Box(Modifier.size(9.dp).clip(CircleShape).background(if (o.optBoolean("online")) Px.Name else Px.Sub))
                     Spacer(Modifier.width(6.dp))
                     Column(Modifier.weight(1f)) {
-                        PT(o.optString("name"), 15.sp)
+                        PT(o.optString("name"), 15.sp, raw = true)
                         PT(RANKS.getOrElse(r) { "" } + if (!o.isNull("muted_until") && o.optString("muted_until").isNotEmpty()) " · Susturuldu" else "", 11.sp, RANK_COL.getOrElse(r) { Px.Text })
                     }
                     PT("Sv ${o.optInt("level")}", 13.sp, Px.Level)
@@ -449,7 +449,7 @@ internal fun DepotSend(c: JSONObject, item: JSONObject, close: () -> Unit, chang
                         val on = to?.optLong("id") == o.optLong("id")
                         Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).background(if (on) Color(0x553A6AB0) else Color.Transparent)
                             .clickable { to = o }.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            PT(o.optString("name"), 14.sp, if (on) Px.Text else Px.Sub, Modifier.weight(1f), maxLines = 1)
+                            PT(o.optString("name"), 14.sp, if (on) Px.Text else Px.Sub, Modifier.weight(1f), raw = true)
                             if (on) Icon("check", 16.dp, Px.Name)
                         }
                     }
@@ -540,7 +540,7 @@ fun ClanRanking() {
                     Spacer(Modifier.width(6.dp))
                     ClanEmblem(o.optInt("level"), o.optInt("top"), 42.dp)
                     Spacer(Modifier.width(8.dp))
-                    PT(o.optString("name"), 16.sp, if (i < 3) rankColor(i + 1) else Px.Clan, Modifier.weight(1f))
+                    PT(o.optString("name"), 16.sp, if (i < 3) rankColor(i + 1) else Px.Clan, Modifier.weight(1f), raw = true)
                     PT(o.optString("title"), 12.sp, Px.Sub)
                     Spacer(Modifier.width(10.dp))
                     PT("${fmt(o.optLong("xp").toInt())} XP", 13.sp, Px.Level)

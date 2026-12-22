@@ -389,7 +389,7 @@ private fun RewardSlot(r: JSONObject, reached: Boolean, claimed: Boolean, allowe
                     else -> ItemArt(r.optString("id"), Modifier.fillMaxSize())
                 }
             }
-            PT(r.optString("name"), 9.sp, rc, align = TextAlign.Center, maxLines = 2)
+            PT(r.optString("name"), 9.sp, rc, Modifier.padding(horizontal = 4.dp), align = TextAlign.Center, fit = true)
             PT("×${fmt(r.optInt("count", 1))}", 11.sp, Px.Text)
         }
         when {

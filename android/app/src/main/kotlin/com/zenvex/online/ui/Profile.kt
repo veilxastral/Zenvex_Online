@@ -608,7 +608,7 @@ internal fun ProfileEditorView(
                 ProfileAvatar(avatar, frame, 96.dp, photo = photo)
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PT(p.optString("name"), 18.sp, Px.Name)
+                    PT(p.optString("name"), 18.sp, Px.Name, raw = true)
                     Spacer(Modifier.width(4.dp))
                     PxIcon("craft", size = 26.dp) { rename() }
                 }
