@@ -222,7 +222,7 @@ internal fun TreeView(data: JSONObject, changed: () -> Unit) {
                 for (i in 0 until (br?.length() ?: 0)) Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(10.dp).clip(CircleShape).background(fams[i]))
                     Spacer(Modifier.width(6.dp))
-                    PT(br!!.getString(i) + listOf(" ↑", " →", " ↓", " ←")[i], 12.sp)
+                    PT(com.zenvex.online.game.I18n.t(br!!.getString(i)) + listOf(" ↑", " →", " ↓", " ←")[i], 12.sp)
                 }
             }
             PT("İki parmakla yakınlaştır / kaydır", 11.sp, Px.Sub, Modifier.align(Alignment.TopCenter).padding(6.dp))

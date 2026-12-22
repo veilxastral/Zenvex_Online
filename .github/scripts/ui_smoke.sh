@@ -21,12 +21,17 @@ adb shell am start -W -n com.zenvex.online/.MainActivity
 sleep 12
 adb exec-out screencap -p > artifacts/00_lobby.png
 sleep 8
+# ilk açılış bilgilendirmesini kapat (düğme ekranın altında, ortada), lobiyi gör
+read -r A B <<< "$(adb shell wm size | tr -d '\r' | tail -1 | sed 's/.*: //; s/x/ /')"
+W=$((A > B ? A : B)); H=$((A > B ? B : A))
+adb shell input tap $((W / 2)) $((H * 915 / 1000))
+sleep 6
 adb exec-out screencap -p > artifacts/00_lobby_b.png
 adb shell am force-stop com.zenvex.online
 
 # 2) otomatik gösterim: uygulama "ZXDEMO: ready <ad>" yazınca ekranı yakala
 adb logcat -c
-adb shell am start -W -n com.zenvex.online/.MainActivity --es screen Loading --ez demo true
+adb shell am start -W -n com.zenvex.online/.MainActivity --es screen Loading --ez demo true --es lang "${DEMO_LANG:-tr}"
 mkdir -p artifacts/demo
 timeout 420 adb logcat -v brief -s ZXDEMO:I | while read -r line; do
   case "$line" in

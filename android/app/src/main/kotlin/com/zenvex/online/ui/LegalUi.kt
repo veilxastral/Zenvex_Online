@@ -61,7 +61,7 @@ fun LegalHost() {
     // hesap değişince (giriş, kayıt, çıkış) onaylanan şartlar sürümü ve bildirim tercihi sunucudan alınır
     LaunchedEffect(Account.id.value) { if (Account.loggedIn) Legal.sync() else Legal.termsNeeded.value = false }
     when {
-        !Legal.noticeSeen.value -> NoticeDialog()
+        !Legal.noticeSeen.value && !Demo.on -> NoticeDialog()
         Legal.termsNeeded.value && Account.loggedIn -> TermsUpdateDialog()
     }
     Store.confirm.value?.let { PurchaseConfirm(it) }
@@ -91,22 +91,24 @@ fun LegalLink(id: String, label: String? = null) {
 @Composable
 private fun LegalPara(raw: String, dark: Boolean = false) {
     val text = if (dark) Color(0xFF2B2A24) else Px.Text
-    // arayüz metinleri çevrilir (madde işareti ayrı); yasal metinler (legal.json) Türkçe kalır: bağlayıcı dil Türkçedir
-    val tr = com.zenvex.online.game.I18n.t(raw)
+    // pencere metinleri ve ilk açılış bilgilendirmesi çevrilir (madde işareti ayrı); okuyucudaki yasal sayfalar ([dark])
+    // olduğu gibi Türkçe kalır: bağlayıcı dil Türkçedir
+    val tr = if (dark) raw else com.zenvex.online.game.I18n.t(raw)
     val p = when {
         !raw.startsWith("- ") -> tr
+        dark -> raw
         tr != raw -> if (tr.startsWith("- ")) tr else "- $tr"
         else -> "- " + com.zenvex.online.game.I18n.t(raw.removePrefix("- "))
     }
     when {
         Regex("^\\d+\\.\\s").containsMatchIn(p) && p.length < 60 ->
-            PT(p, 15.sp, if (dark) Color(0xFF6A4A1A) else Px.Clan, Modifier.padding(top = 10.dp, bottom = 4.dp), maxLines = 2)
+            PT(p, 15.sp, if (dark) Color(0xFF6A4A1A) else Px.Clan, Modifier.padding(top = 10.dp, bottom = 4.dp), maxLines = 2, raw = true)
         p.startsWith("- ") -> Row(Modifier.padding(start = 6.dp, bottom = 4.dp)) {
             PT("•", 13.sp, text)
             Spacer(Modifier.width(6.dp))
-            PT(p.removePrefix("- "), 13.sp, text, Modifier.weight(1f), maxLines = 40)
+            PT(p.removePrefix("- "), 13.sp, text, Modifier.weight(1f), maxLines = 40, raw = true)
         }
-        else -> PT(p, 13.sp, text, Modifier.padding(bottom = 8.dp), maxLines = 60)
+        else -> PT(p, 13.sp, text, Modifier.padding(bottom = 8.dp), maxLines = 60, raw = true)
     }
 }
 

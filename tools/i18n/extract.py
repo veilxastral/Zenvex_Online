@@ -21,7 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "android/app/src/main/assets/i18n")
 LANGS = ["en", "es", "pt", "ru", "de", "fr", "it", "id", "ar"]
-TR = "çğıöşüÇĞİÖŞÜ"
+TR = "çğıöşüâîûÇĞİÖŞÜÂÎÛ"
 
 
 # çevrilmeyenler: dil adları (her dil kendi adıyla görünür), protokol başlıkları, iç adlar
@@ -182,12 +182,19 @@ def main():
     for f in glob.glob(os.path.join(ROOT, "supabase/functions/*/index.ts")):
         for m in re.finditer(r'error:\s*"([^"]+)"', open(f, encoding="utf-8").read()):
             found.add(m.group(1))
-    # sunucunun parçalı kurduğu metinler (posta, klan kaydı, ünvanlar)
+    # elle yazılan liste: sunucunun parçalı kurduğu metinler (posta, klan kaydı, ünvanlar) ve süzgeçten kaçan kısa etiketler
+    extra = set()
     for line in open(os.path.join(ROOT, "tools/i18n/server_texts.txt"), encoding="utf-8"):
         if line.strip() and not line.startswith("#"):
-            found.add(line.strip())
+            extra.add(line.strip())
+    # ilk açılış bilgilendirmesi ve yasal sayfa başlıkları (sayfaların kendisi yalnız Türkçe)
+    legal = json.load(open(os.path.join(ROOT, "supabase/functions/zx-legal/content/legal.json"), encoding="utf-8"))
+    for line in legal["notice"]:
+        extra.add(re.sub(r"\{\{\w+\}\}", "{0}", line.removeprefix("- ")))
+    pages = legal["pages"].values() if isinstance(legal["pages"], dict) else legal["pages"]
+    extra.update(p["title"] for p in pages)
     # çalışma anında baştaki/sondaki boşluklar ayrı tutulur; anahtar kırpılmış metindir
-    keys = sorted({s.strip() for s in found if translatable(s)} - {""})
+    keys = sorted(({s.strip() for s in found if translatable(s)} | extra) - {""})
     os.makedirs(OUT, exist_ok=True)
     json.dump(keys, open(os.path.join(OUT, "catalog.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     for lang in LANGS:

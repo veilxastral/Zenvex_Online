@@ -162,6 +162,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Emülatörde aç ve gez
+        env:
+          DEMO_LANG: ${{ matrix.api == 28 && 'tr' || 'en' }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}

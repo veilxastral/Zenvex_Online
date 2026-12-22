@@ -66,3 +66,25 @@ Hisar
 Lejyon
 Hanedan
 Efsane
+# Kısa etiketler (süzgeç kimlik sanıp atlıyor)
+Adet: {0}
+Al
+ANAHTAR
+Anahtar:
+Bekle…
+Bitimine: {0}
+Can: {0}
+Durum:
+Hepsi: {0}
+KARAKTERLER
+Kalan: {0}
+NPC'ler
+Neden: {0}
+OYNA
+Sahibi: {0}
+Sv {0}
+TAKAS
+Yenilenmeye: {0}
+{0} Av
+{0} teklifi
+Bu metnin bağlayıcı dili Türkçedir.

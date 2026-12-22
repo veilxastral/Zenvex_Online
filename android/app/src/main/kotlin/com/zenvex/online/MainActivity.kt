@@ -58,6 +58,7 @@ class MainActivity : ComponentActivity() {
         Audio.init(this)
         // otomatik gösterim yalnız hata ayıklama sürümünde (yayın sürümünde çevrimdışı oynamaya kapı açmasın)
         com.zenvex.online.ui.Demo.on = BuildConfig.DEBUG && intent?.getBooleanExtra("demo", false) == true
+        if (com.zenvex.online.ui.Demo.on) intent?.getStringExtra("lang")?.let { com.zenvex.online.game.I18n.load(this, it) }
 
         setContent {
             // Kısayol (yalnız hata ayıklama sürümü): adb shell am start -n com.zenvex.online/.MainActivity --es screen Lobby

@@ -158,3 +158,10 @@ dependencies {
 tasks.withType<Test>().configureEach {
     systemProperty("java.library.path", rootProject.file("../rust/target/release").absolutePath)
 }
+
+// Ekran görüntüsü testleri: bellek bol olsun; ZX_TESTS ile (boşlukla ayrılmış kalıplar) yalnız bir parça çalışır
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "3g"
+    maxParallelForks = 2
+    System.getenv("ZX_TESTS")?.split(" ")?.filter { it.isNotBlank() }?.forEach { p -> filter { includeTestsMatching(p) } }
+}

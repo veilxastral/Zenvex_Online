@@ -116,18 +116,21 @@ fun PT(
     outline: Boolean = false,
     /** sığmazsa kesmek yerine yazıyı küçült (tuşlar, sekmeler: çevirilerin çoğu Türkçeden uzun) */
     fit: Boolean = false,
+    /** çevirme, olduğu gibi yaz (yasal metinler: parça parça çeviri anlamı bozar) */
+    raw: Boolean = false,
 ) {
+    val shown = if (raw) text else I18n.show(text, maxLines == 1)
     val style = TextStyle(
         fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = size,
         shadow = Shadow(Color(0xE6000000), Offset(if (outline) 3f else 2f, if (outline) 3f else 2f), 0f),
     )
     if (fit) BasicText(
-        I18n.show(text, maxLines == 1), modifier, style = style.merge(TextStyle(color = color, textAlign = align ?: TextAlign.Unspecified)),
+        shown, modifier, style = style.merge(TextStyle(color = color, textAlign = align ?: TextAlign.Unspecified)),
         maxLines = maxLines, overflow = TextOverflow.Ellipsis,
         autoSize = TextAutoSize.StepBased(minFontSize = (size.value * 0.55f).sp, maxFontSize = size, stepSize = 0.5.sp),
     )
     else Text(
-        I18n.show(text, maxLines == 1), modifier, color = color, textAlign = align, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+        shown, modifier, color = color, textAlign = align, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
         style = style,
     )
 }

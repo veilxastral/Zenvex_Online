@@ -106,6 +106,7 @@ class HudShotsTest {
     // ------------------------------------------------------------------ yasal pencereler (küçük yatay telefon)
     private fun legal() {
         com.zenvex.online.game.Legal.init(paparazzi.context)
+        Demo.on = false
         com.zenvex.online.game.Legal.noticeSeen.value = true
         com.zenvex.online.game.Legal.termsNeeded.value = false
         com.zenvex.online.game.Store.confirm.value = null
