@@ -245,7 +245,7 @@ fun TitleChip(title: JSONObject?, size: Float = 12f) {
                 bottom = k * (img.height - pl.barBot).toFloat()),
             contentAlignment = Alignment.Center) {
             val glow = 0.5f + 0.5f * sin(tt * 3f)
-            Text(I18n.t(title.optString("name")), style = TextStyle(fontFamily = PixelFont, fontSize = size.sp,
+            Text(I18n.t(title.optString("name")), style = TextStyle(fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = size.sp,
                 color = if (rank in 1..3) Color.White else Color(0xFFCFE6FF),
                 shadow = Shadow(if (rank in 1..3) col.copy(alpha = 0.6f + 0.4f * glow) else Color.Black, Offset(0f, with(dens) { 1.dp.toPx() }), 6f)),
                 modifier = Modifier.padding(horizontal = 4.dp))
@@ -258,7 +258,7 @@ fun TitleChip(title: JSONObject?, size: Float = 12f) {
             val t = rememberTime()
             val glow = 0.5f + 0.5f * sin(t * 3f)
             val u = (t * 0.5f) % 1f
-            Text("✦ " + I18n.t(title.optString("name")) + " ✦", style = TextStyle(fontFamily = PixelFont, fontSize = size.sp,
+            Text("✦ " + I18n.t(title.optString("name")) + " ✦", style = TextStyle(fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = size.sp,
                 brush = Brush.linearGradient(listOf(col, Color.White, col), start = Offset(-80f + 260f * u, 0f), end = Offset(20f + 260f * u, 24f)),
                 shadow = Shadow(col.copy(alpha = glow), Offset.Zero, 8f + 8f * glow)))
         } else PT(title.optString("name"), size.sp, col)
@@ -287,7 +287,7 @@ private fun SlimTitle(name: String, rank: Int, size: Float) {
                 val u = ((t * 0.35f + rank * 0.27f) % 1.4f) * (w + 120f) - 60f
                 drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.6f), Color.Transparent), Offset(u - 30f, 0f), Offset(u + 30f, h)))
             }.padding(horizontal = 12.dp, vertical = 2.dp)) {
-            Text(name, style = TextStyle(fontFamily = PixelFont, fontSize = size.sp, color = Color(0xFF1E1206),
+            Text(name, style = TextStyle(fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = size.sp, color = Color(0xFF1E1206),
                 shadow = Shadow(Color.White.copy(alpha = 0.55f), Offset(0f, 1f), 0f)))
         }
         // parıldayan işaretler: plakanın üst kenarında, sırayla yanıp söner

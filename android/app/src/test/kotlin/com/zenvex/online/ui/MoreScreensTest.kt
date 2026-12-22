@@ -15,6 +15,7 @@ import app.cash.paparazzi.Paparazzi
 import com.android.resources.ScreenOrientation
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.GameSession
+import com.zenvex.online.game.I18n
 import com.zenvex.online.game.Native
 import com.zenvex.online.game.Online
 import com.zenvex.online.net.Supa
@@ -118,4 +119,18 @@ class MoreScreensTest {
     @Test fun splash() = shot { SplashScreen {} }
     @Test fun loading() = shot { LoadingScreen {} }
     @Test fun legalWindows() { shot("satinalma") { PurchasesDialog {} }; shot("verilerim") { MyDataDialog {} } }
+
+    /** Uzun çeviriler (Almanca, Rusça) ve sağdan sola Arapça: tuşlar ve sekmeler kesilmemeli */
+    @Test fun languages() {
+        core()
+        try {
+            for (code in listOf("de", "ru", "ar")) {
+                I18n.load(paparazzi.context, code)
+                shot("${code}_klan") { PxFrame("Klan", "people", {}) { ClanView(clan, 3, true, 0) {} } }
+                shot("${code}_klan_kayit") { PxFrame("Klan", "people", {}) { ClanView(clan, 3, true, 5) {} } }
+                shot("${code}_menu") { SideMenu({}, {}) {} }
+                shot("${code}_olum") { DeadDialog({}) {} }
+            }
+        } finally { I18n.install("tr", emptyMap()) }
+    }
 }

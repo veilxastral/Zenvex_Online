@@ -73,6 +73,13 @@ class HudShotsTest {
     }
 
     /** Ayarlar: her sekme küçük ekranda kaydırmadan tek alanda sığmalı */
+    @Test fun settingsGerman() = foreign("de")
+    @Test fun settingsRussian() = foreign("ru")
+    private fun foreign(code: String) {
+        com.zenvex.online.game.I18n.load(paparazzi.context, code)
+        try { settingsTab(1) } finally { com.zenvex.online.game.I18n.install("tr", emptyMap()) }
+    }
+
     private fun settingsTab(i: Int) {
         com.zenvex.online.game.Legal.init(paparazzi.context)
         Demo.on = true

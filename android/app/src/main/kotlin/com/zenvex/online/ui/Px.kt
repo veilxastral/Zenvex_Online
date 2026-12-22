@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,6 +65,8 @@ import kotlin.math.sin
 
 // =========================================================================== piksel arayüz (lobi + oyun içi)
 val PixelFont = FontFamily(Font(R.font.pixel))
+/** Piksel yazı tipindeki "fi" bitişik harfi "A" gibi okunuyor ("Profil" → "ProAl"): bitişik harfler kapalı. */
+internal const val NO_LIGA = "\"liga\" 0, \"clig\" 0, \"dlig\" 0"
 
 object Px {
     val Panel = Color(0xF02B2B26)
@@ -110,13 +114,21 @@ fun PT(
     align: TextAlign? = null,
     maxLines: Int = 1,
     outline: Boolean = false,
+    /** sığmazsa kesmek yerine yazıyı küçült (tuşlar, sekmeler: çevirilerin çoğu Türkçeden uzun) */
+    fit: Boolean = false,
 ) {
-    Text(
+    val style = TextStyle(
+        fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = size,
+        shadow = Shadow(Color(0xE6000000), Offset(if (outline) 3f else 2f, if (outline) 3f else 2f), 0f),
+    )
+    if (fit) BasicText(
+        I18n.show(text, maxLines == 1), modifier, style = style.merge(TextStyle(color = color, textAlign = align ?: TextAlign.Unspecified)),
+        maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(minFontSize = (size.value * 0.55f).sp, maxFontSize = size, stepSize = 0.5.sp),
+    )
+    else Text(
         I18n.show(text, maxLines == 1), modifier, color = color, textAlign = align, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
-        style = TextStyle(
-            fontFamily = PixelFont, fontSize = size,
-            shadow = Shadow(Color(0xE6000000), Offset(if (outline) 3f else 2f, if (outline) 3f else 2f), 0f),
-        ),
+        style = style,
     )
 }
 
@@ -213,7 +225,7 @@ fun PxButton(
                 Icon(icon, (height.value * 0.45f).dp, textColor)
                 if (text.isNotEmpty()) Spacer(Modifier.width(10.dp))
             }
-            if (text.isNotEmpty()) PT(text, size, if (enabled) textColor else Px.Sub)
+            if (text.isNotEmpty()) PT(text, size, if (enabled) textColor else Px.Sub, fit = true)
         }
     }
 }
@@ -257,7 +269,7 @@ fun PxTabs(items: List<String>, selected: Int, modifier: Modifier = Modifier, on
                         fallback = Modifier.clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)).background(if (on) Px.Panel else Px.PanelDark))
                     .clickable { Audio.play("click", bus = Audio.Bus.Ui); onSelect(i) },
                 contentAlignment = Alignment.Center,
-            ) { PT(s, 22.sp, if (on) Px.Text else Px.Sub) }
+            ) { PT(s, 22.sp, if (on) Px.Text else Px.Sub, fit = true) }
         }
     }
 }

@@ -104,7 +104,7 @@ fun Field(value: String, onChange: (String) -> Unit, hint: String, modifier: Mod
         .padding(2.dp).border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(2.dp)).padding(horizontal = 10.dp, vertical = if (multiline) 6.dp else 0.dp),
         contentAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart) {
         if (value.isEmpty()) PT(hint, 14.sp, Color(0x99FFFFFF), maxLines = if (multiline) 3 else 1)
-        BasicTextField(value, onChange, singleLine = !multiline, textStyle = TextStyle(color = Color.White, fontSize = 15.sp, fontFamily = PixelFont),
+        BasicTextField(value, onChange, singleLine = !multiline, textStyle = TextStyle(color = Color.White, fontSize = 15.sp, fontFamily = PixelFont, fontFeatureSettings = NO_LIGA),
             cursorBrush = SolidColor(Color.White), modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(imeAction = if (multiline) ImeAction.Default else ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onDone?.invoke() }))
     }

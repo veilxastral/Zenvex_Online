@@ -78,7 +78,7 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(tabIcons[i], 14.dp, if (on) Px.Clan else Px.Sub.copy(alpha = 0.8f))
                     Spacer(Modifier.width(5.dp))
-                    PT(n, 12.sp, if (on) Color.White else Px.Sub)
+                    PT(n, 12.sp, if (on) Color.White else Px.Sub, fit = true)
                 }
             }
         }
@@ -241,7 +241,7 @@ private fun ColumnScope.LanguageSection(current: String, pick: (String) -> Unit)
                     .clickable { pick(code) }.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     // ad çevrilmesin: düz Text
                     androidx.compose.material3.Text(name, color = if (on) Color.White else Px.Text,
-                        style = androidx.compose.ui.text.TextStyle(fontFamily = PixelFont, fontSize = 15.sp), maxLines = 1)
+                        style = androidx.compose.ui.text.TextStyle(fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = 15.sp), maxLines = 1)
                     Spacer(Modifier.weight(1f))
                     if (on) Icon("check", 18.dp, Color.White)
                 }
@@ -291,7 +291,7 @@ fun Choice(label: String, options: List<String>, selected: Int, onSelect: (Int) 
                     .pxBevel(light = if (on) 0.18f else 0.04f)
                     .then(if (on) Modifier.border(1.dp, Px.GreenHi, RoundedCornerShape(2.dp)) else Modifier)
                     .clickable { onSelect(i) }
-                    .padding(vertical = 3.dp), contentAlignment = Alignment.Center) { PT(o, 11.sp, if (on) Color.White else Px.Sub) }
+                    .padding(vertical = 3.dp), contentAlignment = Alignment.Center) { PT(o, 11.sp, if (on) Color.White else Px.Sub, fit = true) }
             }
         }
     }

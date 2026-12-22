@@ -303,7 +303,7 @@ private fun PassTab(name: String, icon: String, on: Boolean, badge: Int, art: St
             .clickable { onClick() }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (art != null) ArtImage(art, Modifier.size(20.dp)) else Icon(icon, 16.dp, if (on) PGOLD else Px.Sub)
             Spacer(Modifier.width(6.dp))
-            PT(name, 14.sp, if (on) Px.Text else Px.Sub)
+            PT(name, 14.sp, if (on) Px.Text else Px.Sub, fit = true)
         }
         if (badge > 0) Box(Modifier.align(Alignment.TopEnd).offset(6.dp, (-6).dp).size(18.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFFE0302A)),
             contentAlignment = Alignment.Center) { PT("$badge", 10.sp, Color.White) }

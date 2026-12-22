@@ -117,7 +117,7 @@ fun T(
         I18n.show(text, maxLines == 1), modifier, color = color, textAlign = align, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
         style = TextStyle(
             // tüm arayüz piksel yazı tipiyle (eski cam görünüm kaldırıldı)
-            fontFamily = PixelFont, fontSize = size,
+            fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = size,
             shadow = Shadow(glow ?: Color(0xE6000000), Offset(if (glow != null) 0f else 2f, if (glow != null) 0f else 2f), if (glow != null) 14f else 0f),
         ),
     )
@@ -226,7 +226,7 @@ fun Tabs(items: List<Pair<String, String>>, selected: Int, modifier: Modifier = 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (icon != "dot") { Icon(icon, 18.dp, if (on) Px.Clan else Px.Sub); Spacer(Modifier.width(6.dp)) }
-                PT(label, 14.sp, if (on) Px.Text else Px.Sub)
+                PT(label, 14.sp, if (on) Px.Text else Px.Sub, fit = true)
             }
         }
     }
