@@ -1923,6 +1923,13 @@ mod v4_tests {
         g.progress.quest_event(crate::data::QuestKind::Crate, 4);
         g.progress.quest_event(crate::data::QuestKind::Soldier, 9);
         std::fs::write(format!("{dir}/pass.json"), g.ui_json("pass")).unwrap();
+        // 2027'nin aylık sezonları (her sezon ekranı ayrı görüntülenir)
+        for n in 2..=13 {
+            let mut m = Game::new(7, g.progress.clone(), 1);
+            m.command(&format!(r#"{{"cmd":"pass_sync","season":{n},"normal":true,"elite":false}}"#));
+            m.progress.pass.xp = 23_400;
+            std::fs::write(format!("{dir}/pass_s{n}.json"), m.ui_json("pass")).unwrap();
+        }
         // karakterler: Kaan 2. seviyede, ikinci karakter açık, günlük görev yarıda
         g.progress.char_cards = [37, 12, 1, 0];
         g.progress.sync_chars();

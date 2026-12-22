@@ -400,6 +400,7 @@ private fun Collection(data: JSONObject, equip: (String, String) -> Unit) {
                         when {
                             eq -> PxButton("Çıkar", Modifier.fillMaxWidth(), Px.Dark, height = 30.dp, size = 12.sp) { equip("", kind) }
                             owned -> PxButton("Giy", Modifier.fillMaxWidth(), Px.Green, height = 30.dp, size = 12.sp) { equip(s.optString("id"), kind) }
+                            s.optInt("season") > 0 -> PT("Sezon ${s.optInt("season")} Biletinde", 10.sp, Px.Sub)
                             else -> PT("Elmas Sandığından Çıkar", 10.sp, Px.Sub)
                         }
                     }

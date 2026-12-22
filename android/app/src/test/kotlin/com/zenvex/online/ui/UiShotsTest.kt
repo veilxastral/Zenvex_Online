@@ -291,6 +291,18 @@ class UiShotsTest {
         paparazzi.snapshot { PassView(sample("pass"), "Sezon 1: Kan Ve Pas", now + 6_480_000_000L, now, {}, {}, {}, { _, _, _ -> }) }
     }
 
+    /** 2027'nin 12 aylık sezonu: renk, ödül ve kaplama her sezonda ayrı (örnekler dump_ui_samples'tan) */
+    @Test
+    fun passMonthly() {
+        val now = 1_798_800_000_000L
+        for (n in 2..13) {
+            val d = javaClass.getResource("/ui/pass_s$n.json")?.let { JSONObject(it.readText()) } ?: return
+            paparazzi.snapshot("sezon$n") { PassView(d, "Sezon $n: ${d.optJSONObject("theme")?.optString("name")}", now + 1_480_000_000L, now, {}, {}, {}, { _, _, _ -> }) }
+        }
+        val d = JSONObject(javaClass.getResource("/ui/pass_s2.json")!!.readText())
+        paparazzi.snapshot("sezon2_gorevler") { PassView(d, "Sezon 2: Buz Kıran", now + 1_480_000_000L, now, {}, {}, {}, { _, _, _ -> }, startTab = 3) }
+    }
+
     @Test
     fun passWeekly() {
         val now = 1_793_000_000_000L
@@ -324,6 +336,16 @@ class UiShotsTest {
         paparazzi.snapshot { EventView(b, "", now, {}) }
     }
 
+    /** etkinlik yokken: sıradaki etkinliğin geri sayımı (yılın 4 etkinliği) */
+    @Test
+    fun eventNext() {
+        val now = 1_798_800_000_000L
+        for ((k, t) in listOf("base_storm" to "Üs Fırtınası", "pack_leader" to "Sürü Lideri", "titan_hunt" to "Titan Avı", "blood_moon" to "Kan Ayı")) {
+            val n = JSONObject().put("active", false).put("next_kind", k).put("next_title", t).put("next_starts", now + 6 * 86_400_000L + 5 * 3_600_000L)
+            paparazzi.snapshot(k) { EventView(JSONObject().put("active", false), "", now, {}, n) }
+        }
+    }
+
     @Test
     fun framesAndAvatars() {
         paparazzi.snapshot {
@@ -331,11 +353,11 @@ class UiShotsTest {
                 androidx.compose.ui.Modifier.background(androidx.compose.ui.graphics.Color(0xFF1E1D19)).padding(18.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp),
             ) {
-                for (row in FRAMES.chunked(3)) androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(40.dp)) {
-                    row.forEach { f -> ProfileAvatar(listOf(1, 2, 3, 4, 5, 16)[FRAMES.indexOf(f) % 6], f.id, 120.dp) }
+                for (row in FRAMES.chunked(6)) androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(28.dp)) {
+                    row.forEach { f -> ProfileAvatar(listOf(1, 2, 3, 4, 5, 16)[FRAMES.indexOf(f) % 6], f.id, 84.dp) }
                 }
                 androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)) {
-                    for (a in listOf(1, 2, 3, 4, 5, 16)) ProfileAvatar(a, "", 90.dp)
+                    for (a in listOf(1, 2, 3, 4, 5, 16)) ProfileAvatar(a, "", 64.dp)
                 }
             }
         }

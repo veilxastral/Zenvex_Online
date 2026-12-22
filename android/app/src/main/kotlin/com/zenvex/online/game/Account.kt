@@ -200,8 +200,6 @@ object Account {
     fun clanKick(member: Long, done: (Result<String>) -> Unit) = Supa.rpc("zx_clan_kick", auth().put("p_member", member)) { r -> done(txt(r)) }
     fun clanMute(member: Long, minutes: Int, done: (Result<String>) -> Unit) =
         Supa.rpc("zx_clan_mute", auth().put("p_member", member).put("p_minutes", minutes)) { r -> done(txt(r)) }
-    fun clanDeposit(item: String, n: Int, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_clan_deposit", auth().put("p_item", item).put("p_n", n)) { r -> done(txt(r)) }
     fun clanSend(member: Long, item: String, n: Int, note: String, done: (Result<String>) -> Unit) =
         Supa.rpc("zx_clan_send", auth().put("p_member", member).put("p_item", item).put("p_n", n).put("p_note", note)) { r -> done(txt(r)) }
     fun clanSettings(officerSend: Boolean, motto: String, done: (Result<String>) -> Unit) =
@@ -340,16 +338,6 @@ object Account {
         val s = runCatching { Supa.rpcSync("zx_load", auth().put("p_server", server)) }.getOrNull() ?: return null
         // PostgREST metin döndürür: "\"...\"" ya da null
         return runCatching { JSONArray("[$s]").optString(0, "") }.getOrNull()?.takeIf { it.isNotBlank() && it != "null" }
-    }
-
-    /** Kayıt + öldürme ve toplam XP (klan katkısı ve sıralamalar sunucuda bundan hesaplanır). */
-    fun saveCloud(server: String, level: Int, data: String, kills: Int = 0, xpTotal: Long = 0) {
-        if (!loggedIn) return
-        levels[server] = level
-        Supa.bg {
-            runCatching { Supa.rpcSync("zx_save2", auth().put("p_server", server).put("p_level", level).put("p_data", data).put("p_kills", kills).put("p_xp", xpTotal)) }
-                .onFailure { checkBan(it.message) }
-        }
     }
 
     // ------------------------------------------------------------------ posta

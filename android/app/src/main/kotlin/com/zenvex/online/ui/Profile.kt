@@ -170,7 +170,11 @@ val FRAMES = listOf(
     FrameDef("lv50", "Efsanevi Alev", "Seviye 50"),
     FrameDef("season1", "Sezon #1", "Sezon #1 Bileti"),
     FrameDef("blood", "Kanlı Ay", "Kanlı Ay Etkinliğinde İlk 10"),
-)
+) + (2..13).map { FrameDef("season$it", "Sezon #$it", "Sezon #$it Bileti") }
+
+/** Seçim listesi: gelecek ve kaçırılmış sezonların çerçeveleri gösterilmez, yalnız açık olanlar ve şu anki sezonunki */
+fun visibleFrames(p: JSONObject, season: Int) =
+    FRAMES.filter { com.zenvex.online.game.Seasons.number(it.id).let { n -> n <= 1 || n == season } || frameUnlocked(it.id, p) }
 
 fun frameUnlocked(id: String, p: JSONObject): Boolean {
     if (id.isEmpty()) return true
@@ -233,7 +237,9 @@ fun ProfileAvatar(avatar: Int, frame: String, size: Dp, modifier: Modifier = Mod
 
 /** 3×5 piksel rakam ve harf (çerçeve rozetleri) */
 private val PIX_GLYPH = mapOf(
-    '0' to "111101101101111", '1' to "010110010010111", '2' to "111001111100111", '5' to "111100111001111",
+    '0' to "111101101101111", '1' to "010110010010111", '2' to "111001111100111", '3' to "111001111001111",
+    '4' to "101101111001001", '5' to "111100111001111", '6' to "111100111101111", '7' to "111001010010010", '8' to "111101111101111",
+    '9' to "111101111001111",
     'S' to "011100010001110", '#' to "101111101111101",
 )
 
@@ -318,7 +324,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrame(frame: St
     }
     fun fract(v: Float) = ((v % 1f) + 1f) % 1f
     val corners = listOf(Offset(s * 0.5f, s * 0.5f), Offset(w - s * 0.5f, s * 0.5f), Offset(s * 0.5f, w - s * 0.5f), Offset(w - s * 0.5f, w - s * 0.5f))
-    when (frame) {
+    val seasonNo = com.zenvex.online.game.Seasons.number(frame)
+    when (if (seasonNo > 0) "season" else frame) {
         "lv10" -> {
             base { band(Color(0xFFF6C08A), Color(0xFFB8733A), Color(0xFF5A2E12)) }
             deco {
@@ -407,27 +414,30 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrame(frame: St
             }
             badge("50", Color(0xFFA8640C), Color(0xFFFFE07A), Color(0xFFFFF8E0))
         }
-        "season1" -> {
+        "season" -> {
+            // sezon renkleri: dış ışıma ve kuyruk ana renk, iç hat ve köşe taşları vurgu rengi
+            val th = com.zenvex.online.game.Seasons.theme(seasonNo)
+            val sMain = Color(th.color or 0xFF000000.toInt()); val sAcc = Color(th.accent or 0xFF000000.toInt())
             val pulse = 0.5f + 0.5f * sin(t * 2.6f)
-            drawRect(Color(0xFFB05AFF).copy(alpha = 0.25f + 0.25f * pulse), Offset(-s * 0.15f, -s * 0.15f), Size(w + s * 0.3f, w + s * 0.3f), style = Stroke(s * 0.5f))
+            drawRect(sMain.copy(alpha = 0.25f + 0.25f * pulse), Offset(-s * 0.15f, -s * 0.15f), Size(w + s * 0.3f, w + s * 0.3f), style = Stroke(s * 0.5f))
             base { band(Color(0xFF4A5068), Color(0xFF242836), Color(0xFF0E1018)) }
-            drawRect(Color(0xFF3AF0E0).copy(alpha = 0.55f + 0.45f * pulse), Offset(s * 0.95f, s * 0.95f), Size(w - s * 1.9f, w - s * 1.9f), style = Stroke(s * 0.14f))
+            drawRect(sAcc.copy(alpha = 0.55f + 0.45f * pulse), Offset(s * 0.95f, s * 0.95f), Size(w - s * 1.9f, w - s * 1.9f), style = Stroke(s * 0.14f))
             // kuyruklu enerji topu
             for (i in 0 until 14) {
                 val c = edge(t * 0.22f - i * 0.009f)
                 val a = 1f - i / 14f
-                drawCircle(androidx.compose.ui.graphics.lerp(Color(0xFFE8FFFF), Color(0xFFB05AFF), i / 14f).copy(alpha = a), s * 0.38f * (1f - i / 20f), c)
+                drawCircle(androidx.compose.ui.graphics.lerp(Color(0xFFE8FFFF), sMain, i / 14f).copy(alpha = a), s * 0.38f * (1f - i / 20f), c)
             }
-            glow(edge(t * 0.22f), s * 1.5f, Color(0xFF3AF0E0), 0.7f)
+            glow(edge(t * 0.22f), s * 1.5f, sAcc, 0.7f)
             if (art == null) corners.forEach { c ->
                 val r = s * 0.4f
                 val hex = androidx.compose.ui.graphics.Path().apply {
                     for (k in 0 until 6) { val a = k * PI.toFloat() / 3f; val p = Offset(c.x + cos(a) * r, c.y + sin(a) * r); if (k == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) }; close()
                 }
                 drawPath(hex, dark, style = Stroke(s * 0.15f)); drawPath(hex, Color(0xFF8A90A8))
-                drawCircle(Color(0xFF3AF0E0).copy(alpha = 0.6f + 0.4f * pulse), r * 0.35f, c)
+                drawCircle(sAcc.copy(alpha = 0.6f + 0.4f * pulse), r * 0.35f, c)
             }
-            badge("S1", Color(0xFF1A1630), Color(0xFFB05AFF), Color(0xFF7AFFF0))
+            badge("S$seasonNo", Color(0xFF1A1630), sMain, sAcc)
         }
         "blood" -> {
             val pulse = 0.5f + 0.5f * sin(t * 2.2f)
@@ -659,7 +669,8 @@ internal fun ProfileEditorView(
                 PT("Çerçeve", 15.sp, Px.Clan)
                 Spacer(Modifier.height(4.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (f in FRAMES) {
+                    val season = remember { GameSession.ui("pass").optInt("season_id") }
+                    for (f in visibleFrames(p, season)) {
                         val ok = frameUnlocked(f.id, p)
                         Column(Modifier.width(92.dp).clip(RoundedCornerShape(3.dp)).background(if (f.id == frame) Color(0x553A6AB0) else Color(0x33000000))
                             .clickable { if (ok) frame = f.id else Toaster.show("${f.name}: ${f.need}", false) }.padding(5.dp),

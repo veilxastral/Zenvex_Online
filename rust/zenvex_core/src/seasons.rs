@@ -261,4 +261,46 @@ mod tests {
         let total: u32 = quest_ids(2).iter().map(|i| season_quest(i).unwrap().pass_xp).sum();
         assert!((25_000..50_000).contains(&total), "{total}");
     }
+
+    fn sql(name: &str) -> String {
+        std::fs::read_to_string(format!("{}/../../supabase/migrations/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+    }
+
+    /// Sunucudaki sezon tablosu ve bilet eşikleri buradakiyle aynı (ad, başlangıç, elmaslı kademeler, kaplamalar)
+    #[test]
+    fn sql_matches() {
+        let q = sql("20261222_seasons_2027.sql");
+        for s in SEASONS {
+            let row = format!("({}, 'Sezon {}: {}', '{} 00:00+03'", s.id, s.id, s.name, s.start);
+            assert!(q.contains(&row), "{row}");
+        }
+        assert!(q.contains("* 1000 + greatest(least(p_tier, 20) - 10, 0) * 1500 + greatest(least(p_tier, 30) - 20, 0) * 2500"));
+        assert_eq!((tier_xp(2, 10), tier_xp(2, 20), tier_xp(2, 30)), (1000, 1500, 2500));
+        let gems = &q[q.find("function public._zx_pass_gems").unwrap()..];
+        let gems = &gems[..gems.find("$$;").unwrap()];
+        let (premium, free) = gems.split_once("\n  else").unwrap();
+        for (t, a, b) in rewards(2) {
+            for (r, part) in [(a, free), (b, premium)] {
+                if let Some(n) = r.strip_prefix("gem:") {
+                    assert!(part.contains(&format!("when {t} then {n}")), "kademe {t}: {n} elmas");
+                }
+                match r.strip_prefix("skin:") {
+                    Some(k) if k.starts_with("vs_") => assert!(part == premium && q.contains(&format!("when {t} then 'vs_s'"))),
+                    Some(_) => assert!(part == premium && q.contains(&format!("when {t} then 'sk_s'"))),
+                    None => {}
+                }
+            }
+        }
+    }
+
+    /// Sunucunun eşya tablosu (takas, klan deposu) kayıttaki sıra numaralarıyla aynı. Yeni eşya listenin SONUNA eklenir
+    /// ve yeni bir göçle game_items'a yazılır.
+    #[test]
+    fn sql_items_match() {
+        let Some(q) = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../../supabase/migrations")).unwrap()
+            .filter_map(|f| std::fs::read_to_string(f.unwrap().path()).ok()).find(|q| q.contains("insert into public.game_items")) else { return };
+        for (i, d) in ITEMS.iter().enumerate() {
+            assert!(q.contains(&format!("({i}, '{}')", d.id)), "{i} {}", d.id);
+        }
+    }
 }

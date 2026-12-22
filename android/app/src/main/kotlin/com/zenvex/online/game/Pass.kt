@@ -11,7 +11,7 @@ import com.zenvex.online.ui.Toaster
  * elmaslı kademe ödülleri sunucudan onaylanır (kayıt doğrulayıcısı elmas artışını ancak böyle kabul eder).
  */
 object Pass {
-    var name by mutableStateOf("Sezon 1")
+    var name by mutableStateOf("Sezon")
     var ends by mutableLongStateOf(0L)
     /** sunucu saati − cihaz saati (cihaz saatini oynayarak görev yenileme engellenir) */
     @Volatile private var offset = 0L
@@ -20,22 +20,33 @@ object Pass {
 
     fun now(): Long = System.currentTimeMillis() + offset
 
-    /** Oturum başında: sezon değiştiyse bilet sıfırlanır; sunucuda kayıtlı bilet yerelde yoksa uygulanır. */
-    fun sync() = Account.passState { r ->
-        r.onSuccess { o ->
-            offset = o.optLong("now", System.currentTimeMillis()) - System.currentTimeMillis()
-            name = o.optString("name").ifEmpty { "Sezon" }
-            ends = o.optLong("ends")
-            val res = GameSession.cmdNoSave("pass_sync", "season" to o.optInt("season"), "normal" to o.optBoolean("normal"), "elite" to o.optBoolean("elite"))
-            if (res.msg.isNotEmpty()) Toaster.show(res.msg)
-            GameSession.save(cloud = true)
-        }
+    private var lastSync = 0L
+
+    /** Oyundayken ay değişirse yeni sezona geçer (GameScreen 20 sn'de bir çağırır; sunucu yanıt vermezse dakikada bir dener). */
+    fun tick() {
+        val n = now()
+        if (ends in 1 until n && n - lastSync > 60_000) sync()
     }
 
-    /** Kademe ödülü: elmas içeriyorsa sunucu onayı alınır. */
-    fun claim(tier: Int, premium: Boolean, gem: Boolean, done: () -> Unit) {
+    /** Oturum başında: sezon değiştiyse bilet sıfırlanır; sunucuda kayıtlı bilet yerelde yoksa uygulanır. */
+    fun sync() {
+        lastSync = now()
+        Account.passState { r -> r.onSuccess { applyState(it) } }
+    }
+
+    private fun applyState(o: org.json.JSONObject) {
+        offset = o.optLong("now", System.currentTimeMillis()) - System.currentTimeMillis()
+        name = o.optString("name").ifEmpty { "Sezon" }
+        ends = o.optLong("ends")
+        val res = GameSession.cmdNoSave("pass_sync", "season" to o.optInt("season"), "normal" to o.optBoolean("normal"), "elite" to o.optBoolean("elite"))
+        if (res.msg.isNotEmpty()) Toaster.show(res.msg)
+        GameSession.save(cloud = true)
+    }
+
+    /** Kademe ödülü: elmas ve sezon kaplaması sunucu onayıyla verilir ([server]). */
+    fun claim(tier: Int, premium: Boolean, server: Boolean, done: () -> Unit) {
         if (busy) return
-        if (!gem) {
+        if (!server) {
             val res = GameSession.cmd("claim_pass", "tier" to tier, "premium" to premium)
             Toaster.show(res.msg, res.ok)
             if (res.ok) GameSession.save(cloud = true)
@@ -49,6 +60,7 @@ object Pass {
                     val res = GameSession.cmdNoSave("claim_pass", "tier" to tier, "premium" to premium)
                     GameSession.save(cloud = true)
                     Toaster.show(res.msg, res.ok)
+                    if (it.has("skin")) Skins.sync()
                 }.onFailure { Toaster.show(it.message ?: "Hata", false) }
                 busy = false
                 done()

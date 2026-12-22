@@ -69,7 +69,7 @@ fun PassScreen(back: () -> Unit) {
     val p = remember(tick) { GameSession.ui("pass") }
     PassView(p, Pass.name, Pass.ends, now, back, changed = { tick++ },
         buy = { shop = true },
-        claim = { tier, premium, gem -> Pass.claim(tier, premium, gem) { tick++ } })
+        claim = { tier, premium, server -> Pass.claim(tier, premium, server) { tick++ } })
     // V15: bilet gerçek parayla Mağaza'nın Sezon Bileti sekmesinden alınır
     if (shop) com.zenvex.online.ui.ShopScreen({ shop = false; Pass.sync(); tick++ }, startTab = 4)
 }
@@ -96,21 +96,26 @@ internal fun PassView(
 ) {
     var tab by remember { mutableIntStateOf(startTab) }
     val t = rememberTime()
+    // sezon teması: korların, sezon adının ve sekme çizgisinin rengi (Sezon 1: eski altın)
+    val theme = p.optJSONObject("theme")
+    val main = theme?.let { Color(it.optInt("color") or 0xFF000000.toInt()) } ?: Color(0xFFFF9A3A)
+    val accent = theme?.let { Color(it.optInt("accent") or 0xFF000000.toInt()) } ?: Px.Orange
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF241A10), Color(0xFF120E0A), Color(0xFF0A0806))))
         .clickable(remember { MutableInteractionSource() }, null) {}) {
         // V10 arka plan: ufuktaki kaleye giden yıkık otoyol (karartılmış); üstünde yükselen korlar
         LiveScene(SceneKind.VAULT, dim = 0.35f)
         Canvas(Modifier.fillMaxSize()) {
+            if (theme != null) drawRect(Brush.verticalGradient(listOf(main.copy(alpha = 0.30f), Color.Transparent, main.copy(alpha = 0.12f))))
             for (i in 0 until 40) {
                 val sx = ((i * 97) % 100) / 100f * size.width
                 val sp = 0.04f + (i % 7) * 0.012f
                 val y = size.height * (1f - ((t * sp + i * 0.137f) % 1f))
                 val a = 0.25f + 0.25f * sin(t * 2f + i)
-                drawCircle(Color(0xFFFF9A3A).copy(alpha = a), 1.5f + (i % 3), Offset(sx + sin(t + i) * 12f, y))
+                drawCircle(main.copy(alpha = a), 1.5f + (i % 3), Offset(sx + sin(t + i) * 12f, y))
             }
         }
         Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp)) {
-            PassHeader(p, season, ends, now, back, buy)
+            PassHeader(p, season, accent, ends, now, back, buy)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 val claimable = countClaimable(p)
@@ -123,7 +128,11 @@ internal fun PassView(
                     1 -> PT("Yenilenmeye: ${fmtLeft(nextDay(now) - now)}", 13.sp, Px.Sub)
                     2 -> PT("Yenilenmeye: ${fmtLeft(nextWeek(now) - now)}", 13.sp, Px.Sub)
                     3 -> PT("Sezon Sonuna Kadar", 13.sp, Px.Sub)
-                    else -> PT("Kademe 1-10: 1.000 · 11-20: 2.000 · 21-30: 5.000 XP", 12.sp, Px.Sub)
+                    else -> {
+                        val s = p.optJSONArray("xp_steps")
+                        fun step(i: Int, d: Int) = fmt(s?.optInt(i, d) ?: d)
+                        PT("Kademe 1-10: ${step(0, 1000)} · 11-20: ${step(1, 2000)} · 21-30: ${step(2, 5000)} XP", 12.sp, Px.Sub)
+                    }
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -151,7 +160,7 @@ private fun countClaimable(p: JSONObject): Int {
 }
 
 @Composable
-private fun PassHeader(p: JSONObject, season: String, ends: Long, now: Long, back: () -> Unit, buy: () -> Unit) {
+private fun PassHeader(p: JSONObject, season: String, accent: Color, ends: Long, now: Long, back: () -> Unit, buy: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         CloseButton(40.dp) { back() }
         Spacer(Modifier.width(10.dp))
@@ -161,7 +170,7 @@ private fun PassHeader(p: JSONObject, season: String, ends: Long, now: Long, bac
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PT("Sezon Bileti", 24.sp, PGOLD, outline = true)
                 Spacer(Modifier.width(10.dp))
-                PT(season, 14.sp, Px.Orange)
+                PT(season, 14.sp, accent)
             }
             PT(if (ends > 0) "Sezon Bitimine: ${fmtLeft(ends - now)}" else "Sezon Bilgisi Yükleniyor…", 12.sp, Px.Sub)
             Spacer(Modifier.height(4.dp))
@@ -177,7 +186,7 @@ private fun PassHeader(p: JSONObject, season: String, ends: Long, now: Long, bac
         // V15: biletler gerçek parayla Mağaza'dan (Google Play); fiyat Play'in yerel fiyatı
         TicketCard("VIP Bilet", "Tüm Premium Ödüller", com.zenvex.online.game.Store.price("pass_vip", 99.99), normal || elite, false) { buy() }
         Spacer(Modifier.width(8.dp))
-        TicketCard("Premium Bilet", "Premium + S1 Çerçeve + Unvan + 10.000 XP", com.zenvex.online.game.Store.price(if (normal) "pass_upgrade" else "pass_premium", if (normal) 99.99 else 199.99),
+        TicketCard("Premium Bilet", "Premium + 10.000 XP", com.zenvex.online.game.Store.price(if (normal) "pass_upgrade" else "pass_premium", if (normal) 99.99 else 199.99),
             elite, true) { buy() }
     }
 }
@@ -346,15 +355,18 @@ private fun RewardTrack(p: JSONObject, t: Float, claim: (Int, Boolean, Boolean) 
                     }
                     Spacer(Modifier.height(4.dp))
                     val free = r.optJSONObject("free") ?: JSONObject()
-                    RewardSlot(free, reached, r.optBoolean("free_claimed"), true, false, t, Modifier.weight(1f)) { claim(tr, false, free.optString("type") == "gem") }
+                    RewardSlot(free, reached, r.optBoolean("free_claimed"), true, false, t, Modifier.weight(1f)) { claim(tr, false, byServer(free)) }
                     Spacer(Modifier.height(8.dp))
                     val pr = r.optJSONObject("premium") ?: JSONObject()
-                    RewardSlot(pr, reached, r.optBoolean("premium_claimed"), prem, true, t, Modifier.weight(1f)) { claim(tr, true, pr.optString("type") == "gem") }
+                    RewardSlot(pr, reached, r.optBoolean("premium_claimed"), prem, true, t, Modifier.weight(1f)) { claim(tr, true, byServer(pr)) }
                 }
             }
         }
     }
 }
+
+/** Elmas ve sezon kaplaması sunucuda onaylanır */
+private fun byServer(r: JSONObject) = r.optString("type") == "gem" || r.optString("type") == "skin"
 
 @Composable
 private fun RewardSlot(r: JSONObject, reached: Boolean, claimed: Boolean, allowed: Boolean, gold: Boolean, t: Float, modifier: Modifier, claim: () -> Unit) {
@@ -373,6 +385,7 @@ private fun RewardSlot(r: JSONObject, reached: Boolean, claimed: Boolean, allowe
                 when (r.optString("type")) {
                     "gold" -> Icon("coin", 32.dp, PGOLD)
                     "gem" -> Icon("gem", 32.dp, GEM)
+                    "skin" -> SkinPreview(r.optString("id"), Modifier.fillMaxSize(), t, small = true)
                     else -> ItemArt(r.optString("id"), Modifier.fillMaxSize())
                 }
             }
@@ -412,7 +425,7 @@ private fun QuestRow(q: JSONObject) {
     val goal = q.optInt("goal", 1); val prog = q.optInt("progress")
     val icon = when {
         q.optString("id").contains("titan") -> "flame"; q.optString("id").contains("soldier") -> "shield"
-        q.optString("id").contains("base") -> "map"; q.optString("id").contains("craft") -> "hammer"
+        q.optString("id").contains("base") -> "map"; q.optString("id").contains("craft") || q.optString("id").contains("mine") -> "hammer"
         q.optString("id").contains("crate") -> "gift"; q.optString("id").contains("chop") -> "wood"
         q.optString("id").contains("dog") -> "paw"; q.optString("id").contains("level") -> "star"
         q.optString("id").contains("gold") -> "coin"; else -> "skull"

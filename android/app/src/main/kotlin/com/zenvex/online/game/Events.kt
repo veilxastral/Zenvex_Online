@@ -59,7 +59,7 @@ object Events {
                 ((ka.optLong(7) - kb.optLong(7)).coerceAtLeast(0) * 1000).toInt()
             }
             "base_storm" -> (d("soldiers") * 10 + d("caps") * 500).toInt()
-            "scavengers" -> (d("trees") * 2 + d("crates") * 5 + d("crafted") * 10).toInt()
+            "scavengers" -> (d("trees") * 2 + d("crafted") * 10).toInt()
             "pack_leader" -> (d("dog") * 5).toInt()
             "last_breath" -> d("danger").toInt()
             else -> 0
@@ -72,6 +72,7 @@ object Events {
         val ev = GameSession.ui("profile").optJSONObject("ev") ?: return
         val b = base
         base = ev
+        Pass.tick()
         // etkinlik yokken 2 dakikada bir yeni başlayan var mı bak
         if (!current.optBoolean("active")) { if (++idle % 6 == 0) refresh(); return }
         if (b == null) return

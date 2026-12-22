@@ -122,7 +122,7 @@ object Session {
         }
     }
 
-    private fun friendly(m: String) = when {
+    internal fun friendly(m: String) = when {
         m.startsWith("BAKIM|") -> "Sunucu bakımda"
         m.startsWith("OTURUM|") -> m.substringAfter("OTURUM|")
         m.startsWith("HILE|") -> m.substringAfter("HILE|")

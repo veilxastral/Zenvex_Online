@@ -52,7 +52,7 @@ val EVENT_INFO = mapOf(
         "Aylak 1 · Koşucu 2 · Köpek 2 · Zehirli 3 · Karanlık 4 · Tank 8 · Gizemli 10 · Titan 50", "blood", "ev_blood"),
     "titan_hunt" to EventInfo(Color(0xFFE0904A), "flame", "Titanlar uyandı. Dev avcılarının en iyisi kim?", "Her Titan 1.000 Puan", "titan", "ev_titan"),
     "base_storm" to EventInfo(Color(0xFF6AB8FF), "shield", "Devlet üslerine fırtına gibi gir. Askerleri düşür, üsleri ele geçir.", "Asker 10 · Üs Ele Geçirme 500", "base", "ev_base"),
-    "scavengers" to EventInfo(Color(0xFF9AD84A), "hammer", "Şehir yağmalanmayı bekliyor. Topla, aç, üret.", "Ağaç 2 · Sandık 5 · Üretim 10", "scrap", "ev_scrap"),
+    "scavengers" to EventInfo(Color(0xFF9AD84A), "hammer", "Şehir yağmalanmayı bekliyor. Topla ve üret.", "Ağaç 2 · Üretim 10", "scrap", "ev_scrap"),
     "pack_leader" to EventInfo(Color(0xFFC07AFF), "paw", "Köpeğinle birlikte avlan. Sürünün lideri ol.", "Köpeğinin Her Avı 5 Puan", "pack", "ev_pack"),
     "last_breath" to EventInfo(Color(0xFF7FE0FF), "heart", "Güvenli bölgenin dışında ne kadar dayanabilirsin?", "Güvenli Bölge Dışında Her Saniye 1 Puan", "breath", "ev_breath"),
 )
@@ -137,13 +137,17 @@ fun EventDialog(close: () -> Unit) {
     var b by remember { mutableStateOf<JSONObject?>(null) }
     var err by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { Account.eventBoard { r -> r.onSuccess { b = it }.onFailure { err = it.message ?: "Bağlantı Yok" } } }
-    EventView(b, err, Pass.now(), close)
+    EventView(b, err, Pass.now(), close, Events.current)
 }
 
 @Composable
-internal fun EventView(b: JSONObject?, err: String, now: Long, close: () -> Unit) {
+internal fun EventView(b: JSONObject?, err: String, now: Long, close: () -> Unit, next: JSONObject = JSONObject()) {
     val t = rememberTime()
     Box(Modifier.fillMaxSize().background(Color(0xF00A0806)).clickable(remember { MutableInteractionSource() }, null) {}) {
+        if (b != null && !b.optBoolean("active") && next.optLong("next_starts") > now) {
+            NextEvent(next, now, t, close)
+            return@Box
+        }
         if (b == null || !b.optBoolean("active")) {
             Column(Modifier.fillMaxSize().padding(14.dp)) {
                 CloseButton(40.dp) { close() }
@@ -246,5 +250,36 @@ private fun RewardLine(rank: Int, item: String, name: String, sub: String, onCli
             PT(name, 13.sp, if (rank <= 3) rankColor(rank) else Px.Text)
             PT(sub, 10.sp, Px.Sub, maxLines = 2)
         }
+    }
+}
+
+/** Süren etkinlik yokken: takvimdeki sıradaki etkinlik ve başlamasına kalan süre. */
+@Composable
+private fun BoxScope.NextEvent(n: JSONObject, now: Long, t: Float, close: () -> Unit) {
+    val info = EVENT_INFO[n.optString("next_kind")] ?: EVENT_INFO.values.first()
+    SceneBackground(info.art, t, dim = 0.5f)
+    Canvas(Modifier.fillMaxSize()) {
+        drawRect(Brush.verticalGradient(listOf(Color(0x660A0806), Color(0xE00A0806)), 0f, size.height))
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth()) { CloseButton(40.dp) { close() } }
+        Spacer(Modifier.weight(1f))
+        PT("Sıradaki Etkinlik", 14.sp, Px.Sub)
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(info.icon, 34.dp, info.color)
+            Spacer(Modifier.width(10.dp))
+            PT(n.optString("next_title"), 30.sp, info.color, outline = true)
+        }
+        Spacer(Modifier.height(6.dp))
+        PT(info.story, 13.sp, Px.Text, maxLines = 2)
+        Spacer(Modifier.height(12.dp))
+        Box(Modifier.clip(RoundedCornerShape(3.dp)).background(Color(0xCC15140F)).border(2.dp, info.color.copy(alpha = 0.7f), RoundedCornerShape(3.dp))
+            .padding(horizontal = 18.dp, vertical = 10.dp)) {
+            PT("Başlamasına: ${fmtLeft(n.optLong("next_starts") - now)}", 18.sp, Px.Clan)
+        }
+        Spacer(Modifier.height(10.dp))
+        PT("Etkinlik başlayınca postana haber gelir.", 12.sp, Px.Sub)
+        Spacer(Modifier.weight(1f))
     }
 }

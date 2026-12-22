@@ -268,7 +268,7 @@ private fun PassTab(s: JSONObject, products: Map<String, JSONObject>, t: Float) 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (UiArt.has(LocalContext.current, "ticket_vip")) ArtImage("ticket_vip", Modifier.size(90.dp)) else Icon("pass", 60.dp, VIP)
                     PT("VIP Bilet", 22.sp, VIP)
-                    PT("Bu sezonun bütün premium ödüllerini açar.", 13.sp, Px.Text, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
+                    PT("Bu sezonun bütün premium ödüllerini ve çerçevesini açar.", 13.sp, Px.Text, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
         }
@@ -280,7 +280,7 @@ private fun PassTab(s: JSONObject, products: Map<String, JSONObject>, t: Float) 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (UiArt.has(LocalContext.current, "ticket_premium")) ArtImage("ticket_premium", Modifier.size(90.dp)) else Icon("crown", 60.dp, GOLD)
                     PT(if (upgrade) "Premium'a Yükselt" else "Premium Bilet", 22.sp, GOLD)
-                    PT("Premium ödüller + S1 Çerçevesi + \"Sezon 1 Öncüsü\" unvanı + anında 10.000 kademe XP'si", 13.sp, Px.Text, maxLines = 3,
+                    PT("Premium ödüller + anında 10.000 kademe XP'si + sezon çerçevesi", 13.sp, Px.Text, maxLines = 3,
                         align = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }

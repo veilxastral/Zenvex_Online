@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zenvex.online.game.Account
+import com.zenvex.online.game.Depot
 import com.zenvex.online.game.GameSession
 import org.json.JSONArray
 import org.json.JSONObject
@@ -358,9 +359,8 @@ private fun ClanDepot(c: JSONObject, myRank: Int, inGame: Boolean, changed: () -
                         if (!inGame) { Toaster.show("Altın Oyun İçinden Yatırılır", false); return@PxButton }
                         val have = GameSession.ui("profile").optInt("gold")
                         if (n <= 0 || n > have) { Toaster.show("Yetersiz Altın", false); return@PxButton }
-                        Account.clanDeposit("coin", n) { r ->
-                            r.onSuccess { GameSession.cmd("spend_gold", "n" to n); Toaster.show(it); goldIn = ""; GameSession.save(cloud = true) }
-                                .onFailure { Toaster.show(it.message ?: "", false) }
+                        Depot.put("coin", n) { ok ->
+                            if (ok) { Toaster.show("Depoya eklendi"); goldIn = "" }
                             changed()
                         }
                     }
@@ -385,10 +385,9 @@ private fun DepositPicker(changed: () -> Unit) {
             val s = inv.optJSONObject(i) ?: continue
             PxSlot(s, 46.dp, modifier = Modifier.clickable {
                 val id = s.optString("id"); val n = s.optInt("count")
-                // önce sunucu: başarılıysa çantadan düş (eşya kaybolmaz)
-                Account.clanDeposit(id, n) { r ->
-                    r.onSuccess { GameSession.cmd("remove_item", "slot" to i, "n" to n); GameSession.save(cloud = true); Toaster.show("$n× ${s.optString("name")} Depoya Bırakıldı"); tick++; changed() }
-                        .onFailure { Toaster.show(it.message ?: "", false) }
+                Depot.put(id, n, if (s.has("dur_raw")) i else -1) { ok ->
+                    if (ok) Toaster.show("$n× ${s.optString("name")} Depoya Bırakıldı")
+                    tick++; changed()
                 }
             })
         }

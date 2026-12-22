@@ -29,7 +29,15 @@ object Skins {
         "vs_flame" -> m(1.45f, 0.75f, 0.35f, 26f, 0f, -12f, 0.2f)
         "vs_camo" -> m(0.75f, 0.95f, 0.55f, -6f, 4f, -10f, 0.35f)
         "vs_neon" -> m(0.85f, 0.55f, 1.5f, 10f, -6f, 30f, 0.1f)
-        else -> null
+        else -> Seasons.number(id).takeIf { it > 0 }?.let { seasonMatrix(Seasons.theme(it).color) }
+    }
+
+    /** Sezon bileti kaplaması: zırhı/boyayı sezonun ana rengine çeker, parlak yerler rengini korur */
+    private fun seasonMatrix(rgb: Int): FloatArray {
+        val r = ((rgb shr 16) and 0xFF) / 255f; val g = ((rgb shr 8) and 0xFF) / 255f; val b = (rgb and 0xFF) / 255f
+        fun k(c: Float) = 0.5f + 0.95f * c
+        fun o(c: Float) = (c - 0.45f) * 46f
+        return m(k(r), k(g), k(b), o(r), o(g), o(b), 0.45f)
     }
 
     /**
@@ -50,7 +58,7 @@ object Skins {
     fun trail(id: String): Int = when (id) {
         "sk_night" -> 0xFF9AB8FF.toInt(); "sk_blood" -> 0xFFFF5A3A.toInt(); "sk_frost" -> 0xFFE0F6FF.toInt(); "sk_gold" -> 0xFFFFD34A.toInt()
         "vs_gold" -> 0xFFFFD34A.toInt(); "vs_flame" -> 0xFFFF8A2A.toInt()
-        else -> 0
+        else -> Seasons.number(id).takeIf { it > 0 }?.let { Seasons.theme(it).accent or 0xFF000000.toInt() } ?: 0
     }
 
     /** Oyun açılınca ve kaplama değişince Rust profilinden okunur */
