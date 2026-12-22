@@ -1,0 +1,1 @@
+10 eşya için tek dosya klasörü: <eşya kimliği>.png (256 px, saydam zemin). Boşken etkisi yok.

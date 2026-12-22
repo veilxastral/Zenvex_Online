@@ -49,7 +49,7 @@ import org.json.JSONObject
  *
  * V19 yeni düzen: tam ekran konsol. Solda gruplu menü (Topluluk · Ekonomi · Sunucu · Test), üstte bölüm başlığı ve
  * sunucu durumu çipleri, ortada kartlar, altta son işlemin sonucu. Görseller varsa (admin_bg, admin_emblem,
- * admin_nav_*) onları kullanır; yoksa kodla çizilen hâli gösterir (istemler: docs/28_GORSEL_PROMPTLARI_V19.md).
+ * admin_nav_*) onları kullanır; yoksa kodla çizilen hâli gösterir (istemler: docs/30_GORSEL_LISTESI_2027.md).
  */
 private enum class AdminPage(val title: String, val sub: String, val icon: String, val group: String) {
     Home("Genel Bakış", "Sunucunun durumu ve hızlı işlemler", "star", "Topluluk"),

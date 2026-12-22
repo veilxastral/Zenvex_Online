@@ -61,7 +61,7 @@ A unit test fails if any language misses a string or breaks a `{0}` placeholder.
 | [04 Architecture](docs/04_TEKNIK_MIMARI.md) | Rust + Kotlin layers, JNI |
 | [09 Supabase](docs/09_SUPABASE.md) | database, functions, security model |
 | [Game server](docs/teknik/OYUN_SUNUCUSU.md) | WebSocket server and deployment |
-| [28 Art prompts (V19)](docs/28_GORSEL_PROMPTLARI_V19.md) | chests, admin panel art and the remaining icons |
+| [30 Art list 2027](docs/30_GORSEL_LISTESI_2027.md) | every asset still drawn by code or borrowed, with ready prompts |
 | [23 Promo kit](docs/23_TANITIM.md) | key-art prompts and the gameplay trailer pipeline |
 | [26 UI/UX and gameplay research](docs/26_UI_UX_ARASTIRMA.md) | 125 sources by topic, findings and what was applied in the game |
 | [Release guide](docs/teknik/YAYIN.md) | versions, store signing, server, Supabase, store checklist |

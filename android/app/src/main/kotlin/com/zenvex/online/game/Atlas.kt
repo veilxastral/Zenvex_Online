@@ -64,7 +64,7 @@ class Atlas private constructor(ctx: Context) {
                 if (a.length() > 7) a.getDouble(7).toFloat() else 1f)
         }
         // Tek tek eklenen eşya simgeleri: v2/ek/<eşya>.png (atlası yeniden paketlemeden). Varsa ödünç simgenin yerine geçer.
-        for (f in am.list("v2/ek").orEmpty()) runCatching {
+        for (f in am.list("v2/ek").orEmpty().filter { it.endsWith(".png") || it.endsWith(".webp") }) runCatching {
             val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             am.open("v2/ek/$f").use { BitmapFactory.decodeStream(it, null, o) }
             val w = o.outWidth; val h = o.outHeight
