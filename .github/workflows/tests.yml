@@ -53,6 +53,8 @@ jobs:
 
   screens:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -84,3 +86,23 @@ jobs:
             android/app/src/test/snapshots/images/**
             android/app/build/reports/tests/**
             android/app/build/test-results/**
+      - name: Görüntüleri dala koy
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          # kalan testlerin kısa özeti
+          import glob, xml.etree.ElementTree as E
+          out = []
+          for f in sorted(glob.glob("android/app/build/test-results/**/*.xml", recursive=True)):
+              r = E.parse(f).getroot()
+              out.append(f"{r.get('name')}: {r.get('tests')} test, {r.get('failures')} kaldı, {r.get('errors')} hata, {r.get('time')} sn")
+              for c in r.iter("testcase"):
+                  for x in list(c.findall("failure")) + list(c.findall("error")):
+                      out.append(f"  KALDI {c.get('name')}: {(x.text or '')[:1500]}")
+          import os
+          os.makedirs("android/app/src/test/snapshots/images", exist_ok=True)
+          open("android/app/src/test/snapshots/images/rapor.txt", "w").write("\n".join(out))
+          PY
+          bash .github/scripts/publish_shots.sh android/app/src/test/snapshots/images ekranlar-arayuz

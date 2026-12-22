@@ -177,3 +177,9 @@ jobs:
         with:
           name: ui-shots-api${{ matrix.api }}
           path: artifacts/
+
+      - name: Görüntüleri dala koy
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish_shots.sh artifacts ekranlar-api${{ matrix.api }}
