@@ -36,6 +36,18 @@ class I18nTest {
         assertEquals("Ayarlar", I18n.t("Ayarlar"))
     }
 
+    /** Sunucunun parçalı kurduğu metinler (klan kaydı, posta): şablonlar doğru eşleşmeli */
+    @Test fun translatesServerTexts() {
+        I18n.install("en", load("en"))
+        val log = com.zenvex.online.ui.clanLogText("Bozkurt depoya 30× wood bıraktı", mapOf("wood" to "Odun"))
+        assertEquals("Bozkurt depoya 30× Odun bıraktı", log)
+        assertEquals("Bozkurt left 30× Wood in the depot", I18n.t(log))
+        assertEquals("Ali muted Veli for 1 hour", I18n.t("Ali, Veli adlı üyeyi 1 saat susturdu"))
+        assertEquals("Clan Level 5: Castle", I18n.t("Klan Seviye 5: Kale"))
+        assertEquals("Blood Moon: Rank 2!", I18n.t("Kan Ayı: 2. Sıra!"))
+        I18n.install("tr", emptyMap())
+    }
+
     @Test fun arabicIsRtlAndOthersAreNot() {
         I18n.install("ar", load("ar"))
         assertTrue(I18n.rtl)

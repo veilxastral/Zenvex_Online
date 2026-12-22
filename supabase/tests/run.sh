@@ -17,8 +17,8 @@ for f in migrations/*.sql; do
   echo "göç: $(basename "$f")"
   PGOPTIONS='-c client_min_messages=warning' q $DB -1 -f "$f"
 done
-# göçler iki kez uygulanınca da bozulmamalı (son göç)
-PGOPTIONS='-c client_min_messages=warning' q $DB -1 -f migrations/20261222_seasons_2027.sql
+# göçler iki kez uygulanınca da bozulmamalı (son göçler)
+PGOPTIONS='-c client_min_messages=warning' q $DB -1 -f migrations/20261222_seasons_2027.sql -f migrations/20261224_clan_quests.sql
 for f in tests/*_test.sql; do
   t=$(basename "$f" _test.sql)
   echo "== $t"

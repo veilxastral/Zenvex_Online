@@ -43,7 +43,7 @@ import org.json.JSONArray
 fun GarageScreen(close: () -> Unit) {
     var tick by remember { mutableIntStateOf(0) }
     val data = remember(tick) { GameSession.ui("garage") }
-    var orders by remember { mutableStateOf(JSONArray()) }
+    var orders by remember { mutableStateOf(JSONArray(com.zenvex.online.net.Supa.canned("zx_vehicle_orders") ?: "[]")) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var busy by remember { mutableStateOf(false) }
     LaunchedEffect(tick) { Account.vehicleOrders { r -> r.onSuccess { orders = it } } }

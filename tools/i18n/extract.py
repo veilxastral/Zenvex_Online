@@ -38,7 +38,7 @@ def translatable(s: str) -> bool:
     if s.strip() in SKIP:
         return False
     # hile/test komutları ve biçim kalıpları (oyuncuya gösterilmez)
-    if re.match(r"^(spawn|item|tp|vehicle|points|level|dog|shot failed)\b", s.strip()) or s.strip() in ("dd.MM HH:mm", "dd.MM.yyyy HH:mm") or s.startswith("bot {0},"):
+    if re.match(r"^(spawn|item|tp|vehicle|points|level|gold|gem|dog|shot failed)\b", s.strip()) or s.strip() in ("dd.MM HH:mm", "dd.MM.yyyy HH:mm") or s.startswith("bot {0},"):
         return False
     if s.startswith("HTTP/1.1") or "zenvex_server" in s or "SB_SERVICE_KEY" in s:
         return False
@@ -182,6 +182,10 @@ def main():
     for f in glob.glob(os.path.join(ROOT, "supabase/functions/*/index.ts")):
         for m in re.finditer(r'error:\s*"([^"]+)"', open(f, encoding="utf-8").read()):
             found.add(m.group(1))
+    # sunucunun parçalı kurduğu metinler (posta, klan kaydı, ünvanlar)
+    for line in open(os.path.join(ROOT, "tools/i18n/server_texts.txt"), encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            found.add(line.strip())
     # çalışma anında baştaki/sondaki boşluklar ayrı tutulur; anahtar kırpılmış metindir
     keys = sorted({s.strip() for s in found if translatable(s)} - {""})
     os.makedirs(OUT, exist_ok=True)

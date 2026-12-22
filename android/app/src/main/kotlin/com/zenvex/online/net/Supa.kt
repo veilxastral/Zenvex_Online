@@ -38,8 +38,13 @@ object Supa {
 
     class RpcError(msg: String) : Exception(msg)
 
+    /** Yalnız ekran testleri: doluysa hiçbir istek ağa çıkmaz, ekranlar ilk karede bu hazır yanıtlarla çizilir (işlev adı → gövde). */
+    internal var preview: Map<String, String>? = null
+    internal fun canned(fn: String): String? = preview?.get(fn)
+
     /** Eşzamanlı çağrı (arka plan iş parçacığında kullan). Dönen gövde ham JSON metnidir. */
     fun rpcSync(fn: String, args: JSONObject = JSONObject()): String {
+        preview?.let { return it[fn] ?: throw RpcError("Sunucuya ulaşılamadı") }
         if (!configured) throw RpcError("Sunucu ayarlanmadı")
         if (!com.zenvex.online.game.Integrity.ok) throw RpcError(com.zenvex.online.game.Integrity.reason)
         val req = Request.Builder()

@@ -626,8 +626,8 @@ internal fun QuestsView(q: JSONObject, back: () -> Unit) {
 
 // =========================================================================== sohbet
 @Composable
-fun ChatPanel(modifier: Modifier = Modifier, onClose: () -> Unit, onPlayer: ((uid: String, name: String) -> Unit)? = null) {
-    var tab by remember { mutableIntStateOf(0) }
+fun ChatPanel(modifier: Modifier = Modifier, onClose: () -> Unit, onPlayer: ((uid: String, name: String) -> Unit)? = null, startTab: Int = 0) {
+    var tab by remember { mutableIntStateOf(startTab) }
     var msg by remember { mutableStateOf("") }
     // oyuncu menüsü yoksa (lobi) adına dokununca doğrudan profil açılır
     var profileOf by remember { mutableStateOf<String?>(null) }

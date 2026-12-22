@@ -77,7 +77,7 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
       - name: Birim testleri ve ekran görüntüleri
         working-directory: android
-        run: ./gradlew :app:recordPaparazziDebug -x cargoBuild --console=plain --continue
+        run: rm -rf app/src/test/snapshots/images && ./gradlew :app:recordPaparazziDebug -x cargoBuild --console=plain --continue
       - uses: actions/upload-artifact@v7
         if: always()
         with:

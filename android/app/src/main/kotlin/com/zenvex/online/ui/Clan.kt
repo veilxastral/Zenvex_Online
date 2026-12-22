@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.Depot
 import com.zenvex.online.game.GameSession
+import com.zenvex.online.net.Supa
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -68,9 +69,9 @@ fun ClanScreen(close: () -> Unit, inGame: Boolean = false) {
 }
 
 @Composable
-private fun NoClanView(changed: () -> Unit) {
-    var list by remember { mutableStateOf<JSONArray?>(null) }
-    var invites by remember { mutableStateOf(JSONArray()) }
+internal fun NoClanView(changed: () -> Unit) {
+    var list by remember { mutableStateOf(Supa.canned("zx_clans")?.let { JSONArray(it) }) }
+    var invites by remember { mutableStateOf(JSONArray(Supa.canned("zx_clan_invites") ?: "[]")) }
     var name by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
         Account.clans { r -> r.onSuccess { list = it } }
@@ -168,8 +169,8 @@ fun ClanEmblem(level: Int, top: Int, size: androidx.compose.ui.unit.Dp = 38.dp, 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ClanView(c: JSONObject, myRank: Int, inGame: Boolean, changed: () -> Unit) {
-    var tab by remember { mutableIntStateOf(0) }
+internal fun ClanView(c: JSONObject, myRank: Int, inGame: Boolean, startTab: Int = 0, changed: () -> Unit) {
+    var tab by remember { mutableIntStateOf(startTab) }
     val tabs = listOf("Genel", "Üyeler", "Depo", "Görevler", "Güçlendirme", "Kayıt")
     Column(Modifier.fillMaxSize()) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -188,12 +189,23 @@ internal fun ClanView(c: JSONObject, myRank: Int, inGame: Boolean, changed: () -
                 4 -> ClanBoosts(c, myRank, changed)
                 else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                     val l = c.optJSONArray("log") ?: JSONArray()
-                    for (i in 0 until l.length()) PT("• " + l.getJSONObject(i).optString("text"), 13.sp, Px.Text, maxLines = 2)
+                    val names = remember { allItems().let { a -> (0 until a.length()).associate { k -> a.getJSONArray(k).let { e -> e.getString(0) to e.getString(1) } } } }
+                    for (i in 0 until l.length()) Row {
+                        PT("•", 13.sp, Px.Sub)
+                        Spacer(Modifier.width(6.dp))
+                        PT(clanLogText(l.getJSONObject(i).optString("text"), names), 13.sp, Px.Text, maxLines = 2)
+                    }
                 }
             }
         }
     }
 }
+
+private val LOG_ITEM = Regex("(\\d+)× ([a-z0-9_]+)")
+
+/** Sunucu kaydı eşyayı kimliğiyle yazar ("30× wood"): oyuncuya adı gösterilir. */
+internal fun clanLogText(s: String, names: Map<String, String>): String =
+    LOG_ITEM.replace(s) { m -> "${m.groupValues[1]}× ${if (m.groupValues[2] == "coin") "Altın" else names[m.groupValues[2]] ?: m.groupValues[2]}" }
 
 @Composable
 private fun ClanOverview(c: JSONObject, myRank: Int, changed: () -> Unit) {

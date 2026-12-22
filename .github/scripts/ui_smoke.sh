@@ -28,7 +28,7 @@ adb shell am force-stop com.zenvex.online
 adb logcat -c
 adb shell am start -W -n com.zenvex.online/.MainActivity --es screen Loading --ez demo true
 mkdir -p artifacts/demo
-timeout 240 adb logcat -v brief -s ZXDEMO:I | while read -r line; do
+timeout 420 adb logcat -v brief -s ZXDEMO:I | while read -r line; do
   case "$line" in
     *"ready "*) n=$(echo "$line" | sed 's/.*ready //' | tr -d '\r'); adb exec-out screencap -p > "artifacts/demo/$n.png" < /dev/null ;;
     *" done"*) break ;;

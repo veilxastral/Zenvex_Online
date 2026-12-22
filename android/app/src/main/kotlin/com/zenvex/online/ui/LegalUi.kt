@@ -175,7 +175,7 @@ private fun NoticeDialog() {
 
 // =========================================================================== şartlar güncellendi
 @Composable
-private fun TermsUpdateDialog() {
+internal fun TermsUpdateDialog() {
     var ok by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     LegalDialogFrame("Kullanım Şartları Güncellendi") {
@@ -340,8 +340,8 @@ fun ColumnScope.LegalPanel() {
 }
 
 @Composable
-private fun PurchasesDialog(close: () -> Unit) {
-    var list by remember { mutableStateOf<JSONArray?>(null) }
+internal fun PurchasesDialog(close: () -> Unit) {
+    var list by remember { mutableStateOf(com.zenvex.online.net.Supa.canned("zx_my_purchases")?.let { JSONArray(it) }) }
     var err by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { Account.myPurchases { r -> r.onSuccess { list = it }.onFailure { err = it.message.orEmpty() } } }
     PxDialog("Satın Almalarım", close, width = 640.dp) {
@@ -370,9 +370,9 @@ private fun PurchasesDialog(close: () -> Unit) {
 }
 
 @Composable
-private fun MyDataDialog(close: () -> Unit) {
+internal fun MyDataDialog(close: () -> Unit) {
     val ctx = LocalContext.current
-    var data by remember { mutableStateOf<JSONObject?>(null) }
+    var data by remember { mutableStateOf(com.zenvex.online.net.Supa.canned("zx_my_data")?.let { JSONObject(it) }) }
     var err by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { Account.myData { r -> r.onSuccess { data = it }.onFailure { err = it.message.orEmpty() } } }
     PxDialog("Sunucudaki Verilerim", close, width = 680.dp) {

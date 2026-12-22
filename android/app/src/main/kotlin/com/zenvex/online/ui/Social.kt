@@ -45,7 +45,7 @@ import org.json.JSONObject
 @Composable
 fun FriendsPanel(modifier: Modifier = Modifier) {
     if (!Account.loggedIn) { PT("Arkadaşlar İçin Hesap Gerekli.", 14.sp, Px.Sub, modifier); return }
-    var data by remember { mutableStateOf(JSONObject()) }
+    var data by remember { mutableStateOf(JSONObject(com.zenvex.online.net.Supa.canned("zx_friends") ?: "{}")) }
     var tick by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf<JSONObject?>(null) }
     var add by remember { mutableStateOf("") }

@@ -213,6 +213,21 @@ fun GameScreen(toLobby: () -> Unit) {
         step("09_menu", Overlay.Menu)
         step("10_settings", Overlay.Settings)
         step("11_chat", Overlay.Chat)
+        cheat("level 25"); cheat("gold 90000"); cheat("gem 900")
+        GameSession.cmd("pass_sync", "season" to 2, "normal" to true, "elite" to false)
+        step("14_pass", Overlay.Pass)
+        step("15_characters", Overlay.Chars, 2600)
+        step("16_merchant", Overlay.Merchant)
+        step("17_garage", Overlay.Garage)
+        step("18_shop", Overlay.Shop)
+        step("19_wizard_map", Overlay.WizardMap)
+        step("20_bench", Overlay.CraftBench)
+        step("21_event", Overlay.Event)
+        step("22_mail", Overlay.Mail)
+        step("23_clan", Overlay.Clan)
+        step("24_ranking", Overlay.Top)
+        step("25_profile", Overlay.Me)
+        step("26_dead", Overlay.Dead)
         overlay = Overlay.None
         cheat("tp deep"); cheat("spawn walker 4 3"); cheat("spawn dog 2 3")
         kotlinx.coroutines.delay(3500)
@@ -550,7 +565,7 @@ private fun QuickSlot(item: JSONObject?, onClick: () -> Unit) {
 
 // =========================================================================== menü
 @Composable
-private fun SideMenu(close: () -> Unit, open: (Overlay) -> Unit, toLobby: () -> Unit) {
+internal fun SideMenu(close: () -> Unit, open: (Overlay) -> Unit, toLobby: () -> Unit) {
     Dim(close) {
         PxPanel(Modifier.width(440.dp).clickable(remember { MutableInteractionSource() }, null) {}, pad = 12.dp) {
             PT(GameSession.server.value.title, 22.sp, Px.Clan, Modifier.align(Alignment.CenterHorizontally))
@@ -580,7 +595,7 @@ private fun SideMenu(close: () -> Unit, open: (Overlay) -> Unit, toLobby: () -> 
 }
 
 @Composable
-private fun DeadDialog(respawned: () -> Unit, toLobby: () -> Unit) {
+internal fun DeadDialog(respawned: () -> Unit, toLobby: () -> Unit) {
     val hard = GameSession.server.value.hardcore
     Dim {
         PxPanel(Modifier.width(380.dp), pad = 14.dp) {
@@ -599,7 +614,7 @@ private fun DeadDialog(respawned: () -> Unit, toLobby: () -> Unit) {
 
 // =========================================================================== köpek
 @Composable
-private fun DogDialog(close: () -> Unit) {
+internal fun DogDialog(close: () -> Unit) {
     var tick by remember { mutableIntStateOf(0) }
     val d = remember(tick) { GameSession.ui("dog") }
     PxDialog("Köpek", close, 520.dp) {

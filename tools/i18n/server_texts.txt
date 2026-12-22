@@ -1,0 +1,68 @@
+# Sunucunun (SQL) yazdığı metinler: posta, klan kaydı, ünvanlar. extract.py okur; {n} değişken parçadır.
+Hoş geldin!
+Zenvex Online'a hoş geldin. Başlangıç hediyen ekte.
+Sistem
+Destek
+Mağaza
+Yönetici
+Tamirci Viktor
+Klan Ligi
+Haftalık Klan Ödülü · #{0}
+Klanın geçen hafta {0}. oldu! En çok katkı verenlerden birisin. Elmaslar hesabına bağlıdır.
+Klan Daveti
+{0} seni klanına davet etti. Klan ekranındaki Davetler bölümünden katılabilirsin.
+Klan Deposundan
+{0} gönderdi
+{0} Hazır!
+Aracın hazır. Anahtarı çantana al, kullanınca aracın yanına gelir. Bozulursa bana getir, onarırım.
+Klan Seviye {0}: {1}
+Klanın {0}. seviyeye ulaştı! Ödülün hesabına bağlıdır, takas edilemez. Üye sınırı: {1}.
+{0} — Günlük Ödül
+{0} günlük ödül
+Destek Talebin #{0} ({1})
+{0}: {1}. Sıra!
+{0}: İlk 10
+{0}: İlk 100
+{0} etkinliğini {1}. sırada bitirdin ({2} puan). Ödülün: {3} (30 gün), {4} elmas ve 30 gün takabileceğin "{5}" unvanı. Tebrikler!
+{0} etkinliğini {1}. sırada bitirdin. Ödülün: 300 elmas, 5 titan parçası, 5 güç iksiri, 10 ilk yardım.
+{0} etkinliğini {1}. sırada bitirdin. Ödülün: 100 elmas ve 5 ilk yardım.
+{0} klanı kurdu
+{0} klana katıldı
+{0} klandan ayrıldı
+{0}, {1} adlı üyeyi klandan attı
+{0}, {1} adlı üyeyi {2} yaptı
+{0} depoya {1} altın yatırdı
+{0} depoya {1}× {2} bıraktı
+{0}, {1} adlı üyeye depodan {2}× {3} gönderdi
+{0}, {1} adlı üyenin susturmasını kaldırdı
+{0}, {1} adlı üyeyi {2} susturdu
+5 dakika
+1 saat
+6 saat
+24 saat
+{0} Kralı
+{0} Şampiyonu
+{0} Savaşçısı
+{0} Devlet Üssü {1}'ü ele geçirdi
+Devlet Üssü {0} kaybedildi: {1} aldı
+Klan {0}. seviyeye ulaştı ({1})
+{0} Hasar güçlendirmesini {1}. seviyeye çıkardı
+{0} Tecrübe güçlendirmesini {1}. seviyeye çıkardı
+{0} Hız güçlendirmesini {1}. seviyeye çıkardı
+Haftalık klan ligi: {0}. sıra! Ödüller en aktif 10 üyeye gönderildi
+Klan görevi bitti: 1000 zombi. Ödül: 5.000 Klan XP
+Klan görevi bitti: 50.000 XP. Depoya 2.000 altın geldi
+Klan görevi bitti: 10 aktif üye. Depoya 5 Can İksiri geldi
+Üye
+Kıdemli Üye
+Yardımcı Lider
+Lider
+Kamp Ateşi
+Barınak
+Karakol
+Sığınak
+Kale
+Hisar
+Lejyon
+Hanedan
+Efsane
