@@ -198,7 +198,7 @@ fun GameScreen(toLobby: () -> Unit) {
         val act = ctx as android.app.Activity
         fun cheat(t: String) = GameSession.cmd("cheat", "text" to t)
         suspend fun step(name: String, o: Overlay, wait: Long = 1800) { overlay = o; kotlinx.coroutines.delay(wait); Demo.shot(act, name) }
-        kotlinx.coroutines.delay(4000)
+        kotlinx.coroutines.delay(8000)
         Demo.shot(act, "01_spawn")
         for (t in listOf("level 6", "potions", "item medkit 4", "item cloth 6", "item tape 4", "item w_katana 1", "dog 3", "points 5")) cheat(t)
         val inv = GameSession.ui("inventory").optJSONArray("slots")

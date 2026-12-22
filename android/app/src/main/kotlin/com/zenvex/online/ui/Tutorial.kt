@@ -162,7 +162,7 @@ fun GuideBubble() {
     rememberTime() // her karede yeniden okunur (HudLayout değerleri Compose durumu değil)
     val msg = com.zenvex.online.game.HudLayout.tutMsg
     val a = com.zenvex.online.game.HudLayout.tutAlpha
-    if (msg.isEmpty() || a <= 0.01f) return
+    if (msg.isEmpty() || a <= 0.01f || com.zenvex.online.game.HudLayout.guideWanted) return   // kontrol rehberinin yazılarını örtmesin
     val diana = com.zenvex.online.game.HudLayout.tutDiana
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         // sol üst kısayol satırının (y ≈ 84-130 dp, işaret etiketi dahil) ve sağ üst para kapsülünün altında: tuşları örtmez

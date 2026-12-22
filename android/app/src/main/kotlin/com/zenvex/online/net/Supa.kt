@@ -38,7 +38,7 @@ object Supa {
 
     class RpcError(msg: String) : Exception(msg)
 
-    /** Yalnız ekran testleri: doluysa hiçbir istek ağa çıkmaz, ekranlar ilk karede bu hazır yanıtlarla çizilir (işlev adı → gövde). */
+    /** Yalnız ekran testleri ve emülatör turu: doluysa hiçbir istek ağa çıkmaz, ekranlar ilk karede bu hazır yanıtlarla çizilir (işlev adı → gövde). */
     internal var preview: Map<String, String>? = null
     internal fun canned(fn: String): String? = preview?.get(fn)
 
@@ -78,6 +78,7 @@ object Supa {
 
     /** Edge function çağrısı (ör. zx-google). Hata gövdesindeki "error" mesajı istisnaya taşınır. */
     fun fnSync(name: String, args: JSONObject): String {
+        if (preview != null) throw RpcError("Sunucuya ulaşılamadı")
         if (!configured) throw RpcError("Sunucu ayarlanmadı")
         val req = Request.Builder()
             .url("${BuildConfig.SB_URL}/functions/v1/$name")

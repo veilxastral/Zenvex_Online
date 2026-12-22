@@ -140,6 +140,7 @@ object Online {
                 }
             }
         }
+        if (Supa.preview != null) { status.value = "Çevrimiçi"; online.value = true; return }   // hazır yanıtlar: canlı kanala bağlanma
         val onStatus = { s: String -> main.post { status.value = s; online.value = s == "Çevrimiçi" }; Unit }
         val gs = Account.gameServer
         channel = if (gs.isNotEmpty() && Account.loggedIn && Session.sid.isNotEmpty()) {

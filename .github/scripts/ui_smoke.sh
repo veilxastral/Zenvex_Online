@@ -16,9 +16,23 @@ sleep 20
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
 adb logcat -c
 
+WHY='ANR in|am_anr|Killing [0-9]|am_kill|am_proc_died|has died|Force finishing|FATAL|Fatal signal|backtrace|#0[0-9] pc|AndroidRuntime|panicked|lowmemorykiller|am_crash|WIN DEATH'
+# uygulamayı açar; yavaş emülatörde sistem öldürürse nedenini yazıp yeniden dener
+launch() {
+  for i in 1 2 3; do
+    adb shell am start -W -n com.zenvex.online/.MainActivity "$@"
+    sleep 6
+    if adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|ResumedActivity:' | grep -q com.zenvex.online; then return 0; fi
+    echo "== açılış $i: uygulama önde değil" >> artifacts/summary.txt
+    adb logcat -b all -d | grep -E "$WHY" | grep -iE 'zenvex|DEBUG|libc|lowmem' | tail -40 >> artifacts/summary.txt
+    adb shell dumpsys activity activities | grep -E 'ResumedActivity' >> artifacts/summary.txt
+  done
+  return 1
+}
+
 # 1) normal açılış: açılış ekranı + lobi
-adb shell am start -W -n com.zenvex.online/.MainActivity
-sleep 12
+launch
+sleep 6
 adb exec-out screencap -p > artifacts/00_lobby.png
 sleep 8
 # ilk açılış bilgilendirmesini kapat (düğme ekranın altında, ortada), lobiyi gör
@@ -31,7 +45,7 @@ adb shell am force-stop com.zenvex.online
 
 # 2) otomatik gösterim: uygulama "ZXDEMO: ready <ad>" yazınca ekranı yakala
 adb logcat -c
-adb shell am start -W -n com.zenvex.online/.MainActivity --es screen Loading --ez demo true --es lang "${DEMO_LANG:-tr}"
+launch --es screen Loading --ez demo true --es lang "${DEMO_LANG:-tr}"
 mkdir -p artifacts/demo
 timeout 420 adb logcat -v brief -s ZXDEMO:I | while read -r line; do
   case "$line" in
@@ -41,6 +55,9 @@ timeout 420 adb logcat -v brief -s ZXDEMO:I | while read -r line; do
 done
 adb exec-out screencap -p > artifacts/99_last.png
 adb logcat -d > artifacts/logcat.txt
-grep -E "ZXDEMO|FATAL|AndroidRuntime|libzenvex|panicked" artifacts/logcat.txt > artifacts/summary.txt || true
+grep -E "ZXDEMO|libzenvex|$WHY" artifacts/logcat.txt | tail -200 >> artifacts/summary.txt || true
 ls -la artifacts artifacts/demo || true
+# eksik tur yeşil görünmesin (görüntüler yine de dala konur)
+n=$(ls artifacts/demo/*.png 2>/dev/null | wc -l)
+[ "$n" -ge 24 ] || { echo "Tur eksik: $n ekran"; exit 1; }
 exit 0

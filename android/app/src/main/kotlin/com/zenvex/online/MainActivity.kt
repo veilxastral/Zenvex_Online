@@ -46,18 +46,21 @@ class MainActivity : ComponentActivity() {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+        // otomatik gösterim yalnız hata ayıklama sürümünde (yayın sürümünde çevrimdışı oynamaya kapı açmasın);
+        // GameSession.init'ten önce: gösterim komutları (hile) yalnız bu bayrakla açılır
+        com.zenvex.online.ui.Demo.on = BuildConfig.DEBUG && intent?.getBooleanExtra("demo", false) == true
+        if (com.zenvex.online.ui.Demo.on) com.zenvex.online.ui.Demo.prepare(this)
         com.zenvex.online.game.Integrity.check(this)
         Settings.load(this)
         com.zenvex.online.game.Thermal.init(this)
         com.zenvex.online.game.Legal.init(this)
         Account.init(this)
+        if (com.zenvex.online.ui.Demo.on) com.zenvex.online.ui.Demo.login()
         if (Account.loggedIn) runCatching { com.zenvex.online.game.Notifier.schedule(this) }
         GameSession.init(this)
         // 3B karakter/silah/araç modelleri arka planda yüklenir (oyuna girene dek hazır)
         com.zenvex.online.game.Model3D.init(this)
         Audio.init(this)
-        // otomatik gösterim yalnız hata ayıklama sürümünde (yayın sürümünde çevrimdışı oynamaya kapı açmasın)
-        com.zenvex.online.ui.Demo.on = BuildConfig.DEBUG && intent?.getBooleanExtra("demo", false) == true
         if (com.zenvex.online.ui.Demo.on) intent?.getStringExtra("lang")?.let { com.zenvex.online.game.I18n.load(this, it) }
 
         setContent {

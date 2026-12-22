@@ -124,7 +124,9 @@ object Account {
         }
 
     fun viewProfile(name: String, done: (Result<JSONObject>) -> Unit) =
-        Supa.rpc("zx_profile_view", JSONObject().put("p_name", name)) { r -> done(obj(r)) }
+        Supa.rpc("zx_profile_view", JSONObject().put("p_name", name)) { r ->
+            done(obj(r.mapCatching { if (it.trim() == "null") throw Supa.RpcError("Oyuncu bulunamadı") else it }))
+        }
 
     fun topPlayers(kind: String, done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_top2", JSONObject().put("p_kind", kind)) { r -> done(arr(r)) }
 

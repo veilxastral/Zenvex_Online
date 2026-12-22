@@ -19,6 +19,32 @@ object Demo {
     @Volatile var on = false
     private val thread by lazy { HandlerThread("demo-shot").also { it.start() } }
 
+    private var account = -1L
+
+    /**
+     * Gösterim canlı sunucuya hiç bağlanmaz: ekranlar tools/demo/canned.sql'in ürettiği hazır yanıtlarla dolar (uydurma oyuncular).
+     * Görüntüler herkese açık depoya konduğu için gerçek oyuncuların adı ve sohbeti görünmemeli. Dosya yalnız hata ayıklama paketinde.
+     */
+    fun prepare(ctx: android.content.Context) {
+        val fn = HashMap<String, String>()
+        runCatching {
+            val raw = ctx.assets.open("demo/canned.json").bufferedReader().use { it.readText() }
+            val shift = System.currentTimeMillis() - org.json.JSONObject(raw).getLong("at")
+            // zaman damgaları (13 haneli) bugüne taşınır: sezon ve etkinlik sayaçları hep açık görünür
+            val o = org.json.JSONObject(Regex("(?<![0-9])1[789][0-9]{11}(?![0-9])").replace(raw) { (it.value.toLong() + shift).toString() })
+            account = o.getLong("id")
+            val f = o.getJSONObject("fn")
+            for (k in f.keys()) fn[k] = f.get(k).toString()
+        }.onFailure { Log.w("ZXDEMO", it.toString()) }
+        com.zenvex.online.net.Supa.preview = fn
+    }
+
+    fun login() {
+        if (account < 0) return
+        com.zenvex.online.game.Account.previewLogin(account)
+        com.zenvex.online.game.Account.refresh()
+    }
+
     fun dir(act: Activity) = File(act.getExternalFilesDir(null), "demo").also { it.mkdirs() }
 
     /** Pencerenin tamamını (SurfaceView dahil) PNG olarak kaydeder. */
