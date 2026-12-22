@@ -2,6 +2,16 @@
 
 ## Unreleased (V16 — 3D)
 
+- 2027 update:
+  - 12 monthly seasons (Season 2 to 13) and 4 scheduled events run by themselves: rewards, quests, vehicle paint and character skin
+    per season, start and 3-day warning mails, countdown to the next event (docs/31, migration 20261222)
+  - weekly clan quests really pay the rewards shown on screen (migration 20261224); clan log shows item names, not ids
+  - server-written texts (mail, clan log, titles) are translated into all 9 languages; button and tab texts shrink instead of being cut;
+    the pixel font no longer joins "fi" into a shape that reads as "A"
+  - eight missing state effects are drawn by code: shield, base capture ring, blood pool, healing, wind, fire ring, toxic, bomb whistle
+  - gold deposited to the clan depot is signed like a save; the installer never touches busy ports or an existing web server
+  - screenshots of every screen are published to the ekranlar-* branches after each build
+
 - V21 fixes:
   - crafting: the craft screen refreshes every 0.7 s, so materials granted by a quest count without leaving and re-entering; hand
     crafting and the workbench show the same recipe list with the same materials (bench-only recipes say "workbench needed" by hand)
@@ -15,7 +25,7 @@
   - connection: leaving the app for more than 30 s drops the connection (a timer, not instant); signing back in after a drop spawns in the
     starting forest; admin accounts cannot enter the event ranking (migration 20261124)
   - characters: each of the 4 characters has a distinct base stat profile and per-level growth, shown on the character screen
-  - art hooks: assets/ui/btn_skills|btn_chars|btn_crate|skill_<stat>.png are used automatically when present (prompts: docs/29)
+  - art hooks: assets/ui/btn_skills|btn_chars|btn_crate|skill_<stat>.png are used automatically when present (prompts: docs/30)
 
 - V19 legal compliance (Turkey: KVKK, 6502 / Distance Contracts Regulation, 6563, 5651, 5846):
   - one source for all legal texts (supabase/functions/zx-legal/content/legal.json): the app and the public web pages
