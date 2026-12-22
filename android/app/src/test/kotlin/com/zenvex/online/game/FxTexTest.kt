@@ -49,4 +49,37 @@ class FxTexTest {
         val dir = java.io.File("build/game-shots").apply { mkdirs() }
         java.io.FileOutputStream(java.io.File(dir, "fx_tex.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    /** Süren efektlerin zaman şeridi (build/game-shots/fx_loops.png): her satır bir efekt, 8 an. Hiçbiri boş çizilmemeli. */
+    @Test fun loops() {
+        val names = listOf("shield", "capture", "blood_pool", "heal", "wind_ring", "fire_ring", "toxic", "bomb_whistle")
+        val cw = 260; val ch = 230
+        val bmp = Bitmap.createBitmap(cw * 8, ch * names.size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val fx = FxLoop()
+        for ((row, n) in names.withIndex()) for (i in 0 until 8) {
+            val cell = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888)
+            val cc = Canvas(cell); cc.drawColor(0xFF3A5A2C.toInt())
+            val y = if (n == "heal" || n == "fire_ring") ch * 0.72f else ch * 0.52f
+            org.junit.Assert.assertTrue(n, fx.draw(cc, n, cw / 2f, y, if (n == "heal") 150f else 200f, 0.15f + i * 0.17f, 1f, if (n == "capture") i / 7f else i.toFloat()))
+            var drawn = 0
+            for (py in 0 until ch step 3) for (px in 0 until cw step 3) if (cell.getPixel(px, py) != 0xFF3A5A2C.toInt()) drawn++
+            org.junit.Assert.assertTrue("$n boş", drawn > 60)
+            c.drawBitmap(cell, (i * cw).toFloat(), (row * ch).toFloat(), null)
+        }
+        org.junit.Assert.assertFalse(fx.draw(c, "yok", 0f, 0f, 10f, 0f, 1f))
+        val dir = java.io.File("build/game-shots").apply { mkdirs() }
+        java.io.FileOutputStream(java.io.File(dir, "fx_loops.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** Atlas listesindeki ve kodda adı geçen her efekt ekranda karşılığını bulmalı: görseli, FxLoop'u ya da Fx3D karşılığı */
+    @Test fun everyNamedEffectIsDrawn() {
+        val src = java.io.File("src/main/kotlin/com/zenvex/online/game/GameView.kt").readText()
+        val fx3 = java.io.File("src/main/kotlin/com/zenvex/online/game/Fx3D.kt").readText()
+        val loop = java.io.File("src/main/kotlin/com/zenvex/online/game/FxLoop.kt").readText()
+        val one = Regex("\\bfx\\(\"([a-z_]+)\"").findAll(src).map { it.groupValues[1] }.toSet()
+        val live = Regex("drawFxSprite\\(c, \"([a-z_]+)\"").findAll(src).map { it.groupValues[1] }.toSet() + setOf("wind_ring", "fire_ring")
+        for (n in one) org.junit.Assert.assertTrue("fx(\"$n\") çizilmiyor", fx3.contains("\"$n\" ->"))
+        for (n in live) org.junit.Assert.assertTrue("drawFxSprite(\"$n\") çizilmiyor", loop.contains("\"$n\" ->"))
+    }
 }

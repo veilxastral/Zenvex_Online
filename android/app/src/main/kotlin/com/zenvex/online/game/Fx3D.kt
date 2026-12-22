@@ -433,6 +433,11 @@ class Fx3D {
         val u = size
         when (name) {
             "dust" -> dust(x, y, size, g)
+            // ıskalayan atış: yere çarpan küçük toz ve kıvılcım
+            "miss" -> {
+                dust(x, y, size * 0.7f, g)
+                repeat(4) { ps += P(x, y, (rnd.nextFloat() - 0.5f) * u * 5f, -u * (1.5f + rnd.nextFloat() * 2f), 0.2f, 0.2f, 0xFFFFE0A0.toInt(), 62.5f * 0.02f, K.SPARK, g) }
+            }
             "smoke" -> repeat(6) { ps += P(x + (rnd.nextFloat() - 0.5f) * u * 0.4f, y, (rnd.nextFloat() - 0.5f) * 14f, -u * (0.25f + rnd.nextFloat() * 0.3f), 1.4f + rnd.nextFloat() * 1.2f, 2.4f, 0xFF4A4642.toInt(), u * (0.14f + rnd.nextFloat() * 0.1f), K.MIST, g) }
             "sparkle" -> repeat(6) { ps += P(x + (rnd.nextFloat() - 0.5f) * u * 0.7f, y + (rnd.nextFloat() - 0.5f) * u * 0.5f, (rnd.nextFloat() - 0.5f) * 20f, -u * 0.25f, 0.8f + rnd.nextFloat() * 0.7f, 1.5f, 0xFFFFE27A.toInt(), u * (0.05f + rnd.nextFloat() * 0.04f), K.STAR, g, rnd.nextFloat() * 6f) }
             "spark" -> {

@@ -255,7 +255,7 @@ private fun RewardLine(rank: Int, item: String, name: String, sub: String, onCli
 
 /** Süren etkinlik yokken: takvimdeki sıradaki etkinlik ve başlamasına kalan süre. */
 @Composable
-private fun BoxScope.NextEvent(n: JSONObject, now: Long, t: Float, close: () -> Unit) {
+private fun NextEvent(n: JSONObject, now: Long, t: Float, close: () -> Unit) {
     val info = EVENT_INFO[n.optString("next_kind")] ?: EVENT_INFO.values.first()
     SceneBackground(info.art, t, dim = 0.5f)
     Canvas(Modifier.fillMaxSize()) {

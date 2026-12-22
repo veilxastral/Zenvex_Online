@@ -25,7 +25,7 @@ private val KEEP = setOf("world", "props", "items", "npc6", "npcs", "vehicles", 
 class Atlas private constructor(ctx: Context) {
     private val am = ctx.assets
     private val manifest = JSONObject(am.open("v2/manifest.json").bufferedReader().readText())
-    private val pageFiles: List<String>
+    private val pageFiles = ArrayList<String>()
     private val pages = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
     /** sayfanın son kullanıldığı an (ms, [tick] ile ilerler); [trim] uzun süre kullanılmayanları boşaltır */
     private var lastUse = LongArray(0)
@@ -48,8 +48,7 @@ class Atlas private constructor(ctx: Context) {
 
     init {
         val pf = manifest.getJSONArray("pages")
-        pageFiles = List(pf.length()) { pf.getString(it) }
-        lastUse = LongArray(pageFiles.size)
+        for (i in 0 until pf.length()) pageFiles += pf.getString(i)
         val g = manifest.getJSONObject("groups")
         for (k in g.keys()) {
             val a = g.getJSONArray(k)
@@ -64,6 +63,17 @@ class Atlas private constructor(ctx: Context) {
             sprites[k] = Sprite(a.getInt(0), Rect(x, y, x + a.getInt(3), y + a.getInt(4)), a.getDouble(5).toFloat(), a.getDouble(6).toFloat(),
                 if (a.length() > 7) a.getDouble(7).toFloat() else 1f)
         }
+        // Tek tek eklenen eşya simgeleri: v2/ek/<eşya>.png (atlası yeniden paketlemeden). Varsa ödünç simgenin yerine geçer.
+        for (f in am.list("v2/ek").orEmpty()) runCatching {
+            val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            am.open("v2/ek/$f").use { BitmapFactory.decodeStream(it, null, o) }
+            val w = o.outWidth; val h = o.outHeight
+            if (w <= 0 || h <= 0) return@runCatching
+            pageGroup[pageFiles.size] = "items"
+            sprites["i/" + f.substringBeforeLast('.')] = Sprite(pageFiles.size, Rect(0, 0, w, h), w / 2f, h.toFloat(), 36f / maxOf(w, h))
+            pageFiles += "ek/$f"
+        }
+        lastUse = LongArray(pageFiles.size)
         manifest.optJSONObject("fx")?.let { f ->
             for (k in f.keys()) {
                 val m = f.getJSONObject(k)
@@ -208,7 +218,7 @@ class Atlas private constructor(ctx: Context) {
     }
 }
 
-/** Görseli henüz çizilmemiş V11 eşyaları: kendi simgesi atlasa girene dek yakın bir simge (istemler: docs/28_GORSEL_PROMPTLARI_V19.md) */
+/** Görseli henüz çizilmemiş V11 eşyaları: kendi simgesi atlasa girene dek yakın bir simge (istemler: docs/30_GORSEL_LISTESI_2027.md) */
 private val ITEM_STANDIN = mapOf(
     "i/t_axe_stone" to "i/stone", "i/t_axe_iron" to "i/w_knife", "i/t_pick_stone" to "i/stone", "i/t_pick_iron" to "i/scrap",
     "i/v_wheel" to "i/gear", "i/v_engine" to "i/electronics", "i/v_frame_moto" to "i/scrap", "i/v_frame_car" to "i/scrap",

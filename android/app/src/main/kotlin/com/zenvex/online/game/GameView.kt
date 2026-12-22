@@ -713,7 +713,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     fx("muzzle", x1, y1, if (sniper) 95f else 62f, Math.toDegrees(-a + PI / 2).toFloat(), dur = 0.06f, frame = (0..2).random())
                     flashes += Light(x1, y1, 180f, 0xFFFFC870.toInt(), 0.05f, 0.05f)
                     Audio.play(if (sniper) "shot_sniper" else "shot_rifle", near(x1, y1) * 0.8f, 0.9f + Math.random().toFloat() * 0.2f)
-                    if (!e.optBoolean("hit")) { burst(x2, y2 + 40, 4, 0xFF9A8A70.toInt(), 90f, 3f, 0, 0.5f, 120f); fx(if (atlas.fx["miss"] != null) "miss" else "dust", x2, y2 + 30, 60f) }
+                    if (!e.optBoolean("hit")) { burst(x2, y2 + 40, 4, 0xFF9A8A70.toInt(), 90f, 3f, 0, 0.5f, 120f); fx("miss", x2, y2 + 30, 60f) }
                 }
                 "botdown" -> {
                     burst(x, y - 40, 14, 0xFF7A1A14.toInt(), 180f, 4f); fx("dust", x, y, 120f)
@@ -2080,13 +2080,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         stroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(10 * density, 8 * density), time * 20f)
         c.drawCircle(sx, sy, rr, stroke)
         stroke.pathEffect = null
-        if (cap > 0f && atlas.fx["capture"] == null) {
-            stroke.color = 0xFFFFD34A.toInt(); stroke.strokeWidth = 6 * density
-            c.drawArc(sx - rr, sy - rr, sx + rr, sy + rr, -90f, 360f * cap.coerceIn(0f, 1f), false, stroke)
-        }
         c.restore()
-        // V8 ele geçirme halkası: ilerlemeye göre dolan altın halka kareleri
-        if (cap > 0f) drawFxSprite(c, "capture", x, y, rr * 2.1f / scale, 0f, fixedFrame = (cap.coerceIn(0f, 1f) * 5.99f).toInt())
+        // ele geçirme halkası: ilerlemeye göre dolan altın dilimler
+        if (cap > 0f) drawFxSprite(c, "capture", x, y, rr * 2.1f / scale, time, fixedFrame = (cap.coerceIn(0f, 1f) * 5.99f).toInt(), f = cap)
         val poleH = 170f * s
         stroke.color = 0xFF2A2622.toInt(); stroke.strokeWidth = 5 * s; c.drawLine(sx, sy, sx, sy - poleH, stroke)
         stroke.color = 0xFF9A948A.toInt(); stroke.strokeWidth = 2.5f * s; c.drawLine(sx, sy, sx, sy - poleH, stroke)
@@ -2778,7 +2774,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val p = it.next()
             p.t += dt
             if (p.t > 12f) { it.remove(); continue }
-            drawFxSprite(c, "blood_pool", p.x, p.y, p.size, p.t, alpha = (255 * ((12f - p.t) / 3f).coerceIn(0f, 1f) * 0.85f).toInt())
+            drawFxSprite(c, "blood_pool", p.x, p.y, p.size, p.t, alpha = (255 * ((12f - p.t) / 3f).coerceIn(0f, 1f) * 0.85f).toInt(), f = p.x)
         }
     }
 
@@ -3026,7 +3022,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Döngüsel/tek seferlik efekti dünya konumunda çizer (size: dünya pikseli çap). */
-    private fun drawFxSprite(c: Canvas, name: String, wxp: Float, wyp: Float, size: Float, t: Float, rot: Float = 0f, alpha: Int = 255, fixedFrame: Int = -1) {
+    private val fxLoop = FxLoop()
+
+    /** Süren efekt: atlasta görseli varsa kareleri, yoksa koddaki karşılığı ([FxLoop]); [f]: ilerleme (0..1) */
+    private fun drawFxSprite(c: Canvas, name: String, wxp: Float, wyp: Float, size: Float, t: Float, rot: Float = 0f, alpha: Int = 255, fixedFrame: Int = -1, f: Float = 0f) {
+        if (!atlas.has("fx/$name/0")) { fxLoop.draw(c, name, wx(wxp), wy(wyp), size * scale, t, alpha / 255f, f); return }
         val m = atlas.fx[name] ?: return
         val frames = m[0].toInt()
         val fr = if (fixedFrame >= 0) fixedFrame.coerceAtMost(frames - 1) else {

@@ -105,4 +105,5 @@ jobs:
           os.makedirs("android/app/src/test/snapshots/images", exist_ok=True)
           open("android/app/src/test/snapshots/images/rapor.txt", "w").write("\n".join(out))
           PY
+          mkdir -p android/app/build/game-shots && cp -r android/app/build/game-shots android/app/src/test/snapshots/images/oyun
           bash .github/scripts/publish_shots.sh android/app/src/test/snapshots/images ekranlar-arayuz
