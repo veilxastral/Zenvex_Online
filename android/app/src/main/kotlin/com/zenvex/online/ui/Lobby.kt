@@ -396,26 +396,6 @@ fun frameColor(f: String) = when (f) {
     "frame_bronze" -> Color(0xFFCD7F32); "frame_silver" -> Color(0xFFD8DEE6); "frame_gold" -> Pal.Gold; "frame_s1" -> Pal.Red; else -> Color(0xFF4D9BFF)
 }
 
-@Composable
-fun Avatar(ch: Int, frame: Color, size: Dp) {
-    val ctx = LocalContext.current
-    val img = remember(ch) { SpriteCache.get(ctx, "l/${HERO_IDS.getOrElse(ch) { "kaan" }}/0_0") }
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(size).clip(CircleShape).background(Brush.radialGradient(listOf(HERO_COLORS.getOrElse(ch) { Pal.Blue }.copy(alpha = 0.6f), Color(0xFF0A101A))))) {
-            if (img != null) Canvas(Modifier.fillMaxSize()) {
-                // baş-omuz kadrajı
-                val srcH = (img.height * 0.4f).toInt()
-                val k = size.toPx() * 1.25f / srcH
-                val dw = img.width * k
-                drawImage(img, androidx.compose.ui.unit.IntOffset(0, 0), androidx.compose.ui.unit.IntSize(img.width, srcH),
-                    androidx.compose.ui.unit.IntOffset(((this.size.width - dw) / 2).toInt(), (-this.size.height * 0.02f).toInt()),
-                    androidx.compose.ui.unit.IntSize(dw.toInt(), (srcH * k).toInt()), filterQuality = FilterQuality.High)
-            }
-        }
-        FrameRing(frame, Modifier.size(size))
-    }
-}
-
 /** İsim değiştirme (profil düzenleyiciden). */
 @Composable
 fun RenameDialog(close: () -> Unit) {

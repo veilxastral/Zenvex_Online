@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.ScreenOrientation
@@ -119,6 +120,22 @@ class MoreScreensTest {
     @Test fun splash() = shot { SplashScreen {} }
     @Test fun loading() = shot { LoadingScreen {} }
     @Test fun legalWindows() { shot("satinalma") { PurchasesDialog {} }; shot("verilerim") { MyDataDialog {} } }
+
+    /** Bilet kaplamaları: 12 sezonun karakter ve araç kaplaması bilet ekranında boş çıkmamalı */
+    @Test fun seasonSkins() {
+        core()
+        com.zenvex.online.game.Model3D.initSync(paparazzi.context)
+        shot {
+            androidx.compose.foundation.layout.Column(Modifier.padding(12.dp)) {
+                for (k in listOf("sk_s", "vs_s")) androidx.compose.foundation.layout.Row {
+                    for (n in 2..13) androidx.compose.foundation.layout.Column(Modifier.padding(4.dp)) {
+                        SkinPreview("$k%02d".format(n), Modifier.width(60.dp).height(60.dp), 1f, small = true)
+                        PT("$n", 11.sp, Px.Text)
+                    }
+                }
+            }
+        }
+    }
 
     /** Uzun çeviriler (Almanca, Rusça) ve sağdan sola Arapça: tuşlar ve sekmeler kesilmemeli */
     @Test fun languages() {

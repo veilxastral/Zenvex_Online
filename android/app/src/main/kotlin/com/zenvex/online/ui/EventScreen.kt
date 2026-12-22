@@ -228,7 +228,7 @@ internal fun EventView(b: JSONObject?, err: String, now: Long, close: () -> Unit
                             .padding(horizontal = 6.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                             RankMedal(rk, if (rk <= 3) 34.dp else 28.dp)
                             Spacer(Modifier.width(6.dp))
-                            PT(o.optString("name"), 14.sp, if (rk <= 3) rankColor(rk) else Px.Text, Modifier.weight(1f))
+                            PT(o.optString("name"), 14.sp, if (rk <= 3) rankColor(rk) else Px.Text, Modifier.weight(1f), raw = true)
                             PT(fmtL(o.optLong("score")), 14.sp, Px.Clan)
                         }
                     }

@@ -346,8 +346,8 @@ private fun OpenButton(label: String, price: Int, ribbon: String?, enabled: Bool
 fun SkinPreview(id: String, modifier: Modifier, t: Float, small: Boolean = false) {
     val ctx = LocalContext.current
     val vehicle = id.startsWith("vs_")
-    val key = if (vehicle) "x/car" else "l/kaan/0_0"
-    val img = remember(key) { SpriteCache.get(ctx, key) ?: SpriteCache.get(ctx, if (vehicle) "v/car/2" else "h/kaan/idle_0_0") }
+    // karakterin 2B resmi kalmadı (V18): kaplama, oyundaki 3B modelin portresi üstünde gösterilir
+    val img = if (vehicle) remember { SpriteCache.get(ctx, "x/car") } else rememberPortrait("kael")
     val mtx = remember(id) { Skins.matrix(id)?.let { ColorFilter.colorMatrix(ColorMatrix(it)) } }
     val rar = com.zenvex.online.game.Skins.trail(id) != 0
     Box(modifier.clip(RoundedCornerShape(3.dp)).background(Brush.radialGradient(listOf(if (rar) LEG.copy(alpha = 0.35f) else EPIC.copy(alpha = 0.3f), Color(0xFF10101C))))
