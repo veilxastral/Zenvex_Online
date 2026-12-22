@@ -88,7 +88,31 @@ A pixel-art character select icon: three hero silhouettes in a row (the middle o
 A pixel-art diamond chest icon: a dark blue steel chest with silver trim, lid slightly open, brilliant cyan diamonds spilling and glowing from inside. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-## 3. İsteğe bağlı: 12 sezon çerçevesi
+## 3. Öncelikli: 4 dünya nesnesi
+
+Bunlar yerinde duruyor ama eski, düz bir çizimden kalma; yanlarındaki piksel nesnelerin tarzına uymuyor.
+
+### `stall` (Pazar tezgâhı): başlangıç kampının tam girişinde, oyuncunun gördüğü ilk nesnelerden
+```
+a survivor market stall: rough wooden counter with crates of canned food, bottles and vegetables, torn faded blue striped canvas awning on crooked poles, a small lantern hanging from one pole. high quality detailed pixel-art style game sprite, isometric three-quarter view, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, worn post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no people, no watermark, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `lamp` (Sokak lambası): şehir yolları
+```
+a tall rusty street lamp post, bent slightly, cracked glass lamp head, peeling grey paint, a little moss at the concrete base. high quality detailed pixel-art style game sprite, isometric three-quarter view, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, worn post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no people, no watermark, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `barrel` (Trafik varili): şehir yolları
+```
+a dented orange plastic traffic barrel with two dirty white reflective bands, scratches and mud, a crack on one side. high quality detailed pixel-art style game sprite, isometric three-quarter view, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, worn post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no people, no watermark, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `wall_z` (Duvarın dikey parçası): `wall_x` ile aynı duvarın yandan görünüşü
+```
+a ruined brick wall segment seen from its narrow end running away from the viewer, mossy broken bricks and a rusty corrugated metal patch, matching a mossy red brick ruin wall. high quality detailed pixel-art style game sprite, isometric three-quarter view, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, worn post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no people, no watermark, no shadow on the background, flat solid #00FF00 green background
+```
+
+## 4. İsteğe bağlı: 12 sezon çerçevesi
 
 Çerçeveler şu an sezon renkleriyle kodla çiziliyor. Görsel gelirse o kullanılır, hareketli efekt üstünde kalır.
 **Ortası yeşil kalmalı** (oraya oyuncu fotoğrafı gelir). Sıra acele değil: her biri kendi ayından önce yeter.
@@ -153,14 +177,14 @@ mossy black bog wood with twisted roots, small teal fireflies and hanging swamp 
 midnight blue steel with golden stars, a clock face crest at the top center showing no numbers. square game avatar frame border, high quality detailed pixel-art style, thick ornate border only, the whole center is empty flat solid #00FF00 green, the outside is flat solid #00FF00 green, symmetrical, border thickness about 12 percent, bold dark outline, light from the top-left, no text, no letters, no numbers, no watermark
 ```
 
-## 4. İsteğe bağlı: oyun logosu (`logo_wordmark`)
+## 5. İsteğe bağlı: oyun logosu (`logo_wordmark`)
 
 Şu an yazıyla çiziliyor. Görsel üretenler yazıyı bozabildiği için harfleri kontrol et.
 ```
 game title logo, the words "ZENVEX ONLINE" in heavy cracked metal pixel-art letters, orange ember glow from inside the cracks, claw scratch across the letters, wide horizontal composition, bold dark outline, no other text, flat solid #00FF00 green background
 ```
 
-## 5. İsteğe bağlı: 22 yetenek ağacı simgesi
+## 6. İsteğe bağlı: 22 yetenek ağacı simgesi
 
 Şu an kodla çizilen simgeler var.
 
@@ -274,7 +298,7 @@ A pixel-art skill icon: yuvarlanmada dokunulmazlık: hayalet gibi parlayan beyaz
 A pixel-art tree root icon: a glowing white-gold crystal core with four colored rays (red, blue, green, yellow) radiating outward. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-## 6. En son: yönetici paneli (oyuncular görmez)
+## 7. En son: yönetici paneli (oyuncular görmez)
 
 ### `admin_nav_home`
 ```
