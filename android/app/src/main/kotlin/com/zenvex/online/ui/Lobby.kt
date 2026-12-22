@@ -381,11 +381,14 @@ private val NEWS: List<List<Pair<String, String>>> = listOf(
         "Klan" to "Klan seviyesi arttıkça üye sınırı, güçlendirmeler ve klan ödülleri açılır. Ele geçirilen üsler klana dakikada XP kazandırır.",
     ),
     listOf(
+        "Her Ay Yeni Sezon" to "2027 boyunca her ayın ilk günü yeni bir sezon başlar: 30 kademelik bilet, sezona özel görev, karakter kaplaması ve araç boyası. Ay bitmeden ödüllerini al.",
+        "Yılın Dört Etkinliği" to "Ocakta Üs Fırtınası, nisanda Sürü Lideri, temmuzda Titan Avı, ekimde Kan Ayı. Her biri 14 gün sürer; etkinlik ekranı sıradakine kalan süreyi gösterir.",
+        "Klan Görevleri" to "Haftalık klan görevleri tamamlanınca klan XP'si, altın ve iksirler kendiliğinden klana eklenir.",
         "Canlı NPC'ler" to "Marco, Silas, Elena, Viktor, Jack, Aldric, Diana ve üs askerleri artık 3B: yaklaşınca sana döner ve konuşur.",
         "Her Şeyin Canı Var" to "Silah, alet, zırh, yüzük ve kolye kullandıkça yıpranır (çantalar kırılmaz): yuvanın altındaki çubuk kalan canı, eşyaya dokununca yüzdesi görünür. Kırık eşya onarılana dek işe yaramaz; tezgâhta ya da Tamirci Viktor'da onar.",
         "Araçların Canı" to "Araba 500, motosiklet 200 can. Sürerken araç hasarı üstlenir ve yavaşça aşınır; patlarsa araba 60, motosiklet 30 saniye sonra yeniden çağrılır.",
         "Daha Düzenli Ekran" to "Üstteki yazılar artık sırayla gelir, üst üste binmez. Altın ve elmas tek kapsülde, şarjör tuşu saldırı çemberinin yanında. Etkinlikler 10. seviyede açılır.",
-        "Aletler Elde Çalışır" to "Balta ve kazma yalnız elindeyken güçlü vurur (taş 50, demir 100). El Baltası kalktı; öğretici artık bıçak yaptırır.",
+        "Aletler Elde Çalışır" to "Balta ve kazma yalnız elindeyken güçlü vurur (taş 50, demir 100). El Baltası kalktı; öğretici artık sopa yaptırır.",
         "Güvenli Takas" to "Ekipman dayanıklılığıyla takas edilir; karşı teklif değişince onay 3 saniye bekler, onayından sonra teklif değişirse takas tamamlanmaz.",
     ),
 )

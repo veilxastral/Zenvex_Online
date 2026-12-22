@@ -87,7 +87,7 @@ jobs:
             android/app/build/reports/tests/**
             android/app/build/test-results/**
       - name: Görüntüleri dala koy
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
