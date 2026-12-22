@@ -19,9 +19,15 @@ Her derlemede iki tür görüntü alınır ve ayrı dallara konur; telefondan Gi
 | Dal | İçerik |
 |---|---|
 | `ekranlar-arayuz` | Bütün arayüz ekranları, hazır örnek verilerle |
-| `ekranlar-oyun` | Oyun sahneleri, bölgeler, yaratıklar, silahlar, araçlar, efektler |
+| `ekranlar-sahne` | Kamp, bölgeler, üs, liman, araç, inşa, haritalar |
+| `ekranlar-yaratik` | Bölge yaratıkları, Titan, etkinlik silahları |
+| `ekranlar-efekt` | Kahramanlar, araçlar ve efektler |
+| `ekranlar-dovus` | Silah ve alet animasyonları kare kare |
+| `ekranlar-oynanis` | Kısa oynanış dizileri: sürü, roket, kovalamaca, Titan, buz |
 | `ekranlar-api28` | Android 9 emülatöründe gerçek oyun turu, Türkçe |
 | `ekranlar-api35` | Android 15 emülatöründe gerçek oyun turu, İngilizce |
+
+Emülatör turu canlı sunucuya bağlanmaz; ekranlardaki oyuncular uydurmadır (`tools/demo/canned.sql`).
 
 Kapsam:
 
