@@ -130,6 +130,7 @@ fun LoadingScreen(back: () -> Unit = {}, done: () -> Unit) {
     val tip = remember { TIPS.random() }
     LaunchedEffect(attempt) {
         err = null; p = 0f
+        if (com.zenvex.online.net.Supa.preview != null) return@LaunchedEffect   // görüntü testi: oturum ve ağ yok
         // 1) sunucu oturumu: kayıt sunucudan gelir; bağlantı / bakım / yasak varsa oyuna girilmez
         // otomatik gösterim (yalnız hata ayıklama sürümü): oturumsuz, cihazdaki kayıtla
         val data = if (Demo.on) null else kotlinx.coroutines.suspendCancellableCoroutine<String?> { c ->
