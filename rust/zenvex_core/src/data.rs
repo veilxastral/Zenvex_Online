@@ -1429,10 +1429,10 @@ pub const DAILY_POOL: &[QuestDef] = &[
         pass_xp: 200,
     },
     QuestDef {
-        id: "d_crate",
-        title: "6 sandık aç",
-        kind: QuestKind::Crate,
-        goal: 6,
+        id: "d_run",
+        title: "12 Koşucu Zombi öldür",
+        kind: QuestKind::KillType(1),
+        goal: 12,
         gold: 140,
         xp: 200,
         pass_xp: 250,
@@ -1459,22 +1459,10 @@ pub const DAILY_POOL: &[QuestDef] = &[
 
 // --------------------------------------------------------------------------- sezon / pass
 pub const PASS_TIERS: u32 = 30;
-/// Kademe başı XP: 1-10 → 1.000, 11-20 → 2.000, 21-30 → 5.000 (toplam 80.000)
-pub fn pass_tier_xp(tier: u32) -> u32 {
-    match tier {
-        0..=10 => 1000,
-        11..=20 => 2000,
-        _ => 5000,
-    }
-}
-/// Bu kademeye ulaşmak için gereken toplam XP
-pub fn pass_xp_for(tier: u32) -> u32 {
-    (1..=tier.min(PASS_TIERS)).map(pass_tier_xp).sum()
-}
 /// Premium bilet: anında bu kadar kademe XP'si
 pub const PASS_PREMIUM_XP: u32 = 10_000;
 
-/// (kademe, ücretsiz ödül, premium ödül) — ödül biçimi: "eşya:adet" | "gold:n" | "gem:n" | "cos:kozmetik"
+/// Sezon 1 tablosu; aylık sezonlar `seasons.rs` içinde. (kademe, ücretsiz ödül, premium ödül) — ödül biçimi: "eşya:adet" | "gold:n" | "gem:n" | "cos:kozmetik"
 /// Elmas ödülleri sunucudan onaylanır (supabase _zx_pass_gems ile aynı tablo). Ücretsiz yol 150, premium 900 elmas;
 /// premium yolda 30 karakter kartı, 25'te Kanlı Ay Kılıcı görünümü, 30'da Sezon 1 Kanatları.
 pub const PASS_REWARDS: &[(u32, &str, &str)] = &[
@@ -1517,7 +1505,7 @@ pub const WEEKLY_POOL: &[QuestDef] = &[
     QuestDef { id: "w_dog", title: "60 Zombi Köpek Öldür", kind: QuestKind::KillType(2), goal: 60, gold: 800, xp: 1400, pass_xp: 1000 },
     QuestDef { id: "w_soldier", title: "25 Asker Etkisiz Bırak", kind: QuestKind::Soldier, goal: 25, gold: 1200, xp: 2000, pass_xp: 1500 },
     QuestDef { id: "w_base", title: "2 Devlet Üssü Ele Geçir", kind: QuestKind::BaseCap, goal: 2, gold: 1500, xp: 2500, pass_xp: 2000 },
-    QuestDef { id: "w_crate", title: "30 Sandık Aç", kind: QuestKind::Crate, goal: 30, gold: 700, xp: 1200, pass_xp: 1000 },
+    QuestDef { id: "w_mine", title: "60 Kaya Kır", kind: QuestKind::Mine, goal: 60, gold: 700, xp: 1200, pass_xp: 1000 },
     QuestDef { id: "w_craft", title: "25 Eşya Üret", kind: QuestKind::Craft, goal: 25, gold: 700, xp: 1200, pass_xp: 1000 },
     QuestDef { id: "w_titan", title: "1 Titan Yen", kind: QuestKind::KillType(7), goal: 1, gold: 2000, xp: 3000, pass_xp: 2000 },
 ];
@@ -1529,7 +1517,7 @@ pub const SEASON_QUESTS: &[QuestDef] = &[
     QuestDef { id: "s_base", title: "15 Devlet Üssü Ele Geçir", kind: QuestKind::BaseCap, goal: 15, gold: 3000, xp: 9000, pass_xp: 5000 },
     QuestDef { id: "s_soldier", title: "300 Asker Etkisiz Bırak", kind: QuestKind::Soldier, goal: 300, gold: 3000, xp: 9000, pass_xp: 4000 },
     QuestDef { id: "s_craft", title: "200 Eşya Üret", kind: QuestKind::Craft, goal: 200, gold: 3000, xp: 6000, pass_xp: 3000 },
-    QuestDef { id: "s_crate", title: "300 Sandık Aç", kind: QuestKind::Crate, goal: 300, gold: 3000, xp: 6000, pass_xp: 3000 },
+    QuestDef { id: "s_mine", title: "300 Kaya Kır", kind: QuestKind::Mine, goal: 300, gold: 3000, xp: 6000, pass_xp: 3000 },
     QuestDef { id: "s_chop", title: "1.000 Ağaç Kes", kind: QuestKind::Chop, goal: 1000, gold: 3000, xp: 6000, pass_xp: 3000 },
     QuestDef { id: "s_level", title: "Seviye 30'a Ulaş", kind: QuestKind::Level, goal: 30, gold: 3000, xp: 0, pass_xp: 4000 },
 ];
@@ -1542,23 +1530,25 @@ pub struct SkinDef {
     pub kind: &'static str,
     pub rarity: u8,
     pub desc: &'static str,
+    /// 0: Elmas Sandığı; değilse yalnız o sezonun biletinden çıkar
+    pub season: u32,
 }
 
 pub const SKINS: &[SkinDef] = &[
-    SkinDef { id: "sk_night", name: "Gece Avcısı", kind: "char", rarity: 3, desc: "Gece mavisi zırh, yıldız tozu izi bırakır." },
-    SkinDef { id: "sk_blood", name: "Kan Ayı Savaşçısı", kind: "char", rarity: 3, desc: "Kızıl ayın lanetiyle kaplı zırh, kor parçacıkları saçar." },
-    SkinDef { id: "sk_frost", name: "Buz Kurdu", kind: "char", rarity: 3, desc: "Buzul rüzgârıyla dövülmüş zırh, kar taneleri döker." },
-    SkinDef { id: "sk_gold", name: "Altın Savaşçı", kind: "char", rarity: 3, desc: "Saf altın kaplama, her adımda ışıldar." },
-    SkinDef { id: "sk_toxic", name: "Zehir Uzmanı", kind: "char", rarity: 2, desc: "Toksik bölgede hayatta kalanların yeşil zırhı." },
-    SkinDef { id: "sk_shadow", name: "Gölge", kind: "char", rarity: 2, desc: "Karanlıkta kaybolan kömür siyahı zırh." },
-    SkinDef { id: "vs_gold", name: "Altın Kaplama", kind: "vehicle", rarity: 3, desc: "Motor ve araban altın kaplanır, sürerken parıldar." },
-    SkinDef { id: "vs_flame", name: "Alev Desenli", kind: "vehicle", rarity: 3, desc: "Kızgın alev boyası, egzozdan kıvılcım saçar." },
-    SkinDef { id: "vs_camo", name: "Kamuflaj", kind: "vehicle", rarity: 2, desc: "Askerî kamuflaj boyası." },
-    SkinDef { id: "vs_neon", name: "Neon", kind: "vehicle", rarity: 2, desc: "Gece parlayan neon boya." },
+    SkinDef { id: "sk_night", name: "Gece Avcısı", kind: "char", rarity: 3, desc: "Gece mavisi zırh, yıldız tozu izi bırakır.", season: 0 },
+    SkinDef { id: "sk_blood", name: "Kan Ayı Savaşçısı", kind: "char", rarity: 3, desc: "Kızıl ayın lanetiyle kaplı zırh, kor parçacıkları saçar.", season: 0 },
+    SkinDef { id: "sk_frost", name: "Buz Kurdu", kind: "char", rarity: 3, desc: "Buzul rüzgârıyla dövülmüş zırh, kar taneleri döker.", season: 0 },
+    SkinDef { id: "sk_gold", name: "Altın Savaşçı", kind: "char", rarity: 3, desc: "Saf altın kaplama, her adımda ışıldar.", season: 0 },
+    SkinDef { id: "sk_toxic", name: "Zehir Uzmanı", kind: "char", rarity: 2, desc: "Toksik bölgede hayatta kalanların yeşil zırhı.", season: 0 },
+    SkinDef { id: "sk_shadow", name: "Gölge", kind: "char", rarity: 2, desc: "Karanlıkta kaybolan kömür siyahı zırh.", season: 0 },
+    SkinDef { id: "vs_gold", name: "Altın Kaplama", kind: "vehicle", rarity: 3, desc: "Motor ve araban altın kaplanır, sürerken parıldar.", season: 0 },
+    SkinDef { id: "vs_flame", name: "Alev Desenli", kind: "vehicle", rarity: 3, desc: "Kızgın alev boyası, egzozdan kıvılcım saçar.", season: 0 },
+    SkinDef { id: "vs_camo", name: "Kamuflaj", kind: "vehicle", rarity: 2, desc: "Askerî kamuflaj boyası.", season: 0 },
+    SkinDef { id: "vs_neon", name: "Neon", kind: "vehicle", rarity: 2, desc: "Gece parlayan neon boya.", season: 0 },
 ];
 
 pub fn skin(id: &str) -> Option<&'static SkinDef> {
-    SKINS.iter().find(|s| s.id == id)
+    crate::seasons::all_skins().find(|s| s.id == id)
 }
 
 /// Elmas Sandığı fiyatı (1 ve 10 açılış)

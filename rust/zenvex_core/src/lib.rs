@@ -13,6 +13,7 @@ pub mod inventory;
 pub mod progress;
 pub mod rng;
 pub mod rpg;
+pub mod seasons;
 pub mod story;
 pub mod talk;
 pub mod pet;

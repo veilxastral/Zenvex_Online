@@ -982,9 +982,18 @@ impl Progress {
             self.quests.weekly = (0..4).map(|k| (data::WEEKLY_POOL[(week as usize * 3 + k * 2) % n].id.to_string(), 0, false)).collect();
             self.quests.weekly.dedup_by(|a, b| a.0 == b.0);
         }
-        if self.quests.season.len() != data::SEASON_QUESTS.len() {
-            self.quests.season = data::SEASON_QUESTS.iter().map(|q| (q.id.to_string(), 0, false)).collect();
+        self.fill_season_quests();
+    }
+
+    /// Sezonun görev listesi: eksik görev eklenir, kalkan görev silinir, ilerleme korunur.
+    fn fill_season_quests(&mut self) {
+        let ids = crate::seasons::quest_ids(self.pass.season);
+        if self.quests.season.len() == ids.len() && self.quests.season.iter().zip(&ids).all(|(q, id)| q.0 == *id) {
+            return;
         }
+        let old = std::mem::take(&mut self.quests.season);
+        self.quests.season =
+            ids.iter().map(|id| old.iter().find(|q| q.0 == *id).cloned().unwrap_or_else(|| (id.to_string(), 0, false))).collect();
     }
 
     /// Sunucudaki sezon değiştiyse bilet, ödüller ve sezon görevleri sıfırlanır.
@@ -999,7 +1008,7 @@ impl Progress {
         if !first {
             self.quests.season.clear();
         }
-        self.quests.season = data::SEASON_QUESTS.iter().map(|q| (q.id.to_string(), 0, false)).collect();
+        self.fill_season_quests();
         !first
     }
 
@@ -1008,19 +1017,18 @@ impl Progress {
         let mut done = Vec::new();
         let mut bonus_xp = 0;
         let level = self.level;
-        let lists: [(&mut Vec<(String, u32, bool)>, &[data::QuestDef]); 3] = [
-            (&mut self.quests.daily, data::DAILY_POOL),
-            (&mut self.quests.weekly, data::WEEKLY_POOL),
-            (&mut self.quests.season, data::SEASON_QUESTS),
-        ];
+        let find = |id: &str| -> Option<&'static data::QuestDef> {
+            data::DAILY_POOL.iter().chain(data::WEEKLY_POOL).find(|q| q.id == id).or_else(|| crate::seasons::season_quest(id))
+        };
+        let lists = [&mut self.quests.daily, &mut self.quests.weekly, &mut self.quests.season];
         let mut gold = 0u32;
         let mut pass_xp = 0u32;
-        for (list, pool) in lists {
+        for list in lists {
             for (id, prog, claimed) in list.iter_mut() {
                 if *claimed {
                     continue;
                 }
-                let Some(q) = pool.iter().find(|q| q.id == id) else { continue };
+                let Some(q) = find(id) else { continue };
                 if q.kind == kind {
                     if kind == data::QuestKind::Level {
                         *prog = (*prog).max(level);
@@ -1046,7 +1054,7 @@ impl Progress {
     }
 
     pub fn pass_tier(&self) -> u32 {
-        (1..=data::PASS_TIERS).take_while(|&t| self.pass.xp >= data::pass_xp_for(t)).count() as u32
+        (1..=data::PASS_TIERS).take_while(|&t| self.pass.xp >= crate::seasons::xp_for(self.pass.season, t)).count() as u32
     }
 
     pub fn grant(&mut self, reward: &str) -> String {
@@ -1060,6 +1068,13 @@ impl Progress {
             "gem" => {
                 self.gems += n;
                 format!("+{n} Elmas")
+            }
+            // sezon görünümü: sahiplik sunucuda (zx_pass_claim → skins_owned), burada hemen giyilebilsin diye eklenir
+            "skin" => {
+                if !self.cosmetics.iter().any(|c| c == v) {
+                    self.cosmetics.push(v.to_string());
+                }
+                format!("Yeni Kaplama: {}", data::skin(v).map_or(v, |s| s.name))
             }
             "cos" => {
                 if !self.cosmetics.iter().any(|c| c == v) {
@@ -1213,12 +1228,49 @@ mod tests {
         assert_eq!(o.char_level[0], 4);
     }
 
+    /// Ay değişince bilet ve sezon görevleri sıfırlanır; aynı sezonda ilerleme korunur
+    #[test]
+    fn season_rolls_over() {
+        let mut p = Progress::default();
+        assert!(!p.sync_season(1), "ilk eşitleme sıfırlama sayılmaz");
+        p.pass.xp = 42_000;
+        p.pass.elite = true;
+        p.pass.claimed_free = vec![1, 2, 3];
+        p.quest_event(data::QuestKind::Kill, 50);
+        assert!(p.sync_season(2));
+        assert_eq!((p.pass.season, p.pass.xp, p.pass.elite, p.pass.claimed_free.len()), (2, 0, false, 0));
+        let ids: Vec<&str> = p.quests.season.iter().map(|q| q.0.as_str()).collect();
+        assert_eq!(ids, crate::seasons::quest_ids(2));
+        assert!(p.quests.season.iter().all(|q| q.1 == 0 && !q.2));
+        p.quest_event(data::QuestKind::Kill, 7);
+        assert!(!p.sync_season(2));
+        p.fill_season_quests();
+        assert_eq!(p.quests.season.iter().find(|q| q.0 == "sm_kill").unwrap().1, 7);
+        for s in 3..=13 {
+            assert!(p.sync_season(s));
+            assert!(p.quests.season.iter().any(|q| q.0 == crate::seasons::season(s).unwrap().quest.id));
+        }
+    }
+
+    /// Eski kayıttaki sandık görevi kaya görevine döner, diğerlerinin ilerlemesi kalır
+    #[test]
+    fn old_season_quests_keep_progress() {
+        let mut p = Progress::default();
+        p.pass.season = 1;
+        p.quests.season = vec![("s_kill".into(), 900, false), ("s_crate".into(), 40, false)];
+        p.fill_season_quests();
+        assert_eq!(p.quests.season.len(), data::SEASON_QUESTS.len());
+        assert_eq!(p.quests.season.iter().find(|q| q.0 == "s_kill").unwrap().1, 900);
+        assert!(p.quests.season.iter().all(|q| q.0 != "s_crate"));
+    }
+
     #[test]
     fn pass_tiers_get_harder() {
-        assert_eq!(data::pass_xp_for(10), 10_000);
-        assert_eq!(data::pass_xp_for(20), 30_000);
-        assert_eq!(data::pass_xp_for(30), 80_000);
+        use crate::seasons::xp_for;
+        assert_eq!((xp_for(1, 10), xp_for(1, 20), xp_for(1, 30)), (10_000, 30_000, 80_000));
+        assert_eq!((xp_for(2, 10), xp_for(2, 20), xp_for(2, 30)), (10_000, 25_000, 50_000));
         let mut p = Progress::default();
+        p.pass.season = 1;
         p.pass.xp = 29_999;
         assert_eq!(p.pass_tier(), 19);
         p.pass.xp = 30_000;

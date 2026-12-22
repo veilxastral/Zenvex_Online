@@ -2,10 +2,11 @@
 #[allow(unused_imports)]
 use crate::Hyp;
 use crate::data::{
-    self, ItemKind, CHARACTERS, COSMETICS, ITEMS, PASS_REWARDS, RECIPES,
+    self, ItemKind, CHARACTERS, COSMETICS, ITEMS, RECIPES,
 };
 use crate::game::*;
 use crate::progress::{self, SKILLS};
+use crate::seasons;
 use crate::world;
 use serde_json::{json, Value};
 
@@ -469,11 +470,13 @@ impl Game {
                             "index": g.quests.main + 1, "total": data::MAIN_QUESTS.len() })
                 });
                 json!({ "main": main, "daily": quest_list(&g.quests.daily, data::DAILY_POOL), "weekly": quest_list(&g.quests.weekly, data::WEEKLY_POOL),
-                        "season": quest_list(&g.quests.season, data::SEASON_QUESTS), "story": self.story_json() })
+                        "season": season_quest_list(&g.quests.season), "story": self.story_json() })
             }
             "pass" => {
                 let tier = g.pass_tier();
-                let rewards: Vec<Value> = PASS_REWARDS
+                let sid = g.pass.season;
+                let theme = seasons::season(sid);
+                let rewards: Vec<Value> = seasons::rewards(sid)
                     .iter()
                     .map(|(t, free, prem)| {
                         json!({ "tier": t, "free": reward_json(free), "premium": reward_json(prem),
@@ -481,11 +484,13 @@ impl Game {
                                 "reached": *t <= tier })
                     })
                     .collect();
-                json!({ "season_id": g.pass.season, "tier": tier, "xp": g.pass.xp.saturating_sub(data::pass_xp_for(tier)), "xp_total": g.pass.xp,
-                        "xp_per_tier": data::pass_tier_xp(tier + 1), "tiers": data::PASS_TIERS, "normal": g.pass.normal, "elite": g.pass.elite,
+                json!({ "season_id": sid, "theme": theme.map(|s| json!({ "name": s.name, "color": s.color, "accent": s.accent })),
+                        "xp_steps": [seasons::tier_xp(sid, 1), seasons::tier_xp(sid, 11), seasons::tier_xp(sid, 21)],
+                        "tier": tier, "xp": g.pass.xp.saturating_sub(seasons::xp_for(sid, tier)), "xp_total": g.pass.xp,
+                        "xp_per_tier": seasons::tier_xp(sid, tier + 1), "tiers": data::PASS_TIERS, "normal": g.pass.normal, "elite": g.pass.elite,
                         "gems": g.gems, "rewards": rewards,
                         "daily": quest_list(&g.quests.daily, data::DAILY_POOL), "weekly": quest_list(&g.quests.weekly, data::WEEKLY_POOL),
-                        "season": quest_list(&g.quests.season, data::SEASON_QUESTS) })
+                        "season": season_quest_list(&g.quests.season) })
             }
             "cosmetics" => {
                 let list: Vec<Value> = COSMETICS
@@ -501,7 +506,10 @@ impl Game {
                 json!({ "items": list, "gems": g.gems })
             }
             "skins" => {
-                let list: Vec<Value> = data::SKINS.iter().map(|s| json!({ "id": s.id, "name": s.name, "kind": s.kind, "rarity": s.rarity, "desc": s.desc,
+                let list: Vec<Value> = seasons::all_skins()
+                    // sezon görünümü: yalnız sahip olunan ya da şu anki sezonun biletinde olan listelenir
+                    .filter(|s| s.season == 0 || s.season == g.pass.season || g.cosmetics.iter().any(|c| c == s.id))
+                    .map(|s| json!({ "id": s.id, "name": s.name, "season": s.season, "kind": s.kind, "rarity": s.rarity, "desc": s.desc,
                     "owned": g.cosmetics.iter().any(|c| c == s.id), "equipped": g.skin_char == s.id || g.skin_vehicle == s.id })).collect();
                 json!({ "skins": list, "gems": g.gems, "price": data::CRATE_PRICE, "price10": data::CRATE_PRICE10 })
             }
@@ -1344,8 +1352,8 @@ impl Game {
     }
 
     fn claim_pass(&mut self, tier: u32, premium: bool) -> Result<String, String> {
-        let &(t, free, prem) = PASS_REWARDS
-            .iter()
+        let (t, free, prem) = seasons::rewards(self.progress.pass.season)
+            .into_iter()
             .find(|r| r.0 == tier)
             .ok_or("Kademe yok")?;
         if t > self.progress.pass_tier() {
@@ -1360,13 +1368,13 @@ impl Game {
                 return Err("Zaten alındı".into());
             }
             p.pass.claimed_premium.push(t);
-            Ok(p.grant(prem))
+            Ok(p.grant(&prem))
         } else {
             if p.pass.claimed_free.contains(&t) {
                 return Err("Zaten alındı".into());
             }
             p.pass.claimed_free.push(t);
-            Ok(p.grant(free))
+            Ok(p.grant(&free))
         }
     }
 
@@ -1377,7 +1385,7 @@ impl Game {
             p.pass.elite = true;
             p.pass.xp += data::PASS_PREMIUM_XP;
             // Premium bilet: Sezon 1 çerçevesi
-            if !p.cosmetics.iter().any(|c| c == "frame_s1") {
+            if p.pass.season <= 1 && !p.cosmetics.iter().any(|c| c == "frame_s1") {
                 p.cosmetics.push("frame_s1".into());
             }
         }
@@ -1709,7 +1717,7 @@ impl Game {
                 }
                 _ => {
                     let t = (num(1, 30.0) as u32).min(data::PASS_TIERS);
-                    self.progress.pass.xp = data::pass_xp_for(t);
+                    self.progress.pass.xp = seasons::xp_for(self.progress.pass.season, t);
                     Ok(format!("Sezon Bileti kademesi {t}"))
                 }
             },
@@ -1788,6 +1796,10 @@ fn reward_json(r: &str) -> Value {
         }
         "gem" => {
             json!({ "type": "gem", "id": "gem", "name": "Elmas", "count": v.parse::<u32>().unwrap_or(0), "rarity": 2 })
+        }
+        "skin" => {
+            let s = data::skin(v);
+            json!({ "type": "skin", "id": v, "name": s.map_or(v, |s| s.name), "kind": s.map_or("", |s| s.kind), "count": 1, "rarity": 3 })
         }
         "cos" => {
             let c = COSMETICS.iter().find(|c| c.id == v);
@@ -2110,12 +2122,19 @@ mod v4_tests {
 }
 
 /// Görev listesi görünümü (günlük / haftalık / sezon).
+fn season_quest_list(list: &[(String, u32, bool)]) -> Vec<Value> {
+    list.iter().filter_map(|(id, prog, done)| seasons::season_quest(id).map(|q| quest_json(q, *prog, *done))).collect()
+}
+
+fn quest_json(q: &data::QuestDef, prog: u32, done: bool) -> Value {
+    json!({ "id": q.id, "title": q.title, "goal": q.goal, "progress": prog.min(q.goal), "done": done, "gold": q.gold, "xp": q.xp, "pass_xp": q.pass_xp })
+}
+
 fn quest_list(list: &[(String, u32, bool)], pool: &[data::QuestDef]) -> Vec<Value> {
     list.iter()
         .filter_map(|(id, prog, done)| {
             let q = pool.iter().find(|q| q.id == id)?;
-            Some(json!({ "id": q.id, "title": q.title, "goal": q.goal, "progress": (*prog).min(q.goal), "done": done,
-                         "gold": q.gold, "xp": q.xp, "pass_xp": q.pass_xp }))
+            Some(quest_json(q, *prog, *done))
         })
         .collect()
 }

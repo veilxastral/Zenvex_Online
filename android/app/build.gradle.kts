@@ -1,3 +1,5 @@
+import java.security.KeyStore
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -14,9 +16,9 @@ fun certSha256(c: com.android.build.api.dsl.ApkSigningConfig): String {
     val f = c.storeFile?.takeIf { it.exists() } ?: return ""
     val pw = c.storePassword?.toCharArray()
     val cert = listOf("PKCS12", "JKS").firstNotNullOfOrNull { type ->
-        runCatching { java.security.KeyStore.getInstance(type).apply { f.inputStream().use { load(it, pw) } }.getCertificate(c.keyAlias) }.getOrNull()
+        runCatching { KeyStore.getInstance(type).apply { f.inputStream().use { load(it, pw) } }.getCertificate(c.keyAlias) }.getOrNull()
     } ?: return ""
-    return java.security.MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString("") { "%02X".format(it) }
+    return MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString("") { "%02X".format(it) }
 }
 
 val backendProps = Properties().apply { rootProject.file("../backend.properties").inputStream().use { load(it) } }
