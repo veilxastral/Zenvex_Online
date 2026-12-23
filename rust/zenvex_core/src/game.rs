@@ -757,10 +757,37 @@ impl Game {
         if crate::areas::area_exact(px, py) != Some(area) {
             return;
         }
+        // ağaçlar ve kapılar yeniden kurulurken oyuncu kapalı bir köşede kalabilir: çıkış yoksa bölgenin girişinden başlar
+        if area != crate::areas::HOME && !self.has_way_out(px, py) {
+            (px, py) = crate::areas::hub(area);
+        }
         self.player.x = px;
         self.player.y = py;
         self.drone.x = px;
         self.drone.y = py;
+    }
+
+    /// Bu noktadan yürüyerek en az 400 karoya ulaşılabiliyor mu (duvar ve engellerle çevrili küçük bir cep değil mi)?
+    pub(crate) fn has_way_out(&mut self, x: f32, y: f32) -> bool {
+        let t = world::TILE;
+        let start = ((x / t) as i32, (y / t) as i32);
+        let mut seen = std::collections::HashSet::from([start]);
+        let mut q = vec![start];
+        while let Some((cx, cy)) = q.pop() {
+            if seen.len() >= 400 {
+                return true;
+            }
+            for (dx, dy) in [(1, 0), (0, 1), (-1, 0), (0, -1)] {
+                let n = (cx + dx, cy + dy);
+                let (nx, ny) = ((n.0 as f32 + 0.5) * t, (n.1 as f32 + 0.5) * t);
+                let (mut ax, mut ay) = (nx, ny);
+                if crate::areas::area_exact(nx, ny).is_some() && !seen.contains(&n) && !self.world.resolve(&mut ax, &mut ay, 14.0, true, &mut self.scratch) {
+                    seen.insert(n);
+                    q.push(n);
+                }
+            }
+        }
+        false
     }
 
     pub fn msg(&mut self, t: impl Into<String>) {
@@ -1579,12 +1606,15 @@ impl Game {
         }
         let a = self.rng.range(0.0, TAU);
         let r = self.rng.range(10.0, 40.0);
+        // ağaç gövdesinin ya da duvarın içine düşen eşya alınamıyordu: engelin kenarına itilir
+        let (mut x, mut y) = (x + a.cos() * r, y + a.sin() * r * 0.6);
+        self.world.resolve(&mut x, &mut y, 16.0, true, &mut self.scratch);
         self.drops.push(Drop {
             item: item as u16,
             count,
             dur: crate::inventory::DUR_FULL,
-            x: x + a.cos() * r,
-            y: y + a.sin() * r * 0.6,
+            x,
+            y,
             age: 0.0,
             pop: 0.0,
         });

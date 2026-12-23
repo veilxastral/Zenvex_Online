@@ -32,6 +32,8 @@ pub mod net;
 #[cfg(feature = "oyuncu")]
 pub mod oyuncu;
 mod vehicles;
+#[cfg(test)]
+mod oyun_testleri;
 mod zombies;
 
 pub use game::{Game, Input};

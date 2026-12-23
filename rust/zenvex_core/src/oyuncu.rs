@@ -174,12 +174,50 @@ pub struct Bot {
     sat: bool,
 }
 
+/// Ondalıkların son basamağı dışında aynı mı?
+fn yaklasik(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => {
+            let (x, y) = (x.as_f64().unwrap_or(0.0), y.as_f64().unwrap_or(0.0));
+            (x - y).abs() <= 1e-9 * x.abs().max(1.0)
+        }
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(a, b)| yaklasik(a, b)),
+        (Value::Object(x), Value::Object(y)) => x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| yaklasik(v, w))),
+        _ => a == b,
+    }
+}
+
 impl Bot {
     pub fn new(p: Progress, day: u32, seed: u64) -> Bot {
         let mut g = Game::new(SEED, p, day);
         assert!(!g.cheats_ok, "hile kapalı olmalı");
         g.command(&json!({"cmd":"set_name","name":"Deneme"}).to_string());
         Bot::kur(Oyun::Kendi(Box::new(g)), day, seed)
+    }
+
+    /// Üst seviyeleri denemek için hazır oyuncu: rehber bitmiş, hikâye o seviyeye gelmiş, o seviyede bulunan silah ve zırhla
+    pub fn seviyeden(level: u32, day: u32, seed: u64) -> Bot {
+        let mut p = Progress::default();
+        p.level = level;
+        p.gold = 1500;
+        p.city_entered = level >= 10;
+        p.story.guide = GUIDE.len();
+        p.story.main = MAIN.iter().position(|q| q.min_level > level.saturating_sub(5)).unwrap_or(0);
+        let (w, t) = match level {
+            0..=14 => ("w_knife", "basic"),
+            15..=29 => ("w_uzi", "police"),
+            _ => ("w_ak47", "military"),
+        };
+        p.eq.weapon = w.into();
+        for k in ["helm", "jacket", "pants", "boots", "bag"] {
+            if let Some(s) = p.eq.get_mut(if k == "helm" { "helmet" } else { k }) {
+                *s = format!("{k}_{t}");
+            }
+        }
+        for (id, n) in [("medkit", 6), ("potion_heal", 6), ("bandage", 10), ("antidote", 4)] {
+            p.inv.add(data::item_index(id).unwrap(), n);
+        }
+        Bot::new(p, day, seed)
     }
 
     fn kur(g: Oyun, day: u32, seed: u64) -> Bot {
@@ -465,7 +503,9 @@ impl Bot {
                         continue;
                     }
                     None => {
-                        *self.unreachable.entry(format!("{what}: yol yok")).or_default() += 1;
+                        let (px, py) = (self.g.player.x / TILE, self.g.player.y / TILE);
+                        *self.unreachable.entry(format!("{what}: {px:.0},{py:.0} noktasından yol yok")).or_default() += 1;
+                        self.wait(1.0);
                         self.son_sorun = format!("{what} ({:.0},{:.0}) yol yok", x / TILE, y / TILE);
                         return false;
                     }
@@ -664,8 +704,15 @@ impl Bot {
         let bench = self.g.world.benches.iter().copied().filter(|b| areas::area_at(b.0, b.1) == here)
             .min_by(|a, b| self.dist(a.0, a.1).total_cmp(&self.dist(b.0, b.1)));
         let Some((x, y)) = bench else {
+            // bölgede tezgâh yok: çantadaki tezgâhı kur, o da yoksa malzemesi varsa yap; olmazsa kampa dön (dönüş ucuz)
             self.no_craft_until = self.t + 600.0;
-            *self.unreachable.entry(format!("{}: bölgede tezgâh yok", AREAS[here].name)).or_default() += 1;
+            if self.have("workbench") == 0 && self.can_make("workbench") {
+                self.craft("workbench", 1);
+            }
+            if !(self.have("workbench") > 0 && self.use_id("workbench")) && self.travel(areas::FOREST) {
+                self.no_craft_until = 0.0;
+                self.bench_visit();
+            }
             return;
         };
         if !self.go(x, y, 110.0, "tezgâh", true) {
@@ -711,6 +758,22 @@ impl Bot {
             };
             let extra = self.have(d.id).saturating_sub(keep).min(s.count as u32);
             if extra > 0 && self.cmd(json!({"cmd":"sell","slot":i,"n":extra})).is_ok() {
+                n += 1;
+            }
+        }
+        // hâlâ dolu: silah ve zırhta kullanılmayan malzemenin yığınlarını da sat (ucuzdan başla)
+        let mut order: Vec<(u32, usize)> = (crate::inventory::POCKETS..self.g.progress.inv.slots.len())
+            .filter_map(|i| self.g.progress.inv.slots[i].map(|s| (&ITEMS[s.item as usize], i)))
+            .filter(|(d, _)| d.kind == ItemKind::Material && !matches!(d.id, "scrap" | "leather" | "cloth" | "gear" | "bog_iron" | "circuit_board" | "ice_shard" | "titan_shard" | "dark_crystal"))
+            .map(|(d, i)| (d.value, i))
+            .collect();
+        order.sort_unstable();
+        for (_, i) in order {
+            if self.g.progress.inv.free_slots() >= 8 {
+                break;
+            }
+            let c = self.g.progress.inv.slots[i].map_or(0, |s| s.count);
+            if self.cmd(json!({"cmd":"sell","slot":i,"n":c})).is_ok() {
                 n += 1;
             }
         }
@@ -1376,7 +1439,8 @@ impl Bot {
         self.save_max = self.save_max.max(j.len());
         let p = progress_from_json(&j);
         let j2 = progress_to_json(&p);
-        if j2 != j {
+        let ayni = |a: &str, b: &str| yaklasik(&serde_json::from_str(a).unwrap(), &serde_json::from_str(b).unwrap());
+        if !ayni(&j2, &j) {
             let i = j.bytes().zip(j2.bytes()).position(|(a, b)| a != b).unwrap_or(j.len().min(j2.len()));
             let kes = |s: &str| String::from_utf8_lossy(&s.as_bytes()[i.saturating_sub(70)..(i + 50).min(s.len())]).into_owned();
             let s = format!("kayıt açılınca değişti: {} → {}", kes(&j), kes(&j2));

@@ -21,7 +21,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tohum: [1, 2, 3]
+        include:
+          - { tohum: 1, basla: 1 }
+          - { tohum: 2, basla: 1 }
+          - { tohum: 3, basla: 20 }
+          - { tohum: 4, basla: 30 }
+          - { tohum: 5, basla: 40 }
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -35,5 +40,6 @@ jobs:
           ZX_OYNA_SAAT: ${{ inputs.saat || '300' }}
           ZX_OYNA_SEVIYE: ${{ inputs.seviye || '50' }}
           ZX_OYNA_TOHUM: ${{ matrix.tohum }}
-          ZX_OYNA_DAKIKA: "8"
+          ZX_OYNA_BASLA: ${{ matrix.basla }}
+          ZX_OYNA_DAKIKA: "6"
         run: cargo test -p zenvex_core --release --features oyuncu --test oyna -- --nocapture

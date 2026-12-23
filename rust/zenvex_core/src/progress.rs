@@ -518,7 +518,7 @@ impl Default for Progress {
             mags: Vec::new(),
             character: 0,
             unlocked: [true, false, false, false],
-            char_level: [1; 4],
+            char_level: [1, 0, 0, 0],
             char_xp: [0; 4],
             char_cards: [1, 0, 0, 0],
             char_daily: CharDaily::default(),
