@@ -121,6 +121,10 @@ object I18n {
 
     private fun lookup(core: String, depth: Int): String? {
         exact[core]?.let { return it }
+        // "Seviye Şampiyonu #1": sıra ekli ad, "Seviye {0}" gibi kısa şablonlardan önce denenir
+        val h = core.lastIndexOf(" #")
+        if (h > 0 && core.length > h + 2 && (h + 2 until core.length).all { core[it].isDigit() })
+            exact[core.substring(0, h)]?.let { return it + core.substring(h) }
         if (depth > 2) return null
         for (t in templates) {
             if (t.anchor.isNotEmpty() && !core.contains(t.anchor)) continue
@@ -154,7 +158,7 @@ object I18n {
         return null
     }
 
-    private val SEPS = listOf(" · ", " — ", " | ", ": ", " - ", ", ", " #")
+    private val SEPS = listOf(" · ", " — ", " | ", ": ", " - ", ", ")
 
     @Volatile private var lower: Map<String, String>? = null
     private fun exactCase(core: String): String? {
