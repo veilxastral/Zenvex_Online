@@ -287,7 +287,7 @@ private fun SlimTitle(name: String, rank: Int, size: Float) {
                 val u = ((t * 0.35f + rank * 0.27f) % 1.4f) * (w + 120f) - 60f
                 drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.6f), Color.Transparent), Offset(u - 30f, 0f), Offset(u + 30f, h)))
             }.padding(horizontal = 12.dp, vertical = 2.dp)) {
-            Text(name, style = TextStyle(fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = size.sp, color = Color(0xFF1E1206),
+            Text(I18n.t(name), style = TextStyle(fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = size.sp, color = Color(0xFF1E1206),
                 shadow = Shadow(Color.White.copy(alpha = 0.55f), Offset(0f, 1f), 0f)))
         }
         // parıldayan işaretler: plakanın üst kenarında, sırayla yanıp söner
