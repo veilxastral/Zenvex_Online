@@ -97,6 +97,8 @@ jobs:
       - name: Yerel arka uç ve oyun sunucusu
         run: |
           python3 tools/deneme/arka_uc.py kur
+          # İngilizce turda 2. sezon ve ilk etkinlik oynanır
+          if [ "${{ matrix.ad }}" = tek-en ]; then psql -v ON_ERROR_STOP=1 -d zx_oyna -f tools/deneme/ileri.sql; fi
           nohup python3 tools/deneme/arka_uc.py calis 8000 > arka_uc.log 2>&1 &
           chmod +x paket/zenvex_server
           SB_URL=http://127.0.0.1:8000 SB_SERVICE_KEY=deneme-servis BIND=0.0.0.0:7790 HEALTH_BIND=127.0.0.1:7791 nohup paket/zenvex_server > oyun_sunucusu.log 2>&1 &
@@ -104,6 +106,8 @@ jobs:
           curl -sf -H 'apikey: deneme' -d '{"p_device":""}' http://127.0.0.1:8000/rest/v1/rpc/zx_status
       - name: Oyna
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
@@ -111,7 +115,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory ${{ matrix.sen == 'ikili' && '3072' || '4096' }}
-          script: bash .github/scripts/oyna.sh ${{ matrix.sen }} ${{ matrix.dil }} ${{ matrix.dk }} ${{ matrix.api }}
+          script: ZX_DAL=oyna-${{ matrix.ad }} bash .github/scripts/oyna.sh ${{ matrix.sen }} ${{ matrix.dil }} ${{ matrix.dk }} ${{ matrix.api }}
       - name: Sunucu özeti
         if: always()
         run: |

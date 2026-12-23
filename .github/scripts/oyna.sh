@@ -9,7 +9,12 @@ if [ "$sen" = ikili ]; then
   timeout 300 adb -s emulator-5556 wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done' || { tail -50 ikinci.log; exit 1; }
 fi
 adb devices
+# tur sürerken de görülebilsin: her 3 dakikada bir ara sonuç
+if [ -n "${GITHUB_TOKEN:-}" ] && [ -n "${ZX_DAL:-}" ]; then
+  (while sleep 180; do bash .github/scripts/publish_shots.sh artifacts "$ZX_DAL" >/dev/null 2>&1; done) & ara=$!
+fi
 python3 tools/deneme/emulator.py paket/deneme.apk artifacts "$sen" "$dil" "$dk"
+kill "${ara:-}" 2>/dev/null || true
 adb -s emulator-5556 emu kill || true
 grep -c "SORUN\|COKME" artifacts/rapor.txt || true
 exit 0
