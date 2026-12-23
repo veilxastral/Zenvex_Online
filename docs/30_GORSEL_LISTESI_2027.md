@@ -359,3 +359,31 @@ an administrator emblem badge: a golden heater shield with a stylized crowned ea
 ```
 dark moody command center interior of a post-apocalyptic survivor outpost at night, wall of old CRT monitors showing green radar maps, cables and sandbags, a large wall map with pins, warm amber desk lamp light on the right, cold blue monitor glow on the left, lots of empty dark space in the center for interface panels, painterly pixel-art style, no text, no letters, no people, 2400x1080
 ```
+
+## 8. İsteğe bağlı: 4 zemin dokusu (oyunu oynarken tekrar ettiği belli olanlar)
+
+Aynı adla `assets/v2/ground/<ad>.webp` olur, 512×512, yeşil zemin yok, dört kenarı birbirine uymalı.
+
+### `g_bswamp_alt`
+Kara Bataklık suyu: aynı koyu leke ızgara gibi yan yana tekrar ediyor.
+```
+murky dark teal swamp water with tiny scattered lily pads, thin reeds and faint irregular ripples, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
+```
+
+### `g_city_main`
+Banliyö asfaltı: beyaz yol çizgisi her yerde tekrar ediyor, her yer yol gibi duruyor.
+```
+worn dark blue-gray cracked asphalt without any road markings, fine cracks, small weeds in the cracks, scattered grit, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
+```
+
+### `g_harbor_alt`
+Donmuş Liman buzu: yıldız biçimli çatlak ızgara gibi tekrar ediyor.
+```
+pale blue frozen harbor ice with thin irregular cracks of different lengths, light snow dusting, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
+```
+
+### `g_desert_alt`
+Çöl Otoyolu kurumuş toprağı: aynı taş örgüsü fayans gibi görünüyor.
+```
+dried cracked red desert clay with irregular plates of many sizes, sand in the gaps, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
+```

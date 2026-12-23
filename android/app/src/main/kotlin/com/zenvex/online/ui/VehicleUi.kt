@@ -122,8 +122,8 @@ fun DrawScope.motoGlyph(color: Color, stroke: Float = size.minDimension * 0.07f)
  * soluk = boş/bekleme (koyu ve saydam), parlak = hazır (daha açık). Model henüz hazır değilse eski çizgi siluet gösterilir.
  */
 @Composable
-fun MotoIcon(size: Dp, tint: Color, modifier: Modifier = Modifier) {
-    val img = rememberVehicleIcon("veh_moto")
+fun MotoIcon(size: Dp, tint: Color, modifier: Modifier = Modifier, id: String = "veh_moto") {
+    val img = rememberVehicleIcon(id.ifEmpty { "veh_moto" })
     if (img == null) { Canvas(modifier.size(size)) { motoGlyph(tint) }; return }
     val k = if (tint.alpha > 0.75f) 0.42f else 0.16f
     val filter = remember(k) {
@@ -174,7 +174,7 @@ fun VehRideButton(size: Dp = 50.dp, onEmpty: () -> Unit) {
         Canvas(Modifier.fillMaxSize().padding(3.dp)) {
             if (id.isNotEmpty() && cd <= 0) drawArc(durColor(hp), -90f, 360f * hp / 100f, false, style = Stroke(3.dp.toPx()))
         }
-        MotoIcon(size * 0.62f, if (id.isEmpty()) Color(0x88FFFFFF) else if (cd > 0) Color(0x88FFFFFF) else Color(0xFFF0E6C8))
+        MotoIcon(size * 0.62f, if (id.isEmpty()) Color(0x88FFFFFF) else if (cd > 0) Color(0x88FFFFFF) else Color(0xFFF0E6C8), id = id)
         if (cd > 0) PT("$cd", 14.sp, Color.White, outline = true)
     }
 }

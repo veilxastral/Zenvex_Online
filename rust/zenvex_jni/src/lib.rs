@@ -606,10 +606,10 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_r3dVehicle<'l>(
 #[cfg(feature = "oyuncu")]
 mod oyuncu {
     use super::*;
-    use std::sync::{Arc, OnceLock};
+    use std::sync::{Arc, Mutex};
     use zenvex_core::oyuncu::Kopru;
 
-    static BOT: OnceLock<Arc<Kopru>> = OnceLock::new();
+    static BOT: Mutex<Option<(i64, Arc<Kopru>)>> = Mutex::new(None);
 
     /// Bu karenin girdisi `out`a yazılır; dönüş botun düşünme süresi (µs)
     #[no_mangle]
@@ -623,14 +623,23 @@ mod oyuncu {
     ) -> jint {
         let Some(g) = game(h) else { return 0 };
         let t0 = std::time::Instant::now();
-        let i = BOT.get_or_init(|| zenvex_core::oyuncu::uygulamada(tohum as u64)).kare(g, dt);
+        // tohum değişince yeni bot: kayıt dışarıdan değiştirildiğinde eskisinin yarım kalan işi sürmesin.
+        // Eksi tohum: görev yapmaz, olduğu bölgede avlanır.
+        let bot = {
+            let mut b = BOT.lock().unwrap();
+            if b.as_ref().is_none_or(|(t, _)| *t != tohum) {
+                *b = Some((tohum, zenvex_core::oyuncu::uygulamada(tohum.unsigned_abs(), tohum < 0)));
+            }
+            b.as_ref().unwrap().1.clone()
+        };
+        let i = bot.kare(g, dt);
         let _ = env.set_float_array_region(&out, 0, &[i.move_x, i.move_y, i.atk_x, i.atk_y, i.attacking as u8 as f32]);
         t0.elapsed().as_micros() as jint
     }
 
     #[no_mangle]
     pub extern "system" fn Java_com_zenvex_online_game_Deneme_botOzet<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>) -> jstring {
-        let s = BOT.get().map(|b| b.ozet()).unwrap_or_default();
+        let s = BOT.lock().unwrap().as_ref().map(|b| b.1.ozet()).unwrap_or_default();
         jstr(&mut env, &s)
     }
 }

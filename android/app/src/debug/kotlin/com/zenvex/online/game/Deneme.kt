@@ -36,7 +36,7 @@ object Deneme {
         private set
     private const val TAG = "ZXDENEME"
     private var rol = ""
-    private var tohum = 1L
+    @Volatile private var tohum = 1L
     /** bot girdiyi versin mi (arayüz denenirken durur) */
     @Volatile private var bot = false
     private lateinit var act: Activity
@@ -412,7 +412,8 @@ object Deneme {
     /** Lobiye döner, kaydı yerel arka uçta değiştirir ([x],[y] karo), yeniden girer */
     private suspend fun hazirla(seviye: Int, x: Float, y: Float, silah: String, zirh: String, ek: JSONObject = JSONObject()): Boolean {
         bot = false
-        for (i in 0..3) { if (bul("Genel Sohbet") != null) break; geri() }
+        // lobideyken geri tuşu uygulamadan çıkar: yalnız oyundayken basılır
+        for (i in 0..3) { if (!oyunda || bul("Genel Sohbet") != null) break; geri() }
         oldu()
         // yavaş emülatörde pencere geç açılabilir: lobiye dönene dek yeniden dener
         for (i in 0..5) {
@@ -438,6 +439,7 @@ object Deneme {
         oyunaGir()
         val lv = prof().optInt("level")
         if (lv < seviye) sorun("hazırlanan seviye gelmedi: $lv")
+        tohum = -(kotlin.math.abs(tohum) + 1)  // yeni kayda yeni bot; görev yerine bulunduğu yerde avlanır
         return oyunda
     }
 

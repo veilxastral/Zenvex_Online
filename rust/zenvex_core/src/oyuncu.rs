@@ -108,7 +108,7 @@ impl Kopru {
 }
 
 /// Uygulamada botu başlatır; dönen köprü her karede çağrılır.
-pub fn uygulamada(tohum: u64) -> Arc<Kopru> {
+pub fn uygulamada(tohum: u64, avci: bool) -> Arc<Kopru> {
     let k = Arc::new(Kopru { m: Mutex::new(Sira { oyun: 0, dt: DT, botta: false, girdi: Input::default(), ozet: String::new() }), c: Condvar::new() });
     let k2 = k.clone();
     std::thread::Builder::new().name("zx-oyuncu".into()).stack_size(4 << 20).spawn(move || {
@@ -121,8 +121,12 @@ pub fn uygulamada(tohum: u64) -> Arc<Kopru> {
         };
         let mut b = Bot::kur(Oyun::Uygulama(k2.clone(), ilk as *mut Game), 0, tohum);
         loop {
-            b.housekeeping();
-            b.story();
+            if avci {
+                b.hunt(None, None, 5.0);
+            } else {
+                b.housekeeping();
+                b.story();
+            }
             k2.m.lock().unwrap().ozet = b.ozet();
         }
     }).expect("oyuncu iş parçacığı");

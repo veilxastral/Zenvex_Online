@@ -42,10 +42,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        hideBars()
         // otomatik gösterim yalnız hata ayıklama sürümünde (yayın sürümünde çevrimdışı oynamaya kapı açmasın);
         // GameSession.init'ten önce: gösterim komutları (hile) yalnız bu bayrakla açılır
         com.zenvex.online.ui.Demo.on = BuildConfig.DEBUG && intent?.getBooleanExtra("demo", false) == true
@@ -117,6 +114,18 @@ class MainActivity : ComponentActivity() {
         GameSession.save(cloud = true)
         GameSession.flush()
         Audio.pauseMusic()
+    }
+
+    /** Durum ve gezinme çubukları gizli (kenardan kaydırınca geçici görünür) */
+    private fun hideBars() = WindowInsetsControllerCompat(window, window.decorView).run {
+        systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        hide(WindowInsetsCompat.Type.systemBars())
+    }
+
+    /** Ana ekrandan, bildirimden ya da izin penceresinden dönünce sistem çubukları oyunun üstünde kalmasın */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideBars()
     }
 
     override fun onStop() {

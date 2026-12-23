@@ -3621,10 +3621,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val rr = 64 * d
         val rcx = sw - 16 * d - rr; val rcy = 16 * d + rr
         drawRadar(c, rcx, rcy, rr)
-        // ---- araç durumu
+        // ---- araç durumu: "Araçtan İn" tuşunun altında (sol üstteki tuş sırası bu çubuğun üstünü örtüyordu)
         if (hud[Native.IN_VEHICLE] > 0) {
-            hudBar(c, 16 * d, py0 + 76 * d, 150 * d, 8 * d, hud[Native.VEHICLE_HP], 0xFF60D0FF.toInt(), null, 0f)
-            drawText(c, "Yakıt %${hud[Native.FUEL].roundToInt()}", 16 * d, py0 + 98 * d, 12 * d, 0xFFFFC870.toInt())
+            val vx = btnVehicle.r.centerX(); val vy = btnVehicle.r.bottom + 28 * d
+            hudBar(c, vx - 50 * d, vy, 100 * d, 8 * d, hud[Native.VEHICLE_HP], 0xFF60D0FF.toInt(), null, 0f)
+            drawText(c, "Yakıt %${hud[Native.FUEL].roundToInt()}", vx, vy + 22 * d, 12 * d, 0xFFFFC870.toInt(), true)
         }
         // ---- alt: XP şeridi + koordinat
         val xpv = hud[Native.XP]; val xpn = max(1f, hud[Native.XPNEXT])
