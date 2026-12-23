@@ -53,6 +53,8 @@ object Deneme {
         tohum = act.intent.getStringExtra("tohum")?.toLongOrNull() ?: 1L
         // ayara da yazılır: yalnız I18n yüklenirse ilk ayar kaydında cihaz diline dönülüyordu
         act.intent.getStringExtra("lang")?.let { Settings.markLanguageChosen(act); Settings.save(act, Settings.current.copy(language = it)) }
+        // iki emülatör aynı makinede: en düşük görüntü ayarı (yazılımsal ekran kartı 3 kare/sn veriyordu)
+        if (rol == "a" || rol == "b") Settings.save(act, Settings.current.withPreset(0))
         not("başladı rol=$rol dil=${I18n.lang}")
         scope.launch {
             try { senaryo() } catch (e: Exception) { Log.e(TAG, "SORUN senaryo durdu: $e", e) }
@@ -84,13 +86,16 @@ object Deneme {
     }
 
     private val gN = LongArray(60_000); private val cN = LongArray(60_000)
+    /** oyun iş parçacığının kare başına gerçek işlemci süresi (emülatörün yavaş ekran kartını beklemek sayılmaz) */
+    private val iN = LongArray(60_000); private var sonIslemci = 0L
     @Volatile private var nK = 0
     private var ilk = 0L
     /** GameView her kareden sonra: güncelleme ve çizim süresi (ns); botun düşünmesi güncellemeden düşülür */
     fun kare(guncelle: Long, ciz: Long) {
         if (!on) return
         if (nK == 0) ilk = SystemClock.elapsedRealtime()
-        if (nK < gN.size) { gN[nK] = guncelle - botUs * 1000L; cN[nK] = ciz; nK++ }
+        val isl = Debug.threadCpuTimeNanos(); val fark = isl - sonIslemci - botUs * 1000L; sonIslemci = isl
+        if (nK < gN.size) { iN[nK] = fark.coerceIn(0L, 1_000_000_000L); gN[nK] = guncelle - botUs * 1000L; cN[nK] = ciz; nK++ }
         botUs = 0
     }
 
@@ -105,9 +110,9 @@ object Deneme {
         val sn = (SystemClock.elapsedRealtime() - ilk) / 1000.0
         val mi = Debug.MemoryInfo(); Debug.getMemoryInfo(mi)
         val rt = Runtime.getRuntime()
-        not("OLCUM $ad kare/sn=%.1f guncelle p50=%s p95=%s p99=%s enCok=%s ciz p50=%s p95=%s p99=%s enCok=%s (ms) java=%dMB yerel=%dMB pss=%dMB grafik=%sKB is_parcacigi=%d".format(
+        not("OLCUM $ad kare/sn=%.1f guncelle p50=%s p95=%s p99=%s enCok=%s ciz p50=%s p95=%s p99=%s enCok=%s islemci p50=%s p95=%s p99=%s (ms) java=%dMB yerel=%dMB pss=%dMB grafik=%sKB is_parcacigi=%d".format(
             java.util.Locale.ROOT, n / sn, yuzde(gN, n, .5), yuzde(gN, n, .95), yuzde(gN, n, .99), yuzde(gN, n, 1.0),
-            yuzde(cN, n, .5), yuzde(cN, n, .95), yuzde(cN, n, .99), yuzde(cN, n, 1.0),
+            yuzde(cN, n, .5), yuzde(cN, n, .95), yuzde(cN, n, .99), yuzde(cN, n, 1.0), yuzde(iN, n, .5), yuzde(iN, n, .95), yuzde(iN, n, .99),
             (rt.totalMemory() - rt.freeMemory()) shr 20, Debug.getNativeHeapAllocatedSize() shr 20, mi.totalPss shr 10,
             mi.getMemoryStat("summary.graphics"), Thread.activeCount()))
         nK = 0
