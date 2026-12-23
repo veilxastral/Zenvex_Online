@@ -752,6 +752,7 @@ impl Game {
             self.events.push(Event::BotDown { x, y });
             if by_player {
                 self.progress.ev.soldier_kills += 1;
+                self.story_event(crate::story::Ev::Soldier);
                 let done = self.progress.quest_event(data::QuestKind::Soldier, 1);
                 self.quests_done(done);
                 self.give_xp(x, y, 40 + lv);

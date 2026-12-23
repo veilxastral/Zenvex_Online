@@ -1045,10 +1045,14 @@ impl Progress {
                 }
             }
         }
-        self.gold = self.gold.saturating_add(gold);
+        self.add_gold(gold);
         self.pass.xp += pass_xp;
         if bonus_xp > 0 {
             self.add_xp(bonus_xp);
+        }
+        // görev ödülü de kazançtır; biten görev bir daha sayılmadığı için bu zincir en çok görev sayısı kadar sürer
+        if gold > 0 {
+            done.extend(self.quest_event(data::QuestKind::Gold, gold));
         }
         done
     }

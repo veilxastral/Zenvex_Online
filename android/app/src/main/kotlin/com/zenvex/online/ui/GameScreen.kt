@@ -44,6 +44,10 @@ import androidx.compose.runtime.mutableLongStateOf
 import kotlin.math.sin
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -540,8 +544,9 @@ internal fun fmtClock(ms: Long): String {
 @Composable
 private fun ShopButton(onClick: () -> Unit) {
     val t = rememberTime()
+    val label = com.zenvex.online.game.I18n.t("Mağaza")
     Box(Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xCC3A2A12)).border(1.5.dp, Px.Clan.copy(alpha = 0.55f + 0.45f * sin(t * 3f)), RoundedCornerShape(6.dp))
-        .clickable { onClick() }, contentAlignment = Alignment.Center) {
+        .semantics { contentDescription = label; role = Role.Button }.clickable { onClick() }, contentAlignment = Alignment.Center) {
         if (UiArt.has(LocalContext.current, "btn_shop")) ArtImage("btn_shop", Modifier.size(38.dp)) else Icon("crate", 30.dp, Px.Clan)
     }
 }

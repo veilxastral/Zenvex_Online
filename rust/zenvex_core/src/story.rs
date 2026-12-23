@@ -42,6 +42,8 @@ pub enum Goal {
     /// zombi öldür (bölge şartı isteğe bağlı)
     Kill(Option<Zone>),
     KillKind(ZKind),
+    /// üs askeri etkisiz bırak (Cephe Hattı)
+    Soldier,
     Chop,
     Craft(&'static str),
     Use(&'static str),
@@ -326,7 +328,7 @@ pub const MAIN: &[Quest] = &[
        ["Şehrin doğusunda bir zamanlar ormandı; şimdi yalnız kül ve kor. Orada bir karakol kalmış.",
         "Büyücü Aldric seni oraya götürür. Karakola ulaş, güvende olduğunu bana bildir."],
        "Kül Karakolu hâlâ ayakta! Orada kor tazıları ve kömürleşmiş zombiler dolaşır; dikkatli ol.",
-       Goal::Reach("burnt_post"), 1, 12, 200, 400, &[("medkit", 2)], &[]),
+       Goal::Reach("burnt_post"), 1, 15, 200, 400, &[("medkit", 2)], &[]),
     q!("q11", N_QUEST, "Kor Avı", "Yanık Ormanda 20 Zombi Öldür",
        ["Yanık Orman'daki yaratıklar ateşe dayanıklı. Kömürleşmiş zombiler yaklaşınca etrafı tutuşturur.",
         "20 tanesini temizle. Yanıklara karşı bandaj ve iksir taşı."],
@@ -336,7 +338,7 @@ pub const MAIN: &[Quest] = &[
        ["Güneyde otoyol kumlara gömülmüş. Mumyalar, akrepler ve motorcu zombiler orada.",
         "Aldric'le Çöl Karakolu'na git. Susuzluk yok ama kum her yere işliyor."],
        "Çöl Karakolu seni gördü, iyi. Orada hız iksiri ve araç işe yarar.",
-       Goal::Reach("desert_post"), 1, 18, 300, 700, &[("potion_speed", 2)], &[]),
+       Goal::Reach("desert_post"), 1, 20, 300, 700, &[("potion_speed", 2)], &[]),
     q!("q13", N_QUEST, "Kum Fırtınası", "Çöl Otoyolunda 25 Zombi Öldür",
        ["Otoyolu açık tutmak istiyorum: ticaret yoluydu.",
         "Çöl Otoyolu'nda 25 zombi öldür. Akrep zehrine dikkat, panzehir şart."],
@@ -346,7 +348,7 @@ pub const MAIN: &[Quest] = &[
        ["Kara Bataklık Karakolu'na kadar git. Panzehirsiz gitme.",
         "Bataklığın kara kısmında zehirli sis var; cadılar ve şişkinler orada yaşar."],
        "Karakola ulaştın. Çıkışta mutlaka gözlerini aç; sis her yerde.",
-       Goal::Reach("bswamp_post"), 1, 24, 500, 1200, &[("antidote", 3)], &[]),
+       Goal::Reach("bswamp_post"), 1, 25, 500, 1200, &[("antidote", 3)], &[]),
     q!("q15", N_QUEST, "Bataklığın Dibi", "Kara Bataklıkta 25 Zombi Öldür",
        ["Kara Bataklık'ta 25 yaratık öldür; sürüyü seyrelt.",
         "Bataklık Devi geceleri çamurdan çıkıp karakolu eziyor."],
@@ -357,16 +359,16 @@ pub const MAIN: &[Quest] = &[
         "Aldric seni oraya götürür. Karargâhta durum raporu al, sonra bana dön."],
        "Cephe sıcak demek. Klanınla gitmeden üs almaya kalkma.",
        Goal::Reach("front_hq"), 1, 30, 800, 2000, &[("potion_power", 2)], &[]),
-    q!("q17", N_QUEST, "Askeri Bölge", "Askeri Bölgede 30 Zombi Öldür",
-       ["Askeri Bölge'de çevik kuvvet zombileri ve botlar var; çoğu hâlâ görev başında.",
-        "30 tanesini indir. Ağır zırh ve iyi bir silah şart."],
-       "Askeri Bölge'yi sarstın! Oradan düşen devre kartları işine yarar.",
-       Goal::Kill(Some(Zone::Military)), 30, 34, 1400, 3500, &[("medkit", 4), ("potion_power", 2)], &[]),
+    q!("q17", N_QUEST, "Cephe Baskını", "Cephe Hattında 20 Asker Etkisiz Bırak",
+       ["Cephe Hattı'nda zombi yoktur; üsleri ağır silahlı askerler korur. Çoğu hâlâ görev başında.",
+        "20 askeri etkisiz bırak. Ağır zırh ve iyi bir silah şart."],
+       "Cepheyi sarstın! Askerlerden düşen devre kartları işine yarar.",
+       Goal::Soldier, 20, 34, 1400, 3500, &[("medkit", 4), ("potion_power", 2)], &[]),
     q!("q18", N_QUEST, "Liman Karakolu'na Git", "Liman Karakolu'na Git",
        ["En uzakta, buzla kaplı bir liman var. Donmuş denizciler ve rıhtım canavarları orada.",
         "Liman Karakolu'na git; sıcak giyin."],
        "Liman Karakolu'ndasın! Burası dünyanın en soğuk köşesi.",
-       Goal::Reach("harbor_post"), 1, 38, 1100, 3000, &[("potion_heal", 5)], &[]),
+       Goal::Reach("harbor_post"), 1, 40, 1100, 3000, &[("potion_heal", 5)], &[]),
     q!("q19", N_QUEST, "Buz Altında", "Donmuş Limanda 30 Zombi Öldür",
        ["Rıhtım canavarları buzu kıran bir kuvvetle vurur; ama ateşe karşı zayıftırlar.",
         "30 yaratığı temizle ve donmuş balık topla, sıcak yemek iyileştirir."],
@@ -441,6 +443,7 @@ impl StoryState {
 #[derive(Clone, Copy, Debug)]
 pub enum Ev {
     Kill { kind: ZKind, x: f32, y: f32 },
+    Soldier,
     Chop,
     Craft(&'static str),
     Use(&'static str),
@@ -537,7 +540,7 @@ impl Game {
                 (Goal::Chop, Ev::Chop) | (Goal::Pocket, Ev::Pocket) | (Goal::Roll, Ev::Roll) | (Goal::Loot, Ev::Loot) => true,
                 (Goal::Craft(a), Ev::Craft(b)) | (Goal::Use(a), Ev::Use(b)) => a == b,
                 (Goal::Talk(a), Ev::Talk(b)) => a == b,
-                (Goal::Dog, Ev::Dog) | (Goal::Train, Ev::Train) | (Goal::Mine, Ev::Mine) => true,
+                (Goal::Soldier, Ev::Soldier) | (Goal::Dog, Ev::Dog) | (Goal::Train, Ev::Train) | (Goal::Mine, Ev::Mine) => true,
                 (Goal::Ping(a), Ev::Ping(b)) => a == b,
                 _ => false,
             };
@@ -583,8 +586,9 @@ impl Game {
     /// Görevi teslim eder: ödüller verilir (listesi döner), zincir ilerler.
     fn quest_turnin(&mut self, w: u8, idx: usize) -> Vec<String> {
         let Some(q) = chain(w).get(idx) else { return Vec::new() };
-        self.progress.add_gold(q.gold);
+        self.earn_gold(q.gold);
         self.progress.add_xp(q.xp);
+        self.check_level_up();
         let mut got = vec![format!("+{} altın", q.gold)];
         if q.xp > 0 {
             got.push(format!("+{} XP", q.xp));

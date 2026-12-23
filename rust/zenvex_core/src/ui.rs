@@ -690,6 +690,17 @@ impl Game {
             }
             "craft" => self.craft(int("i"), v["n"].as_u64().unwrap_or(1).clamp(1, 50) as u32),
             "buy" => self.buy(int("i"), v["n"].as_u64().unwrap_or(1).clamp(1, 240) as u32),
+            // gece yarısı (Türkiye saati) oyun açıkken geçilince günlük/haftalık görevler yenilenir
+            "set_day" => {
+                let d = int("day") as u32;
+                if d > self.day_index {
+                    self.day_index = d;
+                    self.progress.ensure_dailies(d);
+                    self.msg("Yeni gün! Günlük görevler yenilendi.");
+                }
+                Ok(String::new())
+            }
+            "sell" if !self.near_merchant() => Err("Tüccar yakında değil".into()),
             "sell" => self.sell(int("slot"), v["n"].as_u64().map(|n| n as u32)),
             // dayanıklılık onarımı (tezgâhta ya da Tamirci Viktor'un yanında): slot, kuşanılan yuva ya da hepsi
             "repair" => self.repair(v["slot"].as_i64(), v["eq"].as_str(), v["all"].as_bool().unwrap_or(false)),
@@ -1334,7 +1345,7 @@ impl Game {
                 self.progress.inv.slots[slot] = None;
             }
         }
-        self.progress.add_gold(price);
+        self.earn_gold(price);
         self.story_event(crate::story::Ev::Ping("sell"));
         Ok(format!(
             "{n}× {} satıldı (+{price} altın)",

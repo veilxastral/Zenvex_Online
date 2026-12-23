@@ -21,6 +21,10 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -191,7 +195,8 @@ fun Modifier.artBehind(name: String, slice: Int = 0, alpha: Float = 1f, fallback
 fun CloseButton(size: Dp = 36.dp, onClick: () -> Unit) {
     val ctx = LocalContext.current
     if (remember { UiArt.image(ctx, "btn_close") } == null) { PxIcon("close", size = size, onClick = onClick); return }
-    ArtImage("btn_close", Modifier.size(size).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+    val label = com.zenvex.online.game.I18n.t("Kapat")
+    ArtImage("btn_close", Modifier.size(size).semantics { contentDescription = label; role = Role.Button }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
         com.zenvex.online.game.Audio.play("click", bus = com.zenvex.online.game.Audio.Bus.Ui); onClick()
     })
 }

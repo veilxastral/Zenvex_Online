@@ -26,6 +26,9 @@ object GameSession {
     /** Gün numarası: Türkiye saatiyle gece yarısı değişir (sunucu saatiyle düzeltilmiş). Haftalık görevler Pazartesi yenilenir. */
     private fun today(): Int = ((Pass.now() + 3 * 3_600_000L) / 86_400_000L).toInt()
 
+    /** Oyun açıkken gece yarısı geçildiyse günlük görevler yenilenir (gün artmadıysa çekirdek bir şey yapmaz) */
+    fun syncDay() { cmdNoSave("set_day", "day" to today()) }
+
     private fun saveFile(id: String) = File(appCtx.filesDir, "save_$id.json")
 
     fun init(ctx: Context) {

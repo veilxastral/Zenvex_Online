@@ -50,6 +50,10 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -237,6 +241,13 @@ fun PxButton(
 }
 
 /** Oyun içi kare ikon tuşu (rozetli). */
+/** Yalnız simgeli düğmelerin adı (ekran okuyucu için; anahtarlar çeviri dosyalarında var) */
+private val ICON_LABELS = mapOf(
+    "back" to "Geri", "bag" to "Çanta", "close" to "Kapat", "craft" to "Üret", "crate" to "Koleksiyon", "gear" to "Ayarlar", "info" to "Yenilikler",
+    "magic" to "Yetenekler", "mail" to "Posta", "menu" to "Menü", "profile" to "Karakterler", "quest" to "Görevler", "trash" to "Sil", "trophy" to "Sıralama",
+    "dev" to "Yönetici",
+)
+
 @Composable
 fun PxIcon(icon: String, modifier: Modifier = Modifier, size: Dp = 48.dp, badge: Int = 0, tint: Color = Px.Text, color: Color = Color(0xCC2B2B26),
            art: String? = null, onClick: () -> Unit) {
@@ -245,9 +256,11 @@ fun PxIcon(icon: String, modifier: Modifier = Modifier, size: Dp = 48.dp, badge:
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed) 0.9f else 1f, spring(0.5f, 900f), label = "pxi")
+    val label = I18n.t(ICON_LABELS[icon] ?: "")
     Box(modifier.scale(sc)) {
         Box(
-            Modifier.size(size).clip(RoundedCornerShape(6.dp)).background(color).border(2.dp, Px.Edge, RoundedCornerShape(6.dp))
+            Modifier.size(size).semantics { if (label.isNotEmpty()) contentDescription = label; role = Role.Button }
+                .clip(RoundedCornerShape(6.dp)).background(color).border(2.dp, Px.Edge, RoundedCornerShape(6.dp))
                 .clickable(interactionSource = src, indication = null) { Audio.play("click", bus = Audio.Bus.Ui); onClick() },
             contentAlignment = Alignment.Center,
         ) { if (hasArt) ArtImage(art, Modifier.size(size * 0.86f)) else Icon(icon, size * (if (icon in PIXEL_ICONS) 0.72f else 0.56f), tint) }

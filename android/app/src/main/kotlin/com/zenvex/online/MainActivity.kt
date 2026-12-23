@@ -97,6 +97,7 @@ class MainActivity : ComponentActivity() {
                 ToastHost()
             }
         }
+        com.zenvex.online.game.Deneme.basla(this) // yalnız deneme derlemesinde iş yapar
     }
 
     /** Sistem belleği azalınca: görünmeyen yaratık sayfaları ve 3B kare önbelleği boşaltılır (1 GB cihazlarda öldürülmeyelim) */

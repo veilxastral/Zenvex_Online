@@ -30,7 +30,9 @@ pub const A_GETUP: u8 = 15;
 pub const A_PICKUP: u8 = 16;
 pub const A_CHOP: u8 = 17;
 /// Ağaç kesme ve kaya kırma animasyonunun döngüsü (sn) ve aletin gövdeye indiği an (döngü oranı); zenvex_r3d ile aynı
-pub const GATHER_CYCLE: f32 = 0.9;
+pub const GATHER_CYCLE: f32 = 0.55;
+/// çizici (r3d) kesme/kırma hareketini 0,9 sn'lik döngüyle oynatır; anim_state saati buna ölçekler
+const GATHER_ANIM: f32 = 0.9;
 pub const GATHER_IMPACT: f32 = 0.40;
 pub const A_MINE: u8 = 18;
 pub const A_OPEN: u8 = 19;
@@ -286,6 +288,8 @@ pub struct Player {
     pub roll_t: f32,
     /// yakın dövüş döngü süresi (sn); çizim/ağ için animasyon süresi döngü sayısına çevrilir
     pub atk_period: f32,
+    /// ağaca/kayaya yumruk sonrası yavaş tempo
+    pub punch_wood_t: f32,
     pub roll_dx: f32,
     pub roll_dy: f32,
     /// takladan sonra hasar almama
@@ -529,6 +533,8 @@ pub struct Game {
     /// çizim sırası: (sıralanabilir derinlik anahtarı << 32 | dizin); kayıtların kendisi taşınmaz
     pub draw_idx: Vec<u64>,
     pub day_index: u32,
+    /// kutlanan son seviye (check_level_up)
+    pub seen_level: u32,
     /// V8 devlet üsleri (sunucu durumu + yerel garnizon)
     pub bases: Vec<crate::bases::BaseState>,
     pub soldiers: Vec<crate::bases::Soldier>,
@@ -663,6 +669,7 @@ impl Game {
         }
         let mut g = Game {
             world,
+            seen_level: progress.level,
             progress,
             player,
             zombies: Vec::new(),
@@ -840,6 +847,7 @@ impl Game {
         self.wiz_cd = (self.wiz_cd - dt).max(0.0);
         self.update_benches(dt);
         self.update_caravans();
+        self.check_level_up();
     }
 
     fn update_zone(&mut self) {
@@ -891,6 +899,13 @@ impl Game {
         }
         self.player.pose = a;
         self.player.pose_t = dur;
+    }
+
+    /// Kazanılan altın (satış, görev ödülü): "altın kazan" görevlerine de sayılır. Takas ve posta sayılmaz.
+    pub fn earn_gold(&mut self, n: u32) {
+        self.progress.add_gold(n);
+        let done = self.progress.quest_event(data::QuestKind::Gold, n);
+        self.quests_done(done);
     }
 
     pub fn quests_done(&mut self, done: Vec<String>) {
@@ -1158,7 +1173,9 @@ impl Game {
             return;
         }
         let tired = p.stamina < 4.0;
-        let speed = if tired { 0.6 } else { 1.0 };
+        // ağaca ve kayaya yumruk saniyede iki kez (alet elde olmanın anlamı olsun; zombiye tempo aynı)
+        p.punch_wood_t = (p.punch_wood_t - dt).max(0.0);
+        let speed = if tired || p.punch_wood_t > 0.0 { 0.6 } else { 1.0 };
         p.anim_t += dt * (speed - 1.0);
         let half_t = p.anim_t % HALF;
         let mut swing = false;
@@ -1186,8 +1203,8 @@ impl Game {
         // yorgunken savurma yavaşlar
         let tired = if self.player.stamina < ST_SWING { 1.6 } else { 1.0 };
         let p = &mut self.player;
-        // V19: ağaç kesme / kaya kırma (A_CHOP / A_MINE) animasyonu kendi döngüsüyle oynar (r3d: 0,9 sn, balta gövdeye
-        // 0,40'ta iner); vuruş da o anda iner. Eskiden silahın saldırı hızıyla vuruluyordu: tek savuruşta 2-3 hasar.
+        // V19: ağaç kesme / kaya kırma (A_CHOP / A_MINE) animasyonu kendi döngüsüyle oynar (balta gövdeye döngünün
+        // 0,40'ında iner); vuruş da o anda iner. Eskiden silahın saldırı hızıyla vuruluyordu: tek savuruşta 2-3 hasar.
         let gathering = matches!(p.anim, A_CHOP | A_MINE);
         let period = if gathering {
             GATHER_CYCLE * tired
@@ -1233,6 +1250,9 @@ impl Game {
         let p = &self.player;
         if p.anim == A_MELEE && p.atk_period > 0.01 {
             return (A_MELEE, p.anim_t / p.atk_period);
+        }
+        if matches!(p.anim, A_CHOP | A_MINE) && p.atk_period > 0.01 {
+            return (p.anim, p.anim_t / p.atk_period * GATHER_ANIM);
         }
         let aiming = matches!(p.anim, A_PISTOL_IDLE | A_RIFLE_IDLE | A_PISTOL_WALK | A_RIFLE_WALK);
         if aiming && !p.moving && !p.dead && p.vehicle.is_none() {
@@ -1590,14 +1610,12 @@ impl Game {
             let def = &data::ITEMS[item];
             let (dx, dy, cnt, dur) = (d.x, d.y, d.count, d.dur);
             if def.id == "coin" {
-                self.progress.add_gold(cnt);
+                self.earn_gold(cnt);
                 self.events.push(Event::Gold {
                     x: dx,
                     y: dy - 60.0,
                     v: cnt,
                 });
-                let done = self.progress.quest_event(data::QuestKind::Gold, cnt);
-                self.quests_done(done);
                 self.drops.swap_remove(i);
                 continue;
             }

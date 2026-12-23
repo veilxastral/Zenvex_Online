@@ -120,7 +120,7 @@ impl Game {
             // silah her isabetli savuruşta binde 1 aşınır (1000 savuruş)
             self.wear_eq("weapon", 1);
             if matches!(self.player.anim, A_CHOP | A_MINE) {
-                self.player.anim = A_PUNCH;
+                self.player.anim = A_MELEE;
             }
             self.player.combat_t = 0.0;
             self.events.push(Event::Hit {
@@ -163,16 +163,17 @@ impl Game {
             }
         }
         if let Some((i, _)) = best {
-            // yumrukla ağaç/taş: elle çizilmiş balta ve kazma pozu (vuruş zamanlaması aynı anim_t'den)
-            if matches!(self.player.anim, A_PUNCH | A_CHOP | A_MINE) {
-                // alet elde değilse yumrukla vurur; elde tutulan balta/kazma ağaca ve kayaya gerçek alet olarak iner
-                let has_axe = self.progress.tool_tier("t_axe_") > 0.0;
-                let has_pick = self.progress.tool_tier("t_pick_") > 0.0;
-                self.player.anim = match self.world.statics[i].kind {
-                    Kind::Tree if has_axe => A_CHOP,
-                    Kind::Rock if has_pick => A_MINE,
-                    _ => A_PUNCH,
+            // elde tutulan balta ağaca, kazma kayaya kendi pozuyla iner (odun kesme / kaya kırma döngüsü); başka silahla
+            // olağan savuruş. Yumrukla vururken tempo düşer: ağaç yirmi yumrukta devrilir, alet her zaman daha hızlıdır.
+            let kind = self.world.statics[i].kind;
+            if matches!(self.player.anim, A_MELEE | A_CHOP | A_MINE) {
+                self.player.anim = match kind {
+                    Kind::Tree if self.progress.tool_tier("t_axe_") > 0.0 => A_CHOP,
+                    Kind::Rock if self.progress.tool_tier("t_pick_") > 0.0 => A_MINE,
+                    _ => A_MELEE,
                 };
+            } else if self.player.anim == A_PUNCH && matches!(kind, Kind::Tree | Kind::Rock) {
+                self.player.punch_wood_t = 0.8;
             }
             let dmg = if self.player.one_hit {
                 1e6
@@ -186,7 +187,7 @@ impl Game {
             }
         } else if matches!(self.player.anim, A_CHOP | A_MINE) {
             // ağaç devrildi / kaya kırıldı: boşa kesme pozunda kalınmaz
-            self.player.anim = A_PUNCH;
+            self.player.anim = A_MELEE;
         }
     }
 
@@ -789,26 +790,33 @@ impl Game {
         });
         let c = self.progress.character;
         let clvl = self.progress.char_level[c];
-        let ups = self.progress.add_xp(xp);
+        self.progress.add_xp(xp);
         if self.progress.char_level[c] > clvl {
             self.events.push(Event::CharLevel {
                 level: self.progress.char_level[c],
             });
         }
-        if ups > 0 {
+        self.check_level_up();
+    }
+
+    /// Seviye arttıysa kutlar: can ve dayanıklılık dolar, olay ve görev işlenir. Tecrübe nereden gelirse gelsin (öldürme,
+    /// görev teslimi, günlük görev, posta) aynı yol: eskiden görev ödülüyle gelen seviye sessizce geçiyordu.
+    pub fn check_level_up(&mut self) {
+        let (old, now) = (self.seen_level, self.progress.level);
+        self.seen_level = now;
+        if now <= old {
+            return;
+        }
+        if !self.player.dead {
             self.play_pose(A_CHEER, 1.2);
             self.player.hp = self.progress.max_hp();
             self.player.stamina = self.progress.max_stamina();
-            self.events.push(Event::LevelUp {
-                level: self.progress.level,
-                points: self.progress.points,
-            });
-            let done = self.progress.quest_event(QuestKind::Level, 0);
-            self.quests_done(done);
-            if self.progress.level == crate::progress::CITY_LEVEL {
-                self.msg("Şehir kapısı açıldı! Kuzeye git.");
-                self.msg("Cephe Hattı açıldı: üslere Büyücü Aldric ışınlar (kampta).");
-            }
+        }
+        self.events.push(Event::LevelUp { level: now, points: self.progress.points });
+        let done = self.progress.quest_event(QuestKind::Level, 0);
+        self.quests_done(done);
+        if (old + 1..=now).contains(&crate::progress::CITY_LEVEL) {
+            self.msg("Yeni bölgeler açıldı: Büyücü Aldric seni Yıkık Şehir'e ve Cephe Hattı'na ışınlar (kampta).");
         }
     }
 

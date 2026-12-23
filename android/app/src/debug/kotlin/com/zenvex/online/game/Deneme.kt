@@ -1,0 +1,412 @@
+package com.zenvex.online.game
+
+import android.app.Activity
+import android.os.Debug
+import android.os.SystemClock
+import android.util.Log
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getAllSemanticsNodes
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * Deneme oyuncusu (yalnız hata ayıklama sürümü): uygulamayı oyuncu gibi oynar. Düğmelere gerçek dokunuşla basar, dünyada
+ * rust/zenvex_core/src/oyuncu.rs yürür ve dövüşür, ekranları denetler (sığmayan yazı, çevrilmemiş metin, ekran dışı düğme),
+ * kare sürelerini ve belleği ölçer. Yerel deneme arka ucuna bağlanır (tools/deneme/arka_uc.py), canlı sunucuya değil.
+ *
+ * adb shell am start -n com.zenvex.online/.MainActivity --es deneme tek|a|b --es lang tr
+ */
+object Deneme {
+    @Volatile var on = false
+        private set
+    private const val TAG = "ZXDENEME"
+    private var rol = ""
+    private var tohum = 1L
+    /** bot girdiyi versin mi (arayüz denenirken durur) */
+    @Volatile private var bot = false
+    private lateinit var act: Activity
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    private external fun botKare(h: Long, tohum: Long, dt: Float, out: FloatArray): Int
+    private external fun botOzet(): String
+
+    fun basla(act: Activity) {
+        val r = act.intent?.getStringExtra("deneme") ?: return
+        if (!com.zenvex.online.BuildConfig.SB_URL.startsWith("http://10.0.2.2")) { Log.w(TAG, "yalnız yerel arka uçla çalışır"); return }
+        this.act = act
+        rol = r; on = true
+        tohum = act.intent.getStringExtra("tohum")?.toLongOrNull() ?: 1L
+        act.intent.getStringExtra("lang")?.let { I18n.load(act, it) }
+        not("başladı rol=$rol dil=${I18n.lang}")
+        scope.launch {
+            try { senaryo() } catch (e: Exception) { Log.e(TAG, "SORUN senaryo durdu: $e", e) }
+            olcumYaz("son")
+            not("bitti")
+        }
+    }
+
+    private fun not(s: String) { Log.i(TAG, s) }
+    private fun sorun(s: String) { Log.w(TAG, "SORUN $s") }
+
+    // ================================================================= oyun döngüsü
+    @Volatile private var botUs = 0
+    fun girdi(h: Long, dt: Float, out: FloatArray) {
+        if (!bot) return
+        val us = botKare(h, tohum, dt, out)
+        botUs = us
+    }
+
+    private val gN = LongArray(60_000); private val cN = LongArray(60_000)
+    @Volatile private var nK = 0
+    private var ilk = 0L
+    /** GameView her kareden sonra: güncelleme ve çizim süresi (ns); botun düşünmesi güncellemeden düşülür */
+    fun kare(guncelle: Long, ciz: Long) {
+        if (!on) return
+        if (nK == 0) ilk = SystemClock.elapsedRealtime()
+        if (nK < gN.size) { gN[nK] = guncelle - botUs * 1000L; cN[nK] = ciz; nK++ }
+        botUs = 0
+    }
+
+    private fun yuzde(a: LongArray, n: Int, p: Double): String {
+        if (n == 0) return "-"
+        val s = a.copyOf(n); s.sort()
+        return "%.1f".format(java.util.Locale.ROOT, s[((n - 1) * p).toInt()] / 1e6)
+    }
+
+    private fun olcumYaz(ad: String) {
+        val n = nK; if (n == 0) return
+        val sn = (SystemClock.elapsedRealtime() - ilk) / 1000.0
+        val mi = Debug.MemoryInfo(); Debug.getMemoryInfo(mi)
+        val rt = Runtime.getRuntime()
+        not("OLCUM $ad kare/sn=%.1f guncelle p50=%s p95=%s p99=%s enCok=%s ciz p50=%s p95=%s p99=%s enCok=%s (ms) java=%dMB yerel=%dMB pss=%dMB grafik=%sKB is_parcacigi=%d".format(
+            java.util.Locale.ROOT, n / sn, yuzde(gN, n, .5), yuzde(gN, n, .95), yuzde(gN, n, .99), yuzde(gN, n, 1.0),
+            yuzde(cN, n, .5), yuzde(cN, n, .95), yuzde(cN, n, .99), yuzde(cN, n, 1.0),
+            (rt.totalMemory() - rt.freeMemory()) shr 20, Debug.getNativeHeapAllocatedSize() shr 20, mi.totalPss shr 10,
+            mi.getMemoryStat("summary.graphics"), Thread.activeCount()))
+        nK = 0
+    }
+
+    // ================================================================= ekranı okuma ve dokunma
+    private fun kokler(): List<RootForTest> {
+        val out = ArrayList<RootForTest>()
+        fun gez(v: View) {
+            if (v is RootForTest) out += v
+            if (v is ViewGroup) for (i in 0 until v.childCount) gez(v.getChildAt(i))
+        }
+        gez(act.window.decorView)
+        return out
+    }
+
+    private fun dugumler(): List<SemanticsNode> = kokler().flatMap { runCatching { it.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false) }.getOrDefault(emptyList()) }
+
+    private fun SemanticsNode.yazi(): String =
+        config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: config.getOrNull(SemanticsProperties.EditableText)?.text ?: ""
+    private fun SemanticsNode.etiket(): String = config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty()
+    private fun duz(s: String) = s.lowercase(java.util.Locale.ROOT).replace("i̇", "i").replace('ı', 'i').trim()
+    private fun Rect.icinde() = right > 0 && bottom > 0 && left < act.window.decorView.width && top < act.window.decorView.height && width > 1 && height > 1
+
+    /** [ad] Türkçe anahtar: etkin dildeki karşılığı da aranır. Tam eşleşme önce, sonra içeren. En üstte çizilen (sonuncu) seçilir. */
+    private fun bul(ad: String, tam: Boolean = false): SemanticsNode? {
+        val ar = setOf(duz(ad), duz(I18n.show(ad, true)), duz(I18n.t(ad)))
+        val l = dugumler().filter { it.boundsInWindow.icinde() }
+        return l.lastOrNull { duz(it.yazi()) in ar || duz(it.etiket()) in ar }
+            ?: if (tam) null else l.lastOrNull { n -> ar.any { a -> a.length > 3 && duz(n.yazi()).contains(a) } }
+    }
+
+    private fun parmak(x: Float, y: Float, ms: Long = 60, x2: Float = x, y2: Float = y) {
+        val t = SystemClock.uptimeMillis()
+        fun gonder(a: Int, at: Long, px: Float, py: Float) {
+            val e = MotionEvent.obtain(t, at, a, px, py, 0); e.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            act.dispatchTouchEvent(e); e.recycle()
+        }
+        gonder(MotionEvent.ACTION_DOWN, t, x, y)
+        if (x2 != x || y2 != y) for (i in 1..8) gonder(MotionEvent.ACTION_MOVE, t + ms * i / 9, x + (x2 - x) * i / 8, y + (y2 - y) * i / 8)
+        gonder(MotionEvent.ACTION_UP, t + ms, x2, y2)
+    }
+
+    private suspend fun dokun(ad: String, sn: Double = 8.0, tam: Boolean = false, zorunlu: Boolean = true): Boolean {
+        val son = SystemClock.elapsedRealtime() + (sn * 1000).toLong()
+        while (true) {
+            bul(ad, tam)?.let { n ->
+                val b = n.boundsInWindow
+                parmak(b.center.x, b.center.y); not("dokun: $ad"); delay(700); return true
+            }
+            if (SystemClock.elapsedRealtime() > son) break
+            delay(200)
+        }
+        if (zorunlu) sorun("düğme bulunamadı: $ad · ekranda: ${gorunen().take(300)}")
+        return false
+    }
+
+    private suspend fun bekle(ad: String, sn: Double): Boolean {
+        val son = SystemClock.elapsedRealtime() + (sn * 1000).toLong()
+        while (SystemClock.elapsedRealtime() < son) { if (bul(ad) != null) return true; delay(200) }
+        return false
+    }
+    private fun gorunen() = dugumler().filter { it.boundsInWindow.icinde() }.map { it.yazi() }.filter { it.isNotBlank() }.joinToString(" | ")
+
+    private suspend fun yaz(sira: Int, metin: String) {
+        val f = dugumler().filter { it.config.getOrNull(SemanticsActions.SetText) != null }.getOrNull(sira) ?: run { sorun("yazı alanı yok ($sira)"); return }
+        val b = f.boundsInWindow
+        parmak(b.center.x, b.center.y); delay(500)
+        f.config.getOrNull(SemanticsActions.SetText)?.action?.invoke(AnnotatedString(metin)); delay(400)
+    }
+
+    private suspend fun geri() { (act as ComponentActivity).onBackPressedDispatcher.onBackPressed(); delay(600) }
+
+    /** CI betiği "ready" satırını görünce ekranı yakalar */
+    private suspend fun cek(ad: String) { denetle(ad); Log.i("ZXDEMO", "ready ${rol}_$ad"); delay(1500) }
+
+    private val gorulen = HashSet<String>()
+    private val TR = Regex("[ğışĞİŞ]")
+    /** Ekrandaki yazılar: sığmayıp kesilen, ekrandan taşan, çevrilmemiş kalan; küçük dokunma alanı */
+    private fun denetle(ekran: String) {
+        val w = act.window.decorView.width; val h = act.window.decorView.height
+        val dp = act.resources.displayMetrics.density
+        for (n in dugumler()) {
+            val b = n.boundsInWindow; if (!b.icinde()) continue
+            val s = n.yazi()
+            if (s.isNotBlank()) {
+                val l = ArrayList<TextLayoutResult>()
+                n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(l)
+                val r = l.firstOrNull()
+                if (r != null && r.lineCount > 0 && r.isLineEllipsized(r.lineCount - 1) && gorulen.add("k$ekran$s")) sorun("KESIK [$ekran] \"$s\"")
+                if (I18n.lang !in setOf("tr", "az") && TR.containsMatchIn(s) && gorulen.add("c$s")) sorun("CEVIRISIZ [$ekran] \"$s\"")
+                if ((b.left < -2 || b.right > w + 2 || b.top < -2 || b.bottom > h + 2) && n.boundsInRoot.width > 4 && gorulen.add("t$ekran$s")) sorun("TASAN [$ekran] \"$s\" $b")
+            }
+            if (n.config.getOrNull(SemanticsActions.OnClick) != null) {
+                val sz = n.size
+                if ((sz.width / dp < 28 || sz.height / dp < 28) && gorulen.add("d$ekran${n.id}")) not("KUCUK [$ekran] ${(sz.width / dp).toInt()}x${(sz.height / dp).toInt()} dp \"${s.ifEmpty { n.etiket() }}\" $b")
+            }
+        }
+    }
+
+    // ================================================================= senaryolar
+    private val oyunda get() = Session.state.value == Session.State.Live
+    private fun prof() = GameSession.ui("profile")
+
+    private suspend fun senaryo() {
+        giris(when (rol) { "a" -> "DenemeAyse"; "b" -> "DenemeBora"; else -> "Deneme${(100..999).random()}" })
+        when (rol) {
+            "a", "b" -> ikili()
+            else -> tek()
+        }
+    }
+
+    /** Uygulamanın ilk açılışı → bilgilendirme → hesap → lobi → oyun */
+    private suspend fun giris(ad: String) {
+        val t0 = SystemClock.elapsedRealtime()
+        if (bekle("Okudum, Anladım", 40.0)) { cek("ilk_bilgilendirme"); dokun("Okudum, Anladım") }
+        not("lobi ${SystemClock.elapsedRealtime() - t0} ms")
+        if (!Account.loggedIn) {
+            if (!bekle("Hesap Aç", 15.0)) sorun("hesap penceresi açılmadı: ${gorunen().take(300)}")
+            cek("hesap")
+            // şartlar onaylanmadan açılmamalı
+            yaz(0, ad); dokun("Hesap Aç", tam = true)
+            if (Account.loggedIn) sorun("şartlar onaylanmadan hesap açıldı")
+            val kutu = dugumler().lastOrNull { it.yazi().let { s -> duz(s).contains(duz(I18n.t("Kullanım Şartları'nı okudum ve kabul ediyorum.")).take(18)) } && it.boundsInWindow.icinde() }
+            if (kutu == null) sorun("şart kutusu bulunamadı: ${gorunen().take(400)}") else {
+                // kutu yazının solunda
+                val b = kutu.boundsInWindow; parmak((b.left - 14 * act.resources.displayMetrics.density).coerceAtLeast(2f), b.center.y); delay(500)
+                if (bul("Devam etmek için Kullanım Şartları'nı onayla") != null) { parmak(b.center.x, b.center.y); delay(500) }
+            }
+            dokun("Hesap Aç", tam = true); delay(2500)
+            if (!Account.loggedIn) sorun("hesap açılamadı: ${gorunen().take(400)}")
+            cek("hesap_hazir"); dokun("Tamam", tam = true)
+        }
+        delay(1500); cek("lobi")
+        if (rol == "tek" || rol == "ekran") {
+            // lobi pencereleri
+            for (n in listOf("Sıralama", "Yenilikler", "Ayarlar")) if (dokun(n, zorunlu = true, tam = true)) { delay(1500); cek("lobi_$n"); if (!dokun("Kapat", 2.0, tam = true, zorunlu = false) && !dokun("Geri", 2.0, tam = true, zorunlu = false)) geri() }
+        }
+        oyunaGir()
+    }
+
+    private suspend fun oyunaGir() {
+        val t = SystemClock.elapsedRealtime()
+        dokun("OYNA", 20.0)
+        while (!oyunda && SystemClock.elapsedRealtime() - t < 60_000) delay(200)
+        if (!oyunda) { sorun("oyuna girilemedi: ${gorunen().take(300)}"); return }
+        // HUD gelene dek
+        while (bul("Genel Sohbet") == null && SystemClock.elapsedRealtime() - t < 90_000) delay(200)
+        not("oyuna giriş ${SystemClock.elapsedRealtime() - t} ms")
+        delay(2500); cek("oyun_ilk")
+        dokun("Anladım", 4.0, tam = true, zorunlu = false)
+        nK = 0
+    }
+
+    private val PENCERELER = listOf("Çanta", "Görevler", "Yetenekler", "Karakterler", "Posta", "Mağaza", "Menü")
+    private val MENU = listOf("Klan", "Profil", "Sıralama", "Sezon Bileti", "Görevler", "Karakterler", "Mağaza", "Ayarlar")
+
+    /** Bir pencereyi gerçek dokunuşla açar, yakalar, kapatır */
+    private suspend fun pencere(ad: String, etiket: String) {
+        if (GameSession.hud()[Native.DEAD] > 0.5f) return
+        if (!dokun(ad, 4.0, tam = true)) return
+        delay(1200); cek("${etiket}_$ad")
+        if (ad != "Menü") { if (!dokun("Kapat", 1.5, tam = true, zorunlu = false) && !dokun("Geri", 1.5, tam = true, zorunlu = false)) geri() }
+        if (bul("Genel Sohbet") == null && ad != "Menü") { geri(); if (bul("Genel Sohbet") == null) sorun("$ad kapandıktan sonra oyun ekranına dönülmedi: ${gorunen().take(200)}") }
+    }
+
+    private suspend fun turla(etiket: String) {
+        bot = false
+        for (p in PENCERELER.dropLast(1)) pencere(p, etiket)
+        for (m in MENU) {
+            if (GameSession.hud()[Native.DEAD] > 0.5f) break
+            if (!dokun("Menü", 3.0, tam = true)) break
+            if (!dokun(m, 3.0, tam = true)) { geri(); continue }
+            delay(1300); cek("${etiket}_menu_$m")
+            for (i in 0..2) { if (bul("Genel Sohbet") != null) break; geri() }
+        }
+        bot = true
+    }
+
+    private suspend fun oldu() {
+        if (GameSession.hud()[Native.DEAD] < 0.5f) return
+        not("öldü"); delay(1200); cek("olum")
+        dokun("Bölgede Yeniden Doğ", 6.0); delay(800)
+        if (GameSession.hud()[Native.DEAD] > 0.5f) sorun("yeniden doğulmadı")
+    }
+
+    /** Tek oyuncu: [sure] dakika boyunca bot oynar; arada pencereler, ölüm, arka plan, yeniden giriş */
+    private suspend fun tek() {
+        val sure = act.intent.getStringExtra("dakika")?.toLongOrNull() ?: 12L
+        turla("ilk")
+        val t0 = SystemClock.elapsedRealtime(); var son = t0; var cekim = t0; var n = 0
+        bot = true
+        var girildi = false
+        while (SystemClock.elapsedRealtime() - t0 < sure * 60_000) {
+            delay(500)
+            oldu()
+            val now = SystemClock.elapsedRealtime()
+            if (now - cekim > 15_000) { cekim = now; n++; cek("oynanis_%02d".format(n)) }
+            if (now - son > 60_000) { son = now; olcumYaz("oynanis"); val p = prof(); not("DURUM sv=${p.optInt("level")} altin=${p.optLong("gold")} oldurme=${p.optJSONObject("stats")?.optInt("kills")}") }
+            if (!girildi && now - t0 > sure * 30_000) {
+                girildi = true
+                yenidenGir()
+                baglanti()
+            }
+            if (Session.kicked.value != null) { sorun("oyundan atıldı: ${Session.kicked.value}"); delay(3000); oyunaGir(); bot = true }
+        }
+        olcumYaz("oynanis")
+        not("OZET\n" + botOzet())
+        turla("son")
+    }
+
+    /** Lobiye dönüp yeniden girer: ilerleme aynı kalmalı */
+    private suspend fun yenidenGir() {
+        bot = false
+        val a = prof(); val ax = GameSession.hud()
+        dokun("Menü", tam = true); dokun("Lobiye Dön"); delay(4000); cek("lobiye_donus")
+        oyunaGir()
+        val b = prof(); val bx = GameSession.hud()
+        for (k in listOf("level", "xp", "gold", "gems", "name")) if (a.opt(k).toString() != b.opt(k).toString()) sorun("çıkıp girince $k değişti: ${a.opt(k)} → ${b.opt(k)}")
+        val d = kotlin.math.hypot(ax[Native.PX] - bx[Native.PX], ax[Native.PY] - bx[Native.PY])
+        if (d > 300) sorun("çıkıp girince başka yerde: $d px")
+        bot = true
+    }
+
+    /** İnternet kopması (45 sn), kısa ve uzun arka plan. ISTEK satırlarını CI betiği uygular (emulator.py). */
+    private suspend fun baglanti() {
+        val lv = prof().optInt("level")
+        not("ISTEK ag_kapat")
+        if (!bekle("Bağlantı Koptu", 75.0)) sorun("internet kapalıyken 75 sn'de uyarı çıkmadı (durum ${Session.state.value})") else cek("baglanti_koptu")
+        val sim = Session.simTime; delay(3000)
+        if (Session.simTime != sim) sorun("bağlantı yokken dünya ilerledi")
+        not("ISTEK ag_ac")
+        val t = SystemClock.elapsedRealtime()
+        while (Session.state.value == Session.State.Lost && SystemClock.elapsedRealtime() - t < 60_000) delay(300)
+        if (Session.state.value != Session.State.Live) { sorun("internet gelince oyun sürmedi (${Session.state.value}, ${Session.kicked.value})"); oyunaGir() }
+        else { not("bağlantı ${SystemClock.elapsedRealtime() - t} ms sonra geri geldi"); delay(1500); cek("baglanti_geldi") }
+        not("ISTEK arka 12"); delay(20_000)
+        if (!oyunda) { sorun("12 sn arka planda kalınca oyundan düştü: ${Session.kicked.value}"); oyunaGir() } else cek("arka_plandan_donus")
+        not("ISTEK arka 38"); delay(48_000); cek("uzun_arka_plan")
+        if (oyunda && bul("Genel Sohbet") != null) not("38 sn arka plandan sonra oyun sürüyor") else oyunaGir()
+        if (prof().optInt("level") < lv) sorun("arka plandan sonra seviye geri gitti")
+        bot = true
+    }
+
+    // ----------------------------------------------------------------- iki oyuncu
+    private val oteki get() = Online.nearest(3000f)
+
+    private suspend fun ikili() {
+        // karşı oyuncu gelene dek kampta bekle
+        val t0 = SystemClock.elapsedRealtime()
+        while (Online.playerCount.intValue < 2 && SystemClock.elapsedRealtime() - t0 < 240_000) delay(500)
+        if (Online.playerCount.intValue < 2) { sorun("öteki oyuncu görünmedi: ${Online.status.value}"); return }
+        not("öteki oyuncu bağlandı (${SystemClock.elapsedRealtime() - t0} ms), rol: ${Online.role.value}, ping ${Online.ping()} ms")
+        val t1 = SystemClock.elapsedRealtime()
+        while (oteki == null && SystemClock.elapsedRealtime() - t1 < 60_000) delay(500)
+        val o = oteki ?: run { sorun("öteki oyuncunun konumu gelmedi"); return }
+        not("öteki görünüyor: ${o.name} ${o.dist.toInt()} px")
+        delay(2000); cek("yanyana")
+        if (rol == "a") delay(1500) else delay(6000)
+        // sohbet 5. seviyede açılır: kural sınanır
+        Online.send("global", "merhaba")?.let { not("sohbet: $it") }
+        // takas: a ister, b kabul eder
+        val once = envanter()
+        if (rol == "a") {
+            Online.requestTrade(o.uid); delay(500)
+            takasEkrani()
+        } else {
+            val t = SystemClock.elapsedRealtime()
+            while (Online.tradeRequest.value == null && SystemClock.elapsedRealtime() - t < 40_000) delay(300)
+            if (Online.tradeRequest.value == null) sorun("takas isteği gelmedi") else { cek("takas_istegi"); dokun("Kabul", tam = true); takasEkrani() }
+        }
+        not("takas öncesi $once"); not("takas sonrası ${envanter()}")
+        olcumYaz("ikili")
+        // birlikte oynama: ev sahibi/katılımcı zombileri
+        bot = true
+        val sure = (act.intent.getStringExtra("dakika")?.toLongOrNull() ?: 4L) * 60_000
+        val t2 = SystemClock.elapsedRealtime(); var n = 0; var son = t2
+        while (SystemClock.elapsedRealtime() - t2 < sure) {
+            delay(500); oldu()
+            val now = SystemClock.elapsedRealtime()
+            if (now - son > 20_000) { son = now; n++; cek("birlikte_%02d".format(n)); not("DURUM rol=${Online.role.value} ping=${Online.ping()} oyuncu=${Online.playerCount.intValue} uzaklik=${oteki?.dist?.toInt()} sv=${prof().optInt("level")}") }
+            if (Session.kicked.value != null) { sorun("atıldı: ${Session.kicked.value}"); break }
+        }
+        olcumYaz("birlikte")
+    }
+
+    private fun envanter(): String {
+        val s = GameSession.ui("inventory").optJSONArray("slots") ?: return ""
+        val m = java.util.TreeMap<String, Int>()
+        for (i in 0 until s.length()) s.optJSONObject(i)?.let { m.merge(it.optString("id"), it.optInt("count", 1)) { a, b -> a + b } }
+        return "altın=${prof().optLong("gold")} $m"
+    }
+
+    private suspend fun takasEkrani() {
+        val t = SystemClock.elapsedRealtime()
+        while ((Online.trade.value?.tid ?: 0L) == 0L && SystemClock.elapsedRealtime() - t < 20_000) delay(300)
+        val tr = Online.trade.value
+        if (tr == null || tr.tid == 0L) { sorun("takas açılmadı (tid yok)"); return }
+        delay(1000); cek("takas_bos")
+        val s = GameSession.ui("inventory").optJSONArray("slots")
+        val i = (0 until (s?.length() ?: 0)).firstOrNull { k -> s?.optJSONObject(k)?.let { it.optInt("count", 1) >= 1 } == true }
+        if (i != null) {
+            val e = s!!.getJSONObject(i)
+            Online.setTradeItems(listOf(Online.TradeItem(e.optString("id"), 1)))
+        } else not("takas: çanta boş")
+        delay(4500); cek("takas_teklif")
+        if (rol == "b") delay(2500)
+        Online.setTradeReady(true); delay(1500); cek("takas_hazir")
+        val t2 = SystemClock.elapsedRealtime()
+        while (Online.trade.value != null && SystemClock.elapsedRealtime() - t2 < 30_000) delay(300)
+        if (Online.trade.value != null) { sorun("takas 30 sn'de bitmedi: ${Online.trade.value}"); Online.cancelTrade() }
+        for (k in 0..2) { if (bul("Genel Sohbet") != null) break; geri() }
+    }
+
+}

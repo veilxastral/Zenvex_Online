@@ -120,6 +120,8 @@ val cargoBuild = tasks.register<Exec>("cargoBuild") {
     val args = mutableListOf("cargo", "ndk")
     targets.forEach { args += listOf("-t", it.trim()) }
     args += listOf("-o", jniLibsDir.absolutePath, "build", "--release", "-p", "zenvex_jni")
+    // deneme APK'sı (oyna.yml): oyuncu gibi oynayan bot kütüphaneye girer; yayın derlemesinde bu değişken yoktur
+    if (System.getenv("ZX_OYUNCU") == "1") args += listOf("--features", "oyuncu")
     commandLine(args)
     inputs.dir(rustDir.resolve("zenvex_core/src"))
     inputs.dir(rustDir.resolve("zenvex_jni/src"))

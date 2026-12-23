@@ -470,6 +470,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (fpsAcc >= 0.5f) { fps = fpsN / fpsAcc; fpsAcc = 0f; fpsN = 0 }
             try {
                 update(dt)
+                val guncel = SystemClock.elapsedRealtimeNanos()
                 // atlas: kullanım saati; 5 sn'de bir 45 sn'dir görünmeyen yaratık sayfaları boşaltılır
                 atlas.tick(SystemClock.uptimeMillis())
                 Thermal.poll(SystemClock.uptimeMillis())
@@ -479,6 +480,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 if (c != null) {
                     try { render(c, dt) } finally { holder.unlockCanvasAndPost(c) }
                 }
+                Deneme.kare(guncel - now, SystemClock.elapsedRealtimeNanos() - guncel)
             } catch (e: Exception) {
                 android.util.Log.e("zenvex", "kare hatası", e)
             }
@@ -524,6 +526,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val h = GameSession.handle
             // çevrimiçi oyun: oturum yoksa ya da bağlantı koptuysa dünya durur (otomatik gösterim hariç)
             if (!paused && (!Session.blocked || com.zenvex.online.ui.Demo.on)) {
+                Deneme.girdi(h, dt, inputArr) // yalnız deneme derlemesinde: bot oynarken girdiyi o verir
                 Native.step(h, dt, inputArr)
                 Session.simTime += dt
             }
@@ -644,7 +647,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (lastLevel in 1 until lvl) ui.onLevelUp(lvl)
         lastLevel = lvl
         autosaveT += dt
-        if (autosaveT > 25f) { autosaveT = 0f; Thread { GameSession.save() }.start() }
+        if (autosaveT > 25f) { autosaveT = 0f; Thread { GameSession.syncDay(); GameSession.save() }.start() }
     }
 
     fun addChat(line: String) = synchronized(chatLines) {

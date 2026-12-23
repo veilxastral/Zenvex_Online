@@ -162,6 +162,7 @@ pub struct Bot {
     save_max: usize,
     /// alınamayan yerdeki eşyalar (bir daha gidilmez)
     bad_drop: Vec<(f32, f32, f64)>,
+    bad_static: Vec<usize>,
     saat: std::time::Instant,
     is: String,
 }
@@ -207,6 +208,7 @@ impl Bot {
             ease: 0,
             save_max: 0,
             bad_drop: vec![],
+            bad_static: vec![],
             saat: std::time::Instant::now(),
             is: String::new(),
         }
@@ -983,6 +985,7 @@ impl Bot {
                     self.grind(300.0);
                 }
             }
+            Goal::Soldier => self.soldiers(),
             Goal::KillKind(ZKind::Titan) => self.titan(),
             Goal::KillKind(_) => {
                 if self.travel(areas::FOREST) {
@@ -1130,16 +1133,17 @@ impl Bot {
         let (px, py) = (self.g.player.x, self.g.player.y);
         let here = areas::area_at(px, py);
         let s = self.g.world.statics.iter().enumerate()
-            .filter(|(_, s)| s.kind == kind && !s.broken && areas::area_at(s.x, s.y) == here)
+            .filter(|(i, s)| s.kind == kind && !s.broken && areas::area_at(s.x, s.y) == here && !self.bad_static.contains(i))
             .min_by(|a, b| hyp(a.1.x - px, a.1.y - py).total_cmp(&hyp(b.1.x - px, b.1.y - py)))
-            .map(|(i, s)| (i, s.x, s.y));
-        let Some((i, x, y)) = s else {
+            .map(|(i, s)| (i, s.x, s.y, if let world::Shape::Circle(r) = s.shape { r } else { 20.0 }));
+        let Some((i, x, y, r)) = s else {
+            self.bad_static.clear();
             *self.unreachable.entry(format!("{}: {kind:?} yok", AREAS[here].name)).or_default() += 1;
             self.travel(areas::FOREST);
             return;
         };
-        if !self.go(x, y, 95.0, &format!("{kind:?}"), true) {
-            self.g.world.statics[i].broken = true; // ulaşılamadı: bot bunu bir daha seçmesin
+        if !self.go(x, y, r + 75.0, &format!("{kind:?}"), true) {
+            self.bad_static.push(i);
             return;
         }
         self.equip_id(tool);
@@ -1148,14 +1152,14 @@ impl Bot {
         while !self.g.world.statics[i].broken && self.t - t0 < 60.0 {
             if self.fight(260.0) {
                 self.equip_id(tool);
-                if self.dist(x, y) > 110.0 {
+                if self.dist(x, y) > r + 90.0 {
                     return;
                 }
                 continue;
             }
             let l = self.dist(x, y).max(1.0);
             let (nx, ny) = ((x - self.g.player.x) / l, (y - self.g.player.y) / l);
-            let close = l < 80.0;
+            let close = l < r + 60.0;
             self.step(Input { move_x: if close { 0.0 } else { nx }, move_y: if close { 0.0 } else { ny }, atk_x: nx, atk_y: ny, attacking: true });
             chop_anim |= matches!(self.g.player.anim, crate::game::A_CHOP | crate::game::A_MINE);
         }
@@ -1185,6 +1189,24 @@ impl Bot {
             }
         }
         self.wait(1.0);
+    }
+
+    /// Cephe Hattı'nda en yakın üsse gidip askerlerle dövüşür
+    fn soldiers(&mut self) {
+        if !self.travel(areas::FRONT) {
+            return;
+        }
+        let b = base_defs().iter().filter(|b| b.id as usize != TRAIN_BASE)
+            .map(|b| (mid(b.tx as i32), mid(b.ty as i32)))
+            .min_by(|a, b| self.dist(a.0, a.1).total_cmp(&self.dist(b.0, b.1)));
+        let Some((x, y)) = b else { return };
+        let k0 = self.g.progress.story.main_n;
+        if self.go(x, y, 700.0, "devlet üssü", true) {
+            self.hunt(None, Some((x, y, 9.0 * TILE)), 120.0);
+        }
+        if self.g.progress.story.main_n == k0 {
+            *self.unreachable.entry("üste hiç asker indirilemedi".into()).or_default() += 1;
+        }
     }
 
     fn titan(&mut self) {
