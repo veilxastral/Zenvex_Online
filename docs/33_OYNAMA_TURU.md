@@ -38,3 +38,22 @@ Hızlandırma: 1. seviyeden başlayan ekransız oyunların yanında 20, 30 ve 40
 - Oyundan her çıkışta zemin işçisi ve çizilmiş zemin parçaları bellekte kalıyordu.
 
 Her düzeltmenin denemesi `rust/zenvex_core/src/oyun_testleri.rs`, `I18nTest.kt` ya da oynama düzeninin içindedir.
+
+## Sonuç
+
+Son emülatör turları (Türkçe, İngilizce, iki oyuncu) hatasız bitti. Ekransız beş oyunun hiçbiri takılmadı; hikâyenin 24 görevi Titan dahil tamamlandı.
+
+| Ölçüm (emülatör) | Önce | Sonra |
+|---|---|---|
+| Oyundan 7-8 kez çıkıp girince iş parçacığı | 36 → 44 | 35 → 35 |
+| Altı bölge gezince yerel bellek | 306 → 361 MB | 332 → 341 MB |
+| Kare başına işlemci (oyun iş parçacığı) | ölçülmüyordu | ortanca 1,5-2 ms, %99'u 7 ms altında |
+
+Emülatörün ekran kartı yazılımla çalıştığı için saniyedeki kare sayısı (7-8) telefonu göstermez. Gerçek telefonda akıcılık, ısınma, pil ve ses denenmedi.
+
+## Kalanlar
+
+- Gerçek telefonda deneme.
+- Google ile giriş ve satın alma: ikisi de mağaza/Google tarafındaki ayarlara bağlı, burada denenmedi.
+- Tekrar ettiği belli olan 4 zemin dokusu: istemleri `docs/30_GORSEL_LISTESI_2027.md` bölüm 8'de.
+- 30. seviyeden sonra bir seviye saatler sürüyor ve onarım kazancın çoğunu alıyor; tasarım tercihi olduğu için değiştirilmedi.
