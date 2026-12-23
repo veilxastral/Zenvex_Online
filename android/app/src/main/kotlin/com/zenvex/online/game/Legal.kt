@@ -50,10 +50,14 @@ object Legal {
             version = o.optInt("version")
             val op = o.optJSONObject("operator") ?: JSONObject()
             val updated = o.optString("updated")
-            fun fill(s: String) = Regex("\\{\\{([A-Z_]+)\\}\\}").replace(s) { m ->
+            val key = Regex("\\{\\{([A-Z_]+)\\}\\}")
+            // [[...]]: içindeki künye alanı boşsa parça hiç yazılmaz (zx-legal/index.ts ile aynı kural)
+            fun fill(raw: String) = key.replace(Regex("\\[\\[(.*?)\\]\\]").replace(raw) { g ->
+                if (key.findAll(g.groupValues[1]).any { op.has(it.groupValues[1]) && op.optString(it.groupValues[1]).isEmpty() }) "" else g.groupValues[1]
+            }) { m ->
                 when (val k = m.groupValues[1]) { "TARIH" -> updated; "URL" -> URL; else -> op.optString(k) }
             }
-            fun list(a: org.json.JSONArray?) = (0 until (a?.length() ?: 0)).map { fill(a!!.getString(it)) }
+            fun list(a: org.json.JSONArray?) = (0 until (a?.length() ?: 0)).map { fill(a!!.getString(it)) }.filter { it.isNotEmpty() }
             notice = list(o.optJSONArray("notice"))
             val arr = o.optJSONArray("pages")
             pages = (0 until (arr?.length() ?: 0)).map { i ->
@@ -61,7 +65,7 @@ object Legal {
                 Page(pg.optString("id"), pg.optString("title"), list(pg.optJSONArray("paras")))
             }
             operator = op.keys().asSequence().associateWith { op.optString(it) }
-            incomplete = operator.values.any { it.startsWith("[DOLDURULACAK") }
+            incomplete = operator.values.any { it.isEmpty() || it.startsWith("[DOLDURULACAK") }
         }
         noticeSeen.value = p.getInt("notice", 0) >= version
         promo.value = p.getBoolean(KEY_PROMO, false)

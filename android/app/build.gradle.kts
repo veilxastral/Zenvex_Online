@@ -105,7 +105,7 @@ android {
 val legalJson = rootProject.file("../supabase/functions/zx-legal/content/legal.json")
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     doFirst {
-        if (legalJson.readText().contains("[DOLDURULACAK")) logger.warn("UYARI: legal.json içindeki [DOLDURULACAK: …] künye bilgileri doldurulmadı; mağaza yayınından önce doldurun.")
+        if (Regex("\"[A-Z_]+\": \"(\\[DOLDURULACAK[^\"]*)?\"").containsMatchIn(legalJson.readText())) logger.warn("UYARI: legal.json içinde boş künye alanları var (sayfalarda gizlenir); mağaza yayınından önce doldurun.")
     }
 }
 

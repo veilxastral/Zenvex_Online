@@ -9,7 +9,10 @@ const BASE = Deno.env.get("LEGAL_URL") || `${Deno.env.get("SUPABASE_URL")}/funct
 type Page = { id: string; title: string; paras: string[] };
 const data = legal as { version: number; updated: string; operator: Record<string, string>; notice: string[]; pages: Page[] };
 
-function fill(s: string): string {
+// [[...]]: içindeki künye alanı boşsa parça hiç yazılmaz (uygulamadaki Legal.kt ile aynı kural)
+function fill(raw: string): string {
+  const s = raw.replace(/\[\[(.*?)\]\]/g, (_, part: string) =>
+    [...part.matchAll(/\{\{([A-Z_]+)\}\}/g)].some((m) => data.operator[m[1]] === "") ? "" : part);
   return s.replace(/\{\{([A-Z_]+)\}\}/g, (_, k: string) => {
     if (k === "TARIH") return data.updated;
     if (k === "URL") return BASE;
@@ -22,6 +25,7 @@ function render(p: Page): string {
   const out = [title, "=".repeat(title.length), ""];
   for (const raw of p.paras) {
     const s = fill(raw);
+    if (!s) continue;
     // "1. Başlık" satırları büyük harfle ve öncesinde boşlukla
     if (/^\d+\.\s/.test(s) && s.length < 60) out.push("", s.toLocaleUpperCase("tr"));
     else out.push(s.startsWith("-") ? "  " + s : s);
@@ -41,7 +45,7 @@ function home(): string {
     "YASAL METİNLER",
   ];
   for (const p of data.pages) lines.push(`- ${p.title}: ${BASE}?p=${p.id}`);
-  lines.push("", "İLETİŞİM", fill("{{UNVAN}} · {{ADRES}} · {{EPOSTA}}"), "");
+  lines.push("", "İLETİŞİM", fill("{{UNVAN}}[[ · {{ADRES}}]] · {{EPOSTA}}"), "");
   return lines.join("\n");
 }
 

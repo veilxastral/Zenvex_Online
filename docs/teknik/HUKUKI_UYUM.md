@@ -6,7 +6,7 @@ okutulması önerilir.
 ## Yayından önce MUTLAKA yapılacaklar (kodla çözülemeyenler)
 
 1. **Künye bilgilerini doldur:** `supabase/functions/zx-legal/content/legal.json` → `operator` alanındaki
-   `[DOLDURULACAK: …]` değerleri (ad/unvan, adres, e-posta, KEP, telefon, MERSİS ya da vergi no, oyun sunucusu
+   boş değerler (boş olanlar sayfalarda gizlenir; mağaza yayınından önce hepsi dolmalı: ad/unvan, adres, e-posta, KEP, telefon, MERSİS ya da vergi no, oyun sunucusu
    sağlayıcısı ve ülkesi). Tek dosya: uygulama ve web sayfaları aynı metni gösterir. Yayın derlemesi doldurulmamışsa
    uyarı verir. Doldurduktan sonra `zx-legal` fonksiyonunu yeniden yayınla.
 2. **Yurt dışı aktarım (KVKK m.9):** Supabase ve Google ile Kurul'un standart sözleşmesini imzala ve imzadan sonra

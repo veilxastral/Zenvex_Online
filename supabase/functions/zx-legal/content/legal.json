@@ -1,15 +1,15 @@
 {
-  "_": "Zenvex Online yasal metinlerinin TEK kaynağı. Hem uygulama (assets/legal.json olarak paketlenir) hem zx-legal web sayfaları bu dosyayı okur; metinler her yerde birebir aynıdır. {{ANAHTAR}} yer tutucuları 'operator' alanından doldurulur. Metinde önemli bir değişiklik yapınca 'version' artırılır: oyuncu bir sonraki açılışta güncel metni görür ve Kullanım Şartları'nı yeniden onaylar.",
+  "_": "Zenvex Online yasal metinlerinin TEK kaynağı. Hem uygulama (assets/legal.json olarak paketlenir) hem zx-legal web sayfaları bu dosyayı okur; metinler her yerde birebir aynıdır. {{ANAHTAR}} yer tutucuları 'operator' alanından doldurulur; [[...]] içindeki parça, içindeki alan boşsa hiç gösterilmez. Metinde önemli bir değişiklik yapınca 'version' artırılır: oyuncu bir sonraki açılışta güncel metni görür ve Kullanım Şartları'nı yeniden onaylar.",
   "version": 2,
-  "updated": "29 Ekim 2026",
+  "updated": "23 Aralık 2026",
   "operator": {
-    "UNVAN": "[DOLDURULACAK: Geliştiricinin adı soyadı ya da şirket unvanı]",
-    "ADRES": "[DOLDURULACAK: Açık adres]",
-    "EPOSTA": "[DOLDURULACAK: İletişim ve KVKK başvuru e-postası]",
-    "KEP": "[DOLDURULACAK: KEP adresi (varsa)]",
-    "TELEFON": "[DOLDURULACAK: Telefon]",
-    "MERSIS": "[DOLDURULACAK: MERSİS numarası ya da vergi dairesi ve vergi kimlik numarası]",
-    "OYUN_SUNUCUSU": "[DOLDURULACAK: Oyun sunucusunun barındırma sağlayıcısı ve ülkesi]"
+    "UNVAN": "Eaquel",
+    "ADRES": "",
+    "EPOSTA": "eaquelxonline@gmail.com",
+    "KEP": "",
+    "TELEFON": "",
+    "MERSIS": "",
+    "OYUN_SUNUCUSU": ""
   },
   "notice": [
     "Zenvex Online'a hoş geldin. Oyunu çalıştırabilmek için bazı kişisel verilerini işliyoruz. 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) m.10 uyarınca seni bilgilendiriyoruz:",
@@ -29,7 +29,7 @@
         "Son güncelleme: {{TARIH}}",
         "Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) m.10 ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ uyarınca, Zenvex Online mobil oyununu (“oyun”) kullanırken kişisel verilerinin nasıl işlendiğini açıklar.",
         "1. Veri Sorumlusu",
-        "Veri sorumlusu: {{UNVAN}}. Adres: {{ADRES}}. E-posta: {{EPOSTA}}. KEP: {{KEP}}. {{MERSIS}}.",
+        "Veri sorumlusu: {{UNVAN}}.[[ Adres: {{ADRES}}.]] E-posta: {{EPOSTA}}.[[ KEP: {{KEP}}.]][[ {{MERSIS}}.]]",
         "2. İşlenen Kişisel Veriler",
         "- Kimlik: oyuncu adın ve Zenvex kimliğin (ID). Google ile girersen Google hesap kimliğin, e-posta adresin ve adın.",
         "- Hesap güvenliği: hesap anahtarının yalnız tek yönlü şifrelenmiş (bcrypt) hâli. Anahtarın kendisi sunucuda tutulmaz.",
@@ -52,7 +52,7 @@
         "5. Aktarılan Taraflar",
         "- Supabase Inc. (ABD): veritabanı, kimlik doğrulama, sunucu fonksiyonları ve dosya depolama. Veriler AB (Frankfurt) bölgesindeki sunucularda barındırılır.",
         "- Google LLC ve Google Ireland Ltd.: Google ile giriş, Google Play ödeme işlemi ve satın alma doğrulaması. Ödeme sırasında Google'a yalnız Zenvex kimliğin (karartılmış hesap kimliği olarak) iletilir; kart bilgilerin bize ulaşmaz.",
-        "- Gerçek zamanlı oyun sunucusu: {{OYUN_SUNUCUSU}}. Yalnız oturum, oyun içi konum, ad ve ekipman bilgisi geçici olarak işlenir.",
+        "[[- Gerçek zamanlı oyun sunucusu: {{OYUN_SUNUCUSU}}. Yalnız oturum, oyun içi konum, ad ve ekipman bilgisi geçici olarak işlenir.]]",
         "- Yetkili kamu kurum ve kuruluşları ile yargı mercileri: kanunen zorunlu hâllerde ve talep üzerine.",
         "- Hukuk ve mali müşavirlik hizmeti alınan kişiler: hukuki yükümlülük ve hakların korunması için gereken ölçüde.",
         "- Diğer oyuncular: oyuncu adın, profil fotoğrafın, seviyen, klanın, unvanların, sohbet mesajların ve aynı sunucudayken oyun içi konumun ile ekipmanın.",
@@ -85,7 +85,7 @@
         "- g) işlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhine bir sonucun ortaya çıkmasına itiraz etme,",
         "- ğ) kanuna aykırı olarak işlenmesi sebebiyle zarara uğraman hâlinde zararın giderilmesini talep etme haklarına sahipsin.",
         "11. Başvuru Yolu",
-        "Başvurunu; oyun içinden Ayarlar > Destek ekranında “KVKK” konusunu seçerek (kimliğin hesabınla doğrulanır), {{EPOSTA}} adresine kayıtlı e-postandan, KEP adresimize ({{KEP}}) ya da yazılı olarak {{ADRES}} adresine iletebilirsin. Başvuruda adını, oyuncu adını ve Zenvex kimliğini, talebini ve iletişim bilgini belirtmelisin (Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ).",
+        "Başvurunu; oyun içinden Ayarlar > Destek ekranında “KVKK” konusunu seçerek (kimliğin hesabınla doğrulanır) ya da {{EPOSTA}} adresine kayıtlı e-postandan[[, KEP adresimize ({{KEP}})]][[ ya da yazılı olarak {{ADRES}} adresine]] iletebilirsin. Başvuruda adını, oyuncu adını ve Zenvex kimliğini, talebini ve iletişim bilgini belirtmelisin (Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ).",
         "Başvurun en geç 30 gün içinde ücretsiz sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi hâlinde Kurul'un belirlediği tarifedeki ücret alınabilir. Başvurun reddedilir, yanıtı yetersiz bulunur ya da süresinde yanıtlanmazsa, yanıtı öğrendiğin tarihten itibaren 30 gün, her hâlde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.",
         "Ayarlar > Yasal > Verilerim ekranından sunucuda tutulan verilerinin bir özetini görüntüleyip paylaşabilir, Hesabımın Silinmesini İste ile silme talebinde bulunabilirsin.",
         "12. Çocuklar",
@@ -138,7 +138,7 @@
         "11. Uygulanacak Hukuk ve Uyuşmazlıklar",
         "- Bu şartlara Türkiye Cumhuriyeti hukuku uygulanır. Tüketici sıfatıyla uyuşmazlıklarda, Ticaret Bakanlığınca her yıl ilan edilen parasal sınırlar dahilinde yerleşim yerindeki ya da işlemin yapıldığı yerdeki Tüketici Hakem Heyeti'ne, bu sınırları aşan uyuşmazlıklarda Tüketici Mahkemesi'ne başvurabilirsin.",
         "12. İletişim",
-        "- {{UNVAN}} · {{ADRES}} · {{EPOSTA}} · KEP: {{KEP}} · Tel: {{TELEFON}}"
+        "- {{UNVAN}}[[ · {{ADRES}}]] · {{EPOSTA}}[[ · KEP: {{KEP}}]][[ · Tel: {{TELEFON}}]]"
       ]
     },
     {
@@ -148,7 +148,7 @@
         "Son güncelleme: {{TARIH}}",
         "Bu form, 6502 sayılı Tüketicinin Korunması Hakkında Kanun m.48 ve Mesafeli Sözleşmeler Yönetmeliği m.5 uyarınca, oyun içi satın alma sözleşmesi kurulmadan önce seni bilgilendirmek için hazırlanmıştır.",
         "1. Satıcı",
-        "Unvan: {{UNVAN}}. Adres: {{ADRES}}. E-posta: {{EPOSTA}}. KEP: {{KEP}}. Telefon: {{TELEFON}}. {{MERSIS}}.",
+        "Unvan: {{UNVAN}}.[[ Adres: {{ADRES}}.]] E-posta: {{EPOSTA}}.[[ KEP: {{KEP}}.]][[ Telefon: {{TELEFON}}.]][[ {{MERSIS}}.]]",
         "2. Ürünün Temel Nitelikleri",
         "Satın alacağın ürün, oyun içinde kullanılan dijital içeriktir (elmas, altın, eşya paketi, Haftalık/Aylık Kart ya da Sezon Bileti). Ürünün adı, içeriği, varsa süresi ve günlük ödülleri satın alma onay ekranında gösterilir. Ürün yalnız Zenvex Online oyununda ve hesabında kullanılabilir.",
         "3. Fiyat ve Ödeme",
@@ -176,7 +176,7 @@
       "paras": [
         "Son güncelleme: {{TARIH}}",
         "1. Taraflar",
-        "Satıcı: {{UNVAN}}, {{ADRES}}, {{EPOSTA}}, KEP: {{KEP}}, {{MERSIS}}. Alıcı: Zenvex Online oyununda satın alma yapan, Zenvex kimliğiyle tanımlanan kullanıcı.",
+        "Satıcı: {{UNVAN}}[[, {{ADRES}}]], {{EPOSTA}}[[, KEP: {{KEP}}]][[, {{MERSIS}}]]. Alıcı: Zenvex Online oyununda satın alma yapan, Zenvex kimliğiyle tanımlanan kullanıcı.",
         "2. Konu",
         "Bu sözleşme, alıcının Zenvex Online oyunu içinden Google Play ödeme sistemiyle satın aldığı dijital içeriğin satışı ve teslimine ilişkin tarafların hak ve yükümlülüklerini 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca düzenler.",
         "3. Ürün, Fiyat ve Ödeme",
@@ -204,7 +204,7 @@
         "Zenvex Online'da oyuncuların yüklediği profil fotoğrafları, sohbet ve mesajlar bakımından {{UNVAN}}, 5651 sayılı Kanun kapsamında yer sağlayıcı sıfatıyla hareket eder. Kullanıcı içeriğini önceden kontrol etmekle yükümlü değiliz; ancak hukuka aykırı içeriği öğrendiğimizde kaldırırız.",
         "1. Nasıl Bildirirsin?",
         "- Oyun içinde: oyuncunun profilinden Şikâyet Et > “Telif Hakkı İhlali”, “Uygunsuz Profil Fotoğrafı” ya da “Hukuka Aykırı İçerik” seçeneğiyle.",
-        "- E-posta ile {{EPOSTA}} ya da KEP ile {{KEP}} adresine.",
+        "- E-posta ile {{EPOSTA}}[[ ya da KEP ile {{KEP}}]] adresine.",
         "2. Bildirimde Bulunması Gerekenler",
         "- Adın soyadın (ya da temsil ettiğin kişi/kurum) ve iletişim bilgin,",
         "- İhlal edildiğini düşündüğün hak (telif, kişilik hakkı, özel hayat, marka vb.) ve açıklaması,",
@@ -220,7 +220,7 @@
         "5. Kötüye Kullanım",
         "Bilerek gerçeğe aykırı bildirim yapmak yasaktır ve hesap yaptırımına yol açabilir.",
         "6. Yetkili Makamlar",
-        "Adli ve idari makamların talepleri {{EPOSTA}} ve {{KEP}} adreslerinden kabul edilir. Trafik bilgisi 5651 sayılı Kanun uyarınca 1 yıl saklanır ve yalnız yetkili makamlara verilir."
+        "Adli ve idari makamların talepleri {{EPOSTA}}[[ ve {{KEP}}]] adresinden kabul edilir. Trafik bilgisi 5651 sayılı Kanun uyarınca 1 yıl saklanır ve yalnız yetkili makamlara verilir."
       ]
     },
     {
@@ -229,13 +229,13 @@
       "paras": [
         "6563 sayılı Elektronik Ticaretin Düzenlenmesi Hakkında Kanun m.3 ve 5651 sayılı Kanun uyarınca hizmet sağlayıcı bilgileri:",
         "- Hizmet sağlayıcı: {{UNVAN}}",
-        "- Adres: {{ADRES}}",
+        "[[- Adres: {{ADRES}}]]",
         "- E-posta: {{EPOSTA}}",
-        "- KEP: {{KEP}}",
-        "- Telefon: {{TELEFON}}",
-        "- {{MERSIS}}",
+        "[[- KEP: {{KEP}}]]",
+        "[[- Telefon: {{TELEFON}}]]",
+        "[[- {{MERSIS}}]]",
         "- Sıfat: Zenvex Online oyununun içerik sağlayıcısı; kullanıcı içeriği bakımından yer sağlayıcı. Veri sorumlusu.",
-        "- Barındırma: Supabase Inc. (AB, Frankfurt bölgesi); gerçek zamanlı oyun sunucusu: {{OYUN_SUNUCUSU}}.",
+        "- Barındırma: Supabase Inc. (AB, Frankfurt bölgesi)[[; gerçek zamanlı oyun sunucusu: {{OYUN_SUNUCUSU}}]].",
         "- Ödeme aracısı: Google Play (Google LLC / Google Ireland Ltd.).",
         "Bağlantılar:",
         "- KVKK Aydınlatma Metni: {{URL}}?p=privacy",
