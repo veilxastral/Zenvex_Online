@@ -27,11 +27,11 @@ jobs:
           workspaces: rust
       - name: Testler
         working-directory: rust
-        run: cargo test --workspace --release --no-fail-fast
+        run: cargo test --workspace --release --no-fail-fast --features zenvex_core/oyuncu
       - name: Clippy (sıfır uyarı)
         if: always()
         working-directory: rust
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets --features zenvex_core/oyuncu -- -D warnings
 
   database:
     runs-on: ubuntu-latest

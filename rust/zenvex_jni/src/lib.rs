@@ -601,3 +601,36 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_r3dVehicle<'l>(
         None => 0,
     }
 }
+
+// ---------------------------------------------------------------- deneme botu (yalnız `oyuncu` özelliğiyle)
+#[cfg(feature = "oyuncu")]
+mod oyuncu {
+    use super::*;
+    use std::sync::{Arc, OnceLock};
+    use zenvex_core::oyuncu::Kopru;
+
+    static BOT: OnceLock<Arc<Kopru>> = OnceLock::new();
+
+    /// Bu karenin girdisi `out`a yazılır; dönüş botun düşünme süresi (µs)
+    #[no_mangle]
+    pub extern "system" fn Java_com_zenvex_online_game_Deneme_botKare<'l>(
+        env: JNIEnv<'l>,
+        _c: JClass<'l>,
+        h: jlong,
+        tohum: jlong,
+        dt: jfloat,
+        out: JFloatArray<'l>,
+    ) -> jint {
+        let Some(g) = game(h) else { return 0 };
+        let t0 = std::time::Instant::now();
+        let i = BOT.get_or_init(|| zenvex_core::oyuncu::uygulamada(tohum as u64)).kare(g, dt);
+        let _ = env.set_float_array_region(&out, 0, &[i.move_x, i.move_y, i.atk_x, i.atk_y, i.attacking as u8 as f32]);
+        t0.elapsed().as_micros() as jint
+    }
+
+    #[no_mangle]
+    pub extern "system" fn Java_com_zenvex_online_game_Deneme_botOzet<'l>(mut env: JNIEnv<'l>, _c: JClass<'l>) -> jstring {
+        let s = BOT.get().map(|b| b.ozet()).unwrap_or_default();
+        jstr(&mut env, &s)
+    }
+}

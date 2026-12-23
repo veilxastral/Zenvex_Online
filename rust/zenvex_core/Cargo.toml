@@ -5,6 +5,14 @@ edition.workspace = true
 license.workspace = true
 description = "Zenvex Online oyun kuralları: dünya, oyuncu, zombi, savaş, ilerleme (motordan bağımsız)"
 
+[features]
+# oyuncu gibi oynayan bot (tests/oyna.rs ve deneme APK'sı); yayın sürümünde kapalı
+oyuncu = []
+
+[[test]]
+name = "oyna"
+required-features = ["oyuncu"]
+
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

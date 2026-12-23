@@ -9,6 +9,9 @@ description = "Kotlin (Android) <-> Rust köprüsü"
 name = "zenvex"
 crate-type = ["cdylib", "rlib"]
 
+[features]
+oyuncu = ["zenvex_core/oyuncu"]
+
 [dependencies]
 zenvex_core = { path = "../zenvex_core" }
 zenvex_r3d = { path = "../zenvex_r3d" }

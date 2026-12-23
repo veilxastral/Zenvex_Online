@@ -35,4 +35,5 @@ jobs:
           ZX_OYNA_SAAT: ${{ inputs.saat || '300' }}
           ZX_OYNA_SEVIYE: ${{ inputs.seviye || '50' }}
           ZX_OYNA_TOHUM: ${{ matrix.tohum }}
-        run: cargo test -p zenvex_core --release --test oyna -- --nocapture
+          ZX_OYNA_DAKIKA: "8"
+        run: cargo test -p zenvex_core --release --features oyuncu --test oyna -- --nocapture
