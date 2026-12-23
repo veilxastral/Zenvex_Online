@@ -51,4 +51,4 @@ select jsonb_build_object('at', (extract(epoch from now()) * 1000)::bigint, 'id'
   'zx_clan_ranking', public.zx_clan_ranking('level'), 'zx_board', public.zx_board('level'), 'zx_board_me', public.zx_board_me(u.id, u.key, 'level'),
   'zx_board_next', to_jsonb(public.zx_board_next('level')), 'zx_top2', public.zx_top2('level'), 'zx_profile_view', public.zx_profile_view('Karanlık'),
   'zx_chat_recent', public.zx_chat_recent('n1'), 'zx_friends', public.zx_friends(u.id, u.key), 'zx_vehicle_orders', '[]'::jsonb,
-  'zx_consent_state', public.zx_consent_state(u.id, u.key), 'zx_photos', '[]'::jsonb, 'zx_actions_pull', '[]'::jsonb)) from u, a;
+  'zx_consent_state', public.zx_consent_state(u.id, u.key) || '{"terms":99}', 'zx_photos', '[]'::jsonb, 'zx_actions_pull', '[]'::jsonb)) from u, a;

@@ -62,7 +62,7 @@ fun LegalHost() {
     LaunchedEffect(Account.id.value) { if (Account.loggedIn) Legal.sync() else Legal.termsNeeded.value = false }
     when {
         !Legal.noticeSeen.value && !Demo.on -> NoticeDialog()
-        Legal.termsNeeded.value && Account.loggedIn -> TermsUpdateDialog()
+        Legal.termsNeeded.value && Account.loggedIn && !Demo.on -> TermsUpdateDialog()
     }
     Store.confirm.value?.let { PurchaseConfirm(it) }
     Legal.open.value?.let { id -> LegalReader(id) { Legal.open.value = null } }
