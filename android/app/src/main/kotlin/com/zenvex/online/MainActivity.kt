@@ -122,11 +122,13 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         com.zenvex.online.game.Session.onBackground()
+        com.zenvex.online.ui.Gate.onBackground()
     }
 
     override fun onStart() {
         super.onStart()
         com.zenvex.online.game.Session.onForeground()
+        com.zenvex.online.ui.Gate.onForeground()
         com.zenvex.online.game.Online.onForeground()
     }
 

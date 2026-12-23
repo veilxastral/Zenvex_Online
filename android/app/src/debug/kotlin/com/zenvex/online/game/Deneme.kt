@@ -259,6 +259,10 @@ object Deneme {
 
     private suspend fun oyunaGir() {
         val t = SystemClock.elapsedRealtime()
+        if (bul("Bağlantı Yok") != null) {
+            sorun("internet varken Bağlantı Yok ekranı"); val b = SystemClock.elapsedRealtime()
+            while (bul("Bağlantı Yok") != null && SystemClock.elapsedRealtime() - b < 60_000) delay(300)
+        }
         dokun("OYNA", 20.0)
         while (!oyunda && SystemClock.elapsedRealtime() - t < 60_000) delay(200)
         if (!oyunda) { sorun("oyuna girilemedi: ${gorunen().take(300)}"); return }

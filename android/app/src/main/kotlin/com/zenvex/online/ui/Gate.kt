@@ -44,15 +44,32 @@ object Gate {
     /** Sunucuya ulaşılamıyor: oyun tamamen çevrimiçi olduğu için hiçbir ekran açılmaz (bakım ekranı da atlanamaz). */
     val offline = androidx.compose.runtime.mutableStateOf(false)
 
-    fun poll() = Account.status { r ->
-        r.onSuccess { m -> offline.value = false; maintenance.value = if (m.optBoolean("on")) m else null }
-            .onFailure { e -> if (e.message.orEmpty().contains("ulaşılamadı")) offline.value = true }
+    /** Üst üste kaç yoklama ulaşamadı: tek bir takılma ekranı kapatmasın diye ikincide "Bağlantı Yok" açılır */
+    @Volatile var misses = 0
+        private set
+
+    /** Uygulama arka planda: orada istekler kısıtlanır, ulaşılamaması internet yok demek değildir */
+    @Volatile private var background = false
+
+    fun poll() {
+        if (background) return
+        Account.status { r ->
+            r.onSuccess { m -> misses = 0; offline.value = false; maintenance.value = if (m.optBoolean("on")) m else null }
+                .onFailure { e ->
+                    if (!background && e.message.orEmpty().contains("ulaşılamadı")) { misses++; if (misses >= 2) offline.value = true }
+                }
+        }
     }
+
+    fun onBackground() { background = true }
+
+    /** Öne dönünce beklemeden yeniden sorulur */
+    fun onForeground() { if (background) { background = false; misses = 0; poll() } }
 }
 
 @Composable
 fun GateHost() {
-    LaunchedEffect(Unit) { while (true) { Gate.poll(); delay(if (Gate.offline.value) 6_000 else 45_000) } }
+    LaunchedEffect(Unit) { while (true) { Gate.poll(); delay(when { Gate.offline.value -> 6_000L; Gate.misses > 0 -> 4_000L; else -> 45_000L }) } }
     val ban = Account.banned.value
     val m = Gate.maintenance.value
     when {
