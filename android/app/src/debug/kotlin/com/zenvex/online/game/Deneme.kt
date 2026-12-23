@@ -392,6 +392,7 @@ object Deneme {
             while (Online.tradeRequest.value == null && SystemClock.elapsedRealtime() - t < 90_000) delay(300)
             if (Online.tradeRequest.value == null) sorun("takas isteği gelmedi") else { cek("takas_istegi"); dokun("Kabul", tam = true); takasEkrani() }
         }
+        delay(8000)  // iptalde emanetteki eşya sunucudan birkaç saniyede geri gelir
         not("takas öncesi $once"); not("takas sonrası ${envanter()}")
         olcumYaz("ikili")
         // birlikte oynama: ev sahibi/katılımcı zombileri
@@ -520,11 +521,14 @@ object Deneme {
         val i = (0 until (s?.length() ?: 0)).firstOrNull { k -> s?.optJSONObject(k)?.let { it.optInt("count", 1) >= 1 } == true }
         if (i != null) {
             val e = s!!.getJSONObject(i)
-            Online.setTradeItems(listOf(Online.TradeItem(e.optString("id"), 1)))
+            // oyuncu gibi: çantadaki eşyaya dokunur (üstünde adedi yazar)
+            dokun(e.optInt("count", 1).toString(), 6.0, tam = true, zorunlu = false); delay(1000)
+            if (Online.trade.value?.mine.isNullOrEmpty()) { sorun("takasta eşyaya dokununca teklife eklenmedi"); Online.setTradeItems(listOf(Online.TradeItem(e.optString("id"), 1))) }
         } else not("takas: çanta boş")
         delay(4500); cek("takas_teklif")
         if (rol == "b") delay(2500)
-        Online.setTradeReady(true); delay(1500); cek("takas_hazir")
+        for (k in 0..5) { if (Online.trade.value?.myOk != false) break; dokun("Onayla", 5.0, tam = true, zorunlu = false); delay(2500) }
+        cek("takas_hazir")
         val t2 = SystemClock.elapsedRealtime()
         while (Online.trade.value != null && SystemClock.elapsedRealtime() - t2 < 30_000) delay(300)
         if (Online.trade.value != null) { sorun("takas 30 sn'de bitmedi: ${Online.trade.value}"); Online.cancelTrade() }
