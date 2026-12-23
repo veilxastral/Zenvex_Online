@@ -102,6 +102,12 @@ fun LiveScene(
             last = now
         }
     }
+    // ilk kez çizilirken katmanlar karelere bölünür: ekran kartı sürücüsü her çizim türünü ilk görüşünde derler,
+    // hepsi tek karede istenince yavaş cihazda ana iş parçacığı saniyelerce bekliyordu ("yanıt vermiyor")
+    val whole = still != null || Model3D.sync || androidx.compose.ui.platform.LocalInspectionMode.current
+    if (!whole && warm.intValue < WARM_DONE) LaunchedEffect(Unit) {
+        while (warm.intValue < WARM_DONE) { repeat(2) { androidx.compose.runtime.withFrameNanos { } }; warm.intValue++ }
+    }
     // oyunun kendi zombileri (yan görünüm yürüme kareleri; sola, kamp ateşine doğru yürürler)
     // arka planda çözülür: açılışta 7 türün 56 karesi ana iş parçacığını kilitliyordu (yavaş cihazda "yanıt vermiyor")
     fun loadZombies() = SCENE_ZOMBIES.map { (id, _) -> (0 until 8).mapNotNull { runCatching { SpriteCache.get(ctx, "z/$id/walk_0_$it") }.getOrNull() } }
@@ -121,12 +127,16 @@ fun LiveScene(
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
             val t = still ?: ts.floatValue
-            drawScene(world, kind, t, fx, zombies, car, if (fx >= 1) shaders else null)
+            drawScene(world, kind, t, fx, zombies, car, if (fx >= 1) shaders else null, if (whole) WARM_DONE else warm.intValue)
             if (dim > 0f) drawRect(Color.Black.copy(alpha = dim))
         }
         content()
     }
 }
+
+/** sahnenin kaç katmanı bu açılışta en az bir kez çizildi (uygulama açık kaldıkça bir kez ısınır) */
+private val warm = androidx.compose.runtime.mutableIntStateOf(0)
+private const val WARM_DONE = 9
 
 /** çatı yangınının alev dilleri: (yatay kayma, yarı genişlik, yükseklik, zaman hızı) — alev boyu biriminde */
 private val FIRE_TONGUES = listOf(floatArrayOf(0f, 1.15f, 3.0f, 1f), floatArrayOf(-0.95f, 0.7f, 1.8f, 1.2f), floatArrayOf(0.9f, 0.6f, 1.5f, 1.35f))
@@ -490,7 +500,7 @@ private fun DrawScope.drawLight(l: FloatArray, offX: Float, t: Float, k: SceneKi
     }
 }
 
-private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombies: List<List<ImageBitmap>> = emptyList(), car: SceneCar? = null, sh: SceneShaders? = null) {
+private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombies: List<List<ImageBitmap>> = emptyList(), car: SceneCar? = null, sh: SceneShaders? = null, stage: Int = WARM_DONE) {
     val W = size.width; val H = size.height
     if (W < 16f || H < 16f) return
     val bk = w.baked?.takeIf { it.w == W.toInt() && it.h == H.toInt() } ?: bakeWorld(w, k, W, H).also { w.baked = it }
@@ -540,6 +550,7 @@ private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombi
     // ---- şehir katmanları (uzaktan yakına): pişmiş cepheler + canlı ışıklar + yangın ışığı + duman + sis + alev
     val par = sin(t * 0.045f)
     for ((li, sl) in w.skylines.withIndex()) {
+        if (stage < 1 + li) return
         val depth = sl.layer
         val L = bk.layers[li]
         val baseY = layerBaseY(depth, H)
@@ -583,6 +594,7 @@ private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombi
         }
     }
 
+    if (stage < 5) return
     // ---- sokak: pişmiş asfalt + sokak hizasında akan sis
     drawImage(bk.ground, Offset(0f, groundTop))
     val flick = 0.82f + 0.18f * sin(t * 13f) * sin(t * 7.3f)
@@ -593,6 +605,7 @@ private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombi
     if (sh != null) drawRect(sh.fog(3, groundTop - H * 0.03f, groundTop + H * 0.12f, H, t * 1.4f, 9.1f, 0.30f, mix(c(k.fog), c(k.sun), 0.2f)), Offset(0f, groundTop - H * 0.03f), Size(W, H * 0.15f))
     else drawRect(Brush.verticalGradient(listOf(c(k.fog, 0.30f), Color.Transparent), groundTop, groundTop + H * 0.10f), Offset(0f, groundTop), Size(W, H * 0.10f))
 
+    if (stage < 6) return
     // sokak lambası: ışık konisi, yerde ışık havuzu ve ıslak asfaltta yansıma
     val lampX = W * 0.58f; val lampTop = groundTop - H * 0.02f
     val lamp = Offset(lampX + W * 0.018f, lampTop - H * 0.15f)
@@ -607,6 +620,7 @@ private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombi
     drawCircle(rg(listOf(c(0xFFFFE0A0, 0.65f * lf), Color.Transparent), lamp, H * 0.12f), H * 0.12f, lamp, blendMode = BlendMode.Plus)
     drawCircle(Color(0xFFFFF4D8).copy(alpha = 0.9f * lf), 2.2f * density, lamp)
 
+    if (stage < 7) return
     // uzaktaki zombiler: oyunun kendi zombileri sokakta yavaşça kamp ateşine (sola) yürür; uzaktakiler sisle solar.
     // Görseller yüklenemediyse eski silüetler.
     val dusk = ColorFilter.tint(mix(c(k.fog), Color(0xFF8A8494), 0.55f), BlendMode.Modulate)
@@ -629,9 +643,11 @@ private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombi
             alpha = (0.55f + 0.35f * (z[1] - 0.7f) / 0.6f).coerceIn(0.5f, 0.95f), colorFilter = dusk, filterQuality = FilterQuality.None)
     }
 
+    if (stage < 8) return
     // kamp ateşi + barikat (ön plan); araba enkazı yerine oyunun arabası
     drawForeground(k, t, W, H, groundTop, fx, car, sh)
 
+    if (stage < WARM_DONE) return
     // ---- kor / kül yağmuru (additive)
     val n = when (fx) { 0 -> 22; 1 -> 45; 2 -> 70; else -> 90 }
     for (i in 0 until n) {
