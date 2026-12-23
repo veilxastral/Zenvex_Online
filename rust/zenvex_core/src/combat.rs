@@ -341,8 +341,11 @@ impl Game {
         let keep = self.player.inf_ammo;
         let mag = if keep { mag + 1 } else { mag };
         self.progress.set_mag(w.item, mag - 1);
-        // ateşli silah her atışta binde 1 aşınır
-        self.wear_eq("weapon", 1);
+        // ateşli silah saniyede ~2 atışlık aşınır: seri ateşli tüfek ve Uzi her mermide aşınınca 2-3 dakikalık ateşte kırılıyor,
+        // onarımı kazandığından pahalıya geliyordu (tabanca ve ağır silahlar eskisine yakın)
+        if self.rng.chance(2.0 / w.rate.max(2.0)) {
+            self.wear_eq("weapon", 1);
+        }
         self.player.atk_cd = 1.0 / (w.rate * (1.0 + b.atk_speed + if self.player.oath_t > 0.0 { 0.3 } else { 0.0 }));
         self.player.atk_period = self.player.atk_cd;
         self.player.combat_t = 0.0;

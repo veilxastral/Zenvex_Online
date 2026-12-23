@@ -459,7 +459,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_sniper",
         class: WeaponClass::Sniper,
-        damage: 85.0,
+        damage: 115.0,
         rate: 0.7,
         range_m: 32.0,
         ammo: "",
@@ -474,7 +474,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_rpg",
         class: WeaponClass::Heavy,
-        damage: 150.0,
+        damage: 230.0,
         rate: 0.35,
         range_m: 24.0,
         ammo: "",
