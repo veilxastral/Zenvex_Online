@@ -2957,9 +2957,7 @@
 "Şehir yağmalanmayı bekliyor. Topla, aç, üret.": "The city waits to be looted. Gather, open, craft.",
 "Çantada {0}": "In bag {0}",
 "{0} oyuncu": "{0} players",
-"{0}g {1}": "{0}d {1}",
 "Sunucu #{0} => {1}": "Server #{0} => {1}",
-"{0} #{1}": "{0} #{1}",
 "Seviye Şampiyonu": "Level Champion",
 "Seviye Ustası": "Level Master",
 "Aylık Kart": "Monthly Card",
@@ -2972,5 +2970,6 @@
 "Başlangıç Paketi": "Starter Pack",
 "Gelişim Paketi": "Growth Pack",
 "Savaş Paketi": "War Pack",
-"Marco her gelişinde başka mallar getirir; herkes aynı malları görür. {0} sonra kamyonetiyle başka bir karakola gider.": "Marco brings different goods each visit; everyone sees the same goods. He drives to another outpost in {0}."
+"Marco her gelişinde başka mallar getirir; herkes aynı malları görür. {0} sonra kamyonetiyle başka bir karakola gider.": "Marco brings different goods each visit; everyone sees the same goods. He drives to another outpost in {0}.",
+"g": "d"
 }

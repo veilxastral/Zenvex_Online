@@ -2957,9 +2957,7 @@
 "Şehir yağmalanmayı bekliyor. Topla, aç, üret.": "Город ждёт, когда его пограбят. Собирай, открывай, создавай.",
 "Çantada {0}": "В сумке {0}",
 "{0} oyuncu": "Игроков: {0}",
-"{0}g {1}": "{0}д {1}",
 "Sunucu #{0} => {1}": "Сервер #{0} => {1}",
-"{0} #{1}": "{0} #{1}",
 "Seviye Şampiyonu": "Чемпион уровня",
 "Seviye Ustası": "Мастер уровня",
 "Aylık Kart": "Месячная карта",
@@ -2972,5 +2970,6 @@
 "Başlangıç Paketi": "Стартовый набор",
 "Gelişim Paketi": "Набор развития",
 "Savaş Paketi": "Боевой набор",
-"Marco her gelişinde başka mallar getirir; herkes aynı malları görür. {0} sonra kamyonetiyle başka bir karakola gider.": "Марко каждый раз привозит другой товар; все видят одно и то же. Через {0} он уедет на другой пост."
+"Marco her gelişinde başka mallar getirir; herkes aynı malları görür. {0} sonra kamyonetiyle başka bir karakola gider.": "Марко каждый раз привозит другой товар; все видят одно и то же. Через {0} он уедет на другой пост.",
+"g": "д"
 }

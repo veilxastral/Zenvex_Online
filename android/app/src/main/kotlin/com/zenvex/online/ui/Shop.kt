@@ -124,7 +124,7 @@ private fun ProductCard(modifier: Modifier, accent: Color, t: Float, ribbon: Str
 private fun fmtLeftMs(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)
     val d = s / 86400; val h = s % 86400 / 3600; val m = s % 3600 / 60; val sec = s % 60
-    return if (d > 0) "${d}g %02d:%02d:%02d".format(h, m, sec) else "%02d:%02d:%02d".format(h, m, sec)
+    return if (d > 0) "$d${com.zenvex.online.game.I18n.t("g")} %02d:%02d:%02d".format(h, m, sec) else "%02d:%02d:%02d".format(h, m, sec)
 }
 
 @Composable

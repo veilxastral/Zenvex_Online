@@ -45,6 +45,10 @@ class I18nTest {
         assertEquals("Ali muted Veli for 1 hour", I18n.t("Ali, Veli adlı üyeyi 1 saat susturdu"))
         assertEquals("Clan Level 5: Castle", I18n.t("Klan Seviye 5: Kale"))
         assertEquals("Blood Moon: Rank 2!", I18n.t("Kan Ayı: 2. Sıra!"))
+        assertEquals("Legend #1", I18n.t("Efsane #1"))
+        assertEquals("Level Champion #1", I18n.t("Seviye Şampiyonu #1"))
+        assertEquals("Server #1 => Deep Forest", I18n.t("Sunucu #1 => Derin Orman"))
+        assertEquals("At the workbench · In bag 3", I18n.t("Tezgâhta · Çantada 3"))
         I18n.install("tr", emptyMap())
     }
 

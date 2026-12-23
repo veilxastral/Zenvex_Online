@@ -1143,7 +1143,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             // araçtayken ağaç hem daha çok saydamlaşır hem daha geniş alanda (araç uzun): araba/motor ağaç yaprağının altında silik kalmasın
             val veh = inVehicleNow()
             val ext = if (veh) 110f else 0f
-            if (px > l + sw0 * 0.12f - ext && px < r - sw0 * 0.12f + ext && py > t + 20 - ext * 0.5f && py < y + ext * 0.3f) {
+            // ağaç tacının kenarı boştur; bina kenarı doludur, oyuncu kenarda da tamamen gizlenir
+            val edge = sw0 * (if (kind == 4) 0.03f else 0.12f)
+            if (px > l + edge - ext && px < r - edge + ext && py > t + 20 - ext * 0.5f && py < y + ext * 0.3f) {
                 alphaPaint.alpha = if (veh) 48 else 115; paint = alphaPaint
             }
         }

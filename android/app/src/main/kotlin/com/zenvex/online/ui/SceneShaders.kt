@@ -82,12 +82,15 @@ class SceneShaders private constructor() {
     companion object {
         private var failed = false
         private var shared: Any? = null
+        private val EMULATORS = setOf("ranchu", "goldfish", "cutf_cvm")
         /** kare hızı gölgelendiricilere yetmedi (LiveScene ölçer); uygulama kapanana dek kapalı kalır */
         val slow = androidx.compose.runtime.mutableStateOf(false)
 
         /** Android 13+ ve derleme başarılıysa tek ortak örnek; aksi halde null (yol çizimine dönülür). */
         fun create(): SceneShaders? {
             if (failed || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+            // yazılım çizicili emülatörde gölgelendirici derlemesi ekranı 5 sn'den uzun kilitler; belleği az cihazda da sade sahne
+            if (Build.HARDWARE in EMULATORS || com.zenvex.online.game.Model3D.lowRam) { failed = true; return null }
             (shared as? SceneShaders)?.let { return it }
             return runCatching { SceneShaders() }.onFailure { failed = true }.getOrNull()?.also { shared = it }
         }

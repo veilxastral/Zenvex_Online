@@ -2957,9 +2957,7 @@
 "Şehir yağmalanmayı bekliyor. Topla, aç, üret.": "Kota menunggu dijarah. Kumpulkan, buka, buat.",
 "Çantada {0}": "Di tas {0}",
 "{0} oyuncu": "{0} pemain",
-"{0}g {1}": "{0}h {1}",
 "Sunucu #{0} => {1}": "Server #{0} => {1}",
-"{0} #{1}": "{0} #{1}",
 "Seviye Şampiyonu": "Juara Level",
 "Seviye Ustası": "Ahli Level",
 "Aylık Kart": "Kartu Bulanan",
@@ -2972,5 +2970,6 @@
 "Başlangıç Paketi": "Paket Pemula",
 "Gelişim Paketi": "Paket Perkembangan",
 "Savaş Paketi": "Paket Perang",
-"Marco her gelişinde başka mallar getirir; herkes aynı malları görür. {0} sonra kamyonetiyle başka bir karakola gider.": "Marco membawa barang berbeda setiap datang; semua orang melihat barang yang sama. Dia pindah ke pos lain dalam {0}."
+"Marco her gelişinde başka mallar getirir; herkes aynı malları görür. {0} sonra kamyonetiyle başka bir karakola gider.": "Marco membawa barang berbeda setiap datang; semua orang melihat barang yang sama. Dia pindah ke pos lain dalam {0}.",
+"g": "h"
 }

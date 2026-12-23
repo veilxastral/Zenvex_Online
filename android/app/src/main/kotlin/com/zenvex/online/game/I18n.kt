@@ -154,7 +154,7 @@ object I18n {
         return null
     }
 
-    private val SEPS = listOf(" · ", " — ", " | ", ": ", " - ", ", ")
+    private val SEPS = listOf(" · ", " — ", " | ", ": ", " - ", ", ", " #")
 
     @Volatile private var lower: Map<String, String>? = null
     private fun exactCase(core: String): String? {

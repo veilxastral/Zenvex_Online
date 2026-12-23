@@ -2957,9 +2957,7 @@
 "Şehir yağmalanmayı bekliyor. Topla, aç, üret.": "La ciudad espera ser saqueada. Recoge, abre, fabrica.",
 "Çantada {0}": "En la mochila {0}",
 "{0} oyuncu": "{0} jugadores",
-"{0}g {1}": "{0}d {1}",
 "Sunucu #{0} => {1}": "Servidor #{0} => {1}",
-"{0} #{1}": "{0} #{1}",
 "Seviye Şampiyonu": "Campeón de nivel",
 "Seviye Ustası": "Maestro de nivel",
 "Aylık Kart": "Tarjeta mensual",
@@ -2972,5 +2970,6 @@
 "Başlangıç Paketi": "Paquete inicial",
 "Gelişim Paketi": "Paquete de progreso",
 "Savaş Paketi": "Paquete de guerra",
-"Marco her gelişinde başka mallar getirir; herkes aynı malları görür. {0} sonra kamyonetiyle başka bir karakola gider.": "Marco trae mercancía distinta en cada visita; todos ven la misma. Se va a otro puesto en {0}."
+"Marco her gelişinde başka mallar getirir; herkes aynı malları görür. {0} sonra kamyonetiyle başka bir karakola gider.": "Marco trae mercancía distinta en cada visita; todos ven la misma. Se va a otro puesto en {0}.",
+"g": "d"
 }

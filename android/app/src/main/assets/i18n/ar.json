@@ -2957,9 +2957,7 @@
 "Şehir yağmalanmayı bekliyor. Topla, aç, üret.": "المدينة تنتظر من ينهبها. اجمع وافتح واصنع.",
 "Çantada {0}": "في الحقيبة {0}",
 "{0} oyuncu": "{0} لاعبين",
-"{0}g {1}": "{0}ي {1}",
 "Sunucu #{0} => {1}": "الخادم #{0} => {1}",
-"{0} #{1}": "{0} #{1}",
 "Seviye Şampiyonu": "بطل المستوى",
 "Seviye Ustası": "سيد المستوى",
 "Aylık Kart": "البطاقة الشهرية",
@@ -2972,5 +2970,6 @@
 "Başlangıç Paketi": "حزمة البداية",
 "Gelişim Paketi": "حزمة التطوير",
 "Savaş Paketi": "حزمة الحرب",
-"Marco her gelişinde başka mallar getirir; herkes aynı malları görür. {0} sonra kamyonetiyle başka bir karakola gider.": "يجلب ماركو بضائع مختلفة في كل زيارة، ويرى الجميع البضائع نفسها. ينتقل إلى موقع آخر بعد {0}."
+"Marco her gelişinde başka mallar getirir; herkes aynı malları görür. {0} sonra kamyonetiyle başka bir karakola gider.": "يجلب ماركو بضائع مختلفة في كل زيارة، ويرى الجميع البضائع نفسها. ينتقل إلى موقع آخر بعد {0}.",
+"g": "ي"
 }

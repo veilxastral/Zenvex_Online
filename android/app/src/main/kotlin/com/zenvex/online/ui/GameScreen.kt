@@ -534,7 +534,7 @@ private fun OfferStrip(onClick: () -> Unit) {
 internal fun fmtClock(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0); val d = s / 86400
     val hms = "%02d:%02d:%02d".format(s % 86400 / 3600, s % 3600 / 60, s % 60)
-    return if (d > 0) "${d}g $hms" else hms
+    return if (d > 0) "$d${com.zenvex.online.game.I18n.t("g")} $hms" else hms
 }
 
 @Composable

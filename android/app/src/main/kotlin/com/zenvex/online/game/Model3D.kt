@@ -68,7 +68,7 @@ object Model3D {
     /** önbellek bellek bütçesi (bayt): dolunca en uzun süredir kullanılmayan kare atılır */
     private var budget = 40L shl 20
     /** düşük bellekli cihaz: önbellek küçük, 1024'ten büyük model dokuları yarı boyutta yüklenir */
-    private var lowRam = false
+    var lowRam = false; private set
     private var bytes = 0L
     private val cache = LinkedHashMap<String, Frame>(512, 0.75f, true)
     /** aktör başına son kare (yeni kare hazır olana dek bu çizilir) */
