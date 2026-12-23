@@ -3605,7 +3605,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val zi = hud[Native.ZONE].toInt()
         val zone = if (zi == zoneLabelOf && zoneLabel.isNotEmpty()) zoneLabel else zones.getOrElse(zi) { "" }
         val bossOn = hud[Native.BOSS_HP] >= 0 && hud[Native.BOSS_MAX] > 0
-        drawText(c, if (serverTitle.isNotEmpty()) "$serverTitle => $zone" else zone, sw / 2f, 26 * d, 15 * d, 0xFFFFE9A8.toInt(), true, fontDisplay)
+        drawText(c, if (serverTitle.isNotEmpty()) "$serverTitle · $zone" else zone, sw / 2f, 26 * d, 15 * d, 0xFFFFE9A8.toInt(), true, fontDisplay)
         if (hud[Native.PVP] > 0f) {
             val a = 0.65f + 0.35f * kotlin.math.sin(time * 4f)
             drawText(c, "⚔ PvP Bölgesi · Oyuncular Saldırabilir", sw / 2f, 44 * d, 12 * d, alphaC(0xFFFF5A4A.toInt(), a), true)

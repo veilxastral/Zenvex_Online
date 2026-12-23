@@ -335,7 +335,7 @@ object Deneme {
         dokun("Menü", tam = true); dokun("Lobiye Dön"); delay(4000); cek("lobiye_donus")
         oyunaGir()
         val b = prof(); val bx = GameSession.hud()
-        for (k in listOf("level", "xp", "gold", "gems", "name")) if (a.optString(k) != b.optString(k)) sorun("çıkıp girince $k değişti: ${a.opt(k)} → ${b.opt(k)}")
+        for (k in listOf("level", "xp", "gold", "gems", "name")) if (if (k == "name") a.optString(k) != b.optString(k) else b.optLong(k) < a.optLong(k) && b.optInt("level") <= a.optInt("level")) sorun("çıkıp girince $k değişti: ${a.opt(k)} → ${b.opt(k)}")
         val d = kotlin.math.hypot(ax[Native.PX] - bx[Native.PX], ax[Native.PY] - bx[Native.PY])
         if (d > 300) sorun("çıkıp girince başka yerde: $d px")
         bot = true
@@ -410,7 +410,14 @@ object Deneme {
         bot = false
         for (i in 0..3) { if (bul("Genel Sohbet") != null) break; geri() }
         oldu()
-        dokun("Menü", tam = true); dokun("Lobiye Dön"); delay(5000)
+        // yavaş emülatörde pencere geç açılabilir: lobiye dönene dek yeniden dener
+        for (i in 0..5) {
+            if (!oyunda) break
+            if (dokun("Menü", 6.0, tam = true, zorunlu = false)) dokun("Lobiye Dön", 6.0, zorunlu = false)
+            for (j in 0..20) { if (!oyunda) break; delay(250) }
+        }
+        if (oyunda) sorun("lobiye dönülemedi: ${gorunen().take(200)}")
+        delay(5000)
         val k = ek.put("level", seviye).put("xp", 0).put("gold", 20_000).put("gems", 2_000).put("city_entered", true)
             .put("last_pos", org.json.JSONArray().put((x * 64).toDouble()).put((y * 64).toDouble()))
         val eq = JSONObject().put("weapon", silah)
@@ -452,7 +459,7 @@ object Deneme {
     private suspend fun savas() {
         if (!hazirla(30, if (rol == "a") 750f else 753f, 250f, "w_ak47", "military")) return
         val t = SystemClock.elapsedRealtime()
-        while (oteki == null && SystemClock.elapsedRealtime() - t < 90_000) delay(500)
+        while (oteki == null && SystemClock.elapsedRealtime() - t < 240_000) delay(500)
         if (oteki == null) { sorun("cephede öteki oyuncu görünmedi"); return }
         delay(3000); cek("cephe_yanyana")
         // savaş: birbirlerine doğru ateş

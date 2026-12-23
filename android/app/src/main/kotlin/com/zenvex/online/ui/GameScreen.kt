@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.GameSession
+import com.zenvex.online.game.I18n
 import com.zenvex.online.game.GameUi
 import com.zenvex.online.game.GameView
 import com.zenvex.online.game.Native
@@ -145,7 +146,9 @@ fun GameScreen(toLobby: () -> Unit) {
     DisposableEffect(Unit) {
         Online.onChat = { l ->
             if (l.channel != "system") view.bubble(l.name, l.text)
-            view.addChat((if (l.tag == "Fısıltı") "[Fısıltı] " else "") + "${l.name}: ${l.text}") }
+            // oyunun kendi iletileri çevrilir, oyuncuların yazdıkları olduğu gibi kalır
+            view.addChat(if (l.channel == "system") "${I18n.t(l.name)}: ${I18n.t(l.text)}"
+                else (if (l.tag == "Fısıltı") "[${I18n.t("Fısıltı")}] " else "") + "${l.name}: ${l.text}") }
         onDispose {
             Online.onChat = null
             if (Online.trade.value != null) Online.cancelTrade()
