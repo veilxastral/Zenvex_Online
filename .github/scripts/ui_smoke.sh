@@ -26,6 +26,9 @@ launch() {
     echo "== açılış $i: uygulama önde değil" >> artifacts/summary.txt
     adb logcat -b all -d | grep -E "$WHY" | grep -iE 'zenvex|DEBUG|libc|lowmem' | tail -40 >> artifacts/summary.txt
     adb shell dumpsys activity activities | grep -E 'ResumedActivity' >> artifacts/summary.txt
+    # "yanıt vermiyor" ise ana iş parçacığı nerede takılmış
+    adb root > /dev/null 2>&1 || true; sleep 2
+    adb shell 'for f in $(ls -t /data/anr/* 2>/dev/null | head -1); do grep -A45 "\"main\" prio" $f | head -60; grep -A14 "\"RenderThread\"" $f | head -20; done' >> artifacts/summary.txt 2>&1 || true
   done
   return 1
 }

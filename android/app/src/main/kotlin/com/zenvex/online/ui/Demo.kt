@@ -43,6 +43,7 @@ object Demo {
         if (account < 0) return
         com.zenvex.online.game.Account.previewLogin(account)
         com.zenvex.online.game.Account.refresh()
+        com.zenvex.online.game.Pass.sync()
     }
 
     fun dir(act: Activity) = File(act.getExternalFilesDir(null), "demo").also { it.mkdirs() }

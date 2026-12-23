@@ -128,7 +128,7 @@ private fun DmThread(f: JSONObject, modifier: Modifier, back: () -> Unit) {
                 val mine = m.optBoolean("mine")
                 Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
                     Box(Modifier.widthIn(max = 300.dp).background(if (mine) Color(0xC02E4A2A) else Color(0xC0302E28)).padding(horizontal = 8.dp, vertical = 5.dp)) {
-                        PT(m.optString("text"), 14.sp, maxLines = 6)
+                        PT(m.optString("text"), 14.sp, maxLines = 6, raw = true)
                     }
                 }
             }

@@ -150,6 +150,7 @@ fun LoadingScreen(back: () -> Unit = {}, done: () -> Unit) {
         val groups = listOf("world", "items", "gear", "vehicles", "npcs", "hero_${HERO_IDS[ch]}", "zombie_walker", "zombie_runner", "zombie_dog",
             "zombie_toxic", "zombie_dark", "zombie_tank", "zombie_mystery")
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            GameSession.awaitTextures()
             groups.forEachIndexed { i, g -> runCatching { Atlas.get(ctx).preload(g) }; p = 0.15f + 0.85f * (i + 1f) / groups.size }
         }
         Online.start(Account.name.value.ifEmpty { GameSession.ui("profile").optString("name") }, GameSession.ui("profile").optString("tag_name"))
@@ -460,8 +461,8 @@ internal fun MerchantView(data: JSONObject, tab: Int, setTab: (Int) -> Unit, bac
         when (tab) {
             0 -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 // V12.2 gezgin tüccar: bu gelişin malları (gelme olasılığı, stok), süre
-                T("Marco her gelişinde başka mallar getirir; herkes aynı malları görür. " +
-                    "${next / 60}:${"%02d".format(next % 60)} sonra kamyonetiyle başka bir karakola gider.", 13.sp, Pal.Sub)
+                val left = "%d:%02d".format(next / 60, next % 60)
+                T("Marco her gelişinde başka mallar getirir; herkes aynı malları görür. $left sonra kamyonetiyle başka bir karakola gider.", 13.sp, Pal.Sub)
                 Spacer(Modifier.height(8.dp))
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -640,7 +641,7 @@ fun ChatPanel(modifier: Modifier = Modifier, onClose: () -> Unit, onPlayer: ((ui
         Row(verticalAlignment = Alignment.CenterVertically) {
             listOf("Genel", "Klan", "Özel", "Sistem").forEachIndexed { i, n ->
                 Box(Modifier.background(if (i == tab) Px.Panel else Px.PanelDark).clickable { tab = i }.padding(horizontal = 9.dp, vertical = 6.dp)) {
-                    PT(n, 14.sp, if (i == tab) Px.Text else Px.Sub)
+                    PT(if (i == 2 && !com.zenvex.online.game.I18n.turkish) "Özel Mesajlar" else n, 14.sp, if (i == tab) Px.Text else Px.Sub)
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -658,9 +659,9 @@ fun ChatPanel(modifier: Modifier = Modifier, onClose: () -> Unit, onPlayer: ((ui
                 } else Modifier), verticalAlignment = Alignment.CenterVertically) {
                     // gönderenin resmi ve çerçevesi (animasyonlu); sistem satırlarında yok
                     if (l.channel != "system" && l.avatar >= 0) { ProfileAvatar(l.avatar, l.frame, 30.dp, account = if (l.mine) Account.id.value else l.uid.removePrefix("a").toLongOrNull() ?: -1); Spacer(Modifier.width(5.dp)) }
-                    if (l.tag.isNotEmpty() && l.channel != "clan") PT("[${l.tag}] ", 13.sp, Px.Clan)
-                    PT(l.name + ": ", 13.sp, if (l.mine) Px.Name else if (l.channel == "system") Px.Orange else Color(0xFF8CC8FF))
-                    PT(l.text, 14.sp, maxLines = 6, outline = true)
+                    if (l.tag.isNotEmpty() && l.channel != "clan") PT("[${l.tag}] ", 13.sp, Px.Clan, raw = true)
+                    PT(l.name + ": ", 13.sp, if (l.mine) Px.Name else if (l.channel == "system") Px.Orange else Color(0xFF8CC8FF), raw = l.channel != "system")
+                    PT(l.text, 14.sp, maxLines = 6, outline = true, raw = l.channel != "system")   // oyuncunun yazdığı çevrilmez
                 }
             }
         }

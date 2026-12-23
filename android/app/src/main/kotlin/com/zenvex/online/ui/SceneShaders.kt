@@ -82,6 +82,8 @@ class SceneShaders private constructor() {
     companion object {
         private var failed = false
         private var shared: Any? = null
+        /** kare hızı gölgelendiricilere yetmedi (LiveScene ölçer); uygulama kapanana dek kapalı kalır */
+        val slow = androidx.compose.runtime.mutableStateOf(false)
 
         /** Android 13+ ve derleme başarılıysa tek ortak örnek; aksi halde null (yol çizimine dönülür). */
         fun create(): SceneShaders? {

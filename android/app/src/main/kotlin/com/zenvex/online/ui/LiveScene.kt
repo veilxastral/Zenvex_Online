@@ -92,10 +92,21 @@ fun LiveScene(
     val fx = Settings.current.fx
     val ctx = LocalContext.current
     // GPU gölgelendiricileri (Android 13+); en düşük efekt ayarında ve eski cihazlarda yol çizimi
-    val shaders = remember { SceneShaders.create() }
+    // ekran kartı yetişemiyorsa (üst üste yavaş kareler) bu açılışta gölgelendiriciler bırakılır, sahne sade çizilir
+    val shaders = remember { SceneShaders.create() }.takeUnless { SceneShaders.slow.value }
+    if (shaders != null && still == null) LaunchedEffect(Unit) {
+        var last = 0L; var n = 0; var slow = 0
+        while (n < 90 && !SceneShaders.slow.value) androidx.compose.runtime.withFrameNanos { now ->
+            // ilk iki kare açılış yüküdür, sayılmaz
+            if (last != 0L && ++n > 2) { if (now - last > 160_000_000L) slow++ else slow = 0; if (slow >= 3) SceneShaders.slow.value = true }
+            last = now
+        }
+    }
     // oyunun kendi zombileri (yan görünüm yürüme kareleri; sola, kamp ateşine doğru yürürler)
-    val zombies = remember {
-        SCENE_ZOMBIES.map { (id, _) -> (0 until 8).mapNotNull { runCatching { SpriteCache.get(ctx, "z/$id/walk_0_$it") }.getOrNull() } }
+    // arka planda çözülür: açılışta 7 türün 56 karesi ana iş parçacığını kilitliyordu (yavaş cihazda "yanıt vermiyor")
+    fun loadZombies() = SCENE_ZOMBIES.map { (id, _) -> (0 until 8).mapNotNull { runCatching { SpriteCache.get(ctx, "z/$id/walk_0_$it") }.getOrNull() } }
+    val zombies by androidx.compose.runtime.produceState(if (Model3D.sync || androidx.compose.ui.platform.LocalInspectionMode.current) loadZombies() else emptyList()) {
+        if (value.isEmpty()) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { loadZombies() }
     }
     // oyunun kendi arabası (Hellhound, 3B model; hazır olunca belirir)
     var car by remember { mutableStateOf<SceneCar?>(null) }

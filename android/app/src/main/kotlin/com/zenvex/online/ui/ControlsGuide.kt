@@ -112,7 +112,7 @@ fun BoxScope.ControlsGuide() {
                             Spacer(Modifier.width(8.dp))
                             Column {
                                 PT(items[i].title, 14.sp, Color(0xFFFFE6A0))
-                                PT(items[i].text, 12.sp, Color(0xFFEDE8DA), maxLines = 3)
+                                PT(items[i].text, 12.sp, Color(0xFFEDE8DA), maxLines = 4)
                             }
                         }
                     }

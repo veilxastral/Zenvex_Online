@@ -446,7 +446,7 @@ private fun DrawScope.drawMarkLabels(marks: List<MapMark>, at: (Float, Float) ->
     drawIntoCanvas { cv ->
         for (m in marks.sortedBy { when (it.kind) { MK_TITAN -> 0; MK_NPC -> 1; MK_PLACE -> 2; MK_MERCHANT -> 3; else -> 9 } }) {
             if (m.kind != MK_TITAN && m.kind != MK_NPC && m.kind != MK_PLACE && m.kind != MK_MERCHANT) continue
-            val text = m.label.ifEmpty { continue }
+            val text = com.zenvex.online.game.I18n.t(m.label.ifEmpty { continue })
             val p = at(m.x, m.y)
             if (p.x < -60f || p.y < -20f || p.x > size.width + 60f || p.y > size.height + 20f) continue
             val w = paint.measureText(text)

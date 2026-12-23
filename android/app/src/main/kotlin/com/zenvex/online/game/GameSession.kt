@@ -36,9 +36,17 @@ object GameSession {
         if (old.exists() && !saveFile("n1").exists()) old.renameTo(saveFile("n1"))
         val sid = ctx.getSharedPreferences("account", Context.MODE_PRIVATE).getString("server", "n1") ?: "n1"
         server.value = serverById(sid)
-        loadGroundTextures()
         open(readLocal(sid))
+        // zemin dokuları (14 görsel) arka planda çözülür: açılışta ana iş parçacığı beklemesin; oyuna girmeden [awaitTextures] bekler
+        textures = Thread({
+            loadGroundTextures()
+            synchronized(lock) { groundPx?.let { if (handle != 0L) Native.setTextures(handle, groundSize, it) } }
+        }, "zx-ground").apply { isDaemon = true; start() }
     }
+
+    private var textures: Thread? = null
+    /** Zemin dokuları hazır olana dek bekler (arka plan iş parçacığında çağrılır) */
+    fun awaitTextures() { runCatching { textures?.join(15_000) } }
 
     /** Ekran görüntüsü testleri (JVM, layoutlib): dosya/hesap olmadan yeni bir oyun açar. */
     internal fun initPreview(ctx: Context, save: String = "") {

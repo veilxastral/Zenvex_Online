@@ -88,3 +88,22 @@ Yenilenmeye: {0}
 {0} Av
 {0} teklifi
 Bu metnin bağlayıcı dili Türkçedir.
+# ekranda birleşen parçalar, mağaza ürünleri, sıralama unvanları
+Çantada {0}
+{0} oyuncu
+{0}g {1}
+Sunucu #{0} => {1}
+{0} #{1}
+Seviye Şampiyonu
+Seviye Ustası
+İlk 10
+Aylık Kart
+Haftalık Kart
+Avuç Dolusu Elmas
+Elmas Kesesi
+Elmas Kasası
+Elmas Hazinesi
+Ejder Hazinesi
+Başlangıç Paketi
+Gelişim Paketi
+Savaş Paketi

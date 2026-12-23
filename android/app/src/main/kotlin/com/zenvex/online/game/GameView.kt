@@ -970,7 +970,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      */
     private class Plate(val x: Float, val y: Float, val text: String, val color: Int, val hp: Float, val boss: Boolean, val sub: String?, val subColor: Int = 0xFFDDDDDD.toInt(),
                         val title: String? = null, val titleRank: Int = 0, val hpText: String? = null, val small: Boolean = false,
-                        val lvl: Int = 0, val hpCur: Int = -1, val hpMax: Int = 0, val self: Boolean = false)
+                        val lvl: Int = 0, val hpCur: Int = -1, val hpMax: Int = 0, val self: Boolean = false, val person: Boolean = false)
     private val plates = ArrayList<Plate>()
 
     /** tanıtım/test: arayüzsüz (temiz) kare ve sabit görüş yüksekliği (metre); oyuncu ayarlarına dokunmaz */
@@ -1400,7 +1400,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 if (localName.isNotEmpty()) {
                     val t = Account.profile.value.optJSONObject("title")
                     plates += Plate(sx, top - 4 * density, localName, 0xFFFFFFFF.toInt(), -1f, false, localClan.ifEmpty { null }, CLAN_COLOR,
-                        t?.optString("name")?.ifEmpty { null }, t?.optInt("rank") ?: 0, self = true)
+                        t?.optString("name")?.ifEmpty { null }, t?.optInt("rank") ?: 0, self = true, person = true)
                 }
                 if (hud[Native.SHIELD] > 0) drawFxSprite(c, "shield", x, y - 62, 175f, time)
                 if (Settings.current.particles && hud[Native.POISON] > 0 && Math.random() < 0.2)
@@ -1410,7 +1410,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 val n = Online.lastNames.getOrNull(who.toInt()) ?: "Oyuncu"
                 val cl = Online.lastClans.getOrNull(who.toInt())?.ifEmpty { null }
                 val tt = Online.lastTitles.getOrNull(who.toInt())
-                plates += Plate(sx, top - 4 * density, n, 0xFF7FE0FF.toInt(), -1f, false, cl, CLAN_COLOR, tt?.first?.ifEmpty { null }, tt?.second ?: 0)
+                plates += Plate(sx, top - 4 * density, n, 0xFF7FE0FF.toInt(), -1f, false, cl, CLAN_COLOR, tt?.first?.ifEmpty { null }, tt?.second ?: 0, person = true)
                 // dokunulunca oyuncu menüsü (fısıltı, takas, arkadaş, profil, şikâyet)
                 Online.lastIds.getOrNull(who.toInt())?.let { u -> synchronized(playerBoxes) { playerBoxes += PlayerBox(sx - 34 * density, top - 10 * density, sx + 34 * density, sy + 6 * density, u, n) } }
             }
@@ -3315,9 +3315,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             plateRects += r
             named++
             if (crowded) c.saveLayerAlpha(r.left - 40 * d, r.top - 30 * d, r.right + 40 * d, r.bottom + 4 * d, 80)
-            drawText(c, p.text, p.x, y, ts, p.color, center = true)
+            drawText(c, p.text, p.x, y, ts, p.color, center = true, tr = !p.person)   // oyuncu ve klan adı çevrilmez
             var top = y - ts
-            if (p.sub != null) { drawText(c, p.sub, p.x, y - ts * 1.1f, ts * 0.85f, p.subColor, center = true); top -= ts }
+            if (p.sub != null) { drawText(c, p.sub, p.x, y - ts * 1.1f, ts * 0.85f, p.subColor, center = true, tr = !p.person); top -= ts }
             if (p.title != null && !Settings.current.hideTitles) { drawTitle(c, p.title, p.titleRank, p.x, top - 3 * d, ts * 0.85f); top -= ts * 1.25f }
             if (crowded) c.restore()
             // konuşma balonu (oyuncular): koyu yarı saydam balon, konturuz beyaz yazı, en çok 3 satır
