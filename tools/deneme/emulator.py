@@ -52,7 +52,7 @@ def izle(cihaz, rol, sure):
     # "yanıt vermiyor", çökme ve deneme satırları
     p = subprocess.Popen(["adb", "-s", cihaz, "logcat", "-v", "time", "-b", "main,system,crash,events"], stdout=subprocess.PIPE)
     son = time.time() + sure
-    threading.Timer(sure, p.kill).start()
+    sayac = threading.Timer(sure, p.kill); sayac.daemon = True; sayac.start()  # süre dolmadan bittiyse beklemesin
     bitti = False
     ham = open(OUT / f"logcat_{rol}.txt", "w")
     for b in p.stdout:
