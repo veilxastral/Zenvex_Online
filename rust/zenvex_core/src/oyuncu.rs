@@ -525,7 +525,7 @@ impl Bot {
                     None => {
                         let (px, py) = (self.g.player.x / TILE, self.g.player.y / TILE);
                         *self.unreachable.entry(format!("{what}: {px:.0},{py:.0} noktasından yol yok")).or_default() += 1;
-                        self.wait(1.0);
+                        self.sikisma();
                         self.son_sorun = format!("{what} ({:.0},{:.0}) yol yok", x / TILE, y / TILE);
                         return false;
                     }
@@ -541,7 +541,12 @@ impl Bot {
     fn sikisma(&mut self) {
         let (px, py) = (self.g.player.x, self.g.player.y);
         if self.g.has_way_out(px, py) || self.unreachable.keys().any(|k| k.starts_with("SIKIŞTI")) {
+            // karo ortalarından yol bulunamıyor ama aralıktan geçiliyor: biraz yürüyüp yeniden dener
             self.walk.clear();
+            let a = self.rng.f() * std::f32::consts::TAU;
+            for _ in 0..60 {
+                self.step(Input { move_x: a.cos(), move_y: a.sin(), ..Default::default() });
+            }
             return;
         }
         let mut m = String::new();
@@ -877,6 +882,7 @@ impl Bot {
         let (px, py) = (self.g.player.x, self.g.player.y);
         let mut tgt: Option<(f32, f32, f32, bool)> = None;
         let mut zid = (0, 0.0);
+        let mut asker = false;
         for z in &self.g.zombies {
             if z.state == ZState::Dead || z.ret || (z.boss && self.g.progress.level < 38) || self.bad_z.iter().any(|b| b.0 == z.id && b.1 > self.t) {
                 continue;
@@ -896,8 +902,9 @@ impl Bot {
             if d > 150.0 && !gorur(&self.g, (px, py), (s.x, s.y)) {
                 continue; // duvar arkasında: önce üsse girmeli
             }
-            if d < r.max(900.0) && tgt.is_none_or(|t| d < t.2) {
+            if d < r.max(18.0 * M) && tgt.is_none_or(|t| d < t.2) {
                 tgt = Some((s.x, s.y, d, false));
+                asker = true;
             }
         }
         let Some((x, y, d, heavy)) = tgt else { return false };
@@ -926,7 +933,11 @@ impl Bot {
             let _ = self.cmd(json!({"cmd":"ability"}));
         }
         for _ in 0..6 {
-            let inp = if low && d < 500.0 {
+            let inp = if asker && ranged && reach > 11.5 * M {
+                // M4'lü asker 10 m'ye yetişir: tüfekle onun menzili dışından vur, can azalınca geri çekil
+                let k = if hp < max * 0.5 || d < 11.0 * M { -1.0 } else if d > reach * 0.92 { 1.0 } else { 0.0 };
+                Input { move_x: nx * k, move_y: ny * k, atk_x: nx, atk_y: ny, attacking: d < reach }
+            } else if low && d < 500.0 {
                 Input { move_x: -nx, move_y: -ny, atk_x: nx, atk_y: ny, attacking: ranged }
             } else if ranged {
                 // yaratık evinden uzaklaşınca döner ve iyileşir: düz geri çekilmek yerine çevresinde döner

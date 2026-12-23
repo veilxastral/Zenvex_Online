@@ -769,17 +769,17 @@ impl Game {
 
     /// Bu noktadan yürüyerek en az 400 karoya ulaşılabiliyor mu (duvar ve engellerle çevrili küçük bir cep değil mi)?
     pub(crate) fn has_way_out(&mut self, x: f32, y: f32) -> bool {
-        let t = world::TILE;
-        let start = ((x / t) as i32, (y / t) as i32);
-        let mut seen = std::collections::HashSet::from([start]);
-        let mut q = vec![start];
+        // üçte bir karoluk adım: ağaçların arasındaki dar geçitler de yol sayılır
+        let t = world::TILE / 3.0;
+        let mut seen = std::collections::HashSet::from([(0, 0)]);
+        let mut q = vec![(0, 0)];
         while let Some((cx, cy)) = q.pop() {
-            if seen.len() >= 400 {
+            if seen.len() >= 3600 {
                 return true;
             }
             for (dx, dy) in [(1, 0), (0, 1), (-1, 0), (0, -1)] {
                 let n = (cx + dx, cy + dy);
-                let (nx, ny) = ((n.0 as f32 + 0.5) * t, (n.1 as f32 + 0.5) * t);
+                let (nx, ny) = (x + n.0 as f32 * t, y + n.1 as f32 * t);
                 let (mut ax, mut ay) = (nx, ny);
                 if crate::areas::area_exact(nx, ny).is_some() && !seen.contains(&n) && !self.world.resolve(&mut ax, &mut ay, 14.0, true, &mut self.scratch) {
                     seen.insert(n);
