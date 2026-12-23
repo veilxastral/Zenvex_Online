@@ -97,7 +97,7 @@ for c, _ in cihazlar:
     adb(c, "shell", "settings", "put", "global", "hide_error_dialogs", "1")
     yaz(f"{c}: " + adb(c, "install", "-r", "-g", APK, t=300).strip()[-60:])
 time.sleep(15)
-sure = int(DK) * 60 + 900
+sure = int(DK) * 60 + 1500
 isler = []
 for c, r in cihazlar:
     adb(c, "logcat", "-b", "all", "-c")

@@ -66,7 +66,7 @@ jobs:
     needs: apk
     if: ${{ !cancelled() && needs.apk.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 70
     services:
       postgres:
         image: postgres:17

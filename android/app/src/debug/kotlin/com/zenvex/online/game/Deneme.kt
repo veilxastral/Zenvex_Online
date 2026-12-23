@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 /**
  * Deneme oyuncusu (yalnız hata ayıklama sürümü): uygulamayı oyuncu gibi oynar. Düğmelere gerçek dokunuşla basar, dünyada
@@ -64,7 +65,18 @@ object Deneme {
 
     // ================================================================= oyun döngüsü
     @Volatile private var botUs = 0
+    /** iki oyunculu denemede: en yakın oyuncuya nişan alıp ateş eder */
+    @Volatile private var nisan = false
     fun girdi(h: Long, dt: Float, out: FloatArray) {
+        if (nisan) {
+            val o = Online.nearest(3000f); val hd = GameSession.hud()
+            if (o != null) {
+                val dx = o.x - hd[Native.PX]; val dy = o.y - hd[Native.PY]; val d = kotlin.math.hypot(dx, dy).coerceAtLeast(1f)
+                out[0] = if (d > 500f) dx / d else 0f; out[1] = if (d > 500f) dy / d else 0f
+                out[2] = dx / d; out[3] = dy / d; out[4] = 1f
+            }
+            return
+        }
         if (!bot) return
         val us = botKare(h, tohum, dt, out)
         botUs = us
@@ -302,6 +314,7 @@ object Deneme {
         }
         olcumYaz("oynanis")
         not("OZET\n" + botOzet())
+        bolgeler()
         turla("son")
     }
 
@@ -378,6 +391,93 @@ object Deneme {
             if (Session.kicked.value != null) { sorun("atıldı: ${Session.kicked.value}"); break }
         }
         olcumYaz("birlikte")
+        savas()
+    }
+
+    // ----------------------------------------------------------------- hazır durumlar (yalnız yerel arka uç)
+    /** Lobiye döner, kaydı yerel arka uçta değiştirir ([x],[y] karo), yeniden girer */
+    private suspend fun hazirla(seviye: Int, x: Float, y: Float, silah: String, zirh: String, ek: JSONObject = JSONObject()): Boolean {
+        bot = false
+        for (i in 0..3) { if (bul("Genel Sohbet") != null) break; geri() }
+        oldu()
+        dokun("Menü", tam = true); dokun("Lobiye Dön"); delay(5000)
+        val k = ek.put("level", seviye).put("xp", 0).put("gold", 20_000).put("gems", 2_000).put("city_entered", true)
+            .put("last_pos", org.json.JSONArray().put((x * 64).toDouble()).put((y * 64).toDouble()))
+        val eq = JSONObject().put("weapon", silah)
+        for ((a, b) in listOf("helmet" to "helm", "jacket" to "jacket", "pants" to "pants", "boots" to "boots")) eq.put(a, "${b}_$zirh")
+        val kod = kotlinx.coroutines.withContext(Dispatchers.IO) {
+            runCatching {
+                val c = java.net.URL(com.zenvex.online.BuildConfig.SB_URL.trimEnd('/') + "/deneme/hazirla").openConnection() as java.net.HttpURLConnection
+                c.requestMethod = "POST"; c.doOutput = true
+                c.outputStream.use { it.write(JSONObject().put("ad", Account.name.value).put("kayit", k).put("eq", eq).toString().toByteArray()) }
+                c.responseCode
+            }.getOrElse { sorun("hazırla: $it"); 0 }
+        }
+        if (kod != 200) { sorun("kayıt hazırlanamadı ($kod)"); oyunaGir(); return false }
+        oyunaGir()
+        val lv = prof().optInt("level")
+        if (lv < seviye) sorun("hazırlanan seviye gelmedi: $lv")
+        return oyunda
+    }
+
+    /** Üst bölgeler: her bölgede 40. seviye oyuncuyla kısa oyun (görüntü, kare süresi, bellek), motosiklet ve araba */
+    private suspend fun bolgeler() {
+        val yer = listOf(Triple("sehir", 238f, 100f), Triple("yanik", 455f, 240f), Triple("col", 250f, 500f), Triple("bataklik", 95f, 515f), Triple("liman", 480f, 560f), Triple("cephe", 750f, 250f))
+        for ((i, b) in yer.withIndex()) {
+            val (ad, x, y) = b
+            if (!hazirla(40, x, y, listOf("w_ak47", "w_sniper", "w_rpg", "w_katana", "w_uzi", "w_effigy")[i], if (i % 2 == 0) "military" else "titan",
+                    JSONObject().put("veh_eq", if (i % 2 == 0) "veh_moto" else "veh_car"))) continue
+            nK = 0
+            delay(1500); cek("bolge_$ad")
+            bot = true
+            for (k in 1..3) { delay(6000); cek("bolge_${ad}_$k"); oldu() }
+            olcumYaz("bolge_$ad"); bot = false
+            // araç: çantadaki tuş yerine aynı komut
+            not("araç: " + GameSession.cmd("veh_ride"))
+            delay(1800); cek("arac_$ad")
+        }
+    }
+
+    /** İki oyuncu Cephe'de: oyuncu savaşı, sonra aynı klanda dost ateşi olmaz, klan sohbeti */
+    private suspend fun savas() {
+        if (!hazirla(30, if (rol == "a") 750f else 753f, 250f, "w_ak47", "military")) return
+        val t = SystemClock.elapsedRealtime()
+        while (oteki == null && SystemClock.elapsedRealtime() - t < 90_000) delay(500)
+        if (oteki == null) { sorun("cephede öteki oyuncu görünmedi"); return }
+        delay(3000); cek("cephe_yanyana")
+        // savaş: birbirlerine doğru ateş
+        val can0 = GameSession.hud()[Native.HP]
+        nisan = true
+        var enAz = can0; val t1 = SystemClock.elapsedRealtime(); var oldum = false
+        while (SystemClock.elapsedRealtime() - t1 < 25_000) {
+            delay(250); enAz = minOf(enAz, GameSession.hud()[Native.HP])
+            if (SystemClock.elapsedRealtime() - t1 in 5_000..5_400) cek("oyuncu_savasi")
+            if (GameSession.hud()[Native.DEAD] > 0.5f) { oldum = true; break }
+        }
+        nisan = false
+        not("oyuncu savaşı: can $can0 → en az $enAz, öldü=$oldum, öldürme=${prof().optJSONObject("stats")?.opt("pvp")}")
+        if (enAz >= can0) sorun("oyuncu savaşında hiç hasar alınmadı")
+        delay(2500); oldu()
+        // klan
+        val ad = "DenemeKlan"
+        if (rol == "a") {
+            Account.createClan(ad, 0xFF3A7BD5.toInt()) { it?.let { h -> sorun("klan kurulamadı: $h") } }
+            delay(2500)
+            Account.clanInvite("DenemeBora") { r -> not("davet: " + r.fold({ it }, { "HATA ${it.message}" })) }
+            delay(12_000)
+        } else {
+            delay(8000)
+            var id = 0L
+            Account.clanInvites { r -> r.onSuccess { a -> not("davetler: $a"); id = a.optJSONObject(0)?.let { o -> o.optLong("clan_id", o.optLong("id")) } ?: 0L } }
+            delay(2000)
+            if (id == 0L) sorun("klan daveti gelmedi") else Account.joinClan(id) { it?.let { h -> sorun("klana girilemedi: $h") } }
+            delay(2500)
+        }
+        dokun("Menü", 3.0, tam = true); dokun("Klan", 3.0, tam = true); delay(2000); cek("klan"); for (i in 0..2) { if (bul("Genel Sohbet") != null) break; geri() }
+        Online.send("clan", "selam klan")?.let { not("klan sohbeti: $it") }
+        delay(4000)
+        val s = Online.send("global", "merhaba dünya"); if (s != null) not("genel sohbet: $s")
+        delay(3000); dokun("Genel Sohbet", 3.0, zorunlu = false); delay(1500); cek("sohbet"); geri()
     }
 
     private fun envanter(): String {

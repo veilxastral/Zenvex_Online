@@ -101,6 +101,17 @@ class Uc(BaseHTTPRequestHandler):
     def do_POST(self):
         govde = self.rfile.read(int(self.headers.get("content-length") or 0)).decode() or "{}"
         yol = self.path.split("?")[0]
+        if yol == "/deneme/hazirla":
+            # yalnız deneme: karakterin kaydını verilen alanlarla değiştirir ({"ad":..., "kayit": {...}, "eq": {...}})
+            et = "$h" + secrets.token_hex(6) + "$"
+            r = psql(f"with g as (select {et}{govde}{et}::jsonb j) update public.characters c set "
+                     "level = coalesce((g.j->'kayit'->>'level')::int, c.level), "
+                     "data = ((c.data::jsonb || (g.j->'kayit')) || jsonb_build_object('eq', (c.data::jsonb->'eq') || coalesce(g.j->'eq', '{}'::jsonb)))::text "
+                     "from g, public.accounts a where a.id = c.account_id and a.name = g.j->>'ad' and c.data ~ '^\\s*\\{' returning c.account_id;")
+            tamam = r.returncode == 0 and r.stdout.strip() != ""
+            if not tamam:
+                print("HATA hazirla:", r.stderr[:300], flush=True)
+            return self.yaz(200 if tamam else 400, json.dumps({"ok": tamam}))
         if not yol.startswith("/rest/v1/rpc/"):
             return self.yaz(404, json.dumps({"error": "Deneme arka ucunda bu işlev yok"}, ensure_ascii=False))
         fn = yol.rsplit("/", 1)[1]
