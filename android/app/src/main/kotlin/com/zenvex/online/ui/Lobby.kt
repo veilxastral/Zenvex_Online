@@ -391,7 +391,7 @@ private val NEWS: List<List<Pair<String, String>>> = listOf(
         "Her Şeyin Canı Var" to "Silah, alet, zırh, yüzük ve kolye kullandıkça yıpranır (çantalar kırılmaz): yuvanın altındaki çubuk kalan canı, eşyaya dokununca yüzdesi görünür. Kırık eşya onarılana dek işe yaramaz; tezgâhta ya da Tamirci Viktor'da onar.",
         "Araçların Canı" to "Araba 500, motosiklet 200 can. Sürerken araç hasarı üstlenir ve yavaşça aşınır; patlarsa araba 60, motosiklet 30 saniye sonra yeniden çağrılır.",
         "Daha Düzenli Ekran" to "Üstteki yazılar artık sırayla gelir, üst üste binmez. Altın ve elmas tek kapsülde, şarjör tuşu saldırı çemberinin yanında. Etkinlikler 10. seviyede açılır.",
-        "Silah Dengesi" to "Uzi ve AK-47 artık her mermide yıpranmaz, çok daha uzun dayanır. Keskin Nişancı Tüfeği ve RPG-7 daha sert vurur.",
+        "Silah Dengesi" to "Uzi ve AK-47 artık her mermide yıpranmaz, çok daha uzun dayanır. Keskin Nişancı Tüfeği ve RPG-7 daha sert vurur. Ateşli silahlar üs askerlerine ve PvP bölgesinde düşman oyunculara da işler.",
         "Aletler Elde Çalışır" to "Balta ve kazma yalnız elindeyken güçlü vurur (taş 50, demir 100). El Baltası kalktı; öğretici artık sopa yaptırır.",
         "Güvenli Takas" to "Ekipman dayanıklılığıyla takas edilir; karşı teklif değişince onay 3 saniye bekler, onayından sonra teklif değişirse takas tamamlanmaz.",
     ),
