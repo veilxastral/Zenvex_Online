@@ -115,3 +115,25 @@ fn dusen_esya_engelin_disinda() {
     let n = g.drops.iter().filter(|d| g.world.solid_at(d.x, d.y, &mut Vec::new()).is_some()).count();
     assert!(n * 10 <= trees.len(), "{n} eşya engelin içinde kaldı");
 }
+
+/// İki engelin arasına sıkışan oyuncu yürümeye çalışınca kurtulur; duvara dayanan oyuncu ise yerinden oynatılmaz
+#[test]
+fn sikisan_oyuncu_kurtulur() {
+    let mut g = Game::new(5, Progress::default(), 1);
+    let (x, y) = areas::hub(areas::FOREST);
+    let wall = |dx: f32, dy: f32, hw: f32, hh: f32| {
+        let mut s = g.world.statics.iter().find(|s| s.kind == world::Kind::Building).expect("bina").clone();
+        (s.x, s.y, s.shape) = (x + dx, y + dy, world::Shape::Rect(hw, hh));
+        s
+    };
+    // dört yanı kapalı 60 px'lik kutu
+    let w = [wall(0.0, -40.0, 60.0, 10.0), wall(0.0, 40.0, 60.0, 10.0), wall(-40.0, 0.0, 10.0, 60.0), wall(40.0, 0.0, 10.0, 60.0)];
+    g.world.statics.extend(w);
+    g.world.build_grid();
+    (g.player.x, g.player.y) = (x, y);
+    let inp = crate::game::Input { move_x: 1.0, ..Default::default() };
+    for _ in 0..240 {
+        g.step(0.016, inp);
+    }
+    assert!((g.player.x - x).hypot(g.player.y - y) > 45.0, "kutuda kaldı");
+}

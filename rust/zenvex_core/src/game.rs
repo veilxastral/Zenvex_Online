@@ -543,6 +543,8 @@ pub struct Game {
     pub my_clan: i64,
     /// sunucu saati (ms), üs ödül sürelerini saymak için
     pub base_clock: f64,
+    /// sıkışma denetimi: son yer değiştirme noktası ve orada geçen yürüme süresi
+    wedge: (f32, f32, f32),
     /// büyücü ışınlanma bekleme süresi
     pub wiz_cd: f32,
     /// V12.1: dışarıda kurulan geçici tezgâh (x, y, kalan sn)
@@ -717,6 +719,7 @@ impl Game {
             helis: Vec::new(),
             my_clan: 0,
             base_clock: 0.0,
+            wedge: (0.0, 0.0, 0.0),
             wiz_cd: 0.0,
             temp_benches: Vec::new(),
             caravans,
@@ -769,12 +772,17 @@ impl Game {
 
     /// Bu noktadan yürüyerek en az 400 karoya ulaşılabiliyor mu (duvar ve engellerle çevrili küçük bir cep değil mi)?
     pub(crate) fn has_way_out(&mut self, x: f32, y: f32) -> bool {
+        self.reaches(x, y, 3600)
+    }
+
+    /// Noktadan yürüyerek `cells` kadar üçte bir karoluk hücreye ulaşılıyor mu
+    fn reaches(&mut self, x: f32, y: f32, cells: usize) -> bool {
         // üçte bir karoluk adım: ağaçların arasındaki dar geçitler de yol sayılır
         let t = world::TILE / 3.0;
         let mut seen = std::collections::HashSet::from([(0, 0)]);
         let mut q = vec![(0, 0)];
         while let Some((cx, cy)) = q.pop() {
-            if seen.len() >= 3600 {
+            if seen.len() >= cells {
                 return true;
             }
             for (dx, dy) in [(1, 0), (0, 1), (-1, 0), (0, -1)] {
@@ -788,6 +796,36 @@ impl Game {
             }
         }
         false
+    }
+
+    /// İki bina ya da ağaç arasına sıkışan oyuncuyu en yakın açık yere alır (2 sn boyunca yürümeye çalışıp yerinde sayınca bakılır)
+    fn free_wedged(&mut self, dt: f32) {
+        let (x, y) = (self.player.x, self.player.y);
+        if (x - self.wedge.0).hyp(y - self.wedge.1) > 24.0 {
+            self.wedge = (x, y, 0.0);
+            return;
+        }
+        self.wedge.2 += dt;
+        if self.wedge.2 < 2.0 {
+            return;
+        }
+        self.wedge.2 = 0.0;
+        if self.reaches(x, y, 500) {
+            return;
+        }
+        let area = crate::areas::area_exact(x, y);
+        for ring in 1..=16 {
+            for k in 0..16 {
+                let a = k as f32 / 16.0 * TAU;
+                let r = ring as f32 * world::TILE / 2.0;
+                let (nx, ny) = (x + a.cos() * r, y + a.sin() * r);
+                if crate::areas::area_exact(nx, ny) == area && !self.world.blocked(nx, ny, 16.0, &mut self.scratch) && self.reaches(nx, ny, 500) {
+                    self.player.x = nx;
+                    self.player.y = ny;
+                    return;
+                }
+            }
+        }
     }
 
     pub fn msg(&mut self, t: impl Into<String>) {
@@ -1145,6 +1183,7 @@ impl Game {
             }
             self.player.x = x;
             self.player.y = y;
+            self.free_wedged(dt);
             moving = true;
             self.player.step_t -= dt * if run { 1.6 } else { 1.0 };
             if self.player.step_t <= 0.0 {

@@ -544,7 +544,7 @@ impl Bot {
             // karo ortalarından yol bulunamıyor ama aralıktan geçiliyor: biraz yürüyüp yeniden dener
             self.walk.clear();
             let a = self.rng.f() * std::f32::consts::TAU;
-            for _ in 0..60 {
+            for _ in 0..150 {
                 self.step(Input { move_x: a.cos(), move_y: a.sin(), ..Default::default() });
             }
             return;
