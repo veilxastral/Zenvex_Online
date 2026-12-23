@@ -105,7 +105,7 @@ internal fun NoClanView(changed: () -> Unit) {
                 Spacer(Modifier.height(4.dp))
                 Field(name, { name = it.take(20) }, "Klan Adı (3-20)", Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
-                PxButton("Kur", Modifier.fillMaxWidth(), height = 42.dp) {
+                PxButton("Klan Kur", Modifier.fillMaxWidth(), height = 42.dp) {
                     Account.createClan(name, 0) { e -> if (e != null) Toaster.show(e, false) else changed() }
                 }
                 PT("Klan 30 üyeyle başlar, 9. seviyede 50 üyeye çıkar.", 11.sp, Px.Sub, maxLines = 2)

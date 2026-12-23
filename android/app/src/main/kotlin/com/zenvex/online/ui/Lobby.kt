@@ -211,6 +211,10 @@ fun AccountDialog(first: Boolean = false, close: () -> Unit) {
     var terms by remember { mutableStateOf(false) }
     val needTerms = { if (!terms) err = "Devam etmek için Kullanım Şartları'nı onayla"; terms }
     val ctx = LocalContext.current
+    // düğmeye basınca klavye kapanır: açık kalıp hesap anahtarını ve Kopyala / Tamam düğmelerini örtüyordu
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    LaunchedEffect(busy, newKey) { if (busy || newKey.isNotEmpty()) { focus.clearFocus(); keyboard?.hide() } }
     Dim {
         PxPanel(Modifier.width(620.dp).verticalScroll(rememberScrollState()).clickable(remember { MutableInteractionSource() }, null) {}, pad = 14.dp) {
             if (newKey.isNotEmpty()) {

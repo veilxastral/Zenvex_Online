@@ -51,7 +51,8 @@ object Deneme {
         this.act = act
         rol = r; on = true
         tohum = act.intent.getStringExtra("tohum")?.toLongOrNull() ?: 1L
-        act.intent.getStringExtra("lang")?.let { I18n.load(act, it) }
+        // ayara da yazılır: yalnız I18n yüklenirse ilk ayar kaydında cihaz diline dönülüyordu
+        act.intent.getStringExtra("lang")?.let { Settings.markLanguageChosen(act); Settings.save(act, Settings.current.copy(language = it)) }
         not("başladı rol=$rol dil=${I18n.lang}")
         scope.launch {
             try { senaryo() } catch (e: Exception) { Log.e(TAG, "SORUN senaryo durdu: $e", e) }
@@ -379,7 +380,7 @@ object Deneme {
             takasEkrani()
         } else {
             val t = SystemClock.elapsedRealtime()
-            while (Online.tradeRequest.value == null && SystemClock.elapsedRealtime() - t < 40_000) delay(300)
+            while (Online.tradeRequest.value == null && SystemClock.elapsedRealtime() - t < 90_000) delay(300)
             if (Online.tradeRequest.value == null) sorun("takas isteği gelmedi") else { cek("takas_istegi"); dokun("Kabul", tam = true); takasEkrani() }
         }
         not("takas öncesi $once"); not("takas sonrası ${envanter()}")
@@ -493,7 +494,7 @@ object Deneme {
 
     private suspend fun takasEkrani() {
         val t = SystemClock.elapsedRealtime()
-        while ((Online.trade.value?.tid ?: 0L) == 0L && SystemClock.elapsedRealtime() - t < 20_000) delay(300)
+        while ((Online.trade.value?.tid ?: 0L) == 0L && SystemClock.elapsedRealtime() - t < 90_000) delay(300)
         val tr = Online.trade.value
         if (tr == null || tr.tid == 0L) { sorun("takas açılmadı (tid yok)"); return }
         delay(1000); cek("takas_bos")

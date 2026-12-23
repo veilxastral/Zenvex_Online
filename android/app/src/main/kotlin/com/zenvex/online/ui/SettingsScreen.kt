@@ -291,7 +291,7 @@ fun Choice(label: String, options: List<String>, selected: Int, onSelect: (Int) 
                     .pxBevel(light = if (on) 0.18f else 0.04f)
                     .then(if (on) Modifier.border(1.dp, Px.GreenHi, RoundedCornerShape(2.dp)) else Modifier)
                     .clickable { onSelect(i) }
-                    .padding(vertical = 3.dp), contentAlignment = Alignment.Center) { PT(o, 11.sp, if (on) Color.White else Px.Sub, fit = true) }
+                    .padding(vertical = 6.dp), contentAlignment = Alignment.Center) { PT(o, 11.sp, if (on) Color.White else Px.Sub, fit = true) }
             }
         }
     }

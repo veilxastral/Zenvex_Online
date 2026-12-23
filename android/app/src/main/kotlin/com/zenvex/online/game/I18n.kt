@@ -101,12 +101,16 @@ object I18n {
     /** metni etkin dile çevirir; Türkçede ve bilinmeyen metinde aynen döner */
     fun t(s: String): String {
         if (lang == "tr" || s.isEmpty()) return s
-        if (s.none { it.isLetter() }) return s
+        if (s.none { it.isLetter() }) return if (s.indexOf('%') >= 0) percent(s) else s
         synchronized(cache) { cache[s] }?.let { return it }
-        val r = resolve(s, 0)
+        val r = percent(resolve(s, 0))
         synchronized(cache) { cache[s] = r }
         return r
     }
+
+    /** Türkçe yüzde yazımı (%10) öteki dillerde sayının arkasına geçer (10%) */
+    fun percent(s: String): String = PCT.replace(s) { it.groupValues[1] + "%" }
+    private val PCT = Regex("(?<![\\d%])%(\\d+(?:[.,]\\d+)?)")
 
     private fun resolve(s: String, depth: Int): String {
         // baştaki/sondaki boşluk ve satır sonları korunur

@@ -60,4 +60,14 @@ class I18nTest {
         assertTrue(!I18n.rtl)
         I18n.install("tr", emptyMap())
     }
+
+    @Test
+    fun yuzde_isareti_oteki_dillerde_sona_gecer() {
+        assertEquals("+10% → +27%", I18n.percent("+%10 → +%27"))
+        assertEquals("70%", I18n.percent("%70"))
+        assertEquals("12,5%", I18n.percent("%12,5"))
+        // zaten doğru yazılmış olan değişmez
+        assertEquals("10% Off", I18n.percent("10% Off"))
+        assertEquals("0/25", I18n.percent("0/25"))
+    }
 }
