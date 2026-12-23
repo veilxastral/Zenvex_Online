@@ -4,6 +4,8 @@ name: Android APK
 
 on:
   push:
+    # yalnız ana dal sürüm yayınlar (deneme dalları "latest" etiketini taşımasın)
+    branches: [main]
     paths-ignore:
       - "docs/**"
       - "**/*.md"

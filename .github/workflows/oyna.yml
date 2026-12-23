@@ -1,0 +1,38 @@
+# Oyunu oyuncu gibi baştan sona oynayan uzun deneme (rust/zenvex_core/tests/oyna.rs): hile yok, birkaç ayrı oyuncu.
+# `oyna` dalına gönderince ya da elle çalışır; özet iş kaydında yazar.
+name: Oyna
+
+on:
+  push:
+    branches: [oyna]
+  workflow_dispatch:
+    inputs:
+      saat: { description: "En çok kaç saatlik oyun", default: "300" }
+      seviye: { description: "Hedef seviye", default: "50" }
+
+concurrency:
+  group: oyna-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  oyna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        tohum: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          shared-key: oyna
+      - name: Oyna
+        working-directory: rust
+        env:
+          ZX_OYNA_SAAT: ${{ inputs.saat || '300' }}
+          ZX_OYNA_SEVIYE: ${{ inputs.seviye || '50' }}
+          ZX_OYNA_TOHUM: ${{ matrix.tohum }}
+        run: cargo test -p zenvex_core --release --test oyna -- --nocapture

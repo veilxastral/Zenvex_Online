@@ -3,6 +3,7 @@ name: Testler
 
 on:
   push:
+    branches-ignore: [oyna]
     paths-ignore:
       - "docs/**"
       - "**/*.md"
