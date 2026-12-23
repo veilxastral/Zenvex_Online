@@ -137,3 +137,72 @@ fn sikisan_oyuncu_kurtulur() {
     }
     assert!((g.player.x - x).hypot(g.player.y - y) > 45.0, "kutuda kaldı");
 }
+
+fn ates(g: &mut Game, silah: &str, sn: f32) {
+    let w = &data::WEAPONS[data::weapon_for(silah)];
+    g.progress.set_mag(silah, 5);
+    g.fire(w, (1.0, 0.0));
+    for _ in 0..(sn / 0.016) as usize {
+        g.update_projectiles(0.016);
+    }
+}
+
+/// Mermi ve roket PvP bölgesindeki düşman oyuncuya hasar yollar; klan arkadaşına, araçtakine ve güvenli bölgedekine yollamaz
+#[test]
+fn ates_oyuncuya_isabet_eder() {
+    let mut g = Game::new(5, Progress::default(), 1);
+    g.world.statics.clear();
+    g.world.build_grid();
+    g.zombies.clear();
+    (g.player.x, g.player.y) = (750.0 * world::TILE, 250.0 * world::TILE);
+    assert!(g.pvp_at(g.player.x, g.player.y));
+    let r = crate::game::Remote { x: g.player.x + 160.0, y: g.player.y, ..Default::default() };
+    let say = |g: &mut Game| std::mem::take(&mut g.events).iter().filter(|e| matches!(e, Event::PvpHit { v, .. } if *v > 0.0)).count();
+    g.remotes = vec![r.clone()];
+    g.remote_hostile = vec![true];
+    g.events.clear();
+    ates(&mut g, "w_m4", 0.6);
+    assert_eq!(say(&mut g), 1, "bir mermi bir vuruş");
+    ates(&mut g, "w_rpg", 1.0);
+    assert_eq!(say(&mut g), 1, "roket bir kez vurur");
+    g.remote_hostile = vec![false];
+    ates(&mut g, "w_m4", 0.6);
+    assert_eq!(say(&mut g), 0, "klan arkadaşı vurulmaz");
+    g.remote_hostile = vec![true];
+    g.remotes[0].vehicle = 1.0;
+    ates(&mut g, "w_m4", 0.6);
+    assert_eq!(say(&mut g), 0, "araçtaki vurulmaz");
+    g.remotes[0].vehicle = 0.0;
+    let (sx, sy) = world::camp_spawn();
+    (g.player.x, g.player.y) = (sx, sy);
+    (g.remotes[0].x, g.remotes[0].y) = (sx + 160.0, sy);
+    ates(&mut g, "w_m4", 0.6);
+    assert_eq!(say(&mut g), 0, "güvenli bölgede vurulmaz");
+}
+
+/// Ateşli silahlar devlet üssü askerlerine de işler (eskiden mermi içlerinden geçiyordu)
+#[test]
+fn ates_askere_isabet_eder() {
+    let mut g = Game::new(5, Progress::default(), 1);
+    let (bx, by) = crate::bases::base_defs()[0].pos();
+    (g.player.x, g.player.y) = (bx, by + (crate::bases::BASE_HALF + 4.0) * world::TILE);
+    g.update_bases(0.016);
+    g.world.statics.clear();
+    g.world.build_grid();
+    g.zombies.clear();
+    let si = g.soldiers.iter().position(|s| s.base == 0).expect("üste asker olmalı");
+    let can = |g: &Game| g.soldiers[si].hp;
+    for silah in ["w_glock", "w_sniper", "w_rpg"] {
+        g.soldiers[si].inv_t = 0.0;
+        (g.player.x, g.player.y) = (g.soldiers[si].x - 200.0, g.soldiers[si].y);
+        let once = can(&g);
+        ates(&mut g, silah, 1.0);
+        assert!(can(&g) < once, "{silah} askere işlemedi");
+        g.soldiers[si].hp = 5000.0;
+    }
+    g.my_clan = 7;
+    g.bases[0].owner = 7;
+    let once = can(&g);
+    ates(&mut g, "w_glock", 1.0);
+    assert_eq!(can(&g), once, "kendi klanının askeri vurulmaz");
+}

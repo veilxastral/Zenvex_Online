@@ -242,7 +242,7 @@ fn helipad(b: &BaseDef) -> (f32, f32) {
 }
 
 impl Game {
-    fn base_hostile_to_me(&self, i: usize) -> bool {
+    pub(crate) fn base_hostile_to_me(&self, i: usize) -> bool {
         let o = self.bases[i].owner;
         o == 0 || self.my_clan <= 0 || o != self.my_clan
     }

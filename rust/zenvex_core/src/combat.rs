@@ -5,6 +5,10 @@ use crate::data::{self, QuestKind, WeaponClass, ZKind, ZOMBIES};
 use crate::game::*;
 use crate::world::{Kind, Zone};
 
+/// Projectile::hit içindeki anahtarlar: zombi sırası olduğu gibi, asker ve oyuncu kendi aralığında
+const SOLDIER_KEY: usize = 1 << 20;
+const PLAYER_KEY: usize = 1 << 21;
+
 impl Game {
     /// PvP açık mı: devlet üssü çevresi ya da yüksek seviyeli bölge (Donmuş Liman, Cephe Hattı); güvenli bölgede asla.
     pub fn pvp_at(&self, x: f32, y: f32) -> bool {
@@ -60,6 +64,69 @@ impl Game {
             hit = true;
         }
         hit
+    }
+
+    /// Mermi (x, y) noktasında düşman askere ya da oyuncuya değdi mi: değdiyse hasarı işler ve o hedefin anahtarını verir
+    /// (delici mermi aynı hedefe ikinci kez vurmasın). Eskiden mermiler yalnız zombileri vuruyor, asker ve oyuncudan geçiyordu.
+    fn bullet_target(&mut self, x: f32, y: f32, dmg: f32, done: &[usize], blast: bool) -> Option<usize> {
+        for si in 0..self.soldiers.len() {
+            let s = &self.soldiers[si];
+            let key = SOLDIER_KEY + si;
+            if s.dead_t > 0.0 || done.contains(&key) || (s.x - x).hyp(s.y - y) >= 32.0 || !self.base_hostile_to_me(s.base as usize) {
+                continue;
+            }
+            if !blast {
+                self.hurt_soldier(si, dmg, true);
+            }
+            return Some(key);
+        }
+        for k in 0..self.remotes.len() {
+            let key = PLAYER_KEY + k;
+            if done.contains(&key) || (self.remotes[k].x - x).hyp(self.remotes[k].y - y) >= 28.0 || !self.can_hit_player(k) {
+                continue;
+            }
+            if !blast {
+                self.shot_player(k, dmg);
+            }
+            return Some(key);
+        }
+        None
+    }
+
+    /// Uzak oyuncu vurulabilir mi: düşman, araçta değil ve ikimiz de PvP bölgesindeyiz
+    fn can_hit_player(&self, k: usize) -> bool {
+        let r = &self.remotes[k];
+        self.remote_hostile.get(k).copied().unwrap_or(false)
+            && r.vehicle < 1.0
+            && self.pvp_at(r.x, r.y)
+            && self.pvp_at(self.player.x, self.player.y)
+    }
+
+    /// Ateşli silahla oyuncu vuruşu: uzaktan vurmak avantajlı olduğu için yakın dövüşten (0.6) düşük oran
+    fn shot_player(&mut self, k: usize, dmg: f32) {
+        let (x, y) = (self.remotes[k].x, self.remotes[k].y);
+        let v = (dmg * 0.4).min(400.0);
+        self.events.push(Event::PvpHit { k: k as u32, v, crit: false });
+        self.events.push(Event::Damage { x, y: y - 110.0, v: v.round() as i32, crit: false });
+        self.player.combat_t = 0.0;
+    }
+
+    /// Oyuncunun roketi: patlama zombilerin yanında düşman askerleri ve oyuncuları da vurur
+    fn rocket_blast(&mut self, x: f32, y: f32, r: f32, dmg: f32) {
+        self.explode(x, y, r, dmg);
+        for si in 0..self.soldiers.len() {
+            let s = &self.soldiers[si];
+            let d = (s.x - x).hyp(s.y - y);
+            if s.dead_t <= 0.0 && d < r && self.base_hostile_to_me(s.base as usize) {
+                self.hurt_soldier(si, dmg * (1.0 - d / r * 0.6), true);
+            }
+        }
+        for k in 0..self.remotes.len() {
+            let d = (self.remotes[k].x - x).hyp(self.remotes[k].y - y);
+            if d < r && self.can_hit_player(k) {
+                self.shot_player(k, dmg * (1.0 - d / r * 0.6));
+            }
+        }
     }
 
     /// Uzak oyuncunun vuruşu (ağdan): yalnız ikimiz de PvP bölgesindeysek; bir vuruşta en fazla 400.
@@ -458,7 +525,7 @@ impl Game {
                         let p = &mut self.projectiles[i];
                         if p.splash > 0.0 {
                             let (r, d) = (p.splash, p.dmg);
-                            self.explode(x, y, r, d);
+                            self.rocket_blast(x, y, r, d);
                             remove = true;
                             break;
                         }
@@ -473,6 +540,25 @@ impl Game {
                             break;
                         }
                         p.pierce -= 1;
+                    } else {
+                        // askerler ve düşman oyuncular
+                        let p = &self.projectiles[i];
+                        let (r, d) = (p.splash, p.dmg);
+                        let done = p.hit.clone();
+                        if let Some(key) = self.bullet_target(x, y, d, &done, r > 0.0) {
+                            if r > 0.0 {
+                                self.rocket_blast(x, y, r, d);
+                                remove = true;
+                                break;
+                            }
+                            let p = &mut self.projectiles[i];
+                            p.hit.push(key);
+                            if p.pierce == 0 {
+                                remove = true;
+                                break;
+                            }
+                            p.pierce -= 1;
+                        }
                     }
                 }
                 // katı nesneler
@@ -480,7 +566,7 @@ impl Game {
                     let p = &self.projectiles[i];
                     if p.splash > 0.0 {
                         let (r, d) = (p.splash, p.dmg);
-                        self.explode(x, y, r, d);
+                        self.rocket_blast(x, y, r, d);
                     } else if !p.hostile {
                         let k = self.world.statics[si].kind;
                         if matches!(k, Kind::Crate) {
@@ -504,7 +590,7 @@ impl Game {
                 if p.life <= 0.0 {
                     if p.splash > 0.0 && p.kind == ProjKind::Rocket {
                         let (x, y, r, d) = (p.x, p.y, p.splash, p.dmg);
-                        self.explode(x, y, r, d);
+                        self.rocket_blast(x, y, r, d);
                     }
                     remove = true;
                 }
