@@ -23,9 +23,9 @@ fn bastan_sona_oyna() {
         if now != last {
             last = now;
             since = b.t;
-        } else if b.t - since > 3600.0 {
+        } else if b.t - since > 3600.0 * (b.g.progress.level as f64 / 10.0).max(1.0) {
             b.report();
-            panic!("1 saattir ilerleme yok: rehber {} hikâye {}", b.g.progress.story.guide, b.g.progress.story.main);
+            panic!("Uzun süredir ilerleme yok: rehber {} hikâye {}", b.g.progress.story.guide, b.g.progress.story.main);
         }
         if b.t > next_day {
             next_day += 2.0 * 3600.0;
