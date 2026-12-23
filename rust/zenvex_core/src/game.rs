@@ -901,7 +901,7 @@ impl Game {
         self.player.pose_t = dur;
     }
 
-    /// Kazanılan altın (satış, görev ödülü): "altın kazan" görevlerine de sayılır. Takas ve posta sayılmaz.
+    /// Kazanılan altın (satış, görev ödülü): altın kazanma görevlerine de sayılır. Takas ve posta sayılmaz.
     pub fn earn_gold(&mut self, n: u32) {
         self.progress.add_gold(n);
         let done = self.progress.quest_event(data::QuestKind::Gold, n);

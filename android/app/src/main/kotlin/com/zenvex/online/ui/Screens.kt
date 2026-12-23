@@ -112,7 +112,7 @@ fun Field(value: String, onChange: (String) -> Unit, hint: String, modifier: Mod
 
 val TIPS = listOf(
     "İpucu: Saldırı joystiğini çevirdiğin yöne vurursun; bırakınca durursun.",
-    "İpucu: Seviye 10'da şehir kapısı açılır. Şehirdeki güvenli bölgede keskin nişancılar seni korur.",
+    "İpucu: 10. seviyede Büyücü Aldric seni şehre ışınlar. Şehirdeki güvenli bölgede keskin nişancılar seni korur.",
     "İpucu: Toksik zombiler öldüklerinde zehir bulutu bırakır. Panzehir taşı!",
     "İpucu: Karanlık zombiler geceleri daha sık çıkar ve ışınlanır.",
     "İpucu: Çalışma tezgâhında kask, yelek, bot ve çanta üretebilirsin.",

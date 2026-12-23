@@ -63,7 +63,7 @@ fn area_lines(area: &str) -> Vec<&'static str> {
             "Cephe Hattı'ndasın. Burada zombi yok, askerler var. Karargâh güneyin ortasında.",
             "Kuzeye doğru elli üs ızgara gibi dizili. Her üsün duvarları, kuleleri ve askerleri var.",
             "Üsleri klanınla ele geçirirsin; tuttuğun üs klanına tecrübe ve ödül kazandırır.",
-            "Barut kesesi ve askerî devre kartı askerlerden ve üs sandıklarından düşer.",
+            "Barut kesesi ve askerî devre kartı üs askerlerinden düşer.",
         ],
         "home" => vec![
             "Burası senin üssün. Kimse göremez, kimse giremez; yalnız büyücü kapı açar.",

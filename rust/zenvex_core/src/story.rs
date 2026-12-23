@@ -111,7 +111,7 @@ pub const GUIDE: &[Quest] = &[
        "Çevik bir hayatta kalan! Takla 5 saniyede bir dolar, iyi zamanla.",
        Goal::Roll, 2, 1, 10, 30, &[], &[]),
     q!("g3", N_GUIDE, "Ganimet", "Yerden 3 Eşya Topla",
-       ["Ölen zombilerden ve sandıklardan malzeme düşer: kumaş, kemik, reçine…",
+       ["Ölen zombilerden malzeme düşer: kumaş, kemik, reçine…",
         "Üstünden geçmen yeter, çantana girer. 3 eşya topla."],
        "Malzeme her şeydir. Ne kadar çok toplarsan o kadar çok üretirsin.",
        Goal::Loot, 3, 1, 15, 40, &[], &[]),

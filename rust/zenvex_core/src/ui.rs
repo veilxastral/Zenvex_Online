@@ -700,7 +700,7 @@ impl Game {
                 }
                 Ok(String::new())
             }
-            "sell" if !self.near_merchant() => Err("Tüccar yakında değil".into()),
+            "sell" if !self.near_merchant() => Err("Tüccar Marco'nun kamyonetinin yanına git".into()),
             "sell" => self.sell(int("slot"), v["n"].as_u64().map(|n| n as u32)),
             // dayanıklılık onarımı (tezgâhta ya da Tamirci Viktor'un yanında): slot, kuşanılan yuva ya da hepsi
             "repair" => self.repair(v["slot"].as_i64(), v["eq"].as_str(), v["all"].as_bool().unwrap_or(false)),
