@@ -230,12 +230,15 @@ object Deneme {
             // şartlar onaylanmadan açılmamalı
             yaz(0, ad); dokun("Hesap Aç", tam = true)
             if (Account.loggedIn) sorun("şartlar onaylanmadan hesap açıldı")
-            val kutu = dugumler().lastOrNull { it.yazi().let { s -> duz(s).contains(duz(I18n.t("Kullanım Şartları'nı okudum ve kabul ediyorum.")).take(18)) } && it.boundsInWindow.icinde() }
+            // tam eşleşme: kırmızı uyarı da "Kullanım Şartları'nı" içerir, onunla karışmasın
+            val kutu = bul("Kullanım Şartları'nı okudum ve kabul ediyorum.", tam = true)
             if (kutu == null) sorun("şart kutusu bulunamadı: ${gorunen().take(400)}") else {
                 // kutu yazının solunda
                 val b = kutu.boundsInWindow; parmak((b.left - 14 * act.resources.displayMetrics.density).coerceAtLeast(2f), b.center.y); delay(500)
             }
-            dokun("Hesap Aç", tam = true); delay(2500)
+            if (bul("Devam etmek için Kullanım Şartları'nı onayla") != null) sorun("onay kutusu işaretlenmedi")
+            dokun("Hesap Aç", tam = true)
+            for (k in 0..40) { if (Account.loggedIn) break; delay(250) }
             if (!Account.loggedIn) sorun("hesap açılamadı: ${gorunen().take(400)}")
             cek("hesap_hazir"); dokun("Tamam", tam = true)
         }
@@ -245,6 +248,7 @@ object Deneme {
             for (n in listOf("Sıralama", "Yenilikler", "Ayarlar")) if (dokun(n, zorunlu = true, tam = true)) { delay(1500); cek("lobi_$n"); if (!dokun("Kapat", 2.0, tam = true, zorunlu = false) && !dokun("Geri", 2.0, tam = true, zorunlu = false)) geri() }
         }
         oyunaGir()
+        if (!oyunda) throw IllegalStateException("oyuna girilemediği için tur durdu")
     }
 
     private suspend fun oyunaGir() {
