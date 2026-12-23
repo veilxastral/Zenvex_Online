@@ -43,3 +43,20 @@ jobs:
           ZX_OYNA_BASLA: ${{ matrix.basla }}
           ZX_OYNA_DAKIKA: "6"
         run: cargo test -p zenvex_core --release --features oyuncu --test oyna -- --nocapture
+
+  denemeler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          shared-key: oyna-test
+      - name: Çekirdek denemeleri
+        working-directory: rust
+        run: |
+          cargo test -p zenvex_core --lib --features oyuncu
+          cargo clippy -p zenvex_core --all-targets --features oyuncu -- -D warnings
