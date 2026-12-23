@@ -59,6 +59,18 @@ done
 adb exec-out screencap -p > artifacts/99_last.png
 adb logcat -d > artifacts/logcat.txt
 grep -E "ZXDEMO|libzenvex|$WHY" artifacts/logcat.txt | tail -200 >> artifacts/summary.txt || true
+
+# 3) ilk kurulum açılışı 5 kez: her seferinde veri ve çizim önbelleği silinir, kaçında "yanıt vermiyor" çıktığı sayılır
+adb shell am force-stop com.zenvex.online
+bad=0
+for i in 1 2 3 4 5; do
+  adb shell pm clear com.zenvex.online > /dev/null
+  adb logcat -b all -c || true
+  adb shell am start -W -n com.zenvex.online/.MainActivity | grep TotalTime || true
+  sleep 14
+  if adb logcat -b all -d | grep -E 'am_anr|am_crash' | grep -q com.zenvex.online; then bad=$((bad + 1)); fi
+done
+echo "== temiz ilk açılış: 5 denemede $bad takılma" | tee -a artifacts/summary.txt
 ls -la artifacts artifacts/demo || true
 # eksik tur yeşil görünmesin (görüntüler yine de dala konur)
 n=$(ls artifacts/demo/*.png 2>/dev/null | wc -l)
