@@ -59,6 +59,7 @@ object Deneme {
         scope.launch {
             try { senaryo() } catch (e: Exception) { Log.e(TAG, "SORUN senaryo durdu: $e", e) }
             olcumYaz("son")
+            not("iş parçacıkları: " + Thread.getAllStackTraces().keys.groupingBy { it.name.replace(Regex("\\d+"), "#") }.eachCount().toSortedMap())
             not("bitti")
         }
     }

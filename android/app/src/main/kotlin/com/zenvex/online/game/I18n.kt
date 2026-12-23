@@ -112,7 +112,7 @@ object I18n {
     /** Tam sayı, binlik ayracıyla: tr 20.000 · en 20,000 · fr 20 000 */
     fun num(n: Long): String {
         val sep = when (lang) { "en", "ar" -> ','; "fr", "ru" -> '\u00A0'; else -> '.' }
-        return String.format(Locale.ROOT, "%,d", n).replace(',', sep)
+        return String.format(Locale.US, "%,d", n).replace(',', sep) // ROOT Android'de binlik ayracı koymuyor
     }
 
     /** Para: 100.000'e kadar tam, sonra kısaltılmış (tr 123,4 B · 12,50 M · 1,25 Mr; ötekiler K, M, B) */
