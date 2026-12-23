@@ -90,6 +90,7 @@ jobs:
         working-directory: android
         env:
           ZX_TESTS: ${{ matrix.testler }}
+          PROMO_EVERY: "45"
         run: rm -rf app/src/test/snapshots/images && ./gradlew :app:recordPaparazziDebug -x cargoBuild --console=plain --continue
       - uses: actions/upload-artifact@v7
         if: always()
@@ -119,4 +120,6 @@ jobs:
           open("android/app/src/test/snapshots/images/rapor.txt", "w").write("\n".join(out))
           PY
           mkdir -p android/app/build/game-shots && cp -r android/app/build/game-shots android/app/src/test/snapshots/images/oyun
+          # oynanış dizilerinden (yüzlerce kare) yalnız her birinden birkaç kare
+          [ -d android/app/build/promo ] && cp -r android/app/build/promo android/app/src/test/snapshots/images/dizi
           bash .github/scripts/publish_shots.sh android/app/src/test/snapshots/images ${{ matrix.dal }}

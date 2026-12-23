@@ -3660,7 +3660,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             g3[0] = 0; g3[1] = alphaC(0xCC0A0E16.toInt(), a); g3[2] = 0
             fill.shader = linear(sw * 0.2f, 0f, sw * 0.8f, 0f, g3, null)
             c.drawRect(0f, y - 44 * d, sw.toFloat(), y + 26 * d, fill); fill.shader = null
-            drawText(c, banner, sw / 2f, y, 30 * d * (if (k > 0.85f) 1f + (k - 0.85f) else 1f), alphaC(bannerColor, a), true, fontDisplay)
+            // uzun bölge adı soldaki kısayolların üstüne taşmasın
+            text.typeface = fontDisplay; text.textSize = 30 * d
+            val fit = min(1f, sw * 0.32f / text.measureText(I18n.t(banner)).coerceAtLeast(1f))
+            drawText(c, banner, sw / 2f, y, 30 * d * fit * (if (k > 0.85f) 1f + (k - 0.85f) else 1f), alphaC(bannerColor, a), true, fontDisplay)
             drawText(c, bannerSub, sw / 2f, y + 19 * d, 14 * d, alphaC(0xFFEEF2F0.toInt(), a), true)
         }
     }
