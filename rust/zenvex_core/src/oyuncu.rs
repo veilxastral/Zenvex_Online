@@ -160,6 +160,10 @@ pub struct Bot {
     sell_until: f64,
     pub ease: u32,
     save_max: usize,
+    /// alınamayan yerdeki eşyalar (bir daha gidilmez)
+    bad_drop: Vec<(f32, f32, f64)>,
+    saat: std::time::Instant,
+    is: String,
 }
 
 impl Bot {
@@ -202,6 +206,9 @@ impl Bot {
             sell_until: 0.0,
             ease: 0,
             save_max: 0,
+            bad_drop: vec![],
+            saat: std::time::Instant::now(),
+            is: String::new(),
         }
     }
 
@@ -211,7 +218,18 @@ impl Bot {
         self.log.push(s);
     }
 
+    /// 20 sn'dir (gerçek zaman) satır yazılmadıysa ne yaptığını yazar: takılma nerede görünsün
+    fn nabiz(&mut self, ne: &str) {
+        if self.saat.elapsed().as_secs() >= 20 {
+            self.saat = std::time::Instant::now();
+            let s = format!("… {} · {ne} · yer {:.0},{:.0} · çanta boş {} · yerde {}", self.is, self.g.player.x / TILE, self.g.player.y / TILE,
+                self.g.progress.inv.free_slots(), self.g.drops.len());
+            self.say(s);
+        }
+    }
+
     fn cmd(&mut self, v: Value) -> Result<String, String> {
+        self.nabiz("komut");
         let name = v["cmd"].as_str().unwrap_or("").to_string();
         let r: Value = serde_json::from_str(&self.g.command(&v.to_string())).expect("komut yanıtı JSON olmalı");
         let m = r["msg"].as_str().unwrap_or("").to_string();
@@ -242,6 +260,9 @@ impl Bot {
         }
         self.frames += 1;
         self.t += dt as f64;
+        if self.frames % 64 == 0 {
+            self.nabiz("adım");
+        }
         // sınırlar
         let p = &self.g.player;
         assert!(p.x.is_finite() && p.y.is_finite() && p.hp.is_finite() && p.stamina.is_finite(), "sayı bozuldu: {p:?}");
@@ -342,6 +363,7 @@ impl Bot {
 
     /// Hedefin `tol` pikseline kadar yol; yoksa None
     fn find_path(&mut self, gx: f32, gy: f32, tol: f32) -> Option<Vec<(f32, f32)>> {
+        self.nabiz("yol arama");
         let (px, py) = (self.g.player.x, self.g.player.y);
         let start = (tile(px), tile(py));
         let mut open = BinaryHeap::new();
@@ -769,7 +791,7 @@ impl Bot {
         if self.g.progress.inv.free_slots() == 0 {
             return false;
         }
-        let d = self.g.drops.iter().filter(|d| d.age >= 0.3 && hyp(d.x - px, d.y - py) < 520.0)
+        let d = self.g.drops.iter().filter(|d| d.age >= 0.3 && hyp(d.x - px, d.y - py) < 520.0 && !self.bad_drop.iter().any(|b| hyp(b.0 - d.x, b.1 - d.y) < 4.0))
             .min_by(|a, b| hyp(a.x - px, a.y - py).total_cmp(&hyp(b.x - px, b.y - py))).map(|d| (d.x, d.y));
         let Some((x, y)) = d else { return false };
         let t0 = self.t;
@@ -777,7 +799,17 @@ impl Bot {
             let l = self.dist(x, y).max(1.0);
             self.step(Input { move_x: (x - self.g.player.x) / l, move_y: (y - self.g.player.y) / l, ..Default::default() });
         }
-        self.step(Input::default());
+        for _ in 0..4 {
+            self.step(Input::default());
+        }
+        let kaldi = self.g.drops.iter().find(|d| hyp(d.x - x, d.y - y) < 4.0).map(|d| (d.item, d.count));
+        if let Some(k) = kaldi {
+            self.bad_drop.push((x, y, self.t));
+            let ad = ITEMS.get(k.0 as usize).map_or("altın", |i| i.id);
+            *self.unreachable.entry(format!("yerdeki eşya alınamadı: {ad}")).or_default() += 1;
+        }
+        let t = self.t;
+        self.bad_drop.retain(|b| t - b.2 < 300.0);
         self.t - t0 < 4.0
     }
 
@@ -928,6 +960,7 @@ impl Bot {
     // ---------------------------------------------------------------- görevler
     /// Görevin hedefi için bir adım at
     fn work(&mut self, q: &'static Quest) {
+        self.is = format!("{} {:?}", q.id, q.goal);
         match q.goal {
             Goal::Talk(k) => {
                 if self.goto_npc(k) {
@@ -1198,6 +1231,7 @@ impl Bot {
 
     /// Hikâye ve rehber: sıradaki işi yapar
     pub fn story(&mut self) {
+        self.wait(0.05); // zaman her turda ilerlesin
         let s = self.g.progress.story.clone();
         // rehber önce
         if let Some(q) = GUIDE.get(s.guide) {
@@ -1218,6 +1252,7 @@ impl Bot {
                 return;
             }
         }
+        self.is = "serbest avlanma".into();
         self.grind(120.0);
     }
 
