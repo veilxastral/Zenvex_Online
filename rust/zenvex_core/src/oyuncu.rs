@@ -170,6 +170,8 @@ pub struct Bot {
     bad_z: Vec<(u32, f64)>,
     hedef: (u32, i32, f64),
     alis_t: f64,
+    /// parasız kaldı: ne varsa sat
+    sat: bool,
 }
 
 impl Bot {
@@ -220,6 +222,7 @@ impl Bot {
             bad_z: vec![],
             hedef: (0, 0, 0.0),
             alis_t: 0.0,
+            sat: false,
         }
     }
 
@@ -720,7 +723,8 @@ impl Bot {
         let g = self.g.progress.gold;
         let zengin = self.t > self.alis_t && g > 450 && data::MERCHANT.iter()
             .any(|m| m.0.starts_with("w_") && m.2 <= self.g.progress.level && (m.1 as f32) * 1.3 < g as f32 && Self::score(m.0) > Self::score(&self.g.progress.eq.weapon) + 0.01);
-        if (free > 4 && !zengin) || self.t < self.sell_until {
+        let sat = std::mem::take(&mut self.sat);
+        if (free > 4 && !zengin && !sat) || self.t < self.sell_until {
             return;
         }
         self.alis_t = self.t + 1500.0;
@@ -789,7 +793,7 @@ impl Bot {
         }
         let Some((x, y, d, heavy)) = tgt else { return false };
         // aynı hedefe 10 sn'dir hasar verilemiyorsa (çit, duvar arkası) yarım dakika görmezden gel
-        if (zid.0, zid.1 as i32) != (self.hedef.0, self.hedef.1) {
+        if zid.0 == 0 || (zid.0, zid.1 as i32) != (self.hedef.0, self.hedef.1) {
             self.hedef = (zid.0, zid.1 as i32, self.t);
         } else if self.t - self.hedef.2 > 10.0 {
             let son = self.t + 30.0;
@@ -958,9 +962,17 @@ impl Bot {
                 }
                 Err(e) if e.contains("altın") => {
                     // param yok: önce satış, olmazsa avlan
-                    if !self.g.near_merchant() || !self.sell_junk(1) {
-                        self.hunt(None, None, 240.0);
+                    if self.g.near_merchant() && self.sell_junk(1) {
+                        continue;
                     }
+                    if here != areas::FOREST {
+                        // ormana dönüş bedava: orada para kazanılır
+                        self.travel(areas::FOREST);
+                    }
+                    self.hunt(None, None, 240.0);
+                    self.sell_until = 0.0;
+                    self.sat = true;
+                    self.trade_visit();
                 }
                 Err(e) if e.contains("seviye") => return false,
                 Err(_) => {
