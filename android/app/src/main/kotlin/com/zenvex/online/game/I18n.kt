@@ -146,6 +146,16 @@ object I18n {
     /** "A · B" ve "A: B" gibi birleşik metinler parça parça çevrilir */
     private fun lookupLoose(core: String, depth: Int): String? {
         if (depth > 2) return null
+        // "2× Bandaj": adet öndedir, eşya adı çevrilir
+        COUNT.matchEntire(core)?.let { m -> val r = resolve(m.groupValues[2], depth + 1); return if (r != m.groupValues[2]) m.groupValues[1] + r else null }
+        // "Metin (+20 altın, 2× Bandaj)": metin ve ayraç içi ayrı ayrı (metnin kendi virgülleri bölünmesin)
+        val o = core.lastIndexOf(" (")
+        if (o > 0 && core.endsWith(")")) {
+            val bas = resolve(core.substring(0, o), depth + 1)
+            val ic = core.substring(o + 2, core.length - 1).split(", ").joinToString(", ") { resolve(it, depth + 1) }
+            val r = "$bas ($ic)"
+            if (r != core) return r
+        }
         for (sep in SEPS) {
             if (!core.contains(sep)) continue
             val parts = core.split(sep)
@@ -162,6 +172,7 @@ object I18n {
         return null
     }
 
+    private val COUNT = Regex("(\\d+× ?)(.+)")
     private val SEPS = listOf(" · ", " — ", " | ", ": ", " - ", ", ")
 
     @Volatile private var lower: Map<String, String>? = null

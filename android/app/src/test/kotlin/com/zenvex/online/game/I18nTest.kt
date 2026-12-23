@@ -70,4 +70,11 @@ class I18nTest {
         assertEquals("10% Off", I18n.percent("10% Off"))
         assertEquals("0/25", I18n.percent("0/25"))
     }
+
+    @Test
+    fun gorev_odulu_ayrac_icinde_cevrilir() {
+        I18n.install("en", mapOf("İşte bu! Çok iyi, evlat." to "That's it! Very good, kid.", "+{0} altın" to "+{0} gold", "Bandaj" to "Bandage"))
+        try { assertEquals("That's it! Very good, kid. (+20 gold, +40 XP, 2× Bandage)", I18n.t("İşte bu! Çok iyi, evlat. (+20 altın, +40 XP, 2× Bandaj)")) }
+        finally { I18n.install("tr", emptyMap()) }
+    }
 }
