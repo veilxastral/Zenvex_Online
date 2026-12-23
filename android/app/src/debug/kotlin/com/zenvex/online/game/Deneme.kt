@@ -222,7 +222,6 @@ object Deneme {
             if (kutu == null) sorun("şart kutusu bulunamadı: ${gorunen().take(400)}") else {
                 // kutu yazının solunda
                 val b = kutu.boundsInWindow; parmak((b.left - 14 * act.resources.displayMetrics.density).coerceAtLeast(2f), b.center.y); delay(500)
-                if (bul("Devam etmek için Kullanım Şartları'nı onayla") != null) { parmak(b.center.x, b.center.y); delay(500) }
             }
             dokun("Hesap Aç", tam = true); delay(2500)
             if (!Account.loggedIn) sorun("hesap açılamadı: ${gorunen().take(400)}")
