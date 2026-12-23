@@ -190,7 +190,10 @@ fn ates_askere_isabet_eder() {
     g.world.statics.clear();
     g.world.build_grid();
     g.zombies.clear();
-    let si = g.soldiers.iter().position(|s| s.base == 0).expect("üste asker olmalı");
+    let s = g.soldiers.iter().find(|s| s.base == 0).expect("üste asker olmalı").clone();
+    g.soldiers = vec![s];
+    let si = 0;
+    g.soldiers[si].hp = 5000.0;
     let can = |g: &Game| g.soldiers[si].hp;
     for silah in ["w_glock", "w_sniper", "w_rpg"] {
         g.soldiers[si].inv_t = 0.0;
