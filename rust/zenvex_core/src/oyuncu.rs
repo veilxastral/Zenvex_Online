@@ -165,6 +165,7 @@ pub struct Bot {
     bad_static: Vec<usize>,
     saat: std::time::Instant,
     is: String,
+    son_sorun: String,
 }
 
 impl Bot {
@@ -211,6 +212,7 @@ impl Bot {
             bad_static: vec![],
             saat: std::time::Instant::now(),
             is: String::new(),
+            son_sorun: String::new(),
         }
     }
 
@@ -422,6 +424,7 @@ impl Bot {
         while self.dist(x, y) > tol {
             if self.t - t0 > 900.0 {
                 *self.unreachable.entry(format!("{what}: 15 dk'da varılamadı")).or_default() += 1;
+                self.son_sorun = format!("{what} ({:.0},{:.0}) 15 dk'da varılamadı, kalan yol {} karo", x / TILE, y / TILE, self.path.len());
                 return false;
             }
             if areas::area_at(self.g.player.x, self.g.player.y) != area {
@@ -448,6 +451,7 @@ impl Bot {
                     }
                     None => {
                         *self.unreachable.entry(format!("{what}: yol yok")).or_default() += 1;
+                        self.son_sorun = format!("{what} ({:.0},{:.0}) yol yok", x / TILE, y / TILE);
                         return false;
                     }
                 }
@@ -1253,6 +1257,15 @@ impl Bot {
 
     /// Hikâye ve rehber: sıradaki işi yapar
     pub fn story(&mut self) {
+        let t0 = self.t;
+        self.story_step();
+        if self.t - t0 > 240.0 {
+            let s = format!("{:.0} dk sürdü: {} · yer {:.0},{:.0} · {}", (self.t - t0) / 60.0, self.is, self.g.player.x / TILE, self.g.player.y / TILE, self.son_sorun);
+            self.say(s);
+        }
+    }
+
+    fn story_step(&mut self) {
         self.wait(0.05); // zaman her turda ilerlesin
         let s = self.g.progress.story.clone();
         // rehber önce
@@ -1311,7 +1324,14 @@ impl Bot {
         let j = progress_to_json(&self.g.progress);
         self.save_max = self.save_max.max(j.len());
         let p = progress_from_json(&j);
-        assert_eq!(progress_to_json(&p), j, "kayıt açılınca değişti");
+        let j2 = progress_to_json(&p);
+        if j2 != j {
+            let i = j.bytes().zip(j2.bytes()).position(|(a, b)| a != b).unwrap_or(j.len().min(j2.len()));
+            let kes = |s: &str| String::from_utf8_lossy(&s.as_bytes()[i.saturating_sub(70)..(i + 50).min(s.len())]).into_owned();
+            let s = format!("kayıt açılınca değişti: {} → {}", kes(&j), kes(&j2));
+            self.say(s);
+            *self.unreachable.entry("kayıt açılınca değişti".into()).or_default() += 1;
+        }
         let before = (p.level, p.xp, p.gold, p.gems, p.kills, p.story.guide, p.story.main, p.eq.weapon.clone());
         let inv = |p: &Progress| {
             let mut m: BTreeMap<u16, u32> = BTreeMap::new();
