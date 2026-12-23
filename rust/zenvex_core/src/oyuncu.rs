@@ -172,6 +172,8 @@ pub struct Bot {
     alis_t: f64,
     /// parasız kaldı: ne varsa sat
     sat: bool,
+    /// son işler (takılınca rapora yazılır)
+    iz: std::collections::VecDeque<String>,
 }
 
 /// Ondalıkların son basamağı dışında aynı mı?
@@ -197,12 +199,8 @@ impl Bot {
 
     /// Üst seviyeleri denemek için hazır oyuncu: rehber bitmiş, hikâye o seviyeye gelmiş, o seviyede bulunan silah ve zırhla
     pub fn seviyeden(level: u32, day: u32, seed: u64) -> Bot {
-        let mut p = Progress::default();
-        p.level = level;
-        p.gold = 300 * level;
-        p.gems = 25 * level;
+        let mut p = Progress { level, gold: 300 * level, gems: 80 * level, city_entered: level >= 10, ..Default::default() };
         p.story.migrate();
-        p.city_entered = level >= 10;
         p.story.guide = GUIDE.len();
         p.story.main = MAIN.iter().position(|q| q.min_level > level.saturating_sub(5)).unwrap_or(0);
         let (w, t) = match level {
@@ -263,7 +261,16 @@ impl Bot {
             hedef: (0, 0, 0.0),
             alis_t: 0.0,
             sat: false,
+            iz: Default::default(),
         }
+    }
+
+    fn not(&mut self, s: String) {
+        if self.iz.len() >= 14 {
+            self.iz.pop_front();
+        }
+        let p = &self.g.player;
+        self.iz.push_back(format!("{:.3} sa {:.0},{:.0} can {:.0} · {s}", self.t / 3600.0, p.x / TILE, p.y / TILE, p.hp));
     }
 
     fn say(&mut self, s: impl Into<String>) {
@@ -314,7 +321,7 @@ impl Bot {
         }
         self.frames += 1;
         self.t += dt as f64;
-        if self.frames % 64 == 0 {
+        if self.frames.is_multiple_of(64) {
             self.nabiz("adım");
         }
         // sınırlar
@@ -328,7 +335,7 @@ impl Bot {
             let m = self.maxes.entry(k).or_default();
             *m = (*m).max(n);
         }
-        if !ekli && (self.frames % 6 == 0 || self.g.player.dead) {
+        if !ekli && (self.frames.is_multiple_of(6) || self.g.player.dead) {
             let ev: Value = serde_json::from_str(&self.g.take_events_json()).expect("olaylar JSON olmalı");
             for e in ev.as_array().cloned().unwrap_or_default() {
                 let k = e["t"].as_str().unwrap_or("?").to_string();
@@ -474,6 +481,7 @@ impl Bot {
         let t0 = self.t;
         let area = areas::area_at(self.g.player.x, self.g.player.y);
         let mut fails = 0;
+        self.not(format!("git: {what} → {:.0},{:.0}", x / TILE, y / TILE));
         self.path.clear();
         self.goal = None;
         while self.dist(x, y) > tol {
@@ -564,7 +572,7 @@ impl Bot {
     fn upkeep(&mut self) {
         self.tick += 1;
         let (hp, max) = (self.g.player.hp, self.g.progress.max_hp());
-        if self.tick % 10 == 0 && hp < max * 0.6 {
+        if self.tick.is_multiple_of(10) && hp < max * 0.6 {
             let cd = self.g.player.pot_cd;
             if hp < max * 0.5 && cd[3] <= 0.0 && self.have("medkit") > 0 && max - hp > 50.0 {
                 self.use_id("medkit");
@@ -837,7 +845,7 @@ impl Bot {
         let mut tgt: Option<(f32, f32, f32, bool)> = None;
         let mut zid = (0, 0.0);
         for z in &self.g.zombies {
-            if z.state == ZState::Dead || (z.boss && self.g.progress.level < 38) || self.bad_z.iter().any(|b| b.0 == z.id && b.1 > self.t) {
+            if z.state == ZState::Dead || z.ret || (z.boss && self.g.progress.level < 38) || self.bad_z.iter().any(|b| b.0 == z.id && b.1 > self.t) {
                 continue;
             }
             let d = hyp(z.x - px, z.y - py);
@@ -885,8 +893,10 @@ impl Bot {
             let inp = if low && d < 500.0 {
                 Input { move_x: -nx, move_y: -ny, atk_x: nx, atk_y: ny, attacking: ranged }
             } else if ranged {
-                let back = if d < 220.0 { -1.0 } else if d > reach * 0.8 { 1.0 } else { 0.0 };
-                Input { move_x: nx * back, move_y: ny * back, atk_x: nx, atk_y: ny, attacking: d < reach }
+                // yaratık evinden uzaklaşınca döner ve iyileşir: düz geri çekilmek yerine çevresinde döner
+                let yan = if self.t as i64 / 4 % 2 == 0 { 1.0 } else { -1.0 };
+                let (k, y) = if d < 230.0 { (-0.55, 0.8 * yan) } else if d > (reach * 0.8).min(560.0) { (1.0, 0.0) } else { (0.0, 0.0) };
+                Input { move_x: nx * k - ny * y, move_y: ny * k + nx * y, atk_x: nx, atk_y: ny, attacking: d < reach.min(700.0) }
             } else if d > reach * 0.85 {
                 Input { move_x: nx, move_y: ny, ..Default::default() }
             } else {
@@ -943,6 +953,7 @@ impl Bot {
             let done = self.roam.is_none_or(|(x, y)| self.dist(x, y) < 90.0);
             if done || self.path.is_empty() {
                 self.roam = self.pick_spot(zone, near);
+                self.not(format!("avlan: {zone:?} → {:?}", self.roam.map(|r| (r.0 as i32 / TILE as i32, r.1 as i32 / TILE as i32))));
                 let Some((x, y)) = self.roam else {
                     self.wait(1.0);
                     continue;
@@ -987,7 +998,7 @@ impl Bot {
     }
 
     pub fn housekeeping(&mut self) {
-        if self.tick % 150 == 0 {
+        if self.tick.is_multiple_of(150) {
             self.equip_best();
             self.supplies();
             self.spend();
@@ -1119,15 +1130,13 @@ impl Bot {
                     self.collect_for(id);
                     return;
                 }
-                if bench {
-                    if !self.g.near_bench() {
-                        if areas::area_at(self.g.player.x, self.g.player.y) != areas::FOREST && !self.travel(areas::FOREST) {
-                            return;
-                        }
-                        let here = areas::FOREST;
-                        let b = self.g.world.benches.iter().copied().find(|b| areas::area_at(b.0, b.1) == here).expect("kampta tezgâh");
-                        self.go(b.0, b.1, 110.0, "kamp tezgâhı", true);
+                if bench && !self.g.near_bench() {
+                    if areas::area_at(self.g.player.x, self.g.player.y) != areas::FOREST && !self.travel(areas::FOREST) {
+                        return;
                     }
+                    let here = areas::FOREST;
+                    let b = self.g.world.benches.iter().copied().find(|b| areas::area_at(b.0, b.1) == here).expect("kampta tezgâh");
+                    self.go(b.0, b.1, 110.0, "kamp tezgâhı", true);
                 }
                 self.make_room();
                 self.craft(id, 1);
@@ -1490,6 +1499,10 @@ impl Bot {
         let _ = writeln!(o, "ekipman {:?}", p.eq);
         let _ = writeln!(o, "kare {} · ortalama {:.1} µs · en kötü {} µs · takılma {} · kayıt en çok {} bayt", self.frames, self.total_us as f64 / self.frames as f64, self.worst_us, self.stuck_n, self.save_max);
         let _ = writeln!(o, "en çok: {:?}", self.maxes);
+        let _ = writeln!(o, "-- son işler ({})", self.is);
+        for k in &self.iz {
+            let _ = writeln!(o, "      {k}");
+        }
         let _ = writeln!(o, "-- sorunlar");
         for (k, n) in &self.unreachable {
             let _ = writeln!(o, "  {n:5} × {k}");
