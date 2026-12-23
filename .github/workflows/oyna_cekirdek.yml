@@ -1,0 +1,39 @@
+# Oyunu ekransız, hızlı oynayan deneme: üç ayrı oyuncu 50. seviyeye kadar (rust/zenvex_core/tests/oyna.rs). Hile yok.
+name: Oyna (çekirdek)
+
+on:
+  push:
+    branches: [oyna]
+    paths: ["rust/zenvex_core/**", ".github/workflows/oyna_cekirdek.yml"]
+  workflow_dispatch:
+    inputs:
+      saat: { description: "En çok kaç saatlik oyun", default: "300" }
+      seviye: { description: "Hedef seviye", default: "50" }
+
+concurrency:
+  group: oyna-cekirdek-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cekirdek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        tohum: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          shared-key: oyna
+      - name: Oyna
+        working-directory: rust
+        env:
+          ZX_OYNA_SAAT: ${{ inputs.saat || '300' }}
+          ZX_OYNA_SEVIYE: ${{ inputs.seviye || '50' }}
+          ZX_OYNA_TOHUM: ${{ matrix.tohum }}
+          ZX_OYNA_DAKIKA: "8"
+        run: cargo test -p zenvex_core --release --features oyuncu --test oyna -- --nocapture

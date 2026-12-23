@@ -304,6 +304,11 @@ impl Bot {
                 self.g.progress.level, (self.t - self.lvl_t) / 60.0, k - self.lvl_kills, d - self.lvl_deaths, self.g.progress.gold, self.g.progress.gems,
                 self.g.progress.eq.weapon, self.g.progress.max_hp(), self.g.progress.armor());
             self.say(s);
+            if !ekli {
+                // seviye elması sunucudan gelir (zx_level_gems); ekransız denemede aynı tablo burada verilir
+                let g: u32 = (lvl0 + 1..=self.g.progress.level).map(|l| match l { 0..=10 => 25, 11..=20 => 50, 21..=30 => 100, 31..=40 => 150, _ => 250 }).sum();
+                let _ = self.cmd(json!({"cmd":"crate_apply","cost":0,"rewards":[format!("gem:{g}")]}));
+            }
             self.lvl_t = self.t;
             self.lvl_kills = k;
             self.lvl_deaths = d;
