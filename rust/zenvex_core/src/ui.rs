@@ -11,6 +11,9 @@ use crate::world;
 use serde_json::{json, Value};
 
 const NEAR: f32 = 150.0;
+/// NPC ile işlem mesafesi: ekranda NPC'ye 300 px'ten dokununca konuşma açılır (GameView); açılan pencerede yapılan iş de
+/// o mesafeden yapılabilmeli (eskiden satın alma ve onarım geri çevriliyordu)
+pub(crate) const TALK_NEAR: f32 = 320.0;
 pub const DOCTOR_PRICE: u32 = 20;
 pub const MECHANIC_PRICE: u32 = 30;
 
@@ -193,7 +196,7 @@ impl Game {
     /// Belirli türde bir NPC'ye yakın mı (konuşma mesafesi)
     pub(crate) fn near_npc(&self, kind: u8) -> bool {
         let (px, py) = (self.player.x, self.player.y);
-        self.npcs.iter().any(|n| n.kind == kind && (n.x - px).hyp(n.y - py) < crate::game::m(4.0))
+        self.npcs.iter().any(|n| n.kind == kind && (n.x - px).hyp(n.y - py) < TALK_NEAR)
     }
 
     pub(crate) fn buy_price(&self, base: u32) -> u32 {

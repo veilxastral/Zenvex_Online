@@ -251,6 +251,8 @@ pub const LANDMARKS: &[Landmark] = &[
     Landmark { id: "tree", name: "Gizemli Ağaç", tx: 232.0, ty: 262.0, r: 3.0, safe: false },
     Landmark { id: "spring", name: "Zehirli Kaynak", tx: 96.0, ty: 312.0, r: 7.0, safe: false },
     // V15: şehir görevinin hedefi (eski arenanın girişi; artık karakol değil)
+    // 10. seviyenin ilk şehir görevi: banliyödeki kavşak (arena 20-30. seviye merkezde kalıyordu, yeni gelen orada ölüyordu)
+    Landmark { id: "suburb_post", name: "Banliyö Kavşağı", tx: 213.5, ty: 97.5, r: 4.0, safe: false },
     Landmark { id: "arena_post", name: "Eski Arena", tx: 238.0, ty: 52.0, r: 4.0, safe: false },
     // V15: her bölgenin tek girişi (büyücü, doğuş); eski ara karakollar (derin orman, bataklık, merkez, kuzey kül) kalktı
     Landmark { id: "burnt_post", name: "Kül Karakolu", tx: 452.0, ty: 258.0, r: 6.0, safe: true },

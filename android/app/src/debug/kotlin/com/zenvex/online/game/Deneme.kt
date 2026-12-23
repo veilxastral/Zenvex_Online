@@ -313,7 +313,7 @@ object Deneme {
         dokun("Menü", tam = true); dokun("Lobiye Dön"); delay(4000); cek("lobiye_donus")
         oyunaGir()
         val b = prof(); val bx = GameSession.hud()
-        for (k in listOf("level", "xp", "gold", "gems", "name")) if (a.opt(k).toString() != b.opt(k).toString()) sorun("çıkıp girince $k değişti: ${a.opt(k)} → ${b.opt(k)}")
+        for (k in listOf("level", "xp", "gold", "gems", "name")) if (a.optString(k) != b.optString(k)) sorun("çıkıp girince $k değişti: ${a.opt(k)} → ${b.opt(k)}")
         val d = kotlin.math.hypot(ax[Native.PX] - bx[Native.PX], ax[Native.PY] - bx[Native.PY])
         if (d > 300) sorun("çıkıp girince başka yerde: $d px")
         bot = true

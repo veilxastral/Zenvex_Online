@@ -12,7 +12,7 @@ use crate::areas::{self, AREAS};
 use crate::bases::{base_defs, TRAIN_BASE};
 use crate::data::{self, ItemKind, WeaponClass, ZKind, ITEMS, RECIPES, WEAPONS};
 use crate::game::{Game, Input, ZState};
-use crate::story::{Goal, Quest, GUIDE, MAIN, N_COMMANDER, N_GUIDE, N_MECHANIC, N_MERCHANT, N_QUEST, N_WIZARD};
+use crate::story::{Goal, Quest, GUIDE, MAIN, N_COMMANDER, N_GUIDE, N_MECHANIC, N_MERCHANT, N_WIZARD};
 use crate::world::{self, Kind, Zone, TILE};
 use crate::{progress_from_json, progress_to_json, Progress};
 
@@ -166,6 +166,10 @@ pub struct Bot {
     saat: std::time::Instant,
     is: String,
     son_sorun: String,
+    /// vurulamayan zombiler: (kimlik, ne zamana dek)
+    bad_z: Vec<(u32, f64)>,
+    hedef: (u32, i32, f64),
+    alis_t: f64,
 }
 
 impl Bot {
@@ -213,6 +217,9 @@ impl Bot {
             saat: std::time::Instant::now(),
             is: String::new(),
             son_sorun: String::new(),
+            bad_z: vec![],
+            hedef: (0, 0, 0.0),
+            alis_t: 0.0,
         }
     }
 
@@ -644,7 +651,8 @@ impl Bot {
         if self.t < self.no_craft_until {
             return;
         }
-        let worn = crate::progress::Equipment::KEYS.iter().any(|k| self.g.progress.eq.get(k).is_some_and(|v| !v.is_empty()) && self.g.progress.eq.dur(k) < 250);
+        let worn = crate::progress::Equipment::KEYS.iter().any(|k| self.g.progress.eq.get(k).is_some_and(|v| !v.is_empty()) && self.g.progress.eq.dur(k) < 250)
+            || self.g.progress.inv.slots.iter().flatten().any(|s| s.dur < 100 && ITEMS[s.item as usize].id.starts_with("w_"));
         let up = matches!(self.upgrade(), Some((_, true)));
         if !up && !(worn && self.g.progress.gold > 150) {
             return;
@@ -708,9 +716,14 @@ impl Bot {
 
     fn trade_visit(&mut self) {
         let free = self.g.progress.inv.free_slots();
-        if free > 4 || self.t < self.sell_until {
+        // çanta doldu, silah kırıldı ya da daha iyi silaha para yetiyor
+        let g = self.g.progress.gold;
+        let zengin = self.t > self.alis_t && g > 450 && data::MERCHANT.iter()
+            .any(|m| m.0.starts_with("w_") && m.2 <= self.g.progress.level && (m.1 as f32) * 1.3 < g as f32 && Self::score(m.0) > Self::score(&self.g.progress.eq.weapon) + 0.01);
+        if (free > 4 && !zengin) || self.t < self.sell_until {
             return;
         }
+        self.alis_t = self.t + 1500.0;
         self.sell_until = self.t + 300.0;
         let Some((x, y)) = self.merchant() else { return };
         if self.go(x, y, 120.0, "tüccar", true) && self.g.near_merchant() {
@@ -718,6 +731,15 @@ impl Bot {
             self.sell_junk(0);
             // sağlık malzemesi al
             let m: Value = serde_json::from_str(&self.g.ui_json("merchant")).unwrap();
+            for b in m["buy"].as_array().cloned().unwrap_or_default() {
+                let id = b["item"]["id"].as_str().unwrap_or("");
+                if id.starts_with("w_") && b["afford"] == true && b["locked"] == false && Self::score(id) > Self::score(&self.g.progress.eq.weapon) + 0.01
+                    && self.cmd(json!({"cmd":"buy","i":b["i"],"n":1})).is_ok()
+                {
+                    self.say(format!("satın alındı: {}", data::item(id).name));
+                    self.equip_best();
+                }
+            }
             for b in m["buy"].as_array().cloned().unwrap_or_default() {
                 let id = b["item"]["id"].as_str().unwrap_or("").to_string();
                 if matches!(id.as_str(), "medkit" | "potion_heal" | "bandage") && self.have(&id) < 6 && b["afford"] == true && b["locked"] == false {
@@ -744,14 +766,16 @@ impl Bot {
     fn fight(&mut self, r: f32) -> bool {
         let (px, py) = (self.g.player.x, self.g.player.y);
         let mut tgt: Option<(f32, f32, f32, bool)> = None;
+        let mut zid = (0, 0.0);
         for z in &self.g.zombies {
-            if z.state == ZState::Dead || (z.boss && self.g.progress.level < 38) {
+            if z.state == ZState::Dead || (z.boss && self.g.progress.level < 38) || self.bad_z.iter().any(|b| b.0 == z.id && b.1 > self.t) {
                 continue;
             }
             let d = hyp(z.x - px, z.y - py);
             let rr = if matches!(z.state, ZState::Chase | ZState::Attack) { r + 160.0 } else { r };
             if d < rr && tgt.is_none_or(|t| d < t.2) {
                 tgt = Some((z.x, z.y, d, matches!(z.kind, ZKind::Tank | ZKind::Titan)));
+                zid = (z.id, z.hp);
             }
         }
         for s in &self.g.soldiers {
@@ -764,6 +788,15 @@ impl Bot {
             }
         }
         let Some((x, y, d, heavy)) = tgt else { return false };
+        // aynı hedefe 10 sn'dir hasar verilemiyorsa (çit, duvar arkası) yarım dakika görmezden gel
+        if (zid.0, zid.1 as i32) != (self.hedef.0, self.hedef.1) {
+            self.hedef = (zid.0, zid.1 as i32, self.t);
+        } else if self.t - self.hedef.2 > 10.0 {
+            let son = self.t + 30.0;
+            self.bad_z.retain(|b| b.1 > self.t);
+            self.bad_z.push((zid.0, son));
+            return false;
+        }
         if self.g.progress.eq.weapon.starts_with("t_") || self.g.progress.eq.weapon.is_empty() || self.g.progress.eq.broken("weapon") {
             self.equip_best();
         }
@@ -1081,6 +1114,7 @@ impl Bot {
             }
             Goal::Ping("sell") => {
                 if self.goto_npc(N_MERCHANT) {
+                    self.make_room();
                     let s = (0..self.g.progress.inv.slots.len()).find(|&i| self.g.progress.inv.slots[i].is_some_and(|s| ITEMS[s.item as usize].id == "cloth"))
                         .or_else(|| self.slot_of(|_| true));
                     if let Some(s) = s {

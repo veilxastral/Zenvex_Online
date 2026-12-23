@@ -4242,7 +4242,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 }
                 // tezgâha dokunma: üretim (yakındaysa)
                 benchBoxes.firstOrNull { x in it[0]..it[2] && y in (it[1] - 40 * density)..it[3] }?.let { b ->
-                    if (b[4] < 330f) ui.onOpen("craft_bench") else ui.onToast("Tezgâha Yaklaş")
+                    if (b[4] < 150f) ui.onOpen("craft_bench") else ui.onToast("Tezgâha Yaklaş")
                     return true
                 }
                 // NPC'ye dokunma: konuşma (yakındaysa)
