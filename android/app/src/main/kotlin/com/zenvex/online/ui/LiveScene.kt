@@ -549,6 +549,8 @@ private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombi
 
     // ---- şehir katmanları (uzaktan yakına): pişmiş cepheler + canlı ışıklar + yangın ışığı + duman + sis + alev
     val par = sin(t * 0.045f)
+    // ısınma karelerinde sokak henüz çizilmiyor: alt üçte bir düz turuncu kalmasın
+    if (stage < WARM_DONE) drawRect(Color(0xFF15111C), Offset(0f, groundTop), Size(W, H - groundTop))
     for ((li, sl) in w.skylines.withIndex()) {
         if (stage < 1 + li) return
         val depth = sl.layer
