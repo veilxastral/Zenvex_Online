@@ -266,6 +266,9 @@ object Deneme {
         dokun("OYNA", 20.0)
         while (!oyunda && SystemClock.elapsedRealtime() - t < 60_000) delay(200)
         if (!oyunda) { sorun("oyuna girilemedi: ${gorunen().take(300)}"); return }
+        // önceki oyunlardan kalan zemin işçisi olmamalı (bellek birikirdi)
+        val isci = Thread.getAllStackTraces().keys.count { it.name == "zx-ground" }
+        if (isci > 1) sorun("kapanan oyundan $isci zemin işçisi kaldı")
         // HUD gelene dek
         while (bul("Genel Sohbet") == null && SystemClock.elapsedRealtime() - t < 90_000) delay(200)
         not("oyuna giriş ${SystemClock.elapsedRealtime() - t} ms")
@@ -385,7 +388,8 @@ object Deneme {
         // takas: a ister, b kabul eder
         val once = envanter()
         if (rol == "a") {
-            Online.requestTrade(o.uid); delay(500)
+            if (!takasTusu()) { sorun("takas tuşu görünmüyor (uzaklık ${o.dist.toInt()})"); Online.requestTrade(o.uid) }
+            delay(1500); cek("takas_bekliyor")
             takasEkrani()
         } else {
             val t = SystemClock.elapsedRealtime()
@@ -509,6 +513,28 @@ object Deneme {
         val m = java.util.TreeMap<String, Int>()
         for (i in 0 until s.length()) s.optJSONObject(i)?.let { m.merge(it.optString("id"), it.optInt("count", 1)) { a, b -> a + b } }
         return "altın=${prof().optLong("gold")} $m"
+    }
+
+    /** Oyun alanındaki takas tuşuna gerçek dokunuş (tuvalde çizildiği için yeri alanlardan okunur) */
+    private suspend fun takasTusu(): Boolean {
+        fun ara(v: android.view.View): GameView? = when (v) {
+            is GameView -> v
+            is android.view.ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { ara(v.getChildAt(it)) }
+            else -> null
+        }
+        val g = ara(act.window.decorView) ?: return false
+        fun oku(o: Any, ad: String): Any? = o.javaClass.getDeclaredField(ad).apply { isAccessible = true }.get(o)
+        val son = SystemClock.elapsedRealtime() + 15_000
+        while (SystemClock.elapsedRealtime() < son) {
+            val b = oku(g, "btnTrade")!!
+            if (oku(b, "visible") == true) {
+                val r = oku(b, "r") as android.graphics.RectF; val k = oku(g, "touchK") as Float
+                parmak(r.centerX() / k, r.centerY() / k); delay(800)
+                if (Online.trade.value != null) return true
+            }
+            delay(300)
+        }
+        return false
     }
 
     private suspend fun takasEkrani() {

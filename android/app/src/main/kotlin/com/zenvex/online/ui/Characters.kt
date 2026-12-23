@@ -97,7 +97,7 @@ internal fun CharactersView(data: JSONObject, changed: () -> Unit, close: () -> 
     var sel by remember { mutableIntStateOf(chars.indexOfFirst { it.optBoolean("selected") }.coerceAtLeast(0)) }
     var odds by remember { mutableStateOf(false) }
     val t = rememberTime()
-    ScreenFrame("KARAKTERLER", "profile", close, right = {
+    ScreenFrame("Karakterler", "profile", close, right = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon("coin", 20.dp, Px.Clan); PT(" ${fmtMoney(data.optLong("gold"))}", 15.sp, Px.Clan)
             Spacer(Modifier.width(10.dp))

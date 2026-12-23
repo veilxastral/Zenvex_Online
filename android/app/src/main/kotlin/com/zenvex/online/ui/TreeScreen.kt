@@ -63,7 +63,7 @@ fun TreeScreen(close: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PxIcon("close", size = 40.dp) { close() }
                 Spacer(Modifier.width(10.dp))
-                PT("YETENEK AĞACI", 24.sp, Px.Clan, outline = true)
+                PT("Yetenek Ağacı", 24.sp, Px.Clan, outline = true)
                 Spacer(Modifier.weight(1f))
                 run {
                     Icon("gem", 22.dp, Color(0xFF7FE0FF))

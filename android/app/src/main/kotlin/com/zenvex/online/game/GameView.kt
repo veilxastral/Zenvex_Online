@@ -421,6 +421,18 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         GameSession.save()
     }
 
+    /**
+     * Oyun ekranı kapandı: zemin işçisi durur, parçalar bırakılır. Eskiden işçi sonsuza dek bekliyor, bu görünümü ve
+     * çizilmiş zemin parçalarını bellekte tutuyordu (her lobiye dönüşte bir iş parçacığı ve onlarca MB birikiyordu).
+     */
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        groundThread?.interrupt(); groundThread = null
+        groundEpoch++
+        groundQ.clear()
+        synchronized(chunks) { chunks.clear(); groundPending.clear() }
+    }
+
     private fun layoutControls(w: Int, h: Int) {
         val s = Settings.current
         stickR = 62 * density * s.joystickSize

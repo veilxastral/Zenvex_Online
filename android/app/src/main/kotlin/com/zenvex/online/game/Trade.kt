@@ -35,7 +35,7 @@ object Trade {
         val other = accountOf(otherUid)
         if (other < 0) { Toaster.show("Bu oyuncuyla takas yapılamaz", false); return }
         Supa.rpc("zx_trade_open", Account.authJson().put("p_sid", Session.sid).put("p_other", other)) { r ->
-            r.onSuccess { done(it.trim().toLongOrNull() ?: 0L) }.onFailure { Toaster.show(it.message ?: "Takas açılamadı", false) }
+            r.onSuccess { done(it.trim().toLongOrNull() ?: 0L) }.onFailure { Toaster.show(it.message ?: "Takas açılamadı", false); done(0L) }
         }
     }
 

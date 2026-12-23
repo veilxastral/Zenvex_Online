@@ -488,12 +488,7 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
 private val BAG_STEPS = setOf("g4", "g4b", "g4c", "g4d", "g4f", "g4g", "g4h", "g4i", "g5", "g5b")
 
 /** Para gösterimi: 100.000'e kadar tam ("12.345"), sonra kısaltılmış ("123,4 B", "12,50 M", "1,25 Mr") */
-fun fmtMoney(n: Long): String = when {
-    n < 100_000 -> fmtL(n)
-    n < 1_000_000 -> "%.1f B".format(n / 1_000.0)
-    n < 1_000_000_000 -> "%.2f M".format(n / 1_000_000.0)
-    else -> "%.2f Mr".format(n / 1_000_000_000.0)
-}.replace('.', ',').let { if (n < 100_000) fmtL(n) else it }
+fun fmtMoney(n: Long): String = I18n.money(n)
 
 /**
  * Altın + elmas tek kapsülde: genişlik içeriğe göre (100.000 üstü kısaltılır, en geniş hâli ~170 dp), sonda küçük "+"

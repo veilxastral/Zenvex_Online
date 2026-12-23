@@ -90,7 +90,7 @@ val BOARD_CATS = listOf(
     BoardCat("time", "Emektar", "calendar", "Emektar", "lb_time") { "${fmtL(it / 3600)} Saat" },
 )
 
-fun fmtL(n: Long): String = "%,d".format(n).replace(',', '.')
+fun fmtL(n: Long): String = com.zenvex.online.game.I18n.num(n)
 
 private val GOLD = Color(0xFFFFC83A)
 private val SILVER = Color(0xFFDCE4EE)

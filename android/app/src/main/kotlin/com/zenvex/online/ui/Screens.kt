@@ -451,7 +451,7 @@ internal fun MerchantView(data: JSONObject, tab: Int, setTab: (Int) -> Unit, bac
     val sellList = data.optJSONArray("sell").objs()
     val tutItem = if (!tutSell) null else (sellList.firstOrNull { it.optJSONObject("item")?.optString("id") == "cloth" } ?: sellList.firstOrNull())
     Box(Modifier.fillMaxSize()) {
-    ScreenFrame("GEZGİN TÜCCAR MARCO", "shop", back, right = {
+    ScreenFrame("Gezgin Tüccar Marco", "shop", back, right = {
         Chip("coin", fmt(data.optInt("gold")), Pal.Gold); Spacer(Modifier.width(8.dp))
         GButton("Mağaza", tone = Tone.Blue, icon = "crate", height = 34.dp, size = 12.sp) { openStore() }
     }) {
@@ -709,11 +709,9 @@ fun TradeScreen(close: () -> Unit) {
         val g = gold.toIntOrNull() ?: 0
         Online.setTradeItems(offer.toList() + if (g > 0) listOf(Online.TradeItem("coin", g)) else emptyList())
     }
-    ScreenFrame("TAKAS", "trade", { Online.cancelTrade(); close() }) {
-        if (st == null) {
-            T("Karşı tarafın kabul etmesi bekleniyor…", 15.sp, Pal.Sub)
-            return@ScreenFrame
-        }
+    ScreenFrame("Takas", "trade", { Online.cancelTrade(); close() }) {
+        // reddedildi, iptal edildi ya da hiç açılamadı: ekran kapanır (eskiden sonsuza dek beklemede kalıyordu)
+        if (st == null) { LaunchedEffect(Unit) { close() }; return@ScreenFrame }
         if (st.done) { T("Takas tamamlandı!", 18.sp, Pal.Green, bold = true); LaunchedEffect(Unit) { delay(1200); close() }; return@ScreenFrame }
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // çanta
@@ -755,7 +753,7 @@ fun TradeScreen(close: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 SectionTitle("${st.otherName} teklifi" + if (st.theirOk) " ✔" else "")
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                    if (st.theirs.isEmpty()) T("Henüz bir şey eklemedi", 12.sp, Pal.Sub)
+                    if (st.theirs.isEmpty()) T(if (st.tid > 0L) "Henüz bir şey eklemedi" else if (st.asked) "Karşı tarafın kabul etmesi bekleniyor…" else "Takas açılıyor…", 12.sp, Pal.Sub)
                     for (it in st.theirs) ItemSlot(it.id, it.n, 0, 54.dp, dur = if (it.dur < 1000 && it.id != "coin") it.dur / 10 else -1)
                 }
                 if (st.changedAfterReady) {
@@ -768,8 +766,8 @@ fun TradeScreen(close: () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GButton("İptal", Modifier.weight(1f), Tone.Red, height = 44.dp) { Online.cancelTrade(); close() }
                     GButton(when { st.myOk -> "Hazırım ✔"; wait > 0 -> "Onayla ($wait)"; else -> "Onayla" }, Modifier.weight(1.4f),
-                        if (st.myOk || wait > 0) Tone.Dark else Tone.Green, height = 44.dp) {
-                        if (wait == 0 && !st.changedAfterReady) Online.setTradeReady(!st.myOk)
+                        if (st.myOk || wait > 0 || st.tid <= 0L) Tone.Dark else Tone.Green, height = 44.dp) {
+                        if (st.tid > 0L && wait == 0 && !st.changedAfterReady) Online.setTradeReady(!st.myOk)
                     }
                 }
                 if (!st.changedAfterReady) T("İki taraf da onaylayınca eşyalar takas edilir. Ekipman dayanıklılığıyla gider. Onayından sonra karşı teklif değişirse takas tamamlanmaz.", 11.sp, Pal.Sub, maxLines = 3)

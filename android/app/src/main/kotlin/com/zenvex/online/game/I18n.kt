@@ -108,6 +108,24 @@ object I18n {
         return r
     }
 
+    // ---- sayılar: ayraç dile göre (20.000 İngilizcede "yirmi" okunur), rakamlar her cihazda aynı (0-9)
+    /** Tam sayı, binlik ayracıyla: tr 20.000 · en 20,000 · fr 20 000 */
+    fun num(n: Long): String {
+        val sep = when (lang) { "en", "ar" -> ','; "fr", "ru" -> '\u00A0'; else -> '.' }
+        return String.format(Locale.ROOT, "%,d", n).replace(',', sep)
+    }
+
+    /** Para: 100.000'e kadar tam, sonra kısaltılmış (tr 123,4 B · 12,50 M · 1,25 Mr; ötekiler K, M, B) */
+    fun money(n: Long): String {
+        val (v, u) = when {
+            n < 100_000 -> return num(n)
+            n < 1_000_000 -> String.format(Locale.ROOT, "%.1f", n / 1_000.0) to if (turkish) "B" else "K"
+            n < 1_000_000_000 -> String.format(Locale.ROOT, "%.2f", n / 1_000_000.0) to "M"
+            else -> String.format(Locale.ROOT, "%.2f", n / 1_000_000_000.0) to if (turkish) "Mr" else "B"
+        }
+        return (if (lang == "en" || lang == "ar") v else v.replace('.', ',')) + " " + u
+    }
+
     /** Türkçe yüzde yazımı (%10) öteki dillerde sayının arkasına geçer (10%) */
     fun percent(s: String): String = PCT.replace(s) { it.groupValues[1] + "%" }
     private val PCT = Regex("(?<![\\d%])%(\\d+(?:[.,]\\d+)?)")

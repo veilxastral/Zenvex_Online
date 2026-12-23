@@ -59,7 +59,7 @@ import androidx.compose.ui.geometry.Offset
 val HERO_IDS = listOf("kaan", "nova", "rady", "elif")
 val HERO_COLORS = listOf(Color(0xFFFF7A4A), Color(0xFF4AD8FF), Color(0xFFB277FF), Color(0xFF5BE38A))
 
-fun fmt(n: Int): String = "%,d".format(n).replace(',', '.')
+fun fmt(n: Int): String = com.zenvex.online.game.I18n.num(n.toLong())
 
 /** 6 039 464 biçimi */
 /** 7 haneli gösterim: 1 → "0 000 001", yönetici 0 → "0 000 000"; hesap yoksa "—" */
