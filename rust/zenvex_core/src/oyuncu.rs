@@ -176,6 +176,16 @@ pub struct Bot {
     iz: std::collections::VecDeque<String>,
 }
 
+/// İki nokta arasında duvar, kaya ya da ağaç var mı (mermi geçer mi)
+fn gorur(g: &Game, a: (f32, f32), b: (f32, f32)) -> bool {
+    let n = (hyp(b.0 - a.0, b.1 - a.1) / 24.0) as i32;
+    let mut s = Vec::new();
+    (1..n).all(|i| {
+        let k = i as f32 / n as f32;
+        g.world.solid_at(a.0 + (b.0 - a.0) * k, a.1 + (b.1 - a.1) * k, &mut s).is_none()
+    })
+}
+
 /// Ondalıkların son basamağı dışında aynı mı?
 fn yaklasik(a: &Value, b: &Value) -> bool {
     match (a, b) {
@@ -527,6 +537,29 @@ impl Bot {
         true
     }
 
+    /// Bulunduğu yerden çıkış yoksa çevresini rapora çizer (gerçek bir sıkışma mı?)
+    fn sikisma(&mut self) {
+        let (px, py) = (self.g.player.x, self.g.player.y);
+        if self.g.has_way_out(px, py) || self.unreachable.keys().any(|k| k.starts_with("SIKIŞTI")) {
+            self.walk.clear();
+            return;
+        }
+        let mut m = String::new();
+        let mut s = Vec::new();
+        for dy in -8..=8 {
+            for dx in -12..=12 {
+                let (x, y) = (mid(tile(px) + dx), mid(tile(py) + dy));
+                let c = if dx == 0 && dy == 0 { '@' } else if areas::area_exact(x, y).is_none() { ' ' } else if self.g.world.blocked(x, y, 14.0, &mut s) { '#' } else { '.' };
+                m.push(c);
+            }
+            m.push('\n');
+        }
+        self.g.world.query(px - 160.0, py - 160.0, px + 160.0, py + 160.0, &mut s);
+        let yakin: Vec<String> = s.iter().map(|&i| &self.g.world.statics[i as usize]).filter(|s| !s.broken && !matches!(s.shape, world::Shape::None))
+            .map(|s| format!("{:?} {:?} ({:.0},{:.0})", s.kind, s.shape, s.x - px, s.y - py)).collect();
+        *self.unreachable.entry(format!("SIKIŞTI {:.1},{:.1}: {yakin:?}\n{m}", px / TILE, py / TILE)).or_default() += 1;
+    }
+
     fn follow(&mut self) {
         let (px, py) = (self.g.player.x, self.g.player.y);
         while let Some(&(x, y)) = self.path.first() {
@@ -860,6 +893,9 @@ impl Bot {
                 continue;
             }
             let d = hyp(s.x - px, s.y - py);
+            if d > 150.0 && !gorur(&self.g, (px, py), (s.x, s.y)) {
+                continue; // duvar arkasında: önce üsse girmeli
+            }
             if d < r.max(900.0) && tgt.is_none_or(|t| d < t.2) {
                 tgt = Some((s.x, s.y, d, false));
             }
@@ -961,6 +997,7 @@ impl Bot {
                 self.path = self.find_path(x, y, 80.0).unwrap_or_default();
                 if self.path.is_empty() {
                     self.roam = None;
+                    self.sikisma();
                     self.wait(0.2);
                     continue;
                 }
