@@ -199,7 +199,9 @@ impl Bot {
     pub fn seviyeden(level: u32, day: u32, seed: u64) -> Bot {
         let mut p = Progress::default();
         p.level = level;
-        p.gold = 1500;
+        p.gold = 300 * level;
+        p.gems = 25 * level;
+        p.story.migrate();
         p.city_entered = level >= 10;
         p.story.guide = GUIDE.len();
         p.story.main = MAIN.iter().position(|q| q.min_level > level.saturating_sub(5)).unwrap_or(0);

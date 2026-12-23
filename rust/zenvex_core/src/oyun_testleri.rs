@@ -7,6 +7,7 @@ use crate::{areas, data};
 use serde_json::json;
 
 fn at_merchant(g: &mut Game) {
+    g.base_clock = crate::caravan::SLOT * 1000.0 * 5000.5; // kervan diliminin ortası: park etmiş
     g.update_caravans();
     let n = g.npcs.iter().find(|n| n.kind == crate::story::N_MERCHANT && n.x > 0.0).expect("tüccar parkta olmalı");
     (g.player.x, g.player.y) = (n.x, n.y + 280.0);
