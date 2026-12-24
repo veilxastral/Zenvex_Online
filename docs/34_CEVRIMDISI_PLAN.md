@@ -38,3 +38,20 @@ Premium bilet ödülleri görünür ama kilitlidir.
    (cihazdaki kayıt değiştirilebildiği için sunucu kabul etmemeli). Taşınacaksa bunun kuralı o gün belirlenmeli.
 3. Google girişi için yeni projenin istemci kimliği gerekir.
 4. `tools/deneme` düzeni çevrimiçi denemeleri `ONLINE=true` ile sürdürür.
+
+## Kalite turunda değişenler
+
+- **Eşyalar:** 105 eşya tek tek denetlendi; liste `docs/35_ESYA_DENETIMI.md`. Çizim isteyenler `docs/30_GORSEL_LISTESI_2027.md` içinde, en zayıftan başlar.
+- **Vuruş hissi:** vuruşta kısa duraksama, zombide itilme ve ezilme, silah geri tepmesi, kritikte büyüyen sayı. Ekran sarsıntısı kapalıysa çalışmaz.
+- **Silah izi:** hızlı savuruşta iki kare arası düz çizgi yerine yay çizer.
+- **Eşya kullanma:** on tüketim eşyasının her birinin kendi efekti ve sesi var; eşya bir an oyuncunun üstünde görünür.
+- **Yerdeki eşya:** zıplayarak düşer, nadirlik rengiyle parlar; efsanevide ışık sütunu.
+- **Menüler:** pencereler yaylanmadan büyüyerek açılır, telefonun "animasyonları kaldır" ayarına uyar.
+- **Dünya:** varil, sokak lambası, pazar tezgâhı, dikey duvar, çiçekler, mantarlar ve helikopter pisti oyunun kendi çizimlerinden yenilendi.
+- **Denge:** onarım bedeli yarıya indi. Aynı oyuncunun aynı oyununda 42. seviyedeki altın 5.016 iken 43.707 oldu.
+
+## Denenen ve denenmeyen
+
+- Ekransız beş oyuncu (1, 1, 20, 30 ve 40. seviyeden başlayarak) takılmadan oynadı.
+- Android 9 ve Android 15 emülatöründe, uçak kipinde: ilk açılış, ad, oyun, lobiye dönüp girme, öldürüp yeniden açma.
+- Denenmeyen: gerçek telefon (dokunma hissi, ses, ısınma, akıcılık). Yeni sesler ölçüldü, dinlenmedi.
