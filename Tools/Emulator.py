@@ -17,6 +17,8 @@ PKT = "com.zenvex.online"
 ACT = f"{PKT}/.MainActivity"
 OUT = Path("Results")
 kilit = threading.Lock()
+# avdmanager ile emulator aynı klasöre baksın
+os.environ.setdefault("ANDROID_AVD_HOME", str(Path.home() / ".android/avd"))
 os.environ["PATH"] += os.pathsep + os.path.join(os.environ.get("ANDROID_HOME", ""), "platform-tools")
 hata = []
 
@@ -90,13 +92,15 @@ def emulator_ac(ad="first", port=5554):
         for _ in range(3):   # indirme arada yarım kalabiliyor
             if subprocess.run([sdk, "emulator", "platform-tools", paket], input=b"y\n" * 20, stdout=subprocess.DEVNULL).returncode == 0:
                 break
+    Path(env["ANDROID_AVD_HOME"]).mkdir(parents=True, exist_ok=True)
     subprocess.run([str(ev / "cmdline-tools/latest/bin/avdmanager"), "create", "avd", "--force", "-n", ad, "--package", paket, "--device", "pixel_6"],
                    input=b"no\n", check=True)
-    subprocess.Popen([str(ev / "emulator/emulator"), "-avd", ad, "-port", str(port), "-no-window", "-gpu", "swiftshader_indirect", "-no-snapshot",
+    p = subprocess.Popen([str(ev / "emulator/emulator"), "-avd", ad, "-port", str(port), "-no-window", "-gpu", "swiftshader_indirect", "-no-snapshot",
                       "-noaudio", "-no-boot-anim", "-memory", env.get("MEMORY", "4096")], stdout=open(f"/tmp/{ad}.log", "w"), stderr=subprocess.STDOUT)
     c = f"emulator-{port}"
-    adb("wait-for-device", c=c, t=400)
     for _ in range(200):
+        if p.poll() is not None:
+            break
         if sh("getprop", "sys.boot_completed", c=c).strip() == "1":
             time.sleep(10)
             sh("input", "keyevent", "82", c=c)
