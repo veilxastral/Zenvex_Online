@@ -30,7 +30,9 @@ pub const A_GETUP: u8 = 15;
 pub const A_PICKUP: u8 = 16;
 pub const A_CHOP: u8 = 17;
 /// Ağaç kesme ve kaya kırma animasyonunun döngüsü (sn) ve aletin gövdeye indiği an (döngü oranı); zenvex_r3d ile aynı
-pub const GATHER_CYCLE: f32 = 0.9;
+pub const GATHER_CYCLE: f32 = 0.55;
+/// çizici (r3d) kesme/kırma hareketini 0,9 sn'lik döngüyle oynatır; anim_state saati buna ölçekler
+const GATHER_ANIM: f32 = 0.9;
 pub const GATHER_IMPACT: f32 = 0.40;
 pub const A_MINE: u8 = 18;
 pub const A_OPEN: u8 = 19;
@@ -107,7 +109,7 @@ pub enum Event {
     #[serde(rename = "knock")]
     Knockdown,
     #[serde(rename = "potion")]
-    Potion { kind: u8 },
+    Potion { kind: u8, item: u16 },
     #[serde(rename = "dmg")]
     Damage { x: f32, y: f32, v: i32, crit: bool },
     #[serde(rename = "pdmg")]
@@ -286,6 +288,8 @@ pub struct Player {
     pub roll_t: f32,
     /// yakın dövüş döngü süresi (sn); çizim/ağ için animasyon süresi döngü sayısına çevrilir
     pub atk_period: f32,
+    /// ağaca/kayaya yumruk sonrası yavaş tempo
+    pub punch_wood_t: f32,
     pub roll_dx: f32,
     pub roll_dy: f32,
     /// takladan sonra hasar almama
@@ -529,14 +533,20 @@ pub struct Game {
     /// çizim sırası: (sıralanabilir derinlik anahtarı << 32 | dizin); kayıtların kendisi taşınmaz
     pub draw_idx: Vec<u64>,
     pub day_index: u32,
+    /// kutlanan son seviye (check_level_up)
+    pub seen_level: u32,
     /// V8 devlet üsleri (sunucu durumu + yerel garnizon)
     pub bases: Vec<crate::bases::BaseState>,
     pub soldiers: Vec<crate::bases::Soldier>,
     pub helis: Vec<crate::bases::Heli>,
     /// oyuncunun klanı (0 = yok); klan üssünün askerleri üyelere dost
     pub my_clan: i64,
+    /// tek oyunculu sürüm: sohbet isteyen rehber adımı atlanır
+    pub solo: bool,
     /// sunucu saati (ms), üs ödül sürelerini saymak için
     pub base_clock: f64,
+    /// sıkışma denetimi: son yer değiştirme noktası ve orada geçen yürüme süresi
+    wedge: (f32, f32, f32),
     /// büyücü ışınlanma bekleme süresi
     pub wiz_cd: f32,
     /// V12.1: dışarıda kurulan geçici tezgâh (x, y, kalan sn)
@@ -663,6 +673,7 @@ impl Game {
         }
         let mut g = Game {
             world,
+            seen_level: progress.level,
             progress,
             player,
             zombies: Vec::new(),
@@ -709,7 +720,9 @@ impl Game {
             soldiers: Vec::new(),
             helis: Vec::new(),
             my_clan: 0,
+            solo: false,
             base_clock: 0.0,
+            wedge: (0.0, 0.0, 0.0),
             wiz_cd: 0.0,
             temp_benches: Vec::new(),
             caravans,
@@ -750,10 +763,72 @@ impl Game {
         if crate::areas::area_exact(px, py) != Some(area) {
             return;
         }
+        // ağaçlar ve kapılar yeniden kurulurken oyuncu kapalı bir köşede kalabilir: çıkış yoksa bölgenin girişinden başlar
+        if area != crate::areas::HOME && !self.has_way_out(px, py) {
+            (px, py) = crate::areas::hub(area);
+        }
         self.player.x = px;
         self.player.y = py;
         self.drone.x = px;
         self.drone.y = py;
+    }
+
+    /// Bu noktadan yürüyerek en az 400 karoya ulaşılabiliyor mu (duvar ve engellerle çevrili küçük bir cep değil mi)?
+    pub(crate) fn has_way_out(&mut self, x: f32, y: f32) -> bool {
+        self.reaches(x, y, 3600)
+    }
+
+    /// Noktadan yürüyerek `cells` kadar üçte bir karoluk hücreye ulaşılıyor mu
+    fn reaches(&mut self, x: f32, y: f32, cells: usize) -> bool {
+        // üçte bir karoluk adım: ağaçların arasındaki dar geçitler de yol sayılır
+        let t = world::TILE / 3.0;
+        let mut seen = std::collections::HashSet::from([(0, 0)]);
+        let mut q = vec![(0, 0)];
+        while let Some((cx, cy)) = q.pop() {
+            if seen.len() >= cells {
+                return true;
+            }
+            for (dx, dy) in [(1, 0), (0, 1), (-1, 0), (0, -1)] {
+                let n = (cx + dx, cy + dy);
+                let (nx, ny) = (x + n.0 as f32 * t, y + n.1 as f32 * t);
+                let (mut ax, mut ay) = (nx, ny);
+                if crate::areas::area_exact(nx, ny).is_some() && !seen.contains(&n) && !self.world.resolve(&mut ax, &mut ay, 14.0, true, &mut self.scratch) {
+                    seen.insert(n);
+                    q.push(n);
+                }
+            }
+        }
+        false
+    }
+
+    /// İki bina ya da ağaç arasına sıkışan oyuncuyu en yakın açık yere alır (2 sn boyunca yürümeye çalışıp yerinde sayınca bakılır)
+    fn free_wedged(&mut self, dt: f32) {
+        let (x, y) = (self.player.x, self.player.y);
+        if (x - self.wedge.0).hyp(y - self.wedge.1) > 24.0 {
+            self.wedge = (x, y, 0.0);
+            return;
+        }
+        self.wedge.2 += dt;
+        if self.wedge.2 < 2.0 {
+            return;
+        }
+        self.wedge.2 = 0.0;
+        if self.reaches(x, y, 500) {
+            return;
+        }
+        let area = crate::areas::area_exact(x, y);
+        for ring in 1..=16 {
+            for k in 0..16 {
+                let a = k as f32 / 16.0 * TAU;
+                let r = ring as f32 * world::TILE / 2.0;
+                let (nx, ny) = (x + a.cos() * r, y + a.sin() * r);
+                if crate::areas::area_exact(nx, ny) == area && !self.world.blocked(nx, ny, 16.0, &mut self.scratch) && self.reaches(nx, ny, 500) {
+                    self.player.x = nx;
+                    self.player.y = ny;
+                    return;
+                }
+            }
+        }
     }
 
     pub fn msg(&mut self, t: impl Into<String>) {
@@ -840,6 +915,7 @@ impl Game {
         self.wiz_cd = (self.wiz_cd - dt).max(0.0);
         self.update_benches(dt);
         self.update_caravans();
+        self.check_level_up();
     }
 
     fn update_zone(&mut self) {
@@ -891,6 +967,13 @@ impl Game {
         }
         self.player.pose = a;
         self.player.pose_t = dur;
+    }
+
+    /// Kazanılan altın (satış, görev ödülü): altın kazanma görevlerine de sayılır. Takas ve posta sayılmaz.
+    pub fn earn_gold(&mut self, n: u32) {
+        self.progress.add_gold(n);
+        let done = self.progress.quest_event(data::QuestKind::Gold, n);
+        self.quests_done(done);
     }
 
     pub fn quests_done(&mut self, done: Vec<String>) {
@@ -1103,6 +1186,7 @@ impl Game {
             }
             self.player.x = x;
             self.player.y = y;
+            self.free_wedged(dt);
             moving = true;
             self.player.step_t -= dt * if run { 1.6 } else { 1.0 };
             if self.player.step_t <= 0.0 {
@@ -1158,7 +1242,9 @@ impl Game {
             return;
         }
         let tired = p.stamina < 4.0;
-        let speed = if tired { 0.6 } else { 1.0 };
+        // ağaca ve kayaya yumruk saniyede iki kez (alet elde olmanın anlamı olsun; zombiye tempo aynı)
+        p.punch_wood_t = (p.punch_wood_t - dt).max(0.0);
+        let speed = if tired || p.punch_wood_t > 0.0 { 0.6 } else { 1.0 };
         p.anim_t += dt * (speed - 1.0);
         let half_t = p.anim_t % HALF;
         let mut swing = false;
@@ -1186,8 +1272,8 @@ impl Game {
         // yorgunken savurma yavaşlar
         let tired = if self.player.stamina < ST_SWING { 1.6 } else { 1.0 };
         let p = &mut self.player;
-        // V19: ağaç kesme / kaya kırma (A_CHOP / A_MINE) animasyonu kendi döngüsüyle oynar (r3d: 0,9 sn, balta gövdeye
-        // 0,40'ta iner); vuruş da o anda iner. Eskiden silahın saldırı hızıyla vuruluyordu: tek savuruşta 2-3 hasar.
+        // V19: ağaç kesme / kaya kırma (A_CHOP / A_MINE) animasyonu kendi döngüsüyle oynar (balta gövdeye döngünün
+        // 0,40'ında iner); vuruş da o anda iner. Eskiden silahın saldırı hızıyla vuruluyordu: tek savuruşta 2-3 hasar.
         let gathering = matches!(p.anim, A_CHOP | A_MINE);
         let period = if gathering {
             GATHER_CYCLE * tired
@@ -1233,6 +1319,9 @@ impl Game {
         let p = &self.player;
         if p.anim == A_MELEE && p.atk_period > 0.01 {
             return (A_MELEE, p.anim_t / p.atk_period);
+        }
+        if matches!(p.anim, A_CHOP | A_MINE) && p.atk_period > 0.01 {
+            return (p.anim, p.anim_t / p.atk_period * GATHER_ANIM);
         }
         let aiming = matches!(p.anim, A_PISTOL_IDLE | A_RIFLE_IDLE | A_PISTOL_WALK | A_RIFLE_WALK);
         if aiming && !p.moving && !p.dead && p.vehicle.is_none() {
@@ -1559,12 +1648,15 @@ impl Game {
         }
         let a = self.rng.range(0.0, TAU);
         let r = self.rng.range(10.0, 40.0);
+        // ağaç gövdesinin ya da duvarın içine düşen eşya alınamıyordu: engelin kenarına itilir
+        let (mut x, mut y) = (x + a.cos() * r, y + a.sin() * r * 0.6);
+        self.world.resolve(&mut x, &mut y, 16.0, true, &mut self.scratch);
         self.drops.push(Drop {
             item: item as u16,
             count,
             dur: crate::inventory::DUR_FULL,
-            x: x + a.cos() * r,
-            y: y + a.sin() * r * 0.6,
+            x,
+            y,
             age: 0.0,
             pop: 0.0,
         });
@@ -1590,14 +1682,12 @@ impl Game {
             let def = &data::ITEMS[item];
             let (dx, dy, cnt, dur) = (d.x, d.y, d.count, d.dur);
             if def.id == "coin" {
-                self.progress.add_gold(cnt);
+                self.earn_gold(cnt);
                 self.events.push(Event::Gold {
                     x: dx,
                     y: dy - 60.0,
                     v: cnt,
                 });
-                let done = self.progress.quest_event(data::QuestKind::Gold, cnt);
-                self.quests_done(done);
                 self.drops.swap_remove(i);
                 continue;
             }

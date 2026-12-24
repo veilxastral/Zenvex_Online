@@ -58,7 +58,7 @@ fun ShopScreen(close: () -> Unit, startTab: Int = 0) {
 internal fun ShopView(s: JSONObject?, loggedIn: Boolean, now: Long, startTab: Int, close: () -> Unit, refresh: () -> Unit) {
     var tab by remember { mutableIntStateOf(startTab) }
     val t = rememberTime()
-    ScreenFrame("MAĞAZA", "crate", close, bg = if (UiArt.has(LocalContext.current, "shop_bg")) "shop_bg" else null) {
+    ScreenFrame("Mağaza", "crate", close, bg = if (UiArt.has(LocalContext.current, "shop_bg")) "shop_bg" else null) {
         if (!loggedIn) { PT("Mağaza İçin Hesabına Gir", 18.sp, Px.Sub); return@ScreenFrame }
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // sol: sekmeler

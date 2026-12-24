@@ -60,4 +60,39 @@ class I18nTest {
         assertTrue(!I18n.rtl)
         I18n.install("tr", emptyMap())
     }
+
+    @Test
+    fun yuzde_isareti_oteki_dillerde_sona_gecer() {
+        assertEquals("+10% → +27%", I18n.percent("+%10 → +%27"))
+        assertEquals("70%", I18n.percent("%70"))
+        assertEquals("12,5%", I18n.percent("%12,5"))
+        // zaten doğru yazılmış olan değişmez
+        assertEquals("10% Off", I18n.percent("10% Off"))
+        assertEquals("0/25", I18n.percent("0/25"))
+    }
+
+    @Test
+    fun gorev_odulu_ayrac_icinde_cevrilir() {
+        I18n.install("en", mapOf("İşte bu! Çok iyi, evlat." to "That's it! Very good, kid.", "+{0} altın" to "+{0} gold", "Bandaj" to "Bandage"))
+        try { assertEquals("That's it! Very good, kid. (+20 gold, +40 XP, 2× Bandage)", I18n.t("İşte bu! Çok iyi, evlat. (+20 altın, +40 XP, 2× Bandaj)")) }
+        finally { I18n.install("tr", emptyMap()) }
+    }
+
+    @Test
+    fun sayilar_dile_gore_ayrilir() {
+        try {
+            I18n.install("tr", emptyMap())
+            assertEquals("20.000", I18n.num(20_000)); assertEquals("123,4 B", I18n.money(123_400)); assertEquals("1,25 Mr", I18n.money(1_250_000_000))
+            I18n.install("en", emptyMap())
+            assertEquals("20,000", I18n.num(20_000)); assertEquals("123.4 K", I18n.money(123_400)); assertEquals("1.25 B", I18n.money(1_250_000_000))
+            I18n.install("fr", emptyMap())
+            assertEquals("20\u00A0000", I18n.num(20_000))
+        } finally { I18n.install("tr", emptyMap()) }
+    }
+
+    @Test
+    fun ganimet_yazisi_cevrilir() {
+        I18n.install("en", mapOf("Kemik" to "Bone"))
+        try { assertEquals("+1 Bone", I18n.t("+1 Kemik")) } finally { I18n.install("tr", emptyMap()) }
+    }
 }

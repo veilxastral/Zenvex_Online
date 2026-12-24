@@ -82,7 +82,7 @@ object Store {
 
     /** Mağaza durumunu yeniler (seviye paketi teklifi seviyeye ulaşınca burada açılır) */
     fun refresh(done: (() -> Unit)? = null) {
-        if (!Account.loggedIn) { done?.invoke(); return }
+        if (!Account.loggedIn || !Mode.online) { done?.invoke(); return }
         val lv = GameSession.hud()[Native.LEVEL].toInt().coerceAtLeast(1)
         Supa.rpc("zx_store_state", Account.authJson().put("p_server", GameSession.server.value.id).put("p_level", lv)) { r ->
             r.onSuccess { s -> runCatching { JSONObject(s) }.getOrNull()?.let { state.value = it; if (ready && details.isEmpty()) loadDetails() } }

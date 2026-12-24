@@ -26,6 +26,9 @@ object GameSession {
     /** Gün numarası: Türkiye saatiyle gece yarısı değişir (sunucu saatiyle düzeltilmiş). Haftalık görevler Pazartesi yenilenir. */
     private fun today(): Int = ((Pass.now() + 3 * 3_600_000L) / 86_400_000L).toInt()
 
+    /** Oyun açıkken gece yarısı geçildiyse günlük görevler yenilenir (gün artmadıysa çekirdek bir şey yapmaz) */
+    fun syncDay() { cmdNoSave("set_day", "day" to today()) }
+
     private fun saveFile(id: String) = File(appCtx.filesDir, "save_$id.json")
 
     fun init(ctx: Context) {
@@ -34,14 +37,29 @@ object GameSession {
         // eski tek kayıt → Normal #1
         val old = File(ctx.filesDir, "save_v2.json")
         if (old.exists() && !saveFile("n1").exists()) old.renameTo(saveFile("n1"))
-        val sid = ctx.getSharedPreferences("account", Context.MODE_PRIVATE).getString("server", "n1") ?: "n1"
-        server.value = serverById(sid)
+        if (Mode.online) server.value = serverById(ctx.getSharedPreferences("account", Context.MODE_PRIVATE).getString("server", "n1") ?: "n1")
+        else openLocalState(ctx)
+        val sid = server.value.id
         open(readLocal(sid))
         // zemin dokuları (14 görsel) arka planda çözülür: açılışta ana iş parçacığı beklemesin; oyuna girmeden [awaitTextures] bekler
         textures = Thread({
             loadGroundTextures()
             synchronized(lock) { groundPx?.let { if (handle != 0L) Native.setTextures(handle, groundSize, it) } }
         }, "zx-ground").apply { isDaemon = true; start() }
+    }
+
+    /**
+     * Çevrimdışı oyunun kaydını hazırlar (arka plan bildirim işçisi de çağırır). Telefonda çevrimiçi oyunun son kaydı duruyorsa
+     * ilk açılışta oradan devam edilir; asıl dosyaya dokunulmaz.
+     */
+    fun openLocalState(ctx: Context) {
+        appCtx = ctx.applicationContext
+        val f = saveFile(LocalServer.SERVER)
+        val fresh = !f.exists() && !bakFile(LocalServer.SERVER).exists()
+        val old = if (fresh) readLocal("n1") else ""
+        if (old.isNotEmpty()) runCatching { f.writeText(old) }
+        LocalServer.init(appCtx.filesDir, readLocal(LocalServer.SERVER))
+        if (old.isNotEmpty()) LocalServer.adopt(old)
     }
 
     private var textures: Thread? = null
@@ -57,7 +75,16 @@ object GameSession {
 
     fun prefs(): android.content.SharedPreferences = appCtx.getSharedPreferences("account", Context.MODE_PRIVATE)
 
-    private fun readLocal(id: String) = runCatching { saveFile(id).readText() }.getOrDefault("")
+    private fun bakFile(id: String) = File(appCtx.filesDir, "save_$id.json.bak")
+
+    /** Kayıt metni. Dosya yarım kaldıysa ya da bozulduysa bir önceki sağlam kayıt okunur (tek oyunculuda tek kopya telefondadır). */
+    internal fun readLocal(id: String): String {
+        for (f in listOf(saveFile(id), bakFile(id))) {
+            val s = runCatching { f.readText() }.getOrDefault("")
+            if (s.isNotEmpty() && runCatching { JSONObject(s).has("level") }.getOrDefault(false)) return s
+        }
+        return ""
+    }
 
     private fun open(save: String) {
         synchronized(lock) {
@@ -65,7 +92,7 @@ object GameSession {
             handle = Native.create(WORLD_SEED, save, today())
             groundPx?.let { Native.setTextures(handle, groundSize, it) }
             regionPx?.let { Native.setRegionTextures(handle, regionArea, groundSize, it) }
-            Native.command(handle, JSONObject().put("cmd", "set_rules").put("hardcore", server.value.hardcore).toString())
+            Native.command(handle, JSONObject().put("cmd", "set_rules").put("hardcore", server.value.hardcore).put("solo", !Mode.online).toString())
             if (Account.name.value.isNotEmpty()) Native.command(handle, JSONObject().put("cmd", "set_name").put("name", Account.name.value).toString())
             // hile komutları yalnız sunucunun yönetici dediği hesapta (ve hata ayıklama gösteriminde) açılır
             Native.command(handle, JSONObject().put("cmd", "set_admin").put("on", Account.admin.value || com.zenvex.online.ui.Demo.on).toString())
@@ -80,7 +107,7 @@ object GameSession {
     fun switchServer(s: GameServer, done: () -> Unit) {
         save()
         server.value = s
-        appCtx.getSharedPreferences("account", Context.MODE_PRIVATE).edit().putString("server", s.id).apply()
+        if (Mode.online) appCtx.getSharedPreferences("account", Context.MODE_PRIVATE).edit().putString("server", s.id).apply()
         Thread {
             // lobide gösterim: buluttaki kayıt (yoksa cihazdaki önbellek); oyunda her zaman oturumla gelen sunucu kaydı kullanılır
             val data = Account.loadCloudSync(s.id) ?: readLocal(s.id)
@@ -142,6 +169,7 @@ object GameSession {
      */
     /** [done]: yalnız bulut kaydı denendiğinde, sunucu kabul ettiyse true (satın alma gibi akışlar önce kaydı bekler). */
     private val writer = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "zx-save").apply { isDaemon = true } }
+    private var lastBak = 0L
     private val pendingWrite = java.util.concurrent.atomic.AtomicReference<Pair<File, String>?>(null)
 
     /** Bekleyen dosya yazımını bitirir (uygulama arka plana geçerken; en çok 1 sn beklenir) */
@@ -156,9 +184,12 @@ object GameSession {
         writer.execute {
             val job = pendingWrite.getAndSet(null) ?: return@execute
             runCatching {
-                val tmp = File(job.first.parentFile, job.first.name + ".tmp")
-                tmp.writeText(job.second)
-                tmp.renameTo(job.first)
+                val f = job.first
+                val tmp = File(f.parentFile, f.name + ".tmp")
+                tmp.outputStream().use { it.write(job.second.toByteArray()); if (!Mode.online) it.fd.sync() }
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (f.exists() && (lastBak == 0L || now - lastBak > 60_000)) { lastBak = now; f.copyTo(File(f.parentFile, f.name + ".bak"), overwrite = true) }
+                tmp.renameTo(f)
             }
         }
         val now = System.currentTimeMillis()
@@ -175,7 +206,7 @@ object GameSession {
     /** Oturum açılınca: oyun sunucudaki kayıttan başlar (boşsa yeni karakter). */
     fun openFromServer(data: String) {
         open(data)
-        runCatching { saveFile(server.value.id).writeText(data) }
+        if (Mode.online) runCatching { saveFile(server.value.id).writeText(data) }   // çevrimdışında kayıt zaten bu dosyadan geldi
     }
 
     /** Komut (kayıt tetiklemeden): takas gibi kaydı kendisi yöneten akışlar için. */

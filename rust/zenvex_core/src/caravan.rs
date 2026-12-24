@@ -189,7 +189,7 @@ impl Game {
     pub fn near_caravan(&self) -> Option<usize> {
         let (px, py) = (self.player.x, self.player.y);
         self.caravans.iter().position(|c| {
-            c.parked && self.npcs.get(c.npc).is_some_and(|n| (n.x - px).hyp(n.y - py) < 150.0 || (c.x - px).hyp(c.y - py) < 180.0)
+            c.parked && self.npcs.get(c.npc).is_some_and(|n| (n.x - px).hyp(n.y - py) < crate::ui::TALK_NEAR || (c.x - px).hyp(c.y - py) < 180.0)
         })
     }
 

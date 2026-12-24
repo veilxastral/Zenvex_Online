@@ -5,6 +5,10 @@ use crate::data::{self, QuestKind, WeaponClass, ZKind, ZOMBIES};
 use crate::game::*;
 use crate::world::{Kind, Zone};
 
+/// Projectile::hit içindeki anahtarlar: zombi sırası olduğu gibi, asker ve oyuncu kendi aralığında
+const SOLDIER_KEY: usize = 1 << 20;
+const PLAYER_KEY: usize = 1 << 21;
+
 impl Game {
     /// PvP açık mı: devlet üssü çevresi ya da yüksek seviyeli bölge (Donmuş Liman, Cephe Hattı); güvenli bölgede asla.
     pub fn pvp_at(&self, x: f32, y: f32) -> bool {
@@ -60,6 +64,69 @@ impl Game {
             hit = true;
         }
         hit
+    }
+
+    /// Mermi (x, y) noktasında düşman askere ya da oyuncuya değdi mi: değdiyse hasarı işler ve o hedefin anahtarını verir
+    /// (delici mermi aynı hedefe ikinci kez vurmasın). Eskiden mermiler yalnız zombileri vuruyor, asker ve oyuncudan geçiyordu.
+    fn bullet_target(&mut self, x: f32, y: f32, dmg: f32, done: &[usize], blast: bool) -> Option<usize> {
+        for si in 0..self.soldiers.len() {
+            let s = &self.soldiers[si];
+            let key = SOLDIER_KEY + si;
+            if s.dead_t > 0.0 || done.contains(&key) || (s.x - x).hyp(s.y - y) >= 32.0 || !self.base_hostile_to_me(s.base as usize) {
+                continue;
+            }
+            if !blast {
+                self.hurt_soldier(si, dmg, true);
+            }
+            return Some(key);
+        }
+        for k in 0..self.remotes.len() {
+            let key = PLAYER_KEY + k;
+            if done.contains(&key) || (self.remotes[k].x - x).hyp(self.remotes[k].y - y) >= 28.0 || !self.can_hit_player(k) {
+                continue;
+            }
+            if !blast {
+                self.shot_player(k, dmg);
+            }
+            return Some(key);
+        }
+        None
+    }
+
+    /// Uzak oyuncu vurulabilir mi: düşman, araçta değil ve ikimiz de PvP bölgesindeyiz
+    fn can_hit_player(&self, k: usize) -> bool {
+        let r = &self.remotes[k];
+        self.remote_hostile.get(k).copied().unwrap_or(false)
+            && r.vehicle < 1.0
+            && self.pvp_at(r.x, r.y)
+            && self.pvp_at(self.player.x, self.player.y)
+    }
+
+    /// Ateşli silahla oyuncu vuruşu: uzaktan vurmak avantajlı olduğu için yakın dövüşten (0.6) düşük oran
+    fn shot_player(&mut self, k: usize, dmg: f32) {
+        let (x, y) = (self.remotes[k].x, self.remotes[k].y);
+        let v = (dmg * 0.4).min(400.0);
+        self.events.push(Event::PvpHit { k: k as u32, v, crit: false });
+        self.events.push(Event::Damage { x, y: y - 110.0, v: v.round() as i32, crit: false });
+        self.player.combat_t = 0.0;
+    }
+
+    /// Oyuncunun roketi: patlama zombilerin yanında düşman askerleri ve oyuncuları da vurur
+    fn rocket_blast(&mut self, x: f32, y: f32, r: f32, dmg: f32) {
+        self.explode(x, y, r, dmg);
+        for si in 0..self.soldiers.len() {
+            let s = &self.soldiers[si];
+            let d = (s.x - x).hyp(s.y - y);
+            if s.dead_t <= 0.0 && d < r && self.base_hostile_to_me(s.base as usize) {
+                self.hurt_soldier(si, dmg * (1.0 - d / r * 0.6), true);
+            }
+        }
+        for k in 0..self.remotes.len() {
+            let d = (self.remotes[k].x - x).hyp(self.remotes[k].y - y);
+            if d < r && self.can_hit_player(k) {
+                self.shot_player(k, dmg * (1.0 - d / r * 0.6));
+            }
+        }
     }
 
     /// Uzak oyuncunun vuruşu (ağdan): yalnız ikimiz de PvP bölgesindeysek; bir vuruşta en fazla 400.
@@ -120,7 +187,7 @@ impl Game {
             // silah her isabetli savuruşta binde 1 aşınır (1000 savuruş)
             self.wear_eq("weapon", 1);
             if matches!(self.player.anim, A_CHOP | A_MINE) {
-                self.player.anim = A_PUNCH;
+                self.player.anim = A_MELEE;
             }
             self.player.combat_t = 0.0;
             self.events.push(Event::Hit {
@@ -163,16 +230,17 @@ impl Game {
             }
         }
         if let Some((i, _)) = best {
-            // yumrukla ağaç/taş: elle çizilmiş balta ve kazma pozu (vuruş zamanlaması aynı anim_t'den)
-            if matches!(self.player.anim, A_PUNCH | A_CHOP | A_MINE) {
-                // alet elde değilse yumrukla vurur; elde tutulan balta/kazma ağaca ve kayaya gerçek alet olarak iner
-                let has_axe = self.progress.tool_tier("t_axe_") > 0.0;
-                let has_pick = self.progress.tool_tier("t_pick_") > 0.0;
-                self.player.anim = match self.world.statics[i].kind {
-                    Kind::Tree if has_axe => A_CHOP,
-                    Kind::Rock if has_pick => A_MINE,
-                    _ => A_PUNCH,
+            // elde tutulan balta ağaca, kazma kayaya kendi pozuyla iner (odun kesme / kaya kırma döngüsü); başka silahla
+            // olağan savuruş. Yumrukla vururken tempo düşer: ağaç yirmi yumrukta devrilir, alet her zaman daha hızlıdır.
+            let kind = self.world.statics[i].kind;
+            if matches!(self.player.anim, A_MELEE | A_CHOP | A_MINE) {
+                self.player.anim = match kind {
+                    Kind::Tree if self.progress.tool_tier("t_axe_") > 0.0 => A_CHOP,
+                    Kind::Rock if self.progress.tool_tier("t_pick_") > 0.0 => A_MINE,
+                    _ => A_MELEE,
                 };
+            } else if self.player.anim == A_PUNCH && matches!(kind, Kind::Tree | Kind::Rock) {
+                self.player.punch_wood_t = 0.8;
             }
             let dmg = if self.player.one_hit {
                 1e6
@@ -186,7 +254,7 @@ impl Game {
             }
         } else if matches!(self.player.anim, A_CHOP | A_MINE) {
             // ağaç devrildi / kaya kırıldı: boşa kesme pozunda kalınmaz
-            self.player.anim = A_PUNCH;
+            self.player.anim = A_MELEE;
         }
     }
 
@@ -340,8 +408,11 @@ impl Game {
         let keep = self.player.inf_ammo;
         let mag = if keep { mag + 1 } else { mag };
         self.progress.set_mag(w.item, mag - 1);
-        // ateşli silah her atışta binde 1 aşınır
-        self.wear_eq("weapon", 1);
+        // ateşli silah saniyede ~2 atışlık aşınır: seri ateşli tüfek ve Uzi her mermide aşınınca 2-3 dakikalık ateşte kırılıyor,
+        // onarımı kazandığından pahalıya geliyordu (tabanca ve ağır silahlar eskisine yakın)
+        if self.rng.chance(2.0 / w.rate.max(2.0)) {
+            self.wear_eq("weapon", 1);
+        }
         self.player.atk_cd = 1.0 / (w.rate * (1.0 + b.atk_speed + if self.player.oath_t > 0.0 { 0.3 } else { 0.0 }));
         self.player.atk_period = self.player.atk_cd;
         self.player.combat_t = 0.0;
@@ -454,7 +525,7 @@ impl Game {
                         let p = &mut self.projectiles[i];
                         if p.splash > 0.0 {
                             let (r, d) = (p.splash, p.dmg);
-                            self.explode(x, y, r, d);
+                            self.rocket_blast(x, y, r, d);
                             remove = true;
                             break;
                         }
@@ -469,6 +540,25 @@ impl Game {
                             break;
                         }
                         p.pierce -= 1;
+                    } else {
+                        // askerler ve düşman oyuncular
+                        let p = &self.projectiles[i];
+                        let (r, d) = (p.splash, p.dmg);
+                        let done = p.hit.clone();
+                        if let Some(key) = self.bullet_target(x, y, d, &done, r > 0.0) {
+                            if r > 0.0 {
+                                self.rocket_blast(x, y, r, d);
+                                remove = true;
+                                break;
+                            }
+                            let p = &mut self.projectiles[i];
+                            p.hit.push(key);
+                            if p.pierce == 0 {
+                                remove = true;
+                                break;
+                            }
+                            p.pierce -= 1;
+                        }
                     }
                 }
                 // katı nesneler
@@ -476,7 +566,7 @@ impl Game {
                     let p = &self.projectiles[i];
                     if p.splash > 0.0 {
                         let (r, d) = (p.splash, p.dmg);
-                        self.explode(x, y, r, d);
+                        self.rocket_blast(x, y, r, d);
                     } else if !p.hostile {
                         let k = self.world.statics[si].kind;
                         if matches!(k, Kind::Crate) {
@@ -500,7 +590,7 @@ impl Game {
                 if p.life <= 0.0 {
                     if p.splash > 0.0 && p.kind == ProjKind::Rocket {
                         let (x, y, r, d) = (p.x, p.y, p.splash, p.dmg);
-                        self.explode(x, y, r, d);
+                        self.rocket_blast(x, y, r, d);
                     }
                     remove = true;
                 }
@@ -789,26 +879,33 @@ impl Game {
         });
         let c = self.progress.character;
         let clvl = self.progress.char_level[c];
-        let ups = self.progress.add_xp(xp);
+        self.progress.add_xp(xp);
         if self.progress.char_level[c] > clvl {
             self.events.push(Event::CharLevel {
                 level: self.progress.char_level[c],
             });
         }
-        if ups > 0 {
+        self.check_level_up();
+    }
+
+    /// Seviye arttıysa kutlar: can ve dayanıklılık dolar, olay ve görev işlenir. Tecrübe nereden gelirse gelsin (öldürme,
+    /// görev teslimi, günlük görev, posta) aynı yol: eskiden görev ödülüyle gelen seviye sessizce geçiyordu.
+    pub fn check_level_up(&mut self) {
+        let (old, now) = (self.seen_level, self.progress.level);
+        self.seen_level = now;
+        if now <= old {
+            return;
+        }
+        if !self.player.dead {
             self.play_pose(A_CHEER, 1.2);
             self.player.hp = self.progress.max_hp();
             self.player.stamina = self.progress.max_stamina();
-            self.events.push(Event::LevelUp {
-                level: self.progress.level,
-                points: self.progress.points,
-            });
-            let done = self.progress.quest_event(QuestKind::Level, 0);
-            self.quests_done(done);
-            if self.progress.level == crate::progress::CITY_LEVEL {
-                self.msg("Şehir kapısı açıldı! Kuzeye git.");
-                self.msg("Cephe Hattı açıldı: üslere Büyücü Aldric ışınlar (kampta).");
-            }
+        }
+        self.events.push(Event::LevelUp { level: now, points: self.progress.points });
+        let done = self.progress.quest_event(QuestKind::Level, 0);
+        self.quests_done(done);
+        if (old + 1..=now).contains(&crate::progress::CITY_LEVEL) {
+            self.msg("Yeni bölgeler açıldı: Büyücü Aldric seni Yıkık Şehir'e ve Cephe Hattı'na ışınlar (kampta).");
         }
     }
 

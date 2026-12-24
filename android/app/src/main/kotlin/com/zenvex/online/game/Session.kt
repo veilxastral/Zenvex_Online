@@ -67,6 +67,7 @@ object Session {
 
     /** Uygulama arka plana geçti (MainActivity.onStop): kayıt zaten onPause'da gider; 30 sn sayacı başlar */
     fun onBackground() {
+        if (!Mode.online) return   // tek oyunculu: oyun yalnız durur, dönünce kaldığı yerden sürer
         background = true
         bgSince = SystemClock.elapsedRealtime()
         if (sid.isNotEmpty()) { main.removeCallbacks(bgKick); main.postDelayed(bgKick, BG_LIMIT_MS) }
@@ -101,7 +102,7 @@ object Session {
         kicked.value = null
         Supa.bg {
             val r = runCatching {
-                val dev = Guard.report(ctx)
+                val dev = if (Mode.online) Guard.report(ctx) else JSONObject()
                 JSONObject(Supa.rpcSync("zx_session_start", Account.authJson().put("p_server", server).put("p_device", dev)))
             }
             main.post {

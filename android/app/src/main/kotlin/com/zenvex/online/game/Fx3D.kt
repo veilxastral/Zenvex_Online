@@ -543,6 +543,54 @@ class Fx3D {
         emits += Emit("levelup", x, g, u, 0f, 1.1f, 1.1f, true)
     }
 
+    /**
+     * Eşya kullanma anı (çekirdek "potion" olayı): 0 can iksiri · 1 hız · 2 güç · 3 konserve · 4 balık · 5 enerji · 6 panzehir ·
+     * 7 benzin · 8 bandaj · 9 ilk yardım. (x, y): oyuncu ayağı
+     */
+    fun use(kind: Int, x: Float, y: Float, u: Float) {
+        fun ring(col: Int, core: Int, size: Float, life: Float, k: Int = 2) { waves += Wave(x, y, 0f, 0f, k, col, core, u * size, life, life, 0f, y) }
+        fun flash(col: Int, size: Float) { flashes += Flash(x, y - u * 0.8f, 0f, 0f, u * size, 0.14f, 0.14f, col, rnd.nextInt()) }
+        /** gövdenin çevresinden yükselenler */
+        fun rise(n: Int, k: Int, a: Int, b: Int, size: Float, speed: Float, life: Float) = repeat(n) { i ->
+            val t = i * 2.399f; val r = u * (0.22f + rnd.nextFloat() * 0.26f)
+            ps += P(x + cos(t) * r, y - u * (0.1f + rnd.nextFloat() * 1.1f), cos(t) * u * 0.25f, -u * speed * (0.6f + rnd.nextFloat() * 0.8f),
+                life * (0.7f + rnd.nextFloat() * 0.5f), life * 1.2f, if (i % 2 == 0) a else b, u * size * (0.8f + rnd.nextFloat() * 0.5f), k, y, rnd.nextFloat() * 6f)
+        }
+        /** ağızdan dökülen kırıntılar */
+        fun crumbs(n: Int, a: Int, b: Int) = repeat(n) { i ->
+            val t = rnd.nextFloat() * 2f * PI.toFloat()
+            ps += P(x + cos(t) * u * 0.06f, y - u * 1.45f, cos(t) * u * (0.5f + rnd.nextFloat() * 0.7f), -u * (0.4f + rnd.nextFloat() * 0.9f), 0.9f, 0.9f,
+                if (i % 2 == 0) a else b, u * 0.042f, K.CHUNK, y, rnd.nextFloat() * 6f)
+        }
+        when (kind) {
+            0 -> { ring(0xFFFF5A6A.toInt(), 0xFFFFE0E0.toInt(), 0.95f, 0.7f); flash(0xFFFF8A90.toInt(), 0.9f)
+                rise(18, K.STAR, 0xFFFF7A84.toInt(), 0xFFFFD0D0.toInt(), 0.07f, 1.2f, 1.0f) }
+            1 -> { ring(0xFF4AE0FF.toInt(), 0xFFFFFFFF.toInt(), 1.25f, 0.45f); ring(0xFF4AE0FF.toInt(), 0xFFFFFFFF.toInt(), 0.7f, 0.6f)
+                rise(16, K.SPARK, 0xFF8CF0FF.toInt(), 0xFFFFFFFF.toInt(), 0.03f, 3.2f, 0.45f); rise(6, K.WISP, 0xFF6AE0FF.toInt(), 0xFFB8F4FF.toInt(), 0.12f, 1.4f, 0.7f) }
+            2 -> { ring(0xFFFF8A2A.toInt(), 0xFFFFF0B0.toInt(), 1.1f, 0.6f); flash(0xFFFFB050.toInt(), 1.2f)
+                rise(18, K.EMBER, 0xFFFFA040.toInt(), 0xFFFFE080.toInt(), 0.05f, 1.7f, 0.9f); rise(7, K.FIRE, 0xFFFF7A20.toInt(), 0xFFFFC060.toInt(), 0.13f, 1.2f, 0.45f) }
+            3 -> { ring(0xFFE0A860.toInt(), 0xFFFFF0C8.toInt(), 0.7f, 0.5f); crumbs(16, 0xFFD89A58.toInt(), 0xFF8A5A30.toInt())
+                rise(9, K.STAR, 0xFFB8F08A.toInt(), 0xFFFFF0C0.toInt(), 0.052f, 0.9f, 0.9f) }
+            4 -> { ring(0xFF9ADCFF.toInt(), 0xFFFFFFFF.toInt(), 0.75f, 0.55f); crumbs(14, 0xFFE4F8FF.toInt(), 0xFF7CC0E8.toInt())
+                rise(12, K.FLAKE, 0xFFF0FCFF.toInt(), 0xFFB8E8FF.toInt(), 0.055f, 0.8f, 1.1f) }
+            5 -> { ring(0xFFFFE24A.toInt(), 0xFFFFFFFF.toInt(), 1.0f, 0.4f); flash(0xFFFFF0A0.toInt(), 0.8f)
+                repeat(5) { i ->
+                    val t = i * 1.257f + rnd.nextFloat(); val h = u * (0.3f + i * 0.28f)
+                    val ax = x + cos(t) * u * 0.42f; val bx = x + cos(t + 1.6f) * u * 0.42f
+                    arcs += Arc(ax, y - h, bx, y - h - u * 0.32f, 0.26f + i * 0.03f, 0.26f + i * 0.03f, 0xFFFFE86A.toInt(), rnd.nextInt())
+                }
+                rise(10, K.SPARK, 0xFFFFF08A.toInt(), 0xFFFFFFFF.toInt(), 0.028f, 2.4f, 0.4f) }
+            6 -> { ring(0xFF8AE04A.toInt(), 0xFFF0FFD8.toInt(), 1.0f, 0.7f); rise(12, K.BUBBLE, 0xFF9AFF4A.toInt(), 0xFFD8FFA0.toInt(), 0.07f, 0.9f, 0.9f)
+                rise(8, K.STAR, 0xFFFFFFFF.toInt(), 0xFFD0FFB0.toInt(), 0.045f, 1.0f, 0.9f) }
+            7 -> { ring(0xFFE0903A.toInt(), 0xFFFFE0A0.toInt(), 0.75f, 0.5f); rise(8, K.MIST, 0xFFC8A870.toInt(), 0xFF9A8458.toInt(), 0.2f, 0.6f, 0.9f)
+                rise(12, K.DROP, 0xFFF0B048.toInt(), 0xFFD08828.toInt(), 0.045f, 1.4f, 0.8f) }
+            8 -> { ring(0xFF9AF0A0.toInt(), 0xFFFFFFFF.toInt(), 0.7f, 0.5f); rise(8, K.MIST, 0xFFF8F0E0.toInt(), 0xFFE8DCC8.toInt(), 0.17f, 0.5f, 0.7f)
+                rise(11, K.STAR, 0xFF9AF0A0.toInt(), 0xFFFFFFFF.toInt(), 0.052f, 1.0f, 0.9f) }
+            else -> { ring(0xFF6AE88A.toInt(), 0xFFFFFFFF.toInt(), 1.1f, 0.7f); ring(0xFF6AE88A.toInt(), 0xFFFFFFFF.toInt(), 0.55f, 0.8f, 4)
+                rise(16, K.STAR, 0xFF8AF0A0.toInt(), 0xFFFFFFFF.toInt(), 0.05f, 1.2f, 1.0f) }
+        }
+    }
+
     /** Işınlanma: mor rün halkası, ışık sütunu ve kıvılcımlar */
     fun teleport(x: Float, y: Float, u: Float) {
         val g = y + u * 0.3f
@@ -938,17 +986,23 @@ class Fx3D {
         if (n < 2) return
         val life = trailLife(t.weapon)
         val col = trailColor(t.weapon); val core = coreColor(t.weapon)
-        val sub = 4
-        // alt bölünmüş noktalar
+        val sub = 6
+        // alt bölünmüş noktalar: uç, gövdenin çevresinde açıyla döner (hızlı savuruşta iki kare arası düz çizgi yerine yay çıkar)
         val m = (n - 1) * sub + 1
         val tx = FloatArray(m); val ty = FloatArray(m); val bx = FloatArray(m); val by = FloatArray(m); val al = FloatArray(m)
         var j = 0
         for (i in 0 until n - 1) {
             val p0 = t.pts[maxOf(0, i - 1)]; val p1 = t.pts[i]; val p2 = t.pts[i + 1]; val p3 = t.pts[minOf(n - 1, i + 2)]
+            val a1 = kotlin.math.atan2(p1.ty - p1.by, p1.tx - p1.bx)
+            var da = kotlin.math.atan2(p2.ty - p2.by, p2.tx - p2.bx) - a1
+            if (da > PI) da -= 2f * PI.toFloat() else if (da < -PI) da += 2f * PI.toFloat()
+            val l1 = hypot(p1.tx - p1.bx, p1.ty - p1.by); val l2 = hypot(p2.tx - p2.bx, p2.ty - p2.by)
             for (s in 0 until sub) {
                 val u = s.toFloat() / sub
-                tx[j] = X(cr(p0.tx, p1.tx, p2.tx, p3.tx, u)); ty[j] = Y(cr(p0.ty, p1.ty, p2.ty, p3.ty, u))
-                bx[j] = X(cr(p0.bx, p1.bx, p2.bx, p3.bx, u)); by[j] = Y(cr(p0.by, p1.by, p2.by, p3.by, u))
+                val hx = cr(p0.bx, p1.bx, p2.bx, p3.bx, u); val hy = cr(p0.by, p1.by, p2.by, p3.by, u)
+                val a = a1 + da * u; val l = l1 + (l2 - l1) * u
+                tx[j] = X(hx + cos(a) * l); ty[j] = Y(hy + sin(a) * l)
+                bx[j] = X(hx); by[j] = Y(hy)
                 val age = p1.age + (p2.age - p1.age) * u
                 val st = p1.s + (p2.s - p1.s) * u
                 al[j] = (1f - age / life).coerceIn(0f, 1f).let { it * it } * st.coerceIn(0f, 1f)
@@ -970,7 +1024,7 @@ class Fx3D {
                 path.lineTo(bx[i + 1] + (tx[i + 1] - bx[i + 1]) * inner, by[i + 1] + (ty[i + 1] - by[i + 1]) * inner)
                 path.lineTo(bx[i] + (tx[i] - bx[i]) * inner, by[i] + (ty[i] - by[i]) * inner)
                 path.close()
-                paint.color = withAlpha(col, a * (if (layer == 0) 0.30f else 0.55f))
+                paint.color = withAlpha(col, a * (if (layer == 0) 0.42f else 0.70f))
                 c.drawPath(path, paint)
             }
         }

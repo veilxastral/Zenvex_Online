@@ -59,6 +59,11 @@ object Audio {
         "explosion" to Mix(1.0f, 3, 0.05f), "thunder" to Mix(1.0f, 3, 0.0f), "boss" to Mix(1.0f, 3, 0.0f), "levelup" to Mix(0.9f, 3, 0.0f),
         "quest" to Mix(0.85f, 3, 0.0f), "rage" to Mix(0.9f, 3, 0.0f), "teleport" to Mix(0.85f, 3, 0.0f), "death" to Mix(1.0f, 3, 0.0f),
         "click" to Mix(0.7f, 3, 0.0f),
+        // V22: silaha ve eşyaya göre sesler (tools/assetgen/sfx_v22.py)
+        "swing_blade" to Mix(0.5f, 1, 0.08f), "swing_heavy" to Mix(0.65f, 1, 0.07f), "chainsaw" to Mix(0.3f, 1, 0.05f),
+        "hit_blade" to Mix(0.75f, 1, 0.08f), "hit_heavy" to Mix(0.85f, 1, 0.07f), "mine" to Mix(0.75f, 1, 0.08f), "spirit" to Mix(0.55f, 1, 0.06f),
+        "shot_uzi" to Mix(0.5f, 2, 0.05f), "drink" to Mix(0.7f, 2, 0.05f), "eat" to Mix(0.7f, 2, 0.05f), "bandage" to Mix(0.7f, 2, 0.05f),
+        "fizz" to Mix(0.7f, 2, 0.04f), "cure" to Mix(0.6f, 2, 0.0f), "pour" to Mix(0.6f, 2, 0.04f), "equip" to Mix(0.55f, 3, 0.05f),
     )
     private val DEFAULT_MIX = Mix(0.8f, 1, 0.0f)
     /** son 120 ms'de çalınan ses sayısı (kalabalık çatışmada arka plan sesleri düşer, önemli sesler duyulur) */

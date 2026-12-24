@@ -66,7 +66,7 @@ object CharPull {
         if (!Account.loggedIn || Session.sid.isEmpty()) { Toaster.show("Kart açmak için çevrimiçi olmalısın", false); return }
         busy = true
         GameSession.save(cloud = true) { ok ->
-            if (!ok) { busy = false; Toaster.show("Sunucuya ulaşılamadı", false); return@save }
+            if (!ok) { busy = false; Toaster.show(if (com.zenvex.online.game.Mode.online) "Sunucuya ulaşılamadı" else "Kayıt yazılamadı, yeniden dene", false); return@save }
             Supa.rpc("zx_char_pull", Account.authJson().put("p_sid", Session.sid).put("p_count", count)) { r ->
                 r.onSuccess { s ->
                     val o = JSONObject(s)
@@ -97,7 +97,7 @@ internal fun CharactersView(data: JSONObject, changed: () -> Unit, close: () -> 
     var sel by remember { mutableIntStateOf(chars.indexOfFirst { it.optBoolean("selected") }.coerceAtLeast(0)) }
     var odds by remember { mutableStateOf(false) }
     val t = rememberTime()
-    ScreenFrame("KARAKTERLER", "profile", close, right = {
+    ScreenFrame("Karakterler", "profile", close, right = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon("coin", 20.dp, Px.Clan); PT(" ${fmtMoney(data.optLong("gold"))}", 15.sp, Px.Clan)
             Spacer(Modifier.width(10.dp))

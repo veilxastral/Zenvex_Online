@@ -48,9 +48,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zenvex.online.ui.Motion.windowIn
 import com.zenvex.online.BuildConfig
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.GameSession
+import com.zenvex.online.game.Mode
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
@@ -59,7 +61,7 @@ import androidx.compose.ui.geometry.Offset
 val HERO_IDS = listOf("kaan", "nova", "rady", "elif")
 val HERO_COLORS = listOf(Color(0xFFFF7A4A), Color(0xFF4AD8FF), Color(0xFFB277FF), Color(0xFF5BE38A))
 
-fun fmt(n: Int): String = "%,d".format(n).replace(',', '.')
+fun fmt(n: Int): String = com.zenvex.online.game.I18n.num(n.toLong())
 
 /** 6 039 464 biçimi */
 /** 7 haneli gösterim: 1 → "0 000 001", yönetici 0 → "0 000 000"; hesap yoksa "—" */
@@ -95,7 +97,7 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int) {
         }
         // ---- sağ üst: kısayollar
         Row(Modifier.align(Alignment.TopEnd).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            PxIcon("trophy", size = 48.dp, tint = Px.Clan) { dialog = "top" }
+            if (Mode.online) PxIcon("trophy", size = 48.dp, tint = Px.Clan) { dialog = "top" }
             PxIcon("info", size = 48.dp) { dialog = "news" }
             PxIcon("gear", size = 48.dp, color = Px.Blue) { go(Screen.Settings) }
         }
@@ -115,14 +117,14 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int) {
             PxBar(prof.optInt("xp") / prof.optInt("xp_next", 1).toFloat().coerceAtLeast(1f), Color(0xFFE8C840), Modifier.fillMaxWidth(), 12.dp)
             PT("${fmt(prof.optInt("xp"))} / ${fmt(prof.optInt("xp_next"))} XP", 12.sp, Px.Sub)
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth().background(Px.Row).padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (Mode.online) Row(Modifier.fillMaxWidth().background(Px.Row).padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 val n = Account.online[GameSession.server.value.id] ?: 0
                 Box(Modifier.size(10.dp).clip(CircleShape).background(if (Account.status.value == "Çevrimiçi") Px.Name else Px.Sub))
                 Spacer(Modifier.width(8.dp))
                 PT(GameSession.server.value.title, 16.sp, modifier = Modifier.weight(1f))
                 PT(if (n > 0) "$n çevrimiçi" else "", 13.sp, Px.Name)
             }
-            Spacer(Modifier.height(10.dp))
+            if (Mode.online) Spacer(Modifier.height(10.dp))
             PxButton("OYNA", Modifier.fillMaxWidth(), Px.Green, icon = "play", size = 32.sp, height = 64.dp) { if (Account.loggedIn) go(Screen.Loading) else dialog = "welcome" }
         }
         // ---- sağ alt: sürüm (7 dokunuş → geliştirici menüsü)
@@ -133,7 +135,8 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int) {
             })
 
         when (dialog) {
-            "welcome" -> AccountDialog(first = true) { dialog = if (Account.loggedIn) "" else "welcome"; tick++ }
+            "welcome" -> if (Mode.online) AccountDialog(first = true) { dialog = if (Account.loggedIn) "" else "welcome"; tick++ }
+                else NameDialog { dialog = ""; tick++ }
             "top" -> TopDialog { dialog = "" }
             "news" -> NewsDialog { dialog = "" }
             "dev" -> DevMenu(onClose = { dialog = ""; tick++ })
@@ -196,6 +199,38 @@ private fun AccountCard(modifier: Modifier, onClick: () -> Unit) {
     }
 }
 
+// =========================================================================== ad seçme (çevrimdışı ilk açılış)
+/** Hesap yok: oyuncu yalnız adını seçer ve oyun başlar. Telefonda eski kayıt varsa adı hazır gelir. */
+@Composable
+fun NameDialog(done: () -> Unit) {
+    val p = remember { GameSession.ui("profile") }
+    var nick by remember { mutableStateOf(p.optString("name").takeIf { p.optInt("level", 1) > 1 }.orEmpty()) }
+    var err by remember { mutableStateOf("") }
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    fun go() {
+        // klavye pencereyle birlikte kapansın: açık kalıp lobideki OYNA düğmesini örtüyordu
+        focus.clearFocus(); keyboard?.hide()
+        Account.register(nick) { e ->
+            if (e != null) { err = e; return@register }
+            GameSession.cmd("set_name", "name" to Account.name.value)
+            done()
+        }
+    }
+    Dim {
+        PxPanel(Modifier.width(420.dp).verticalScroll(rememberScrollState()).clickable(remember { MutableInteractionSource() }, null) {}, pad = 18.dp) {
+            PT("Adın Ne?", 26.sp, Px.Orange, outline = true)
+            Spacer(Modifier.height(4.dp))
+            PT("Kampta seni bu adla çağıracaklar. İnternet ve hesap gerekmez; ilerlemen bu telefonda saklanır.", 13.sp, Px.Sub, maxLines = 3)
+            Spacer(Modifier.height(12.dp))
+            Field(nick, { if (it.length <= 16) { nick = it; err = "" } }, "İsim (3-16)", Modifier.fillMaxWidth()) { go() }
+            if (err.isNotEmpty()) { Spacer(Modifier.height(6.dp)); PT(err, 13.sp, Color(0xFFFF7A6A), maxLines = 2) }
+            Spacer(Modifier.height(12.dp))
+            PxButton("Başla", Modifier.fillMaxWidth(), Px.Green, icon = "play", size = 20.sp, height = 50.dp, enabled = nick.trim().length >= 3) { go() }
+        }
+    }
+}
+
 // =========================================================================== hesap diyaloğu
 /** Hesap aç / giriş yap. [first]: hesap yokken açılır ve hesap olmadan kapanmaz (oyun tamamen çevrimiçi). */
 @Composable
@@ -211,6 +246,10 @@ fun AccountDialog(first: Boolean = false, close: () -> Unit) {
     var terms by remember { mutableStateOf(false) }
     val needTerms = { if (!terms) err = "Devam etmek için Kullanım Şartları'nı onayla"; terms }
     val ctx = LocalContext.current
+    // düğmeye basınca klavye kapanır: açık kalıp hesap anahtarını ve Kopyala / Tamam düğmelerini örtüyordu
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    LaunchedEffect(busy, newKey) { if (busy || newKey.isNotEmpty()) { focus.clearFocus(); keyboard?.hide() } }
     Dim {
         PxPanel(Modifier.width(620.dp).verticalScroll(rememberScrollState()).clickable(remember { MutableInteractionSource() }, null) {}, pad = 14.dp) {
             if (newKey.isNotEmpty()) {
@@ -317,7 +356,7 @@ fun PxDialog(title: String, close: () -> Unit, width: Dp = 480.dp, content: @Com
     Dim {
         // perçinli metal çerçeveli pencere (köşeler esnemez)
         // V10 kurukafa köşeli pencere çerçevesi (yoksa eski metal çerçeve)
-        Column(Modifier.width(width).metalFrame(px = 0.9.dp, name = "frame_panel", corner = 32)
+        Column(Modifier.width(width).windowIn().metalFrame(px = 0.9.dp, name = "frame_panel", corner = 32)
             .clickable(remember { MutableInteractionSource() }, null) {}.padding(horizontal = 30.dp, vertical = 18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PT(title, 22.sp, Px.Orange, Modifier.weight(1f), fit = true)
@@ -341,7 +380,7 @@ fun NewsDialog(start: Int = 0, close: () -> Unit) {
     var tab by remember { mutableIntStateOf(start) }
     PxDialog("Bilgi Ve Haberler", close, 640.dp) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Amaç", "Nasıl Oynanır", "İlerleme", "Yenilikler", "Kurallar").forEachIndexed { i, n ->
+            listOf("Amaç", "Nasıl Oynanır", "İlerleme", "Yenilikler", "Kurallar").take(if (Mode.online) 5 else 4).forEachIndexed { i, n ->
                 PxButton(n, color = if (i == tab) Px.Blue else Px.Dark, height = 36.dp, size = 13.sp) { tab = i }
             }
         }
@@ -349,13 +388,20 @@ fun NewsDialog(start: Int = 0, close: () -> Unit) {
         // 360 dp yüksekliğindeki telefonda da pencere ekrana sığar (içerik kayar)
         Column(Modifier.height(220.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (tab == 4) PT("Zenvex Online'ı herkes için adil ve keyifli tutmak için bu kurallara uy. Kuralları çiğneyen hesaplara yöneticiler işlem uygular.", 13.sp, Px.Sub, maxLines = 3)
-            for ((head, body) in if (tab == 4) RULES else NEWS[tab]) {
+            for ((head, body) in if (tab == 4) RULES else if (Mode.online) NEWS[tab] else offlineNews(tab)) {
                 PT(head, 16.sp, Px.Clan)
                 PT(body, 14.sp, Px.Text, maxLines = 8)
             }
-            if (tab == 3) PT(appVersion() + " · Bu bir Beta sürümüdür: hataları ayarlardan ya da sohbetten bildir.", 12.sp, Px.Sub, maxLines = 2)
+            if (tab == 3) PT(appVersion() + if (Mode.online) " · Bu bir Beta sürümüdür: hataları ayarlardan ya da sohbetten bildir." else " · Bu bir Beta sürümüdür.", 12.sp, Px.Sub, maxLines = 2)
         }
     }
+}
+
+/** Çevrimdışı sürümde bilgi penceresi: yalnız çevrimiçi olan başlıklar çıkar, tek oyunculu düzeni anlatan başlık eklenir */
+private fun offlineNews(tab: Int): List<Pair<String, String>> {
+    val hide = setOf("Klan", "Klan Görevleri", "Güvenli Takas")
+    val l = NEWS[tab].filter { it.first !in hide }.map { (h, b) -> (if (h == "Birlikte Oyna") "Cepheye Çık" else h) to b }
+    return if (tab != 3) l else listOf("Çevrimdışı Sürüm" to "Oyun artık internetsiz ve hesapsız oynanır. Sezonlar, etkinlikler, posta, araç siparişi ve devlet üsleri telefonunda çalışır; ilerlemen de telefonunda saklanır. Çevrimiçi dünya daha sonra açılacak.") + l
 }
 
 private val NEWS: List<List<Pair<String, String>>> = listOf(
@@ -387,6 +433,8 @@ private val NEWS: List<List<Pair<String, String>>> = listOf(
         "Her Şeyin Canı Var" to "Silah, alet, zırh, yüzük ve kolye kullandıkça yıpranır (çantalar kırılmaz): yuvanın altındaki çubuk kalan canı, eşyaya dokununca yüzdesi görünür. Kırık eşya onarılana dek işe yaramaz; tezgâhta ya da Tamirci Viktor'da onar.",
         "Araçların Canı" to "Araba 500, motosiklet 200 can. Sürerken araç hasarı üstlenir ve yavaşça aşınır; patlarsa araba 60, motosiklet 30 saniye sonra yeniden çağrılır.",
         "Daha Düzenli Ekran" to "Üstteki yazılar artık sırayla gelir, üst üste binmez. Altın ve elmas tek kapsülde, şarjör tuşu saldırı çemberinin yanında. Etkinlikler 10. seviyede açılır.",
+        "Eşyalar Elden Geçti" to "Eşya simgeleri keskinleşti, açıklamaları düzeltildi. Yemek, iksir ve bandaj artık kendi efekti ve sesiyle kullanılır; her silahın savurma ve vuruş sesi ayrı. Onarım yarı yarıya ucuzladı.",
+        "Silah Dengesi" to "Uzi ve AK-47 artık her mermide yıpranmaz, çok daha uzun dayanır. Keskin Nişancı Tüfeği ve RPG-7 daha sert vurur. Ateşli silahlar üs askerlerine de işler.",
         "Aletler Elde Çalışır" to "Balta ve kazma yalnız elindeyken güçlü vurur (taş 50, demir 100). El Baltası kalktı; öğretici artık sopa yaptırır.",
         "Güvenli Takas" to "Ekipman dayanıklılığıyla takas edilir; karşı teklif değişince onay 3 saniye bekler, onayından sonra teklif değişirse takas tamamlanmaz.",
     ),

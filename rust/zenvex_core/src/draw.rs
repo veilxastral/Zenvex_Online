@@ -180,7 +180,8 @@ impl Game {
             // can her zaman gider (Kotlin seviyenin yanında "kalan/azami" yazar); çubuk yalnız yakın zamanda vurulduysa
             let bar = (z.bar_t > 0.0 || z.boss) && z.state != ZState::Dead;
             let hp = if z.state != ZState::Dead { (z.hp / z.max_hp).max(0.0) } else { -1.0 };
-            let flash = if z.flash_t > 0.0 { 1.0 } else { 0.0 };
+            // 1 → 0: vuruş anı parlar, geri sekme bu oranla söner
+            let flash = (z.flash_t / 0.1).clamp(0.0, 1.0);
             // bit 0: öfkeli, bit 1: can çubuğu görünsün; üstü: azami can
             let special = if z.enraged { 1.0 } else { 0.0 } + if bar { 2.0 } else { 0.0 } + 4.0 * z.max_hp.round().min(2_000_000.0);
             self.draw_tmp.push((

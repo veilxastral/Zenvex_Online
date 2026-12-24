@@ -199,12 +199,22 @@ internal fun EventView(b: JSONObject?, err: String, now: Long, close: () -> Unit
                     Spacer(Modifier.width(8.dp))
                     Column {
                         PT("Puanın: ${fmtL(b.optLong("my_score"))}", 16.sp, Color.White)
-                        PT(if (rk > 0) "Sıran: #$rk" else "Henüz Puanın Yok", 12.sp, Px.Clan)
+                        val next = b.optJSONArray("goals").objs().firstOrNull { !it.optBoolean("done") }
+                        PT(when {
+                            next != null -> "Sıradaki Hedefe: ${fmtL(next.optLong("score") - b.optLong("my_score"))}"
+                            b.has("goals") -> "Bütün Hedefler Tamam!"
+                            rk > 0 -> "Sıran: #$rk"
+                            else -> "Henüz Puanın Yok"
+                        }, 12.sp, Px.Clan)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 PT("Ödüller", 15.sp, Px.Orange)
                 val title = b.optString("title")
+                if (b.has("goals")) {
+                    PT("Hedefe ulaşınca ödülün hemen postana gelir. Yüzük, kolye ve silah 30 gün kullanılır; son üç hedef 30 günlük unvan da verir.", 11.sp, Px.Sub, maxLines = 3)
+                    return@Column
+                }
                 RewardLine(1, "ev_${info.prefix}_ring", "$title Kralı Yüzüğü", "+1.000 Elmas · 30 Gün")
                 RewardLine(2, "ev_${info.prefix}_neck", "$title Şampiyonu Kolyesi", "+700 Elmas · 30 Gün")
                 RewardLine(3, "ev_${info.prefix}_weapon", EVENT_WEAPON[info.prefix] ?: "$title Silahı", "+500 Elmas · 30 Gün")
@@ -215,6 +225,7 @@ internal fun EventView(b: JSONObject?, err: String, now: Long, close: () -> Unit
             }
             // sağ: ilk 100
             Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(Color(0xCC15140F)).padding(8.dp)) {
+                if (b.has("goals")) { EventGoals(b, info); return@Column }
                 PT("İlk 100", 16.sp, Px.Orange)
                 Spacer(Modifier.height(4.dp))
                 val top = b.optJSONArray("top").objs()
@@ -234,6 +245,44 @@ internal fun EventView(b: JSONObject?, err: String, now: Long, close: () -> Unit
                     }
                 }
             }
+        }
+    }
+}
+
+/** Tek oyunculu etkinlik: beş puan hedefi, kolaydan zora; her satırda ödül ve ilerleme */
+@Composable
+private fun EventGoals(b: JSONObject, info: EventInfo) {
+    val title = b.optString("title"); val my = b.optLong("my_score")
+    PT("Hedefler", 16.sp, Px.Orange)
+    Spacer(Modifier.height(4.dp))
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        var from = 0L
+        for (g in b.optJSONArray("goals").objs()) {
+            val goal = g.optLong("score"); val done = g.optBoolean("done"); val rk = g.optInt("rank")
+            val (item, name, sub) = when (rk) {
+                1 -> Triple("ev_${info.prefix}_ring", "$title Kralı Yüzüğü", "+1.000 Elmas · 30 Gün")
+                2 -> Triple("ev_${info.prefix}_neck", "$title Şampiyonu Kolyesi", "+700 Elmas · 30 Gün")
+                3 -> Triple("ev_${info.prefix}_weapon", EVENT_WEAPON[info.prefix] ?: "$title Silahı", "+500 Elmas · 30 Gün")
+                10 -> Triple("titan_shard", "Avcı Sandığı", "300 Elmas · Titan Parçası ×5 · Güç İksiri ×5 · İlk Yardım ×10")
+                else -> Triple("medkit", "İlk Adım", "100 Elmas · İlk Yardım ×5")
+            }
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(3.dp)).background(if (done) Color(0x5545E04F) else Px.Row).padding(6.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(42.dp).clip(RoundedCornerShape(3.dp)).background(Color(0x66000000))) { ItemArt(item, Modifier.fillMaxSize()) }
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PT(name, 13.sp, if (rk <= 3) rankColor(rk) else Px.Text, Modifier.weight(1f), fit = true)
+                        if (done) Icon("check", 16.dp, Px.Name) else PT(fmtL(goal), 13.sp, Px.Clan)
+                    }
+                    PT(sub, 10.sp, Px.Sub, maxLines = 2)
+                    if (!done) {
+                        Spacer(Modifier.height(3.dp))
+                        PxBar(((my - from).toFloat() / (goal - from).coerceAtLeast(1)).coerceIn(0f, 1f), info.color, Modifier.fillMaxWidth(), 7.dp)
+                    }
+                }
+            }
+            from = goal
         }
     }
 }

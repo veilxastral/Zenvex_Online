@@ -176,6 +176,8 @@ def main():
         found.update(kotlin_strings(open(f, encoding="utf-8").read()))
     for f in glob.glob(os.path.join(ROOT, "rust/zenvex_core/src/**/*.rs"), recursive=True) + \
             glob.glob(os.path.join(ROOT, "rust/zenvex_server/src/**/*.rs"), recursive=True):
+        if f.endswith(("oyuncu.rs", "oyun_testleri.rs")):  # deneme botu: oyuncuya görünmez
+            continue
         found.update(rust_strings(open(f, encoding="utf-8").read()))
     for f in glob.glob(os.path.join(ROOT, "supabase/migrations/*.sql")):
         found.update(sql_strings(open(f, encoding="utf-8").read()))

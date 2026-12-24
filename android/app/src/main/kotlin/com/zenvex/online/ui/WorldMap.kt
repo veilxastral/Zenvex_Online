@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zenvex.online.game.GameSession
+import com.zenvex.online.game.Mode
 import com.zenvex.online.game.Native
 import org.json.JSONArray
 import org.json.JSONObject
@@ -470,7 +471,7 @@ private fun MapLegend(marks: List<MapMark>, open: Boolean, t: Float, modifier: M
         Triple(MK_NPC, "Karakter", marks.count { it.kind == MK_NPC }),
         Triple(MK_PLACE, "Önemli Yer", marks.count { it.kind == MK_PLACE }),
     )
-    val bases = listOf("map_gov" to "Devlet Üssü", "map_clan" to "Klanının Üssü", "map_war" to "Rakip Klan Üssü")
+    val bases = listOf("map_gov" to "Devlet Üssü", "map_clan" to "Klanının Üssü", "map_war" to "Rakip Klan Üssü").take(if (Mode.online) 3 else 2)
     Column(modifier.width(224.dp).metalFrame(1.dp, "panel_base", 24).padding(horizontal = 26.dp, vertical = 23.dp)) {
         Row(Modifier.fillMaxWidth().clickable { toggle() }, verticalAlignment = Alignment.CenterVertically) {
             Icon("map", 16.dp, Px.Clan); Spacer(Modifier.width(6.dp))

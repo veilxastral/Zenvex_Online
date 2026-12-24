@@ -59,6 +59,7 @@ import kotlinx.coroutines.delay
 import com.zenvex.online.game.Atlas
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.GameSession
+import com.zenvex.online.game.Mode
 import com.zenvex.online.game.I18n
 import com.zenvex.online.game.Settings
 import com.zenvex.online.game.Online
@@ -112,7 +113,7 @@ fun Field(value: String, onChange: (String) -> Unit, hint: String, modifier: Mod
 
 val TIPS = listOf(
     "İpucu: Saldırı joystiğini çevirdiğin yöne vurursun; bırakınca durursun.",
-    "İpucu: Seviye 10'da şehir kapısı açılır. Şehirdeki güvenli bölgede keskin nişancılar seni korur.",
+    "İpucu: 10. seviyede Büyücü Aldric seni şehre ışınlar. Şehirdeki güvenli bölgede keskin nişancılar seni korur.",
     "İpucu: Toksik zombiler öldüklerinde zehir bulutu bırakır. Panzehir taşı!",
     "İpucu: Karanlık zombiler geceleri daha sık çıkar ve ışınlanır.",
     "İpucu: Çalışma tezgâhında kask, yelek, bot ve çanta üretebilirsin.",
@@ -172,7 +173,7 @@ fun LoadingScreen(back: () -> Unit = {}, done: () -> Unit) {
                     PxButton("Lobiye Dön", color = Px.Dark, height = 44.dp, size = 16.sp) { back() }
                 }
             } else {
-                PT(if (p < 0.15f) "Sunucuya Bağlanılıyor…" else "Dünya Yükleniyor…", 15.sp, Px.Sub)
+                PT(if (p < 0.15f && Mode.online) "Sunucuya Bağlanılıyor…" else "Dünya Yükleniyor…", 15.sp, Px.Sub)
                 Spacer(Modifier.height(6.dp))
                 PxBar(p, Px.Green, Modifier.width(420.dp), 14.dp)
             }
@@ -451,9 +452,9 @@ internal fun MerchantView(data: JSONObject, tab: Int, setTab: (Int) -> Unit, bac
     val sellList = data.optJSONArray("sell").objs()
     val tutItem = if (!tutSell) null else (sellList.firstOrNull { it.optJSONObject("item")?.optString("id") == "cloth" } ?: sellList.firstOrNull())
     Box(Modifier.fillMaxSize()) {
-    ScreenFrame("GEZGİN TÜCCAR MARCO", "shop", back, right = {
+    ScreenFrame("Gezgin Tüccar Marco", "shop", back, right = {
         Chip("coin", fmt(data.optInt("gold")), Pal.Gold); Spacer(Modifier.width(8.dp))
-        GButton("Mağaza", tone = Tone.Blue, icon = "crate", height = 34.dp, size = 12.sp) { openStore() }
+        if (Mode.online) GButton("Mağaza", tone = Tone.Blue, icon = "crate", height = 34.dp, size = 12.sp) { openStore() }
     }) {
         Tabs(listOf("shop" to "Satın Al", "coin" to "Sat", "star" to "Olasılıklar"), tab, rects = tutR) { setTab(it) }
         Spacer(Modifier.height(10.dp))
@@ -462,7 +463,7 @@ internal fun MerchantView(data: JSONObject, tab: Int, setTab: (Int) -> Unit, bac
             0 -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 // V12.2 gezgin tüccar: bu gelişin malları (gelme olasılığı, stok), süre
                 val left = "%d:%02d".format(next / 60, next % 60)
-                T("Marco her gelişinde başka mallar getirir; herkes aynı malları görür. $left sonra kamyonetiyle başka bir karakola gider.", 13.sp, Pal.Sub)
+                T("Marco her gelişinde başka mallar getirir. $left sonra kamyonetiyle başka bir karakola gider.", 13.sp, Pal.Sub)
                 Spacer(Modifier.height(8.dp))
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -709,11 +710,9 @@ fun TradeScreen(close: () -> Unit) {
         val g = gold.toIntOrNull() ?: 0
         Online.setTradeItems(offer.toList() + if (g > 0) listOf(Online.TradeItem("coin", g)) else emptyList())
     }
-    ScreenFrame("TAKAS", "trade", { Online.cancelTrade(); close() }) {
-        if (st == null) {
-            T("Karşı tarafın kabul etmesi bekleniyor…", 15.sp, Pal.Sub)
-            return@ScreenFrame
-        }
+    ScreenFrame("Takas", "trade", { Online.cancelTrade(); close() }) {
+        // reddedildi, iptal edildi ya da hiç açılamadı: ekran kapanır (eskiden sonsuza dek beklemede kalıyordu)
+        if (st == null) { LaunchedEffect(Unit) { close() }; return@ScreenFrame }
         if (st.done) { T("Takas tamamlandı!", 18.sp, Pal.Green, bold = true); LaunchedEffect(Unit) { delay(1200); close() }; return@ScreenFrame }
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // çanta
@@ -755,7 +754,7 @@ fun TradeScreen(close: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 SectionTitle("${st.otherName} teklifi" + if (st.theirOk) " ✔" else "")
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                    if (st.theirs.isEmpty()) T("Henüz bir şey eklemedi", 12.sp, Pal.Sub)
+                    if (st.theirs.isEmpty()) T(if (st.tid > 0L) "Henüz bir şey eklemedi" else if (st.asked) "Karşı tarafın kabul etmesi bekleniyor…" else "Takas açılıyor…", 12.sp, Pal.Sub)
                     for (it in st.theirs) ItemSlot(it.id, it.n, 0, 54.dp, dur = if (it.dur < 1000 && it.id != "coin") it.dur / 10 else -1)
                 }
                 if (st.changedAfterReady) {
@@ -768,8 +767,8 @@ fun TradeScreen(close: () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GButton("İptal", Modifier.weight(1f), Tone.Red, height = 44.dp) { Online.cancelTrade(); close() }
                     GButton(when { st.myOk -> "Hazırım ✔"; wait > 0 -> "Onayla ($wait)"; else -> "Onayla" }, Modifier.weight(1.4f),
-                        if (st.myOk || wait > 0) Tone.Dark else Tone.Green, height = 44.dp) {
-                        if (wait == 0 && !st.changedAfterReady) Online.setTradeReady(!st.myOk)
+                        if (st.myOk || wait > 0 || st.tid <= 0L) Tone.Dark else Tone.Green, height = 44.dp) {
+                        if (st.tid > 0L && wait == 0 && !st.changedAfterReady) Online.setTradeReady(!st.myOk)
                     }
                 }
                 if (!st.changedAfterReady) T("İki taraf da onaylayınca eşyalar takas edilir. Ekipman dayanıklılığıyla gider. Onayından sonra karşı teklif değişirse takas tamamlanmaz.", 11.sp, Pal.Sub, maxLines = 3)

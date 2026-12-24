@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import com.zenvex.online.BuildConfig
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.GameSession
+import com.zenvex.online.game.Mode
 import com.zenvex.online.game.Settings
 import kotlin.math.roundToInt
 
@@ -70,6 +71,7 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
         // sekmeler: kabartma plaka; etkin olan yeşil, üstten ışıklı ve altında altın çizgi
         Row(Modifier.fillMaxWidth().height(34.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             tabs.forEachIndexed { i, n ->
+                if (i == 5 && !Mode.online) return@forEachIndexed   // destek kutusu sunucuda
                 val on = tab == i
                 Row(Modifier.weight(n.length + 7f).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(if (on) Px.Green else Px.PanelDark)
                     .pxBevel(light = if (on) 0.16f else 0.05f)
@@ -78,7 +80,7 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(tabIcons[i], 14.dp, if (on) Px.Clan else Px.Sub.copy(alpha = 0.8f))
                     Spacer(Modifier.width(5.dp))
-                    PT(n, 12.sp, if (on) Color.White else Px.Sub, fit = true)
+                    PT(if (i == 4 && !Mode.online) "Oyuncu" else n, 12.sp, if (on) Color.White else Px.Sub, fit = true)
                 }
             }
         }
@@ -108,7 +110,7 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
                         Toggle("Hasar Sayıları", s.damageNumbers) { set(s.copy(damageNumbers = it)) }
                         Toggle("Pil Tasarrufu (30 FPS)", s.batterySaver) { set(s.copy(batterySaver = it)) }
                         Toggle("FPS Göstergesi", s.showFps) { set(s.copy(showFps = it)) }
-                        Toggle("Ping Göstergesi", s.showPing) { set(s.copy(showPing = it)) }
+                        if (Mode.online) Toggle("Ping Göstergesi", s.showPing) { set(s.copy(showPing = it)) }
                         Toggle("Oyuncu Unvanlarını Gizle (Kendininki Dahil)", s.hideTitles) { set(s.copy(hideTitles = it)) }
                         Toggle("Ekran Arka Planlarını Şeffaflaştır", s.uiTransparent) { set(s.copy(uiTransparent = it)) }
                     }
@@ -162,10 +164,10 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
                     }
                 }
                 3 -> NotificationSettings()
-                4 -> AccountSettings(inGame, onReset)
+                4 -> if (Mode.online) AccountSettings(inGame, onReset) else PlayerSettings(inGame, onReset)
                 5 -> SupportSection()
                 6 -> LanguageSection(s.language) { Settings.markLanguageChosen(ctx); set(s.copy(language = it)) }
-                else -> LegalPanel()
+                else -> if (Mode.online) LegalPanel() else OfflineLegal()
             }
         }
     }
@@ -215,10 +217,11 @@ private fun ColumnScope.NotificationSettings() {
             Spacer(Modifier.height(6.dp))
             Head("Hizmet Bildirimleri")
             Toggle("Posta ve hediyeler", mail) { mail = it; N.setEnabled(ctx, N.K_MAIL, it) }
+            if (!Mode.online) return@Col
             Toggle("Özel mesajlar", dm) { dm = it; N.setEnabled(ctx, N.K_DM, it) }
             Toggle("Arkadaşlık istekleri ve klan davetleri", social) { social = it; N.setEnabled(ctx, N.K_SOCIAL, it) }
         }
-        Col {
+        if (Mode.online) Col {
             Head("Etkinlik Ve Kampanya Duyuruları")
             Toggle("Yeni etkinlik, sezon ve kampanyalardan haberdar olmak istiyorum", promo) { com.zenvex.online.game.Legal.setPromo(it) }
             PT("İsteğe bağlıdır (ticari elektronik ileti, 6563 sayılı Kanun). Onayını istediğin an buradan ya da bildirimdeki \"Bu Duyuruları Kapat\" ile ücretsiz geri alabilirsin. SMS veya e-posta gönderilmez.",
@@ -231,7 +234,7 @@ private fun ColumnScope.NotificationSettings() {
 /** Dil seçimi: her dil kendi adıyla yazılır (seçen kişi okuyabilsin); seçince tüm arayüz hemen değişir. */
 @Composable
 private fun ColumnScope.LanguageSection(current: String, pick: (String) -> Unit) {
-    PT("Oyunun dili. Oyuncuların sohbet mesajları çevrilmez.", 12.sp, Px.Sub, maxLines = 2)
+    PT(if (Mode.online) "Oyunun dili. Oyuncuların sohbet mesajları çevrilmez." else "Oyunun dili.", 12.sp, Px.Sub, maxLines = 2)
     Spacer(Modifier.height(6.dp))
     Cols {
         for (chunk in com.zenvex.online.game.I18n.LANGS.entries.toList().chunked(4)) Col {
@@ -291,7 +294,7 @@ fun Choice(label: String, options: List<String>, selected: Int, onSelect: (Int) 
                     .pxBevel(light = if (on) 0.18f else 0.04f)
                     .then(if (on) Modifier.border(1.dp, Px.GreenHi, RoundedCornerShape(2.dp)) else Modifier)
                     .clickable { onSelect(i) }
-                    .padding(vertical = 3.dp), contentAlignment = Alignment.Center) { PT(o, 11.sp, if (on) Color.White else Px.Sub, fit = true) }
+                    .padding(vertical = 6.dp), contentAlignment = Alignment.Center) { PT(o, 11.sp, if (on) Color.White else Px.Sub, fit = true) }
             }
         }
     }
@@ -408,4 +411,46 @@ private fun ColumnScope.AccountSettings(inGame: Boolean, onReset: () -> Unit) {
         }
     }
     if (dialog) AccountDialog { dialog = false }
+}
+
+/** Çevrimdışı sürüm: ad ve bu telefondaki ilerleme */
+@Composable
+private fun ColumnScope.PlayerSettings(inGame: Boolean, onReset: () -> Unit) {
+    var nick by remember { mutableStateOf(Account.name.value) }
+    var confirm by remember { mutableStateOf(false) }
+    val p = remember { GameSession.ui("profile") }
+    Cols {
+        Col {
+            Head("Oyuncu")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Field(nick, { nick = it.take(16) }, "Oyuncu Adı", Modifier.weight(1f))
+                PxButton("İsmi Değiştir", color = Px.Blue, height = 44.dp, size = 13.sp) {
+                    Account.rename(nick) { e ->
+                        if (e != null) Toaster.show(e, false) else { GameSession.cmd("set_name", "name" to Account.name.value); Toaster.show("İsim Değişti") }
+                    }
+                }
+            }
+        }
+        Col {
+            Head("İlerleme")
+            PT("Seviye ${p.optInt("level", 1)}", 18.sp, Px.Name)
+            PT("İlerlemen bu telefonda kendiliğinden saklanır. Oyunu silersen ya da uygulama verisini temizlersen ilerlemen de silinir.", 12.sp, Px.Sub, maxLines = 4)
+            Spacer(Modifier.height(10.dp))
+            if (inGame) PT("Baştan başlamak için lobiye dön.", 12.sp, Px.Sub)
+            else PxButton(if (confirm) "Emin Misin? Geri Alınamaz" else "Baştan Başla", Modifier.fillMaxWidth(), color = Px.Red, height = 48.dp, size = 14.sp) {
+                if (confirm) { onReset(); confirm = false } else confirm = true
+            }
+        }
+    }
+}
+
+/** Çevrimdışı sürümün yasal sekmesi: veri toplanmadığını söyler; şartlar ve künye telefondaki metinden okunur */
+@Composable
+private fun ColumnScope.OfflineLegal() {
+    Head("Gizlilik")
+    PT("Bu sürüm internete bağlanmaz, hesap istemez ve hiçbir bilgini toplamaz ya da göndermez. Adın, fotoğrafın ve ilerlemen yalnız bu telefonda durur.", 13.sp, Px.Text, maxLines = 4)
+    Spacer(Modifier.height(10.dp))
+    Head("Metinler")
+    LegalLink("terms")
+    LegalLink("imprint")
 }

@@ -67,7 +67,8 @@ object Legal {
             operator = op.keys().asSequence().associateWith { op.optString(it) }
             incomplete = operator.values.any { it.isEmpty() || it.startsWith("[DOLDURULACAK") }
         }
-        noticeSeen.value = p.getInt("notice", 0) >= version
+        // çevrimdışı sürüm hiçbir veri göndermez: aydınlatma ve şart onayı çevrimiçi açılınca istenir
+        noticeSeen.value = !Mode.online || p.getInt("notice", 0) >= version
         promo.value = p.getBoolean(KEY_PROMO, false)
     }
 
@@ -102,13 +103,13 @@ object Legal {
     }
 
     private fun record(kind: String, granted: Boolean) {
-        if (!Account.loggedIn) return
+        if (!Account.loggedIn || !Mode.online) return
         Supa.rpc("zx_consent", Account.authJson().put("p_kind", kind).put("p_version", version).put("p_granted", granted)) { }
     }
 
     /** Giriş yapılınca: hesabın onayladığı şartlar sürümü ve son bildirim tercihi sunucudan alınır. */
     fun sync() {
-        if (!Account.loggedIn) return
+        if (!Account.loggedIn || !Mode.online) return
         Supa.rpc("zx_consent_state", Account.authJson()) { r ->
             r.onSuccess { s ->
                 val o = runCatching { JSONObject(s) }.getOrNull() ?: return@onSuccess

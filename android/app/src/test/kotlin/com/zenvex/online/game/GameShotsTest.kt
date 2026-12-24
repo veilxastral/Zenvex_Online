@@ -513,4 +513,45 @@ class GameShotsTest {
         },
         meters = { i -> lerp(8.4f, 6.2f, ease((i - 25) / 50f)) },
         rolls = setOf(85, 150))
+
+    /** V22: on eşyanın kullanma anı yan yana (üst sıra 0,2 sn, alt sıra 0,5 sn sonra) → app/build/game-shots/esya_kullanma.png */
+    @Test fun f90_itemUse() {
+        Assume.assumeTrue("libzenvex.so yok", native())
+        com.zenvex.online.ui.Demo.on = true
+        GameSession.initPreview(paparazzi.context)
+        Model3D.initSync(paparazzi.context)
+        cheat("level 12"); cheat("tp 150 320"); cheat("killall")
+        val ids = listOf("potion_heal", "potion_speed", "potion_power", "food", "frozen_fish", "energy", "antidote", "fuel", "bandage", "medkit")
+        val w = 1600; val h = 900; val cw = 260; val ch = 340 // büyük kare: üst göstergeler kırpılan yere girmez
+        val sheet = Bitmap.createBitmap(cw * ids.size, ch * 2, Bitmap.Config.ARGB_8888)
+        val out = Canvas(sheet)
+        val view = GameView(paparazzi.context, ui); view.localName = "Oyuncu"
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(bmp)
+        view.previewFrames(c, w, h, 260) // giriş yazıları geçsin
+        val defs = GameSession.world().getJSONArray("items")
+        ids.forEachIndexed { i, id ->
+            val k = (0 until defs.length()).first { defs.getJSONArray(it).getString(0) == id }
+            view.previewUse(i, k)
+            for (r in 0..1) {
+                view.previewFrames(c, w, h, if (r == 0) 6 else 9)
+                val src = android.graphics.Rect(w / 2 - cw / 2, h / 2 - ch / 2 - 40, w / 2 + cw / 2, h / 2 + ch / 2 - 40)
+                out.drawBitmap(bmp, src, android.graphics.Rect(i * cw, r * ch, (i + 1) * cw, (r + 1) * ch), null)
+            }
+            view.previewFrames(c, w, h, 45)
+        }
+        val dir = java.io.File("build/game-shots").apply { mkdirs() }
+        java.io.FileOutputStream(java.io.File(dir, "esya_kullanma.png")).use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** V22: yere düşen eşyalar (yeni simgeler, efsanevide ışık sütunu) */
+    @Test fun f91_groundItems() = shot("ground_items", {
+        cheat("level 12"); cheat("tp 150 320"); cheat("killall")
+        listOf("wood", "resin", "bandage", "w_knife", "w_ak47", "w_sniper", "titan_shard", "circuit_board", "w_effigy").forEachIndexed { i, id ->
+            cheat("tp ${146 + i} ${if (i % 2 == 0) 318 else 322}"); cheat("item $id 1")
+            val slots = GameSession.ui("inventory").optJSONArray("slots")!!
+            val k = (0 until slots.length()).firstOrNull { slots.optJSONObject(it)?.optString("id") == id }
+            if (k != null) cmd(JSONObject().put("cmd", "drop").put("slot", k))
+        }
+        cheat("tp 150 320")
+    }, steps = 24, hud = false)
 }

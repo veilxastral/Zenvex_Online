@@ -85,7 +85,7 @@ fun LegalCheck(checked: Boolean, text: String, onChange: (Boolean) -> Unit) {
 @Composable
 fun LegalLink(id: String, label: String? = null) {
     val title = label ?: Legal.page(id)?.title ?: id
-    PT(title, 12.sp, Color(0xFF8CC2FF), Modifier.clip(RoundedCornerShape(3.dp)).clickable { Legal.open.value = id }.padding(horizontal = 2.dp, vertical = 3.dp), maxLines = 2)
+    PT(title, 12.sp, Color(0xFF8CC2FF), Modifier.clip(RoundedCornerShape(3.dp)).clickable { Legal.open.value = id }.padding(horizontal = 4.dp, vertical = 9.dp), maxLines = 2)
 }
 
 @Composable

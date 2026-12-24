@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zenvex.online.game.I18n
+import com.zenvex.online.game.Mode
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.Pass
 import org.json.JSONArray
@@ -90,7 +91,7 @@ val BOARD_CATS = listOf(
     BoardCat("time", "Emektar", "calendar", "Emektar", "lb_time") { "${fmtL(it / 3600)} Saat" },
 )
 
-fun fmtL(n: Long): String = "%,d".format(n).replace(',', '.')
+fun fmtL(n: Long): String = com.zenvex.online.game.I18n.num(n)
 
 private val GOLD = Color(0xFFFFC83A)
 private val SILVER = Color(0xFFDCE4EE)
@@ -450,12 +451,12 @@ internal fun PlayerProfileView(o: JSONObject?, err: String, mine: Boolean, close
                     if (banned) BannedStamp(18f)
                 }
                 Spacer(Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                if (Mode.online) Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(9.dp).clip(CircleShape).background(if (o.optBoolean("online")) Px.Name else Color(0xFF5A5A50)))
                     Spacer(Modifier.width(5.dp))
                     PT(if (o.optBoolean("online")) "Çevrimiçi" else "Çevrimdışı", 12.sp, Px.Sub)
                 }
-                PT("ID: ${fmtId(o.optLong("id"))}", 12.sp, Px.Sub)
+                if (Mode.online) PT("ID: ${fmtId(o.optLong("id"))}", 12.sp, Px.Sub)
                 // tuş sabit yerde (avatarın altında): unvan sayısı arttıkça aşağı kaymaz
                 Spacer(Modifier.height(8.dp))
                 if (mine) PxButton("Profili Düzenle", Modifier.fillMaxWidth(), icon = "profile", height = 40.dp, size = 14.sp) { edit() }

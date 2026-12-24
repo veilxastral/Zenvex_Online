@@ -57,6 +57,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zenvex.online.ui.Motion.bump
+import com.zenvex.online.ui.Motion.screenIn
 import com.zenvex.online.game.Audio
 import com.zenvex.online.game.GameSession
 import com.zenvex.online.game.Model3D
@@ -79,7 +81,7 @@ fun PxFrame(title: String, icon: String, onBack: () -> Unit, right: @Composable 
             var y = 0f
             while (y < size.height) { drawRect(Color(0x08FFFFFF), Offset(0f, y), Size(size.width, 1f)); y += st }
         }
-        Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp)) {
+        Column(Modifier.fillMaxSize().screenIn().padding(horizontal = 14.dp, vertical = 8.dp)) {
             // başlık şeridi: soldan sağa sönen altın ışık, altta altın vurgu çizgisi; simge kendi gömük yuvasında
             Row(Modifier.fillMaxWidth().height(50.dp).pxPanel(Px.PanelDark)
                 .drawBehind {
@@ -123,7 +125,7 @@ fun PxSlot(item: JSONObject?, size: Dp, selected: Boolean = false, hint: String?
         if (item != null) {
             // V20: araba ve motosiklet anahtar simgesiyle değil kendi görüntüsüyle
             if (item.optString("id").startsWith("veh_")) VehicleImage(item.optString("id"), Modifier.padding(size * 0.1f).fillMaxSize())
-            else SpriteImage("i/${item.optString("id")}", Modifier.padding(size * 0.17f).fillMaxSize())
+            else SpriteImage("i/${item.optString("id")}", Modifier.padding(size * 0.15f).fillMaxSize().bump(item.optString("id") + item.optInt("count")))
             val cd = item.optDouble("cd", 0.0).toFloat()
             val max = item.optDouble("cdmax", 0.0).toFloat()
             if (cd > 0f && max > 0f) {
@@ -266,7 +268,8 @@ internal fun BagView(
             to >= TAB -> cmd("move_page", arrayOf("from" to from, "page" to to - TAB))
             else -> cmd("move", arrayOf("from" to from, "to" to to))
         } ?: return
-        if (!r.ok && r.msg.isNotEmpty()) Toaster.show(r.msg, false) else Audio.play("pickup", 0.6f, 1.2f, bus = Audio.Bus.Ui)
+        if (!r.ok && r.msg.isNotEmpty()) Toaster.show(r.msg, false)
+        else if (to in EQ until VEH) Audio.play("equip", bus = Audio.Bus.Ui) else Audio.play("pickup", 0.6f, 1.2f, bus = Audio.Bus.Ui)
         sel = null; selChest = null
     }
 
@@ -463,6 +466,7 @@ internal fun BagView(
                                 if (equippable || usable || placeable || key) PxButton(when { equippable -> "Kuşan"; placeable -> "Üsse Kur"; key -> "Aracı Çağır"; else -> "Kullan" },
                                     Modifier.fillMaxWidth().tutRect(tutR, "act"), height = 38.dp, size = 14.sp) {
                                     val r = cmd("use", arrayOf("slot" to s)); Toaster.show(r.msg, r.ok); sel = null; refresh()
+                                    if (r.ok && (equippable || placeable)) Audio.play("equip", bus = Audio.Bus.Ui)
                                     // V16: balta/kazma kuşanılınca elde tutmanın faydası bir kez hatırlatılır
                                     if (equippable && r.ok && isTool(item.optString("id"))) Toaster.show("Balta ve kazma yalnız elindeyken ağaca ve kayaya güçlü vurur.")
                                 }

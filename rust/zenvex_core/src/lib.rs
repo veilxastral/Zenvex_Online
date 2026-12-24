@@ -28,7 +28,12 @@ pub mod benches;
 pub mod caravan;
 mod training;
 pub mod net;
+/// oyuncu gibi oynayan bot: yalnız denemede (yayın sürümünde yok)
+#[cfg(feature = "oyuncu")]
+pub mod oyuncu;
 mod vehicles;
+#[cfg(test)]
+mod oyun_testleri;
 mod zombies;
 
 pub use game::{Game, Input};

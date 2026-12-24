@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.GameSession
+import com.zenvex.online.game.Mode
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.PI
@@ -543,7 +544,8 @@ fun ProfileBadge(p: JSONObject, guest: Boolean, modifier: Modifier = Modifier, o
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PT(p.optString("name").ifEmpty { "Misafir" }, 17.sp, Px.Name)
             }
-            if (guest) PT("Hesap Aç · İlerlemen Kaybolmasın", 11.sp, Px.Clan)
+            if (!Mode.online) PT(if (guest) "Adını Seç" else "Sv ${p.optInt("level", 1)}", 12.sp, if (guest) Px.Clan else Px.Sub)
+            else if (guest) PT("Hesap Aç · İlerlemen Kaybolmasın", 11.sp, Px.Clan)
             else PT("ID: ${fmtId(p.optLong("id"))}  ·  Sv ${p.optInt("level", 1)}", 12.sp, Px.Sub)
             val tags = p.optJSONArray("tags")
             if (tags != null && tags.length() > 0) {

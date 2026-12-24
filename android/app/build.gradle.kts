@@ -39,6 +39,7 @@ android {
         versionName = System.getenv("VERSION_NAME") ?: "0.4.0-beta"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         // Arka uç adresleri tek yerde: depo kökündeki backend.properties. Ortam değişkeni varsa o kazanır.
+        buildConfigField("boolean", "ONLINE", "${backend("ONLINE") == "true"}")
         buildConfigField("String", "SB_URL", "\"${backend("SB_URL")}\"")
         // Google ile giriş: OAuth "Web application" istemci kimliği
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${backend("GOOGLE_WEB_CLIENT_ID")}\"")
@@ -120,6 +121,8 @@ val cargoBuild = tasks.register<Exec>("cargoBuild") {
     val args = mutableListOf("cargo", "ndk")
     targets.forEach { args += listOf("-t", it.trim()) }
     args += listOf("-o", jniLibsDir.absolutePath, "build", "--release", "-p", "zenvex_jni")
+    // deneme APK'sı (oyna.yml): oyuncu gibi oynayan bot kütüphaneye girer; yayın derlemesinde bu değişken yoktur
+    if (System.getenv("ZX_OYUNCU") == "1") args += listOf("--features", "oyuncu")
     commandLine(args)
     inputs.dir(rustDir.resolve("zenvex_core/src"))
     inputs.dir(rustDir.resolve("zenvex_jni/src"))

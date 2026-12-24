@@ -43,28 +43,34 @@ object Notifier {
     fun channels(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
-        nm.createNotificationChannel(NotificationChannel(CH_MAIL, "Posta Ve Hediyeler", NotificationManager.IMPORTANCE_DEFAULT))
-        nm.createNotificationChannel(NotificationChannel(CH_DM, "Özel Mesajlar", NotificationManager.IMPORTANCE_HIGH))
-        nm.createNotificationChannel(NotificationChannel(CH_EVENT, "Etkinlik Duyuruları", NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CH_MAIL, I18n.t("Posta Ve Hediyeler"), NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CH_DM, I18n.t("Özel Mesajlar"), NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(CH_EVENT, I18n.t("Etkinlik Duyuruları"), NotificationManager.IMPORTANCE_DEFAULT))
     }
 
     /** Giriş yapılıysa düzenli kontrolü kurar (aynı iş tekrar kurulmaz). */
     fun schedule(ctx: Context) {
         channels(ctx)
         val req = PeriodicWorkRequestBuilder<Worker>(15, TimeUnit.MINUTES)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-            .build()
-        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork("zx_notify", ExistingPeriodicWorkPolicy.KEEP, req)
+        if (Mode.online) req.setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+        WorkManager.getInstance(ctx).run {
+            // iki biçimin işi ayrı adla durur: çevrimdışı olan internet beklemez
+            cancelUniqueWork(if (Mode.online) "zx_notify_yerel" else "zx_notify")
+            enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, req.build())
+        }
     }
 
-    fun cancel(ctx: Context) = WorkManager.getInstance(ctx).cancelUniqueWork("zx_notify")
+    fun cancel(ctx: Context) = WorkManager.getInstance(ctx).cancelUniqueWork(WORK)
+    private val WORK get() = if (Mode.online) "zx_notify" else "zx_notify_yerel"
 
     /** Bir kez sor ve göster (işçi ve test için). */
     fun poll(ctx: Context) {
-        val prefs = ctx.getSharedPreferences("account", Context.MODE_PRIVATE)
+        val prefs = ctx.getSharedPreferences(Account.PREFS, Context.MODE_PRIVATE)
         val key = prefs.getString("key", "") ?: ""
         val id = prefs.getLong("id", -1L)
         if (key.isEmpty() || id < 0) return
+        // işçi uygulama kapalıyken çalışır: dil ve çevrimdışı kayıt henüz açılmamıştır
+        if (GameSession.handle == 0L) { Settings.load(ctx); if (!Mode.online) GameSession.openLocalState(ctx) }
         val np = ctx.getSharedPreferences("notify", Context.MODE_PRIVATE)
         // ilk çalışmada geçmiş birikmiş postalar için bildirim yağmuru olmasın
         val since = np.getLong("since", System.currentTimeMillis())
@@ -79,7 +85,7 @@ object Notifier {
         for (i in 0 until (mails?.length() ?: 0)) {
             val m = mails!!.getJSONObject(i)
             val gift = m.optInt("gems") > 0 || m.optInt("gold") > 0 || m.optInt("items") > 0
-            val title = when (m.optString("kind")) { "event" -> "Etkinlik Ödülü!"; "system" -> "Sistem Mesajı"; else -> if (gift) "Hediye Geldi!" else "Yeni Posta" }
+            val title = when (m.optString("kind")) { "event" -> if (gift) "Etkinlik Ödülü!" else "Duyuru"; "system" -> "Sistem Mesajı"; else -> if (gift) "Hediye Geldi!" else "Yeni Posta" }
             val parts = buildList {
                 if (m.optInt("gems") > 0) add("${m.optInt("gems")} Elmas")
                 if (m.optInt("gold") > 0) add("${m.optInt("gold")} Altın")
@@ -110,14 +116,14 @@ object Notifier {
         val b = NotificationCompat.Builder(ctx, ch)
             .setSmallIcon(R.drawable.ic_notify)
             .setColor(0xFFFFB347.toInt())
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentTitle(I18n.t(title))
+            .setContentText(I18n.t(text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(I18n.t(text)))
             .setAutoCancel(true)
             .setContentIntent(pi)
         if (promo) {
             val off = PendingIntent.getBroadcast(ctx, 1, Intent(ctx, PromoOptOut::class.java).putExtra("id", id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            b.addAction(0, "Bu Duyuruları Kapat", off)
+            b.addAction(0, I18n.t("Bu Duyuruları Kapat"), off)
         }
         runCatching { NotificationManagerCompat.from(ctx).notify(id, b.build()) }
     }

@@ -11,7 +11,9 @@ import org.json.JSONObject
 /** Oyun sunucusu: kendi karakter ilerlemesi ve kendi çevrimiçi dünyası. Şimdilik tek sunucu var. */
 data class GameServer(val id: String, val title: String, val hardcore: Boolean = false)
 
-val SERVERS = listOf(GameServer("n1", "Sunucu #1"))
+private val ONLINE_SERVERS = listOf(GameServer("n1", "Sunucu #1"))
+private val SOLO = listOf(GameServer(LocalServer.SERVER, "Tek Oyunculu"))
+val SERVERS: List<GameServer> get() = if (Mode.online) ONLINE_SERVERS else SOLO
 
 fun serverById(id: String) = SERVERS.firstOrNull { it.id == id } ?: SERVERS[0]
 
@@ -44,12 +46,14 @@ object Account {
 
     val loggedIn: Boolean get() = id.value >= 0 && key.isNotEmpty()
 
+    /** Çevrimdışı oyuncu ayrı durur: çevrimiçi hesabın kimliği ve anahtarı silinmez, sunucu açılınca kaldığı yerden girilir */
+    val PREFS get() = if (Mode.online) "account" else "account_yerel"
     private var appCtx: Context? = null
     private var notifyOn = false
 
     fun init(ctx: Context) {
         appCtx = ctx.applicationContext
-        prefs = ctx.getSharedPreferences("account", Context.MODE_PRIVATE)
+        prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         key = prefs.getString("key", "") ?: ""
         id.value = if (key.isEmpty()) -1L else prefs.getLong("id", -1L)
         name.value = prefs.getString("name", "") ?: ""
@@ -59,6 +63,7 @@ object Account {
     }
 
     private fun persist() {
+        if (!::prefs.isInitialized) return // ekran denemeleri: kayıt yeri yok
         prefs.edit().putLong("id", id.value).putString("key", key).putString("name", name.value).apply()
         // cihaz bildirimleri: giriş yapınca kurulur, çıkışta durur
         val c = appCtx
@@ -269,13 +274,13 @@ object Account {
         if (!loggedIn) { done("Hesap yok"); return }
         status.value = "Bağlanıyor…"
         Supa.rpc("zx_login", auth()) { r ->
-            r.onSuccess { applyProfile(JSONObject(it)); status.value = "Çevrimiçi"; banned.value = null; done(null) }
+            r.onSuccess { applyProfile(JSONObject(it)); status.value = if (Mode.online) "Çevrimiçi" else "Çevrimdışı"; banned.value = null; done(null) }
                 .onFailure { e -> checkBan(e.message); status.value = e.message ?: "Hata"; done(e.message) }
         }
         servers()
     }
 
-    fun servers() = Supa.rpc("zx_servers") { r ->
+    fun servers() = if (!Mode.online) Unit else Supa.rpc("zx_servers") { r ->
         r.onSuccess { s -> runCatching { JSONObject(s) }.getOrNull()?.let { o -> online.clear(); for (k in o.keys()) online[k] = o.optInt(k) } }
     }
 

@@ -47,6 +47,8 @@ object Online {
         val theirsAt: Long = 0,
         /** ben hazırken karşı taraf teklifini değiştirdi: takas tamamlanamaz, iptal edip yeniden başlatılmalı */
         val changedAfterReady: Boolean = false,
+        /** isteği ben gönderdim: karşı taraf kabul edene dek beklenir */
+        val asked: Boolean = false,
     )
 
     val status = mutableStateOf("Çevrimdışı")
@@ -122,6 +124,7 @@ object Online {
     /** Seçili sunucunun kanalına bağlanır (zaten bağlıysa yalnızca kimliği günceller). */
     fun start(playerName: String, playerTag: String) {
         name = playerName; tag = playerTag
+        if (!Mode.online) { serverId = GameSession.server.value.id; uid = "a${Account.id.value}"; status.value = "Çevrimdışı"; return }
         if (!Integrity.ok) { status.value = Integrity.reason; return }
         val sid = GameSession.server.value.id
         val me = if (Account.loggedIn) "a${Account.id.value}" else guestId()
@@ -285,7 +288,7 @@ object Online {
             // fısıltı: yalnız alıcı görür (Genel sekmesinde [Fısıltı] etiketiyle)
             "w" -> if (p.optString("to") == me) addLine(ChatLine("global", p.optString("n", "?"), p.optString("m").take(140), "Fısıltı", false, System.currentTimeMillis(),
                 p.optInt("av", -1), p.optString("fr"), p.optString("u")))
-            "treq" -> if (p.optString("to") == me) main.post { tradeRequest.value = p.optString("u") to p.optString("n", "Oyuncu") }
+            "treq" -> if (p.optString("to") == me) main.post { onTradeRequest(p.optString("u"), p.optString("n", "Oyuncu")) }
             "tr" -> if (p.optString("to") == me) main.post { onTradeMsg(p) }
         }
     }
@@ -547,7 +550,22 @@ object Online {
         if (Session.state.value != Session.State.Live) { system("Takas için çevrimiçi olmalısın"); return }
         c.send("treq", JSONObject().put("to", other).put("u", uid).put("n", name))
         openTrade(other, synchronized(remotes) { remotes[other]?.name ?: "Oyuncu" })
+        trade.value = trade.value?.copy(asked = true)
         system("Takas isteği gönderildi")
+    }
+
+    /** Gelen istek 30 sn ekranda kalır; o sırada başkasıyla takastaysan istek kendiliğinden geri çevrilir. */
+    private fun onTradeRequest(from: String, n: String) {
+        if (trade.value.let { it != null && it.other != from }) { refuse(from); return }
+        val req = from to n
+        tradeRequest.value = req
+        main.postDelayed({ if (tradeRequest.value === req) declineTrade() }, 30_000)
+    }
+
+    /** İsteyenin ekranı beklemede kalmasın: takas açılmadan iptal bildirilir */
+    private fun refuse(other: String) {
+        channel?.send("tr", JSONObject().put("to", other).put("u", uid).put("sid", sid(uid, other)).put("tid", 0).put("items", JSONArray())
+            .put("ok", false).put("cancel", true))
     }
 
     /** Kabul eden taraf takası sunucuda açar ve numarayı karşıya yollar. */
@@ -556,12 +574,16 @@ object Online {
         tradeRequest.value = null
         openTrade(u, n)
         Trade.open(u) { tid ->
+            if (tid <= 0) { cancelTrade(); return@open }
             trade.value = trade.value?.copy(tid = tid)
             sendOffer()
         }
     }
 
-    fun declineTrade() { tradeRequest.value = null }
+    fun declineTrade() {
+        tradeRequest.value?.let { (u, _) -> refuse(u) }
+        tradeRequest.value = null
+    }
 
     private fun openTrade(other: String, otherName: String) {
         myItems = emptyList(); myOk = false
@@ -577,9 +599,16 @@ object Online {
     }
 
     private fun onTradeMsg(p: JSONObject) {
+        // isteyen vazgeçti: ekrandaki istek kalkar
+        if (p.optBoolean("cancel") && tradeRequest.value?.first == p.optString("u")) tradeRequest.value = null
         val t = trade.value ?: return
         if (p.optString("sid") != t.sid) return
-        if (p.optBoolean("cancel")) { Trade.cancel(t.tid); trade.value = null; system("Takas iptal edildi"); return }
+        if (p.optBoolean("cancel")) { 
+            Trade.cancel(t.tid); trade.value = null; myOk = false
+            val m = if (t.tid == 0L) "${t.otherName} takası kabul etmedi" else "Takas iptal edildi"
+            system(m); com.zenvex.online.ui.Toaster.show(m, false)
+            return
+        }
         val arr = p.optJSONArray("items") ?: JSONArray()
         val theirs = (0 until arr.length()).map { arr.getJSONObject(it).let { o -> TradeItem(o.optString("id"), o.optInt("n", 1), dur = o.optInt("dur", 1000)) } }
         val tid = if (t.tid == 0L) p.optLong("tid") else t.tid

@@ -1,86 +1,246 @@
 # Görsel Listesi 2027
 
-Oyunun görsellerinin tamamı tarandı (22 Aralık 2026). Zorunlu eksik yok: aşağıdakilerin hepsinin yerinde şu an kodla
-çizilen ya da ödünç bir görsel duruyor. Görsel gelince kod değişmeden yerine geçer. Bu belge 28 ve 29 numaralı belgelerin
-bekleyen bölümlerinin yerini alır.
+24 Aralık 2026'da yeniden yazıldı: sıra **en zayıftan** başlar. Zorunlu eksik yok; aşağıdakilerin hepsinin yerinde şu an oyunun kendi
+çizimlerinden büyütülmüş, uyarlanmış ya da kodla çizilen bir görsel duruyor. Görsel gelince kod değişmeden yerine geçer.
 
-**Tam olanlar:** 29 düşman türü (her biri duruş, yürüyüş, saldırı, yaralanma, ölüm: yön başına 24-51 kare), Magma titanı (nefes ve yere
-vuruş dahil), 3 köpek, 4 kahraman ve 9 NPC (3B model), 18 silah modeli, 8 bölge, 46 zemin dokusu, 37 ses, etkinlik eşyaları.
+**Bu listeden çıkanlar:** taş ve demir balta, taş ve demir kazma, tekerlek, motor, iki gövde, motosiklet ve araba simgesi. Onların asıl
+çizimi oyunda var. Helikopter pisti, sokak lambası, varil, tezgâh ve dikey duvar da oyunun kendi çizimlerinden düzeltildi.
 
-**Nasıl gönderilir:** dosya adını tablodaki gibi ver, hepsini tek tek ya da toplu gönder. Yeşil zemini ben temizler,
-boyutlandırır, yerine koyarım. En az 1024×1024.
+**Nasıl gönderilir:** dosya adını tablodaki gibi ver, hepsini tek tek ya da toplu gönder. Yeşil (yeşil eşyada mor) zemini ben temizler, boyutlandırır, yerine
+koyarım. En az 1024×1024. Her istem olduğu gibi kopyalanabilir.
 
-Her istem olduğu gibi kopyalanabilir.
+## 1. En zayıf: küçük çizilmiş 42 eşya simgesi
 
-## 1. Öncelikli: 10 eşya simgesi
+Bunların aslı 23-41 piksel. Kodla büyütülüp keskinleştirildi, yine de 128-192 piksellik silah ve zırh simgelerinin yanında ayrıntısız kalıyor.
+Sıra, oyuncunun en çok gördüğünden başlar: iksir ve ilaçlar, para, sık toplanan malzemeler.
 
-Bu eşyalar şu an başka bir eşyanın simgesiyle görünüyor. Oyuncunun en çok göreceği eksik budur.
-
-### 1. Taş Balta (`t_axe_stone`), şu an: taş simgesi
+### 1. Can İksiri (`potion_heal`), aslı 28 piksel
 ```
-a primitive survival hatchet: a knapped grey flint head tied with leather cord to a rough wooden handle, diagonal, head at the top right. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+a small round glass flask of glowing crimson healing liquid with rising bubbles, cork stopper tied with twine. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-### 2. Demir Balta (`t_axe_iron`), şu an: bıçak simgesi
+### 2. Hız İksiri (`potion_speed`), aslı 28 piksel
 ```
-a forged iron felling axe with a worn steel edge, dark oak handle wrapped in leather, diagonal, head at the top right. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### 3. Taş Kazma (`t_pick_stone`), şu an: taş simgesi
-```
-a primitive survival pickaxe: a long pointed grey stone head lashed with rope to a crooked wooden handle, diagonal. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+a slim faceted glass vial of swirling bright cyan liquid, silver cap, a tiny wind swirl inside. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-### 4. Demir Kazma (`t_pick_iron`), şu an: hurda simgesi
+### 3. Güç İksiri (`potion_power`), aslı 28 piksel
 ```
-a heavy iron mining pickaxe, two sharp points with bright worn tips, thick wooden handle with an iron collar, diagonal. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### 5. Tekerlek (`v_wheel`), şu an: dişli simgesi
-```
-an off-road car wheel with a thick muddy tire tread and a rusty steel rim with five bolts, three-quarter view. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+a squat heavy glass bottle of burning orange liquid with a flame-like core, iron bands around the glass. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-### 6. Motor (`v_engine`), şu an: elektronik simgesi
+### 4. İlk Yardım Kiti (`medkit`), aslı 27 piksel
 ```
-a salvaged car engine block with belts, a small fan, copper pipes and an oil stain, three-quarter view. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### 7. Motosiklet Şasisi (`v_frame_moto`), şu an: hurda simgesi
-```
-a bare motorcycle frame without wheels or engine, rusty red tubes, handlebar and fork attached, side view. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+a dented red metal first aid case with a white cross plate, two steel latches and a worn leather handle, three-quarter view. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-### 8. Araba Şasisi (`v_frame_car`), şu an: hurda simgesi
+### 5. Bandaj (`bandage`), aslı 28 piksel
 ```
-a bare off-road car chassis without wheels or body panels, roll cage tubes, seat rails and steering column, three-quarter view. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### 9. Motosiklet (`veh_moto`), şu an: paslı anahtar simgesi
-```
-a post-apocalyptic scrambler motorcycle with saddle bags, spiked front plate and a round headlight, side three-quarter view. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+a thick roll of off-white gauze bandage, loose end hanging, a small safety pin. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-### 10. Araba (`veh_car`), şu an: paslı anahtar simgesi
+### 6. Konserve (`food`), aslı 28 piksel
 ```
-a post-apocalyptic armored off-road car with a roof rack, welded window grilles and a bull bar, three-quarter view. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-## 2. Öncelikli: 4 ana menü düğmesi
-
-### 1. `btn_shop`
-```
-A pixel-art market stall icon: wooden counter with a striped red and cream awning, a small coin pouch and a glowing gem on the counter. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+an opened tin can of beans with a bent lid, torn paper label without letters, a spoon inside. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-### 2. `btn_skills`
+### 7. Enerji İçeceği (`energy`), aslı 28 piksel
+```
+a crushed-edge slim aluminium energy drink can, blue and yellow lightning stripe without letters, condensation drops. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 8. Panzehir (`antidote`), aslı 28 piksel
+```
+a glass injection ampoule of bright green serum in a small leather holder with a syringe. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #FF00FF magenta background
+```
+
+### 9. Benzin (`fuel`), aslı 40 piksel
+```
+a battered red metal jerry can with a black spout and a fuel stain down one side. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 10. Altın (`coin`), aslı 25 piksel
+```
+a thick worn gold coin with a skull relief, bright rim highlight. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 11. Elmas (`gem`), aslı 23 piksel
+```
+a brilliant cut cyan diamond with sharp facets and a white sparkle. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 12. Odun (`wood`), aslı 40 piksel
+```
+three chopped logs tied with rope, pale cut ends showing rings. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 13. Taş (`stone`), aslı 35 piksel
+```
+a pile of three rough grey rocks with sharp chipped faces. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 14. Kumaş (`cloth`), aslı 40 piksel
+```
+a folded piece of torn beige cloth with loose threads. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 15. Deri (`leather`), aslı 40 piksel
+```
+a rolled brown leather hide with rough stitched edge. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 16. Paslı Metal (`scrap`), aslı 40 piksel
+```
+a small heap of rusty scrap metal: bent plate, bolt and pipe piece. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 17. Kemik (`bone`), aslı 29 piksel
+```
+two crossed old bones, cracked and yellowed. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 18. İp (`rope`), aslı 29 piksel
+```
+a coiled hemp rope with a frayed end. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 19. Dişli (`gear`), aslı 28 piksel
+```
+a heavy steel gear wheel with oil in its teeth, a smaller brass gear behind it. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 20. Pil (`battery`), aslı 29 piksel
+```
+a chunky car battery with corroded copper terminals and a red cable stub. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 21. Elektronik Parça (`electronics`), aslı 40 piksel
+```
+a broken green circuit fragment with a small chip, resistors and copper wire. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #FF00FF magenta background
+```
+
+### 22. Reçine (`resin`), aslı 35 piksel
+```
+a translucent amber lump of tree resin with a tiny trapped insect. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 23. Toksik Öz (`toxic`), aslı 34 piksel
+```
+a glass jar of glowing poisonous green slime, bubbles, a wired lid. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #FF00FF magenta background
+```
+
+### 24. Karanlık Kristal (`dark_crystal`), aslı 38 piksel
+```
+a jagged cluster of dark violet crystal shards with an inner glow. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 25. Titan Parçası (`titan_shard`), aslı 40 piksel
+```
+a cracked black volcanic rock shard with molten orange veins. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 26. Buz Kristali (`ice_shard`), aslı 38 piksel
+```
+a sharp cluster of pale blue ice crystals with frost. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 27. Kömür (`charcoal`), aslı 36 piksel
+```
+three pieces of black charcoal with faint red ember edges. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 28. Yanık Reçine (`scorched_resin`), aslı 36 piksel
+```
+a burnt dark amber resin lump with glowing cracks and soot. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 29. Akrep Zehri (`scorpion_venom`), aslı 35 piksel
+```
+a small glass vial of yellow-green venom next to a curved scorpion stinger. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #FF00FF magenta background
+```
+
+### 30. Kurutulmuş Deri (`dried_hide`), aslı 38 piksel
+```
+a stretched sun-dried tan hide with lacing holes on the edge. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 31. Bataklık Yosunu (`swamp_moss`), aslı 37 piksel
+```
+a wet clump of dark green swamp moss with hanging strands and a tiny mushroom. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #FF00FF magenta background
+```
+
+### 32. Bataklık Demiri (`bog_iron`), aslı 34 piksel
+```
+a rough reddish-brown iron ore lump with metallic flecks and mud. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 33. Askerî Devre Kartı (`circuit_board`), aslı 34 piksel
+```
+a rugged military circuit board in an olive metal frame with a gold chip. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #FF00FF magenta background
+```
+
+### 34. Barut Kesesi (`powder_pouch`), aslı 36 piksel
+```
+a small leather pouch tied with cord, black gunpowder spilling out. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 35. Altın Saat (`gold_watch`), aslı 40 piksel
+```
+an ornate gold pocket watch with a cracked glass and a short chain. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 36. Paslı Anahtar (`rusty_key`), aslı 39 piksel
+```
+a large rusty old key with an ornate bow. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 37. Ahşap Sandık (`chest_wood`), aslı 41 piksel
+```
+a sturdy wooden storage chest with rope handles, closed, three-quarter view. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 38. Demir Sandık (`chest_iron`), aslı 41 piksel
+```
+a riveted iron storage chest with a heavy lock, three-quarter view. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 39. Askerî Sandık (`chest_military`), aslı 41 piksel
+```
+an olive drab military crate with steel corners and latches, no letters, three-quarter view. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 40. Basit Çanta (`bag_basic`), aslı 41 piksel
+```
+a small patched canvas backpack with one leather strap. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 41. Polis Çantası (`bag_police`), aslı 41 piksel
+```
+a dark navy tactical backpack with side pouches, no letters. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 42. Askerî Çanta (`bag_military`), aslı 41 piksel
+```
+a large olive camouflage rucksack with a rolled mat on top. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+## 2. Menü düğmeleri
+
+`btn_skills` ve `btn_chars` çevrimdışı sürümde de görünür. `btn_shop` ve `btn_crate` çevrimiçi sürümle geri gelir, acele değil.
+
+### 1. `btn_skills`
 ```
 A pixel-art skill tree icon: a small glowing golden tree whose branches end in four colored orbs (red, blue, green, yellow), a faint rune circle at its roots. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-### 3. `btn_chars`
+### 2. `btn_chars`
 ```
 A pixel-art character select icon: three hero silhouettes in a row (the middle one in front, taller), a purple glowing aura behind them, one wearing a hood, one with a bandana. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### 3. `btn_shop`
+```
+A pixel-art market stall icon: wooden counter with a striped red and cream awning, a small coin pouch and a glowing gem on the counter. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
 ### 4. `btn_crate`
@@ -88,9 +248,19 @@ A pixel-art character select icon: three hero silhouettes in a row (the middle o
 A pixel-art diamond chest icon: a dark blue steel chest with silver trim, lid slightly open, brilliant cyan diamonds spilling and glowing from inside. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-## 3. Öncelikli: 4 dünya nesnesi
+## 3. Dünya nesneleri
 
-Bunlar yerinde duruyor ama eski, düz bir çizimden kalma; yanlarındaki piksel nesnelerin tarzına uymuyor.
+`grass0` ve `reeds0` bulanık kaldı. Öbür dördünün yerinde artık oyunun kendi çiziminden uyarlanmış nesne var; yenisi gelirse daha iyi durur.
+
+### `grass0` (Ot öbeği)
+```
+a small tuft of wild grass with a few bent dry blades, high quality detailed pixel-art style game sprite, isometric three-quarter view, crisp edges, dark outline, rich hue-shifted shading, light from the top-left, post-apocalyptic survival game, centered single object, no text, no watermark, no shadow on the background, flat solid #FF00FF magenta background
+```
+
+### `reeds0` (Saz öbeği)
+```
+a small cluster of swamp cattail reeds with brown heads and thin leaves, high quality detailed pixel-art style game sprite, isometric three-quarter view, crisp edges, dark outline, rich hue-shifted shading, light from the top-left, post-apocalyptic survival game, centered single object, no text, no watermark, no shadow on the background, flat solid #FF00FF magenta background
+```
 
 ### `stall` (Pazar tezgâhı): başlangıç kampının tam girişinde, oyuncunun gördüğü ilk nesnelerden
 ```
@@ -112,7 +282,121 @@ a dented orange plastic traffic barrel with two dirty white reflective bands, sc
 a ruined brick wall segment seen from its narrow end running away from the viewer, mossy broken bricks and a rusty corrugated metal patch, matching a mossy red brick ruin wall. high quality detailed pixel-art style game sprite, isometric three-quarter view, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, worn post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no people, no watermark, no shadow on the background, flat solid #00FF00 green background
 ```
 
-## 4. İsteğe bağlı: 12 sezon çerçevesi
+## 4. İsteğe bağlı: 22 yetenek ağacı simgesi
+
+Şu an kodla çizilen simgeler var.
+
+### `skill_meleeflat`
+```
+A pixel-art skill icon: a steel sword with a glowing upward arrow above it, blue and steel accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_fistpct`
+```
+A pixel-art skill icon: a clenched fist with a shock ring around it, red and orange accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_dmgpct`
+```
+A pixel-art skill icon: a burning red impact star, red and orange accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_crit`
+```
+A pixel-art skill icon: a skull with a target reticle, glowing center, red and orange accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_stun`
+```
+A pixel-art skill icon: a dazed head with stars circling above it, red and orange accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_lifesteal`
+```
+A pixel-art skill icon: a dripping blood drop with red light flowing into it, green and pink accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_bladepct`
+```
+A pixel-art skill icon: two crossed knives, blue and steel accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_reach`
+```
+A pixel-art skill icon: a long spear tip with range arrows, blue and steel accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_atkspeed`
+```
+A pixel-art skill icon: a sword with speed lines behind it, blue and steel accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_critdmg`
+```
+A pixel-art skill icon: an exploding red star with a crack inside, red and orange accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_hpflat`
+```
+A pixel-art skill icon: a large heart with a plus sign on it, green and pink accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_dmgtaken`
+```
+A pixel-art skill icon: a shield with a downward arrow on it, green and pink accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_reflect`
+```
+A pixel-art skill icon: a mirrored shield bouncing a beam of light back, green and pink accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_blastres`
+```
+A pixel-art skill icon: a shield standing against an explosion with smoke, green and pink accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_regen`
+```
+A pixel-art skill icon: a heart with circular arrows turning around it, green and pink accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_lastbreath`
+```
+A pixel-art skill icon: a cracked heart with golden light coming out of it, green and pink accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_dodge`
+```
+A pixel-art skill icon: two overlapping half-transparent silhouettes sidestepping, yellow and cyan accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_speed`
+```
+A pixel-art skill icon: a winged boot, yellow and cyan accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_rollcd`
+```
+A pixel-art skill icon: a circular arrow with a small clock, yellow and cyan accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_stamina`
+```
+A pixel-art skill icon: a lightning bolt energy gauge, yellow and cyan accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_iframe`
+```
+A pixel-art skill icon: a glowing white ghost-like silhouette, yellow and cyan accents. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+### `skill_core`
+```
+A pixel-art tree root icon: a glowing white-gold crystal core with four colored rays (red, blue, green, yellow) radiating outward. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+```
+
+## 5. İsteğe bağlı: 12 sezon çerçevesi
 
 Çerçeveler şu an sezon renkleriyle kodla çiziliyor. Görsel gelirse o kullanılır, hareketli efekt üstünde kalır.
 **Ortası yeşil kalmalı** (oraya oyuncu fotoğrafı gelir). Sıra acele değil: her biri kendi ayından önce yeter.
@@ -177,128 +461,44 @@ mossy black bog wood with twisted roots, small teal fireflies and hanging swamp 
 midnight blue steel with golden stars, a clock face crest at the top center showing no numbers. square game avatar frame border, high quality detailed pixel-art style, thick ornate border only, the whole center is empty flat solid #00FF00 green, the outside is flat solid #00FF00 green, symmetrical, border thickness about 12 percent, bold dark outline, light from the top-left, no text, no letters, no numbers, no watermark
 ```
 
-## 5. İsteğe bağlı: oyun logosu (`logo_wordmark`)
+## 6. İsteğe bağlı: oyun logosu (`logo_wordmark`)
 
 Şu an yazıyla çiziliyor. Görsel üretenler yazıyı bozabildiği için harfleri kontrol et.
 ```
 game title logo, the words "ZENVEX ONLINE" in heavy cracked metal pixel-art letters, orange ember glow from inside the cracks, claw scratch across the letters, wide horizontal composition, bold dark outline, no other text, flat solid #00FF00 green background
 ```
 
-## 6. İsteğe bağlı: 22 yetenek ağacı simgesi
+## 7. İsteğe bağlı: 4 zemin dokusu
 
-Şu an kodla çizilen simgeler var.
+Izgara gibi tekrar eden 15 zemin, 24 Aralık turunda kendi parçalarından yeniden dizildi; tekrar kalmadı sayılır. Yeni çizim gelirse çeşit artar.
 
-### `skill_meleeflat`
-```
-A pixel-art skill icon: düz yakın dövüş hasarı: bir kılıç ve üstünde parlayan yukarı ok, mavi/çelik renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
+Aynı adla `assets/v2/ground/<ad>.webp` olur, 512×512, yeşil zemin yok, dört kenarı birbirine uymalı.
 
-### `skill_fistpct`
+### `g_bswamp_alt`
+Kara Bataklık suyu.
 ```
-A pixel-art skill icon: yumruk hasarı yüzdesi: kapalı bir yumruk, çevresinde şok halkası, kırmızı/turuncu renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+murky dark teal swamp water with tiny scattered lily pads, thin reeds and faint irregular ripples, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
 ```
 
-### `skill_dmgpct`
+### `g_city_main`
+Banliyö asfaltı.
 ```
-A pixel-art skill icon: toplam hasar yüzdesi: kırmızı alevli bir hasar yıldızı, kırmızı/turuncu renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_crit`
-```
-A pixel-art skill icon: kritik vuruş şansı: hedef işaretli kafatası, ortası parlıyor, kırmızı/turuncu renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+worn dark blue-gray cracked asphalt without any road markings, fine cracks, small weeds in the cracks, scattered grit, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
 ```
 
-### `skill_stun`
+### `g_harbor_alt`
+Donmuş Liman buzu.
 ```
-A pixel-art skill icon: sersemletme: başının çevresinde dönen yıldızlar olan bir kafa, kırmızı/turuncu renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_lifesteal`
-```
-A pixel-art skill icon: can çalma: damlayan kan damlası ve içine akan kırmızı ışık, yeşil/pembe renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+pale blue frozen harbor ice with thin irregular cracks of different lengths, light snow dusting, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
 ```
 
-### `skill_bladepct`
+### `g_desert_alt`
+Çöl Otoyolu kurumuş toprağı.
 ```
-A pixel-art skill icon: kesici silah hasarı: çapraz iki bıçak, mavi/çelik renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_reach`
-```
-A pixel-art skill icon: menzil: uzayan bir mızrak ucu ve menzil okları, mavi/çelik renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
+dried cracked red desert clay with irregular plates of many sizes, sand in the gaps, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
 ```
 
-### `skill_atkspeed`
-```
-A pixel-art skill icon: saldırı hızı: bir kılıç ve arkasında hız çizgileri, mavi/çelik renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_critdmg`
-```
-A pixel-art skill icon: kritik hasar: patlayan kırmızı yıldız ve içinde çatlak, kırmızı/turuncu renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_hpflat`
-```
-A pixel-art skill icon: ekstra can: büyük bir kalp, üstünde artı işareti, yeşil/pembe renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_dmgtaken`
-```
-A pixel-art skill icon: alınan hasarı azaltma: bir kalkan, üstünde aşağı ok, yeşil/pembe renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_reflect`
-```
-A pixel-art skill icon: hasar yansıtma: yansıtan aynalı bir kalkan, geri sekmiş ışık, yeşil/pembe renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_blastres`
-```
-A pixel-art skill icon: patlama direnci: patlamaya karşı duran kalkan ve duman, yeşil/pembe renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_regen`
-```
-A pixel-art skill icon: can yenilenmesi: kalp ve çevresinde dönen yeşil oklar, yeşil/pembe renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_lastbreath`
-```
-A pixel-art skill icon: son nefes (ölümden dönme): çatlak kalp ve içinden çıkan altın ışık, yeşil/pembe renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_dodge`
-```
-A pixel-art skill icon: kaçınma: yarı saydam iki ardışık siluet, yana kayma, sarı/camgöbeği renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_speed`
-```
-A pixel-art skill icon: hareket hızı: kanatlı bir bot, sarı/camgöbeği renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_rollcd`
-```
-A pixel-art skill icon: yuvarlanma bekleme süresi: dönen bir ok halkası ve küçük saat, sarı/camgöbeği renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_stamina`
-```
-A pixel-art skill icon: dayanıklılık: bir şimşek / enerji göstergesi, sarı/camgöbeği renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_iframe`
-```
-A pixel-art skill icon: yuvarlanmada dokunulmazlık: hayalet gibi parlayan beyaz siluet, sarı/camgöbeği renk vurgusu. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-### `skill_core`
-```
-A pixel-art tree root icon: a glowing white-gold crystal core with four colored rays (red, blue, green, yellow) radiating outward. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
-```
-
-## 7. En son: yönetici paneli (oyuncular görmez)
+## 8. En son: yönetici paneli (oyuncular görmez)
 
 ### `admin_nav_home`
 ```

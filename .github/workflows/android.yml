@@ -4,6 +4,8 @@ name: Android APK
 
 on:
   push:
+    # yalnız ana dal sürüm yayınlar (deneme dalları "latest" etiketini taşımasın)
+    branches: [main]
     paths-ignore:
       - "docs/**"
       - "**/*.md"
@@ -121,18 +123,29 @@ jobs:
           git tag -f latest
           git push -f origin latest
 
+      # Son çevrimiçi sürüm (0.5.20) sayfada kalır: çevrimiçi hesabı olanlar onunla girebilir. Öteki eski APK'lar silinir.
+      - name: Eski derlemeleri kaldır
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest --json assets --jq '.assets[].name' | grep -v '^ZenvexOnline-0\.5\.20-beta\.apk$' | while read -r n; do
+            gh release delete-asset latest "$n" --yes
+          done || true
+
       - name: Sürüm sayfasına yükle
         uses: ncipollo/release-action@v1
         with:
           tag: latest
           name: "Zenvex Online — son derleme (0.5.${{ github.run_number }})"
           body: |
-            Telefonuna kurmak için aşağıdaki **ZenvexOnline-0.5.${{ github.run_number }}.apk** dosyasına dokun.
+            Telefonuna kurmak için aşağıdaki **ZenvexOnline-0.5.${{ github.run_number }}-beta.apk** dosyasına dokun.
             İlk kurulumda "Bilinmeyen kaynaklardan yüklemeye izin ver" demen gerekebilir.
+
+            Bu sürüm **internetsiz** oynanır. **ZenvexOnline-0.5.20** son çevrimiçi sürümdür; ikisi aynı uygulamadır, biri öbürünün yerine kurulur.
             Dal: `${{ github.ref_name }}` · Commit: `${{ github.sha }}`
           artifacts: dist/*.apk
           allowUpdates: true
-          removeArtifacts: true
+          removeArtifacts: false
           replacesArtifacts: true
           prerelease: true
           makeLatest: true
@@ -185,3 +198,37 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: bash .github/scripts/publish_shots.sh artifacts ekranlar-api${{ matrix.api }}
+
+  # Telefona inen APK'nın kendisi (küçültülmüş yayın sürümü) uçak kipinde açılıp oynanır
+  yayin-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 35]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: ZenvexOnline-apk, path: dist }
+      - name: KVM aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Yayın APK'sını oyna
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096
+          script: python3 .github/scripts/yayin_dene.py
+      - name: Görüntüleri dala koy
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish_shots.sh artifacts ekranlar-yayin-api${{ matrix.api }}

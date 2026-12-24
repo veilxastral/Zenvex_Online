@@ -11,6 +11,9 @@ use crate::world;
 use serde_json::{json, Value};
 
 const NEAR: f32 = 150.0;
+/// NPC ile işlem mesafesi: ekranda NPC'ye 300 px'ten dokununca konuşma açılır (GameView); açılan pencerede yapılan iş de
+/// o mesafeden yapılabilmeli (eskiden satın alma ve onarım geri çevriliyordu)
+pub(crate) const TALK_NEAR: f32 = 320.0;
 pub const DOCTOR_PRICE: u32 = 20;
 pub const MECHANIC_PRICE: u32 = 30;
 
@@ -193,7 +196,7 @@ impl Game {
     /// Belirli türde bir NPC'ye yakın mı (konuşma mesafesi)
     pub(crate) fn near_npc(&self, kind: u8) -> bool {
         let (px, py) = (self.player.x, self.player.y);
-        self.npcs.iter().any(|n| n.kind == kind && (n.x - px).hyp(n.y - py) < crate::game::m(4.0))
+        self.npcs.iter().any(|n| n.kind == kind && (n.x - px).hyp(n.y - py) < TALK_NEAR)
     }
 
     pub(crate) fn buy_price(&self, base: u32) -> u32 {
@@ -690,6 +693,17 @@ impl Game {
             }
             "craft" => self.craft(int("i"), v["n"].as_u64().unwrap_or(1).clamp(1, 50) as u32),
             "buy" => self.buy(int("i"), v["n"].as_u64().unwrap_or(1).clamp(1, 240) as u32),
+            // gece yarısı (Türkiye saati) oyun açıkken geçilince günlük/haftalık görevler yenilenir
+            "set_day" => {
+                let d = int("day") as u32;
+                if d > self.day_index {
+                    self.day_index = d;
+                    self.progress.ensure_dailies(d);
+                    self.msg("Yeni gün! Günlük görevler yenilendi.");
+                }
+                Ok(String::new())
+            }
+            "sell" if !self.near_merchant() => Err("Tüccar Marco'nun kamyonetinin yanına git".into()),
             "sell" => self.sell(int("slot"), v["n"].as_u64().map(|n| n as u32)),
             // dayanıklılık onarımı (tezgâhta ya da Tamirci Viktor'un yanında): slot, kuşanılan yuva ya da hepsi
             "repair" => self.repair(v["slot"].as_i64(), v["eq"].as_str(), v["all"].as_bool().unwrap_or(false)),
@@ -896,6 +910,7 @@ impl Game {
             "dog_up" => self.dog_upgrade(int("stat")),
             "set_rules" => {
                 self.hardcore = v["hardcore"].as_bool().unwrap_or(false);
+                self.solo = v["solo"].as_bool().unwrap_or(false);
                 Ok(String::new())
             }
             "pickup_bench" => self.pickup_bench(),
@@ -1117,6 +1132,9 @@ impl Game {
             ItemKind::Consumable => {}
             _ if d.id == "fuel" => {
                 let vi = self.player.vehicle.ok_or("Önce bir araca bin")?;
+                if self.vehicles[vi].fuel >= 99.0 {
+                    return Err("Depo zaten dolu".into());
+                }
                 self.vehicles[vi].fuel = (self.vehicles[vi].fuel + 50.0).min(100.0);
             }
             _ => return Err("Bu eşya kullanılamaz".into()),
@@ -1128,6 +1146,14 @@ impl Game {
         // öğretici "Cepten Kullan" adımı: canı dolu oyuncu da bandajı kullanabilsin (yoksa adım tamamlanamıyordu)
         let tutorial = self.story_goal_active(crate::story::Goal::Use(d.id));
         let p = &mut self.player;
+        if matches!(d.id, "food" | "frozen_fish") && p.food_t > 1.0 {
+            return Err("Önce yediğini bitir".into());
+        }
+        // kullanma efekti ve sesi eşyaya göre (Kotlin "potion")
+        let kind = match d.id {
+            "potion_heal" => 0, "potion_speed" => 1, "potion_power" => 2, "food" => 3, "frozen_fish" => 4, "energy" => 5,
+            "antidote" => 6, "fuel" => 7, "bandage" => 8, _ => 9,
+        };
         match d.id {
             "bandage" | "medkit" => {
                 if p.hp >= max_hp && !tutorial {
@@ -1171,12 +1197,12 @@ impl Game {
                     1 => p.speed_t = 30.0,
                     _ => p.power_t = 20.0,
                 }
-                self.events.push(Event::Potion { kind: k as u8 });
             }
             "fuel" => {}
             _ => return Err("Bu eşya kullanılamaz".into()),
         }
         self.progress.inv.remove(s.item as usize, 1);
+        self.events.push(Event::Potion { kind, item: s.item });
         if d.id != "fuel" {
             self.play_pose(crate::game::A_DRINK, 0.8);
         }
@@ -1259,13 +1285,15 @@ impl Game {
         ((base as f32) * k).floor().max(1.0) as u32
     }
 
-    /// Onarım bedeli: değerinin yarısı × eksik can oranı (en az 1 altın)
+    /// Onarım bedeli: değerinin dörtte biri × eksik can oranı (en az 1 altın).
+    /// Yarısıyken 25. seviyeden sonra onarım, satıştan kazanılanın hepsini götürüyor, oyuncu her seviyede yoksullaşıp
+    /// kırık silahla kalıyordu (94 saatlik denemede satış +47.379, onarım -48.474 altın).
     pub(crate) fn repair_cost(item: usize, dur: u16) -> u32 {
         let missing = crate::inventory::DUR_FULL.saturating_sub(dur) as f32 / crate::inventory::DUR_FULL as f32;
         if missing <= 0.0 {
             return 0;
         }
-        ((ITEMS[item].value as f32) * 0.5 * missing).ceil().max(1.0) as u32
+        ((ITEMS[item].value as f32) * 0.25 * missing).ceil().max(1.0) as u32
     }
 
     /// Onarım: tezgâh başında ya da Tamirci Viktor'un yanında. slot → çantadaki eşya, eq → kuşanılan yuva, all → hepsi.
@@ -1334,7 +1362,7 @@ impl Game {
                 self.progress.inv.slots[slot] = None;
             }
         }
-        self.progress.add_gold(price);
+        self.earn_gold(price);
         self.story_event(crate::story::Ev::Ping("sell"));
         Ok(format!(
             "{n}× {} satıldı (+{price} altın)",

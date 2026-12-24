@@ -42,10 +42,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        hideBars()
         // otomatik gösterim yalnız hata ayıklama sürümünde (yayın sürümünde çevrimdışı oynamaya kapı açmasın);
         // GameSession.init'ten önce: gösterim komutları (hile) yalnız bu bayrakla açılır
         com.zenvex.online.ui.Demo.on = BuildConfig.DEBUG && intent?.getBooleanExtra("demo", false) == true
@@ -80,7 +77,7 @@ class MainActivity : ComponentActivity() {
             Box(Modifier.fillMaxSize().background(Pal.Bg)) {
                 val reset = {
                     GameSession.resetSave()
-                    Toaster.show("Bu sunucudaki ilerleme silindi.", false); go(Screen.Lobby)
+                    Toaster.show(if (com.zenvex.online.game.Mode.online) "Bu sunucudaki ilerleme silindi." else "İlerleme silindi, baştan başlıyorsun.", false); go(Screen.Lobby)
                 }
                 AnimatedContent(screen, transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(200)) }, label = "screen") { s ->
                     when (s) {
@@ -97,6 +94,7 @@ class MainActivity : ComponentActivity() {
                 ToastHost()
             }
         }
+        com.zenvex.online.game.Deneme.basla(this) // yalnız deneme derlemesinde iş yapar
     }
 
     /** Sistem belleği azalınca: görünmeyen yaratık sayfaları ve 3B kare önbelleği boşaltılır (1 GB cihazlarda öldürülmeyelim) */
@@ -118,20 +116,34 @@ class MainActivity : ComponentActivity() {
         Audio.pauseMusic()
     }
 
+    /** Durum ve gezinme çubukları gizli (kenardan kaydırınca geçici görünür) */
+    private fun hideBars() = WindowInsetsControllerCompat(window, window.decorView).run {
+        systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        hide(WindowInsetsCompat.Type.systemBars())
+    }
+
+    /** Ana ekrandan, bildirimden ya da izin penceresinden dönünce sistem çubukları oyunun üstünde kalmasın */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideBars()
+    }
+
     override fun onStop() {
         super.onStop()
         com.zenvex.online.game.Session.onBackground()
+        com.zenvex.online.ui.Gate.onBackground()
     }
 
     override fun onStart() {
         super.onStart()
         com.zenvex.online.game.Session.onForeground()
+        com.zenvex.online.ui.Gate.onForeground()
         com.zenvex.online.game.Online.onForeground()
     }
 
     override fun onResume() {
         super.onResume()
-        com.zenvex.online.game.Store.attach(this)
+        if (com.zenvex.online.game.Mode.online) com.zenvex.online.game.Store.attach(this)
         com.zenvex.online.game.Notifier.foreground = true
         Audio.resumeMusic()
     }

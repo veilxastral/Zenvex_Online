@@ -22,6 +22,8 @@ import org.junit.Test
  * Çalıştırma: ./gradlew :app:recordPaparazziDebug -x cargoBuild → app/src/test/snapshots/images
  */
 class UiShotsTest {
+    init { com.zenvex.online.game.Mode.force = true; Motion.on = false }   // çevrimiçi sürümün ekranları
+
     @get:Rule
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 2340, screenHeight = 1080, orientation = ScreenOrientation.LANDSCAPE, softButtons = false),

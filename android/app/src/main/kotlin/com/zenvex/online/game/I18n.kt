@@ -99,14 +99,37 @@ object I18n {
     }
 
     /** metni etkin dile çevirir; Türkçede ve bilinmeyen metinde aynen döner */
-    fun t(s: String): String {
+    fun t(raw: String): String {
+        val s = OfflineText.swap(raw)
         if (lang == "tr" || s.isEmpty()) return s
-        if (s.none { it.isLetter() }) return s
+        if (s.none { it.isLetter() }) return if (s.indexOf('%') >= 0) percent(s) else s
         synchronized(cache) { cache[s] }?.let { return it }
-        val r = resolve(s, 0)
+        val r = percent(resolve(s, 0))
         synchronized(cache) { cache[s] = r }
         return r
     }
+
+    // ---- sayılar: ayraç dile göre (20.000 İngilizcede "yirmi" okunur), rakamlar her cihazda aynı (0-9)
+    /** Tam sayı, binlik ayracıyla: tr 20.000 · en 20,000 · fr 20 000 */
+    fun num(n: Long): String {
+        val sep = when (lang) { "en", "ar" -> ','; "fr", "ru" -> '\u00A0'; else -> '.' }
+        return String.format(Locale.US, "%,d", n).replace(',', sep) // ROOT Android'de binlik ayracı koymuyor
+    }
+
+    /** Para: 100.000'e kadar tam, sonra kısaltılmış (tr 123,4 B · 12,50 M · 1,25 Mr; ötekiler K, M, B) */
+    fun money(n: Long): String {
+        val (v, u) = when {
+            n < 100_000 -> return num(n)
+            n < 1_000_000 -> String.format(Locale.ROOT, "%.1f", n / 1_000.0) to if (turkish) "B" else "K"
+            n < 1_000_000_000 -> String.format(Locale.ROOT, "%.2f", n / 1_000_000.0) to "M"
+            else -> String.format(Locale.ROOT, "%.2f", n / 1_000_000_000.0) to if (turkish) "Mr" else "B"
+        }
+        return (if (lang == "en" || lang == "ar") v else v.replace('.', ',')) + " " + u
+    }
+
+    /** Türkçe yüzde yazımı (%10) öteki dillerde sayının arkasına geçer (10%) */
+    fun percent(s: String): String = PCT.replace(s) { it.groupValues[1] + "%" }
+    private val PCT = Regex("(?<![\\d%])%(\\d+(?:[.,]\\d+)?)")
 
     private fun resolve(s: String, depth: Int): String {
         // baştaki/sondaki boşluk ve satır sonları korunur
@@ -142,6 +165,16 @@ object I18n {
     /** "A · B" ve "A: B" gibi birleşik metinler parça parça çevrilir */
     private fun lookupLoose(core: String, depth: Int): String? {
         if (depth > 2) return null
+        // "2× Bandaj", "+1 Kemik": adet öndedir, eşya adı çevrilir
+        COUNT.matchEntire(core)?.let { m -> val r = resolve(m.groupValues[2], depth + 1); return if (r != m.groupValues[2]) m.groupValues[1] + r else null }
+        // "Metin (+20 altın, 2× Bandaj)": metin ve ayraç içi ayrı ayrı (metnin kendi virgülleri bölünmesin)
+        val o = core.lastIndexOf(" (")
+        if (o > 0 && core.endsWith(")")) {
+            val bas = resolve(core.substring(0, o), depth + 1)
+            val ic = core.substring(o + 2, core.length - 1).split(", ").joinToString(", ") { resolve(it, depth + 1) }
+            val r = "$bas ($ic)"
+            if (r != core) return r
+        }
         for (sep in SEPS) {
             if (!core.contains(sep)) continue
             val parts = core.split(sep)
@@ -158,6 +191,7 @@ object I18n {
         return null
     }
 
+    private val COUNT = Regex("([+−-]?\\d+(?:× ?| ))(.+)")
     private val SEPS = listOf(" · ", " — ", " | ", ": ", " - ", ", ")
 
     @Volatile private var lower: Map<String, String>? = null
