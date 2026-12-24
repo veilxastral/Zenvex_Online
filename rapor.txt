@@ -1,0 +1,246 @@
+emulator-5554: Performing Streamed Install
+Success
+emulator-5556: Performing Streamed Install
+Success
+[20:55:40 a] başladı rol=a dil=tr
+Starting: Intent { cmp=com.zenvex.online/.MainActivity (has extras) } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 4156 · TotalTime: 4156 · WaitTime: 4204 · Complete
+[20:55:42 a] dokun: Okudum, Anladım
+[20:55:44 a] lobi 3976 ms
+[20:55:44 a] KUCUK [hesap] 63x15 dp "Beta 0.4.0" Rect.fromLTRB(2207.0, 1013.0, 2374.0, 1054.0)
+[20:55:44 a] KUCUK [hesap] 265x17 dp "Hayatta Kalan" Rect.fromLTRB(1249.0, 351.0, 1946.0, 398.0)
+[20:55:48 b] başladı rol=b dil=tr
+[20:55:49 a] dokun: Hesap Aç
+[20:55:52 a] dokun: Hesap Aç
+[20:55:53 a] KUCUK [hesap_hazir] 63x15 dp "Beta 0.4.0" Rect.fromLTRB(2207.0, 1013.0, 2374.0, 1054.0)
+Starting: Intent { cmp=com.zenvex.online/.MainActivity (has extras) } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 9355 · TotalTime: 9355 · WaitTime: 9640 · Complete
+[20:55:54 b] dokun: Okudum, Anladım
+[20:55:55 a] dokun: Tamam
+[20:55:56 b] lobi 7040 ms
+[20:55:56 b] KUCUK [hesap] 63x15 dp "Beta 0.4.0" Rect.fromLTRB(2207.0, 1013.0, 2374.0, 1054.0)
+[20:55:56 b] KUCUK [hesap] 265x17 dp "Hayatta Kalan" Rect.fromLTRB(1249.0, 351.0, 1946.0, 398.0)
+[20:55:58 a] KUCUK [lobi] 63x15 dp "Beta 0.4.0" Rect.fromLTRB(2207.0, 1013.0, 2374.0, 1054.0)
+[20:56:01 a] dokun: OYNA
+[20:56:01 b] dokun: Hesap Aç
+[20:56:05 b] dokun: Hesap Aç
+[20:56:07 b] KUCUK [hesap_hazir] 63x15 dp "Beta 0.4.0" Rect.fromLTRB(2207.0, 1013.0, 2374.0, 1054.0)
+[20:56:09 b] dokun: Tamam
+[20:56:13 b] KUCUK [lobi] 63x15 dp "Beta 0.4.0" Rect.fromLTRB(2207.0, 1013.0, 2374.0, 1054.0)
+[20:56:15 b] dokun: OYNA
+[20:56:16 a] oyuna giriş 15494 ms
+[20:56:25 a] dokun: Anladım
+[20:56:41 a] öteki oyuncu bağlandı (14449 ms), rol: Ev sahibi (zombiler senden), ping 6 ms
+[20:56:41 a] öteki görünüyor: DenemeBora 0 px
+[20:56:41 b] oyuna giriş 26356 ms
+[20:56:47 a] sohbet: Sohbet 5. Seviyede Açılır
+[20:56:50 a] KUCUK [takas_bekliyor] 116x17 dp "" Rect.fromLTRB(1254.0, 362.0, 1560.0, 409.0)
+[20:56:52 b] dokun: Anladım
+[20:56:53 b] öteki oyuncu bağlandı (0 ms), rol: Katılımcı, ping 4 ms
+[20:56:53 b] öteki görünüyor: DenemeAyse 0 px
+[20:57:04 b] sohbet: Sohbet 5. Seviyede Açılır
+[20:57:06 b] dokun: Kabul
+[20:57:08 b] KUCUK [takas_bos] 116x17 dp "" Rect.fromLTRB(1254.0, 362.0, 1560.0, 409.0)
+[20:57:08 a] KUCUK [takas_bos] 116x17 dp "" Rect.fromLTRB(1254.0, 362.0, 1560.0, 409.0)
+[20:57:10 b] dokun: 3
+[20:57:11 a] dokun: 3
+[20:57:18 b] KUCUK [takas_teklif] 116x17 dp "" Rect.fromLTRB(1254.0, 466.0, 1560.0, 513.0)
+[20:57:18 a] KUCUK [takas_teklif] 116x17 dp "" Rect.fromLTRB(1254.0, 466.0, 1560.0, 513.0)
+[20:57:20 a] dokun: Onayla
+[20:57:22 b] dokun: Onayla
+[20:57:23 a] KUCUK [takas_hazir] 116x17 dp "" Rect.fromLTRB(1254.0, 466.0, 1560.0, 513.0)
+[20:57:34 a] takas öncesi altın=50 {bandage=3, food=2}
+[20:57:34 a] takas sonrası altın=50 {bandage=3, food=2}
+[20:57:34 a] OLCUM ikili kare/sn=3.5 guncelle p50=1.6 p95=20.5 p99=54.1 enCok=328.9 ciz p50=274.8 p95=417.0 p99=538.1 enCok=756.3 islemci p50=6.6 p95=17.4 p99=30.1 (ms) java=30MB yerel=245MB pss=333MB grafik=0KB is_parcacigi=35
+[20:57:37 b] takas öncesi altın=50 {bandage=3, food=2}
+[20:57:37 b] takas sonrası altın=50 {bandage=3, food=2}
+[20:57:37 b] OLCUM ikili kare/sn=3.2 guncelle p50=1.6 p95=242.2 p99=430.6 enCok=918.7 ciz p50=273.7 p95=444.3 p99=488.5 enCok=624.9 islemci p50=6.5 p95=18.7 p99=32.4 (ms) java=33MB yerel=245MB pss=343MB grafik=0KB is_parcacigi=36
+[20:57:56 a] DURUM rol=Ev sahibi (zombiler senden) ping=3 oyuncu=2 uzaklik=88 sv=1
+[20:58:00 b] DURUM rol=Katılımcı ping=3 oyuncu=2 uzaklik=148 sv=1
+[20:58:17 a] DURUM rol=Ev sahibi (zombiler senden) ping=18 oyuncu=2 uzaklik=801 sv=1
+[20:58:21 b] DURUM rol=Katılımcı ping=18 oyuncu=2 uzaklik=823 sv=1
+[20:58:38 a] DURUM rol=Ev sahibi (zombiler senden) ping=10 oyuncu=2 uzaklik=1350 sv=2
+[20:58:42 b] DURUM rol=Katılımcı ping=3 oyuncu=2 uzaklik=1464 sv=1
+[20:58:58 a] DURUM rol=Ev sahibi (zombiler senden) ping=13 oyuncu=2 uzaklik=1723 sv=2
+[20:59:02 b] DURUM rol=Katılımcı ping=8 oyuncu=2 uzaklik=1775 sv=1
+[20:59:19 a] DURUM rol=Ev sahibi (zombiler senden) ping=13 oyuncu=2 uzaklik=2474 sv=2
+[20:59:22 b] DURUM rol=Katılımcı ping=24 oyuncu=2 uzaklik=2446 sv=1
+[20:59:39 a] DURUM rol=Ev sahibi (zombiler senden) ping=4 oyuncu=2 uzaklik=2471 sv=2
+[20:59:43 b] DURUM rol=Katılımcı ping=7 oyuncu=2 uzaklik=2444 sv=1
+[21:00:00 a] DURUM rol=Tek oyunculu ping=25 oyuncu=2 uzaklik=null sv=2
+[21:00:03 b] DURUM rol=Tek oyunculu ping=94 oyuncu=2 uzaklik=null sv=1
+[21:00:21 a] DURUM rol=Tek oyunculu ping=3 oyuncu=2 uzaklik=null sv=2
+[21:00:23 b] DURUM rol=Tek oyunculu ping=19 oyuncu=2 uzaklik=null sv=1
+[21:00:41 a] DURUM rol=Tek oyunculu ping=16 oyuncu=2 uzaklik=null sv=2
+[21:00:44 b] DURUM rol=Tek oyunculu ping=21 oyuncu=2 uzaklik=null sv=1
+[21:01:02 a] DURUM rol=Tek oyunculu ping=15 oyuncu=2 uzaklik=2982 sv=2
+[21:01:04 b] DURUM rol=Tek oyunculu ping=8 oyuncu=2 uzaklik=null sv=1
+[21:01:23 a] DURUM rol=Tek oyunculu ping=12 oyuncu=2 uzaklik=2423 sv=2
+[21:01:24 b] DURUM rol=Tek oyunculu ping=7 oyuncu=2 uzaklik=null sv=1
+[21:01:35 a] OLCUM birlikte kare/sn=3.6 guncelle p50=2.2 p95=118.6 p99=235.7 enCok=512.3 ciz p50=250.7 p95=370.4 p99=431.0 enCok=559.2 islemci p50=4.0 p95=14.2 p99=20.0 (ms) java=28MB yerel=260MB pss=349MB grafik=0KB is_parcacigi=36
+[21:01:35 a] dokun: Menü
+[21:01:36 a] dokun: Lobiye Dön
+[21:01:38 b] OLCUM birlikte kare/sn=3.8 guncelle p50=1.4 p95=110.3 p99=210.7 enCok=475.9 ciz p50=241.8 p95=366.2 p99=442.0 enCok=683.6 islemci p50=3.5 p95=14.2 p99=19.8 (ms) java=30MB yerel=259MB pss=356MB grafik=0KB is_parcacigi=35
+[21:01:38 b] dokun: Menü
+[21:01:39 b] dokun: Lobiye Dön
+[21:01:46 a] dokun: OYNA
+[21:01:49 b] dokun: OYNA
+[21:01:56 a] oyuna giriş 9614 ms
+[21:01:59 b] oyuna giriş 9936 ms
+[21:02:35 a] oyuncu savaşı: can 245.0 → en az 194.4444, öldü=false, öldürme=null
+[21:02:39 b] oyuncu savaşı: can 245.0 → en az 187.22217, öldü=false, öldürme=null
+[21:02:41 a] davet: Davet gönderildi
+[21:02:51 b] davetler: [{"by":"DenemeAyse","id":1,"xp":0,"cap":30,"top":null,"gold":0,"name":"DenemeKlan","need":3000,"prev":0,"color":-12944427,"level":1,"motto":"","title":"Kamp Ateşi","boosts":{"xp":0,"dmg":0,"speed":0},"members":1,"week_xp":0,"officer_send":false}]
+[21:02:53 a] dokun: Menü
+[21:02:54 a] dokun: Klan
+[21:02:55 b] dokun: Menü
+[21:02:56 b] dokun: Klan
+[21:02:57 a] KUCUK [klan] 276x17 dp "" Rect.fromLTRB(1580.0, 367.0, 2306.0, 414.0)
+[21:02:57 a] KUCUK [klan] 249x20 dp "" Rect.fromLTRB(1549.0, 464.0, 2205.0, 517.0)
+[21:03:07 a] dokun: Genel Sohbet
+[21:03:09 b] dokun: Genel Sohbet
+[21:03:10 a] KUCUK [sohbet] 420x17 dp "" Rect.fromLTRB(78.0, 952.0, 1182.0, 999.0)
+[21:03:12 b] KUCUK [sohbet] 420x17 dp "" Rect.fromLTRB(78.0, 952.0, 1182.0, 999.0)
+[21:03:13 a] OLCUM son kare/sn=4.9 guncelle p50=1.1 p95=72.4 p99=120.3 enCok=228.8 ciz p50=221.7 p95=346.2 p99=405.5 enCok=8982.6 islemci p50=2.9 p95=10.8 p99=19.5 (ms) java=30MB yerel=272MB pss=371MB grafik=0KB is_parcacigi=36
+[21:03:13 a] iş parçacıkları: {Binder:#_#=8, ConnectivityThread=1, DefaultDispatcher-worker-#=2, FinalizerDaemon=1, FinalizerWatchdogDaemon=1, HeapTaskDaemon=1, HwBinder:#_#=1, Jit thread pool worker thread #=1, OkHttp ConnectionPool=1, OkHttp TaskRunner=1, OkHttp WebSocket http://#.#.#.#:#/... writer=1, OkHttp http://#.#.#.#:#/...=1, Okio Watchdog=2, Profile Saver=1, ReferenceQueueDaemon=1, RenderThread=1, Signal Catcher=1, SoundPool=1, SoundPoolThread=1, Thread-#=1, hwuiTask#=1, kotlinx.coroutines.DefaultExecutor=1, main=1, pool-#-thread-#=5, queued-work-looper=1, zenvex-render=1, zx-#d=1, zx-ground=1, zx-save=1}
+[21:03:13 a] bitti
+== bellek a
+Applications Memory Usage (in Kilobytes):
+Uptime: 571250 Realtime: 571250
+
+** MEMINFO in pid 5481 [com.zenvex.online] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap   292180   292088        0        0   306176   279291    26884
+  Dalvik Heap    29792    29732        0        0    34829    28685     6144
+ Dalvik Other     9800     9800        0        0                           
+        Stack      436      436        0        0                           
+       Ashmem     4753     4548        0        0                           
+    Other dev      296        0      296        0                           
+     .so mmap     4075      224      436        0                           
+    .apk mmap     3041      100     2000        0                           
+    .ttf mmap      126        0       64        0                           
+    .dex mmap    27009        4    25100        0                           
+    .oat mmap       83        0        0        0                           
+    .art mmap     6919     6432        0        0                           
+   Other mmap      461        4      172        0                           
+      Unknown     1768     1720        0        0                           
+        TOTAL   380739   345088    28068        0   341005   307976    33028
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:    36164
+         Native Heap:   292088
+                Code:    27928
+               Stack:      436
+            Graphics:        0
+       Private Other:    16540
+              System:     7583
+ 
+               TOTAL:   380739       TOTAL SWAP PSS:        0
+ 
+ Objects
+               Views:       29         ViewRootImpl:        1
+         AppContexts:        4           Activities:        1
+              Assets:        5        AssetManagers:        0
+       Local Binders:       21        Proxy Binders:       28
+       Parcel memory:       11         Parcel count:       51
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:      725
+  PAGECACHE_OVERFLOW:      248          MALLOC_SIZE:      117
+ 
+ DATABASES
+[21:03:15 b] OLCUM son kare/sn=5.1 guncelle p50=0.8 p95=61.8 p99=145.3 enCok=199.9 ciz p50=211.6 p95=318.3 p99=360.3 enCok=393.8 islemci p50=2.7 p95=13.1 p99=19.8 (ms) java=31MB yerel=271MB pss=373MB grafik=0KB is_parcacigi=35
+[21:03:15 b] iş parçacıkları: {Binder:#_#=7, ConnectivityThread=1, DefaultDispatcher-worker-#=2, FinalizerDaemon=1, FinalizerWatchdogDaemon=1, HeapTaskDaemon=1, HwBinder:#_#=1, Jit thread pool worker thread #=1, OkHttp ConnectionPool=1, OkHttp TaskRunner=1, OkHttp WebSocket http://#.#.#.#:#/... writer=1, OkHttp http://#.#.#.#:#/...=1, Okio Watchdog=2, Profile Saver=1, ReferenceQueueDaemon=1, RenderThread=1, Signal Catcher=1, SoundPool=1, SoundPoolThread=1, Thread-#=1, hwuiTask#=1, kotlinx.coroutines.DefaultExecutor=1, main=1, pool-#-thread-#=5, queued-work-looper=1, zenvex-render=1, zx-#d=1, zx-ground=1, zx-save=1}
+[21:03:15 b] bitti
+== bellek b
+Applications Memory Usage (in Kilobytes):
+Uptime: 537846 Realtime: 537846
+
+** MEMINFO in pid 5103 [com.zenvex.online] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap   275957   275860        0        0   304128   277912    26215
+  Dalvik Heap    30380    30320        0        0    35688    29544     6144
+ Dalvik Other    11148    11148        0        0                           
+        Stack      440      440        0        0                           
+       Ashmem     4725     4516        0        0                           
+    Other dev      296        0      296        0                           
+     .so mmap     3958      224      420        0                           
+    .apk mmap    20522    17620     1968        0                           
+    .ttf mmap      209        0      120        0                           
+    .dex mmap    25813    23344      492        0                           
+    .oat mmap       94        0        0        0                           
+    .art mmap     6921     6440        0        0                           
+   Other mmap      325        4      108        0                           
+      Unknown     1754     1708        0        0                           
+        TOTAL   382542   371624     3404        0   339816   307456    32359
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:    36760
+         Native Heap:   275860
+                Code:    44188
+               Stack:      440
+            Graphics:        0
+       Private Other:    17780
+              System:     7514
+ 
+               TOTAL:   382542       TOTAL SWAP PSS:        0
+ 
+ Objects
+               Views:       29         ViewRootImpl:        1
+         AppContexts:        4           Activities:        1
+              Assets:        5        AssetManagers:        0
+       Local Binders:       20        Proxy Binders:       28
+       Parcel memory:       10         Parcel count:       45
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:      725
+  PAGECACHE_OVERFLOW:      248          MALLOC_SIZE:      117
+ 
+ DATABASES
+== arka uç
+zx_heartbeat                    54 istek   0 hata ort  127.3 ms en çok  181.9 gelen 6083 giden 4212
+zx_actions_pull                 28 istek   0 hata ort  111.0 ms en çok  186.8 gelen 924 giden 84
+zx_status                       25 istek   0 hata ort   96.3 ms en çok  146.7 gelen 1255 giden 3646
+zx_save3                        25 istek   0 hata ort  152.6 ms en çok  192.7 gelen 86219 giden 1036
+zx_store_state                  15 istek   0 hata ort  119.5 ms en çok  187.0 gelen 923 giden 47743
+zx_event_current                10 istek   0 hata ort  103.5 ms en çok  141.2 gelen 20 giden 1050
+zx_servers                       7 istek   0 hata ort  125.1 ms en çok  151.8 gelen 14 giden 56
+zx_bases                         6 istek   0 hata ort  104.9 ms en çok  133.1 gelen 102 giden 34344
+zx_level_gems                    5 istek   0 hata ort  149.3 ms en çok  190.1 gelen 400 giden 129
+zx_consent                       4 istek   0 hata ort  120.4 ms en çok  129.6 gelen 326 giden 52
+zx_session_start                 4 istek   0 hata ort  114.6 ms en çok  140.6 gelen 1032 giden 8985
+zx_chat_recent                   4 istek   0 hata ort  122.0 ms en çok  174.8 gelen 68 giden 12
+zx_expired_items                 4 istek   0 hata ort  137.8 ms en çok  199.4 gelen 132 giden 12
+zx_net_auth                      4 istek   0 hata ort  133.6 ms en çok  153.2 gelen 228 giden 512
+zx_pass_state                    4 istek   0 hata ort  157.2 ms en çok  182.4 gelen 320 giden 492
+zx_skins                         4 istek   0 hata ort  158.9 ms en çok  196.4 gelen 132 giden 104
+zx_login                         3 istek   0 hata ort  138.6 ms en çok  179.9 gelen 99 giden 1625
+zx_register                      2 istek   0 hata ort  146.2 ms en çok  148.3 gelen 46 giden 826
+zx_consent_state                 2 istek   0 hata ort  139.9 ms en çok  147.4 gelen 66 giden 114
+zx_notify                        2 istek   0 hata ort  113.1 ms en çok  149.3 gelen 114 giden 180
+zx_trade_ready                   2 istek   0 hata ort  133.2 ms en çok  146.6 gelen 6949 giden 105
+zx_trade_claim                   2 istek   0 hata ort  131.4 ms en çok  151.2 gelen 90 giden 128
+zx_session_end                   2 istek   0 hata ort  135.8 ms en çok  136.5 gelen 160 giden 10
+zx_clan_info                     2 istek   0 hata ort   73.5 ms en çok   84.1 gelen 24 giden 1972
+zx_chat_log                      2 istek   0 hata ort   89.3 ms en çok  102.8 gelen 152 giden 10
+zx_chat_post                     2 istek   0 hata ort  110.3 ms en çok  131.9 gelen 148 giden 62
+zx_photos                        2 istek   0 hata ort   96.9 ms en çok  123.5 gelen 26 giden 6
+zx_trade_open                    1 istek   0 hata ort  117.8 ms en çok  117.8 gelen 92 giden 2
+zx_clan_create                   1 istek   0 hata ort   99.4 ms en çok   99.4 gelen 75 giden 899
+zx_clan_invite                   1 istek   0 hata ort  136.7 ms en çok  136.7 gelen 55 giden 19
+zx_clan_invites                  1 istek   0 hata ort  119.0 ms en çok  119.0 gelen 33 giden 285
+zx_clan_join                     1 istek   0 hata ort  102.9 ms en çok  102.9 gelen 44 giden 849
+== hatalar
+      1 deneme arka ucu :8000
+== oyun sunucusu
+zenvex_server 0.0.0.0:7790 dinliyor
