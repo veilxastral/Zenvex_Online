@@ -63,6 +63,7 @@ object Account {
     }
 
     private fun persist() {
+        if (!::prefs.isInitialized) return // ekran denemeleri: kayıt yeri yok
         prefs.edit().putLong("id", id.value).putString("key", key).putString("name", name.value).apply()
         // cihaz bildirimleri: giriş yapınca kurulur, çıkışta durur
         val c = appCtx

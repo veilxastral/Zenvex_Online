@@ -1054,6 +1054,7 @@ mod tests {
     #[test]
     fn solo_guide_skips_chat() {
         let mut p = Progress { level: 10, ..Default::default() };
+        p.story.migrate(); // eski kayıt sanılıp sıra kaydırılmasın
         p.story.guide = GUIDE.iter().position(|q| q.id == "g7b").unwrap();
         let mut g = Game::new(7, p, 1);
         g.story_tick();

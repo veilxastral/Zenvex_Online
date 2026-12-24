@@ -147,6 +147,8 @@ pub struct Bot {
     unreachable: BTreeMap<String, u32>,
     msgs: BTreeMap<String, u32>,
     errs: BTreeMap<String, u32>,
+    /// Altın defteri: hangi iş kaç kez, toplam kaç altın kazandırdı ya da götürdü
+    kasa: BTreeMap<String, (u32, i64)>,
     ev: BTreeMap<String, u32>,
     frames: u64,
     worst_us: u128,
@@ -249,6 +251,7 @@ impl Bot {
             unreachable: BTreeMap::new(),
             msgs: BTreeMap::new(),
             errs: BTreeMap::new(),
+            kasa: BTreeMap::new(),
             ev: BTreeMap::new(),
             frames: 0,
             worst_us: 0,
@@ -306,8 +309,11 @@ impl Bot {
     fn cmd(&mut self, v: Value) -> Result<String, String> {
         self.nabiz("komut");
         let name = v["cmd"].as_str().unwrap_or("").to_string();
+        let g0 = self.g.progress.gold as i64;
         let r: Value = serde_json::from_str(&self.g.command(&v.to_string())).expect("komut yanıtı JSON olmalı");
         let m = r["msg"].as_str().unwrap_or("").to_string();
+        let ne = if name == "buy" { format!("buy {}", m.split(" (").next().unwrap_or("")) } else { name.clone() };
+        self.defter(ne, g0);
         if r["ok"] == true {
             Ok(m)
         } else {
@@ -316,9 +322,20 @@ impl Bot {
         }
     }
 
+    /// Altın değiştiyse deftere yazar
+    fn defter(&mut self, ne: String, g0: i64) {
+        let d = self.g.progress.gold as i64 - g0;
+        if d != 0 {
+            let e = self.kasa.entry(ne).or_default();
+            e.0 += 1;
+            e.1 += d;
+        }
+    }
+
     // ---------------------------------------------------------------- bir kare
     fn step(&mut self, inp: Input) {
         let (hp0, lvl0) = (self.g.player.hp, self.g.progress.level);
+        let g0 = self.g.progress.gold as i64;
         let ekli = matches!(self.g, Oyun::Uygulama(..));
         let mut dt = DT;
         if let Oyun::Uygulama(k, p) = &mut self.g {
@@ -333,6 +350,7 @@ impl Bot {
             self.total_us += us;
             self.worst_us = self.worst_us.max(us);
         }
+        self.defter("oynarken (ganimet, görev, ölüm)".into(), g0);
         self.frames += 1;
         self.t += dt as f64;
         if self.frames.is_multiple_of(64) {
@@ -1558,6 +1576,10 @@ impl Bot {
         let _ = writeln!(o, "-- sorunlar");
         for (k, n) in &self.unreachable {
             let _ = writeln!(o, "  {n:5} × {k}");
+        }
+        let _ = writeln!(o, "-- altın defteri");
+        for (k, (n, d)) in &self.kasa {
+            let _ = writeln!(o, "  {n:5} × {k}: {d:+} altın (ortalama {:+.1})", *d as f64 / *n as f64);
         }
         let _ = writeln!(o, "-- reddedilen komutlar");
         for (k, n) in &self.errs {

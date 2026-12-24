@@ -45,12 +45,13 @@ class OfflineShotsTest {
         LocalServer.call("zx_register", JSONObject().put("p_name", "Deniz"))
         LocalServer.call("zx_event_score", JSONObject().put("p_points", 4200))
         GameSession.initPreview(paparazzi.context)
+        GameSession.server.value = com.zenvex.online.game.SERVERS[0]
         for (t in listOf("level 14", "gold 48210", "gems 640")) GameSession.cmd("cheat", "text" to t)
         Account.previewLogin(LocalServer.ID); Account.name.value = "Deniz"
         Account.profile.value = JSONObject(LocalServer.call("zx_login", JSONObject()))
     }
 
-    @After fun end() { Mode.force = null; Demo.on = false; LocalServer.clock = System::currentTimeMillis; I18n.install("tr", emptyMap()) }
+    @After fun end() { Mode.force = null; GameSession.server.value = com.zenvex.online.game.SERVERS[0]; Demo.on = false; LocalServer.clock = System::currentTimeMillis; I18n.install("tr", emptyMap()) }
 
     private fun shot(content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) =
         paparazzi.snapshot { Box(Modifier.fillMaxSize().background(Color(0xFF2E3A26))) { content() } }
