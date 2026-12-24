@@ -29,7 +29,9 @@ import org.json.JSONObject
  * rust/zenvex_core/src/oyuncu.rs yürür ve dövüşür, ekranları denetler (sığmayan yazı, çevrilmemiş metin, ekran dışı düğme),
  * kare sürelerini ve belleği ölçer. Yerel deneme arka ucuna bağlanır (tools/deneme/arka_uc.py), canlı sunucuya değil.
  *
- * adb shell am start -n com.zenvex.online/.MainActivity --es deneme tek|a|b --es lang tr
+ * Çevrimdışı sürümde sunucu yoktur: "yalniz" ilk açılıştan başlar, "devam" uygulama öldürüldükten sonra kaydı sınar.
+ *
+ * adb shell am start -n com.zenvex.online/.MainActivity --es deneme tek|a|b|yalniz|devam --es lang tr
  */
 object Deneme {
     @Volatile var on = false
@@ -47,7 +49,7 @@ object Deneme {
 
     fun basla(act: Activity) {
         val r = act.intent?.getStringExtra("deneme") ?: return
-        if (!com.zenvex.online.BuildConfig.SB_URL.startsWith("http://10.0.2.2")) { Log.w(TAG, "yalnız yerel arka uçla çalışır"); return }
+        if (Mode.online && !com.zenvex.online.BuildConfig.SB_URL.startsWith("http://10.0.2.2")) { Log.w(TAG, "yalnız yerel arka uçla çalışır"); return }
         this.act = act
         rol = r; on = true
         tohum = act.intent.getStringExtra("tohum")?.toLongOrNull() ?: 1L
@@ -192,6 +194,8 @@ object Deneme {
 
     private val gorulen = HashSet<String>()
     private val TR = Regex("[ğışĞİŞ]")
+    /** çevrimdışı sürümde görünmemesi gerekenler */
+    private val IZ = Regex("[Kk]lan|[Ss]ohbet|Mağaza|[Tt]akas|Sıralama|Arkadaş|Sunucu|Hesap Aç|Giriş Yap|Bağlantı|Çevrimiçi Oyuncu")
     /** Ekrandaki yazılar: sığmayıp kesilen, ekrandan taşan, çevrilmemiş kalan; küçük dokunma alanı */
     private fun denetle(ekran: String) {
         val w = act.window.decorView.width; val h = act.window.decorView.height
@@ -204,6 +208,7 @@ object Deneme {
                 n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(l)
                 val r = l.firstOrNull()
                 if (r != null && r.lineCount > 0 && r.isLineEllipsized(r.lineCount - 1) && gorulen.add("k$ekran$s")) sorun("KESIK [$ekran] \"$s\"")
+                if (!Mode.online && I18n.lang == "tr" && IZ.containsMatchIn(s) && gorulen.add("i$s")) sorun("CEVRIMICI IZ [$ekran] \"$s\"")
                 if (I18n.lang !in setOf("tr", "az") && TR.containsMatchIn(s) && gorulen.add("c$s")) sorun("CEVIRISIZ [$ekran] \"$s\"")
                 if ((b.left < -2 || b.right > w + 2 || b.top < -2 || b.bottom > h + 2) && n.boundsInRoot.width > 4 && gorulen.add("t$ekran$s")) sorun("TASAN [$ekran] \"$s\" $b")
             }
@@ -215,6 +220,8 @@ object Deneme {
     }
 
     // ================================================================= senaryolar
+    /** Oyun ekranı önde mi (üstünde pencere yok). Çevrimdışında sohbet yoktur: menü ve çanta tuşları birlikte yalnız orada görünür */
+    private fun hudda() = if (Mode.online) bul("Genel Sohbet") != null else bul("Menü", tam = true) != null && bul("Çanta", tam = true) != null
     private val oyunda get() = Session.state.value == Session.State.Live
     private fun prof() = GameSession.ui("profile")
 
@@ -222,8 +229,24 @@ object Deneme {
         giris(when (rol) { "a" -> "DenemeAyse"; "b" -> "DenemeBora"; else -> "Deneme${(100..999).random()}" })
         when (rol) {
             "a", "b" -> ikili()
+            "yalniz" -> { tek(); GameSession.save(); isaretle() }
+            "devam" -> devam()
             else -> tek()
         }
+    }
+
+    private val isaret get() = act.getSharedPreferences("deneme", 0)
+    /** Uygulama birazdan öldürülecek: açılınca aynı yerden sürmeli */
+    private fun isaretle() { val p = prof(); isaret.edit().putInt("sv", p.optInt("level")).putLong("altin", p.optLong("gold")).putString("ad", Account.name.value).commit(); not("işaret sv=${p.optInt("level")} altin=${p.optLong("gold")}") }
+
+    /** Çevrimdışı: uygulama öldürülüp açıldı; ad sorulmamalı, ilerleme yerinde olmalı */
+    private suspend fun devam() {
+        val p = prof(); val m = isaret
+        if (Account.name.value != m.getString("ad", "")) sorun("ad değişti: ${m.getString("ad", "")} → ${Account.name.value}")
+        if (p.optInt("level") < m.getInt("sv", 0)) sorun("seviye geri gitti: ${m.getInt("sv", 0)} → ${p.optInt("level")}")
+        if (p.optInt("level") == m.getInt("sv", 0) && p.optLong("gold") < m.getLong("altin", 0)) sorun("altın eksildi: ${m.getLong("altin", 0)} → ${p.optLong("gold")}")
+        not("devam: sv=${p.optInt("level")} altin=${p.optLong("gold")}")
+        bot = true; delay(20_000); bot = false; cek("devam")
     }
 
     /** Uygulamanın ilk açılışı → bilgilendirme → hesap → lobi → oyun */
@@ -231,7 +254,15 @@ object Deneme {
         val t0 = SystemClock.elapsedRealtime()
         if (bekle("Okudum, Anladım", 40.0)) { cek("ilk_bilgilendirme"); dokun("Okudum, Anladım") }
         not("lobi ${SystemClock.elapsedRealtime() - t0} ms")
-        if (!Account.loggedIn) {
+        if (!Mode.online) {
+            if (rol == "devam") { if (bekle("Adın Ne?", 4.0)) sorun("ad yeniden soruldu") }
+            else {
+                if (!bekle("Adın Ne?", 25.0)) sorun("ad penceresi açılmadı: ${gorunen().take(300)}")
+                cek("ad"); yaz(0, ad); cek("ad_yazildi"); dokun("Başla", tam = true)
+                for (k in 0..40) { if (Account.loggedIn) break; delay(250) }
+                if (!Account.loggedIn) sorun("ad kabul edilmedi: ${gorunen().take(300)}")
+            }
+        } else if (!Account.loggedIn) {
             if (!bekle("Hesap Aç", 15.0)) sorun("hesap penceresi açılmadı: ${gorunen().take(300)}")
             cek("hesap")
             // şartlar onaylanmadan açılmamalı
@@ -250,9 +281,9 @@ object Deneme {
             cek("hesap_hazir"); dokun("Tamam", tam = true)
         }
         delay(1500); cek("lobi")
-        if (rol == "tek" || rol == "ekran") {
+        if (rol == "tek" || rol == "ekran" || rol == "yalniz") {
             // lobi pencereleri
-            for (n in listOf("Sıralama", "Yenilikler", "Ayarlar")) if (dokun(n, zorunlu = true, tam = true)) { delay(1500); cek("lobi_$n"); if (!dokun("Kapat", 2.0, tam = true, zorunlu = false) && !dokun("Geri", 2.0, tam = true, zorunlu = false)) geri() }
+            for (n in listOf("Sıralama", "Yenilikler", "Ayarlar").filter { Mode.online || it != "Sıralama" }) if (dokun(n, zorunlu = true, tam = true)) { delay(1500); cek("lobi_$n"); if (!dokun("Kapat", 2.0, tam = true, zorunlu = false) && !dokun("Geri", 2.0, tam = true, zorunlu = false)) geri() }
         }
         oyunaGir()
         if (!oyunda) throw IllegalStateException("oyuna girilemediği için tur durdu")
@@ -271,15 +302,16 @@ object Deneme {
         val isci = Thread.getAllStackTraces().keys.count { it.name == "zx-ground" }
         if (isci > 1) sorun("kapanan oyundan $isci zemin işçisi kaldı")
         // HUD gelene dek
-        while (bul("Genel Sohbet") == null && SystemClock.elapsedRealtime() - t < 90_000) delay(200)
+        while (!hudda() && SystemClock.elapsedRealtime() - t < 90_000) delay(200)
         not("oyuna giriş ${SystemClock.elapsedRealtime() - t} ms")
         delay(2500); cek("oyun_ilk")
         dokun("Anladım", 4.0, tam = true, zorunlu = false)
         nK = 0
     }
 
-    private val PENCERELER = listOf("Çanta", "Görevler", "Yetenekler", "Karakterler", "Posta", "Mağaza", "Menü")
+    private val PENCERELER = listOf("Çanta", "Görevler", "Yetenekler", "Karakterler", "Posta", "Mağaza", "Menü").filter { Mode.online || it != "Mağaza" }
     private val MENU = listOf("Klan", "Profil", "Sıralama", "Sezon Bileti", "Görevler", "Karakterler", "Mağaza", "Ayarlar")
+        .filter { Mode.online || it !in setOf("Klan", "Sıralama", "Mağaza") }
 
     /** Bir pencereyi gerçek dokunuşla açar, yakalar, kapatır */
     private suspend fun pencere(ad: String, etiket: String) {
@@ -287,7 +319,7 @@ object Deneme {
         if (!dokun(ad, 4.0, tam = true)) return
         delay(1200); cek("${etiket}_$ad")
         if (ad != "Menü") { if (!dokun("Kapat", 1.5, tam = true, zorunlu = false) && !dokun("Geri", 1.5, tam = true, zorunlu = false)) geri() }
-        if (bul("Genel Sohbet") == null && ad != "Menü") { geri(); if (bul("Genel Sohbet") == null) sorun("$ad kapandıktan sonra oyun ekranına dönülmedi: ${gorunen().take(200)}") }
+        if (!hudda() && ad != "Menü") { geri(); if (!hudda()) sorun("$ad kapandıktan sonra oyun ekranına dönülmedi: ${gorunen().take(200)}") }
     }
 
     private suspend fun turla(etiket: String) {
@@ -298,7 +330,7 @@ object Deneme {
             if (!dokun("Menü", 3.0, tam = true)) break
             if (!dokun(m, 3.0, tam = true)) { geri(); continue }
             delay(1300); cek("${etiket}_menu_$m")
-            for (i in 0..2) { if (bul("Genel Sohbet") != null) break; geri() }
+            for (i in 0..2) { if (hudda()) break; geri() }
         }
         bot = true
     }
@@ -352,6 +384,16 @@ object Deneme {
     /** İnternet kopması (45 sn), kısa ve uzun arka plan. ISTEK satırlarını CI betiği uygular (emulator.py). */
     private suspend fun baglanti() {
         val lv = prof().optInt("level")
+        if (!Mode.online) {
+            // çevrimdışı: internet hiç yok; yalnız arka plan sınanır
+            not("ISTEK arka 12"); delay(20_000)
+            if (!oyunda) { sorun("12 sn arka planda kalınca oyundan düştü"); oyunaGir() } else cek("arka_plandan_donus")
+            not("ISTEK arka 90"); delay(100_000); cek("uzun_arka_plan")
+            if (!oyunda || !hudda()) sorun("90 sn arka plandan sonra oyun ekranı yok: ${gorunen().take(200)}")
+            if (prof().optInt("level") < lv) sorun("arka plandan sonra seviye geri gitti")
+            bot = true
+            return
+        }
         not("ISTEK ag_kapat")
         if (!bekle("Bağlantı Koptu", 75.0)) sorun("internet kapalıyken 75 sn'de uyarı çıkmadı (durum ${Session.state.value})") else cek("baglanti_koptu")
         val sim = Session.simTime; delay(3000)
@@ -364,7 +406,7 @@ object Deneme {
         not("ISTEK arka 12"); delay(20_000)
         if (!oyunda) { sorun("12 sn arka planda kalınca oyundan düştü: ${Session.kicked.value}"); oyunaGir() } else cek("arka_plandan_donus")
         not("ISTEK arka 38"); delay(48_000); cek("uzun_arka_plan")
-        if (oyunda && bul("Genel Sohbet") != null) not("38 sn arka plandan sonra oyun sürüyor") else oyunaGir()
+        if (oyunda && hudda()) not("38 sn arka plandan sonra oyun sürüyor") else oyunaGir()
         if (prof().optInt("level") < lv) sorun("arka plandan sonra seviye geri gitti")
         bot = true
     }
@@ -419,7 +461,7 @@ object Deneme {
     private suspend fun hazirla(seviye: Int, x: Float, y: Float, silah: String, zirh: String, ek: JSONObject = JSONObject()): Boolean {
         bot = false
         // lobideyken geri tuşu uygulamadan çıkar: yalnız oyundayken basılır
-        for (i in 0..3) { if (!oyunda || bul("Genel Sohbet") != null) break; geri() }
+        for (i in 0..3) { if (!oyunda || hudda()) break; geri() }
         oldu()
         // yavaş emülatörde pencere geç açılabilir: lobiye dönene dek yeniden dener
         for (i in 0..5) {
@@ -435,6 +477,14 @@ object Deneme {
         for ((a, b) in listOf("helmet" to "helm", "jacket" to "jacket", "pants" to "pants", "boots" to "boots")) eq.put(a, "${b}_$zirh")
         val kod = kotlinx.coroutines.withContext(Dispatchers.IO) {
             runCatching {
+                if (!Mode.online) {
+                    // kayıt telefondaki dosyadır
+                    val f = java.io.File(act.filesDir, "save_${LocalServer.SERVER}.json"); val o = JSONObject(f.readText())
+                    for (a in k.keys()) o.put(a, k.get(a))
+                    val e = o.optJSONObject("eq") ?: JSONObject(); for (a in eq.keys()) e.put(a, eq.get(a))
+                    o.put("eq", e); f.writeText(o.toString())
+                    return@runCatching 200
+                }
                 val c = java.net.URL(com.zenvex.online.BuildConfig.SB_URL.trimEnd('/') + "/deneme/hazirla").openConnection() as java.net.HttpURLConnection
                 c.requestMethod = "POST"; c.doOutput = true
                 c.outputStream.use { it.write(JSONObject().put("ad", Account.name.value).put("kayit", k).put("eq", eq).toString().toByteArray()) }
@@ -502,7 +552,7 @@ object Deneme {
             if (id == 0L) sorun("klan daveti gelmedi") else Account.joinClan(id) { it?.let { h -> sorun("klana girilemedi: $h") } }
             delay(2500)
         }
-        dokun("Menü", 3.0, tam = true); dokun("Klan", 3.0, tam = true); delay(2000); cek("klan"); for (i in 0..2) { if (bul("Genel Sohbet") != null) break; geri() }
+        dokun("Menü", 3.0, tam = true); dokun("Klan", 3.0, tam = true); delay(2000); cek("klan"); for (i in 0..2) { if (hudda()) break; geri() }
         Online.send("clan", "selam klan")?.let { not("klan sohbeti: $it") }
         delay(4000)
         val s = Online.send("global", "merhaba dünya"); if (s != null) not("genel sohbet: $s")
@@ -559,7 +609,7 @@ object Deneme {
         val t2 = SystemClock.elapsedRealtime()
         while (Online.trade.value != null && SystemClock.elapsedRealtime() - t2 < 30_000) delay(300)
         if (Online.trade.value != null) { sorun("takas 30 sn'de bitmedi: ${Online.trade.value}"); Online.cancelTrade() }
-        for (k in 0..2) { if (bul("Genel Sohbet") != null) break; geri() }
+        for (k in 0..2) { if (hudda()) break; geri() }
     }
 
 }

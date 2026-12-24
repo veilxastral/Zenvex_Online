@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Deneme oyuncusunu emülatörde çalıştırır. "ikili" senaryoda ikinci bir emülatör daha açar.
-# Kullanım: oyna.sh <tek|ikili> <dil> <dakika> <api>
+# Kullanım: oyna.sh <tek|ikili|yalniz> <dil> <dakika> <api>
 set -x
 sen=$1 dil=$2 dk=$3 api=$4
 if [ "$sen" = ikili ]; then
@@ -13,7 +13,8 @@ adb devices
 if [ -n "${GITHUB_TOKEN:-}" ] && [ -n "${ZX_DAL:-}" ]; then
   (while sleep 180; do bash .github/scripts/publish_shots.sh artifacts "$ZX_DAL" >/dev/null 2>&1; done) & ara=$!
 fi
-python3 tools/deneme/emulator.py paket/deneme.apk artifacts "$sen" "$dil" "$dk"
+apk=paket/deneme.apk; if [ "$sen" = yalniz ]; then apk=paket/cevrimdisi.apk; fi
+python3 tools/deneme/emulator.py "$apk" artifacts "$sen" "$dil" "$dk"
 kill "${ara:-}" 2>/dev/null || true
 adb -s emulator-5556 emu kill || true
 grep -c "SORUN\|COKME" artifacts/rapor.txt || true

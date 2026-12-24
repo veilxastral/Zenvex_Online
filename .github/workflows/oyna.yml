@@ -59,6 +59,9 @@ jobs:
           ./gradlew assembleDebug --console=plain
           mkdir -p ../paket
           cp app/build/outputs/apk/debug/app-debug.apk ../paket/deneme.apk
+          # çevrimdışı sürüm: sunucu adresi yok, internetsiz oynanır
+          SB_URL= SB_KEY= ONLINE=false ./gradlew assembleDebug --console=plain
+          cp app/build/outputs/apk/debug/app-debug.apk ../paket/cevrimdisi.apk
           cp ../rust/target/release/zenvex_server ../paket/
       - uses: actions/upload-artifact@v7
         with: { name: deneme, path: paket/ }
@@ -79,6 +82,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { ad: yalniz-tr, sen: yalniz, dil: tr, api: 35, dk: "12" }
+          - { ad: yalniz-en, sen: yalniz, dil: en, api: 28, dk: "8" }
           - { ad: tek-tr, sen: tek, dil: tr, api: 35, dk: "12" }
           - { ad: tek-en, sen: tek, dil: en, api: 28, dk: "12" }
           - { ad: ikili, sen: ikili, dil: tr, api: 28, dk: "4" }
@@ -96,6 +101,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Yerel arka uç ve oyun sunucusu
+        if: matrix.sen != 'yalniz'
         run: |
           python3 tools/deneme/arka_uc.py kur
           # İngilizce turda 2. sezon ve ilk etkinlik oynanır
@@ -118,7 +124,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory ${{ matrix.sen == 'ikili' && '3072' || '4096' }}
           script: ZX_DAL=oyna-${{ matrix.ad }} bash .github/scripts/oyna.sh ${{ matrix.sen }} ${{ matrix.dil }} ${{ matrix.dk }} ${{ matrix.api }}
       - name: Sunucu özeti
-        if: always()
+        if: always() && matrix.sen != 'yalniz'
         run: |
           mkdir -p artifacts
           { echo "== arka uç"; curl -s http://127.0.0.1:8000/ | python3 -c "import json,sys; d=json.load(sys.stdin); [print(f'{k:28} {v[\"n\"]:5} istek {v[\"hata\"]:3} hata ort {v[\"ms\"]/v[\"n\"]:6.1f} ms en çok {v[\"enCok\"]:6.1f} gelen {v[\"gelen\"]} giden {v[\"giden\"]}') for k,v in sorted(d.items(), key=lambda x:-x[1]['n'])]"; echo "== hatalar"; sort arka_uc.log | uniq -c | sort -rn | head -40; echo "== oyun sunucusu"; tail -20 oyun_sunucusu.log; } | tee -a artifacts/rapor.txt

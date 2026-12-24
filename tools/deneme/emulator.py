@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Emülatör(ler)de deneme oyuncusunu çalıştırır (Deneme.kt), ekran görüntülerini, kareleri ve sorunları toplar.
 
-  python3 tools/deneme/emulator.py <apk> <çıktı klasörü> <senaryo: tek|ikili> [dil] [dakika]
+  python3 tools/deneme/emulator.py <apk> <çıktı klasörü> <senaryo: tek|ikili|yalniz> [dil] [dakika]
 
 Arka uç (arka_uc.py calis) ve oyun sunucusu önceden çalışıyor olmalı. `ikili` 5554 ve 5556 numaralı iki emülatör ister.
+`yalniz` çevrimdışı sürümdür: arka uç yok, uçak kipinde oynanır; sonunda uygulama öldürülür, yeniden açılıp kaydın sürdüğüne bakılır.
 """
 import os, re, subprocess, sys, threading, time
 from pathlib import Path
 
 APK, OUT, SEN = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
 DIL = sys.argv[4] if len(sys.argv) > 4 else "tr"
-DK = sys.argv[5] if len(sys.argv) > 5 else ("12" if SEN == "tek" else "4")
+DK = sys.argv[5] if len(sys.argv) > 5 else ("4" if SEN == "ikili" else "12")
 PKT = "com.zenvex.online"
 OUT.mkdir(parents=True, exist_ok=True)
 rapor = open(OUT / "rapor.txt", "w", buffering=1)
@@ -88,7 +89,7 @@ def izle(cihaz, rol, sure):
     yaz(f"== bellek {rol}\n" + "\n".join(adb(cihaz, "shell", "dumpsys", "meminfo", PKT).splitlines()[:50]))
 
 
-cihazlar = [("emulator-5554", "tek")] if SEN == "tek" else [("emulator-5554", "a"), ("emulator-5556", "b")]
+cihazlar = [("emulator-5554", SEN)] if SEN != "ikili" else [("emulator-5554", "a"), ("emulator-5556", "b")]
 for c, _ in cihazlar:
     adb(c, "wait-for-device", t=300)
     for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
@@ -96,6 +97,9 @@ for c, _ in cihazlar:
     adb(c, "shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     adb(c, "shell", "settings", "put", "global", "hide_error_dialogs", "1")
     yaz(f"{c}: " + adb(c, "install", "-r", "-g", APK, t=300).strip()[-60:])
+    if SEN == "yalniz":
+        istek(c, "ag_kapat")
+        yaz("ağ: " + adb(c, "shell", "ping", "-c", "1", "-W", "2", "8.8.8.8").strip()[-90:])
 time.sleep(15)
 sure = int(DK) * 60 + 1500
 isler = []
@@ -105,4 +109,10 @@ for c, r in cihazlar:
     time.sleep(1)
     yaz(baslat(c, r).strip().replace("\n", " · "))
 for t in isler:
+    t.join()
+if SEN == "yalniz":
+    c = cihazlar[0][0]
+    adb(c, "shell", "am", "force-stop", PKT); time.sleep(3)
+    t = threading.Thread(target=izle, args=(c, "devam", 240)); t.start(); time.sleep(1)
+    yaz(baslat(c, "devam").strip().replace("\n", " · "))
     t.join()
