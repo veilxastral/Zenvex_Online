@@ -1,0 +1,6 @@
+com.zenvex.online.game.FxTexTest: 3 test, 0 kaldı, 0 hata, 5.616 sn
+com.zenvex.online.game.GameShotsTest: 25 test, 0 kaldı, 0 hata, 45.537 sn
+com.zenvex.online.game.I18nTest: 8 test, 0 kaldı, 0 hata, 0.288 sn
+com.zenvex.online.game.LocalServerTest: 12 test, 0 kaldı, 0 hata, 0.123 sn
+com.zenvex.online.game.Model3DTest: 1 test, 0 kaldı, 0 hata, 0.985 sn
+com.zenvex.online.game.SeasonsTest: 2 test, 0 kaldı, 0 hata, 0.002 sn
