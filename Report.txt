@@ -1,0 +1,18 @@
+emulator-5554 Android 15 (API 35) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2437 · WaitTime: 2443 · Complete
+[01_open] süreç 2860 · görüntü 900 KB
+[lobi] geldi, renk (110, 140, 58)
+[02_lobby] süreç 2860 · görüntü 2029 KB
+[03_controls] süreç 2860 · görüntü 1602 KB
+[oyun] geldi, renk (200, 72, 61)
+[04_play] süreç 2860 · görüntü 3701 KB
+[dönüş] geldi, renk (201, 74, 62)
+[05_return] süreç 2860 · görüntü 3731 KB
+[yeniden açılış: ad sorulmaz, lobi gelir] geldi, renk (110, 140, 58)
+[06_reopen] süreç 4361 · görüntü 1986 KB
+[yeniden oyun] geldi, renk (201, 74, 62)
+[07_play_again] süreç 4361 · görüntü 3603 KB
+SONUÇ: temiz
