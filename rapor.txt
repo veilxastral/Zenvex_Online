@@ -1,0 +1,5 @@
+com.zenvex.online.ui.HudShotsTest: 21 test, 0 kaldı, 0 hata, 12.683 sn
+com.zenvex.online.ui.MoreScreensTest: 18 test, 0 kaldı, 0 hata, 24.856 sn
+com.zenvex.online.ui.OfflineShotsTest: 12 test, 0 kaldı, 0 hata, 6.23 sn
+com.zenvex.online.ui.UiArtShotsTest: 5 test, 0 kaldı, 0 hata, 1.535 sn
+com.zenvex.online.ui.UiShotsTest: 44 test, 0 kaldı, 0 hata, 25.938 sn
