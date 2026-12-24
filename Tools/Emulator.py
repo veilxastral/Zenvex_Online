@@ -293,7 +293,11 @@ def release(apk, abi=""):
     kayit = adb("logcat", "-d", "-v", "time", *gunluk("main", "system", "crash"), t=120)
     if len(kayit) < 2000:
         hata.append("sistem günlüğü okunamadı")   # boş günlük "temiz" sayılmasın
-    for s in kayit.splitlines():
+    satirlar = kayit.splitlines()
+    for i, s in enumerate(satirlar):
+        if "FATAL EXCEPTION" in s or "Fatal signal" in s:
+            yaz("çökme:\n" + "\n".join(x[:240] for x in satirlar[i:i + 14]))
+    for s in satirlar:
         if "FATAL EXCEPTION" in s or "Fatal signal" in s or (PKT in s and "ANR in" in s) or "UnsatisfiedLinkError" in s:
             hata.append(s.strip()[:260])
 
