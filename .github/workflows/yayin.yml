@@ -1,0 +1,45 @@
+# Yayın sayfasındaki son APK'yı (telefona inen dosyanın kendisi) uçak kipinde açıp oynar. Elle çalışır; yeni sürüm derlemez.
+name: Yayın APK denemesi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  oyna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 35]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Son APK'yı indir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=$(gh release view latest --json assets --jq '[.assets[].name|select(endswith(".apk"))]|sort|last')
+          gh release download latest -p "$N" -D dist && ls -l dist
+      - name: KVM aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Oyna
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096
+          script: python3 .github/scripts/yayin_dene.py
+      - name: Görüntüleri dala koy
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish_shots.sh artifacts ekranlar-yayin-api${{ matrix.api }}
