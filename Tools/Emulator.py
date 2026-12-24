@@ -255,9 +255,12 @@ def release(apk, abi=""):
                 dok(*bas)   # ağır emülatörde kart geç gelir: gelene kadar aynı yere basılır
             time.sleep(3)
 
+    surecler = set()
+
     def an(ad):
         n = cek("release_" + ad)
         pid = sh("pidof", PKT).strip() or (re.search(rf"\n\S+\s+(\d+).*{PKT}\s", "\n" + sh("ps") + "\n") or ["", ""])[1]
+        surecler.update(pid.split())
         yaz(f"[{ad}] süreç {pid or 'YOK'} · görüntü {n // 1024} KB")
         if not pid:
             hata.append(f"{ad}: oyun kapandı")
@@ -293,13 +296,13 @@ def release(apk, abi=""):
     kayit = adb("logcat", "-d", "-v", "time", *gunluk("main", "system", "crash"), t=120)
     if len(kayit) < 2000:
         hata.append("sistem günlüğü okunamadı")   # boş günlük "temiz" sayılmasın
-    satirlar = kayit.splitlines()
+    # yalnız oyunun kendi süreçleri: emülatördeki başka uygulamaların hataları karışmasın
+    bizim = set(re.findall(rf"Start proc (\d+):{PKT}", kayit)) | surecler
+    satirlar = [x for x in kayit.splitlines() if (m := re.search(r"\(\s*(\d+)\):", x)) and (m[1] in bizim or PKT in x or "/DEBUG" in x)]
     for i, s in enumerate(satirlar):
-        if "FATAL EXCEPTION" in s or "Fatal signal" in s:
-            yaz("çökme:\n" + "\n".join(x[:240] for x in satirlar[i:i + 14]))
-    for s in satirlar:
-        if "FATAL EXCEPTION" in s or "Fatal signal" in s or (PKT in s and "ANR in" in s) or "UnsatisfiedLinkError" in s:
+        if "FATAL EXCEPTION" in s or "Fatal signal" in s or "ANR in" in s or "UnsatisfiedLinkError" in s:
             hata.append(s.strip()[:260])
+            yaz("çökme:\n" + "\n".join(x[:240] for x in satirlar[i:i + 60]))
 
 
 # ------------------------------------------------------------------ bütün ekranlar (Demo)

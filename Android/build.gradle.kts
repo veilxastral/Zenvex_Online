@@ -116,6 +116,7 @@ android {
         getByName("debug") {
             kotlin.directories.apply { clear(); addAll(listOf("Debug/Kotlin")) }
             assets.directories.apply { clear(); addAll(listOf("Debug/Assets")) }
+            res.directories.apply { clear(); addAll(listOf("Debug/Resources")) }
         }
         getByName("release") { kotlin.directories.apply { clear(); addAll(listOf("Release/Kotlin")) } }
         getByName("test") {
