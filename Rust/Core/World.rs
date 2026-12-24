@@ -2719,7 +2719,7 @@ mod tests {
     }
 }
 
-pub mod ground {
+pub mod terrain {
     //! Zemin parçası çizimi: karo malzeme haritasını dokularla piksel piksel harmanlar.
     //! Kenarlar alan bükme (domain warp) ile organik, büyük ölçekli ton dalgası tekrar hissini kırar.
     use crate::rng::value_noise;

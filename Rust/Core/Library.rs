@@ -31,7 +31,7 @@ pub mod ui;
 mod oyun_testleri;
 
 pub use game::net;
-pub use world::ground;
+pub use world::terrain as ground;
 pub use world::areas;
 pub use data::rng;
 pub use progress::inventory;
