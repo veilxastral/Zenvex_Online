@@ -24,6 +24,8 @@ hata = []
 
 
 def yaz(s):
+    if "SORUN" in s or "COKME" in s:
+        hata.append(s[:300])
     with kilit:
         OUT.mkdir(parents=True, exist_ok=True)
         with open(OUT / "Report.txt", "a") as f:
@@ -41,6 +43,11 @@ def adb(*a, c="emulator-5554", t=90, ikili=False):
 
 def sh(*a, **k):
     return adb("shell", *a, **k)
+
+
+def gunluk(*adlar):
+    """Android 7 günlük adlarını virgülle birleşik kabul etmiyor"""
+    return [x for a in adlar for x in ("-b", a)]
 
 
 def dosya_adi(s):
@@ -63,7 +70,15 @@ def hazirla(apk, c="emulator-5554", abi=""):
         sh("settings", "put", "global", k, "0", c=c)
     sh("settings", "put", "secure", "immersive_mode_confirmations", "confirmed", c=c)
     sh("settings", "put", "global", "hide_error_dialogs", "1", c=c)
-    r = adb("install", "-r", "-g", *(["--abi", abi] if abi else []), str(apk), c=c, t=400).strip()
+    for _ in range(4):   # açılıştan hemen sonra paket hizmeti bir kez daha başlayabiliyor
+        if "package:" in sh("pm", "path", "android", c=c):
+            r = adb("install", "-r", "-g", *(["--abi", abi] if abi else []), str(apk), c=c, t=400).strip()
+            if "Success" in r:
+                break
+            yaz("kurulum yeniden denenecek: " + r[-160:])
+        else:
+            r = "paket hizmeti hazır değil"
+        time.sleep(20)
     yaz(f"{c} Android {sh('getprop', 'ro.build.version.release', c=c).strip()} (API {sh('getprop', 'ro.build.version.sdk', c=c).strip()}) "
         f"işlemci {sh('getprop', 'ro.product.cpu.abilist', c=c).strip()}")
     yaz("kurulum: " + r[-300:])
@@ -159,7 +174,7 @@ def play(apk, sen, dil="tr", dk=""):
             sh("am", "start", "-n", ACT, c=c)
 
     def izle(c, rol, sure):
-        p = subprocess.Popen(["adb", "-s", c, "logcat", "-v", "time", "-b", "main,system,crash,events"], stdout=subprocess.PIPE)
+        p = subprocess.Popen(["adb", "-s", c, "logcat", "-v", "time", *gunluk("main", "system", "crash", "events")], stdout=subprocess.PIPE)
         sayac = threading.Timer(sure, p.kill); sayac.daemon = True; sayac.start()
         bitti = False
         for b in p.stdout:
@@ -275,7 +290,10 @@ def release(apk, abi=""):
     sh("am", "start", "-W", "-n", ACT); time.sleep(20)
     bekle("yeniden açılış: ad sorulmaz, lobi gelir", 0.93, 0.66, yesil); an("06_reopen")
     dok(0.85, 0.632); bekle("yeniden oyun", 0.12, 0.069, kirmizi); time.sleep(5); an("07_play_again")
-    for s in adb("logcat", "-d", "-v", "time", "-b", "main,system,crash", t=120).splitlines():
+    kayit = adb("logcat", "-d", "-v", "time", *gunluk("main", "system", "crash"), t=120)
+    if len(kayit) < 2000:
+        hata.append("sistem günlüğü okunamadı")   # boş günlük "temiz" sayılmasın
+    for s in kayit.splitlines():
         if "FATAL EXCEPTION" in s or "Fatal signal" in s or (PKT in s and "ANR in" in s) or "UnsatisfiedLinkError" in s:
             hata.append(s.strip()[:260])
 
