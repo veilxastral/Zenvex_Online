@@ -75,8 +75,14 @@ kay = lambda x, y, x2, y2, ms: sh("input", "swipe", *(str(int(v)) for v in (W * 
 adb("logcat", "-b", "all", "-c")
 yaz(sh("am", "start", "-W", "-n", f"{PKT}/.MainActivity").strip().replace("\n", " · "))
 time.sleep(60); cek("01_acilis")
-dok(0.42, 0.6); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
-sh("input", "keyevent", "66"); time.sleep(5); cek("02_ad")
+for _ in range(4):
+    # yavaş emülatörde sistemin kendi "Pixel Launcher isn't responding" kutusu dokunuşları yutar: başlatıcıyı kapatıp yeniden denenir
+    if "Application Not Responding" in sh("dumpsys", "window", "windows"):
+        sh("am", "force-stop", "com.google.android.apps.nexuslauncher"); time.sleep(3)
+    dok(0.42, 0.6); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
+    sh("input", "keyevent", "66"); time.sleep(6)
+    if YESIL(*renk(0.93, 0.66)): break
+cek("02_ad")
 bekle("lobi", 0.93, 0.66, YESIL); cek("03_lobi")
 dok(0.85, 0.632)
 time.sleep(15); cek("04_oyun")
