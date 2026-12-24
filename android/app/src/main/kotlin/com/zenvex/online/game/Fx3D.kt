@@ -1024,7 +1024,7 @@ class Fx3D {
                 path.lineTo(bx[i + 1] + (tx[i + 1] - bx[i + 1]) * inner, by[i + 1] + (ty[i + 1] - by[i + 1]) * inner)
                 path.lineTo(bx[i] + (tx[i] - bx[i]) * inner, by[i] + (ty[i] - by[i]) * inner)
                 path.close()
-                paint.color = withAlpha(col, a * (if (layer == 0) 0.30f else 0.55f))
+                paint.color = withAlpha(col, a * (if (layer == 0) 0.42f else 0.70f))
                 c.drawPath(path, paint)
             }
         }
