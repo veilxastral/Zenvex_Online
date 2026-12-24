@@ -188,14 +188,14 @@ object GameSession {
         pendingWrite.set(f to snap.data)
         writer.execute {
             val job = pendingWrite.getAndSet(null) ?: return@execute
-            quiet {
+            try {
                 val f = job.first
                 val tmp = File(f.parentFile, f.name + ".tmp")
                 tmp.outputStream().use { it.write(job.second.toByteArray()); if (!Mode.online) it.fd.sync() }
                 val now = android.os.SystemClock.elapsedRealtime()
                 if (f.exists() && (lastBak == 0L || now - lastBak > 60_000)) { lastBak = now; f.copyTo(File(f.parentFile, f.name + ".bak"), overwrite = true) }
                 check(tmp.renameTo(f))
-            }.onFailure { e ->
+            } catch (e: Exception) {
                 // sessizce kaybolmasın: oyuncu yer açabilsin (dakikada en çok bir uyarı)
                 android.util.Log.e("zenvex", "save", e)
                 val t = android.os.SystemClock.elapsedRealtime()
