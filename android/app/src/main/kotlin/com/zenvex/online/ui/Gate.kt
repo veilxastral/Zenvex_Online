@@ -52,7 +52,7 @@ object Gate {
     @Volatile private var background = false
 
     fun poll() {
-        if (background) return
+        if (background || !com.zenvex.online.game.Mode.online) return
         Account.status { r ->
             r.onSuccess { m -> misses = 0; offline.value = false; maintenance.value = if (m.optBoolean("on")) m else null }
                 .onFailure { e ->
@@ -69,6 +69,7 @@ object Gate {
 
 @Composable
 fun GateHost() {
+    if (!com.zenvex.online.game.Mode.online) return   // bakım, yasak ve bağlantı ekranları yalnız çevrimiçi sürümde
     LaunchedEffect(Unit) { while (true) { Gate.poll(); delay(when { Gate.offline.value -> 6_000L; Gate.misses > 0 -> 4_000L; else -> 45_000L }) } }
     val ban = Account.banned.value
     val m = Gate.maintenance.value

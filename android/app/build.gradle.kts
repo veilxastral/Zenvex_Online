@@ -39,6 +39,7 @@ android {
         versionName = System.getenv("VERSION_NAME") ?: "0.4.0-beta"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         // Arka uç adresleri tek yerde: depo kökündeki backend.properties. Ortam değişkeni varsa o kazanır.
+        buildConfigField("boolean", "ONLINE", "${backend("ONLINE") == "true"}")
         buildConfigField("String", "SB_URL", "\"${backend("SB_URL")}\"")
         // Google ile giriş: OAuth "Web application" istemci kimliği
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${backend("GOOGLE_WEB_CLIENT_ID")}\"")

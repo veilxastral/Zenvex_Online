@@ -19,6 +19,8 @@ import org.junit.Test
 
 /** Arayüz görselleri: sahne arka planları, amblem, metal çerçeveli pencere, bakım ekranı, HUD tuşları. */
 class UiArtShotsTest {
+    init { com.zenvex.online.game.Mode.force = true }   // çevrimiçi sürümün ekranları
+
     @get:Rule
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 2340, screenHeight = 1080, orientation = ScreenOrientation.LANDSCAPE, softButtons = false),

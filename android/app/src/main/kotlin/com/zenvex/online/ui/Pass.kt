@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zenvex.online.game.GameSession
+import com.zenvex.online.game.Mode
 import com.zenvex.online.game.Pass
 import org.json.JSONArray
 import org.json.JSONObject
@@ -184,6 +185,11 @@ private fun PassHeader(p: JSONObject, season: String, accent: Color, ends: Long,
         }
         val normal = p.optBoolean("normal"); val elite = p.optBoolean("elite")
         // V15: biletler gerçek parayla Mağaza'dan (Google Play); fiyat Play'in yerel fiyatı
+        if (!Mode.online) {
+            // bilet gerçek parayla satılır: mağaza açılana dek premium yol yalnız gösterilir
+            PT("Premium Yol Çevrimiçi Sürümle Açılacak", 11.sp, Px.Sub, Modifier.width(150.dp), maxLines = 2, align = TextAlign.Center)
+            return@Row
+        }
         TicketCard("VIP Bilet", "Tüm Premium Ödüller", com.zenvex.online.game.Store.price("pass_vip", 99.99), normal || elite, false) { buy() }
         Spacer(Modifier.width(8.dp))
         TicketCard("Premium Bilet", "Premium + 10.000 XP", com.zenvex.online.game.Store.price(if (normal) "pass_upgrade" else "pass_premium", if (normal) 99.99 else 199.99),

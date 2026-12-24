@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import com.zenvex.online.BuildConfig
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.GameSession
+import com.zenvex.online.game.Mode
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
@@ -95,7 +96,7 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int) {
         }
         // ---- sağ üst: kısayollar
         Row(Modifier.align(Alignment.TopEnd).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            PxIcon("trophy", size = 48.dp, tint = Px.Clan) { dialog = "top" }
+            if (Mode.online) PxIcon("trophy", size = 48.dp, tint = Px.Clan) { dialog = "top" }
             PxIcon("info", size = 48.dp) { dialog = "news" }
             PxIcon("gear", size = 48.dp, color = Px.Blue) { go(Screen.Settings) }
         }
@@ -115,14 +116,14 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int) {
             PxBar(prof.optInt("xp") / prof.optInt("xp_next", 1).toFloat().coerceAtLeast(1f), Color(0xFFE8C840), Modifier.fillMaxWidth(), 12.dp)
             PT("${fmt(prof.optInt("xp"))} / ${fmt(prof.optInt("xp_next"))} XP", 12.sp, Px.Sub)
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth().background(Px.Row).padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (Mode.online) Row(Modifier.fillMaxWidth().background(Px.Row).padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 val n = Account.online[GameSession.server.value.id] ?: 0
                 Box(Modifier.size(10.dp).clip(CircleShape).background(if (Account.status.value == "Çevrimiçi") Px.Name else Px.Sub))
                 Spacer(Modifier.width(8.dp))
                 PT(GameSession.server.value.title, 16.sp, modifier = Modifier.weight(1f))
                 PT(if (n > 0) "$n çevrimiçi" else "", 13.sp, Px.Name)
             }
-            Spacer(Modifier.height(10.dp))
+            if (Mode.online) Spacer(Modifier.height(10.dp))
             PxButton("OYNA", Modifier.fillMaxWidth(), Px.Green, icon = "play", size = 32.sp, height = 64.dp) { if (Account.loggedIn) go(Screen.Loading) else dialog = "welcome" }
         }
         // ---- sağ alt: sürüm (7 dokunuş → geliştirici menüsü)
@@ -133,7 +134,8 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int) {
             })
 
         when (dialog) {
-            "welcome" -> AccountDialog(first = true) { dialog = if (Account.loggedIn) "" else "welcome"; tick++ }
+            "welcome" -> if (Mode.online) AccountDialog(first = true) { dialog = if (Account.loggedIn) "" else "welcome"; tick++ }
+                else NameDialog { dialog = ""; tick++ }
             "top" -> TopDialog { dialog = "" }
             "news" -> NewsDialog { dialog = "" }
             "dev" -> DevMenu(onClose = { dialog = ""; tick++ })
@@ -192,6 +194,36 @@ private fun AccountCard(modifier: Modifier, onClick: () -> Unit) {
                 PT("Giriş Yapılmadı", 15.sp)
                 PT("Oynamak için hesabına gir", 12.sp, Px.Clan)
             }
+        }
+    }
+}
+
+// =========================================================================== ad seçme (çevrimdışı ilk açılış)
+/** Hesap yok: oyuncu yalnız adını seçer ve oyun başlar. Telefonda eski kayıt varsa adı hazır gelir. */
+@Composable
+fun NameDialog(done: () -> Unit) {
+    val p = remember { GameSession.ui("profile") }
+    var nick by remember { mutableStateOf(p.optString("name").takeIf { p.optInt("level", 1) > 1 }.orEmpty()) }
+    var err by remember { mutableStateOf("") }
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    fun go() {
+        Account.register(nick) { e ->
+            if (e != null) { err = e; return@register }
+            focus.clearFocus()
+            GameSession.cmd("set_name", "name" to Account.name.value)
+            done()
+        }
+    }
+    Dim {
+        PxPanel(Modifier.width(420.dp).verticalScroll(rememberScrollState()).clickable(remember { MutableInteractionSource() }, null) {}, pad = 18.dp) {
+            PT("Adın Ne?", 26.sp, Px.Orange, outline = true)
+            Spacer(Modifier.height(4.dp))
+            PT("Kampta seni bu adla çağıracaklar. İnternet ve hesap gerekmez; ilerlemen bu telefonda saklanır.", 13.sp, Px.Sub, maxLines = 3)
+            Spacer(Modifier.height(12.dp))
+            Field(nick, { if (it.length <= 16) { nick = it; err = "" } }, "İsim (3-16)", Modifier.fillMaxWidth()) { go() }
+            if (err.isNotEmpty()) { Spacer(Modifier.height(6.dp)); PT(err, 13.sp, Color(0xFFFF7A6A), maxLines = 2) }
+            Spacer(Modifier.height(12.dp))
+            PxButton("Başla", Modifier.fillMaxWidth(), Px.Green, icon = "play", size = 20.sp, height = 50.dp, enabled = nick.trim().length >= 3) { go() }
         }
     }
 }
@@ -345,7 +377,7 @@ fun NewsDialog(start: Int = 0, close: () -> Unit) {
     var tab by remember { mutableIntStateOf(start) }
     PxDialog("Bilgi Ve Haberler", close, 640.dp) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Amaç", "Nasıl Oynanır", "İlerleme", "Yenilikler", "Kurallar").forEachIndexed { i, n ->
+            listOf("Amaç", "Nasıl Oynanır", "İlerleme", "Yenilikler", "Kurallar").take(if (Mode.online) 5 else 4).forEachIndexed { i, n ->
                 PxButton(n, color = if (i == tab) Px.Blue else Px.Dark, height = 36.dp, size = 13.sp) { tab = i }
             }
         }
@@ -353,13 +385,20 @@ fun NewsDialog(start: Int = 0, close: () -> Unit) {
         // 360 dp yüksekliğindeki telefonda da pencere ekrana sığar (içerik kayar)
         Column(Modifier.height(220.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (tab == 4) PT("Zenvex Online'ı herkes için adil ve keyifli tutmak için bu kurallara uy. Kuralları çiğneyen hesaplara yöneticiler işlem uygular.", 13.sp, Px.Sub, maxLines = 3)
-            for ((head, body) in if (tab == 4) RULES else NEWS[tab]) {
+            for ((head, body) in if (tab == 4) RULES else if (Mode.online) NEWS[tab] else offlineNews(tab)) {
                 PT(head, 16.sp, Px.Clan)
                 PT(body, 14.sp, Px.Text, maxLines = 8)
             }
-            if (tab == 3) PT(appVersion() + " · Bu bir Beta sürümüdür: hataları ayarlardan ya da sohbetten bildir.", 12.sp, Px.Sub, maxLines = 2)
+            if (tab == 3) PT(appVersion() + if (Mode.online) " · Bu bir Beta sürümüdür: hataları ayarlardan ya da sohbetten bildir." else " · Bu bir Beta sürümüdür.", 12.sp, Px.Sub, maxLines = 2)
         }
     }
+}
+
+/** Çevrimdışı sürümde bilgi penceresi: yalnız çevrimiçi olan başlıklar çıkar, tek oyunculu düzeni anlatan başlık eklenir */
+private fun offlineNews(tab: Int): List<Pair<String, String>> {
+    val hide = setOf("Klan", "Klan Görevleri", "Güvenli Takas")
+    val l = NEWS[tab].filter { it.first !in hide }.map { (h, b) -> (if (h == "Birlikte Oyna") "Cepheye Çık" else h) to b }
+    return if (tab != 3) l else listOf("Çevrimdışı Sürüm" to "Oyun artık internetsiz ve hesapsız oynanır. Sezonlar, etkinlikler, posta, araç siparişi ve devlet üsleri telefonunda çalışır; ilerlemen de telefonunda saklanır. Çevrimiçi dünya daha sonra açılacak.") + l
 }
 
 private val NEWS: List<List<Pair<String, String>>> = listOf(

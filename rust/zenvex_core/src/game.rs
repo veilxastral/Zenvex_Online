@@ -541,6 +541,8 @@ pub struct Game {
     pub helis: Vec<crate::bases::Heli>,
     /// oyuncunun klanı (0 = yok); klan üssünün askerleri üyelere dost
     pub my_clan: i64,
+    /// tek oyunculu sürüm: sohbet isteyen rehber adımı atlanır
+    pub solo: bool,
     /// sunucu saati (ms), üs ödül sürelerini saymak için
     pub base_clock: f64,
     /// sıkışma denetimi: son yer değiştirme noktası ve orada geçen yürüme süresi
@@ -718,6 +720,7 @@ impl Game {
             soldiers: Vec::new(),
             helis: Vec::new(),
             my_clan: 0,
+            solo: false,
             base_clock: 0.0,
             wedge: (0.0, 0.0, 0.0),
             wiz_cd: 0.0,

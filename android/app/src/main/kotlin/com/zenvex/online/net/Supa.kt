@@ -4,6 +4,8 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import com.zenvex.online.BuildConfig
+import com.zenvex.online.game.LocalServer
+import com.zenvex.online.game.Mode
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -45,6 +47,8 @@ object Supa {
     /** Eşzamanlı çağrı (arka plan iş parçacığında kullan). Dönen gövde ham JSON metnidir. */
     fun rpcSync(fn: String, args: JSONObject = JSONObject()): String {
         preview?.let { return it[fn] ?: throw RpcError("Sunucuya ulaşılamadı") }
+        // çevrimdışı sürüm: ağa çıkılmaz, sunucunun yerine telefondaki karşılığı yanıtlar
+        if (!Mode.online) return try { LocalServer.call(fn, args) } catch (e: LocalServer.Refuse) { throw RpcError(e.message.orEmpty()) }
         if (!configured) throw RpcError("Sunucu ayarlanmadı")
         if (!com.zenvex.online.game.Integrity.ok) throw RpcError(com.zenvex.online.game.Integrity.reason)
         val req = Request.Builder()
@@ -78,7 +82,7 @@ object Supa {
 
     /** Edge function çağrısı (ör. zx-google). Hata gövdesindeki "error" mesajı istisnaya taşınır. */
     fun fnSync(name: String, args: JSONObject): String {
-        if (preview != null) throw RpcError("Sunucuya ulaşılamadı")
+        if (preview != null || !Mode.online) throw RpcError("Sunucuya ulaşılamadı")
         if (!configured) throw RpcError("Sunucu ayarlanmadı")
         val req = Request.Builder()
             .url("${BuildConfig.SB_URL}/functions/v1/$name")

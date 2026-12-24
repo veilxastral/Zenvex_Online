@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
             Box(Modifier.fillMaxSize().background(Pal.Bg)) {
                 val reset = {
                     GameSession.resetSave()
-                    Toaster.show("Bu sunucudaki ilerleme silindi.", false); go(Screen.Lobby)
+                    Toaster.show(if (com.zenvex.online.game.Mode.online) "Bu sunucudaki ilerleme silindi." else "İlerleme silindi, baştan başlıyorsun.", false); go(Screen.Lobby)
                 }
                 AnimatedContent(screen, transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(200)) }, label = "screen") { s ->
                     when (s) {
@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        com.zenvex.online.game.Store.attach(this)
+        if (com.zenvex.online.game.Mode.online) com.zenvex.online.game.Store.attach(this)
         com.zenvex.online.game.Notifier.foreground = true
         Audio.resumeMusic()
     }

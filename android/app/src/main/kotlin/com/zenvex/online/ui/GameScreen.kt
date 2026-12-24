@@ -54,6 +54,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.GameSession
 import com.zenvex.online.game.I18n
+import com.zenvex.online.game.Mode
 import com.zenvex.online.game.GameUi
 import com.zenvex.online.game.GameView
 import com.zenvex.online.game.Native
@@ -117,7 +118,8 @@ fun GameScreen(toLobby: () -> Unit) {
         v
     }
     // çevrimiçi dünya menüde de durmaz (yalnız bağlantı koparsa oturum dünyayı durdurur)
-    view.paused = false
+    // tek oyunculu: çanta, harita, menü gibi pencereler açıkken dünya durur (pencerede gezerken ısırılmazsın)
+    view.paused = !Mode.online && !Demo.on && (overlay in FULL_OVERLAYS || overlay == Overlay.Menu || overlay == Overlay.Dog)
     // tam ekran pencere oyunu tamamen örtüyorsa sahne çizilmez (dünya 20 Hz işlemeye devam eder): görünmeyen sahneyi
     // saniyede 60 kez çizmek boşa GPU/işlemci ve ısı demekti. Saydam arka plan ayarında oyun görünür, çizim sürer.
     view.covered = overlay in FULL_OVERLAYS && !com.zenvex.online.game.Settings.current.uiTransparent
@@ -165,7 +167,7 @@ fun GameScreen(toLobby: () -> Unit) {
     val close = { overlay = Overlay.None }
     // yönetici işlemleri: 30 sn'de bir kuyruk okunur ve uygulanır (eşya silme, altın, atma, mesaj)
     LaunchedEffect(Unit) {
-        while (Account.loggedIn) {
+        while (Account.loggedIn && Mode.online) {
             Account.actionsPull { r ->
                 r.onSuccess { list ->
                     val ids = ArrayList<Long>()
@@ -389,7 +391,7 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
         }
         PxIcon("profile", size = 46.dp, tint = Color(0xFFB277FF), art = "btn_chars") { open(Overlay.Chars) }
         // Elmas Sandığı kaplamaları henüz hazır değil: tuş yalnız haber verir (ekran kodda duruyor)
-        PxIcon("crate", size = 46.dp, color = Color(0xCC1A2A44), art = "btn_crate") { Toaster.show("Koleksiyon Eşyaları Çok Yakında Geliyor") }
+        if (Mode.online) PxIcon("crate", size = 46.dp, color = Color(0xCC1A2A44), art = "btn_crate") { Toaster.show("Koleksiyon Eşyaları Çok Yakında Geliyor") }
     }
     // etkinlik afişi: üst orta, bölge adının altında; 10. seviyeden önce yok, boss çubuğu ya da üs kartı varken gizli
     val evOn = level >= com.zenvex.online.game.Events.MIN_LEVEL && !com.zenvex.online.game.HudLayout.topBusy &&
@@ -402,7 +404,7 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // yönetici paneli: üst orta etkinlik afişinin altında kalmasın diye sağ üst gruba alındı
             if (Account.admin.value) PxIcon("dev", size = 44.dp, tint = Px.Orange, color = Color(0xCC3A2A1A)) { open(Overlay.Cheat) }
-            ShopButton { open(Overlay.Shop) }
+            if (Mode.online) ShopButton { open(Overlay.Shop) }
             Box {
                 PxIcon("mail", size = 44.dp, badge = Account.unread.intValue) { open(Overlay.Mail) }
                 if (gstep == "g6f") { TutPulse(Modifier.matchParentSize()); TutTap("Posta", above = false) }
@@ -411,8 +413,8 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
         }
         Spacer(Modifier.height(6.dp))
         // altın ve elmas tek kompakt kapsülde (genişlik içeriğe göre; dokununca mağaza)
-        CurrencyPill(gold, gems) { open(Overlay.Shop) }
-        OfferStrip { open(Overlay.Shop) }
+        CurrencyPill(gold, gems, if (Mode.online) ({ open(Overlay.Shop) }) else null)
+        if (Mode.online) OfferStrip { open(Overlay.Shop) }
     }
     // alt orta: hızlı eşyalar + çanta + sohbet çubuğu
     Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -460,8 +462,9 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
             // V20: çantanın sağında yuvarlak araç tuşu: yuvadaki araca bin / in
             VehRideButton(50.dp) { Toaster.show("Çantada arabanı ya da motosikletini ceplerin altındaki araç yuvasına sürükle"); open(Overlay.Bag) }
         }
-        Spacer(Modifier.height(6.dp))
-        Box {
+        // sohbet çubuğu yalnız çevrimiçi sürümde
+        if (Mode.online) Spacer(Modifier.height(6.dp))
+        if (Mode.online) Box {
         Row(
             Modifier.width(380.dp).height(38.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xB0201F1C))
                 .clickable { open(Overlay.Chat) },
@@ -495,14 +498,14 @@ fun fmtMoney(n: Long): String = I18n.money(n)
  * (mağaza). Eskiden iki ayrı 130 dp'lik kapsül haritanın solunu kaplıyordu.
  */
 @Composable
-private fun CurrencyPill(gold: Long, gems: Long, shop: () -> Unit) {
+private fun CurrencyPill(gold: Long, gems: Long, shop: (() -> Unit)?) {
     Row(Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xD0141310)).border(1.dp, Color(0x55FFD34A), RoundedCornerShape(14.dp))
-        .clickable { shop() }.padding(start = 5.dp, end = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+        .clickable(enabled = shop != null) { shop?.invoke() }.padding(start = 5.dp, end = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon("coin", 18.dp, Px.Clan)
         PT(fmtMoney(gold), 13.sp, Px.Clan, Modifier.padding(start = 3.dp, end = 8.dp), maxLines = 1)
         Icon("gem", 18.dp, Color(0xFF7FE0FF))
         PT(fmtMoney(gems), 13.sp, Color(0xFF7FE0FF), Modifier.padding(start = 3.dp, end = 5.dp), maxLines = 1)
-        Box(Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(Px.Green), contentAlignment = Alignment.Center) { PT("+", 14.sp, Color.White) }
+        if (shop != null) Box(Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(Px.Green), contentAlignment = Alignment.Center) { PT("+", 14.sp, Color.White) }
     }
 }
 
@@ -570,7 +573,7 @@ internal fun SideMenu(close: () -> Unit, open: (Overlay) -> Unit, toLobby: () ->
     Dim(close) {
         PxPanel(Modifier.width(440.dp).clickable(remember { MutableInteractionSource() }, null) {}, pad = 12.dp) {
             PT(GameSession.server.value.title, 22.sp, Px.Clan, Modifier.align(Alignment.CenterHorizontally))
-            PT(Online.status.value + if (Online.online.value) " · ${Online.playerCount.intValue} oyuncu" else "", 13.sp,
+            if (Mode.online) PT(Online.status.value + if (Online.online.value) " · ${Online.playerCount.intValue} oyuncu" else "", 13.sp,
                 if (Online.online.value) Px.Name else Px.Sub, Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(10.dp))
             val items = listOf(
@@ -580,7 +583,7 @@ internal fun SideMenu(close: () -> Unit, open: (Overlay) -> Unit, toLobby: () ->
                 Triple("Sezon Bileti", "crown", Overlay.Pass), Triple("Görevler", "quest", Overlay.Quests),
                 Triple("Karakterler", "profile", Overlay.Chars), Triple("Mağaza", "crate", Overlay.Shop),
                 Triple("Ayarlar", "gear", Overlay.Settings),
-            )
+            ).filter { Mode.online || (it.third != Overlay.Clan && it.third != Overlay.Top && it.third != Overlay.Shop) }
             // iki sütun: küçük ekranda da taşmaz
             for (row in items.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

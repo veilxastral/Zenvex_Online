@@ -124,6 +124,7 @@ object Online {
     /** Seçili sunucunun kanalına bağlanır (zaten bağlıysa yalnızca kimliği günceller). */
     fun start(playerName: String, playerTag: String) {
         name = playerName; tag = playerTag
+        if (!Mode.online) { serverId = GameSession.server.value.id; uid = "a${Account.id.value}"; status.value = "Çevrimdışı"; return }
         if (!Integrity.ok) { status.value = Integrity.reason; return }
         val sid = GameSession.server.value.id
         val me = if (Account.loggedIn) "a${Account.id.value}" else guestId()

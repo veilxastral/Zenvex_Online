@@ -19,7 +19,7 @@ object Bases {
     }
 
     fun refresh() {
-        if (busy || !Supa.configured) return
+        if (busy || (Mode.online && !Supa.configured)) return
         busy = true
         Supa.rpc("zx_bases", JSONObject().put("p_server", GameSession.server.value.id)) { r ->
             busy = false
@@ -29,7 +29,8 @@ object Bases {
 
     private fun apply(json: String) {
         val o = runCatching { JSONObject(json) }.getOrNull() ?: return
-        o.put("clan", Account.clan.value?.id ?: 0L)
+        // tek oyuncuda üsleri oyuncu kendi adına tutar
+        o.put("clan", if (Mode.online) Account.clan.value?.id ?: 0L else LocalServer.ID)
         GameSession.cmd("bases", "data" to o.toString())
     }
 
@@ -43,7 +44,8 @@ object Bases {
         Account.baseCapture(GameSession.server.value.id, id) { r ->
             r.onSuccess {
                 apply(it)
-                Toaster.show("Devlet Üssü ${id + 1} artık klanının! Dakikada 15 klan tecrübesi.", true)
+                Toaster.show(if (Mode.online) "Devlet Üssü ${id + 1} artık klanının! Dakikada 15 klan tecrübesi."
+                    else "Devlet Üssü ${id + 1} artık senin! Sevkiyatlar postana gelecek.", true)
                 Audio.play("levelup", 0.9f, 0.8f)
             }.onFailure {
                 GameSession.cmd("base_cap_fail", "id" to id)

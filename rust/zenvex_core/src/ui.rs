@@ -910,6 +910,7 @@ impl Game {
             "dog_up" => self.dog_upgrade(int("stat")),
             "set_rules" => {
                 self.hardcore = v["hardcore"].as_bool().unwrap_or(false);
+                self.solo = v["solo"].as_bool().unwrap_or(false);
                 Ok(String::new())
             }
             "pickup_bench" => self.pickup_bench(),

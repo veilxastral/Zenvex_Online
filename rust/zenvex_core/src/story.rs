@@ -617,6 +617,10 @@ impl Game {
         if q.giver != N_GUIDE {
             return;
         }
+        if self.solo && q.goal == Goal::Ping("chat") {
+            self.story_set(0, idx + 1, false, 0);
+            return;
+        }
         if !on {
             if self.progress.level >= q.min_level {
                 self.quest_accept(0, idx);
@@ -1044,6 +1048,20 @@ mod tests {
         let (x, y) = (n.x, n.y + 60.0);
         g.player.x = x;
         g.player.y = y;
+    }
+
+    /// Tek oyunculu sürümde sohbet yoktur: rehber sohbet adımında takılmaz, şehir göreviyle sürer
+    #[test]
+    fn solo_guide_skips_chat() {
+        let mut p = Progress { level: 10, ..Default::default() };
+        p.story.guide = GUIDE.iter().position(|q| q.id == "g7b").unwrap();
+        let mut g = Game::new(7, p, 1);
+        g.story_tick();
+        assert_eq!(GUIDE[g.progress.story.guide].id, "g7b", "çevrimiçi sürümde adım durur");
+        g.command(r#"{"cmd":"set_rules","hardcore":false,"solo":true}"#);
+        g.story_tick();
+        assert_eq!(GUIDE[g.progress.story.guide].id, "g8");
+        assert!(!g.progress.story.guide_on);
     }
 
     /// İlk adımlar öğreticisi otomatik — konuşmadan başlar, hedef bitince ödül verilir ve sıradaki adım açılır

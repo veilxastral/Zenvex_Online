@@ -59,6 +59,7 @@ import kotlinx.coroutines.delay
 import com.zenvex.online.game.Atlas
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.GameSession
+import com.zenvex.online.game.Mode
 import com.zenvex.online.game.I18n
 import com.zenvex.online.game.Settings
 import com.zenvex.online.game.Online
@@ -172,7 +173,7 @@ fun LoadingScreen(back: () -> Unit = {}, done: () -> Unit) {
                     PxButton("Lobiye Dön", color = Px.Dark, height = 44.dp, size = 16.sp) { back() }
                 }
             } else {
-                PT(if (p < 0.15f) "Sunucuya Bağlanılıyor…" else "Dünya Yükleniyor…", 15.sp, Px.Sub)
+                PT(if (p < 0.15f && Mode.online) "Sunucuya Bağlanılıyor…" else "Dünya Yükleniyor…", 15.sp, Px.Sub)
                 Spacer(Modifier.height(6.dp))
                 PxBar(p, Px.Green, Modifier.width(420.dp), 14.dp)
             }
@@ -453,7 +454,7 @@ internal fun MerchantView(data: JSONObject, tab: Int, setTab: (Int) -> Unit, bac
     Box(Modifier.fillMaxSize()) {
     ScreenFrame("Gezgin Tüccar Marco", "shop", back, right = {
         Chip("coin", fmt(data.optInt("gold")), Pal.Gold); Spacer(Modifier.width(8.dp))
-        GButton("Mağaza", tone = Tone.Blue, icon = "crate", height = 34.dp, size = 12.sp) { openStore() }
+        if (Mode.online) GButton("Mağaza", tone = Tone.Blue, icon = "crate", height = 34.dp, size = 12.sp) { openStore() }
     }) {
         Tabs(listOf("shop" to "Satın Al", "coin" to "Sat", "star" to "Olasılıklar"), tab, rects = tutR) { setTab(it) }
         Spacer(Modifier.height(10.dp))
@@ -462,7 +463,7 @@ internal fun MerchantView(data: JSONObject, tab: Int, setTab: (Int) -> Unit, bac
             0 -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 // V12.2 gezgin tüccar: bu gelişin malları (gelme olasılığı, stok), süre
                 val left = "%d:%02d".format(next / 60, next % 60)
-                T("Marco her gelişinde başka mallar getirir; herkes aynı malları görür. $left sonra kamyonetiyle başka bir karakola gider.", 13.sp, Pal.Sub)
+                T("Marco her gelişinde başka mallar getirir. $left sonra kamyonetiyle başka bir karakola gider.", 13.sp, Pal.Sub)
                 Spacer(Modifier.height(8.dp))
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

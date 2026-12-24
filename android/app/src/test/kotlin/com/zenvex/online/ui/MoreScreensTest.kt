@@ -33,6 +33,8 @@ import org.junit.Test
  * yasak, bağlantı yok, izin, hukuk pencereleri. Sunucu yanıtları hazırdır ([Supa.preview]); hiçbir istek ağa çıkmaz.
  */
 class MoreScreensTest {
+    init { com.zenvex.online.game.Mode.force = true }   // çevrimiçi sürümün ekranları
+
     @get:Rule
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 2340, screenHeight = 1080, orientation = ScreenOrientation.LANDSCAPE, softButtons = false),

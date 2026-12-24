@@ -99,7 +99,8 @@ object I18n {
     }
 
     /** metni etkin dile çevirir; Türkçede ve bilinmeyen metinde aynen döner */
-    fun t(s: String): String {
+    fun t(raw: String): String {
+        val s = OfflineText.swap(raw)
         if (lang == "tr" || s.isEmpty()) return s
         if (s.none { it.isLetter() }) return if (s.indexOf('%') >= 0) percent(s) else s
         synchronized(cache) { cache[s] }?.let { return it }
