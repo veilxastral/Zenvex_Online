@@ -291,7 +291,7 @@ class Model3DTest {
     @get:Rule val paparazzi = Paparazzi()
 
     @Test fun allModelsRender() {
-        Assume.assumeTrue("libzenvex.so yok", runCatching { Native.hashCode(); true }.getOrDefault(false))
+        Assume.assumeTrue("libzenvex.so yok", runCatching { Native.toString().isNotEmpty() }.getOrDefault(false))
         Model3D.initSync(paparazzi.context)
         val all = Model3D.loaded()
         println("3B modeller: ${all.sorted()}")

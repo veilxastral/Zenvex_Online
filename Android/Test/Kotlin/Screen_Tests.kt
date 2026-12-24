@@ -54,7 +54,7 @@ class HudShotsTest {
     )
 
     @Test fun hudSmallPhone() {
-        org.junit.Assume.assumeTrue("libzenvex.so yok", runCatching { com.zenvex.online.game.Native.hashCode(); true }.getOrDefault(false))
+        org.junit.Assume.assumeTrue("libzenvex.so yok", runCatching { com.zenvex.online.game.Native.toString().isNotEmpty() }.getOrDefault(false))
         Demo.on = true
         com.zenvex.online.game.GameSession.initPreview(paparazzi.context)
         com.zenvex.online.game.Account.previewLogin(1234567L)
@@ -77,7 +77,7 @@ class HudShotsTest {
     @Test fun hudTutorialSkills() = tutorialShot("g6e", "Sol üstteki parlayan mor Yetenekler tuşuna dokun: ağaç açılır, düğümleri elmasla açarsın.")
 
     private fun tutorialShot(step: String, msg: String) {
-        org.junit.Assume.assumeTrue("libzenvex.so yok", runCatching { com.zenvex.online.game.Native.hashCode(); true }.getOrDefault(false))
+        org.junit.Assume.assumeTrue("libzenvex.so yok", runCatching { com.zenvex.online.game.Native.toString().isNotEmpty() }.getOrDefault(false))
         Demo.on = true
         com.zenvex.online.game.GameSession.initPreview(paparazzi.context)
         com.zenvex.online.game.Account.previewLogin(1234567L)
@@ -200,7 +200,7 @@ class MoreScreensTest {
     @After fun clear() { Supa.preview = null; Online.trade.value = null; Online.chat.clear() }
 
     private fun core() {
-        Assume.assumeTrue("libzenvex.so yok", runCatching { Native.hashCode(); true }.getOrDefault(false))
+        Assume.assumeTrue("libzenvex.so yok", runCatching { Native.toString().isNotEmpty() }.getOrDefault(false))
         GameSession.initPreview(paparazzi.context)
         for (t in listOf("level 25", "gold 40000", "item medkit 4", "item w_katana 1", "item wood 30", "item v_wheel 2", "item v_engine 1"))
             GameSession.cmdNoSave("cheat", "text" to t)
@@ -310,7 +310,7 @@ class OfflineShotsTest {
 
     @Before fun start() {
         Mode.force = false; Motion.on = false
-        org.junit.Assume.assumeTrue("libzenvex.so yok", runCatching { com.zenvex.online.game.Native.hashCode(); true }.getOrDefault(false))
+        org.junit.Assume.assumeTrue("libzenvex.so yok", runCatching { com.zenvex.online.game.Native.toString().isNotEmpty() }.getOrDefault(false))
         Demo.on = true
         LocalServer.clock = { now }
         LocalServer.readSave = { "" }
@@ -411,7 +411,7 @@ class UiShotsTest {
     /** 3B karakter vitrini (lobi, karakterler, çanta): yerel kütüphane varsa modeller anında çizilir */
     @org.junit.Before
     fun models() {
-        if (runCatching { com.zenvex.online.game.Native.hashCode(); true }.getOrDefault(false))
+        if (runCatching { com.zenvex.online.game.Native.toString().isNotEmpty() }.getOrDefault(false))
             com.zenvex.online.game.Model3D.initSync(paparazzi.context)
     }
 
@@ -780,7 +780,7 @@ class UiShotsTest {
 
     /** Gerçek lobi ekranı (canlı sahne + logo + oyuncu kartı) */
     @Test fun lobbyScreenLive() {
-        org.junit.Assume.assumeTrue("libzenvex.so yok", runCatching { com.zenvex.online.game.Native.hashCode(); true }.getOrDefault(false))
+        org.junit.Assume.assumeTrue("libzenvex.so yok", runCatching { com.zenvex.online.game.Native.toString().isNotEmpty() }.getOrDefault(false))
         com.zenvex.online.ui.Demo.on = true
         com.zenvex.online.game.GameSession.initPreview(paparazzi.context)
         com.zenvex.online.game.Account.previewLogin(1234567L)

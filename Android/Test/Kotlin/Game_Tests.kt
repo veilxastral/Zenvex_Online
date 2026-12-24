@@ -43,7 +43,7 @@ class GameShotsTest {
         override fun onLevelUp(level: Int) {}
     }
 
-    private fun native(): Boolean = runCatching { Native.hashCode(); true }.getOrDefault(false)
+    private fun native(): Boolean = runCatching { Native.toString().isNotEmpty() }.getOrDefault(false)
 
     private fun cheat(t: String) = synchronized(GameSession.lock) {
         Native.command(GameSession.handle, JSONObject().put("cmd", "cheat").put("text", t).toString())
@@ -67,7 +67,7 @@ class GameShotsTest {
         view.previewFrames(Canvas(bmp), w, h, steps, input = input)
         if (after != null) { after(view); view.previewFrames(Canvas(bmp), w, h, 2) }
         // tam çözünürlüklü kopya (incelemek için): app/build/game-shots/<ad>.png
-        runCatching {
+        quiet {
             val dir = java.io.File("build/game-shots").apply { mkdirs() }
             java.io.FileOutputStream(java.io.File(dir, "$name.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
