@@ -1,0 +1,57 @@
+12-24 20:57:24.336  2010  3860 I ActivityManager: Killing 5088:com.zenvex.online/u0a86 (adj 0): stop com.zenvex.online
+12-24 20:57:47.799  5588  5588 I ZXDEMO  : ready 01_spawn
+12-24 20:57:52.863  5588  5588 I ZXDEMO  : shot 01_spawn
+12-24 20:57:54.742  5588  5588 I ZXDEMO  : ready 02_bag
+12-24 20:57:54.817  2010  3048 I ActivityManager: Killing 3991:com.google.android.apps.maps/u0a52 (adj 906): empty #17
+12-24 20:57:57.084  2010  3048 I ActivityManager: Killing 4480:com.google.android.videos/u0a70 (adj 906): empty #17
+12-24 20:57:59.242  5588  5588 I ZXDEMO  : shot 02_bag
+12-24 20:58:01.051  5588  5588 I ZXDEMO  : ready 03_map
+12-24 20:58:06.024  5588  5588 I ZXDEMO  : shot 03_map
+12-24 20:58:08.587  5588  5588 I ZXDEMO  : ready 04_npc_guide
+12-24 20:58:13.511  5588  5588 I ZXDEMO  : shot 04_npc_guide
+12-24 20:58:15.312  5588  5588 I ZXDEMO  : ready 05_quests
+12-24 20:58:19.497  5588  5588 I ZXDEMO  : shot 05_quests
+12-24 20:58:21.422  5588  5588 I ZXDEMO  : ready 06_skills
+12-24 20:58:25.912  5588  5588 I ZXDEMO  : shot 06_skills
+12-24 20:58:27.712  5588  5588 I ZXDEMO  : ready 07_craft
+12-24 20:58:29.691  2010  4057 I ActivityManager: Killing 3168:com.google.android.partnersetup/u0a24 (adj 906): empty #17
+12-24 20:58:31.932  5588  5588 I ZXDEMO  : shot 07_craft
+12-24 20:58:33.737  5588  5588 I ZXDEMO  : ready 08_dog
+12-24 20:58:38.326  5588  5588 I ZXDEMO  : shot 08_dog
+12-24 20:58:40.143  5588  5588 I ZXDEMO  : ready 09_menu
+12-24 20:58:44.554  5588  5588 I ZXDEMO  : shot 09_menu
+12-24 20:58:46.355  5588  5588 I ZXDEMO  : ready 10_settings
+12-24 20:58:50.535  5588  5588 I ZXDEMO  : shot 10_settings
+12-24 20:58:52.336  5588  5588 I ZXDEMO  : ready 11_chat
+12-24 20:58:56.954  5588  5588 I ZXDEMO  : shot 11_chat
+12-24 20:58:58.834  5588  5588 I ZXDEMO  : ready 14_pass
+12-24 20:59:03.656  5588  5588 I ZXDEMO  : shot 14_pass
+12-24 20:59:06.274  5588  5588 I ZXDEMO  : ready 15_characters
+12-24 20:59:10.791  5588  5588 I ZXDEMO  : shot 15_characters
+12-24 20:59:12.592  5588  5588 I ZXDEMO  : ready 16_merchant
+12-24 20:59:16.799  5588  5588 I ZXDEMO  : shot 16_merchant
+12-24 20:59:18.600  5588  5588 I ZXDEMO  : ready 17_garage
+12-24 20:59:22.859  5588  5588 I ZXDEMO  : shot 17_garage
+12-24 20:59:24.659  5588  5588 I ZXDEMO  : ready 18_shop
+12-24 20:59:29.117  5588  5588 I ZXDEMO  : shot 18_shop
+12-24 20:59:30.965  5588  5588 I ZXDEMO  : ready 19_wizard_map
+12-24 20:59:35.698  5588  5588 I ZXDEMO  : shot 19_wizard_map
+12-24 20:59:37.499  5588  5588 I ZXDEMO  : ready 20_bench
+12-24 20:59:41.724  5588  5588 I ZXDEMO  : shot 20_bench
+12-24 20:59:43.587  5588  5588 I ZXDEMO  : ready 21_event
+12-24 20:59:48.037  5588  5588 I ZXDEMO  : shot 21_event
+12-24 20:59:49.838  5588  5588 I ZXDEMO  : ready 22_mail
+12-24 20:59:54.008  5588  5588 I ZXDEMO  : shot 22_mail
+12-24 20:59:55.809  5588  5588 I ZXDEMO  : ready 23_clan
+12-24 20:59:59.984  5588  5588 I ZXDEMO  : shot 23_clan
+12-24 21:00:01.840  5588  5588 I ZXDEMO  : ready 24_ranking
+12-24 21:00:06.236  5588  5588 I ZXDEMO  : shot 24_ranking
+12-24 21:00:08.080  5588  5588 I ZXDEMO  : ready 25_profile
+12-24 21:00:12.449  5588  5588 I ZXDEMO  : shot 25_profile
+12-24 21:00:14.250  5588  5588 I ZXDEMO  : ready 26_dead
+12-24 21:00:18.786  5588  5588 I ZXDEMO  : shot 26_dead
+12-24 21:00:22.418  5588  5588 I ZXDEMO  : ready 12_combat
+12-24 21:00:27.259  5588  5588 I ZXDEMO  : shot 12_combat
+12-24 21:00:27.261  5588  5588 I ZXDEMO  : done
+12-24 21:02:28.642  2010  3815 I ActivityManager: Killing 4533:com.google.android.youtube/u0a66 (adj 906): empty #17
+== temiz ilk açılış: 5 denemede 0 takılma
