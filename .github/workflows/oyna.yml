@@ -54,6 +54,7 @@ jobs:
           SB_KEY: deneme
           RUST_ANDROID_TARGETS: x86_64
           ZX_OYUNCU: "1"
+          ONLINE: "true"
         run: |
           ./gradlew assembleDebug --console=plain
           mkdir -p ../paket

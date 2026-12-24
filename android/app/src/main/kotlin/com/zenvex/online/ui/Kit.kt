@@ -68,6 +68,7 @@ import kotlinx.coroutines.delay
 import com.zenvex.online.R
 import com.zenvex.online.game.I18n
 import com.zenvex.online.game.Atlas
+import com.zenvex.online.ui.Motion.scrimIn
 import com.zenvex.online.game.Audio
 
 // =========================================================================== tema
@@ -270,7 +271,7 @@ fun ItemSlot(id: String?, count: Int = 0, rarity: Int = 0, size: Dp = 64.dp, sel
 @Composable
 fun Dim(onDismiss: (() -> Unit)? = null, content: @Composable BoxScope.() -> Unit) {
     Box(
-        Modifier.fillMaxSize().background(Color(0xB0000000))
+        Modifier.fillMaxSize().scrimIn().background(Color(0xB0000000))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDismiss?.invoke() }
             .imePadding(), // yazı alanı olan pencereler klavyenin üstünde kalsın
         contentAlignment = Alignment.Center,

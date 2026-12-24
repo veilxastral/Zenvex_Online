@@ -35,7 +35,7 @@ class OfflineShotsTest {
     private val now = LocalDateTime.of(2027, 1, 18, 12, 0).toInstant(ZoneOffset.ofHours(3)).toEpochMilli()
 
     @Before fun start() {
-        Mode.force = false
+        Mode.force = false; Motion.on = false
         org.junit.Assume.assumeTrue("libzenvex.so yok", runCatching { com.zenvex.online.game.Native.hashCode(); true }.getOrDefault(false))
         Demo.on = true
         LocalServer.clock = { now }
@@ -52,7 +52,7 @@ class OfflineShotsTest {
 
     @After fun end() { Mode.force = null; Demo.on = false; LocalServer.clock = System::currentTimeMillis; I18n.install("tr", emptyMap()) }
 
-    private fun shot(content: @Composable () -> Unit) =
+    private fun shot(content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) =
         paparazzi.snapshot { Box(Modifier.fillMaxSize().background(Color(0xFF2E3A26))) { content() } }
 
     @Test fun lobby() = shot { LobbyScreen({}, 0) }

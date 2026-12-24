@@ -17,7 +17,7 @@ import org.junit.Test
  * küçük telefon ekranında çakışma denetimi: 1600×720 piksel, 320 dpi → 800×360 dp (en dar yaygın yatay ekran).
  */
 class HudShotsTest {
-    init { com.zenvex.online.game.Mode.force = true }   // çevrimiçi sürümün ekranları
+    init { com.zenvex.online.game.Mode.force = true; Motion.on = false }   // çevrimiçi sürümün ekranları
 
     @get:Rule
     val paparazzi = Paparazzi(

@@ -276,6 +276,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var viewH = 1f
     private var shakeT = 0f
     private var shakeAmp = 0f
+    /** Vuruş duraklaması: ağır ve kritik isabette oyun saniyenin birkaç yüzde biri yavaşlar (ekran sarsıntısı kapalıysa hiç) */
+    private var hitStop = 0f
+    /** Ateşin geri tepmesi: kamera atışın tersine kayar, hemen döner (dp) */
+    private var kickX = 0f
+    private var kickY = 0f
     private var sw = 1
     private var sh = 1
 
@@ -323,7 +328,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val buttons = listOf(btnAbility, btnWeapon, btnReload, btnVehicle, btnInteract, btnTrade, btnRide)
 
     // ------------------------------------------------------------------ efektler
-    private class Floater(var x: Float, var y: Float, val text: String, val color: Int, val size: Float, var life: Float = 1.2f, val max: Float = 1.2f)
+    private class Floater(var x: Float, var y: Float, val text: String, val color: Int, val size: Float, var life: Float = 1.2f, val max: Float = 1.2f,
+                          val vx: Float = 0f, val crit: Boolean = false)
     /**
      * Parçacık türleri (hepsi FxTex dokusuyla çizilir): 0 kırık parça (yerçekimi, döner) · 1 toz/duman bulutu (büyür, söner) ·
      * 3 parıltı (dört köşeli yıldız, toplamalı) · 4 piksel kıvılcım · 6 alev dili (toplamalı, yükselir, savrulur)
@@ -539,8 +545,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             // çevrimiçi oyun: oturum yoksa ya da bağlantı koptuysa dünya durur (otomatik gösterim hariç)
             if (!paused && (!Session.blocked || com.zenvex.online.ui.Demo.on)) {
                 Deneme.girdi(h, dt, inputArr) // yalnız deneme derlemesinde: bot oynarken girdiyi o verir
-                Native.step(h, dt, inputArr)
-                Session.simTime += dt
+                val sdt = if (hitStop > 0f) { hitStop -= dt; dt * 0.12f } else dt
+                Native.step(h, sdt, inputArr)
+                Session.simTime += sdt
             }
             Native.hud(h, hud)
             Online.remotes(remoteBuf)?.let { n -> Native.setRemotes(h, remoteBuf, n) }
@@ -584,7 +591,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         vignetteRed = max(0f, vignetteRed - dt * 1.6f)
         val fit = floaters.iterator()
-        while (fit.hasNext()) { val f = fit.next(); f.life -= dt; f.y -= 42f * dt; if (f.life <= 0) fit.remove() }
+        while (fit.hasNext()) { val f = fit.next(); f.life -= dt
+            // hızlı fırlar, yavaşlayarak süzülür; aynı anda çıkan sayılar yana açılır
+            val k = (f.life / f.max).coerceIn(0f, 1f)
+            f.y -= (14f + 150f * k * k * k) * dt; f.x += f.vx * k * dt
+            if (f.life <= 0) fit.remove() }
+        val kd = kotlin.math.exp(-14f * dt); kickX *= kd; kickY *= kd
         // tek geçişte sıkıştırarak silme (iterator.remove ArrayList'te her silişte diziyi kaydırıyordu: binlerce parçacıkta O(n²))
         var pw = 0
         for (pi in 0 until particles.size) {
@@ -685,6 +697,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         shakeAmp = max(shakeAmp * (shakeT / 0.3f).coerceIn(0f, 1f), a * k); shakeT = max(shakeT, t)
     }
 
+    private fun stopHit(t: Float) { if (Settings.current.screenShake > 0) hitStop = max(hitStop, t) }
+
     private fun near(x: Float, y: Float): Float {
         val d = hypot(x - hud[Native.PX], y - hud[Native.PY])
         return (1f - d / 1400f).coerceIn(0f, 1f)
@@ -745,12 +759,21 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 }
                 "dodge" -> floaters += Floater(x, y, "KAÇTI", 0xFFB8F0FF.toInt(), 20f)
                 "potion" -> {
-                    drinkT = time
                     val k = e.optInt("kind")
-                    val (txt, col) = when (k) { 0 -> "Can İksiri" to 0xFFFF6A6A.toInt(); 1 -> "Hız İksiri" to 0xFF6AE0FF.toInt(); else -> "Güç İksiri" to 0xFFFFA040.toInt() }
-                    floaters += Floater(hud[Native.PX], hud[Native.PY] - 140, txt, col, 20f, 1.4f, 1.4f)
-                    burst(hud[Native.PX], hud[Native.PY] - 60, 14, col, 140f, 5f, 1, 1f)
-                    Audio.play("pickup", 0.9f, 1.3f)
+                    val px = hud[Native.PX]; val py = hud[Native.PY]
+                    if (k != 7) drinkT = time
+                    val (txt, col) = when (k) {
+                        0 -> "Can İksiri" to 0xFFFF6A6A.toInt(); 1 -> "Hız İksiri" to 0xFF6AE0FF.toInt(); 2 -> "Güç İksiri" to 0xFFFFA040.toInt()
+                        3 -> "Konserve" to 0xFFE8C080.toInt(); 4 -> "Donmuş Balık" to 0xFFB8E8FF.toInt(); 5 -> "Enerji İçeceği" to 0xFFFFE24A.toInt()
+                        6 -> "Panzehir" to 0xFFA8F06A.toInt(); 7 -> "Benzin" to 0xFFE0A040.toInt(); 8 -> "" to 0; else -> "" to 0
+                    }
+                    // bandaj ve kitte "+can" sayısı zaten çıkar
+                    if (txt.isNotEmpty()) floaters += Floater(px, py - 140, txt, col, 20f, 1.4f, 1.4f)
+                    useIcon = itemSprites.getOrNull(e.optInt("item")); useIconT = time
+                    if (Settings.current.particles) fx3d.use(k, px, py + 4f, 62.5f)
+                    Audio.play(when (k) { 0, 1, 2 -> "drink"; 3, 4 -> "eat"; 5 -> "fizz"; 6 -> "cure"; 7 -> "pour"; else -> "bandage" }, 1f)
+                    if (k == 1 || k == 2) flashes += Light(px, py - 60, 260f, col, 0.3f, 0.3f)
+                    vibrate(25, 90)
                 }
                 "knock" -> { shake(12f, 0.35f); vibrate(120, 255); floaters += Floater(hud[Native.PX], hud[Native.PY] - 140, "YERE DÜŞTÜN", 0xFFFF8A50.toInt(), 22f) }
                 "dmg" -> {
@@ -759,8 +782,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     if (e.optBoolean("crit")) fx("crit", x, y + 30, 95f)
                     // Donmuş Liman: vuruşta buz kırıkları
                     if (hud[Native.ZONE].toInt() == ZONE_HARBOR) fx("frost", x, y + 30, 80f)
-                    if (s.damageNumbers) floaters += Floater(x, y, e.getInt("v").toString(),
-                        if (e.optBoolean("crit")) 0xFFFFD040.toInt() else Color.WHITE, if (e.optBoolean("crit")) 30f else 22f)
+                    val crit = e.optBoolean("crit")
+                    val side = (Math.random().toFloat() - 0.5f)
+                    if (s.damageNumbers) floaters += Floater(x + side * 26f, y, e.getInt("v").toString(),
+                        if (crit) 0xFFFFD040.toInt() else Color.WHITE, if (crit) 31f else 22f, if (crit) 1.35f else 1.05f, if (crit) 1.35f else 1.05f, side * 120f, crit)
+                    if (crit) stopHit(0.05f)
                     burst(x, y + 60, 6, 0xFF7A1A14.toInt(), 160f, 4f)
                 }
                 "pdmg" -> {
@@ -802,7 +828,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                         else -> if (!hit3d) fx("spark", x, y, 70f, (Math.random() * 4).toInt() * 90f)
                     }
                     if (hit3d) fx3d.impact(x, y - 55f, me3dWeapon, 62.5f, y)
-                    Audio.play(if (kind == 1) "chop" else "hit", near(x, y), 0.9f + Math.random().toFloat() * 0.2f)
+                    val blade = hit3d && me3dWeapon in BLADES
+                    val heavy = hit3d && !blade && me3dWeapon != Fx3D.CHAINSAW
+                    Audio.play(when { kind == 1 -> "chop"; kind == 2 -> "mine"; blade -> "hit_blade"; heavy -> "hit_heavy"; else -> "hit" }, near(x, y), 0.9f + Math.random().toFloat() * 0.2f)
+                    if (hit3d && me3dWeapon == Fx3D.EFFIGY) Audio.play("spirit", near(x, y) * 0.8f)
+                    if (heavy) { stopHit(0.045f); shake(4.5f, 0.12f) } else if (blade) stopHit(0.02f)
                     if (!hit3d && kind == 0) burst(x, y + 40, 8, 0xFFB08A50.toInt(), 110f, 4f)
                     shake(2f, 0.08f)
                 }
@@ -820,7 +850,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     val tool = me3dWeapon == Fx3D.HATCHET || me3dWeapon == Fx3D.HANDAXE || me3dWeapon == Fx3D.PICKAXE
                     if (!tool && time - me3dT < 0.3f && me3dWeapon in 1..Fx3D.CHAINSAW && hud[Native.IN_VEHICLE] < 0.5f)
                         fx3d.slash(hud[Native.PX], hud[Native.PY], if (lastAtkX == 0f && lastAtkY == 0f) 1f else lastAtkX, lastAtkY, me3dWeapon, me3dStage, 62.5f)
-                    Audio.play("swing", 0.6f, 0.9f + Math.random().toFloat() * 0.25f)
+                    val armed = time - me3dT < 0.3f
+                    Audio.play(when {
+                        armed && me3dWeapon == Fx3D.CHAINSAW -> "chainsaw"
+                        armed && me3dWeapon in BLADES -> "swing_blade"
+                        armed && me3dWeapon in 1..Fx3D.CHAINSAW -> "swing_heavy"
+                        else -> "swing"
+                    }, 0.8f, 0.92f + Math.random().toFloat() * 0.18f)
                     // kesik izi: saldırı yönüne dönük kızıl yay (katana geniş, bıçak kısa); yumrukta yok
                     val wi = hud[Native.WEAPON].toInt()
                     if (wi > 0 && hud[Native.IN_VEHICLE] < 0.5f && time - me3dT > 0.3f) {
@@ -835,7 +871,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 "shoot" -> {
                     val w = e.getInt("w")
                     val a = e.getDouble("a").toFloat()
-                    Audio.play(when (w) { 3 -> "shot_pistol"; 6 -> "shot_sniper"; 7 -> "rocket"; else -> "shot_rifle" }, near(x, y), 0.95f + Math.random().toFloat() * 0.1f)
+                    val gun = weaponSprites.getOrElse(w) { "" }
+                    Audio.play(when (gun) { "glock" -> "shot_pistol"; "sniper" -> "shot_sniper"; "rpg" -> "rocket"; "uzi" -> "shot_uzi"; else -> "shot_rifle" }, near(x, y), 0.95f + Math.random().toFloat() * 0.1f)
                     if (time - me3dT < 0.3f && me3dWeapon >= Fx3D.PISTOL) {
                         // 3B: alev, duman ve kovan silahın gerçek namlusundan
                         flashes += Light(me3dMx, me3dMy, 220f, 0xFFFFC870.toInt(), 0.06f, 0.06f)
@@ -850,7 +887,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                         fx("muzzle", x + sin(a) * 58, y + cos(a) * 36 - 78, if (w >= 6) 110f else 75f, Math.toDegrees(-a + PI / 2).toFloat(), dur = 0.07f, frame = (0..2).random())
                         burst(x + sin(a) * 40, y + cos(a) * 25, 2, 0xFFD8B060.toInt(), 120f, 2.5f, 0, 0.8f, 200f)
                     }
-                    shake(if (w == 6 || w == 7) 6f else 2.5f, 0.07f)
+                    shake(if (w == 6 || w == 7) 6f else if (gun == "uzi") 1.6f else 2.5f, 0.07f)
+                    val kb = when (gun) { "rpg" -> 11f; "sniper" -> 9f; "glock" -> 3.5f; "uzi" -> 1.6f; else -> 2.8f } * Settings.current.screenShake
+                    kickX = (kickX - sin(a) * kb).coerceIn(-14f, 14f); kickY = (kickY - cos(a) * kb).coerceIn(-14f, 14f)
                 }
                 "reload" -> Audio.play("reload", 0.8f)
                 "noammo" -> { Audio.play("empty", 0.8f); ui.onToast("Mermi yok!") }
@@ -1003,6 +1042,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val a = shakeAmp * (shakeT / 0.3f).coerceIn(0f, 1f) * density
             c.translate((Math.random().toFloat() - 0.5f) * a * 2, (Math.random().toFloat() - 0.5f) * a * 2)
         }
+        if (abs(kickX) + abs(kickY) > 0.1f) c.translate(-kickX * density, -kickY * density)
         drawGround(c)
         drawTracks(c, dt)
         drawPools(c, dt)
@@ -1445,8 +1485,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val dst3d = RectF()
     /** yerel kahramanın son 3B karesi: zaman, silah (Wk), namlu ucu (ekran dünyası) — ateş/vuruş efektleri buradan çıkar */
     private var me3dT = -9f
+    /** keskin silahlar: savuruş ve isabet sesi ağır silahlardan ayrı */
+    private val BLADES = setOf(Fx3D.KNIFE, Fx3D.KATANA, Fx3D.CLAW, Fx3D.BLOOD, Fx3D.ICE)
     private var me3dWeapon = 0
     private var drinkT = -10f
+    /** kullanılan eşyanın simgesi: baş üstünde kısa süre görünür */
+    private var useIcon: Sprite? = null
+    private var useIconT = -10f
     private var me3dMx = 0f
     private var me3dMy = 0f
     /** silahın arka ucu (roketatar arka alevi) ve kombonun vuruş sırası */
@@ -2311,7 +2356,16 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             pix -> pixelPaint
             else -> bmpPaint
         }
-        atlas.draw(c, sp, sx, sy, scale, paint, zflip)
+        if (flash > 0f && anim != "death") {
+            // isabet tepkisi: vurulan yaratık vuruşun tersine sekip ezilir, saniyenin onda birinde toparlanır (iriler daha az)
+            val heavyK = if (kind == 7) 0.25f else if (kind == 5) 0.55f else 1f
+            val away = if (x >= hud[Native.PX]) 1f else -1f
+            c.save()
+            c.translate(away * 9f * scale * flash * heavyK, 0f)
+            c.scale(1f + 0.10f * flash * heavyK, 1f - 0.08f * flash * heavyK, sx, sy)
+            atlas.draw(c, sp, sx, sy, scale, paint, zflip)
+            c.restore()
+        } else atlas.draw(c, sp, sx, sy, scale, paint, zflip)
         val boss0 = kind == 7
         val elite0 = kind == 5 || kind == 6
         // kalabalıkta plaka yalnız boss, seçkin, hasar almış ya da yakındaki yaratıklarda (en çok 90): yüzlerce isim ve can
@@ -2347,7 +2401,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val pop = drawBuf[o + 9]
         val sx = wx(x); val sy = wy(y)
         if (sx < -60 || sx > sw + 60 || sy < -60 || sy > sh + 60) return
-        val bob = sin(age * 3f) * 4f * density
+        // yerden zıplayarak çıkar, sonra hafifçe süzülür
+        val hop = if (pop < 1f) sin(pop * PI.toFloat()) * 26f * density else 0f
+        val bob = if (pop < 1f) -hop else sin(age * 3f) * 4f * density
         val sz = 38 * density * (0.5f + 0.5f * pop)
         val col = rarityColor(rarity)
         // gölge + parıltı halkası
@@ -2360,7 +2416,16 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         val sp = itemSprites.getOrNull(item)
         rect.set(sx - sz / 2, sy - sz + bob, sx + sz / 2, sy + bob)
-        if (sp != null) atlas.drawFit(c, sp, rect, pixelPaint) else { fill.color = col; c.drawCircle(sx, sy - sz / 2 + bob, sz / 3, fill) }
+        // efsanevi ve sezonluk eşya uzaktan görünsün: yukarı uzanan ince ışık sütunu
+        if (rarity >= 3 && pop >= 1f) {
+            val bh = 120f * density; val bw = (5f + 1.5f * sin(age * 4f)) * density
+            fill.shader = linear(sx, sy, sx, sy - bh, (col and 0x00FFFFFF) or 0x90000000.toInt(), col and 0x00FFFFFF)
+            c.drawRect(sx - bw / 2, sy - bh, sx + bw / 2, sy, fill); fill.shader = null
+        }
+        // düşerken yana yatar, yere değince doğrulur
+        if (pop < 1f) { c.save(); c.rotate((1f - pop) * 50f * (if ((item + count) % 2 == 0) 1f else -1f), sx, sy - sz / 2 + bob) }
+        if (sp != null) atlas.drawFit(c, sp, rect, bmpPaint) else { fill.color = col; c.drawCircle(sx, sy - sz / 2 + bob, sz / 3, fill) }
+        if (pop < 1f) c.restore()
         // nadir eşyalarda yükselen ışık zerreleri
         if (rarity >= 2 && Settings.current.particles && Math.random() < 0.08)
             particles += Particle(x + ((Math.random() - 0.5) * 30).toFloat(), y, 12f, 0f, 0f, 45f, 0.9f, 0.9f, col, 3f, 3)
@@ -2999,6 +3064,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val addPixPaint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD) }
     private val fxPixPaint = Paint()
 
+    /** Testler: eşya kullanma anı (çekirdeğin "potion" olayıyla aynı yol) */
+    internal fun previewUse(kind: Int, item: Int) = handleEvents("""[{"t":"potion","kind":$kind,"item":$item}]""")
+
     /** Testler: efekti oyuncunun yanında tetikler */
     internal fun previewEffect(name: String, dx: Float = 130f, dy: Float = -20f) {
         val x = hud[Native.PX] + dx; val y = hud[Native.PY] + dy
@@ -3063,6 +3131,19 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** İksir etkileri: süre HUD'dan gelir; bitince ya da araçtayken çizilmez. */
+    private fun drawUseIcon(c: Canvas) {
+        val sp = useIcon ?: return
+        val k = (time - useIconT) / 0.95f
+        if (k !in 0f..1f) { useIcon = null; return }
+        // hızlı büyür (geri yaylanmadan), yükselir, sonda söner
+        val e = 1f - (1f - (k / 0.22f).coerceIn(0f, 1f)).let { it * it * it }
+        val sz = 34f * density * (0.4f + 0.6f * e)
+        val cx = wx(hud[Native.PX]); val cy = wy(hud[Native.PY] - 128f) - 12f * density * e
+        rect.set(cx - sz / 2, cy - sz, cx + sz / 2, cy)
+        alphaPaint.alpha = (255 * ((1f - k) / 0.3f).coerceIn(0f, 1f)).toInt()
+        atlas.drawFit(c, sp, rect, alphaPaint); alphaPaint.alpha = 255
+    }
+
     private fun drawBuffs(c: Canvas) {
         if (hud[Native.IN_VEHICLE] > 0.5f || hud[Native.DEAD] > 0.5f) return
         val px = hud[Native.PX]; val py = hud[Native.PY] - 60
@@ -3080,6 +3161,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     private fun drawFx(c: Canvas) {
         drawBuffs(c)
+        drawUseIcon(c)
         for (f in fxs) {
             if (f.follow) { f.x = hud[Native.PX]; f.y = hud[Native.PY] - 60 }
             val fade = if (f.dur > 0) ((f.dur - f.t) / 0.4f).coerceIn(0f, 1f) else 1f
@@ -3522,7 +3604,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private fun drawFloaters(c: Canvas) {
         for (f in floaters) {
             val k = (f.life / f.max)
-            val pop = if (k > 0.85f) 1f + (k - 0.85f) * 3f else 1f
+            // girişte büyüyüp oturur; kritikte daha sert ve iki aşamalı
+            val e = ((1f - k) / 0.16f).coerceIn(0f, 1f)
+            val pop = if (f.crit) 1f + 0.75f * (1f - e) * (1f - e) + 0.06f * sin(e * PI.toFloat() * 3f) * (1f - e) else 1f + 0.42f * (1f - e) * (1f - e)
             drawText(c, f.text, wx(f.x), wy(f.y), f.size * density * pop * 0.75f, alphaC(f.color, min(1f, k * 2.5f)), center = true)
         }
     }

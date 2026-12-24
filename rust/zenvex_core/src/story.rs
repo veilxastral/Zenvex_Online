@@ -1060,7 +1060,7 @@ mod tests {
         assert_eq!(GUIDE[g.progress.story.guide].id, "g7b", "çevrimiçi sürümde adım durur");
         g.command(r#"{"cmd":"set_rules","hardcore":false,"solo":true}"#);
         g.story_tick();
-        assert_eq!(GUIDE[g.progress.story.guide].id, "g8");
+        assert_eq!(g.progress.story.guide, GUIDE.len(), "sohbet son adımdı: rehber biter");
         assert!(!g.progress.story.guide_on);
     }
 

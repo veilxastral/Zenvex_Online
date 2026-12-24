@@ -1132,6 +1132,9 @@ impl Game {
             ItemKind::Consumable => {}
             _ if d.id == "fuel" => {
                 let vi = self.player.vehicle.ok_or("Önce bir araca bin")?;
+                if self.vehicles[vi].fuel >= 99.0 {
+                    return Err("Depo zaten dolu".into());
+                }
                 self.vehicles[vi].fuel = (self.vehicles[vi].fuel + 50.0).min(100.0);
             }
             _ => return Err("Bu eşya kullanılamaz".into()),
@@ -1143,6 +1146,14 @@ impl Game {
         // öğretici "Cepten Kullan" adımı: canı dolu oyuncu da bandajı kullanabilsin (yoksa adım tamamlanamıyordu)
         let tutorial = self.story_goal_active(crate::story::Goal::Use(d.id));
         let p = &mut self.player;
+        if matches!(d.id, "food" | "frozen_fish") && p.food_t > 1.0 {
+            return Err("Önce yediğini bitir".into());
+        }
+        // kullanma efekti ve sesi eşyaya göre (Kotlin "potion")
+        let kind = match d.id {
+            "potion_heal" => 0, "potion_speed" => 1, "potion_power" => 2, "food" => 3, "frozen_fish" => 4, "energy" => 5,
+            "antidote" => 6, "fuel" => 7, "bandage" => 8, _ => 9,
+        };
         match d.id {
             "bandage" | "medkit" => {
                 if p.hp >= max_hp && !tutorial {
@@ -1186,12 +1197,12 @@ impl Game {
                     1 => p.speed_t = 30.0,
                     _ => p.power_t = 20.0,
                 }
-                self.events.push(Event::Potion { kind: k as u8 });
             }
             "fuel" => {}
             _ => return Err("Bu eşya kullanılamaz".into()),
         }
         self.progress.inv.remove(s.item as usize, 1);
+        self.events.push(Event::Potion { kind, item: s.item });
         if d.id != "fuel" {
             self.play_pose(crate::game::A_DRINK, 0.8);
         }

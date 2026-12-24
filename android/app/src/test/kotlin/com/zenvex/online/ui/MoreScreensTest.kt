@@ -33,7 +33,7 @@ import org.junit.Test
  * yasak, bağlantı yok, izin, hukuk pencereleri. Sunucu yanıtları hazırdır ([Supa.preview]); hiçbir istek ağa çıkmaz.
  */
 class MoreScreensTest {
-    init { com.zenvex.online.game.Mode.force = true }   // çevrimiçi sürümün ekranları
+    init { com.zenvex.online.game.Mode.force = true; Motion.on = false }   // çevrimiçi sürümün ekranları
 
     @get:Rule
     val paparazzi = Paparazzi(

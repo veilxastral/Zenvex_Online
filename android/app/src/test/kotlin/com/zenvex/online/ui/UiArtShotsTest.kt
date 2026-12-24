@@ -19,7 +19,7 @@ import org.junit.Test
 
 /** Arayüz görselleri: sahne arka planları, amblem, metal çerçeveli pencere, bakım ekranı, HUD tuşları. */
 class UiArtShotsTest {
-    init { com.zenvex.online.game.Mode.force = true }   // çevrimiçi sürümün ekranları
+    init { com.zenvex.online.game.Mode.force = true; Motion.on = false }   // çevrimiçi sürümün ekranları
 
     @get:Rule
     val paparazzi = Paparazzi(

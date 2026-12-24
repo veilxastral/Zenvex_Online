@@ -109,7 +109,7 @@ pub enum Event {
     #[serde(rename = "knock")]
     Knockdown,
     #[serde(rename = "potion")]
-    Potion { kind: u8 },
+    Potion { kind: u8, item: u16 },
     #[serde(rename = "dmg")]
     Damage { x: f32, y: f32, v: i32, crit: bool },
     #[serde(rename = "pdmg")]

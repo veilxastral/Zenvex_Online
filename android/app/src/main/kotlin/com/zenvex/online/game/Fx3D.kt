@@ -543,6 +543,50 @@ class Fx3D {
         emits += Emit("levelup", x, g, u, 0f, 1.1f, 1.1f, true)
     }
 
+    /**
+     * Eşya kullanma anı (çekirdek "potion" olayı): 0 can iksiri · 1 hız · 2 güç · 3 konserve · 4 balık · 5 enerji · 6 panzehir ·
+     * 7 benzin · 8 bandaj · 9 ilk yardım. (x, y): oyuncu ayağı
+     */
+    fun use(kind: Int, x: Float, y: Float, u: Float) {
+        fun ring(col: Int, core: Int, size: Float, life: Float, k: Int = 2) { waves += Wave(x, y, 0f, 0f, k, col, core, u * size, life, life, 0f, y) }
+        fun flash(col: Int, size: Float) { flashes += Flash(x, y - u * 0.8f, 0f, 0f, u * size, 0.14f, 0.14f, col, rnd.nextInt()) }
+        /** gövdenin çevresinden yükselenler */
+        fun rise(n: Int, k: Int, a: Int, b: Int, size: Float, speed: Float, life: Float) = repeat(n) { i ->
+            val t = i * 2.399f; val r = u * (0.22f + rnd.nextFloat() * 0.26f)
+            ps += P(x + cos(t) * r, y - u * (0.1f + rnd.nextFloat() * 1.1f), cos(t) * u * 0.25f, -u * speed * (0.6f + rnd.nextFloat() * 0.8f),
+                life * (0.7f + rnd.nextFloat() * 0.5f), life * 1.2f, if (i % 2 == 0) a else b, u * size * (0.8f + rnd.nextFloat() * 0.5f), k, y, rnd.nextFloat() * 6f)
+        }
+        /** ağızdan dökülen kırıntılar */
+        fun crumbs(n: Int, a: Int, b: Int) = repeat(n) { i ->
+            val t = rnd.nextFloat() * 2f * PI.toFloat()
+            ps += P(x + cos(t) * u * 0.06f, y - u * 1.45f, cos(t) * u * (0.5f + rnd.nextFloat() * 0.7f), -u * (0.4f + rnd.nextFloat() * 0.9f), 0.9f, 0.9f,
+                if (i % 2 == 0) a else b, u * 0.028f, K.CHUNK, y, rnd.nextFloat() * 6f)
+        }
+        when (kind) {
+            0 -> { ring(0xFFFF5A6A.toInt(), 0xFFFFE0E0.toInt(), 0.95f, 0.7f); flash(0xFFFF8A90.toInt(), 0.9f)
+                rise(14, K.STAR, 0xFFFF7A84.toInt(), 0xFFFFD0D0.toInt(), 0.05f, 1.1f, 0.9f) }
+            1 -> { ring(0xFF4AE0FF.toInt(), 0xFFFFFFFF.toInt(), 1.25f, 0.45f); ring(0xFF4AE0FF.toInt(), 0xFFFFFFFF.toInt(), 0.7f, 0.6f)
+                rise(16, K.SPARK, 0xFF8CF0FF.toInt(), 0xFFFFFFFF.toInt(), 0.03f, 3.2f, 0.45f); rise(6, K.WISP, 0xFF6AE0FF.toInt(), 0xFFB8F4FF.toInt(), 0.12f, 1.4f, 0.7f) }
+            2 -> { ring(0xFFFF8A2A.toInt(), 0xFFFFF0B0.toInt(), 1.1f, 0.6f); flash(0xFFFFB050.toInt(), 1.2f)
+                rise(18, K.EMBER, 0xFFFFA040.toInt(), 0xFFFFE080.toInt(), 0.05f, 1.7f, 0.9f); rise(7, K.FIRE, 0xFFFF7A20.toInt(), 0xFFFFC060.toInt(), 0.13f, 1.2f, 0.45f) }
+            3 -> { crumbs(12, 0xFFC08A50.toInt(), 0xFF8A5A30.toInt()); rise(6, K.STAR, 0xFFB8F08A.toInt(), 0xFFFFF0C0.toInt(), 0.04f, 0.8f, 0.8f) }
+            4 -> { crumbs(10, 0xFFD8F4FF.toInt(), 0xFF8CC8E8.toInt()); rise(8, K.FLAKE, 0xFFE8FAFF.toInt(), 0xFFB8E8FF.toInt(), 0.04f, 0.7f, 1.0f) }
+            5 -> { ring(0xFFFFE24A.toInt(), 0xFFFFFFFF.toInt(), 1.0f, 0.4f); flash(0xFFFFF0A0.toInt(), 0.8f)
+                repeat(5) { i ->
+                    val t = i * 1.257f + rnd.nextFloat(); val h = u * (0.3f + i * 0.28f)
+                    val ax = x + cos(t) * u * 0.42f; val bx = x + cos(t + 1.6f) * u * 0.42f
+                    arcs += Arc(ax, y - h, bx, y - h - u * 0.32f, 0.26f + i * 0.03f, 0.26f + i * 0.03f, 0xFFFFE86A.toInt(), rnd.nextInt())
+                }
+                rise(10, K.SPARK, 0xFFFFF08A.toInt(), 0xFFFFFFFF.toInt(), 0.028f, 2.4f, 0.4f) }
+            6 -> { ring(0xFF8AE04A.toInt(), 0xFFF0FFD8.toInt(), 1.0f, 0.7f); rise(12, K.BUBBLE, 0xFF9AFF4A.toInt(), 0xFFD8FFA0.toInt(), 0.07f, 0.9f, 0.9f)
+                rise(8, K.STAR, 0xFFFFFFFF.toInt(), 0xFFD0FFB0.toInt(), 0.045f, 1.0f, 0.9f) }
+            7 -> { rise(6, K.MIST, 0xFFB09A70.toInt(), 0xFF8A7A5A.toInt(), 0.16f, 0.5f, 0.8f); rise(8, K.DROP, 0xFFE0A040.toInt(), 0xFFC07A20.toInt(), 0.03f, 1.2f, 0.7f) }
+            8 -> { rise(7, K.MIST, 0xFFF0E8D8.toInt(), 0xFFE0D4C0.toInt(), 0.13f, 0.45f, 0.6f); rise(8, K.STAR, 0xFF9AF0A0.toInt(), 0xFFFFFFFF.toInt(), 0.042f, 0.9f, 0.8f) }
+            else -> { ring(0xFF6AE88A.toInt(), 0xFFFFFFFF.toInt(), 1.1f, 0.7f); ring(0xFF6AE88A.toInt(), 0xFFFFFFFF.toInt(), 0.55f, 0.8f, 4)
+                rise(16, K.STAR, 0xFF8AF0A0.toInt(), 0xFFFFFFFF.toInt(), 0.05f, 1.2f, 1.0f) }
+        }
+    }
+
     /** Işınlanma: mor rün halkası, ışık sütunu ve kıvılcımlar */
     fun teleport(x: Float, y: Float, u: Float) {
         val g = y + u * 0.3f
