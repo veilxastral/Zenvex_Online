@@ -1,0 +1,17 @@
+kur: Performing Streamed Install
+Success
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 3594 · TotalTime: 3594 · WaitTime: 3893 · Complete
+[01_acilis] süreç 4650 · görüntü 565 KB
+[02_ad] süreç 4650 · görüntü 1108 KB
+[lobi] geldi, renk (110, 140, 58)
+[03_lobi] süreç 4650 · görüntü 1096 KB
+[04_oyun] süreç 4650 · görüntü 1641 KB
+[oyun] geldi, renk (200, 72, 61)
+[05_oynanis] süreç 4650 · görüntü 3766 KB
+[dönüş] geldi, renk (202, 75, 63)
+[06_donus] süreç 4650 · görüntü 3805 KB
+[yeniden açılış: ad sorulmaz, lobi gelir] geldi, renk (110, 140, 58)
+[07_yeniden_acilis] süreç 5718 · görüntü 1092 KB
+[yeniden oyun] geldi, renk (202, 75, 63)
+[08_yeniden_oyun] süreç 5718 · görüntü 3673 KB
+SONUÇ: temiz
