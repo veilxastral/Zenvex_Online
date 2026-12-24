@@ -2409,7 +2409,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val col = rarityColor(rarity)
         // gölge + parıltı halkası
         groundBlob(c, sx, sy, sz * 0.4f, 4 * density, 0.3f)
-        fill.shader = radial(sx, sy - sz * 0.5f + bob, sz * 0.9f, (col and 0x00FFFFFF) or 0x70000000, 0)
+        fill.alpha = 255; fill.shader = radial(sx, sy - sz * 0.5f + bob, sz * 0.9f, (col and 0x00FFFFFF) or 0x70000000, 0)
         c.drawCircle(sx, sy - sz * 0.5f + bob, sz * 0.9f, fill); fill.shader = null
         if (rarity >= 2) {
             stroke.color = col; stroke.strokeWidth = 2 * density; stroke.alpha = (160 + 90 * sin(age * 5f)).toInt().coerceIn(0, 255)
@@ -2420,7 +2420,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // efsanevi ve sezonluk eşya uzaktan görünsün: yukarı uzanan ince ışık sütunu
         if (rarity >= 3 && pop >= 1f) {
             val bh = 120f * density; val bw = (5f + 1.5f * sin(age * 4f)) * density
-            fill.shader = linear(sx, sy, sx, sy - bh, (col and 0x00FFFFFF) or 0x90000000.toInt(), col and 0x00FFFFFF)
+            fill.alpha = 255; fill.shader = linear(sx, sy, sx, sy - bh, (col and 0x00FFFFFF) or 0x90000000.toInt(), col and 0x00FFFFFF)
             c.drawRect(sx - bw / 2, sy - bh, sx + bw / 2, sy, fill); fill.shader = null
         }
         // düşerken yana yatar, yere değince doğrulur
@@ -2478,7 +2478,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 flashes += Light(x, y - 70f, 150f, 0xFFFF9A40.toInt(), 0.05f, 0.05f)
             }
             3 -> {
-                fill.shader = radial(sx, sy, 14 * scale, 0xFFB0FF50.toInt(), 0x0040A010)
+                fill.alpha = 255; fill.shader = radial(sx, sy, 14 * scale, 0xFFB0FF50.toInt(), 0x0040A010)
                 c.drawCircle(sx, sy, 14 * scale, fill); fill.shader = null
             }
         }
@@ -2964,7 +2964,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         when (kind) {
             0 -> { // zehir birikintisi
                 g3[0] = alphaC(0xFF8AE030.toInt(), 0.75f * fade); g3[1] = alphaC(0xFF5AA020.toInt(), 0.5f * fade); g3[2] = 0
-                fill.shader = radial(sx, sy, r, g3, pos3a)
+                fill.alpha = 255; fill.shader = radial(sx, sy, r, g3, pos3a)
                 c.save(); c.scale(1f, 0.6f, sx, sy); c.drawCircle(sx, sy, r, fill); c.restore(); fill.shader = null
                 if (Settings.current.particles && Math.random() < 0.15) particles += Particle(x + (Math.random().toFloat() - 0.5f) * r / scale, y + (Math.random().toFloat() - 0.5f) * r / scale * 0.5f, 0f, 0f, 0f, 30f, 0.8f, 0.8f, 0xFFB0FF60.toInt(), 3f, 3)
             }
@@ -2973,7 +2973,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 for (k in 0..4) {
                     val a = age * 0.6f + k * 1.3f
                     val cx = sx + cos(a) * r * 0.35f; val cy = sy - 40 * scale + sin(a * 1.3f) * r * 0.2f
-                    fill.shader = radial(cx, cy, r * 0.7f, alphaC(0xFF90E040.toInt(), 0.35f * fade), 0)
+                    fill.alpha = 255; fill.shader = radial(cx, cy, r * 0.7f, alphaC(0xFF90E040.toInt(), 0.35f * fade), 0)
                     c.drawCircle(cx, cy, r * 0.7f, fill)
                 }
                 fill.shader = null
@@ -2983,7 +2983,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 stroke.color = alphaC(0xFF60FF90.toInt(), 0.8f * fade); stroke.strokeWidth = 3 * density
                 c.save(); c.scale(1f, 0.55f, sx, sy)
                 c.drawCircle(sx, sy, r, stroke)
-                fill.shader = radial(sx, sy, r, alphaC(0xFF60FF90.toInt(), 0.25f * fade), 0)
+                fill.alpha = 255; fill.shader = radial(sx, sy, r, alphaC(0xFF60FF90.toInt(), 0.25f * fade), 0)
                 c.drawCircle(sx, sy, r, fill); fill.shader = null
                 c.restore()
                 if (Settings.current.particles && Math.random() < 0.3) particles += Particle(x + (Math.random().toFloat() - 0.5f) * r / scale * 1.4f, y + (Math.random().toFloat() - 0.5f) * r / scale * 0.6f, 10f, 0f, 0f, 70f, 1f, 1f, 0xFF80FFA0.toInt(), 4f, 3)
@@ -3000,7 +3000,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             5 -> { // patlama
                 val k = 1f - lifeF
                 g3[0] = alphaC(0xFFFFF0C0.toInt(), lifeF); g3[1] = alphaC(0xFFFF8020.toInt(), lifeF * 0.8f); g3[2] = 0
-                fill.shader = radial(sx, sy - 30 * scale, r * (0.4f + k), g3, pos3b)
+                fill.alpha = 255; fill.shader = radial(sx, sy - 30 * scale, r * (0.4f + k), g3, pos3b)
                 c.drawCircle(sx, sy - 30 * scale, r * (0.4f + k), fill); fill.shader = null
                 fill.color = alphaC(0xFF1A1410.toInt(), 0.5f * lifeF)
                 c.save(); c.scale(1f, 0.5f, sx, sy); c.drawCircle(sx, sy, r * 0.9f, fill); c.restore()
@@ -3036,6 +3036,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (pos != null) for (p in pos) h = 31 * h + p.toRawBits()
         return h * 31 + cols.size
     }
+    /** Geçişli boyada saydamlık renklerden gelir: çizmeden önce fill.alpha = 255 (önceki çizimin saydamlığı kalırsa patlama, portre, çubuk soluk çıkar) */
     private fun radial(cx: Float, cy: Float, r: Float, c0: Int, c1: Int): Shader { g2[0] = c0; g2[1] = c1; return radial(cx, cy, r, g2, null) }
     private fun radial(cx: Float, cy: Float, r: Float, cols: IntArray, pos: FloatArray?): Shader {
         val s = radialCache.getOrPut(shaderKey(cols, pos)) { RadialGradient(0f, 0f, 1f, IntArray(cols.size) { qa(cols[it]) }, pos?.copyOf(), Shader.TileMode.CLAMP) }
@@ -3653,7 +3654,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val vr = max(vignetteRed, low * 0.6f)
         if (vr > 0.01f) {
             g3[0] = 0; g3[1] = 0; g3[2] = alphaC(0xFFB00010.toInt(), vr)
-            fill.shader = radial(sw / 2f, sh / 2f, max(sw, sh) * 0.7f, g3, pos3c)
+            fill.alpha = 255; fill.shader = radial(sw / 2f, sh / 2f, max(sw, sh) * 0.7f, g3, pos3c)
             c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill); fill.shader = null
         }
         // ---- sol üst: portre + barlar
@@ -3661,7 +3662,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val pr = 30 * d
         val ch = hud[Native.CHARACTER].toInt()
         val pcx = px0 + pr; val pcy = py0 + pr
-        fill.shader = radial(pcx, pcy, pr, 0xFF2E4A70.toInt(), 0xFF101828.toInt())
+        fill.alpha = 255; fill.shader = radial(pcx, pcy, pr, 0xFF2E4A70.toInt(), 0xFF101828.toInt())
         c.drawCircle(pcx, pcy, pr, fill); fill.shader = null
         val ps = portraitCache.getOrPut(ch) { atlas["l/" + heroIds.getOrElse(ch) { "kaan" } + "/0_0"] ?: atlas["h/" + heroIds.getOrElse(ch) { "kaan" } + "/idle_0_0"] }
         // V18: 3B model portresi (hazırsa); yoksa eski atlas görseli
@@ -3761,7 +3762,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val a = if (k > 0.85f) (1f - k) / 0.15f else if (k < 0.2f) k / 0.2f else 1f
             val y = max(sh * 0.26f, slotBottom + 46 * d)
             g3[0] = 0; g3[1] = alphaC(0xCC0A0E16.toInt(), a); g3[2] = 0
-            fill.shader = linear(sw * 0.2f, 0f, sw * 0.8f, 0f, g3, null)
+            fill.alpha = 255; fill.shader = linear(sw * 0.2f, 0f, sw * 0.8f, 0f, g3, null)
             c.drawRect(0f, y - 44 * d, sw.toFloat(), y + 26 * d, fill); fill.shader = null
             // uzun bölge adı soldaki kısayolların üstüne taşmasın
             text.typeface = fontDisplay; text.textSize = 30 * d
@@ -3841,7 +3842,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         // kenar karartması
         g3[0] = 0; g3[1] = 0; g3[2] = 0x90000000.toInt()
-        fill.shader = radial(cx, cy, r, g3, pos3a)
+        fill.alpha = 255; fill.shader = radial(cx, cy, r, g3, pos3a)
         c.drawCircle(cx, cy, r, fill); fill.shader = null
         for (i in 0 until radarN) {
             val x = radarBuf[i * 3]; val y = radarBuf[i * 3 + 1]; val t = radarBuf[i * 3 + 2].toInt()
@@ -4071,7 +4072,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         for (st in listOf(moveStick, atkStick)) {
             val isAtk = st === atkStick
             if (isAtk && inVehicleNow()) continue // araçta saldırı yok
-            fill.shader = radial(st.cx, st.cy, stickR, alphaC(0xFF000000.toInt(), 0.1f * op), alphaC(0xFF000000.toInt(), 0.35f * op))
+            fill.alpha = 255; fill.shader = radial(st.cx, st.cy, stickR, alphaC(0xFF000000.toInt(), 0.1f * op), alphaC(0xFF000000.toInt(), 0.35f * op))
             c.drawCircle(st.cx, st.cy, stickR, fill); fill.shader = null
             stroke.color = alphaC(if (isAtk) 0xFFFF7A5A.toInt() else 0xFFFFFFFF.toInt(), 0.55f * op); stroke.strokeWidth = 2.5f * density
             c.drawCircle(st.cx, st.cy, stickR, stroke)
