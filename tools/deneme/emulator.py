@@ -117,6 +117,7 @@ for t in isler:
 if SEN == "yalniz":
     c = cihazlar[0][0]
     adb(c, "shell", "am", "force-stop", PKT); time.sleep(3)
+    adb(c, "logcat", "-b", "all", "-c")  # ilk turun satırları yeniden okunup görüntülerin üstüne yazılmasın
     t = threading.Thread(target=izle, args=(c, "devam", 240)); t.start(); time.sleep(1)
     yaz(baslat(c, "devam").strip().replace("\n", " · "))
     t.join()
