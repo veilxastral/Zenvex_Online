@@ -1,0 +1,66 @@
+12-24 20:56:41.713   578  2009 I WindowManager: WIN DEATH: Window{de5d88e u0 com.zenvex.online/com.zenvex.online.MainActivity}
+12-24 20:56:44.777   161   161 I lowmemorykiller: lmkd data connection established
+12-24 20:56:44.999   161   161 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-24 20:56:44.999   161   161 I lowmemorykiller: Properties reinitilized
+12-24 20:56:44.999  4426  4426 I lowmemorykiller: lmkd updated properties successfully
+12-24 20:56:45.000   161   161 I lowmemorykiller: lmkd data connection dropped
+12-24 20:56:45.000   161   161 I lowmemorykiller: closing lmkd data connection
+12-24 20:56:45.243  4377  4377 D nativeloader: Load /data/app/~~TIXi5D1H4SNwavSRlqKmEw==/com.zenvex.online-jd8Y7FJ2qhHRATP00iHRXQ==/base.apk!/lib/x86_64/libzenvex.so using ns clns-7 from class loader (caller=/data/app/~~TIXi5D1H4SNwavSRlqKmEw==/com.zenvex.online-jd8Y7FJ2qhHRATP00iHRXQ==/base.apk!classes4.dex): ok
+12-24 20:57:20.368  4377  4377 I ZXDEMO  : ready 01_spawn
+12-24 20:57:25.077  4377  4377 I ZXDEMO  : shot 01_spawn
+12-24 20:57:26.988  4377  4377 I ZXDEMO  : ready 02_bag
+12-24 20:57:31.548  4377  4377 I ZXDEMO  : shot 02_bag
+12-24 20:57:33.381  4377  4377 I ZXDEMO  : ready 03_map
+12-24 20:57:38.194  4377  4377 I ZXDEMO  : shot 03_map
+12-24 20:57:40.728  4377  4377 I ZXDEMO  : ready 04_npc_guide
+12-24 20:57:45.691  4377  4377 I ZXDEMO  : shot 04_npc_guide
+12-24 20:57:47.492  4377  4377 I ZXDEMO  : ready 05_quests
+12-24 20:57:51.664  4377  4377 I ZXDEMO  : shot 05_quests
+12-24 20:57:54.014  4377  4377 I ZXDEMO  : ready 06_skills
+12-24 20:57:59.054  4377  4377 I ZXDEMO  : shot 06_skills
+12-24 20:58:00.855  4377  4377 I ZXDEMO  : ready 07_craft
+12-24 20:58:05.102  4377  4377 I ZXDEMO  : shot 07_craft
+12-24 20:58:06.906  4377  4377 I ZXDEMO  : ready 08_dog
+12-24 20:58:11.457  4377  4377 I ZXDEMO  : shot 08_dog
+12-24 20:58:13.264  4377  4377 I ZXDEMO  : ready 09_menu
+12-24 20:58:17.686  4377  4377 I ZXDEMO  : shot 09_menu
+12-24 20:58:19.487  4377  4377 I ZXDEMO  : ready 10_settings
+12-24 20:58:23.697  4377  4377 I ZXDEMO  : shot 10_settings
+12-24 20:58:25.499  4377  4377 I ZXDEMO  : ready 11_chat
+12-24 20:58:29.913  4377  4377 I ZXDEMO  : shot 11_chat
+12-24 20:58:31.733  4377  4377 I ZXDEMO  : ready 14_pass
+12-24 20:58:36.867  4377  4377 I ZXDEMO  : shot 14_pass
+12-24 20:58:39.541  4377  4377 I ZXDEMO  : ready 15_characters
+12-24 20:58:44.127  4377  4377 I ZXDEMO  : shot 15_characters
+12-24 20:58:45.928  4377  4377 I ZXDEMO  : ready 16_merchant
+12-24 20:58:50.130  4377  4377 I ZXDEMO  : shot 16_merchant
+12-24 20:58:51.930  4377  4377 I ZXDEMO  : ready 17_garage
+12-24 20:58:56.174  4377  4377 I ZXDEMO  : shot 17_garage
+12-24 20:58:57.975  4377  4377 I ZXDEMO  : ready 18_shop
+12-24 20:59:02.533  4377  4377 I ZXDEMO  : shot 18_shop
+12-24 20:59:04.361  4377  4377 I ZXDEMO  : ready 19_wizard_map
+12-24 20:59:09.302  4377  4377 I ZXDEMO  : shot 19_wizard_map
+12-24 20:59:11.103  4377  4377 I ZXDEMO  : ready 20_bench
+12-24 20:59:15.340  4377  4377 I ZXDEMO  : shot 20_bench
+12-24 20:59:17.157  4377  4377 I ZXDEMO  : ready 21_event
+12-24 20:59:22.025  4377  4377 I ZXDEMO  : shot 21_event
+12-24 20:59:23.826  4377  4377 I ZXDEMO  : ready 22_mail
+12-24 20:59:27.992  4377  4377 I ZXDEMO  : shot 22_mail
+12-24 20:59:29.792  4377  4377 I ZXDEMO  : ready 23_clan
+12-24 20:59:33.963  4377  4377 I ZXDEMO  : shot 23_clan
+12-24 20:59:35.836  4377  4377 I ZXDEMO  : ready 24_ranking
+12-24 20:59:40.294  4377  4377 I ZXDEMO  : shot 24_ranking
+12-24 20:59:42.120  4377  4377 I ZXDEMO  : ready 25_profile
+12-24 20:59:46.604  4377  4377 I ZXDEMO  : shot 25_profile
+12-24 20:59:48.406  4377  4377 I ZXDEMO  : ready 26_dead
+12-24 20:59:52.916  4377  4377 I ZXDEMO  : shot 26_dead
+12-24 20:59:56.479  4377  4377 I ZXDEMO  : ready 12_combat
+12-24 21:00:01.113  4377  4377 I ZXDEMO  : shot 12_combat
+12-24 21:00:01.180  4377  4377 I ZXDEMO  : done
+12-24 21:00:24.600   161   161 I lowmemorykiller: lmkd data connection established
+12-24 21:00:24.627   161   161 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-24 21:00:24.627   161   161 I lowmemorykiller: Properties reinitilized
+12-24 21:00:24.628  5045  5045 I lowmemorykiller: lmkd updated properties successfully
+12-24 21:00:24.628   161   161 I lowmemorykiller: lmkd data connection dropped
+12-24 21:00:24.628   161   161 I lowmemorykiller: closing lmkd data connection
+== temiz ilk açılış: 5 denemede 0 takılma
