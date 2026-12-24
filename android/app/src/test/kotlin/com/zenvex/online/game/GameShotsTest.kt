@@ -522,12 +522,12 @@ class GameShotsTest {
         Model3D.initSync(paparazzi.context)
         cheat("level 12"); cheat("tp 150 320"); cheat("killall")
         val ids = listOf("potion_heal", "potion_speed", "potion_power", "food", "frozen_fish", "energy", "antidote", "fuel", "bandage", "medkit")
-        val w = 1170; val h = 540; val cw = 230; val ch = 300
+        val w = 1600; val h = 900; val cw = 260; val ch = 340 // büyük kare: üst göstergeler kırpılan yere girmez
         val sheet = Bitmap.createBitmap(cw * ids.size, ch * 2, Bitmap.Config.ARGB_8888)
         val out = Canvas(sheet)
         val view = GameView(paparazzi.context, ui); view.localName = "Oyuncu"
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(bmp)
-        view.previewFrames(c, w, h, 20)
+        view.previewFrames(c, w, h, 260) // giriş yazıları geçsin
         val defs = GameSession.world().getJSONArray("items")
         ids.forEachIndexed { i, id ->
             val k = (0 until defs.length()).first { defs.getJSONArray(it).getString(0) == id }

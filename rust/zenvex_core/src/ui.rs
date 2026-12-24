@@ -1285,13 +1285,15 @@ impl Game {
         ((base as f32) * k).floor().max(1.0) as u32
     }
 
-    /// Onarım bedeli: değerinin yarısı × eksik can oranı (en az 1 altın)
+    /// Onarım bedeli: değerinin dörtte biri × eksik can oranı (en az 1 altın).
+    /// Yarısıyken 25. seviyeden sonra onarım, satıştan kazanılanın hepsini götürüyor, oyuncu her seviyede yoksullaşıp
+    /// kırık silahla kalıyordu (94 saatlik denemede satış +47.379, onarım -48.474 altın).
     pub(crate) fn repair_cost(item: usize, dur: u16) -> u32 {
         let missing = crate::inventory::DUR_FULL.saturating_sub(dur) as f32 / crate::inventory::DUR_FULL as f32;
         if missing <= 0.0 {
             return 0;
         }
-        ((ITEMS[item].value as f32) * 0.5 * missing).ceil().max(1.0) as u32
+        ((ITEMS[item].value as f32) * 0.25 * missing).ceil().max(1.0) as u32
     }
 
     /// Onarım: tezgâh başında ya da Tamirci Viktor'un yanında. slot → çantadaki eşya, eq → kuşanılan yuva, all → hepsi.

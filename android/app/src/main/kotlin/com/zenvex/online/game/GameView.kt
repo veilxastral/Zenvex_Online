@@ -1094,12 +1094,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             publishGuideTargets()
         }
         // FPS ve ping: sağ alt köşede tek satır (sol alttaki seviye/koordinat yazılarıyla çakışmaz)
-        if (!clean && (s.showFps || s.showPing)) {
+        val ping = s.showPing && Mode.online // çevrimdışı sürümde ölçülecek bağlantı yok
+        if (!clean && (s.showFps || ping)) {
             val d = density
             var x = sw - 10 * d
             val y = sh - 9 * d
             text.typeface = fontBold; text.textSize = 11 * d
-            if (s.showPing) {
+            if (ping) {
                 // ping: yeşil iyi, sarı orta, kırmızı kötü; bağlantı yoksa gri
                 val pm = Online.ping()
                 val col = when { pm < 0 -> 0xFF9A9A9A.toInt(); pm < 90 -> 0xFF7AE07A.toInt(); pm < 180 -> 0xFFF6D04A.toInt(); else -> 0xFFFF6A5A.toInt() }
@@ -3701,8 +3702,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val zi = hud[Native.ZONE].toInt()
         val zone = if (zi == zoneLabelOf && zoneLabel.isNotEmpty()) zoneLabel else zones.getOrElse(zi) { "" }
         val bossOn = hud[Native.BOSS_HP] >= 0 && hud[Native.BOSS_MAX] > 0
-        drawText(c, if (serverTitle.isNotEmpty()) "$serverTitle · $zone" else zone, sw / 2f, 26 * d, 15 * d, 0xFFFFE9A8.toInt(), true, fontDisplay)
-        if (hud[Native.PVP] > 0f) {
+        drawText(c, if (serverTitle.isNotEmpty() && Mode.online) "$serverTitle · $zone" else zone, sw / 2f, 26 * d, 15 * d, 0xFFFFE9A8.toInt(), true, fontDisplay)
+        if (hud[Native.PVP] > 0f && Mode.online) {
             val a = 0.65f + 0.35f * kotlin.math.sin(time * 4f)
             drawText(c, "⚔ PvP Bölgesi · Oyuncular Saldırabilir", sw / 2f, 44 * d, 12 * d, alphaC(0xFFFF5A4A.toInt(), a), true)
         }
