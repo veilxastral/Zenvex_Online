@@ -37,7 +37,7 @@ object OfflineText {
         "Devlet Üssü Ödül Vermez; Klanla Ele Geçir" to "Ele Geçir: Sevkiyatı Postana Gelsin",
         "Klana Dakikada 15 Tecrübe" to "Sevkiyatlar Postana Gelir",
         // etkinlik ve unvan
-        "Kan Ayı etkinliğinde ilk 10'a girince açılır" to "Kan Ayı etkinliğinin ikinci hedefinde açılır",
+        "Kanlı Ay Etkinliğinde İlk 10" to "Kan Ayı Etkinliğinin İkinci Hedefi",
         "Sıralamada İlk 10'a Ya Da Bir Etkinlikte İlk 3'e Girince Unvan Kazanırsın. Etkinlik Unvanları 30 Gün Geçerlidir." to
             "Bir Etkinliğin Son Üç Hedefine Ulaşınca Unvan Kazanırsın. Etkinlik Unvanları 30 Gün Geçerlidir.",
         // bilgi penceresi
@@ -49,7 +49,7 @@ object OfflineText {
             "Aracın hazır olunca, üssünden sevkiyat gelince ve yeni etkinlik başlayınca sana haber verelim mi?",
     )
 
-    private val TRIGGER = Regex("""[Kk]lan|[Ss]ohbet|Mağaza|[Ss]ıra|sıcak demek|iki kişiliktir|klansız|ilk 10|Tek başına|Takas|takas""")
+    private val TRIGGER = Regex("""[Kk]lan|[Ss]ohbet|Mağaza|[Ss]ıra|sıcak demek|iki kişiliktir|klansız|[İi]lk 10|Tek başına|Takas|takas""")
     private val cache = object : LinkedHashMap<String, String>(128, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > 600
     }

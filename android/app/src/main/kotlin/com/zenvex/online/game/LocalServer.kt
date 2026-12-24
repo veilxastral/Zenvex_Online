@@ -379,7 +379,7 @@ object LocalServer {
     private fun levelGems(): JSONObject {
         val from = st.optInt("level_gems", 1).coerceAtLeast(1); val to = level
         if (to <= from) return JSONObject().put("gems", 0)
-        val total = (from + 1..to.coerceAtMost(60)).sumOf { l -> (when { l <= 10 -> 25; l <= 20 -> 50; l <= 30 -> 100; l <= 40 -> 150; else -> 250 }).toInt() }
+        val total = (from + 1..to.coerceAtMost(60)).sumOf { l -> when { l <= 10 -> 25; l <= 20 -> 50; l <= 30 -> 100; l <= 40 -> 150; else -> 250 } }
         st.put("level_gems", to); persist()
         return JSONObject().put("gems", total).put("from", from).put("to", to)
     }
