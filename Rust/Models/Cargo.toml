@@ -1,0 +1,20 @@
+[package]
+name = "zenvex_r3d"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "3B karakter, silah ve araç çizicisi: iskelet, yazılımsal üçgen çizici, kontur"
+
+[lib]
+path = "Library.rs"
+
+[[test]]
+name = "model_tests"
+path = "Model_Tests.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }

@@ -1,0 +1,19 @@
+[package]
+name = "zenvex_jni"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Kotlin (Android) ile Rust arasındaki köprü"
+
+[lib]
+name = "zenvex"
+path = "Library.rs"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+oyuncu = ["zenvex_core/oyuncu"]
+
+[dependencies]
+zenvex_core = { path = "../Core" }
+zenvex_r3d = { path = "../Models" }
+jni = "0.22"

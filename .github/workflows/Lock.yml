@@ -1,0 +1,14 @@
+name: Lock
+on: { push: { branches: [Work], paths: [".github/workflows/Lock.yml"] } }
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - working-directory: Rust
+        run: |
+          cargo update 2>&1 | tail -80
+          echo LOCKSTART; gzip -9 < Cargo.lock | base64 -w 200; echo LOCKEND
+          cargo update --verbose --dry-run 2>&1 | grep -i unchanged
+          cargo check --workspace --features zenvex_core/oyuncu 2>&1 | grep -E "^(error|warning)|-->" -A7 | head -150
