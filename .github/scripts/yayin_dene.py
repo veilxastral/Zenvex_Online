@@ -49,7 +49,7 @@ def renk(x, y):
     return tuple(b[i:i + 3])
 
 
-def bekle(ad, x, y, uygun, sure=90):
+def bekle(ad, x, y, uygun, sure=90, bas=None):
     """Beklenen ekran gelene kadar bekler; gelmezse deneme kalır (yalnız çökmemiş olmak yetmez)"""
     son = time.time() + sure
     while True:
@@ -58,6 +58,7 @@ def bekle(ad, x, y, uygun, sure=90):
             yaz(f"[{ad}] geldi, renk {p}"); return True
         if time.time() > son:
             yaz(f"[{ad}] GELMEDİ, renk {p}"); hata.append(f"{ad} gelmedi"); return False
+        if bas: dok(*bas)  # ağır emülatörde kart geç gelir: gelene kadar aynı yere basılır
         time.sleep(3)
 
 
@@ -79,8 +80,8 @@ sh("input", "keyevent", "66"); time.sleep(5); cek("02_ad")
 bekle("lobi", 0.93, 0.66, YESIL); cek("03_lobi")
 dok(0.85, 0.632)
 time.sleep(15); cek("04_oyun")
-dok(0.5, 0.81)  # ilk girişteki "Kontroller" kartı: Anladım
-bekle("oyun", 0.12, 0.069, KIRMIZI); time.sleep(4)
+# ilk girişteki "Kontroller" kartı: Anladım
+bekle("oyun", 0.12, 0.069, KIRMIZI, bas=(0.5, 0.81)); time.sleep(4)
 dok(0.5, 0.9); time.sleep(2)
 for i in range(6):
     kay(0.12, 0.8, 0.12 + (0.05 if i % 2 else -0.04), 0.66, 4000)
