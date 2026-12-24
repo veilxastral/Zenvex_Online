@@ -187,7 +187,7 @@ fun AmountPicker(value: Int, max: Int, onChange: (Int) -> Unit) {
         PxButton("Yarısı", color = Px.Dark, height = 34.dp, size = 13.sp) { onChange((max / 2).coerceAtLeast(1)) }
         PxButton("Tümü", color = Px.Dark, height = 34.dp, size = 13.sp) { onChange(max) }
     }
-    if (max > 1) androidx.compose.material3.Slider(value.toFloat(), { onChange(it.toInt().coerceIn(1, max)) }, valueRange = 1f..max.toFloat())
+    if (max > 1) PxSlider((value - 1f) / (max - 1)) { onChange(1 + (it * (max - 1)).toInt()) }
 }
 
 /** Özet: yasak (süre + neden), mesaj, oyundan at, altın/elmas ayarla, yanına ışınlan. */

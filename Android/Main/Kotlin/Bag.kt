@@ -593,11 +593,7 @@ internal fun AmountDialog(a: AmountAsk, close: () -> Unit, ok: (Int) -> Unit) {
             }
             if (a.max > 1) {
                 Spacer(Modifier.height(6.dp))
-                androidx.compose.material3.Slider(
-                    value = k.toFloat(), onValueChange = { k = it.roundToInt().coerceIn(1, a.max) },
-                    valueRange = 1f..a.max.toFloat(), steps = (a.max - 2).coerceIn(0, 60),
-                    colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Px.Clan, activeTrackColor = Px.Orange, inactiveTrackColor = Px.Dark),
-                )
+                PxSlider((k - 1f) / (a.max - 1), Px.Orange) { k = 1 + (it * (a.max - 1)).roundToInt() }
             }
             Spacer(Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -86,7 +86,7 @@ object Account {
         val c = appCtx
         if (c != null && loggedIn != notifyOn) {
             notifyOn = loggedIn
-            runCatching { if (loggedIn) Notifier.schedule(c) else Notifier.cancel(c) }
+            quiet { if (loggedIn) Notifier.schedule(c) else Notifier.cancel(c) }
         }
     }
 
@@ -535,7 +535,7 @@ object Store {
             if (p.purchaseState == Purchase.PurchaseState.PENDING) Toaster.show("Ödeme bekleniyor; tamamlanınca ürünün postana gelir")
             return
         }
-        val product = p.products.firstOrNull() ?: return
+        val product = p.productsList.firstOrNull()?.productId ?: return
         val args = JSONObject().put("id", Account.id.value).put("key", Account.authJson().optString("p_key"))
             .put("server", GameSession.server.value.id).put("product", product).put("token", p.purchaseToken)
         Supa.fn("zx-billing", args) { res ->
@@ -672,7 +672,7 @@ object Legal {
     fun init(ctx: Context) {
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = p
-        runCatching {
+        quiet {
             val o = JSONObject(ctx.assets.open("Legal_Texts.json").bufferedReader().use { it.readText() })
             version = o.optInt("version")
             val op = o.optJSONObject("operator") ?: JSONObject()

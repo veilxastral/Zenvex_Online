@@ -1,5 +1,6 @@
 package com.zenvex.online.net
 
+import com.zenvex.online.game.quiet
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
@@ -272,7 +273,7 @@ object Supa {
             closed = true
             joined = false
             beat?.cancel(false)
-            runCatching { push(topic, "phx_leave", JSONObject(), joinRef) }
+            quiet { push(topic, "phx_leave", JSONObject(), joinRef) }
             ws?.close(1000, "bye")
             ws = null
             timer.shutdown()

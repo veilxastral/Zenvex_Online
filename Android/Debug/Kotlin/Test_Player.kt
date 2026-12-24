@@ -184,7 +184,7 @@ object Deneme {
         val f = dugumler().filter { it.config.getOrNull(SemanticsActions.SetText) != null }.getOrNull(sira) ?: run { sorun("yazı alanı yok ($sira)"); return }
         val b = f.boundsInWindow
         parmak(b.center.x, b.center.y); delay(500)
-        f.config.getOrNull(SemanticsActions.SetText)?.action?.invoke(AnnotatedString(metin)); delay(400)
+        if (f.config.getOrNull(SemanticsActions.SetText)?.action?.invoke(AnnotatedString(metin)) != true) sorun("yazı alanı kabul etmedi ($sira)"); delay(400)
     }
 
     private suspend fun geri() { (act as ComponentActivity).onBackPressedDispatcher.onBackPressed(); delay(600) }
@@ -205,8 +205,7 @@ object Deneme {
             val s = n.yazi()
             if (s.isNotBlank()) {
                 val l = ArrayList<TextLayoutResult>()
-                n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(l)
-                val r = l.firstOrNull()
+                val r = if (n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(l) == true) l.firstOrNull() else null
                 if (r != null && r.lineCount > 0 && r.isLineEllipsized(r.lineCount - 1) && gorulen.add("k$ekran$s")) sorun("KESIK [$ekran] \"$s\"")
                 if (!Mode.online && I18n.lang == "tr" && IZ.containsMatchIn(s) && gorulen.add("i$s")) sorun("CEVRIMICI IZ [$ekran] \"$s\"")
                 if (I18n.lang !in setOf("tr", "az") && TR.containsMatchIn(s) && gorulen.add("c$s")) sorun("CEVIRISIZ [$ekran] \"$s\"")

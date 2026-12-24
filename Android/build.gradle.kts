@@ -108,19 +108,19 @@ android {
     sourceSets {
         getByName("main") {
             manifest.srcFile("Main/AndroidManifest.xml")
-            kotlin.setSrcDirs(listOf("Main/Kotlin"))
-            assets.setSrcDirs(listOf("Main/Assets"))
-            res.setSrcDirs(listOf("Main/Resources"))
-            jniLibs.setSrcDirs(listOf(nativeDir))
+            kotlin.directories.apply { clear(); addAll(listOf("Main/Kotlin")) }
+            assets.directories.apply { clear(); addAll(listOf("Main/Assets")) }
+            res.directories.apply { clear(); addAll(listOf("Main/Resources")) }
+            jniLibs.directories.apply { clear(); addAll(listOf(nativeDir.path)) }
         }
         getByName("debug") {
-            kotlin.setSrcDirs(listOf("Debug/Kotlin"))
-            assets.setSrcDirs(listOf("Debug/Assets"))
+            kotlin.directories.apply { clear(); addAll(listOf("Debug/Kotlin")) }
+            assets.directories.apply { clear(); addAll(listOf("Debug/Assets")) }
         }
-        getByName("release") { kotlin.setSrcDirs(listOf("Release/Kotlin")) }
+        getByName("release") { kotlin.directories.apply { clear(); addAll(listOf("Release/Kotlin")) } }
         getByName("test") {
-            kotlin.setSrcDirs(listOf("Test/Kotlin"))
-            resources.setSrcDirs(listOf("Test/Resources", "build/Samples"))
+            kotlin.directories.apply { clear(); addAll(listOf("Test/Kotlin")) }
+            resources.directories.apply { clear(); addAll(listOf("Test/Resources", "build/Samples")) }
         }
     }
     lint {

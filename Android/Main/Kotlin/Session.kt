@@ -68,14 +68,14 @@ object GameSession {
         val f = saveFile(LocalServer.SERVER)
         val fresh = !f.exists() && !bakFile(LocalServer.SERVER).exists()
         val old = if (fresh) readLocal("n1") else ""
-        if (old.isNotEmpty()) runCatching { f.writeText(old) }
+        if (old.isNotEmpty()) quiet { f.writeText(old) }
         LocalServer.init(appCtx.filesDir, readLocal(LocalServer.SERVER))
         if (old.isNotEmpty()) LocalServer.adopt(old)
     }
 
     private var textures: Thread? = null
     /** Zemin dokuları hazır olana dek bekler (arka plan iş parçacığında çağrılır) */
-    fun awaitTextures() { runCatching { textures?.join(15_000) } }
+    fun awaitTextures() { quiet { textures?.join(15_000) } }
 
     /** Ekran görüntüsü testleri (JVM, layoutlib): dosya/hesap olmadan yeni bir oyun açar. */
     internal fun initPreview(ctx: Context, save: String = "") {
@@ -108,7 +108,7 @@ object GameSession {
             // hile komutları yalnız sunucunun yönetici dediği hesapta (ve hata ayıklama gösteriminde) açılır
             Native.command(handle, JSONObject().put("cmd", "set_admin").put("on", Account.admin.value || com.zenvex.online.ui.Demo.on).toString())
         }
-        runCatching { Skins.refresh() }
+        quiet { Skins.refresh() }
     }
 
     /**
@@ -176,7 +176,9 @@ object GameSession {
     private val pendingWrite = java.util.concurrent.atomic.AtomicReference<Pair<File, String>?>(null)
 
     /** Bekleyen dosya yazımını bitirir (uygulama arka plana geçerken; en çok 1 sn beklenir) */
-    fun flush() { runCatching { writer.submit {}.get(1, java.util.concurrent.TimeUnit.SECONDS) } }
+    fun flush() { quiet { writer.submit {}.get(1, java.util.concurrent.TimeUnit.SECONDS) } }
+
+    private var lastSaveWarn = -60_000L
 
     fun save(cloud: Boolean = false, done: ((Boolean) -> Unit)? = null) {
         if (handle == 0L) { done?.invoke(false); return }
@@ -186,13 +188,18 @@ object GameSession {
         pendingWrite.set(f to snap.data)
         writer.execute {
             val job = pendingWrite.getAndSet(null) ?: return@execute
-            runCatching {
+            quiet {
                 val f = job.first
                 val tmp = File(f.parentFile, f.name + ".tmp")
                 tmp.outputStream().use { it.write(job.second.toByteArray()); if (!Mode.online) it.fd.sync() }
                 val now = android.os.SystemClock.elapsedRealtime()
                 if (f.exists() && (lastBak == 0L || now - lastBak > 60_000)) { lastBak = now; f.copyTo(File(f.parentFile, f.name + ".bak"), overwrite = true) }
-                tmp.renameTo(f)
+                check(tmp.renameTo(f))
+            }.onFailure { e ->
+                // sessizce kaybolmasın: oyuncu yer açabilsin (dakikada en çok bir uyarı)
+                android.util.Log.e("zenvex", "save", e)
+                val t = android.os.SystemClock.elapsedRealtime()
+                if (t - lastSaveWarn > 60_000) { lastSaveWarn = t; com.zenvex.online.ui.Toaster.show("Kayıt yazılamadı. Telefonda boş yer aç.", false) }
             }
         }
         val now = System.currentTimeMillis()
@@ -209,7 +216,7 @@ object GameSession {
     /** Oturum açılınca: oyun sunucudaki kayıttan başlar (boşsa yeni karakter). */
     fun openFromServer(data: String) {
         open(data)
-        if (Mode.online) runCatching { saveFile(server.value.id).writeText(data) }   // çevrimdışında kayıt zaten bu dosyadan geldi
+        if (Mode.online) quiet { saveFile(server.value.id).writeText(data) }   // çevrimdışında kayıt zaten bu dosyadan geldi
     }
 
     /** Komut (kayıt tetiklemeden): takas gibi kaydı kendisi yöneten akışlar için. */
@@ -224,7 +231,7 @@ object GameSession {
     /** Bu sunucudaki ilerlemeyi siler: önce sunucuda, sonra cihazda. */
     fun resetSave() {
         if (Account.loggedIn) com.zenvex.online.net.Supa.bg {
-            runCatching { com.zenvex.online.net.Supa.rpcSync("zx_char_reset", Account.authJson().put("p_server", server.value.id)) }
+            quiet { com.zenvex.online.net.Supa.rpcSync("zx_char_reset", Account.authJson().put("p_server", server.value.id)) }
         }
         synchronized(lock) { Native.command(handle, """{"cmd":"reset_progress"}""") }
         save()
@@ -444,7 +451,7 @@ object Session {
         sid = ""; secret = ""
         beatThread?.interrupt(); beatThread = null
         state.value = State.Off
-        if (send && my.isNotEmpty()) Supa.bg { runCatching { Supa.rpcSync("zx_session_end", Account.authJson().put("p_sid", my)) } }
+        if (send && my.isNotEmpty()) Supa.bg { quiet { Supa.rpcSync("zx_session_end", Account.authJson().put("p_sid", my)) } }
     }
 
     /**
@@ -626,7 +633,7 @@ object LocalServer {
 
     private fun persist() {
         val f = file ?: return
-        runCatching {
+        quiet {
             val tmp = File(f.parentFile, f.name + ".tmp")
             tmp.outputStream().use { it.write(st.toString().toByteArray()); it.fd.sync() }
             if (f.exists()) f.copyTo(File(f.parentFile, f.name + ".bak"), overwrite = true)
@@ -673,7 +680,7 @@ object LocalServer {
             }
             "zx_heartbeat" -> { tick(now); JSONObject().put("ok", true).put("time", now).put("unread", unread(now)).put("trade", JSONObject.NULL).toString() }
             "zx_session_end" -> "true"
-            "zx_save3" -> { runCatching { save = JSONObject(a.optString("p_data")) }; """{"ok":true}""" }
+            "zx_save3" -> { quiet { save = JSONObject(a.optString("p_data")) }; """{"ok":true}""" }
             "zx_load" -> JSONObject.quote(readSave())
             "zx_char_reset" -> { reset(); "true" }
 

@@ -1,5 +1,6 @@
 package com.zenvex.online
 
+import com.zenvex.online.game.quiet
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -53,7 +54,7 @@ class MainActivity : ComponentActivity() {
         com.zenvex.online.game.Legal.init(this)
         Account.init(this)
         if (com.zenvex.online.ui.Demo.on) com.zenvex.online.ui.Demo.login()
-        if (Account.loggedIn) runCatching { com.zenvex.online.game.Notifier.schedule(this) }
+        if (Account.loggedIn) quiet { com.zenvex.online.game.Notifier.schedule(this) }
         GameSession.init(this)
         // 3B karakter/silah/araç modelleri arka planda yüklenir (oyuna girene dek hazır)
         com.zenvex.online.game.Model3D.init(this)
@@ -102,7 +103,7 @@ class MainActivity : ComponentActivity() {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
-            runCatching { com.zenvex.online.game.Atlas.get(this).trim(if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) 0L else 10_000L) }
+            quiet { com.zenvex.online.game.Atlas.get(this).trim(if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) 0L else 10_000L) }
             com.zenvex.online.game.Model3D.dropCache()
             com.zenvex.online.ui.SpriteCache.clear()
         }

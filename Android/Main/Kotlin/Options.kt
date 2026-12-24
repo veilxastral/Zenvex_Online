@@ -1,5 +1,6 @@
 package com.zenvex.online.ui
 
+import com.zenvex.online.game.quiet
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -212,7 +213,7 @@ private fun ColumnScope.NotificationSettings() {
                 color = if (allowed) Px.Dark else Px.Blue, icon = "mail", height = 40.dp, size = 14.sp) {
                 val i = if (Build.VERSION.SDK_INT >= 26) Intent(SysSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(SysSettings.EXTRA_APP_PACKAGE, ctx.packageName)
                 else Intent(SysSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName))
-                runCatching { ctx.startActivity(i) }
+                quiet { ctx.startActivity(i) }
             }
             Spacer(Modifier.height(6.dp))
             Head("Hizmet Bildirimleri")
@@ -302,29 +303,31 @@ fun Choice(label: String, options: List<String>, selected: Int, onSelect: (Int) 
 
 @Composable
 fun Slider(label: String, value: Float, min: Float, max: Float, pct: Boolean = false, onChange: (Float) -> Unit) {
-    var w by remember { mutableIntStateOf(1) }
-    val frac = ((value - min) / (max - min)).coerceIn(0f, 1f)
-    fun pick(x: Float) {
-        val f = (x / w).coerceIn(0f, 1f)
-        onChange(((min + f * (max - min)) * 100).roundToInt() / 100f)
-    }
     Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PT(label, 12.sp, modifier = Modifier.weight(1f))
             PT(if (pct) "%${(value * 100).roundToInt()}" else String.format("%.2f×", value), 12.sp, Px.Clan)
         }
-        Box(
-            Modifier.fillMaxWidth().height(22.dp).onSizeChanged { w = it.width }
-                .pointerInput(min, max) { detectTapGestures { pick(it.x) } }
-                .pointerInput(min, max) { detectDragGestures { ch, _ -> pick(ch.position.x) } },
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            PxBar(frac, Px.Clan, Modifier.fillMaxWidth(), 8.dp)
-            // düğme ölçülmüş genişliğe bağlı değil (ilk karede 0'a atlıyordu): doluluk oranındaki kutunun ucunda durur
-            Box(Modifier.fillMaxWidth(frac).height(20.dp)) {
-                Box(Modifier.align(Alignment.CenterEnd).offset(x = 6.dp).size(12.dp, 20.dp).background(Color(0xFFE8E4D4)).pxBevel(light = 0.4f)
-                    .border(2.dp, Px.Edge))
-            }
+        PxSlider((value - min) / (max - min)) { f -> onChange(((min + f * (max - min)) * 100).roundToInt() / 100f) }
+    }
+}
+
+/** Oyunun piksel sürgüsü; [value] ve seçilen değer 0-1 arası */
+@Composable
+fun PxSlider(value: Float, color: Color = Px.Clan, onPick: (Float) -> Unit) {
+    var w by remember { mutableIntStateOf(1) }
+    val pick by androidx.compose.runtime.rememberUpdatedState(onPick)
+    Box(
+        Modifier.fillMaxWidth().height(28.dp).onSizeChanged { w = it.width.coerceAtLeast(1) }
+            .pointerInput(Unit) { detectTapGestures { pick((it.x / w).coerceIn(0f, 1f)) } }
+            .pointerInput(Unit) { detectDragGestures { ch, _ -> pick((ch.position.x / w).coerceIn(0f, 1f)) } },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        PxBar(value.coerceIn(0f, 1f), color, Modifier.fillMaxWidth(), 8.dp)
+        // düğme ölçülmüş genişliğe bağlı değil (ilk karede 0'a atlıyordu): doluluk oranındaki kutunun ucunda durur
+        Box(Modifier.fillMaxWidth(value.coerceIn(0f, 1f)).height(20.dp)) {
+            Box(Modifier.align(Alignment.CenterEnd).offset(x = 6.dp).size(12.dp, 20.dp).background(Color(0xFFE8E4D4)).pxBevel(light = 0.4f)
+                .border(2.dp, Px.Edge))
         }
     }
 }

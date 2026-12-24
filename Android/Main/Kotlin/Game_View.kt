@@ -52,6 +52,9 @@ interface GameUi {
 }
 
 private const val CLAN_COLOR = 0xFFF6E05A.toInt()
+/** Rust ZKind sırası */
+private const val Z_TANK = 5
+private const val Z_TITAN = 7
 /** rust Combat.rs D_PET */
 private const val D_PET = 8
 /** rust Bases.rs: devlet üssü askeri, helikopter, üs bayrağı */
@@ -695,7 +698,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val now = android.os.SystemClock.uptimeMillis()
         if (now - lastVibe < 140) return
         lastVibe = now
-        runCatching { vibrator?.vibrate(VibrationEffect.createOneShot(ms, (amp * (if (lvl == 2) 1.0 else 0.5)).toInt().coerceIn(1, 255))) }
+        quiet {
+            if (Build.VERSION.SDK_INT >= 26) vibrator?.vibrate(VibrationEffect.createOneShot(ms, (amp * (if (lvl == 2) 1.0 else 0.5)).toInt().coerceIn(1, 255)))
+            else @Suppress("DEPRECATION") vibrator?.vibrate(ms)   // Android 7: titreşim gücü ayarlanamaz
+        }
     }
 
     private fun shake(a: Float, t: Float) {
@@ -848,6 +854,15 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     fx("blood", x, y - 40, 150f)
                     if (Settings.current.particles) { if (pools.size > 30) pools.removeAt(0); pools += Pool(x, y, 95f) }
                     Audio.play("zdeath", near(x, y), 0.9f + Math.random().toFloat() * 0.2f)
+                    // büyük düşman düşünce vuruş daha uzun duyulur: Tank kısa, Titan uzun duraksama ve parlama
+                    when (e.optInt("z")) {
+                        Z_TANK -> { stopHit(0.06f); shake(6f * near(x, y), 0.2f) }
+                        Z_TITAN -> {
+                            stopHit(0.12f); shake(14f * near(x, y), 0.5f); vibrate(200, 255)
+                            flashes += Light(x, y - 60, 700f, 0xFFFFC860.toInt(), 0.45f, 0.45f)
+                            burst(x, y - 40, 34, 0xFFFFB040.toInt(), 360f, 6f, 1, 0.9f)
+                        }
+                    }
                     burst(x, y, 16, 0xFF6A1410.toInt(), 110f, 5f)  // V19: zombinin boyu kadar yayılır
                 }
                 "died" -> { Audio.play("death"); vibrate(300, 255); shake(10f, 0.4f) }
@@ -906,6 +921,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     fx3d.explode(x, y - r * 0.3f, r, r >= 300f)
                     Audio.play("explosion", max(0.35f, near(x, y)))
                     flashes += Light(x, y - 40, r * 3f, 0xFFFFA040.toInt(), 0.5f, 0.5f)
+                    if (near(x, y) > 0.6f) stopHit(0.05f)
                     shake(14f * near(x, y) + 3f, 0.4f); vibrate(120, 220)
                 }
                 "groan" -> if (Math.random() < 0.6) Audio.play("groan" + (0..2).random(), near(x, y) * 0.7f, 0.85f + Math.random().toFloat() * 0.3f)

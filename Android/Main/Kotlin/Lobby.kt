@@ -1,5 +1,6 @@
 package com.zenvex.online.ui
 
+import com.zenvex.online.game.quiet
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -742,7 +743,7 @@ fun LegalReader(id: String, close: () -> Unit) {
                     PT(page.title, 16.sp, Px.Text, maxLines = 2)
                 }
                 PxButton("Bağlantıyı Paylaş", height = 32.dp, size = 12.sp, color = Px.Dark, icon = "globe") {
-                    runCatching {
+                    quiet {
                         ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Legal.url(id)), null))
                     }
                 }
@@ -1006,7 +1007,7 @@ internal fun MyDataDialog(close: () -> Unit) {
         Spacer(Modifier.height(6.dp))
         PxButton("Paylaş / Kaydet", Modifier.fillMaxWidth(), color = Px.Blue, height = 36.dp, size = 13.sp, enabled = data != null, icon = "globe") {
             val d = data ?: return@PxButton
-            runCatching {
+            quiet {
                 ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("application/json")
                     .putExtra(Intent.EXTRA_SUBJECT, "Zenvex Online verilerim").putExtra(Intent.EXTRA_TEXT, d.toString(2)), null))
             }

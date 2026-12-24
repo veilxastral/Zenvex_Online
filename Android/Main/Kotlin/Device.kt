@@ -38,6 +38,9 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import org.json.JSONObject
 
+/** Başarısız olması oyunu etkilemeyen iş: hata yutulur, sonuç beklenmez */
+inline fun quiet(block: () -> Unit) { try { block() } catch (_: Throwable) { } }
+
 /** Tüm ayarlar. SharedPreferences'ta saklanır, oyun ekranı her karede okur. */
 data class Settings(
     // Grafik
@@ -211,7 +214,7 @@ object Audio {
         val am = c.assets
         for (f in am.list("Sounds").orEmpty()) {
             if (!f.endsWith(".wav") && !f.endsWith(".ogg")) continue
-            runCatching { am.openFd("Sounds/$f").use { fd -> ids[f.substringBeforeLast('.')] = p.load(fd, 1) } }
+            quiet { am.openFd("Sounds/$f").use { fd -> ids[f.substringBeforeLast('.')] = p.load(fd, 1) } }
         }
         pool = p
     }
@@ -308,10 +311,10 @@ object Audio {
     fun music(name: String) {
         if (current == name && player != null) { updateVolume(); return }
         current = name
-        runCatching { player?.release() }
+        quiet { player?.release() }
         player = null
         val c = ctx ?: return
-        runCatching {
+        quiet {
             val fd = c.assets.openFd("Music/${AssetName.of(name)}.ogg")
             player = MediaPlayer().apply {
                 setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
@@ -328,11 +331,11 @@ object Audio {
     fun updateVolume() {
         val s = Settings.current
         val v = (s.master * s.music).coerceIn(0f, 1f) * 0.6f * duckK
-        runCatching { player?.setVolume(v, v) }
+        quiet { player?.setVolume(v, v) }
     }
 
-    fun pauseMusic() { foreground = false; runCatching { player?.pause() } }
-    fun resumeMusic() { foreground = true; runCatching { player?.start(); updateVolume() } }
+    fun pauseMusic() { foreground = false; quiet { player?.pause() } }
+    fun resumeMusic() { foreground = true; quiet { player?.start(); updateVolume() } }
 }
 
 /**
@@ -644,7 +647,7 @@ object Notifier {
             val off = PendingIntent.getBroadcast(ctx, 1, Intent(ctx, PromoOptOut::class.java).putExtra("id", id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             b.addAction(0, I18n.t("Bu Duyuruları Kapat"), off)
         }
-        runCatching { NotificationManagerCompat.from(ctx).notify(id, b.build()) }
+        quiet { NotificationManagerCompat.from(ctx).notify(id, b.build()) }
     }
 
     /** Bildirimdeki "Bu Duyuruları Kapat": ticari ileti onayı geri alınır ve sunucuya kaydedilir (6563 m.8: kolay ret). */
@@ -652,13 +655,13 @@ object Notifier {
         override fun onReceive(ctx: Context, intent: Intent) {
             ctx.getSharedPreferences(Legal.PREFS, Context.MODE_PRIVATE).edit().putBoolean(Legal.KEY_PROMO, false).apply()
             Legal.promo.value = false
-            runCatching { NotificationManagerCompat.from(ctx).cancel(intent.getIntExtra("id", 5000)) }
+            quiet { NotificationManagerCompat.from(ctx).cancel(intent.getIntExtra("id", 5000)) }
             val ap = ctx.getSharedPreferences("account", Context.MODE_PRIVATE)
             val key = ap.getString("key", "").orEmpty(); val acc = ap.getLong("id", -1L)
             if (key.isEmpty() || acc < 0) return
             val pending = goAsync()
             Thread {
-                runCatching {
+                quiet {
                     Supa.rpcSync("zx_consent", JSONObject().put("p_id", acc).put("p_key", key).put("p_kind", "promo").put("p_version", 0).put("p_granted", false))
                 }
                 pending.finish()
@@ -692,7 +695,7 @@ object Thermal {
 
     fun init(ctx: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
-        runCatching {
+        quiet {
             val p = ctx.applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
             pm = p
             status = p.currentThermalStatus

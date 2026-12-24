@@ -1,5 +1,6 @@
 package com.zenvex.online.ui
 
+import com.zenvex.online.game.quiet
 import android.graphics.Bitmap
 import android.graphics.RuntimeShader
 import android.os.Build
@@ -131,7 +132,7 @@ fun LiveScene(
     // oyunun kendi arabası (Hellhound, 3B model; hazır olunca belirir)
     var car by remember { mutableStateOf<SceneCar?>(null) }
     LaunchedEffect(Unit) {
-        if (!Model3D.sync) runCatching { Model3D.init(ctx) }
+        if (!Model3D.sync) quiet { Model3D.init(ctx) }
         repeat(120) {
             val f = Model3D.vehicle("scene_car", "hellhound", "", 112f, 0f, 0f, 0f, 0f, 70f, 3)
             if (f != null) { car = SceneCar(f.bmp.asImageBitmap(), f.ax, f.ay, f.pxPerM); return@LaunchedEffect }

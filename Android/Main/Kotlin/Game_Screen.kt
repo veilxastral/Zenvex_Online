@@ -1,5 +1,6 @@
 package com.zenvex.online.ui
 
+import com.zenvex.online.game.quiet
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -725,7 +726,7 @@ fun SplashScreen(done: () -> Unit) {
         // lobi görsellerini ve eşya simgelerini önceden çöz
         val keys = HERO_IDS.map { "l/$it/0_0" } + listOf("i/wood")
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            keys.forEachIndexed { i, k -> runCatching { SpriteCache.get(ctx, k) }; progress = (i + 1f) / keys.size }
+            keys.forEachIndexed { i, k -> quiet { SpriteCache.get(ctx, k) }; progress = (i + 1f) / keys.size }
         }
         delay(400)
         done()
@@ -742,6 +743,7 @@ fun SplashScreen(done: () -> Unit) {
 }
 
 @Composable
+@Suppress("DEPRECATION") // durum tabanlı alan, çağıranın süzdüğü metni (uzunluk, rakam) geri yazamıyor
 fun Field(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, multiline: Boolean = false, onDone: (() -> Unit)? = null) {
     // siyah yarı saydam zemin, beyaz yazı, piksel kenar; çok satırlıda yükseklik çağıranda
     Box((if (multiline) modifier else modifier.height(44.dp)).clip(RoundedCornerShape(3.dp)).background(Color(0x99000000)).border(2.dp, Color(0xFF15140F), RoundedCornerShape(3.dp))
@@ -795,7 +797,7 @@ fun LoadingScreen(back: () -> Unit = {}, done: () -> Unit) {
             "zombie_toxic", "zombie_dark", "zombie_tank", "zombie_mystery")
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             GameSession.awaitTextures()
-            groups.forEachIndexed { i, g -> runCatching { Atlas.get(ctx).preload(g) }; p = 0.15f + 0.85f * (i + 1f) / groups.size }
+            groups.forEachIndexed { i, g -> quiet { Atlas.get(ctx).preload(g) }; p = 0.15f + 0.85f * (i + 1f) / groups.size }
         }
         Online.start(Account.name.value.ifEmpty { GameSession.ui("profile").optString("name") }, GameSession.ui("profile").optString("tag_name"))
         if (!Demo.on) com.zenvex.online.game.Events.onSessionStart()
