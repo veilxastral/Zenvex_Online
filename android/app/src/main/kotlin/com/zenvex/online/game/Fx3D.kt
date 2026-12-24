@@ -564,7 +564,7 @@ class Fx3D {
         }
         when (kind) {
             0 -> { ring(0xFFFF5A6A.toInt(), 0xFFFFE0E0.toInt(), 0.95f, 0.7f); flash(0xFFFF8A90.toInt(), 0.9f)
-                rise(14, K.STAR, 0xFFFF7A84.toInt(), 0xFFFFD0D0.toInt(), 0.05f, 1.1f, 0.9f) }
+                rise(18, K.STAR, 0xFFFF7A84.toInt(), 0xFFFFD0D0.toInt(), 0.07f, 1.2f, 1.0f) }
             1 -> { ring(0xFF4AE0FF.toInt(), 0xFFFFFFFF.toInt(), 1.25f, 0.45f); ring(0xFF4AE0FF.toInt(), 0xFFFFFFFF.toInt(), 0.7f, 0.6f)
                 rise(16, K.SPARK, 0xFF8CF0FF.toInt(), 0xFFFFFFFF.toInt(), 0.03f, 3.2f, 0.45f); rise(6, K.WISP, 0xFF6AE0FF.toInt(), 0xFFB8F4FF.toInt(), 0.12f, 1.4f, 0.7f) }
             2 -> { ring(0xFFFF8A2A.toInt(), 0xFFFFF0B0.toInt(), 1.1f, 0.6f); flash(0xFFFFB050.toInt(), 1.2f)

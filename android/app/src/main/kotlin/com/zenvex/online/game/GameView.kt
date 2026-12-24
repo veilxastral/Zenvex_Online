@@ -3139,7 +3139,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // hızlı büyür (geri yaylanmadan), yükselir, sonda söner
         val e = 1f - (1f - (k / 0.22f).coerceIn(0f, 1f)).let { it * it * it }
         val sz = 34f * density * (0.4f + 0.6f * e)
-        val cx = wx(hud[Native.PX]); val cy = wy(hud[Native.PY] - 128f) - 12f * density * e
+        val cx = wx(hud[Native.PX]); val cy = wy(hud[Native.PY] - 160f) - 10f * density * e // eşya adının üstünde durur
         rect.set(cx - sz / 2, cy - sz, cx + sz / 2, cy)
         alphaPaint.alpha = (255 * ((1f - k) / 0.3f).coerceIn(0f, 1f)).toInt()
         atlas.drawFit(c, sp, rect, alphaPaint); alphaPaint.alpha = 255
