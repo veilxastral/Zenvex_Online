@@ -3845,7 +3845,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             c.save()
             for (q in a.rects) {
                 rect.set(cx + (q[0] - px) / range * r, cy + (q[1] - py) / range * r, cx + (q[2] - px) / range * r, cy + (q[3] - py) / range * r)
-                c.clipOutRect(rect)
+                if (Build.VERSION.SDK_INT >= 26) c.clipOutRect(rect)
+                else @Suppress("DEPRECATION") c.clipRect(rect, android.graphics.Region.Op.DIFFERENCE)
             }
             // bölge dışı bulut denizi: oyundaki sınırla aynı doku (düz beyaz alan değil), aynı yavaşlıkta süzülür
             val tile = cloudTile
