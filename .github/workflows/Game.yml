@@ -18,7 +18,7 @@ concurrency:
 env:
   JAVA: "25"
   GRADLE: "9.9.4"
-  SDK: ndk;30.0.16248370 platforms;android-37.0 build-tools;37.0.0
+  SDK: ndk;30.0.16248370 platforms;android-37.2 build-tools;37.0.0
 
 jobs:
   rust:
@@ -109,7 +109,7 @@ jobs:
           mkdir -p ../Android/build/Samples
           ZX_DUMP_UI="$GITHUB_WORKSPACE/Android/build/Samples" cargo test -p zenvex_core --release dump_ui_samples
       - name: Android derleme araçları
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
       - name: Kural testleri ve ekran görüntüleri
         working-directory: Android
         env:

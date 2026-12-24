@@ -167,7 +167,7 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_drawList<'l>(
         if view.get_region(env, 0, &mut v).is_err() {
             return 0;
         }
-        let cap = out.len(env).unwrap_or(0) as usize;
+        let cap = out.len(env).unwrap_or(0);
         DRAW_BUF.with(|b| {
             let mut buf = b.borrow_mut();
             let len = (cap.min(buf.len()) / STRIDE) * STRIDE;
@@ -202,7 +202,7 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_radar<'l>(
 ) -> jint {
     call(env, |env| {
         let Some(g) = game(h) else { return 0 };
-        let cap = out.len(env).unwrap_or(0) as usize;
+        let cap = out.len(env).unwrap_or(0);
         let mut buf = vec![0.0f32; cap];
         let n = g.radar(&mut buf);
         let _ = out.set_region(env, 0, &buf[..n * 3]);
@@ -253,7 +253,7 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_setTextures<'l>(
     call(env, |env| {
         let Some(g) = game(h) else { return };
         let size = size.max(1) as usize;
-        let len = pixels.len(env).unwrap_or(0) as usize;
+        let len = pixels.len(env).unwrap_or(0);
         let mut all = vec![0i32; len];
         if pixels.get_region(env, 0, &mut all).is_err() {
             return;
@@ -285,7 +285,7 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_setRegionTextures<'l>(
         if g.textures.size != size {
             return;
         }
-        let len = pixels.len(env).unwrap_or(0) as usize;
+        let len = pixels.len(env).unwrap_or(0);
         let mut all = vec![0i32; len];
         if pixels.get_region(env, 0, &mut all).is_err() {
             return;
@@ -414,7 +414,7 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_localState<'l>(
 pub extern "system" fn Java_com_zenvex_online_game_Native_netSnapshot<'l>(env: EnvUnowned<'l>, _c: JClass<'l>, h: jlong, out: JFloatArray<'l>) -> jint {
     call(env, |env| {
         let Some(g) = game(h) else { return 0 };
-        let cap = out.len(env).unwrap_or(0) as usize;
+        let cap = out.len(env).unwrap_or(0);
         let mut buf = vec![0.0f32; cap];
         let n = g.net_snapshot(&mut buf);
         let _ = out.set_region(env, 0, &buf[..n * zenvex_core::net::NET_STRIDE]);
@@ -478,7 +478,7 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_regionStatics<'l>(
 ) -> jint {
     call(env, |env| {
         let Some(g) = game(h) else { return 0 };
-        let cap = out.len(env).unwrap_or(0).max(0) as usize / 4;
+        let cap = out.len(env).unwrap_or(0) / 4;
         let mut v: Vec<f32> = Vec::with_capacity(cap.min(g.world.statics.len()) * 4);
         for s in &g.world.statics {
             if v.len() / 4 >= cap {
@@ -561,7 +561,7 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_r3dNormal<'l>(
 }
 
 fn put_image(env: &Env, img: &zenvex_r3d::Image, pts: &zenvex_r3d::service::Points, out: &JIntArray, info: &JFloatArray) -> jint {
-    let cap = out.len(env).unwrap_or(0) as usize;
+    let cap = out.len(env).unwrap_or(0);
     let n = img.w * img.h;
     if n > cap {
         // çağıran daha büyük dizi ayırsın: gereken boyutu bildir

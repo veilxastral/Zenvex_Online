@@ -32,7 +32,7 @@ fun backend(k: String): String = (signEnv(k) ?: backendProps.getProperty(k).orEm
 android {
     namespace = "com.zenvex.online"
     // Android 7.0 (API 24) ile Android 17 (API 37) arası
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion = "37.0.0"
     ndkVersion = "30.0.16248370"
 
