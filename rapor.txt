@@ -1,0 +1,352 @@
+emulator-5554: Performing Streamed Install
+Success
+[emulator-5554] istek: ag_kapat
+ağ:  8.8.8.8 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+[20:54:47 yalniz] başladı rol=yalniz dil=tr
+Starting: Intent { cmp=com.zenvex.online/.MainActivity (has extras) } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 4294 · WaitTime: 4330 · Complete
+[20:55:31 yalniz] lobi 40418 ms
+[20:55:31 yalniz] KUCUK [ad] 64x15 dp "Beta 0.4.0" Rect.fromLTRB(2206.0, 1013.0, 2374.0, 1054.0)
+[20:55:31 yalniz] KUCUK [ad] 280x17 dp "" Rect.fromLTRB(622.0, 621.0, 1359.0, 668.0)
+[20:55:35 yalniz] KUCUK [ad_yazildi] 64x15 dp "Beta 0.4.0" Rect.fromLTRB(2206.0, 1013.0, 2374.0, 1054.0)
+[20:55:35 yalniz] KUCUK [ad_yazildi] 280x17 dp "Deneme680" Rect.fromLTRB(622.0, 621.0, 1359.0, 668.0)
+[20:55:37 yalniz] dokun: Başla
+[20:55:40 yalniz] KUCUK [lobi] 64x15 dp "Beta 0.4.0" Rect.fromLTRB(2206.0, 1013.0, 2374.0, 1054.0)
+[20:55:42 yalniz] dokun: Yenilikler
+[20:55:45 yalniz] KUCUK [lobi_Yenilikler] 64x15 dp "Beta 0.4.0" Rect.fromLTRB(2206.0, 1013.0, 2374.0, 1054.0)
+[20:55:47 yalniz] dokun: Kapat
+[20:55:49 yalniz] dokun: Ayarlar
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 54x24 dp "" Rect.fromLTRB(63.0, 350.0, 205.0, 415.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 53x24 dp "" Rect.fromLTRB(210.0, 350.0, 351.0, 415.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 53x24 dp "" Rect.fromLTRB(356.0, 350.0, 497.0, 415.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 53x24 dp "" Rect.fromLTRB(502.0, 350.0, 643.0, 415.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 53x24 dp "" Rect.fromLTRB(648.0, 350.0, 789.0, 415.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 54x24 dp "" Rect.fromLTRB(63.0, 476.0, 205.0, 541.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 53x24 dp "" Rect.fromLTRB(210.0, 476.0, 351.0, 541.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 53x24 dp "" Rect.fromLTRB(356.0, 476.0, 497.0, 541.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 53x24 dp "" Rect.fromLTRB(502.0, 476.0, 643.0, 541.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 53x24 dp "" Rect.fromLTRB(648.0, 476.0, 789.0, 541.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 90x24 dp "" Rect.fromLTRB(63.0, 602.0, 301.0, 667.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 91x24 dp "" Rect.fromLTRB(306.0, 602.0, 545.0, 667.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 91x24 dp "" Rect.fromLTRB(550.0, 602.0, 789.0, 667.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 90x24 dp "" Rect.fromLTRB(63.0, 728.0, 301.0, 793.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 91x24 dp "" Rect.fromLTRB(306.0, 728.0, 545.0, 793.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 91x24 dp "" Rect.fromLTRB(550.0, 728.0, 789.0, 793.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 90x24 dp "" Rect.fromLTRB(63.0, 854.0, 301.0, 919.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 91x24 dp "" Rect.fromLTRB(306.0, 854.0, 545.0, 919.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 91x24 dp "" Rect.fromLTRB(550.0, 854.0, 789.0, 919.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 91x24 dp "" Rect.fromLTRB(836.0, 350.0, 1075.0, 415.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 91x24 dp "" Rect.fromLTRB(1080.0, 350.0, 1319.0, 415.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 91x24 dp "" Rect.fromLTRB(1324.0, 350.0, 1563.0, 415.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 67x24 dp "" Rect.fromLTRB(836.0, 476.0, 1014.0, 541.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 67x24 dp "" Rect.fromLTRB(1019.0, 476.0, 1197.0, 541.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 67x24 dp "" Rect.fromLTRB(1202.0, 476.0, 1380.0, 541.0)
+[20:55:51 yalniz] KUCUK [lobi_Ayarlar] 67x24 dp "" Rect.fromLTRB(1385.0, 476.0, 1563.0, 541.0)
+[20:55:54 yalniz] dokun: Geri
+[20:55:55 yalniz] dokun: OYNA
+[20:56:02 yalniz] oyuna giriş 6292 ms
+[20:56:08 yalniz] dokun: Anladım
+[20:56:09 yalniz] dokun: Çanta
+[20:56:14 yalniz] dokun: Geri
+[20:56:15 yalniz] dokun: Görevler
+[20:56:20 yalniz] dokun: Geri
+[20:56:21 yalniz] dokun: Yetenekler
+[20:56:26 yalniz] dokun: Kapat
+[20:56:27 yalniz] dokun: Karakterler
+[20:56:32 yalniz] dokun: Geri
+[20:56:33 yalniz] dokun: Posta
+[20:56:38 yalniz] dokun: Geri
+[20:56:39 yalniz] dokun: Menü
+[20:56:40 yalniz] dokun: Profil
+[20:56:45 yalniz] dokun: Menü
+[20:56:45 yalniz] dokun: Sezon Bileti
+[20:56:51 yalniz] dokun: Menü
+[20:56:52 yalniz] dokun: Görevler
+[20:56:56 yalniz] dokun: Menü
+[20:56:57 yalniz] dokun: Karakterler
+[20:57:01 yalniz] dokun: Menü
+[20:57:02 yalniz] dokun: Ayarlar
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 54x24 dp "" Rect.fromLTRB(63.0, 350.0, 205.0, 415.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(210.0, 350.0, 351.0, 415.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(356.0, 350.0, 497.0, 415.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(502.0, 350.0, 643.0, 415.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(648.0, 350.0, 789.0, 415.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 54x24 dp "" Rect.fromLTRB(63.0, 476.0, 205.0, 541.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(210.0, 476.0, 351.0, 541.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(356.0, 476.0, 497.0, 541.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(502.0, 476.0, 643.0, 541.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(648.0, 476.0, 789.0, 541.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 90x24 dp "" Rect.fromLTRB(63.0, 602.0, 301.0, 667.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(306.0, 602.0, 545.0, 667.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(550.0, 602.0, 789.0, 667.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 90x24 dp "" Rect.fromLTRB(63.0, 728.0, 301.0, 793.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(306.0, 728.0, 545.0, 793.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(550.0, 728.0, 789.0, 793.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 90x24 dp "" Rect.fromLTRB(63.0, 854.0, 301.0, 919.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(306.0, 854.0, 545.0, 919.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(550.0, 854.0, 789.0, 919.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(836.0, 350.0, 1075.0, 415.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(1080.0, 350.0, 1319.0, 415.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(1324.0, 350.0, 1563.0, 415.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 67x24 dp "" Rect.fromLTRB(836.0, 476.0, 1014.0, 541.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 67x24 dp "" Rect.fromLTRB(1019.0, 476.0, 1197.0, 541.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 67x24 dp "" Rect.fromLTRB(1202.0, 476.0, 1380.0, 541.0)
+[20:57:04 yalniz] KUCUK [ilk_menu_Ayarlar] 67x24 dp "" Rect.fromLTRB(1385.0, 476.0, 1563.0, 541.0)
+[20:58:08 yalniz] OLCUM oynanis kare/sn=11.7 guncelle p50=0.3 p95=16.1 p99=100.8 enCok=271.6 ciz p50=0.0 p95=156.7 p99=190.4 enCok=314.0 islemci p50=0.3 p95=3.1 p99=4.9 (ms) java=41MB yerel=305MB pss=421MB grafik=0KB is_parcacigi=32
+[20:58:08 yalniz] DURUM sv=1 altin=50 oldurme=0
+[20:59:08 yalniz] OLCUM oynanis kare/sn=7.1 guncelle p50=0.5 p95=47.5 p99=105.8 enCok=208.0 ciz p50=133.9 p95=186.1 p99=219.1 enCok=324.7 islemci p50=2.4 p95=5.4 p99=8.7 (ms) java=42MB yerel=304MB pss=417MB grafik=0KB is_parcacigi=36
+[20:59:08 yalniz] DURUM sv=2 altin=70 oldurme=4
+[21:00:08 yalniz] OLCUM oynanis kare/sn=7.0 guncelle p50=0.5 p95=92.6 p99=144.1 enCok=272.0 ciz p50=133.9 p95=186.6 p99=224.8 enCok=240.8 islemci p50=2.3 p95=4.5 p99=6.9 (ms) java=38MB yerel=304MB pss=415MB grafik=0KB is_parcacigi=36
+[21:00:08 yalniz] DURUM sv=3 altin=80 oldurme=7
+[21:01:09 yalniz] OLCUM oynanis kare/sn=7.0 guncelle p50=0.4 p95=90.8 p99=116.7 enCok=152.3 ciz p50=131.4 p95=187.4 p99=237.1 enCok=294.5 islemci p50=2.0 p95=4.2 p99=7.0 (ms) java=36MB yerel=304MB pss=414MB grafik=0KB is_parcacigi=38
+[21:01:09 yalniz] DURUM sv=3 altin=115 oldurme=12
+[21:02:09 yalniz] OLCUM oynanis kare/sn=7.3 guncelle p50=0.4 p95=21.7 p99=94.7 enCok=156.0 ciz p50=131.4 p95=177.2 p99=205.1 enCok=248.9 islemci p50=1.9 p95=4.0 p99=6.0 (ms) java=32MB yerel=309MB pss=425MB grafik=0KB is_parcacigi=38
+[21:02:09 yalniz] DURUM sv=4 altin=140 oldurme=13
+[21:03:07 yalniz] dokun: Menü
+[21:03:08 yalniz] dokun: Lobiye Dön
+[21:03:13 yalniz] KUCUK [lobiye_donus] 64x15 dp "Beta 0.4.0" Rect.fromLTRB(2206.0, 1013.0, 2374.0, 1054.0)
+[21:03:15 yalniz] dokun: OYNA
+[21:03:21 yalniz] oyuna giriş 5862 ms
+[emulator-5554] istek: arka 12
+[emulator-5554] istek: arka 90
+[21:05:36 yalniz] OLCUM oynanis kare/sn=1.2 guncelle p50=0.5 p95=103.1 p99=247.1 enCok=523.1 ciz p50=147.4 p95=315.3 p99=562.0 enCok=683.1 islemci p50=1.7 p95=3.4 p99=6.8 (ms) java=35MB yerel=260MB pss=375MB grafik=0KB is_parcacigi=39
+[21:05:36 yalniz] DURUM sv=4 altin=140 oldurme=13
+[21:06:35 yalniz] OLCUM oynanis kare/sn=7.1 guncelle p50=0.4 p95=9.5 p99=100.6 enCok=183.2 ciz p50=136.8 p95=173.2 p99=203.6 enCok=314.9 islemci p50=2.0 p95=4.5 p99=6.1 (ms) java=30MB yerel=260MB pss=373MB grafik=0KB is_parcacigi=39
+[21:06:35 yalniz] DURUM sv=4 altin=170 oldurme=13
+[21:07:35 yalniz] OLCUM oynanis kare/sn=6.7 guncelle p50=0.4 p95=15.6 p99=98.9 enCok=155.3 ciz p50=143.5 p95=200.2 p99=236.2 enCok=264.6 islemci p50=1.8 p95=4.0 p99=5.6 (ms) java=42MB yerel=274MB pss=398MB grafik=0KB is_parcacigi=39
+[21:07:35 yalniz] DURUM sv=4 altin=245 oldurme=14
+[21:08:35 yalniz] OLCUM oynanis kare/sn=7.2 guncelle p50=0.3 p95=43.6 p99=123.8 enCok=219.0 ciz p50=132.0 p95=173.2 p99=217.9 enCok=245.3 islemci p50=1.9 p95=4.0 p99=6.2 (ms) java=36MB yerel=289MB pss=410MB grafik=0KB is_parcacigi=39
+[21:08:35 yalniz] DURUM sv=5 altin=265 oldurme=16
+[21:09:07 yalniz] OLCUM oynanis kare/sn=7.0 guncelle p50=0.3 p95=56.9 p99=125.0 enCok=184.5 ciz p50=135.9 p95=176.6 p99=213.8 enCok=224.5 islemci p50=2.0 p95=3.4 p99=5.5 (ms) java=42MB yerel=302MB pss=430MB grafik=0KB is_parcacigi=39
+[21:09:07 yalniz] OZET
+[21:09:07 yalniz] 
+[21:09:07 yalniz] ==== ÖZET
+[21:09:07 yalniz] oyun süresi 0.0 saat · seviye 4 · öldürme 14 · ölüm 0 · üretim 5 · ağaç 1 · altın 265 · elmas 35 · Titan 0
+[21:09:07 yalniz] rehber 15/26 (g6) · hikâye 0/24 (q1)
+[21:09:07 yalniz] bilet kademesi 0 · günlük [("d_toxic", 0, false), ("d_chop", 1, false), ("d_run", 0, false)] · haftalık [("w_titan", 0, false), ("w_dark", 0, false), ("w_soldier", 0, false), ("w_mine", 1, false)]
+[21:09:07 yalniz] karakterler [1, 0, 0, 0] · ağaç 4 düğüm
+[21:09:07 yalniz] ekipman Equipment { weapon: "w_bat", helmet: "helm_basic", jacket: "jacket_basic", boots: "", bag: "", cloak: "", ring: "", necklace: "", pants: "", wear: [0, 0, 0, 0, 0, 0, 0, 0] }
+[21:09:07 yalniz] kare 3569 · ortalama 0.0 µs · en kötü 0 µs · takılma 1 · kayıt en çok 0 bayt
+[21:09:07 yalniz] en çok: {"alan": 0, "asker": 0, "mermi": 0, "tezgâh": 1, "yerdeki eşya": 4, "zombi": 17}
+[21:09:07 yalniz] -- son işler (g5b Use("bandage"))
+[21:09:07 yalniz] 0.000 sa 180,302 can 100 · avlan: Some(Forest) → Some((178, 316))
+[21:09:07 yalniz] 0.001 sa 178,302 can 100 · avlan: Some(Forest) → Some((128, 294))
+[21:09:07 yalniz] 0.006 sa 130,295 can 100 · avlan: Some(Forest) → Some((143, 293))
+[21:09:07 yalniz] 0.008 sa 142,294 can 72 · avlan: Some(Forest) → Some((131, 285))
+[21:09:07 yalniz] 0.009 sa 133,286 can 75 · avlan: Some(Forest) → Some((147, 277))
+[21:09:07 yalniz] 0.015 sa 149,277 can 81 · avlan: Some(Forest) → Some((174, 247))
+[21:09:07 yalniz] 0.019 sa 174,249 can 110 · avlan: Some(Forest) → Some((183, 256))
+[21:09:07 yalniz] 0.021 sa 184,258 can 88 · avlan: Some(Forest) → Some((189, 270))
+[21:09:07 yalniz] 0.023 sa 189,269 can 89 · avlan: Some(Forest) → Some((185, 253))
+[21:09:07 yalniz] 0.025 sa 186,255 can 95 · avlan: Some(Forest) → Some((204, 266))
+[21:09:07 yalniz] 0.034 sa 198,262 can 16 · git: Tree → 198,262
+[21:09:07 yalniz] 0.034 sa 200,262 can 19 · git: Tree → 198,262
+[21:09:07 yalniz] 0.037 sa 221,248 can 115 · git: Tree → 222,249
+[21:09:07 yalniz] 0.042 sa 222,249 can 115 · git: Rock → 214,268
+[21:09:07 yalniz] -- sorunlar
+[21:09:07 yalniz] 1 × Tree: 211,270 noktasından yol yok
+[21:09:07 yalniz] -- altın defteri
+[21:09:07 yalniz] 15 × oynarken (ganimet, görev, ölüm): +215 altın (ortalama +14.3)
+[21:09:07 yalniz] -- reddedilen komutlar
+[21:09:07 yalniz] -- ölüm yerleri
+[21:09:07 yalniz] -- oyuncuya gösterilen yazılar
+[21:09:07 yalniz] -- olaylar {"Rock t_pick_stone ile alet pozu var": 1, "Tree t_axe_stone ile alet pozu var": 1}
+[21:09:07 yalniz] -- öldürülen türler [6, 0, 8, 0, 0, 0, 0, 0]
+[21:09:07 yalniz] dokun: Menü
+[21:09:08 yalniz] dokun: Lobiye Dön
+[21:09:17 yalniz] dokun: OYNA
+[21:09:21 yalniz] oyuna giriş 4158 ms
+[21:09:57 yalniz] OLCUM bolge_sehir kare/sn=7.1 guncelle p50=0.3 p95=82.8 p99=124.7 enCok=226.9 ciz p50=134.7 p95=167.9 p99=187.9 enCok=199.5 islemci p50=1.8 p95=3.3 p99=5.1 (ms) java=32MB yerel=314MB pss=425MB grafik=0KB is_parcacigi=39
+[21:09:57 yalniz] araç: Reply(ok=false, msg=Savaşırken araç çağrılamaz)
+[21:10:00 yalniz] dokun: Menü
+[21:10:01 yalniz] dokun: Lobiye Dön
+[21:10:10 yalniz] dokun: OYNA
+[21:10:12 yalniz] oyuna giriş 1534 ms
+[21:10:48 yalniz] OLCUM bolge_yanik kare/sn=5.9 guncelle p50=0.3 p95=55.4 p99=239.1 enCok=311.6 ciz p50=159.5 p95=203.6 p99=211.3 enCok=213.0 islemci p50=1.6 p95=3.5 p99=4.9 (ms) java=44MB yerel=327MB pss=448MB grafik=0KB is_parcacigi=39
+[21:10:48 yalniz] araç: Reply(ok=true, msg=Spor Araba sürüyorsun)
+[21:10:52 yalniz] dokun: Menü
+[21:10:52 yalniz] dokun: Lobiye Dön
+[21:11:01 yalniz] dokun: OYNA
+[21:11:05 yalniz] oyuna giriş 3590 ms
+[21:11:41 yalniz] OLCUM bolge_col kare/sn=7.1 guncelle p50=0.3 p95=79.9 p99=141.7 enCok=150.6 ciz p50=131.7 p95=178.1 p99=206.5 enCok=232.4 islemci p50=1.6 p95=3.4 p99=6.1 (ms) java=33MB yerel=326MB pss=442MB grafik=0KB is_parcacigi=39
+[21:11:41 yalniz] araç: Reply(ok=false, msg=Savaşırken araç çağrılamaz)
+[21:11:44 yalniz] dokun: Menü
+[21:11:45 yalniz] dokun: Lobiye Dön
+[21:11:54 yalniz] dokun: OYNA
+[21:11:55 yalniz] oyuna giriş 1470 ms
+[21:12:31 yalniz] OLCUM bolge_bataklik kare/sn=6.6 guncelle p50=0.3 p95=71.1 p99=118.9 enCok=164.8 ciz p50=142.0 p95=193.6 p99=203.3 enCok=295.4 islemci p50=2.0 p95=4.0 p99=5.9 (ms) java=45MB yerel=355MB pss=480MB grafik=0KB is_parcacigi=39
+[21:12:31 yalniz] araç: Reply(ok=false, msg=Savaşırken araç çağrılamaz)
+[21:12:35 yalniz] dokun: Menü
+[21:12:36 yalniz] dokun: Lobiye Dön
+[21:12:45 yalniz] dokun: OYNA
+[21:12:46 yalniz] oyuna giriş 1475 ms
+[21:13:22 yalniz] OLCUM bolge_liman kare/sn=7.1 guncelle p50=0.3 p95=87.4 p99=140.1 enCok=339.8 ciz p50=129.4 p95=169.1 p99=198.8 enCok=220.4 islemci p50=1.5 p95=3.0 p99=5.2 (ms) java=37MB yerel=331MB pss=445MB grafik=0KB is_parcacigi=39
+[21:13:22 yalniz] araç: Reply(ok=false, msg=Savaşırken araç çağrılamaz)
+[21:13:26 yalniz] dokun: Menü
+[21:13:26 yalniz] dokun: Lobiye Dön
+[21:13:35 yalniz] dokun: OYNA
+[21:13:37 yalniz] oyuna giriş 1468 ms
+[21:14:13 yalniz] OLCUM bolge_cephe kare/sn=6.4 guncelle p50=0.4 p95=81.5 p99=176.5 enCok=195.4 ciz p50=146.5 p95=199.8 p99=227.7 enCok=284.5 islemci p50=1.5 p95=3.3 p99=6.3 (ms) java=44MB yerel=344MB pss=465MB grafik=0KB is_parcacigi=39
+[21:14:13 yalniz] araç: Reply(ok=true, msg=Spor Araba sürüyorsun)
+[21:14:17 yalniz] dokun: Çanta
+[21:14:23 yalniz] dokun: Geri
+[21:14:24 yalniz] dokun: Görevler
+[21:14:29 yalniz] dokun: Geri
+[21:14:30 yalniz] dokun: Yetenekler
+[21:14:34 yalniz] dokun: Kapat
+[21:14:35 yalniz] dokun: Karakterler
+[21:14:40 yalniz] dokun: Geri
+[21:14:41 yalniz] dokun: Posta
+[21:14:46 yalniz] dokun: Geri
+[21:14:47 yalniz] dokun: Menü
+[21:14:48 yalniz] dokun: Profil
+[21:14:52 yalniz] dokun: Menü
+[21:14:53 yalniz] dokun: Sezon Bileti
+[21:14:59 yalniz] dokun: Menü
+[21:15:00 yalniz] dokun: Görevler
+[21:15:04 yalniz] dokun: Menü
+[21:15:05 yalniz] dokun: Karakterler
+[21:15:09 yalniz] dokun: Menü
+[21:15:10 yalniz] dokun: Ayarlar
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 54x24 dp "" Rect.fromLTRB(63.0, 350.0, 205.0, 415.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(210.0, 350.0, 351.0, 415.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(356.0, 350.0, 497.0, 415.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(502.0, 350.0, 643.0, 415.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(648.0, 350.0, 789.0, 415.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 54x24 dp "" Rect.fromLTRB(63.0, 476.0, 205.0, 541.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(210.0, 476.0, 351.0, 541.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(356.0, 476.0, 497.0, 541.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(502.0, 476.0, 643.0, 541.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 53x24 dp "" Rect.fromLTRB(648.0, 476.0, 789.0, 541.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 90x24 dp "" Rect.fromLTRB(63.0, 602.0, 301.0, 667.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(306.0, 602.0, 545.0, 667.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(550.0, 602.0, 789.0, 667.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 90x24 dp "" Rect.fromLTRB(63.0, 728.0, 301.0, 793.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(306.0, 728.0, 545.0, 793.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(550.0, 728.0, 789.0, 793.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 90x24 dp "" Rect.fromLTRB(63.0, 854.0, 301.0, 919.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(306.0, 854.0, 545.0, 919.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(550.0, 854.0, 789.0, 919.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(836.0, 350.0, 1075.0, 415.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(1080.0, 350.0, 1319.0, 415.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 91x24 dp "" Rect.fromLTRB(1324.0, 350.0, 1563.0, 415.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 67x24 dp "" Rect.fromLTRB(836.0, 476.0, 1014.0, 541.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 67x24 dp "" Rect.fromLTRB(1019.0, 476.0, 1197.0, 541.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 67x24 dp "" Rect.fromLTRB(1202.0, 476.0, 1380.0, 541.0)
+[21:15:12 yalniz] KUCUK [son_menu_Ayarlar] 67x24 dp "" Rect.fromLTRB(1385.0, 476.0, 1563.0, 541.0)
+[21:15:15 yalniz] işaret sv=40 altin=20000
+[21:15:15 yalniz] OLCUM son kare/sn=15.8 guncelle p50=0.2 p95=1.6 p99=14.7 enCok=250.9 ciz p50=0.0 p95=121.0 p99=187.1 enCok=370.5 islemci p50=0.2 p95=1.5 p99=2.6 (ms) java=47MB yerel=379MB pss=517MB grafik=0KB is_parcacigi=40
+[21:15:15 yalniz] iş parçacıkları: {AudioPortEventHandler=1, AudioTrack=7, DefaultDispatcher-worker-#=2, FinalizerDaemon=1, FinalizerWatchdogDaemon=1, HeapTaskDaemon=1, HwBinder:#_#=1, InteractionJankMonitor-Worker=1, Jit thread pool worker thread #=1, Profile Saver=1, ReferenceQueueDaemon=1, RenderThread=1, SharedPreferences=1, Signal Catcher=1, SoundPool_#=1, SurfaceSyncGroupTimer=1, Thread-#=1, binder:#_#=9, binder:#_A=1, binder:#_B=1, hwuiTask#=2, kotlinx.coroutines.DefaultExecutor=1, main=1, pool-#-thread-#=3, queued-work-looper=1, zenvex-render=1, zx-#d=1, zx-ground=1, zx-save=1}
+[21:15:15 yalniz] bitti
+== bellek yalniz
+Applications Memory Usage (in Kilobytes):
+Uptime: 1293341 Realtime: 1293341
+
+** MEMINFO in pid 3886 [com.zenvex.online] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   393093   392992        0        0   397008   472576   388938    74869
+  Dalvik Heap    45561    45352        0        0    52956    55734    31158    24576
+ Dalvik Other    18549     6120        0        0    31576                           
+        Stack     2080     2080        0        0     2088                           
+       Ashmem     4414     4128        0        0     5280                           
+    Other dev       21        0       20       40      356                           
+     .so mmap     3584      200       76        0    47700                           
+    .jar mmap     2408        0      132        0    44132                           
+    .apk mmap     2675      100     2456        0     4640                           
+    .ttf mmap      347        0      180        0     1200                           
+    .dex mmap       19        0        0        0      900                           
+    .oat mmap       46        0        0        0     1784                           
+    .art mmap     8666     8052        0        0    29536                           
+   Other mmap     6735        4      112        0    15460                           
+      Unknown    41461    41452        0        0    42304                           
+        TOTAL   529659   500480     2976       40   676920   528310   420096    99445
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    53404                          82492
+         Native Heap:   392992                         397008
+                Code:     3540                         125588
+               Stack:     2080                           2088
+            Graphics:        0                              0
+       Private Other:    51440
+              System:    26203
+             Unknown:                                   69744
+ 
+           TOTAL PSS:   529659            TOTAL RSS:   676920      TOTAL SWAP (KB):       40
+ 
+ Objects
+               Views:       10         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       20        AssetManagers:        0
+       Local Binders:       46        Proxy Binders:       75
+       Parcel memory:       12         Parcel count:       58
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:      285
+  PAGECACHE_OVERFLOW:      147          MALLOC_SIZE:       46
+ 
+[21:15:22 devam] başladı rol=devam dil=tr
+Starting: Intent { cmp=com.zenvex.online/.MainActivity (has extras) } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 3293 · WaitTime: 3294 · Complete
+[21:16:03 devam] lobi 40374 ms
+[21:16:09 devam] KUCUK [lobi] 64x15 dp "Beta 0.4.0" Rect.fromLTRB(2206.0, 1013.0, 2374.0, 1054.0)
+[21:16:11 devam] dokun: OYNA
+[21:16:16 devam] oyuna giriş 4860 ms
+[21:16:25 devam] devam: sv=40 altin=20000
+[21:16:47 devam] OLCUM son kare/sn=7.1 guncelle p50=0.6 p95=75.4 p99=141.4 enCok=163.5 ciz p50=131.6 p95=172.9 p99=223.2 enCok=238.4 islemci p50=2.3 p95=3.8 p99=5.5 (ms) java=34MB yerel=238MB pss=343MB grafik=0KB is_parcacigi=33
+[21:16:47 devam] iş parçacıkları: {AudioPortEventHandler=1, AudioTrack=2, DefaultDispatcher-worker-#=2, FinalizerDaemon=1, FinalizerWatchdogDaemon=1, HeapTaskDaemon=1, HwBinder:#_#=1, InteractionJankMonitor-Worker=1, Jit thread pool worker thread #=1, Profile Saver=1, ReferenceQueueDaemon=1, RenderThread=1, Signal Catcher=1, SoundPool_#=1, SurfaceSyncGroupTimer=1, Thread-#=1, binder:#_#=9, binder:#_A=1, hwuiTask#=2, kotlinx.coroutines.DefaultExecutor=1, main=1, pool-#-thread-#=3, queued-work-looper=1, zenvex-render=1, zx-#d=1, zx-ground=1, zx-save=1}
+[21:16:47 devam] bitti
+== bellek devam
+Applications Memory Usage (in Kilobytes):
+Uptime: 1385437 Realtime: 1385437
+
+** MEMINFO in pid 5831 [com.zenvex.online] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   237201   237100        0        0   241120   271488   244242    21308
+  Dalvik Heap    31830    31620        0        0    39232    54085    29509    24576
+ Dalvik Other    13961     5356        0        0    23168                           
+        Stack     1556     1556        0        0     1564                           
+       Ashmem     4552     4368        0        0     5452                           
+    Other dev       21        0       20       40      356                           
+     .so mmap     3487      200       76        0    47692                           
+    .jar mmap     2362        0      132        0    43728                           
+    .apk mmap     2183      100     1792        0     4376                           
+    .ttf mmap      296        0      168        0      872                           
+    .dex mmap       19        0        0        0      900                           
+    .oat mmap       46        0        0        0     1784                           
+    .art mmap     8628     8012        0        0    29536                           
+   Other mmap     4814        4      216        0    11448                           
+      Unknown    41445    41436        0        0    42280                           
+        TOTAL   352401   329752     2404       40   493508   325573   273751    45884
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    39632                          68768
+         Native Heap:   237100                         241120
+                Code:     2640                         116712
+               Stack:     1556                           1564
+            Graphics:        0                              0
+       Private Other:    51228
+              System:    20245
+             Unknown:                                   65344
+ 
+           TOTAL PSS:   352401            TOTAL RSS:   493508      TOTAL SWAP (KB):       40
+ 
+ Objects
+               Views:       10         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       20        AssetManagers:        0
+       Local Binders:       20        Proxy Binders:       68
+       Parcel memory:       11         Parcel count:       54
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:      338
+  PAGECACHE_OVERFLOW:       96          MALLOC_SIZE:       46
+ 
