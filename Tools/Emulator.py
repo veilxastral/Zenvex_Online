@@ -17,6 +17,7 @@ PKT = "com.zenvex.online"
 ACT = f"{PKT}/.MainActivity"
 OUT = Path("Results")
 kilit = threading.Lock()
+os.environ["PATH"] += os.pathsep + os.path.join(os.environ.get("ANDROID_HOME", ""), "platform-tools")
 hata = []
 
 

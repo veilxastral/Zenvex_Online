@@ -128,6 +128,8 @@ android {
         checkOnly += listOf("NewApi", "InlinedApi")
         abortOnError = true
         checkReleaseBuilds = false
+        textReport = true
+        textOutput = file("stdout")
     }
 }
 

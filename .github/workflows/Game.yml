@@ -136,6 +136,20 @@ jobs:
         if: ${{ !cancelled() }}
         with: { name: "shots-screens-${{ matrix.part }}", path: Results/ }
 
+  # Android 7'de bulunmayan bir çağrı kalmasın
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "${{ env.JAVA }}" }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: "${{ env.GRADLE }}" }
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
+          cd Android && gradle lintDebug -x cargoBuild --console=plain
+
   # Telefona inecek APK: küçültülmüş, imzalı, dört işlemci türü
   apk:
     runs-on: ubuntu-latest
@@ -224,11 +238,11 @@ jobs:
       - name: Oyun sunucusu
         working-directory: Rust
         run: cargo build --release -p zenvex_server
-      - name: Deneme APK'ları ve Android 7 uyumu
+      - name: Deneme APK'ları
         working-directory: Android
         run: |
           mkdir -p ../Package
-          SB_URL= SB_KEY= ONLINE=false gradle assembleDebug lintDebug --console=plain
+          SB_URL= SB_KEY= ONLINE=false gradle assembleDebug --console=plain
           cp build/outputs/apk/debug/*.apk ../Package/Offline.apk
           SB_URL=http://10.0.2.2:8000 SB_KEY=deneme ONLINE=true gradle assembleDebug --console=plain
           cp build/outputs/apk/debug/*.apk ../Package/Online.apk
@@ -273,7 +287,7 @@ jobs:
         with: { name: apk, path: Package }
       - name: Oyna
         run: python3 Tools/Emulator.py release 'Package/*.apk' ${{ matrix.abi }}
-      - run: mkdir -p Shots && mv Results Shots/${{ matrix.name }}
+      - run: mkdir -p Results Shots && mv Results Shots/${{ matrix.name }}
         if: always()
       - uses: actions/upload-artifact@v7
         if: always()
@@ -329,7 +343,7 @@ jobs:
         run: |
           mkdir -p Results
           { echo "== arka uç"; curl -s http://127.0.0.1:8000/ | python3 -c "import json,sys; d=json.load(sys.stdin); [print(f'{k:28} {v[\"n\"]:5} istek {v[\"hata\"]:3} hata ort {v[\"ms\"]/v[\"n\"]:6.1f} ms en çok {v[\"enCok\"]:6.1f}') for k,v in sorted(d.items(), key=lambda x:-x[1]['n'])]"; echo "== hatalar"; sort /tmp/backend.log | uniq -c | sort -rn | head -40; echo "== oyun sunucusu"; tail -20 /tmp/server.log; } | tee -a Results/Report.txt
-      - run: mkdir -p Shots && mv Results Shots/${{ matrix.name }}
+      - run: mkdir -p Results Shots && mv Results Shots/${{ matrix.name }}
         if: always()
       - uses: actions/upload-artifact@v7
         if: always()
@@ -349,7 +363,7 @@ jobs:
         run: python3 Tools/Emulator.py publish Shots Shots
 
   publish:
-    needs: [rust, database, screens, apk, release-play]
+    needs: [rust, database, screens, lint, apk, release-play]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

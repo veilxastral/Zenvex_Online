@@ -438,9 +438,9 @@ class UiShotsTest {
         }
     }
 
-    @Test fun shopFeatured() { val d = sample("store"); paparazzi.snapshot { ShopView(d, true, d.optLong("now"), 0, {}) {} } }
-    @Test fun shopGems() { val d = sample("store"); paparazzi.snapshot { ShopView(d, true, d.optLong("now"), 1, {}) {} } }
-    @Test fun shopCards() { val d = sample("store"); paparazzi.snapshot { ShopView(d, true, d.optLong("now"), 3, {}) {} } }
+    @Test fun shopFeatured() { val d = sample("Store"); paparazzi.snapshot { ShopView(d, true, d.optLong("now"), 0, {}) {} } }
+    @Test fun shopGems() { val d = sample("Store"); paparazzi.snapshot { ShopView(d, true, d.optLong("now"), 1, {}) {} } }
+    @Test fun shopCards() { val d = sample("Store"); paparazzi.snapshot { ShopView(d, true, d.optLong("now"), 3, {}) {} } }
     @Test fun merchantSell() { val d = sample("merchant"); paparazzi.snapshot { MerchantView(d, 1, {}, {}, {}, {}, {}) } }
     @Test fun merchantOdds() { val d = sample("merchant"); paparazzi.snapshot { MerchantView(d, 2, {}, {}, {}, {}, {}) } }
     @Test fun characters() { val d = sample("characters"); paparazzi.snapshot { CharactersView(d, {}, {}) {} } }

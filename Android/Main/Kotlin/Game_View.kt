@@ -214,6 +214,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** Yazılım bitmap'ini GPU'ya taşır (Android 8+ donanım bitmap'i); olmazsa olduğu gibi */
     private fun toGpu(b: Bitmap): Bitmap {
         if (Model3D.sync) return b // testler: yazılım tuvaline çizilir
+        if (Build.VERSION.SDK_INT < 26) return b.also { it.prepareToDraw() }
         val h = runCatching { b.copy(Bitmap.Config.HARDWARE, false) }.getOrNull() ?: return b.also { it.prepareToDraw() }
         b.recycle()
         return h
