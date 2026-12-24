@@ -50,9 +50,11 @@ Premium bilet ödülleri görünür ama kilitlidir.
 - **Dünya:** varil, sokak lambası, pazar tezgâhı, dikey duvar, çiçekler, mantarlar ve helikopter pisti oyunun kendi çizimlerinden yenilendi.
 - **Zeminler:** 15 zemin dokusu kendi parçalarından yeniden dizildi; leke ve çatlaklar artık ızgara gibi sıralanmıyor.
 - **Denge:** onarım bedeli yarıya indi. Aynı oyuncunun aynı oyununda 42. seviyedeki altın 5.016 iken 43.707 oldu.
+- **0.5.22:** ad penceresinde Başla düğmesi klavyenin altında kalmıyor; lobi portresi seçili karakterle aynı; patlama, ganimet parıltısı ve portre arada soluk çizilmiyor.
 
 ## Denenen ve denenmeyen
 
 - Ekransız beş oyuncu (1, 1, 20, 30 ve 40. seviyeden başlayarak) takılmadan oynadı.
 - Android 9 ve Android 15 emülatöründe, uçak kipinde: ilk açılış, ad, oyun, lobiye dönüp girme, öldürüp yeniden açma.
+- Yayın sayfasındaki APK'nın kendisi `yayin.yml` ile aynı yoldan oynatılır; her adımda ekranın gerçekten geldiği denetlenir.
 - Denenmeyen: gerçek telefon (dokunma hissi, ses, ısınma, akıcılık). Yeni sesler ölçüldü, dinlenmedi.
