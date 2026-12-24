@@ -530,7 +530,7 @@ class GameShotsTest {
         view.previewFrames(c, w, h, 20)
         val defs = GameSession.world().getJSONArray("items")
         ids.forEachIndexed { i, id ->
-            val k = (0 until defs.length()).first { defs.optString(it) == id }
+            val k = (0 until defs.length()).first { defs.getJSONArray(it).getString(0) == id }
             view.previewUse(i, k)
             for (r in 0..1) {
                 view.previewFrames(c, w, h, if (r == 0) 6 else 9)
