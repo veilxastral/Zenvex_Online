@@ -218,15 +218,18 @@ fun NameDialog(done: () -> Unit) {
         }
     }
     Dim {
-        PxPanel(Modifier.width(420.dp).verticalScroll(rememberScrollState()).clickable(remember { MutableInteractionSource() }, null) {}, pad = 18.dp) {
+        PxPanel(Modifier.width(500.dp).verticalScroll(rememberScrollState()).clickable(remember { MutableInteractionSource() }, null) {}, pad = 18.dp) {
             PT("Adın Ne?", 26.sp, Px.Orange, outline = true)
             Spacer(Modifier.height(4.dp))
             PT("Kampta seni bu adla çağıracaklar. İnternet ve hesap gerekmez; ilerlemen bu telefonda saklanır.", 13.sp, Px.Sub, maxLines = 3)
             Spacer(Modifier.height(12.dp))
-            Field(nick, { if (it.length <= 16) { nick = it; err = "" } }, "İsim (3-16)", Modifier.fillMaxWidth()) { go() }
+            // düğme alanın yanında: yatay ekranda klavye açılınca altta kalıp görünmüyordu
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Field(nick, { if (it.length <= 16) { nick = it; err = "" } }, "İsim (3-16)", Modifier.weight(1f)) { go() }
+                Spacer(Modifier.width(10.dp))
+                PxButton("Başla", Modifier.width(150.dp), Px.Green, icon = "play", size = 18.sp, height = 46.dp, enabled = nick.trim().length >= 3) { go() }
+            }
             if (err.isNotEmpty()) { Spacer(Modifier.height(6.dp)); PT(err, 13.sp, Color(0xFFFF7A6A), maxLines = 2) }
-            Spacer(Modifier.height(12.dp))
-            PxButton("Başla", Modifier.fillMaxWidth(), Px.Green, icon = "play", size = 20.sp, height = 50.dp, enabled = nick.trim().length >= 3) { go() }
         }
     }
 }

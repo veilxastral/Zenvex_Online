@@ -74,11 +74,13 @@ kay = lambda x, y, x2, y2, ms: sh("input", "swipe", *(str(int(v)) for v in (W * 
 adb("logcat", "-b", "all", "-c")
 yaz(sh("am", "start", "-W", "-n", f"{PKT}/.MainActivity").strip().replace("\n", " · "))
 time.sleep(60); cek("01_acilis")
-dok(0.5, 0.52); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
+dok(0.42, 0.6); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
 sh("input", "keyevent", "66"); time.sleep(5); cek("02_ad")
 bekle("lobi", 0.93, 0.66, YESIL); cek("03_lobi")
 dok(0.85, 0.632)
-bekle("oyun", 0.12, 0.069, KIRMIZI); time.sleep(8); cek("04_oyun")
+time.sleep(15); cek("04_oyun")
+dok(0.5, 0.81)  # ilk girişteki "Kontroller" kartı: Anladım
+bekle("oyun", 0.12, 0.069, KIRMIZI); time.sleep(4)
 dok(0.5, 0.9); time.sleep(2)
 for i in range(6):
     kay(0.12, 0.8, 0.12 + (0.05 if i % 2 else -0.04), 0.66, 4000)

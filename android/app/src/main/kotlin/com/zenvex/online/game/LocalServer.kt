@@ -153,7 +153,7 @@ object LocalServer {
         val ev = save.optJSONObject("ev") ?: JSONObject()
         val kind = st.optString("title")
         return JSONObject().put("id", ID).put("name", st.optString("name")).put("admin", false)
-            .put("avatar", st.optInt("avatar", 1)).put("frame", st.optString("frame")).put("photo", st.optString("photo"))
+            .put("avatar", st.optInt("avatar", 0)).put("frame", st.optString("frame")).put("photo", st.optString("photo"))
             .put("vip", false).put("clan", JSONObject.NULL).put("chars", JSONObject().put(SERVER, level))
             .put("level", level).put("kills", save.optLong("kills")).put("tags", JSONArray())
             .put("title", titles(now).objs().firstOrNull { it.optString("kind") == kind } ?: JSONObject.NULL)
