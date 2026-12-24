@@ -74,7 +74,7 @@ kay = lambda x, y, x2, y2, ms: sh("input", "swipe", *(str(int(v)) for v in (W * 
 adb("logcat", "-b", "all", "-c")
 yaz(sh("am", "start", "-W", "-n", f"{PKT}/.MainActivity").strip().replace("\n", " · "))
 time.sleep(60); cek("01_acilis")
-dok(0.5, 0.52); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
+dok(0.42, 0.6); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
 sh("input", "keyevent", "66"); time.sleep(5); cek("02_ad")
 bekle("lobi", 0.93, 0.66, YESIL); cek("03_lobi")
 dok(0.85, 0.632)
