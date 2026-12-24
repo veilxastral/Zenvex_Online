@@ -9,37 +9,7 @@
 **Nasıl gönderilir:** dosya adını tablodaki gibi ver, hepsini tek tek ya da toplu gönder. Yeşil (yeşil eşyada mor) zemini ben temizler, boyutlandırır, yerine
 koyarım. En az 1024×1024. Her istem olduğu gibi kopyalanabilir.
 
-## 1. En zayıf: 4 zemin dokusu
-
-Ekranın en büyük parçası zemin; bu dördünde aynı leke ızgara gibi tekrar ediyor. Kodla düzelmez, yeni çizim gerekir.
-
-Aynı adla `assets/v2/ground/<ad>.webp` olur, 512×512, yeşil zemin yok, dört kenarı birbirine uymalı.
-
-### `g_bswamp_alt`
-Kara Bataklık suyu: aynı koyu leke ızgara gibi yan yana tekrar ediyor.
-```
-murky dark teal swamp water with tiny scattered lily pads, thin reeds and faint irregular ripples, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
-```
-
-### `g_city_main`
-Banliyö asfaltı: beyaz yol çizgisi her yerde tekrar ediyor, her yer yol gibi duruyor.
-```
-worn dark blue-gray cracked asphalt without any road markings, fine cracks, small weeds in the cracks, scattered grit, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
-```
-
-### `g_harbor_alt`
-Donmuş Liman buzu: yıldız biçimli çatlak ızgara gibi tekrar ediyor.
-```
-pale blue frozen harbor ice with thin irregular cracks of different lengths, light snow dusting, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
-```
-
-### `g_desert_alt`
-Çöl Otoyolu kurumuş toprağı: aynı taş örgüsü fayans gibi görünüyor.
-```
-dried cracked red desert clay with irregular plates of many sizes, sand in the gaps, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
-```
-
-## 2. Küçük çizilmiş 42 eşya simgesi
+## 1. En zayıf: küçük çizilmiş 42 eşya simgesi
 
 Bunların aslı 23-41 piksel. Kodla büyütülüp keskinleştirildi, yine de 128-192 piksellik silah ve zırh simgelerinin yanında ayrıntısız kalıyor.
 Sıra, oyuncunun en çok gördüğünden başlar: iksir ve ilaçlar, para, sık toplanan malzemeler.
@@ -254,7 +224,7 @@ a dark navy tactical backpack with side pouches, no letters. high quality detail
 a large olive camouflage rucksack with a rolled mat on top. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-## 3. Menü düğmeleri
+## 2. Menü düğmeleri
 
 `btn_skills` ve `btn_chars` çevrimdışı sürümde de görünür. `btn_shop` ve `btn_crate` çevrimiçi sürümle geri gelir, acele değil.
 
@@ -278,7 +248,7 @@ A pixel-art market stall icon: wooden counter with a striped red and cream awnin
 A pixel-art diamond chest icon: a dark blue steel chest with silver trim, lid slightly open, brilliant cyan diamonds spilling and glowing from inside. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-## 4. Dünya nesneleri
+## 3. Dünya nesneleri
 
 `grass0` ve `reeds0` bulanık kaldı. Öbür dördünün yerinde artık oyunun kendi çiziminden uyarlanmış nesne var; yenisi gelirse daha iyi durur.
 
@@ -312,7 +282,7 @@ a dented orange plastic traffic barrel with two dirty white reflective bands, sc
 a ruined brick wall segment seen from its narrow end running away from the viewer, mossy broken bricks and a rusty corrugated metal patch, matching a mossy red brick ruin wall. high quality detailed pixel-art style game sprite, isometric three-quarter view, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, worn post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no people, no watermark, no shadow on the background, flat solid #00FF00 green background
 ```
 
-## 5. İsteğe bağlı: 22 yetenek ağacı simgesi
+## 4. İsteğe bağlı: 22 yetenek ağacı simgesi
 
 Şu an kodla çizilen simgeler var.
 
@@ -426,7 +396,7 @@ A pixel-art skill icon: a glowing white ghost-like silhouette, yellow and cyan a
 A pixel-art tree root icon: a glowing white-gold crystal core with four colored rays (red, blue, green, yellow) radiating outward. high quality detailed pixel-art style game icon, crisp edges, bold dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival game, premium mobile game art, centered single object, no text, no letters, no numbers, no watermark, no frame, no shadow on the background, flat solid #00FF00 green background
 ```
 
-## 6. İsteğe bağlı: 12 sezon çerçevesi
+## 5. İsteğe bağlı: 12 sezon çerçevesi
 
 Çerçeveler şu an sezon renkleriyle kodla çiziliyor. Görsel gelirse o kullanılır, hareketli efekt üstünde kalır.
 **Ortası yeşil kalmalı** (oraya oyuncu fotoğrafı gelir). Sıra acele değil: her biri kendi ayından önce yeter.
@@ -491,11 +461,41 @@ mossy black bog wood with twisted roots, small teal fireflies and hanging swamp 
 midnight blue steel with golden stars, a clock face crest at the top center showing no numbers. square game avatar frame border, high quality detailed pixel-art style, thick ornate border only, the whole center is empty flat solid #00FF00 green, the outside is flat solid #00FF00 green, symmetrical, border thickness about 12 percent, bold dark outline, light from the top-left, no text, no letters, no numbers, no watermark
 ```
 
-## 7. İsteğe bağlı: oyun logosu (`logo_wordmark`)
+## 6. İsteğe bağlı: oyun logosu (`logo_wordmark`)
 
 Şu an yazıyla çiziliyor. Görsel üretenler yazıyı bozabildiği için harfleri kontrol et.
 ```
 game title logo, the words "ZENVEX ONLINE" in heavy cracked metal pixel-art letters, orange ember glow from inside the cracks, claw scratch across the letters, wide horizontal composition, bold dark outline, no other text, flat solid #00FF00 green background
+```
+
+## 7. İsteğe bağlı: 4 zemin dokusu
+
+Izgara gibi tekrar eden 15 zemin, 24 Aralık turunda kendi parçalarından yeniden dizildi; tekrar kalmadı sayılır. Yeni çizim gelirse çeşit artar.
+
+Aynı adla `assets/v2/ground/<ad>.webp` olur, 512×512, yeşil zemin yok, dört kenarı birbirine uymalı.
+
+### `g_bswamp_alt`
+Kara Bataklık suyu.
+```
+murky dark teal swamp water with tiny scattered lily pads, thin reeds and faint irregular ripples, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
+```
+
+### `g_city_main`
+Banliyö asfaltı.
+```
+worn dark blue-gray cracked asphalt without any road markings, fine cracks, small weeds in the cracks, scattered grit, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
+```
+
+### `g_harbor_alt`
+Donmuş Liman buzu.
+```
+pale blue frozen harbor ice with thin irregular cracks of different lengths, light snow dusting, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
+```
+
+### `g_desert_alt`
+Çöl Otoyolu kurumuş toprağı.
+```
+dried cracked red desert clay with irregular plates of many sizes, sand in the gaps, seamless tileable top-down ground texture, 512x512, high quality detailed pixel art, crisp pixels, even flat lighting with no strong light or dark spots, no large single feature that would show a repeating grid, edges match on all four sides, dark post-apocalyptic survival game, no objects, no characters, no text, no watermark
 ```
 
 ## 8. En son: yönetici paneli (oyuncular görmez)

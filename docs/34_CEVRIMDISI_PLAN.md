@@ -48,6 +48,7 @@ Premium bilet ödülleri görünür ama kilitlidir.
 - **Yerdeki eşya:** zıplayarak düşer, nadirlik rengiyle parlar; efsanevide ışık sütunu.
 - **Menüler:** pencereler yaylanmadan büyüyerek açılır, telefonun "animasyonları kaldır" ayarına uyar.
 - **Dünya:** varil, sokak lambası, pazar tezgâhı, dikey duvar, çiçekler, mantarlar ve helikopter pisti oyunun kendi çizimlerinden yenilendi.
+- **Zeminler:** 15 zemin dokusu kendi parçalarından yeniden dizildi; leke ve çatlaklar artık ızgara gibi sıralanmıyor.
 - **Denge:** onarım bedeli yarıya indi. Aynı oyuncunun aynı oyununda 42. seviyedeki altın 5.016 iken 43.707 oldu.
 
 ## Denenen ve denenmeyen
