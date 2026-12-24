@@ -101,6 +101,10 @@ for c, _ in cihazlar:
         istek(c, "ag_kapat")
         yaz("ağ: " + adb(c, "shell", "ping", "-c", "1", "-W", "2", "8.8.8.8").strip()[-90:])
 time.sleep(15)
+for c, _ in cihazlar:
+    # yavaş emülatörde ana ekran uygulaması donup kutusunu oyunun üstünde bırakıyordu
+    adb(c, "shell", "am", "force-stop", "com.google.android.apps.nexuslauncher")
+    adb(c, "shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS")
 sure = int(DK) * 60 + 1500
 isler = []
 for c, r in cihazlar:

@@ -207,10 +207,12 @@ fun NameDialog(done: () -> Unit) {
     var nick by remember { mutableStateOf(p.optString("name").takeIf { p.optInt("level", 1) > 1 }.orEmpty()) }
     var err by remember { mutableStateOf("") }
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     fun go() {
+        // klavye pencereyle birlikte kapansın: açık kalıp lobideki OYNA düğmesini örtüyordu
+        focus.clearFocus(); keyboard?.hide()
         Account.register(nick) { e ->
             if (e != null) { err = e; return@register }
-            focus.clearFocus()
             GameSession.cmd("set_name", "name" to Account.name.value)
             done()
         }

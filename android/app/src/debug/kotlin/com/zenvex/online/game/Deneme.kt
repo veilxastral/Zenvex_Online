@@ -195,7 +195,7 @@ object Deneme {
     private val gorulen = HashSet<String>()
     private val TR = Regex("[ğışĞİŞ]")
     /** çevrimdışı sürümde görünmemesi gerekenler */
-    private val IZ = Regex("[Kk]lan|[Ss]ohbet|Mağaza|[Tt]akas|Sıralama|Arkadaş|Sunucu|Hesap Aç|Giriş Yap|Bağlantı|Çevrimiçi Oyuncu")
+    private val IZ = Regex("\\b[Kk]lan|[Ss]ohbet|Mağaza|[Tt]akas|Sıralama|Arkadaş|Sunucu|Hesap Aç|Giriş Yap|Bağlantı|Çevrimiçi Oyuncu")
     /** Ekrandaki yazılar: sığmayıp kesilen, ekrandan taşan, çevrilmemiş kalan; küçük dokunma alanı */
     private fun denetle(ekran: String) {
         val w = act.window.decorView.width; val h = act.window.decorView.height
