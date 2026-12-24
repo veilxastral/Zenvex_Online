@@ -1,21 +1,18 @@
 name: Probe
 on: { push: { branches: [Probe] } }
+permissions: { contents: write, actions: read }
 jobs:
   boot:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     strategy: { fail-fast: false, matrix: { include: [{ api: "24", cpu: x86 }, { api: "35", cpu: x86_64 }] } }
+    env: { API: "${{ matrix.api }}", CPU: "${{ matrix.cpu }}", MEMORY: "2048" }
     steps:
-      - name: aç
-        run: |
-          export PATH=$PATH:$ANDROID_HOME/platform-tools
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
-          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; sleep 1; ls -l /dev/kvm
-          P="system-images;android-${{ matrix.api }};google_apis;${{ matrix.cpu }}"
-          S=$ANDROID_HOME/cmdline-tools/latest/bin
-          time (yes | $S/sdkmanager emulator platform-tools "$P" | tail -5)
-          echo no | $S/avdmanager create avd --force -n first --package "$P" --device pixel_6 2>&1 | tail -5
-          ls -la ~/.android/avd ~/.config/.android/avd 2>&1 | head; env | grep -i "android\|xdg"
-          nohup $ANDROID_HOME/emulator/emulator -avd first -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048 > /tmp/first.log 2>&1 &
-          for i in $(seq 1 24); do sleep 10; echo "$i $(adb devices | sed -n 2p) boot=$(timeout 5 adb -s emulator-5554 shell getprop sys.boot_completed)"; [ $i = 3 ] && cat /tmp/first.log; [ "$(timeout 5 adb -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; done
-          tail -60 /tmp/first.log
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: Tools }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh run download 51684121150 -R veilxastral/Zenvex_Online -n apk -D Package
+      - run: python3 Tools/Emulator.py release 'Package/*.apk'
+      - if: always()
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+        run: python3 Tools/Emulator.py publish Results "Probe_${{ matrix.api }}"
