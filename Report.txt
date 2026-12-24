@@ -1,0 +1,22 @@
+emulator-5554 Android 7.0 (API 24) işlemci x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 2560 · TotalTime: 2560 · WaitTime: 2706 · Complete
+[01_open] süreç 4316 · görüntü 931 KB
+[lobi] geldi, renk (110, 140, 58)
+[02_lobby] süreç 4316 · görüntü 2147 KB
+[03_controls] süreç 4316 · görüntü 193 KB
+[oyun] GELMEDİ, renk (0, 150, 136)
+[04_play] süreç YOK · görüntü 219 KB
+[dönüş] GELMEDİ, renk (36, 34, 32)
+[05_return] süreç 5749 · görüntü 2112 KB
+[yeniden açılış: ad sorulmaz, lobi gelir] geldi, renk (110, 140, 58)
+[06_reopen] süreç 6178 · görüntü 2099 KB
+[yeniden oyun] GELMEDİ, renk (102, 102, 102)
+[07_play_again] süreç 6178 · görüntü 244 KB
+SONUÇ: HATA
+oyun gelmedi
+04_play: oyun kapandı
+dönüş gelmedi
+yeniden oyun gelmedi
