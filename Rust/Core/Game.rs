@@ -567,6 +567,7 @@ pub struct Game {
     /// sırada bekleyen sahne ve kalan süre: pencere açıkken arayüz bekletir
     pub pending_scene: Option<(String, f32)>,
     pub marks: Vec<crate::boss::Mark>,
+    pub deep: Option<crate::deep::Run>,
     /// arayüzde pencere açık: sahne bekler
     pub busy: bool,
     pub boss_t: f32,
@@ -709,7 +710,7 @@ impl Game {
         // V12.2: gezgin tüccar Marco — kişisel üs dışındaki her bölgede bir kamyonet; tüccar NPC'si park edince görünür
         let mut caravans = Vec::new();
         for i in 0..crate::areas::AREAS.len() {
-            if i == crate::areas::HOME {
+            if i == crate::areas::HOME || i == crate::areas::DEEP {
                 continue;
             }
             caravans.push(crate::caravan::Caravan::build(&world, i, npcs.len()));
@@ -717,7 +718,7 @@ impl Game {
         }
         // V12: her bölgenin giriş karakolunda bir büyücü (bölgeler arası tek yol)
         for (i, a) in crate::areas::AREAS.iter().enumerate() {
-            if matches!(a.id, "forest" | "front" | "home") {
+            if matches!(a.id, "forest" | "front" | "home" | "deep") {
                 continue;
             }
             let (hx, hy) = crate::areas::hub(i);
@@ -768,6 +769,7 @@ impl Game {
             scene: None,
             pending_scene: None,
             marks: Vec::new(),
+            deep: None,
             busy: false,
             sky: crate::nature::sky(day_index as f64 * 86_400.0, crate::areas::FOREST),
             boss_t: 5.0,
@@ -820,7 +822,7 @@ impl Game {
             return;
         }
         // V15: eski kayıttaki konum kare bölgelerin dışında kaldıysa (boşluk) giriş noktasında başlar
-        let Some(area) = crate::areas::area_exact(x, y) else { return };
+        let Some(area) = crate::areas::area_exact(x, y).filter(|&a| a != crate::areas::DEEP) else { return };
         if area != crate::areas::HOME && self.progress.level < crate::areas::AREAS[area].level {
             return;
         }
@@ -905,6 +907,10 @@ impl Game {
     /// Ölünce doğma: kişisel üs seçildiyse orada, yoksa öldüğü bölgenin giriş karakolunda (V12; bölgeler ayrı harita).
     /// `city`: eski kayıtlar için şehirde doğma isteği (şehir bölgesinde zaten öyle).
     pub fn respawn(&mut self, city: bool) {
+        if let Some((x, y)) = self.deep.as_ref().map(|r| r.door()) {
+            (self.player.x, self.player.y) = (x, y);
+            self.deep_leave();
+        }
         let area = crate::areas::area_at(self.player.x, self.player.y);
         let (x, y) = if self.progress.home_spawn {
             world::home_spawn()
@@ -985,6 +991,7 @@ impl Game {
         self.update_dog(dt);
         self.update_zombies(dt);
         self.update_bosses(dt);
+        self.update_deep(dt);
         self.update_projectiles(dt);
         self.update_areas(dt);
         self.update_npcs(dt);
@@ -1957,7 +1964,7 @@ pub(crate) mod draw {
     use crate::world::{Kind, Shape, STATIC_NAMES};
 
     /// HUD dizisinin uzunluğu (Kotlin Native.HUD_SIZE)
-    pub const HUD_N: usize = 44;
+    pub const HUD_N: usize = 45;
 
     /// Ekipman kodları (Kotlin ile ortak): 0 yok, 1 basit, 2 polis, 3 askerî, 4 titan
     pub const EQ_CLOAK: f32 = 32.0;
@@ -2370,7 +2377,7 @@ pub(crate) mod draw {
                 p.stamina,
                 g.max_stamina(),
                 g.xp as f32,
-                crate::progress::xp_to_next(g.level) as f32,
+                (if g.level >= crate::progress::MAX_LEVEL { crate::progress::xp_to_master(g.master) } else { crate::progress::xp_to_next(g.level) }) as f32,
                 g.level as f32,
                 g.points as f32,
                 g.gold as f32,
@@ -2409,6 +2416,7 @@ pub(crate) mod draw {
                 g.tool_tier("t_axe_"),
                 g.tool_tier("t_pick_"),
                 lord as f32,
+                self.deep_state(),
             ]
         }
 

@@ -1086,6 +1086,7 @@ impl Game {
             "garage" => open = "garage",
             "tackle" => open = "fishing",
             "camp" => open = "camp",
+            "deep" => open = "deep",
             "dailies" => open = "quests",
             "dog" => open = "dog",
             "heal" => match self.npc_doctor() {
@@ -1190,6 +1191,9 @@ impl Game {
                     N_TRAINER => opts.push(("dog".into(), if self.progress.dog_owned { "Köpeğimi Geliştir".into() } else { "Köpek Sahiplen".into() })),
                     N_WIZARD => {
                         opts.push(("tp".into(), "Işınlan".into()));
+                        if self.progress.level >= crate::deep::LEVEL {
+                            opts.push(("deep".into(), "Derin Kök'e İn".into()));
+                        }
                         if self.at_home() {
                             opts.push(("homespawn".into(), if self.progress.home_spawn { "Kampta Doğ".into() } else { "Burada Doğ".into() }));
                         }

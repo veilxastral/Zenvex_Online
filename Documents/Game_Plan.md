@@ -99,8 +99,8 @@ askerler, bölgeler arası kapı açan Aldric. Plan bunların **nedenini** kurar
 | Komutan Diana | Ormanı yakma emrini reddeden subay | Direnişin komutanı |
 | General Varga | Kök'ü ordu yapmak ister | Kalple birleşir, son patron olur |
 
-**Dört kahramanın kendi hikâyesi vardır** (her biri 5 kısa görev, 10., 20., 30., 40., 50. seviyede açılır): Kael sürgün edildiği tarikatı, Lyra kayıp
-kardeşini, Vex zırhının içindeki sesi, Morvath öldürdüğü hocasını arar. Her zincir o kahramana bir görünüm ve bir hareket verir.
+**Dört kahramanın kendi hikâyesi vardır** (her biri 5 kısa bölüm, kahramanın 2., 4., 6., 8. ve 10. seviyesinde açılır; Lyra 8., Vex 16., Morvath 26. seviyede kampa katılır): Kael sürgün edildiği tarikatı, Lyra kayıp
+kardeşini, Vex zırhının içindeki sesi, Morvath öldürdüğü hocasını arar. Hikâyesi biten kahraman yeteneğini %20 daha sık kullanır ve oyuncuya bir unvan bırakır.
 
 ### Perdeler
 

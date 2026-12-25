@@ -16,6 +16,8 @@ pub mod fishing;
 pub mod camp;
 #[path = "Hero.rs"]
 pub mod hero;
+#[path = "Deep.rs"]
+pub mod deep;
 #[path = "Boss.rs"]
 pub mod boss;
 #[path = "Scene.rs"]
@@ -149,7 +151,7 @@ pub fn minimap(g: &Game, n: usize, out: &mut [u32]) {
                 let m = g.world.ground_at(tx, ty);
                 let c = if m >= world::ground::R_MAIN {
                     let a = areas::area_at((tx as f32 + 0.5) * world::TILE, (ty as f32 + 0.5) * world::TILE);
-                    ground::AREA_COL[a.min(7)][(m - world::ground::R_MAIN) as usize]
+                    ground::AREA_COL[a.min(8)][(m - world::ground::R_MAIN) as usize]
                 } else {
                     COL[(m as usize).min(world::ground::COUNT - 1)]
                 };

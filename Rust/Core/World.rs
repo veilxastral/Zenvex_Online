@@ -225,6 +225,8 @@ pub enum Zone {
     Home,
     /// V11 Cephe Hattı: tüm üsler burada (doğu ve güney şerit; Büyücü Aldric ile Sv 10'da gelinir)
     Front,
+    /// Gizemli Ağacın altındaki kök yolları
+    Deep,
 }
 
 /// Haritadaki adlı yer: görev hedefi ya da güvenli karakol (kare koordinatı, yarıçap kare cinsinden).
@@ -301,6 +303,7 @@ impl Zone {
             Zone::Harbor => "Donmuş Liman",
             Zone::Home => "Kişisel Üs (Güvenli)",
             Zone::Front => "Cephe Hattı",
+            Zone::Deep => "Derin Kök",
         }
     }
     pub fn level_range(self) -> (u32, u32) {
@@ -312,6 +315,7 @@ impl Zone {
             Zone::Military => (35, 50),
             Zone::Harbor => (40, 50),
             Zone::Front => (30, 50),
+            Zone::Deep => (12, 60),
             Zone::Forest => (1, 5),
             Zone::DeepForest => (5, 10),
             Zone::Swamp => (8, 15),
@@ -360,7 +364,7 @@ impl Zone {
             Zone::Military => &[(ZKind::Tank, 30), (ZKind::Dark, 25), (ZKind::Runner, 25), (ZKind::Toxic, 10), (ZKind::Mystery, 5), (ZKind::Dog, 5)],
             Zone::Harbor => &[(ZKind::Dark, 35), (ZKind::Tank, 25), (ZKind::Runner, 20), (ZKind::Toxic, 10), (ZKind::Mystery, 10)],
             // V12: üslerde ve çevresinde zombi yok, yalnız üs askerleri (botlar)
-            Zone::Front => &[],
+            Zone::Front | Zone::Deep => &[],
             Zone::Industrial | Zone::BossArena => &[
                 (ZKind::Dark, 30),
                 (ZKind::Toxic, 25),
@@ -538,6 +542,9 @@ pub fn zone_at_tile(tx: usize, ty: usize) -> Zone {
     // V19: kişisel üs karesinin tamamı üstür (duvar ile kare kenarı arasındaki şerit buz zemini ve zombi doğuşu almasın)
     if area == crate::areas::HOME {
         return Zone::Home;
+    }
+    if area == crate::areas::DEEP {
+        return Zone::Deep;
     }
     if tx < OLD_TILES && (WALL_Y..=WALL_Y + 1).contains(&ty) {
         return Zone::Wall;
@@ -795,7 +802,7 @@ impl World {
         }
     }
 
-    fn push(&mut self, name: &str, kind: Kind, x: f32, y: f32, shape: Shape, hp: f32, phase: f32) {
+    pub(crate) fn push(&mut self, name: &str, kind: Kind, x: f32, y: f32, shape: Shape, hp: f32, phase: f32) {
         let (name, shape) = v10_variant(name, x, y, shape);
         // V21: yerde kırılan sandık yok (sandıklar yalnız kişisel üstedeki depo sandıkları): eski ganimet sandıkları ve
         // süs sandıkları çimene döner (dizinler değişmesin diye aynı sırada kalır)
@@ -970,6 +977,7 @@ impl World {
                         let (cx, cy) = ((HOME_X0 + HOME_X1) as f32 / 2.0, (HOME_Y0 + HOME_Y1) as f32 / 2.0);
                         if (fx - cx).abs() < 9.0 && (fy - cy).abs() < 9.0 { ground::BASE_DIRT } else { ground::GRASS }
                     }
+                    Zone::Deep => crate::deep::ground_at(fx, fy),
                     Zone::Wall => ground::CONCRETE,
                     Zone::SafeCity => ground::CONCRETE,
                     Zone::BossArena => ground::CONCRETE,
@@ -1076,6 +1084,7 @@ impl World {
         let old_content = w.statics.len();
         w.place_posts();
         w.place_home();
+        crate::deep::place(&mut w);
         w.place_bases();
         // V11 (sona eklenir: önceki nesnelerin sıra numaraları değişmez)
         w.place_border();
@@ -2749,7 +2758,7 @@ impl World {
     }
 }
 
-pub const ZONES_ALL: [Zone; 18] = [
+pub const ZONES_ALL: [Zone; 19] = [
     Zone::Camp,
     Zone::Forest,
     Zone::DeepForest,
@@ -2768,6 +2777,7 @@ pub const ZONES_ALL: [Zone; 18] = [
     Zone::Harbor,
     Zone::Home,
     Zone::Front,
+    Zone::Deep,
 ];
 
 pub mod terrain {
@@ -2818,7 +2828,7 @@ pub mod terrain {
     }
 
     /// V13 bölge küçük harita renkleri (dokuların ortalaması): [ana, ikinci, yol, boşluk]
-    pub const AREA_COL: [[u32; 4]; 8] = [
+    pub const AREA_COL: [[u32; 4]; 9] = [
         [0xFF587441, 0xFF3A3A1C, 0xFF6B4E35, 0xFF0A1A12],
         [0xFF3D4344, 0xFF808177, 0xFF555758, 0xFF151719],
         [0xFF2E2E30, 0xFF3B372F, 0xFF6D6A62, 0xFF131211],
@@ -2827,6 +2837,7 @@ pub mod terrain {
         [0xFFBBCED6, 0xFFA0BED0, 0xFF8EA5B2, 0xFF16263C],
         [0xFF3E3424, 0xFF5B4E2B, 0xFF5A4A39, 0xFF212323],
         [0xFF417339, 0xFF417339, 0xFF7B7E53, 0xFF0A1A12],
+        [0xFF373822, 0xFF0E3232, 0xFF4A4330, 0xFF0B0C0E],
     ];
 
     #[inline]
@@ -2867,6 +2878,7 @@ pub mod terrain {
             Zone::Military => mix(c, 0xFF6E6A48, 0.22),
             // Cephe Hattı: is ve barut lekeli, soluk kahverengi
             Zone::Front => shade(mix(c, 0xFF5A4A36, 0.3), 0.85),
+            Zone::Deep => shade(c, 0.8),
             _ => c,
         }
     }
@@ -3096,6 +3108,8 @@ pub mod areas {
     pub const HARBOR: usize = 5;
     pub const FRONT: usize = 6;
     pub const HOME: usize = 7;
+    /// Gizemli Ağacın altı: haritada yoktur, yalnız Derin Kök inişiyle girilir
+    pub const DEEP: usize = 8;
     /// Titan'ın uyanabildiği bölgeler (başlangıç ormanı, cephe ve kişisel üs hariç)
     pub const TITAN_AREAS: &[usize] = &[1, 2, 3, 4, 5];
     /// Titan dilimi (sn)
@@ -3103,7 +3117,7 @@ pub mod areas {
 
     /// V15 kare bölgeler (karo): (x0, y0, kenar). Eski dünyanın içeriği bu karelerin içinde kalır; dışı boşluktur.
     /// Cephe Hattı eski doğu/güney şeridin yerine kuzeydoğuda tek bir karedir (üsler ızgarada, bkz. Bases.rs).
-    pub const SQUARES: [(f32, f32, f32); 8] = [
+    pub const SQUARES: [(f32, f32, f32); 9] = [
         (66.0, 152.0, 208.0),  // Başlangıç Ormanı (kamp güneyde)
         (130.0, 0.0, 152.0),   // Yıkık Şehir (güney kenarı şehir suru)
         (370.0, 60.0, 210.0),  // Yanık Orman
@@ -3113,6 +3127,7 @@ pub mod areas {
         (596.0, 0.0, 300.0),   // Cephe Hattı
         // Kişisel Üs (çevre duvarı kenarın bir karo içinde kalsın)
         (world::HOME_X0 as f32 - 2.0, world::HOME_Y0 as f32 - 2.0, (world::HOME_X1 - world::HOME_X0) as f32 + 5.0),
+        (780.0, 400.0, 60.0),
     ];
 
     const fn sq(i: usize) -> (f32, f32, f32, f32) {
@@ -3145,6 +3160,8 @@ pub mod areas {
         Area { id: "home", name: "Kişisel Üssüm", rects: &[sq(7)],
             level: 1, rec: (1, 50), cost: 0, zones: &[Zone::Home],
             desc: "Yalnız senin görebildiğin, duvarla çevrili güvenli üs. Sandıklarını burada kurarsın." },
+        Area { id: "deep", name: "Derin Kök", rects: &[sq(8)], level: 12, rec: (12, 60), cost: 0, zones: &[Zone::Deep],
+            desc: "Gizemli Ağacın altındaki kök yolları." },
     ];
 
     /// Nokta tam olarak hangi bölgenin karesinde (boşluktaysa None)
@@ -3258,6 +3275,7 @@ pub mod areas {
             let list: Vec<Value> = AREAS
                 .iter()
                 .enumerate()
+                .filter(|(i, _)| *i != DEEP)
                 .map(|(i, a)| {
                     let (hx, hy) = hub(i);
                     // V13: önce bölgenin kendi yaratıkları (temel türün seviye aralığıyla)

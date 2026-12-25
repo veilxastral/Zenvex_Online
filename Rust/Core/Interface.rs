@@ -241,6 +241,7 @@ impl Game {
             }
             "fishing" => self.fishing_json(),
             "camp" => self.camp_json(),
+            "deep" => self.deep_json(),
             "scenes" => json!({ "acts": crate::story::acts_json(g.story.main), "list": crate::scene::ALBUM.iter().map(|(id, title)| json!({ "id": id, "title": title, "seen": g.scenes.iter().any(|s| s == id) })).collect::<Vec<_>>() }),
             "cheat" => {
                 let items: Vec<Value> = ITEMS.iter().filter(|d| d.kind != ItemKind::Currency && data::item_in_game(d.id))
@@ -261,7 +262,7 @@ impl Game {
             "profile" => {
                 let c = g.character;
                 json!({
-                    "name": g.name, "level": g.level, "xp": g.xp, "xp_next": progress::xp_to_next(g.level), "points": g.tree_points(),
+                    "name": g.name, "level": g.level, "xp": g.xp, "xp_next": if g.level >= progress::MAX_LEVEL { progress::xp_to_master(g.master) } else { progress::xp_to_next(g.level) }, "master": g.master, "points": g.tree_points(),
                     "gold": g.gold, "gems": g.gems, "character": c, "char_name": CHARACTERS[c].name, "char_class": CHARACTERS[c].class,
                     "char_level": g.char_level[c], "frame": g.frame, "tag": g.tag,
                     "xp_total": (1..g.level).map(|l| progress::xp_to_next(l) as u64).sum::<u64>() + g.xp as u64,
@@ -526,6 +527,7 @@ impl Game {
         let res: Result<String, String> = match cmd {
             "fish" => self.fishing_command(&v),
             "camp" => self.camp_command(v["do"].as_str().unwrap_or("")),
+            "deep" => self.deep_command(v["do"].as_str().unwrap_or(""), v["n"].as_u64().unwrap_or(0) as u32),
             // oyuna ilk giriş, atlama, albümden izleme
             "scene" => {
                 match v["do"].as_str().unwrap_or("") {
@@ -1131,6 +1133,7 @@ impl Game {
         let max_hp = self.progress.max_hp();
         // öğretici "Cepten Kullan" adımı: canı dolu oyuncu da bandajı kullanabilsin (yoksa adım tamamlanamıyordu)
         let tutorial = self.story_goal_active(crate::story::Goal::Use(d.id));
+        let scarce = if self.deep_rule(crate::deep::SCARCE) { 0.5 } else { 1.0 };
         let p = &mut self.player;
         if matches!(d.id, "food" | "frozen_fish") && p.food_t > 1.0 {
             return Err("Önce yediğini bitir".into());
@@ -1149,12 +1152,12 @@ impl Game {
                     return Err(format!("Bekleme: {:.0} sn", p.pot_cd[3]));
                 }
                 p.pot_cd[3] = if p.no_cd { 0.0 } else { HEAL_ITEM_CD };
-                p.hp = (p.hp + d.bonus).min(max_hp);
+                p.hp = (p.hp + d.bonus * scarce).min(max_hp);
                 let (x, y) = (p.x, p.y);
                 self.events.push(Event::Heal {
                     x,
                     y,
-                    v: d.bonus as i32,
+                    v: (d.bonus * scarce) as i32,
                 });
             }
             "food" => p.food_t = 10.0,
@@ -1178,7 +1181,7 @@ impl Game {
                 match k {
                     0 => {
                         p.heal_t = 10.0;
-                        p.heal_rate = 5.0;
+                        p.heal_rate = 5.0 * scarce;
                     }
                     1 => p.speed_t = 30.0,
                     _ => p.power_t = 20.0,

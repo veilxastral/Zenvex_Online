@@ -129,7 +129,7 @@ object GameSession {
     /** Bölgenin kendi zemini: Assets/Ground/<Bölge>.webp, alt alta dört doku (ana, ikinci, yol, boşluk); ışınlanınca bir kez yüklenir */
     fun setRegion(area: Int, id: String) {
         if (area == regionArea || groundSize == 0) return
-        val bmp = runCatching { appCtx.assets.open("Ground/${AssetName.of(id)}.webp").use { BitmapFactory.decodeStream(it) } }.getOrNull() ?: return
+        val bmp = runCatching { appCtx.assets.open("Ground/${AssetName.of(if (id == "deep") "bswamp" else id)}.webp").use { BitmapFactory.decodeStream(it) } }.getOrNull() ?: return
         if (bmp.width != groundSize || bmp.height != groundSize * 4) { bmp.recycle(); return }
         val px = IntArray(bmp.width * bmp.height)
         bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
@@ -515,7 +515,9 @@ object Native {
     const val D_AREA = 7
 
     // HUD dizisi (rust draw.rs hud())
-    const val HUD_SIZE = 44; const val BOSS_ID = 43
+    const val HUD_SIZE = 45; const val BOSS_ID = 43
+    /** Derin Kök: 0 yok, 0,5 kapının önünde, 1 savaş, 2 armağan seçimi, 3 bitti */
+    const val DEEP = 44
     const val HP = 0; const val MAXHP = 1; const val ST = 2; const val MAXST = 3
     const val XP = 4; const val XPNEXT = 5; const val LEVEL = 6; const val POINTS = 7
     const val GOLD = 8; const val KILLS = 9; const val PX = 10; const val PY = 11

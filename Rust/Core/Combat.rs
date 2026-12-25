@@ -817,6 +817,7 @@ impl Game {
             self.spawn_drop_id(id, 1, z.x, z.y);
         }
         self.region_drop(&z);
+        self.deep_kill(z.x, z.y);
         self.progress.kills += 1;
         self.progress.kills_by[z.kind as usize] += 1;
         if self.dog_hit {
@@ -928,7 +929,9 @@ impl Game {
         });
         let c = self.progress.character;
         let clvl = self.progress.char_level[c];
+        let master = self.progress.master;
         self.progress.add_xp(xp);
+        self.master_up(master);
         if self.progress.char_level[c] > clvl {
             self.events.push(Event::CharLevel {
                 level: self.progress.char_level[c],
@@ -939,6 +942,22 @@ impl Game {
 
     /// Seviye arttıysa kutlar: can ve dayanıklılık dolar, olay ve görev işlenir. Tecrübe nereden gelirse gelsin (öldürme,
     /// görev teslimi, günlük görev, posta) aynı yol: eskiden görev ödülüyle gelen seviye sessizce geçiyordu.
+    /// Usta seviyesi atladıysa duyurur, sırası gelen unvanı verir
+    fn master_up(&mut self, from: u32) {
+        let now = self.progress.master;
+        if now == from {
+            return;
+        }
+        self.events.push(Event::Quest { title: format!("Usta Seviyesi {now}") });
+        self.play_pose(A_CHEER, 1.2);
+        for (at, tag) in crate::progress::MASTER_TAGS {
+            if (from + 1..=now).contains(&at) && !self.progress.cosmetics.iter().any(|c| c == tag) {
+                self.progress.cosmetics.push(tag.into());
+                self.msg("Yeni unvan kazandın. Profilinden takabilirsin.");
+            }
+        }
+    }
+
     pub fn check_level_up(&mut self) {
         let (old, now) = (self.seen_level, self.progress.level);
         self.seen_level = now;
@@ -1498,6 +1517,7 @@ pub(crate) mod zombies {
                     && !p_safe
                     && !z.ret
                     && (dist < 300.0
+                        || self.deep_on()
                         || (dist < 460.0 && (tanim == A_RUN || (ti < 0 && self.player.atk_cd > 0.0)))
                         || z.boss && dist < 900.0);
                 match z.state {
@@ -1607,7 +1627,7 @@ pub(crate) mod zombies {
                             z.anim_t = 0.0;
                             z.timer = 3.0;
                             self.events.push(Event::Lightning { x: z.x, y: z.y });
-                        } else if pdead || p_safe || dist > 1100.0 || (!z.boss && from_home > LEASH) {
+                        } else if pdead || p_safe || !self.deep_on() && (dist > 1100.0 || (!z.boss && from_home > LEASH)) {
                             // takibi bırakır ve bölgesine döner
                             z.state = ZState::Wander;
                             z.ret = !z.boss && from_home > m(4.0);

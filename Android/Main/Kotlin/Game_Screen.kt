@@ -115,7 +115,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Arkasında oyunun her zaman görüneceği katmanlar (yan menü, NPC konuşması, sohbet, ölüm ekranı) */
-private val SEE_THROUGH = setOf(Overlay.None, Overlay.Menu, Overlay.Npc, Overlay.Chat, Overlay.Dead, Overlay.Player)
+private val SEE_THROUGH = setOf(Overlay.None, Overlay.Menu, Overlay.Npc, Overlay.Chat, Overlay.Dead, Overlay.Player, Overlay.Deep)
 
 /** Oyunu tamamen örten (opak, tam ekran) pencereler */
 private val FULL_OVERLAYS = setOf(
@@ -126,7 +126,7 @@ private val FULL_OVERLAYS = setOf(
 
 internal enum class Overlay {
     None, Menu, Settings, Bag, Craft, Merchant, Chat, Map, Dead, Trade,
-    Quests, Pass, Crate, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing, Camp,
+    Quests, Pass, Crate, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing, Camp, Deep,
 }
 
 /**
@@ -156,7 +156,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
                     overlay = when (panel) {
                         "bag" -> Overlay.Bag; "craft" -> Overlay.Craft; "craft_bench" -> Overlay.CraftBench; "merchant" -> Overlay.Merchant
                         "chat" -> Overlay.Chat; "map" -> Overlay.Map; "trade" -> Overlay.Trade
-                        "quests" -> Overlay.Quests; "dog" -> Overlay.Dog; "fishing" -> Overlay.Fishing; else -> Overlay.Menu
+                        "quests" -> Overlay.Quests; "dog" -> Overlay.Dog; "fishing" -> Overlay.Fishing; "deep" -> Overlay.Deep; else -> Overlay.Menu
                     }
                 }
             }
@@ -170,7 +170,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
     }
     // çevrimiçi dünya menüde de durmaz (yalnız bağlantı koparsa oturum dünyayı durdurur)
     // tek oyunculu: çanta, harita, menü gibi pencereler açıkken dünya durur (pencerede gezerken ısırılmazsın)
-    view.paused = !Mode.online && (overlay in FULL_OVERLAYS || overlay == Overlay.Menu || overlay == Overlay.Dog)
+    view.paused = !Mode.online && (overlay in FULL_OVERLAYS || overlay == Overlay.Menu || overlay == Overlay.Dog || overlay == Overlay.Deep)
     // tam ekran pencere oyunu tamamen örtüyorsa sahne çizilmez (dünya 20 Hz işlemeye devam eder): görünmeyen sahneyi
     // saniyede 60 kez çizmek boşa GPU/işlemci ve ısı demekti. Saydam arka plan ayarında oyun görünür, çizim sürer.
     view.covered = overlay in FULL_OVERLAYS && !com.zenvex.online.game.Settings.current.uiTransparent
@@ -217,7 +217,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
         }
     }
     BackHandler {
-        overlay = when (overlay) { Overlay.None -> Overlay.Menu; Overlay.Dead -> Overlay.Dead; Overlay.Settings -> Overlay.Menu; else -> Overlay.None }
+        overlay = when (overlay) { Overlay.None -> Overlay.Menu; Overlay.Dead, Overlay.Deep -> if (overlay == Overlay.Deep && GameSession.ui("deep").optJSONObject("run") == null) Overlay.None else overlay; Overlay.Settings -> Overlay.Menu; else -> Overlay.None }
     }
     val close = { overlay = Overlay.None }
     // yönetici işlemleri: 30 sn'de bir kuyruk okunur ve uygulanır (eşya silme, altın, atma, mesaj)
@@ -286,7 +286,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.Npc -> NpcDialogScreen(npcKind, close) { o ->
                 overlay = when (o) {
                     "merchant" -> Overlay.Merchant; "quests" -> Overlay.Quests; "dog" -> Overlay.Dog; "garage" -> Overlay.Garage
-                    "wizard_map" -> Overlay.WizardMap; "fishing" -> Overlay.Fishing; "camp" -> Overlay.Camp; else -> Overlay.None
+                    "wizard_map" -> Overlay.WizardMap; "fishing" -> Overlay.Fishing; "camp" -> Overlay.Camp; "deep" -> Overlay.Deep; else -> Overlay.None
                 }
             }
             // imePadding: klavye açılınca sohbet paneli klavyenin üstüne kayar
@@ -304,6 +304,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.Garage -> GarageScreen(close)
             Overlay.Fishing -> FishingScreen(close)
             Overlay.Camp -> CampScreen(close)
+            Overlay.Deep -> DeepScreen(close)
             Overlay.Me -> PlayerProfileDialog(Account.id.value.toString(), close)
             Overlay.Player -> PlayerMenu(picked.first, picked.second, close,
                 trade = { Online.requestTrade(picked.first); overlay = Overlay.Trade },
@@ -1254,6 +1255,126 @@ private fun StoryBook(playing: Boolean, back: () -> Unit, watch: () -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+// =========================================================================== Derin Kök
+/** Derin Kök: kat seçimi, odadan sonraki armağan ve iniş sonu aynı pencerededir; hangisi olduğunu süren iniş belirler */
+@Composable
+private fun DeepScreen(close: () -> Unit) {
+    var tick by remember { mutableIntStateOf(0) }
+    val d = remember(tick) { GameSession.ui("deep") }
+    val run = d.optJSONObject("run")
+    fun act(what: String, n: Int = 0, quiet: Boolean = false) {
+        val r = GameSession.cmd("deep", "do" to what, "n" to n)
+        if (!r.ok || !quiet) Toaster.show(r.msg, r.ok)
+        if (r.ok) close() else tick++
+    }
+    if (run == null) { DeepDoor(d, close) { act("enter", it, true) }; return }
+    val offer = run.optJSONArray("offer").objs()
+    val gifts = run.optJSONArray("gifts").objs()
+    Dim {
+        PxPanel(Modifier.width(620.dp), pad = 14.dp) {
+            if (offer.isNotEmpty()) {
+                PT("Kök Sana Bir Şey Veriyor", 24.sp, Px.Clan, Modifier.align(Alignment.CenterHorizontally), outline = true, fit = true)
+                PT("Birini seç, kat bitene kadar seninle kalır.", 13.sp, Px.Sub, Modifier.align(Alignment.CenterHorizontally))
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    offer.forEachIndexed { i, g ->
+                        Column(Modifier.weight(1f).height(150.dp).pxPanel(Px.PanelDark).clickable { act("gift", i) }.padding(10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+                            DeepRune(g.optInt("i"), 52.dp)
+                            PT(g.optString("name"), 16.sp, Px.Orange, fit = true)
+                            PT(g.optString("text"), 12.sp, Px.Text, maxLines = 3, align = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
+                }
+            } else {
+                val won = run.optBoolean("won"); val floor = run.optInt("floor")
+                PT(if (won) "$floor. Kat Temizlendi" else "Kök Seni Geri Verdi", 28.sp, if (won) Px.Name else Px.Hard, Modifier.align(Alignment.CenterHorizontally), outline = true, fit = true)
+                val s = run.optInt("time")
+                PT("Süre ${s / 60}:${(s % 60).toString().padStart(2, '0')} · En derin kat ${d.optInt("best")}", 13.sp, Px.Sub, Modifier.align(Alignment.CenterHorizontally))
+                Spacer(Modifier.height(10.dp))
+                val gain = run.optJSONArray("gain")
+                if ((gain?.length() ?: 0) == 0) PT("Bir odayı bile geçemedin. Kural ve armağanlara göre silahını değiştirmeyi dene.", 13.sp, Px.Text, maxLines = 2)
+                for (k in 0 until (gain?.length() ?: 0)) PT(gain!!.getString(k), 16.sp, Px.Clan, Modifier.align(Alignment.CenterHorizontally))
+                Spacer(Modifier.height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (won) {
+                        PxButton("Yukarı Çık", Modifier.weight(1f), Px.Dark, icon = "exit") { act("leave") }
+                        PxButton("${floor + 1}. Kata İn", Modifier.weight(1.3f), Px.Green, icon = "play") { act("next", quiet = true) }
+                    } else PxButton("Ağacın Dibinde Uyan", Modifier.fillMaxWidth(), Px.Green, icon = "respawn") { GameSession.cmd("respawn"); close() }
+                }
+            }
+            if (gifts.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    PT("Armağanların:", 12.sp, Px.Sub)
+                    gifts.forEach { DeepRune(it.optInt("i"), 24.dp) }
+                }
+            }
+        }
+    }
+}
+
+/** İniş kapısı: haftanın kuralları ve kat seçimi */
+@Composable
+private fun DeepDoor(d: JSONObject, close: () -> Unit, enter: (Int) -> Unit) {
+    val best = d.optInt("best")
+    var floor by remember { mutableIntStateOf(best + 1) }
+    PxDialog("Derin Kök", close, 700.dp) {
+        PT("Ağacın kökleri dünyanın altında birleşir. Her kat üç oda ve bir patrondur; her odadan sonra kökten bir armağan seçersin.", 13.sp, Px.Sub, maxLines = 2)
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1.2f).pxPanel(Px.PanelDark).padding(10.dp)) {
+                PT("Bu Haftanın Kuralları", 15.sp, Px.Clan)
+                for (r in d.optJSONArray("rules").objs()) {
+                    Spacer(Modifier.height(6.dp))
+                    PT(r.optString("name"), 15.sp, Px.Orange)
+                    PT(r.optString("text"), 12.sp, Px.Text, maxLines = 2)
+                }
+                Spacer(Modifier.height(8.dp))
+                PT("${d.optInt("days")} gün sonra değişir", 12.sp, Px.Sub)
+            }
+            Column(Modifier.weight(1f).pxPanel(Px.PanelDark).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PxButton("−", Modifier.width(56.dp), Px.Dark, height = 52.dp, size = 22.sp, enabled = floor > 1) { floor-- }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        PT("$floor", 40.sp, Px.Name, outline = true, raw = true)
+                        PT("Kat · Sv ${10 + floor * 2}", 12.sp, Px.Sub)
+                    }
+                    PxButton("+", Modifier.width(56.dp), Px.Dark, height = 52.dp, size = 22.sp, enabled = floor <= best) { floor++ }
+                }
+                Spacer(Modifier.height(6.dp))
+                PT("Patron: ${d.optJSONArray("boss")?.optString(floor - 1).orEmpty()}", 13.sp, Px.Text)
+                PT("En derin $best · Bu hafta ${d.optInt("week_best")}", 12.sp, Px.Sub)
+                Spacer(Modifier.height(8.dp))
+                PxButton("İn", Modifier.fillMaxWidth(), Px.Green, icon = "play", height = 52.dp, size = 18.sp) { enter(floor) }
+            }
+        }
+        if (d.optInt("runs") >= d.optInt("full")) PT("Bugün ${d.optInt("full")} kattan sonra kazanç yarıya iner.", 12.sp, Px.Sub)
+    }
+}
+
+/** Armağanın rünü: ortak halka içinde armağana özgü piksel damar */
+@Composable
+private fun DeepRune(i: Int, size: androidx.compose.ui.unit.Dp) {
+    val hue = listOf(0xFFFF8A5A, 0xFFFFD34A, 0xFFE0506A, 0xFFB8C0C8, 0xFF7AE08A, 0xFF7AD8F0, 0xFF9AB0FF, 0xFFFFA03A, 0xFFF0E070, 0xFFB070E0, 0xFF60C8B0, 0xFFD0E060, 0xFFFF6A8A)[i.coerceIn(0, 12)]
+    Canvas(Modifier.size(size)) {
+        val u = this.size.width / 13f
+        fun dot(x: Int, y: Int, c: Color) = drawRect(c, Offset(x * u, y * u), Size(u + 0.5f, u + 0.5f))
+        val c = Color(hue)
+        for (y in 0..12) for (x in 0..12) {
+            val r = (x - 6) * (x - 6) + (y - 6) * (y - 6)
+            if (r in 30..41) dot(x, y, c.copy(alpha = 0.55f)) else if (r < 30) dot(x, y, Color(0xFF14120E))
+        }
+        // simetrik damar: her armağanda başka dallanır
+        var x = 0
+        for (y in 10 downTo 2) {
+            dot(6 + x, y, c); dot(6 - x, y, c)
+            if ((i * 37 + y * 11) % 3 != 0) x = (x + if ((i + y) % 2 == 0) 1 else -1).coerceIn(0, 4)
+            if ((i * 13 + y * 7) % 4 == 0) dot(6, y, Color.White.copy(alpha = 0.8f))
         }
     }
 }

@@ -440,6 +440,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var vignetteRed = 0f
     private var fps = 0f
     private var autosaveT = 0f
+    private var deepAsked = false
     private var deadNotified = false
     private var time = 0f
     private var lastLevel = -1
@@ -744,7 +745,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         for (b in buttons) b.flash = max(0f, b.flash - dt * 3)
 
         if (stage) return
-        if (hud[Native.DEAD] > 0.5f && !deadNotified) { deadNotified = true; Online.onLocalDeath(); ui.onDeath() }
+        if (hud[Native.DEAD] > 0.5f && !deadNotified) { deadNotified = true; Online.onLocalDeath(); if (hud[Native.DEEP] < 1f) ui.onDeath() }
+        // Derin Kök: armağan seçimi ve iniş sonu kendi penceresini açar
+        if (hud[Native.DEEP] >= 2f && !deepAsked) { deepAsked = true; ui.onOpen("deep") } else if (hud[Native.DEEP] < 2f) deepAsked = false
         // PvP / klan savaşı: saniyede bir düşman bayrakları ve üs savunucusu kontrolü Rust'a
         pvpSyncT -= dt
         if (pvpSyncT <= 0f) {
@@ -3913,7 +3916,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         // hızlı tuşlar
         btnVehicle.visible = hud[Native.NEAR_VEHICLE] > 0 || hud[Native.IN_VEHICLE] > 0
-        btnInteract.visible = !inVehicleNow() && (hud[Native.NEAR_MERCHANT] > 0 || hud[Native.NEAR_BENCH] > 0 || nearNpc >= 5 || nearChest >= 0)
+        btnInteract.visible = !inVehicleNow() && (hud[Native.NEAR_MERCHANT] > 0 || hud[Native.NEAR_BENCH] > 0 || nearNpc >= 5 || nearChest >= 0 || hud[Native.DEEP] == 0.5f)
         nearCache = Online.nearest(220f)
         val nr = nearCache
         btnTrade.visible = nr != null && nr.dist < 170f && hud[Native.IN_VEHICLE] < 0.5f && rideUid == null
@@ -3936,7 +3939,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (nearNpc >= 5 || hud[Native.NEAR_MERCHANT] > 0) roundBtn(c, btnInteract, "chat", "Konuş", 0xFFC08A20.toInt(), false)
             else if (nearChest >= 0 && hud[Native.NEAR_BENCH] <= 0) roundBtn(c, btnInteract, "bag", "Sandık", 0xFF8A6A3A.toInt(), false)
             else if (hud[Native.NEAR_BENCH] > 0) roundBtn(c, btnInteract, "craft", "Tezgâh", 0xFFC08A20.toInt(), false)
-            else roundBtn(c, btnInteract, "craft", null, 0xFFC08A20.toInt(), false)
+            else roundBtn(c, btnInteract, "root", "Köke İn", 0xFF3E7A5A.toInt(), false)
         }
     }
 
@@ -4051,6 +4054,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             "attack" -> { // kılıç
                 c.drawLine(cx - s * 0.6f, cy + s * 0.6f, cx + s * 0.6f, cy - s * 0.6f, stroke)
                 c.drawLine(cx - s * 0.55f, cy + s * 0.15f, cx - s * 0.15f, cy + s * 0.55f, stroke)
+            }
+            "root" -> { // aşağı dallanan kök
+                c.drawLine(cx, cy - s * 0.75f, cx, cy + s * 0.75f, stroke)
+                c.drawLine(cx, cy - s * 0.15f, cx - s * 0.6f, cy + s * 0.55f, stroke)
+                c.drawLine(cx, cy - s * 0.15f, cx + s * 0.6f, cy + s * 0.55f, stroke)
             }
             "fish" -> { // balık: gövde, kuyruk, göz
                 c.drawOval(cx - s * 0.75f, cy - s * 0.42f, cx + s * 0.45f, cy + s * 0.42f, fill)
@@ -4345,7 +4353,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 nearChest >= 0 && hud[Native.NEAR_BENCH] <= 0 -> ui.onOpen("bag")
                 // V15 (R8): tezgâhın yanında tezgâh tarifleri açılır (önceden el üretimi açılıyordu)
                 hud[Native.NEAR_BENCH] > 0 -> ui.onOpen("craft_bench")
-                else -> ui.onOpen("craft")
+                else -> ui.onOpen("deep")
             }
             "trade" -> nearCache?.let { Online.requestTrade(it.uid); ui.onOpen("trade") }
             "ride" -> {

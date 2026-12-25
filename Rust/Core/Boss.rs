@@ -201,7 +201,12 @@ impl Game {
     pub(crate) fn spawn_boss(&mut self, i: usize) {
         let b = &BOSSES[i];
         let (x, y) = world::landmark(b.place).pos();
-        let level = b.level.max(self.progress.level.min(b.level + 6));
+        self.spawn_boss_at(i, x, y, b.level.max(self.progress.level.min(b.level + 6)));
+        self.queue_scene(&format!("{}_giriş", b.id));
+    }
+
+    pub(crate) fn spawn_boss_at(&mut self, i: usize, x: f32, y: f32, level: u32) {
+        let b = &BOSSES[i];
         let Some(s) = data::SPECIES.iter().position(|s| s.id == b.body) else { return };
         // geldiği yeri açar: ağaç ve kayalar devrilir
         for st in self.world.statics.iter_mut().filter(|st| !st.broken && matches!(st.kind, Kind::Tree | Kind::Rock)) {
@@ -222,7 +227,6 @@ impl Game {
         z.special_cd = 2.0;
         self.zombies.push(z);
         self.events.push(Event::Boss { name: b.name.into() });
-        self.queue_scene(&format!("{}_giriş", b.id));
     }
 
     /// Patronların aklı: yürür, sırası gelen hareketi işaretler, canı azaldıkça aşama değiştirir
@@ -236,8 +240,8 @@ impl Game {
             let b = &BOSSES[z.lord as usize - 1];
             let (dx, dy) = (self.player.x - z.x, self.player.y - z.y);
             let d = dx.hyp(dy).max(1e-3);
-            let (hx, hy) = world::landmark(b.place).pos();
-            if self.player.dead || (self.player.x - hx).hyp(self.player.y - hy) > m(LEASH) {
+            let (hx, hy) = (z.home_x, z.home_y);
+            if !self.deep_on() && (self.player.dead || (self.player.x - hx).hyp(self.player.y - hy) > m(LEASH)) {
                 self.marks.clear();
                 self.zombies.remove(zi);
                 self.msg(format!("{} geri çekildi. Dönersen baştan başlar.", b.name));
@@ -418,6 +422,11 @@ impl Game {
             o.anim = Z_DEATH;
             o.anim_t = 0.0;
             o.timer = 3.0;
+        }
+        if self.deep_on() {
+            self.progress.kills += 1;
+            self.events.push(Event::Kill { x: z.x, y: z.y, z: ZKind::Titan as u8 });
+            return;
         }
         let first = !self.progress.bosses.iter().any(|(id, _)| id == b.id);
         for &(id, n) in b.loot {

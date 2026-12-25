@@ -4,6 +4,12 @@ use crate::inventory::{Inventory, BASE_SLOTS};
 use serde::{Deserialize, Serialize};
 
 pub const MAX_LEVEL: u32 = 50;
+/// Usta seviyesi: son seviyeden sonra sınırsız sürer, güç vermez; elmas ve unvan kazandırır
+pub const MASTER_GEMS: u32 = 5;
+pub const MASTER_TAGS: [(u32, &str); 4] = [(5, "tag_master"), (20, "tag_elder"), (50, "tag_ancient"), (100, "tag_eternal")];
+pub fn xp_to_master(master: u32) -> u32 {
+    xp_to_next(MAX_LEVEL) + 400 * master.min(100)
+}
 pub const MAX_CHAR_LEVEL: u32 = 10;
 pub const CITY_LEVEL: u32 = 10;
 /// Oyuncunun bu kadar seviye altındaki yaratıktan XP gelmez; XP_LEVEL_GAP/2'den fazla altındakinden yarım gelir (boss hariç).
@@ -390,6 +396,8 @@ pub struct Progress {
     pub scenes: Vec<String>,
     pub camp: crate::camp::Camp,
     pub heroes: crate::hero::Heroes,
+    pub deep: crate::deep::Deep,
+    pub master: u32,
     /// yenilen patronlar ve son yenildikleri gün
     pub bosses: Vec<(String, u32)>,
     /// hikâyede verilen kararlar: (konu, seçim)
@@ -575,6 +583,8 @@ impl Default for Progress {
             scenes: Vec::new(),
             camp: Default::default(),
             heroes: Default::default(),
+            deep: Default::default(),
+            master: 0,
             bosses: Vec::new(),
             choices: Vec::new(),
             ev: EventStats::default(),
@@ -619,6 +629,12 @@ impl Progress {
 
     pub fn add_xp(&mut self, amount: u32) -> u32 {
         if self.level >= MAX_LEVEL {
+            self.xp += amount;
+            while self.xp >= xp_to_master(self.master) {
+                self.xp -= xp_to_master(self.master);
+                self.master += 1;
+                self.gems += MASTER_GEMS;
+            }
             return 0;
         }
         let mut ups = 0;
@@ -1883,6 +1899,7 @@ pub mod rpg {
         }
         crate::fishing::meal_bonus(p, &mut b);
         crate::camp::camp_bonus(p, &mut b);
+        crate::deep::deep_bonus(p, &mut b);
         b.dmg_taken = b.dmg_taken.min(0.6);
         b.dodge = b.dodge.min(0.5);
         b.roll_cd = b.roll_cd.min(0.6);

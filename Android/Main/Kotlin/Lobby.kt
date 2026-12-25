@@ -149,6 +149,7 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int, world: LiveWorld) {
             Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 PxBar(prof.optInt("xp") / prof.optInt("xp_next", 1).toFloat().coerceAtLeast(1f), Color(0xFFE8C840), Modifier.weight(1f), 9.dp)
+                if (prof.optInt("master") > 0) PT("Usta ${prof.optInt("master")}", 11.sp, Px.Clan, Modifier.padding(start = 8.dp))
                 // sürüm: 7 dokunuş yönetici panelini açar
                 PT(appVersion(), 11.sp, Px.Sub, Modifier.padding(start = 8.dp).clickable(remember { MutableInteractionSource() }, null) {
                     if (Mode.online) devTaps++

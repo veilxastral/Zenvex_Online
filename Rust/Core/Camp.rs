@@ -118,6 +118,7 @@ impl Game {
                 _ => list.extend(b.parts.iter().map(|p| (p.0, x + p.1 * TILE, y + p.2 * TILE, p.3, p.4))),
             }
         }
+        list.extend(self.deep_blocks());
         self.world.set_camp(&list);
         // oyuncu yeni yapının içinde kalmasın
         let (mut x, mut y) = (self.player.x, self.player.y);
