@@ -10,7 +10,7 @@ offline and ships in ten languages. Get the APK from Releases.*
 
 | | |
 |---|---|
-| ![Lobi](Documents/Pictures/Lobby.png) | ![Oyun](Documents/Pictures/Game.png) |
+| ![Lobi](Documents/Pictures/Lobby.jpg) | ![Oyun](Documents/Pictures/Game.jpg) |
 
 | Belge | İçerik |
 |---|---|
