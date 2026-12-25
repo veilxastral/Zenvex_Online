@@ -445,7 +445,20 @@ atlanabilir (basılı tut), sonra Albüm'den yeniden izlenir.
 
 ### Büyük teknik karar: yeni çizici
 
-@@TRIAL@@
+**Karar: Rust'ta yazılan, doğrudan ekran kartını kullanan bir çizici (OpenGL ES 2.0).** Bugünkü Android tuvali bırakılıyor.
+
+Karar vermeden önce küçük bir deneme uygulaması yaptım: aynı sahne (250 nesne, 60 zombi, gölgeleri, 12 ışık, 500 parçacık, gece katmanı) iki çiziciyle, 32 bit emülatörde.
+
+| Emülatör | Bugünkü tuval | Yeni çizici |
+|---|---|---|
+| Android 7, uygulamanın işlemci süresi | kare başına 9,2 ms | **2,1 ms** |
+| Android 9, yazılımla boyama dahil | kare başına 85-103 ms | **46-58 ms** |
+
+- Android 7 satırı asıl ölçüdür: orada boyama emülatörün dışında yapılır, geriye uygulamanın kendi yükü kalır. Yeni çizici **4 kattan fazla** az iş yapar.
+- Bu, ısı ölçümü değildir; emülatörde ekran kartı yoktur. Gerçek telefonda ayrıca ölçülecek.
+- **OpenGL ES 2.0**, desteklediğimiz her Android 7-17 cihazda vardır. Vulkan eski 32 bit telefonlarda eksik ya da sorunludur, o yüzden seçilmedi.
+- Bugünkü lobi gölgelendiricisi yalnız Android 13 ve üstünde çalışıyor. Yeni çizicide su, ışık ve mevsim **bütün telefonlarda aynı** görünür.
+- Hazır oyun motoru (Unity, Godot) seçilmedi: 40-90 MB ek bellek, kuralların yeniden yazılması ve daha az denetim getirir.
 
 ### Bir kare nasıl çizilir
 
