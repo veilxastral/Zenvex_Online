@@ -134,7 +134,7 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_step<'l>(
     input: JFloatArray<'l>,
 ) {
     call(env, |env| {
-        let mut v = [0.0f32; 5];
+        let mut v = [0.0f32; 6];
         if input.get_region(env, 0, &mut v).is_err() {
             return;
         }
@@ -147,6 +147,7 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_step<'l>(
                     atk_x: v[2],
                     atk_y: v[3],
                     attacking: v[4] > 0.5,
+                    charging: v[5] > 0.5,
                 },
             );
         }

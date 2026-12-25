@@ -321,6 +321,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var shakeAmp = 0f
     /** Vuruş duraklaması: ağır ve kritik isabette oyun saniyenin birkaç yüzde biri yavaşlar (ekran sarsıntısı kapalıysa hiç) */
     private var hitStop = 0f
+    /** tam zamanında takladan sonra ağır çekim */
+    private var slowT = 0f
+    private var chargedAt = -9f
+    private var charge = 0f
     /** Ateşin geri tepmesi: kamera atışın tersine kayar, hemen döner (dp) */
     private var kickX = 0f
     private var kickY = 0f
@@ -331,7 +335,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val drawBuf = FloatArray(Native.STRIDE * 5000)
     private var drawN = 0
     private val viewArr = FloatArray(5)
-    private val inputArr = FloatArray(5)
+    private val inputArr = FloatArray(6)
     private val hud = FloatArray(Native.HUD_SIZE)
     private val radarBuf = FloatArray(3 * 320)
     private var radarN = 0
@@ -609,7 +613,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val h = GameSession.handle
             // çevrimiçi oyun: oturum yoksa ya da bağlantı koptuysa dünya durur (otomatik gösterim hariç)
             if (!paused && !stage && !Session.blocked) {
-                val sdt = if (hitStop > 0f) { hitStop -= dt; dt * 0.12f } else dt
+                val sdt = when {
+                    hitStop > 0f -> { hitStop -= dt; dt * 0.12f }
+                    slowT > 0f -> { slowT -= dt; dt * 0.35f }
+                    else -> dt
+                }
+                inputArr[5] = if (atkStick.active && inputArr[4] == 0f && !angler.active) 1f else 0f
+                charge = if (inputArr[5] > 0f) min(1f, charge + sdt / 0.4f) else 0f
                 Native.step(h, sdt, inputArr)
                 Session.simTime += sdt
             }
@@ -791,6 +801,15 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         shakeAmp = max(shakeAmp * (shakeT / 0.3f).coerceIn(0f, 1f), a * k); shakeT = max(shakeT, t)
     }
 
+    /** Vuruş hissi kademesi: sarsıntı, donma ve titreşim hep buradan (plan, 7. bölüm) */
+    private fun feel(tier: Int, x: Float, y: Float) {
+        val k = near(x, y)
+        when (tier) {
+            SMALL -> shake(1.6f * k, 0.07f)
+            MEDIUM -> { shake(4f * k, 0.12f); if (k > 0.6f) stopHit(0.05f); vibrate(25, 110) }
+            else -> { shake(10f * k + 2f, 0.3f); if (k > 0.6f) stopHit(0.12f); vibrate(90, 220) }
+        }
+    }
     private fun stopHit(t: Float) { if (Settings.current.screenShake > 0) hitStop = max(hitStop, t) }
 
     private fun near(x: Float, y: Float): Float {
@@ -851,6 +870,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     burst(x, y, 10, 0xFF9A8A70.toInt(), 160f, 4f)
                     Audio.play("swing", 0.6f, 0.8f); vibrate(20, 80)
                 }
+                "charged" -> { chargedAt = time; Audio.play("reload", 0.35f, 1.8f); vibrate(15, 90) }
+                "heavy" -> { fx("shockwave", x, y, 170f); fx("dust", x, y, 150f); feel(BIG, x, y); Audio.play("hit_heavy", 1f, 0.75f) }
+                "slip" -> {
+                    slowT = 0.45f; feel(MEDIUM, x, y); Audio.play("spirit", 0.8f, 1.5f)
+                    floaters += Floater(x, y - 150, "TAM ZAMANINDA", 0xFF7AF4FF.toInt(), 22f, 1.4f, 1.4f)
+                    flashes += Light(x, y - 50, 300f, 0xFF7AF4FF.toInt(), 0.35f, 0.35f)
+                }
                 "fish" -> fishEvent(e.optString("k"), x, y)
                 "dodge" -> floaters += Floater(x, y, "KAÇTI", 0xFFB8F0FF.toInt(), 20f)
                 "potion" -> {
@@ -881,7 +907,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     val side = (Math.random().toFloat() - 0.5f)
                     if (s.damageNumbers) floaters += Floater(x + side * 26f, y, e.getInt("v").toString(),
                         if (crit) 0xFFFFD040.toInt() else Color.WHITE, if (crit) 31f else 22f, if (crit) 1.35f else 1.05f, if (crit) 1.35f else 1.05f, side * 120f, crit)
-                    if (crit) stopHit(0.05f)
+                    if (crit) feel(MEDIUM, x, y)
                     burst(x, y + 60, 6, 0xFF7A1A14.toInt(), 160f, 4f)
                 }
                 "pdmg" -> {
@@ -927,9 +953,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     val heavy = armedHit && !blade && heldWeapon != WeaponEffects.CHAINSAW
                     Audio.play(when { kind == 1 -> "chop"; kind == 2 -> "mine"; blade -> "hit_blade"; heavy -> "hit_heavy"; else -> "hit" }, near(x, y), 0.9f + Math.random().toFloat() * 0.2f)
                     if (armedHit && heldWeapon == WeaponEffects.EFFIGY) Audio.play("spirit", near(x, y) * 0.8f)
-                    if (heavy) { stopHit(0.045f); shake(4.5f, 0.12f) } else if (blade) stopHit(0.02f)
+                    if (heavy) feel(MEDIUM, x, y) else if (blade) stopHit(0.02f)
                     if (!armedHit && kind == 0) burst(x, y + 40, 8, 0xFFB08A50.toInt(), 110f, 4f)
-                    shake(2f, 0.08f)
+                    feel(SMALL, x, y)
                 }
                 "treefall" -> { Audio.play("treefall", near(x, y)); weaponFx.treeFall(x, y, 62.5f) }
                 "kill" -> {
@@ -938,7 +964,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     Audio.play("zdeath", near(x, y), 0.9f + Math.random().toFloat() * 0.2f)
                     // büyük düşman düşünce vuruş daha uzun duyulur: Tank kısa, Titan uzun duraksama ve parlama
                     when (e.optInt("z")) {
-                        Z_TANK -> { stopHit(0.06f); shake(6f * near(x, y), 0.2f) }
+                        Z_TANK -> feel(MEDIUM, x, y)
                         Z_TITAN -> {
                             stopHit(0.12f); shake(14f * near(x, y), 0.5f); vibrate(200, 255)
                             flashes += Light(x, y - 60, 700f, 0xFFFFC860.toInt(), 0.45f, 0.45f)
@@ -1003,8 +1029,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     weaponFx.explode(x, y - r * 0.3f, r, r >= 300f)
                     Audio.play("explosion", max(0.35f, near(x, y)))
                     flashes += Light(x, y - 40, r * 3f, 0xFFFFA040.toInt(), 0.5f, 0.5f)
-                    if (near(x, y) > 0.6f) stopHit(0.05f)
-                    shake(14f * near(x, y) + 3f, 0.4f); vibrate(120, 220)
+                    feel(BIG, x, y)
                 }
                 "groan" -> if (Math.random() < 0.6) Audio.play("groan" + (0..2).random(), near(x, y) * 0.7f, 0.85f + Math.random().toFloat() * 0.3f)
                 "teleport" -> {
@@ -1138,7 +1163,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         c.save()
         if (shakeT > 0) {
             val a = shakeAmp * (shakeT / 0.3f).coerceIn(0f, 1f) * density
-            c.translate((Math.random().toFloat() - 0.5f) * a * 2, (Math.random().toFloat() - 0.5f) * a * 2)
+            // toplanmış dalgalar: rastgele zıplamak yerine akan bir sarsıntı
+            c.translate((sin(time * 61f) + sin(time * 97f + 1.7f)) * 0.5f * a, (sin(time * 71f + 0.6f) + sin(time * 107f + 2.9f)) * 0.5f * a)
         }
         if (abs(kickX) + abs(kickY) > 0.1f) c.translate(-kickX * density, -kickY * density)
         drawGround(c)
@@ -1464,6 +1490,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (sx < -300 || sx > sw + 300 || sy < -200 || sy > sh + 500) return
         if (ch >= 4 && drawNpc6(c, ch, x, y, sx, if (who <= -3f) sy - 235f * scale else sy, dir, t)) return
         // aura karakterin altında, zeminde
+        if (who == -1f && !stage && inputArr[5] > 0f && !inVehicleNow()) {
+            // ağır vuruş doluyor: ayak dibinde kapanan halka, dolunca parlar
+            val full = time - chargedAt < 5f && charge >= 1f
+            val r = (if (full) 34f + 2f * sin(time * 12f) else 58f - 24f * charge) * scale
+            stroke.color = alphaC(if (full) 0xFFFFE04A.toInt() else Color.WHITE, 0.3f + 0.55f * charge); stroke.strokeWidth = (if (full) 3.4f else 2f) * scale
+            c.drawOval(sx - r, sy - r * 0.5f, sx + r, sy + r * 0.5f, stroke)
+        }
         if (who == -1f && hud[Native.DEAD] < 0.5f) {
             val tier = AuraFx.tierOf(hud[Native.LEVEL].toInt(), hud[Native.CHAR_LEVEL].toInt())
             if (tier >= 0) drawAura(c, sx, sy, tier)
@@ -4233,6 +4266,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         synchronized(chunks) { freeSlots += chunks.values; chunks.clear(); freshChunks.clear(); groundPending.clear() }
     }
 }
+
+// vuruş hissi kademeleri
+private const val SMALL = 0
+private const val MEDIUM = 1
+private const val BIG = 2
 
 /**
  * V15 gerçek bölge haritası: bulunulan bölge, oyunun kendi zemin dokuları (Rust, küçük ölçekte) ve kendi görselleriyle

@@ -63,6 +63,10 @@ pub const RUN_SPEED: f32 = 3.1 * PX_PER_M;
 pub const ST_PUNCH: f32 = 5.0;
 pub const ST_SWING: f32 = 7.0;
 pub const ST_ROLL: f32 = 18.0;
+pub const ST_HEAVY: f32 = 16.0;
+/// Ağır vuruşun dolma süresi ve taklada "tam zamanında" sayılan ilk an (sn)
+pub const CHARGE: f32 = 0.4;
+const SLIP: f32 = 0.28;
 pub const AURA_R: f32 = 190.0;
 pub const D_STATIC: f32 = 0.0;
 pub const D_HUMAN: f32 = 1.0;
@@ -97,6 +101,8 @@ pub struct Input {
     pub atk_x: f32,
     pub atk_y: f32,
     pub attacking: bool,
+    /// parmak saldırı çubuğunda bekliyor: ağır vuruş dolar
+    pub charging: bool,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -108,6 +114,13 @@ pub enum Event {
     Dodge { x: f32, y: f32 },
     #[serde(rename = "knock")]
     Knockdown,
+    /// ağır vuruş doldu, indi; vuruş tam zamanında taklayla boşa çıktı
+    #[serde(rename = "charged")]
+    Charged,
+    #[serde(rename = "heavy")]
+    Heavy { x: f32, y: f32 },
+    #[serde(rename = "slip")]
+    Slip { x: f32, y: f32 },
     /// balıkçılık: cast, land, splash, nibble, bite, early, back, miss, hook, perfect, strain, snap, lost, fish, boot, letter, chest, stop
     #[serde(rename = "fish")]
     Fish { k: &'static str, x: f32, y: f32 },
@@ -289,6 +302,11 @@ pub struct Player {
     pub speed_cheat: f32,
     // V4
     pub roll_t: f32,
+    /// ağır vuruşun dolması (sn), hazır savuruş, tam zamanında takladan sonraki kesin kritik (sn), bu taklada kaçınıldı mı
+    pub charge_t: f32,
+    pub heavy: bool,
+    pub counter_t: f32,
+    pub slipped: bool,
     /// yakın dövüş döngü süresi (sn); çizim/ağ için animasyon süresi döngü sayısına çevrilir
     pub atk_period: f32,
     /// ağaca/kayaya yumruk sonrası yavaş tempo
@@ -1025,6 +1043,7 @@ impl Game {
             &mut p.iframe_t,
             &mut p.speed_t,
             &mut p.power_t,
+            &mut p.counter_t,
         ] {
             *t = (*t - dt).max(0.0);
         }
@@ -1148,6 +1167,21 @@ impl Game {
         // ---- saldırı
         let atk_len = input.atk_x.hyp(input.atk_y);
         let wants = input.attacking && atk_len > 0.2;
+        if wants {
+            if self.player.charge_t >= CHARGE && matches!(w.class, WeaponClass::Fist | WeaponClass::Melee) && self.player.stamina >= ST_HEAVY {
+                self.player.heavy = true;
+                self.player.atk_active = false;
+            }
+            self.player.charge_t = 0.0;
+        } else if input.charging {
+            let before = self.player.charge_t;
+            self.player.charge_t += dt;
+            if before < CHARGE && self.player.charge_t >= CHARGE && matches!(w.class, WeaponClass::Fist | WeaponClass::Melee) {
+                self.events.push(Event::Charged);
+            }
+        } else {
+            self.player.charge_t = 0.0;
+        }
         if wants {
             self.player.dir = dir_from_vec(input.atk_x, input.atk_y);
             self.player.combat_t = self.player.combat_t.min(2.0);
@@ -1293,7 +1327,9 @@ impl Game {
             self.spend_stamina(ST_PUNCH);
             self.events.push(Event::Swing);
             let dmg = self.progress.fist_damage();
-            self.melee_hit(dmg, m(1.4), 0.75, 0.0);
+            if !self.heavy_hit(dmg, m(1.4), 0.75) {
+                self.melee_hit(dmg, m(1.4), 0.75, 0.0);
+            }
         }
     }
 
@@ -1332,7 +1368,10 @@ impl Game {
             p.hit_done = true;
             self.spend_stamina(ST_SWING * if w.range_m > 1.6 { 1.3 } else { 0.75 });
             self.events.push(Event::Swing);
-            self.melee_hit(dmg, reach, if w.pierce > 0 { 1.2 } else { 0.9 }, w.stun);
+            let arc = if w.pierce > 0 { 1.2 } else { 0.9 };
+            if gathering || !self.heavy_hit(dmg, reach, arc) {
+                self.melee_hit(dmg, reach, arc, w.stun);
+            }
         }
         let p = &mut self.player;
         if ct + 0.02 >= period * 0.98 {
@@ -1342,6 +1381,29 @@ impl Game {
                 p.anim = A_IDLE;
             }
         }
+    }
+
+    /// Dolmuş ağır vuruş: iki buçuk kat hasar, daha geniş ve uzak; değdiğini sersemletir
+    fn heavy_hit(&mut self, dmg: f32, reach: f32, arc: f32) -> bool {
+        if !std::mem::take(&mut self.player.heavy) {
+            return false;
+        }
+        self.spend_stamina(ST_HEAVY);
+        let (fx, fy) = dir_vec(self.player.dir);
+        let (x, y) = (self.player.x + fx * reach * 0.6, self.player.y + fy * reach * 0.6);
+        self.events.push(Event::Heavy { x, y });
+        self.melee_hit(dmg * 2.5, reach * 1.25, arc + 0.45, 1.0);
+        true
+    }
+
+    /// Kritik mi: şans ya da tam zamanında takladan kalan kesin kritik (bir kez)
+    pub(crate) fn roll_crit(&mut self) -> bool {
+        if self.player.counter_t > 0.0 {
+            self.player.counter_t = 0.0;
+            return true;
+        }
+        let chance = self.progress.crit_chance();
+        self.rng.chance(chance)
     }
 
     /// Çizim ve ağ için animasyon ve saati: yakın dövüşte döngü sayısı (3B saldırı hareketi vuruş anına oturur);
@@ -1443,6 +1505,13 @@ impl Game {
 
     fn damage_player_ex(&mut self, amount: f32, dot: bool) {
         if self.player_invulnerable() {
+            // vuruş taklanın ilk anına denk geldi: sıradaki vuruş kesin kritik
+            if !dot && !self.player.slipped && self.player.roll_t > ROLL_TIME - SLIP {
+                self.player.slipped = true;
+                self.player.counter_t = 2.5;
+                let (x, y) = (self.player.x, self.player.y);
+                self.events.push(Event::Slip { x, y });
+            }
             return;
         }
         let b = self.progress.bonus();
@@ -1561,6 +1630,8 @@ impl Game {
         let (dx, dy) = dir_vec(self.player.dir);
         let p = &mut self.player;
         p.roll_t = ROLL_TIME;
+        p.slipped = false;
+        p.charge_t = 0.0;
         p.roll_dx = dx;
         p.roll_dy = dy;
         p.atk_active = false;

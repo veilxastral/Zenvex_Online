@@ -52,7 +52,7 @@ impl Game {
             if d > 20.0 && ang > arc {
                 continue;
             }
-            let crit = self.rng.chance(self.progress.crit_chance());
+            let crit = self.roll_crit();
             let mut v = base * self.rng.range(0.9, 1.1);
             if crit {
                 v *= 1.75 + self.progress.bonus().crit_dmg;
@@ -162,7 +162,7 @@ impl Game {
                 continue;
             }
             hit_any = true;
-            let crit = self.rng.chance(self.progress.crit_chance());
+            let crit = self.roll_crit();
             let mut dmg = base * mult * self.rng.range(0.9, 1.1);
             if crit {
                 dmg *= 1.75 + self.progress.bonus().crit_dmg;
@@ -428,7 +428,7 @@ impl Game {
         };
         let range = m(w.range_m);
         let mult = self.damage_mult();
-        let crit = self.rng.chance(self.progress.crit_chance());
+        let crit = self.roll_crit();
         let dmg = if self.player.one_hit {
             1e6
         } else {
@@ -2045,5 +2045,53 @@ pub mod pet {
             }
             Ok(format!("Köpek {} seviye {}", rpg::DOG_STATS[stat], lv + 1))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::data::ZKind;
+    use crate::game::*;
+    use crate::Progress;
+
+    fn arena() -> Game {
+        let mut g = Game::new(7, Progress::default(), 1);
+        g.zombies.clear();
+        // kamptan uzak, açık yer
+        (g.player.x, g.player.y) = (g.player.x + 1500.0, g.player.y - 600.0);
+        g
+    }
+
+    fn strike(charge: bool) -> f32 {
+        let mut g = arena();
+        let (x, y) = (g.player.x, g.player.y);
+        g.spawn_zombie_at(ZKind::Tank, 5, x + 70.0, y);
+        let hp = g.zombies[0].hp;
+        for _ in 0..30 {
+            g.step(1.0 / 60.0, Input { charging: charge, ..Default::default() });
+            (g.zombies[0].x, g.zombies[0].y) = (x + 70.0, y);
+        }
+        for _ in 0..14 {
+            g.step(1.0 / 60.0, Input { atk_x: 1.0, attacking: true, ..Default::default() });
+            (g.zombies[0].x, g.zombies[0].y) = (x + 70.0, y);
+        }
+        hp - g.zombies[0].hp
+    }
+
+    #[test]
+    fn a_charged_blow_hits_harder() {
+        let (light, heavy) = (strike(false), strike(true));
+        assert!(light > 0.0, "{light}");
+        assert!(heavy > light * 1.6, "{light} {heavy}");
+    }
+
+    #[test]
+    fn a_timed_roll_guarantees_a_critical() {
+        let mut g = arena();
+        assert!(g.start_roll().is_ok());
+        g.damage_player(10.0);
+        assert!(g.player.counter_t > 0.0);
+        assert!(g.roll_crit());
+        assert!(g.player.counter_t == 0.0);
     }
 }
