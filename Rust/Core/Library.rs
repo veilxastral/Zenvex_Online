@@ -10,6 +10,8 @@ pub mod game;
 pub mod world;
 #[path = "Nature.rs"]
 pub mod nature;
+#[path = "Fishing.rs"]
+pub mod fishing;
 #[path = "Data.rs"]
 pub mod data;
 #[path = "Progress.rs"]
@@ -63,6 +65,7 @@ pub fn world_json(g: &Game) -> String {
         .iter()
         .map(|i| json!([i.id, i.name, i.rarity as u8]))
         .collect();
+    let fish: Vec<_> = fishing::FISH.iter().map(|f| json!([f.name, f.rarity, f.paint[0], f.paint[1], f.paint[2]])).collect();
     let zombies: Vec<_> = data::ZOMBIES
         .iter()
         .map(|z| json!([z.name, z.sprite, z.color]))
@@ -100,7 +103,7 @@ pub fn world_json(g: &Game) -> String {
         "home": [world::HOME_X0 as f32 * world::TILE, world::HOME_Y0 as f32 * world::TILE, (world::HOME_X1 + 1) as f32 * world::TILE, (world::HOME_Y1 + 1) as f32 * world::TILE],
         "boss": world::BOSS,
         "wall_y": world::WALL_Y as f32 * world::TILE,
-        "items": items,
+        "fish": fish, "letters": fishing::LETTERS, "items": items,
         "zombies": zombies,
         "vehicles": vehicles,
         "weapons": weapons,

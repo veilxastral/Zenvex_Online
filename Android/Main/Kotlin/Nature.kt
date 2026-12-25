@@ -120,6 +120,9 @@ class Nature {
         return all.firstOrNull { it.x1 > camX - hw && it.x0 < camX + hw && it.y1 > camY - hh && it.y0 < camY + hh }
     }
 
+    /** Görünen gölün sırası; yoksa -1 */
+    fun lakeIndex(): Int = lakeInView()?.let { lakes?.indexOf(it) } ?: -1
+
     /** Suyun kıyıdan uzaklığı; karada 0 */
     fun depth(x: Float, y: Float): Float = lakes?.maxOfOrNull { it.at(x, y) } ?: 0f
 

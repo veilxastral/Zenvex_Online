@@ -324,6 +324,28 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_setClock<'l>(
     })
 }
 
+/// Balıkçılık kaydı (`fishing::RECORD` sayı) ve ardından [lake] gölünün balık gölgeleri (gölge başına x, y, açı, boy)
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_fishing<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+    lake: jint,
+    out: JFloatArray<'l>,
+) {
+    call(env, |env| {
+        let Some(g) = game(h) else { return };
+        let _ = out.set_region(env, 0, &g.fishing_record());
+        if lake >= 0 {
+            let mut buf = [0f32; zenvex_core::fishing::SHADOWS * 4];
+            for (o, s) in buf.as_chunks_mut::<4>().0.iter_mut().zip(g.shadows(lake as usize)) {
+                *o = [s.0, s.1, s.2, s.3];
+            }
+            let _ = out.set_region(env, zenvex_core::fishing::RECORD as i32, &buf);
+        }
+    })
+}
+
 /// Gölün derinlik resmi (`w` x `hh`, saydamlık kanalında) ve dünya kutusu (4 sayı); böyle bir göl yoksa 0 döner.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_zenvex_online_game_Native_lake<'l>(

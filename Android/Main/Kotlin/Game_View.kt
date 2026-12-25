@@ -163,6 +163,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         holder.addCallback(this)
         isFocusable = true
         val w = GameSession.world()
+        FishArt.load(w)
         val n = w.getJSONArray("names")
         staticNames = Array(n.length()) { n.getString(it) }
         staticSprites = Array(n.length()) { atlas["s/" + staticNames[it]] }
@@ -364,10 +365,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val btnInteract = Btn("interact")
     private val btnTrade = Btn("trade")
     private val btnRide = Btn("ride")
+    private val btnFish = Btn("fish")
+    private val angler = Angler { c, s, x, y, size, color -> drawText(c, s, x, y, size, color, true) }
     @Volatile private var rideUid: String? = null
     private var nearCache: Online.Near? = null
     private var abilityCdMax = 5f
-    private val buttons = listOf(btnAbility, btnWeapon, btnReload, btnVehicle, btnInteract, btnTrade, btnRide)
+    private val buttons = listOf(btnAbility, btnWeapon, btnReload, btnVehicle, btnInteract, btnTrade, btnRide, btnFish)
 
     // ------------------------------------------------------------------ efektler
     private class Floater(var x: Float, var y: Float, val text: String, val color: Int, val size: Float, var life: Float = 1.2f, val max: Float = 1.2f,
@@ -515,6 +518,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         place(btnInteract, 28f, 28 * d)
         place(btnTrade, -2f, 24 * d)
         place(btnRide, -30f, 24 * d)
+        place(btnFish, 62f, 28 * d)
     }
 
     private var trimT = 0f
@@ -595,6 +599,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             inputArr[2] = lastAtkX; inputArr[3] = lastAtkY
             inputArr[4] = if (l > s.attackDeadZone) 1f else 0f
         } else { inputArr[2] = lastAtkX; inputArr[3] = lastAtkY; inputArr[4] = 0f }
+        if (angler.active) {
+            // olta: çubuğun ne kadar çekildiği önemlidir, dokunmak bile sarar
+            inputArr[2] = atkStick.vx; inputArr[3] = atkStick.vy; inputArr[4] = if (atkStick.active) 1f else 0f
+        }
 
         val events: String
         synchronized(GameSession.lock) {
@@ -606,6 +614,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 Session.simTime += sdt
             }
             Native.hud(h, hud)
+            if (!stage) angler.poll(nature.lakeIndex(), dt)
             Online.remotes(remoteBuf)?.let { n -> Native.setRemotes(h, remoteBuf, n) }
             Online.tick(h)
             // yolcu: sürücünün konumunu izle
@@ -756,6 +765,26 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
+    /** Balık olayları: ses, titreşim ve su sıçraması tek yerde */
+    private fun fishEvent(k: String, x: Float, y: Float) {
+        fun splash(n: Int, size: Float) { burst(x, y - 4f, n, 0xFFCFEFFF.toInt(), 130f, 3f, 0, 0.55f, 260f); angler.ring(x, y, size) }
+        when (k) {
+            "cast" -> { Audio.play("swing", 0.6f, 1.5f); vibrate(18, 70) }
+            "splash" -> { splash(8, 44f); Audio.play("splash", 0.7f, 1.1f) }
+            "nibble" -> { angler.ring(x, y, 20f); Audio.play("splash", 0.2f, 1.9f); vibrate(10, 40) }
+            "bite" -> { splash(12, 52f); Audio.play("splash", 1f, 1.35f); vibrate(90, 230) }
+            "early" -> { angler.ring(x, y, 30f); ui.onToast("Balık ürktü, acele etme") }
+            "miss" -> ui.onToast("Kaçtı! Batınca hemen dokun")
+            "hook" -> { splash(10, 60f); shake(3f, 0.1f); vibrate(40, 160) }
+            "perfect" -> { splash(16, 70f); shake(4f, 0.14f); vibrate(60, 220); floaters += Floater(x, y - 40, "KUSURSUZ", 0xFFFFE04A.toInt(), 22f); Audio.play("pickup", 0.8f, 1.3f) }
+            "strain" -> { Audio.play("reel", 0.5f, 1.7f); vibrate(30, 150) }
+            "snap" -> { Audio.play("empty", 0.9f, 1.4f); shake(5f, 0.15f); vibrate(80, 200); ui.onToast("Misina koptu! Kırmızıda bırak") }
+            "lost" -> ui.onToast("Balık kurtuldu! Misinayı boş bırakma")
+            "fish" -> { splash(18, 80f); Audio.play("splash", 1f, 0.9f); Audio.play("quest", 0.8f); vibrate(70, 200); if (Settings.current.particles) fx("levelup", x, y - 60, 180f) }
+            "boot", "letter", "chest" -> { splash(12, 60f); Audio.play(if (k == "chest") "coin" else "pickup", 0.9f) }
+        }
+    }
+
     private fun shake(a: Float, t: Float) {
         val k = Settings.current.screenShake
         if (k <= 0) return
@@ -822,6 +851,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     burst(x, y, 10, 0xFF9A8A70.toInt(), 160f, 4f)
                     Audio.play("swing", 0.6f, 0.8f); vibrate(20, 80)
                 }
+                "fish" -> fishEvent(e.optString("k"), x, y)
                 "dodge" -> floaters += Floater(x, y, "KAÇTI", 0xFFB8F0FF.toInt(), 20f)
                 "potion" -> {
                     val k = e.optInt("kind")
@@ -1116,6 +1146,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         drawPools(c, dt)
         drawChests(c)
         nature.drawGround(c)
+        angler.drawRings(c, ::wx, ::wy, scale)
         drawParticles(c, under = true)
         weaponFx.drawGround(c, camX, camY, scale, sw.toFloat(), sh.toFloat())
         // V19: sınır bulutu varlıkların altında: sınıra dayanan oyuncu ve zombiler bulutun içinde kaybolmaz (kenara 6
@@ -1152,6 +1183,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         drawSpears(c)
         drawBombs(c)
         drawBolts(c)
+        if (!stage) angler.draw(c, ::wx, ::wy, scale, hud[Native.PX], hud[Native.PY])
         nature.drawAir(c)
         drawLighting(c)
         if (nature.drawVeil(c, dt)) { whiteFlash = 0.55f; Audio.play("thunder", 0.4f) }
@@ -1161,6 +1193,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         drawHud(c)
         drawBaseHud(c)
         drawControls(c)
+        angler.drawHud(c, sw.toFloat(), sh.toFloat(), density)
         drawBuild(c)
         drawTutorial(c)
         publishGuideTargets()
@@ -1214,7 +1247,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val y1 = floor((camY + viewH / 2) / CH).toInt()
         if (nature.begin(c, time, frameDt, camX, camY, scale, sw, sh, if (stage) STAGE_X else hud[Native.PX], if (stage) STAGE_Y else hud[Native.PY])) { clearChunks(); RegionMap.repaint() }
         if (!stage) nature.foot(hud[Native.PX], hud[Native.PY], frameDt)
-        if (nature.drawWater(c)) { reflectHero(c); for (i in 0 until drawN) {
+        if (nature.drawWater(c)) { angler.drawShadows(c, ::wx, ::wy, scale, nature.snow > 0.6f); reflectHero(c); for (i in 0 until drawN) {
             // kıyıdaki ağaç, kaya ve yapıların sudaki aksi; karaya taşan kısmı zemin örter
             val o = i * Native.STRIDE
             if (drawBuf[o].toInt() != Native.D_STATIC) continue
@@ -1634,10 +1667,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     // ------------------------------------------------------------------ V6 NPC'ler
     // rehber (tür 6) şimdilik asker görseliyle
     // V11 komutan (tür 8): kendi görseli gelene dek asker görseliyle ("npc/commander" atlasa girince o kullanılır)
-    private val npc6Names = arrayOf("soldier", "merchant", "quest", "doctor", "mechanic", "trainer", "soldier", "wizard", "commander")
+    private val npc6Names = arrayOf("soldier", "merchant", "quest", "doctor", "mechanic", "trainer", "soldier", "wizard", "commander", "trainer")
     private val npc6Plate = arrayOf(null, "Tüccar Marco" to "Tüccar", "Yaşlı Silas" to "Görevci", "Doktor Elena" to "Doktor",
         "Tamirci Viktor" to "Tamirci", "Eğitmen Jack" to "Köpek Eğitmeni", "Rehber" to "Öğretici", "Büyücü Aldric" to "Işınlanma",
-        "Komutan Diana" to "Komutan")
+        "Komutan Diana" to "Komutan", "Balıkçı Nadya" to "Balıkçı")
     /** Görev hedefleri (ekran kenarı oku) ve etkin rehber adımı (öğretici okları) */
     private data class QuestTarget(val x: Float, val y: Float, val label: String, val guide: Boolean)
     private val questTargets = ArrayList<QuestTarget>()
@@ -3760,12 +3793,15 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val nr = nearCache
         btnTrade.visible = nr != null && nr.dist < 170f && hud[Native.IN_VEHICLE] < 0.5f && rideUid == null
         btnRide.visible = rideUid != null || (nr != null && nr.vehicle >= 2 && hud[Native.IN_VEHICLE] < 0.5f)
-        btnReload.visible = hud[Native.AMMO] >= 0
+        btnReload.visible = hud[Native.AMMO] >= 0 && !angler.active
+        btnFish.visible = angler.active || angler.possible && !btnVehicle.visible
         val cd = hud[Native.ABILITY_CD]
         if (cd > abilityCdMax || cd <= 0f) abilityCdMax = max(cd, 0.1f)
         // silah değiştirme tuşu yok (silah çantadan kuşanılır); araçtayken takla ve saldırı kullanılamaz → gizli
         btnWeapon.visible = false
-        btnAbility.visible = !inVehicleNow()
+        btnAbility.visible = !inVehicleNow() && !angler.active
+        if (angler.active) { btnInteract.visible = false; btnTrade.visible = false; btnRide.visible = false; btnVehicle.visible = false }
+        if (btnFish.visible) roundBtn(c, btnFish, if (angler.active) "exit" else "fish", if (angler.active) "Topla" else "Balık Tut", 0xFF1E7A9A.toInt(), false)
         if (btnAbility.visible) roundBtn(c, btnAbility, "roll", if (cd > 0) "${cd.roundToInt()}" else null, 0xFF5A3A8A.toInt(), cd > 0)
         if (btnReload.visible) drawReloadBtn(c)
         if (btnVehicle.visible) roundBtn(c, btnVehicle, if (hud[Native.IN_VEHICLE] > 0) "exit" else "car", if (hud[Native.IN_VEHICLE] > 0) "Araçtan İn" else "Araca Bin", 0xFF2E8A5A.toInt(), false)
@@ -3890,6 +3926,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             "attack" -> { // kılıç
                 c.drawLine(cx - s * 0.6f, cy + s * 0.6f, cx + s * 0.6f, cy - s * 0.6f, stroke)
                 c.drawLine(cx - s * 0.55f, cy + s * 0.15f, cx - s * 0.15f, cy + s * 0.55f, stroke)
+            }
+            "fish" -> { // balık: gövde, kuyruk, göz
+                c.drawOval(cx - s * 0.75f, cy - s * 0.42f, cx + s * 0.45f, cy + s * 0.42f, fill)
+                path.moveTo(cx + s * 0.3f, cy); path.lineTo(cx + s * 0.85f, cy - s * 0.45f); path.lineTo(cx + s * 0.85f, cy + s * 0.45f); path.close()
+                c.drawPath(path, fill)
+                fill.color = 0xFF123A4A.toInt(); c.drawCircle(cx - s * 0.42f, cy - s * 0.08f, s * 0.09f, fill)
             }
             "roll" -> { // takla: kıvrık ok
                 rect.set(cx - s * 0.7f, cy - s * 0.7f, cx + s * 0.7f, cy + s * 0.7f)
@@ -4151,6 +4193,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             "ability" -> { val r = GameSession.cmd("ability"); if (!r.ok && r.msg.isNotEmpty() && !r.msg.startsWith("Bekleme")) ui.onToast(r.msg) }
             "weapon" -> { val r = GameSession.cmd("cycle_weapon"); if (r.msg.isNotEmpty()) ui.onToast(r.msg) }
             "reload" -> GameSession.cmd("reload")
+            "fish" -> { val r = GameSession.cmdNoSave("fish", "do" to if (angler.active) "stop" else "start"); if (r.msg.isNotEmpty()) ui.onToast(r.msg) }
             "vehicle" -> {
                 val wasIn = hud[Native.IN_VEHICLE] > 0.5f
                 val r = GameSession.cmd("vehicle")

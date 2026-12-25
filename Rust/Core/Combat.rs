@@ -873,7 +873,7 @@ impl Game {
         // gece daha tehlikeli ve daha kazançlıdır
         let xp = if self.is_night() { xp + xp * 3 / 10 } else { xp };
         // klan tecrübe güçlendirmesi: seviye başı %3
-        let xp = (xp as f32 * (1.0 + 0.03 * self.clan_boost[1] as f32)).round() as u32;
+        let xp = (xp as f32 * (1.0 + 0.03 * self.clan_boost[1] as f32 + self.progress.fish.boost(crate::fishing::Boost::Xp))).round() as u32;
         self.events.push(Event::Xp {
             x,
             y: y - 140.0,

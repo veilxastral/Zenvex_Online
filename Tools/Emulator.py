@@ -9,7 +9,7 @@
 API ortam değişkeni emülatörü de kurar: API=24 CPU=x86 IMAGE=google_apis MEMORY=2048 LOCALE=tr-TR
 Çıktı: Results klasörü; özet Results/Report.txt.
 """
-import os, re, struct, subprocess, sys, tempfile, time
+import math, os, re, struct, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as E
 from pathlib import Path
 
@@ -172,14 +172,20 @@ class Oyun:
     def dok(self, x, y):
         sh("input", "tap", str(int(self.W * x)), str(int(self.H * y)))
 
-    def renk(self, x, y):
-        try:
-            b = adb("exec-out", "screencap", ikili=True)
-            w, h = struct.unpack("<II", b[:8])
-            i = len(b) - w * h * 4 + (int(h * y) * w + int(w * x)) * 4   # başlık Android sürümüne göre 12 ya da 16 bayt
-            return tuple(b[i:i + 3]) if len(b[i:i + 3]) == 3 else (0, 0, 0)
-        except struct.error:
-            return 0, 0, 0
+    def bak(self):
+        """ekranın o anki hâli: verilen orandaki noktanın rengini söyleyen işlev"""
+        b = adb("exec-out", "screencap", ikili=True)
+        if len(b) < 16:
+            return lambda x, y: (0, 0, 0)
+        w, h = struct.unpack("<II", b[:8])
+        bas = len(b) - w * h * 4   # başlık Android sürümüne göre 12 ya da 16 bayt
+
+        def nokta(x, y):
+            i = bas + (int(h * y) * w + int(w * x)) * 4
+            return tuple(b[i:i + 3]) if 0 <= i <= len(b) - 3 else (0, 0, 0)
+        return nokta
+
+    def renk(self, x, y): return self.bak()(x, y)
 
     # aydınlık OYNA düğmesi (pencere açıkken karanlık), oyundaki can çubuğu
     def lobide(self): return (lambda r, g, b: g > 95 and g > r + 15 and g > b + 40)(*self.renk(*self.OYNA))
@@ -246,6 +252,53 @@ class Oyun:
         x, y = self.W * 0.86, self.H * 0.78
         for a, b in ((0.05, 0), (-0.05, 0), (0, -0.09), (0, 0.09)):
             sh("input", "swipe", *(str(int(v)) for v in (x, y, x + self.W * a, y + self.H * b, 700)))
+
+    def balik(self, atis=14):
+        """Kıyıda olta: atar, şamandıra batınca çeker, yorar, çıkarır; sonra balıkçılık penceresine bakar"""
+        d = int(re.search(r"(\d+)\s*$", sh("wm", "density").strip())[1]) / 160
+        r = 62 * d; ax, ay = self.W - r * 1.55 - 24 * d, self.H - r * 1.55 * 0.92
+        a = math.radians(62); hal = r + 58 * d
+        tus = (ax - math.cos(a) * hal, ay - math.sin(a) * hal)
+        bas = lambda x, y, x2, y2, ms: sh("input", "swipe", *(str(int(v)) for v in (x, y, x2, y2, ms)))
+
+        def sari():
+            """alttaki yönerge sarıya döndü mü (ısırık ya da kopmak üzere)"""
+            nokta = self.bak()
+            n = 0
+            for i in range(0, int(self.W * 0.28), 2):
+                for j in range(int(26 * d), int(58 * d), 2):
+                    r_, g, b_ = nokta(0.36 + i / self.W, 1 - j / self.H)
+                    n += r_ > 235 and 195 < g < 235 and b_ < 110
+            return n > 15
+
+        def bar():
+            """gerilim çubuğu açık mı"""
+            r_, g, b_ = self.renk(0.5 - min(320 * d / self.W, 0.36) * 0.15, 1 - 66 * d / self.H)
+            return g > 130 and g > r_ + 50 and g > b_ + 50
+
+        bas(*tus, *tus, 60); time.sleep(2); self.an("olta_hazır")
+        for i in range(atis):
+            bas(ax, ay, ax - r * 0.7, ay, 900); time.sleep(1)
+            if i == 0:
+                self.an("olta_suda")
+            for _ in range(16):
+                if sari():
+                    bas(ax, ay, ax, ay, 80); break
+            else:
+                continue
+            time.sleep(0.3)
+            if not bar():
+                continue
+            self.an("olta_mücadele")
+            for k in range(60):
+                bas(ax, ay, ax, ay, 520 if k % 3 else 760); time.sleep(0.25)
+                if k % 4 == 3 and not bar():
+                    break
+            self.an("olta_sonuç"); yaz(f"balık: {i + 1}. atışta mücadele {k + 1} çekişte bitti")
+            break
+        else:
+            yaz("balık: hiç ısırık yakalanamadı")
+        bas(*tus, *tus, 60); time.sleep(1)
 
     def odakta(self):
         m = re.search(r"mCurrentFocus=.*", sh("dumpsys", "window")); return bool(m and PKT in m[0])
@@ -456,7 +509,7 @@ def nature(apk):
         kur(i, "gece", "açık"); o.an(f"göl_{m}_gece")
     for i, v, h in ((1, "akşam", "açık"), (0, "öğle", "yağmur"), (1, "gece", "fırtına"), (2, "öğle", "sis"), (3, "öğle", "kar"), (3, "öğle", "tipi")):
         kur(i, v, h); o.an(f"göl_{MEVSIM[i]}_{v}_{h}")
-    kur(2, "öğle", "açık"); o.olc(); o.gunluk_bak()
+    kur(1, "öğle", "açık"); o.balik(); o.olc(); o.gunluk_bak()
 
 
 if __name__ == "__main__":

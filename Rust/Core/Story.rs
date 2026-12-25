@@ -19,6 +19,8 @@ pub const N_GUIDE: u8 = 6;
 pub const N_WIZARD: u8 = 7;
 /// V11: şehir güvenli bölgesindeki komutan (Sv 10 şehir öğreticisi: arena, eğitim üssü)
 pub const N_COMMANDER: u8 = 8;
+/// Ayna Gölü'ndeki balıkçı Nadya
+pub const N_ANGLER: u8 = 9;
 
 /// NPC adı ve unvanı
 pub fn npc_name(kind: u8) -> (&'static str, &'static str) {
@@ -31,6 +33,7 @@ pub fn npc_name(kind: u8) -> (&'static str, &'static str) {
         N_GUIDE => ("Öğretici", "İlk Adımlar"),
         N_WIZARD => ("Büyücü Aldric", "Büyücü"),
         N_COMMANDER => ("Komutan Diana", "Komutan"),
+        N_ANGLER => ("Balıkçı Nadya", "Balıkçı"),
         _ => ("Kule Askeri", "Muhafız"),
     }
 }
@@ -861,6 +864,7 @@ impl Game {
             }
             "shop" => open = "merchant",
             "garage" => open = "garage",
+            "tackle" => open = "fishing",
             "dailies" => open = "quests",
             "dog" => open = "dog",
             "heal" => match self.npc_doctor() {
@@ -949,6 +953,7 @@ impl Game {
                 }
                 match kind {
                     N_MERCHANT => opts.push(("shop".into(), "Alışveriş Yap".into())),
+                    N_ANGLER => opts.push(("tackle".into(), "Olta, Yem ve Balık".into())),
                     N_QUEST => opts.push(("dailies".into(), "Günlük Görevler".into())),
                     N_DOCTOR => opts.push(("heal".into(), format!("Tedavi Ol ({} Altın)", crate::ui::DOCTOR_PRICE))),
                     N_MECHANIC => {
@@ -1023,6 +1028,7 @@ fn greeting(kind: u8) -> &'static str {
         N_DOCTOR => "Yaralı mısın? Otur şuraya, bir bakayım. Zehirlendiysen de temizlerim.",
         N_MECHANIC => "Motor sesi duydum sandım… Aracın mı bozuldu? Viktor'un elinden kurtulan araç yoktur.",
         N_TRAINER => "Köpekler insanı kokusundan tanır. Seninki iyi bir koku, sana güvenirler.",
+        N_ANGLER => "Alçak sesle konuş, balık duyar. Elin titremiyorsa sana göl nasıl dinlenir öğretirim.",
         N_GUIDE => "Bir şey sormak istersen buradayım. Kampın etrafında dikkatli ol.",
         N_WIZARD => "Rüzgâr senin geleceğini fısıldadı yolcu. Haritam açık: bölgeden bölgeye yalnız benim kapılarımla geçilir.",
         _ => "Kuleden her şeyi görüyorum. Zombileri mızrağımla indiririm, sen içeride güvendesin.",
@@ -1032,7 +1038,7 @@ fn greeting(kind: u8) -> &'static str {
 pub mod talk {
     //! NPC sohbet konuları: her NPC'nin kendi bölgesi, geçmişi, söylentileri ve oyun ipuçları.
     //! Satırlar normal cümledir; seçenek etiketleri Baş Harfi Büyük yazılır.
-    use crate::story::{N_COMMANDER, N_DOCTOR, N_MECHANIC, N_MERCHANT, N_QUEST, N_TRAINER, N_WIZARD};
+    use crate::story::{N_ANGLER, N_COMMANDER, N_DOCTOR, N_MECHANIC, N_MERCHANT, N_QUEST, N_TRAINER, N_WIZARD};
 
     /// Sohbet menüsü konuları (kimlik, etiket). "todo" oyuncunun durumuna göre Story.rs'de üretilir.
     pub fn topics(kind: u8) -> &'static [(&'static str, &'static str)] {
@@ -1042,6 +1048,7 @@ pub mod talk {
             N_DOCTOR => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Sağlık Tavsiyesi"), ("rumor", "Söylenti Var Mı?")],
             N_MECHANIC => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Araçlar Hakkında"), ("rumor", "Söylenti Var Mı?")],
             N_TRAINER => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Köpekler Hakkında"), ("rumor", "Söylenti Var Mı?")],
+            N_ANGLER => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Balık Nasıl Tutulur?"), ("rumor", "Söylenti Var Mı?")],
             N_WIZARD => &[("todo", "Ne Yapmalıyım?"), ("area", "Kişisel Üs Nedir?"), ("self", "Kendinden Bahset"), ("tip", "Bölgeler ve Üsler"), ("rumor", "Söylenti Var Mı?")],
             N_COMMANDER => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Devlet Üsleri"), ("rumor", "Söylenti Var Mı?")],
             _ => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Kuleler Hakkında"), ("rumor", "Söylenti Var Mı?")],
@@ -1056,6 +1063,7 @@ pub mod talk {
             N_DOCTOR => "Hastalarım şimdilik uyuyor, birkaç dakikam var. Ne merak ediyorsun?",
             N_MECHANIC => "Elim yağlı ama kulağım sende. Sor bakalım.",
             N_TRAINER => "Köpekler dinlenirken ben de biraz soluklanayım. Ne konuşalım?",
+            N_ANGLER => "Şamandıra kıpırdamıyor nasılsa. Otur yanıma, konuşalım.",
             N_WIZARD => "Otur, ateş sıcak. Sorularının cevabı bende; ama bazı cevaplar soru sormaktan daha ağırdır.",
             N_COMMANDER => "Nöbet değişimine kadar vaktim var. Sor asker, ama kısa kes.",
             _ => "Nöbetteyim ama gözüm ufukta, kulağım sende. Çabuk sor.",
@@ -1207,6 +1215,25 @@ pub mod talk {
             (N_TRAINER, "rumor") => pick(&[
                 &["Ormanda beyaz bir kurt görülmüş. Zombi değilmiş.", "Gözleri insan gibi bakıyormuş. Bulursan bana söyle."],
                 &["Zombi köpekler geceleri uluyunca barınaktakiler susuyor.", "Korkudan değil; dinliyorlar sanki."],
+            ]),
+            // ------------------------------------------------------------------ balıkçı
+            (N_ANGLER, "self") => pick(&[
+                &["Adım Nadya. Silas'la yirmi yıl aynı teknede ağ çektik.",
+                  "Işıklar gelince herkes kampa koştu. Ben gölde kaldım; su yalan söylemez.",
+                  "Silas geceleri hâlâ kıyıya bakar. Neye baktığını sorma, o anlatmaz."],
+                &["Annemden bir olta, babamdan bir sandal kaldı.", "İkisi de hâlâ su üstünde. Ben de öyle."],
+            ]),
+            (N_ANGLER, "tip") => vec![
+                "Kıyıya gel, Balık Tut tuşuna bas. Sağ çubuğu geri çek ve bırak; ne kadar çekersen o kadar uzağa gider.",
+                "Suda gölge görürsen oraya at, ısırık çabuk gelir. Küçük titremeye aldanma; şamandıra batınca dokun.",
+                "Basılı tutunca sararsın ama misina gerilir. Balık sağa kaçarsa sol çubuğu sola it.",
+                "Gerilimi yeşilde tut: balık yorulur. Kırmızıda misina kopar, boşta kalırsa balık kaçar.",
+                "Tuttuğunu bana satabilir ya da ateş başında pişirebilirsin. Her yemek on beş dakika güç verir.",
+            ],
+            (N_ANGLER, "rumor") => pick(&[
+                &["Dolunayda göle ay düşer derler. Yarısı doğru.", "Ay Sazanı yalnız o gece çıkar, pulları kendi ışığıyla parlar."],
+                &["Kışın göl donunca adacığa yürünür.", "Oradaki meşenin altında birinin eşyaları kalmış. Ben gitmedim, sen git."],
+                &["Şişede mektup çıkarsa okumadan atma.", "Birini yirmi yıldır bekliyorum."],
             ]),
             // ------------------------------------------------------------------ büyücü
             (N_WIZARD, "self") => pick(&[

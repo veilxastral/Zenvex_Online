@@ -603,7 +603,21 @@ pub struct Lake {
     pub ry: f32,
     pub isle: (f32, f32, f32),
 }
-pub const LAKES: &[Lake] = &[Lake { name: "Ayna Gölü", x: 223.0, y: 286.0, rx: 15.0, ry: 9.0, isle: (227.0, 283.0, 2.6) }];
+const fn lake(name: &'static str, x: f32, y: f32, rx: f32, ry: f32) -> Lake {
+    // adacık yok: uzaklığı hiçbir yerde kıyıdan küçük olmaz
+    Lake { name, x, y, rx, ry, isle: (x, y, -40.0) }
+}
+/// Her bölgenin bir suyu vardır (sıra areas::AREAS ile aynı)
+pub const LAKES: &[Lake] = &[
+    Lake { name: "Ayna Gölü", x: 223.0, y: 286.0, rx: 15.0, ry: 9.0, isle: (227.0, 283.0, 2.6) },
+    lake("Park Göleti", 231.0, 137.0, 9.0, 5.0),
+    lake("Kül Gölü", 431.0, 230.0, 11.0, 7.0),
+    lake("Vaha", 292.0, 523.0, 10.0, 6.5),
+    lake("Kara Su", 71.0, 522.0, 12.0, 7.0),
+    lake("Buz Koyu", 541.0, 539.0, 13.0, 8.0),
+    lake("Krater Gölü", 716.0, 284.0, 10.0, 7.0),
+    lake("Kamp Göleti", 705.5, 706.5, 4.2, 2.9),
+];
 /// Kıyıdan bu kadar içeriye (piksel) yürünür
 const WADE: f32 = 20.0;
 
@@ -630,6 +644,8 @@ impl World {
                 continue;
             }
             let wave = (value_noise(self.seed ^ 0x6A4E, x / 210.0, y / 210.0) - 0.5) * 150.0 + (value_noise(self.seed ^ 0x6A4F, x / 58.0, y / 58.0) - 0.5) * 26.0;
+            // küçük suyun kıyısı az dalgalanır
+            let wave = wave * (l.ry / 9.0).min(1.0);
             let (rx, ry) = (l.rx * TILE, l.ry * TILE);
             let k = ((x - l.x * TILE) / rx).hyp((y - l.y * TILE) / ry);
             // elipste merkezden uzaklık oranı kıyıya uzaklığa yaklaşık çevrilir
@@ -656,28 +672,67 @@ impl World {
         }
     }
 
+    /// Balıkçı Nadya'nın durduğu yer: Ayna Gölü'nün batı kıyısı
+    pub fn angler_camp(&self) -> (f32, f32) {
+        let l = &LAKES[0];
+        let (mut x, y) = (l.x * TILE, (l.y + 1.0) * TILE);
+        // adacığı geçip açık kıyıya varana dek batıya
+        while x > (l.x - l.rx * 0.6) * TILE || self.water(x, y) > -90.0 {
+            x -= 8.0;
+        }
+        (x, y)
+    }
+
+    /// Yakında yanan ateş var mı
+    pub fn fire_near(&self, x: f32, y: f32, r: f32) -> bool {
+        let mut near = Vec::new();
+        self.query(x - r, y - r, x + r, y + r, &mut near);
+        near.iter().any(|&i| {
+            let s = &self.statics[i as usize];
+            s.kind == Kind::Fire && (s.x - x).hyp(s.y - y) < r
+        })
+    }
+
     /// Gölün içinde kalan nesneler kalkar; kıyıya saz, taş ve sandal gelir
     fn place_lakes(&mut self) {
         let mut statics = std::mem::take(&mut self.statics);
-        statics.retain(|s| self.water(s.x, s.y) < -if matches!(s.kind, Kind::Deco) { 14.0 } else { 40.0 });
+        let (hx, hy) = self.angler_camp();
+        statics.retain(|s| (s.x - hx).hyp(s.y - hy) > 4.2 * TILE && self.water(s.x, s.y) < -if matches!(s.kind, Kind::Deco) { 14.0 } else { 40.0 });
         self.statics = statics;
         let mut rng = Rng::new(self.seed ^ 0x6A4E_0001);
-        for l in LAKES {
+        for (area, l) in LAKES.iter().enumerate() {
             let (x0, y0, x1, y1) = l.bounds();
             let mut boats = 0;
+            // kıyıda büyüyen ve duran: saz (ya da yerine geçen), taş, tekne
+            let (plants, stones, boat): (&[&str], &[&str], &str) = match area {
+                crate::areas::DESERT => (&["reeds0", "grass2", "cactus"], &["rock_sand0", "rock_sand1"], ""),
+                crate::areas::HARBOR => (&[], &["rock_snow0", "rock_small2"], "frozen_boat"),
+                2 => (&["burnt_stump"], &["ember_rocks", "rock_small0"], ""),
+                crate::areas::FRONT => (&["reeds1"], &["rock_small0", "rock_small1"], ""),
+                crate::areas::HOME => (&["reeds0", "flower_daisy", "flower_lavender"], &["rock_small0", "rock_small1"], ""),
+                crate::areas::CITY => (&["reeds0", "reeds1"], &["rock_small0", "rock_small1"], ""),
+                _ => (&["reeds0", "reeds1", "reeds"], &["rock_small0", "rock_small1", "rock_small2"], "rowboat"),
+            };
             for _ in 0..900 {
                 let (x, y) = (rng.range(x0, x1), rng.range(y0, y1));
                 let (d, k, ph) = (self.water(x, y), rng.f32(), rng.range(0.0, std::f32::consts::TAU));
-                if (-16.0..10.0).contains(&d) && k < 0.55 {
-                    let name = ["reeds0", "reeds1", "reeds"][rng.below(3) as usize];
-                    self.push(name, Kind::Deco, x, y, Shape::None, 0.0, ph);
+                if (-16.0..10.0).contains(&d) && k < 0.55 && !plants.is_empty() {
+                    self.push(plants[rng.below(plants.len() as u32) as usize], Kind::Deco, x, y, Shape::None, 0.0, ph);
                 } else if (-34.0..-8.0).contains(&d) && k < 0.72 {
-                    self.push(["rock_small0", "rock_small1", "rock_small2"][rng.below(3) as usize], Kind::Deco, x, y, Shape::None, 0.0, ph);
-                } else if (-20.0..0.0).contains(&d) && boats < 2 && y > l.y * TILE {
+                    self.push(stones[rng.below(stones.len() as u32) as usize], Kind::Deco, x, y, Shape::None, 0.0, ph);
+                } else if (-20.0..0.0).contains(&d) && boats < 2 && y > l.y * TILE && !boat.is_empty() {
                     boats += 1;
-                    self.push("rowboat", Kind::Prop, x, y, Shape::Rect(0.9 * TILE, 0.35 * TILE), 0.0, 0.0);
+                    self.push(boat, Kind::Prop, x, y, Shape::Rect(0.9 * TILE, 0.35 * TILE), 0.0, 0.0);
                 }
             }
+            if area != crate::areas::FOREST {
+                continue;
+            }
+            // batı kıyısında (kampa bakan yan) balıkçının yeri: kulübe, ateş, kütük
+            self.push("swamp_shack", Kind::Prop, hx - 2.2 * TILE, hy - 1.6 * TILE, Shape::Rect(1.0 * TILE, 0.6 * TILE), 0.0, 0.0);
+            self.push("campfire", Kind::Fire, hx - 0.6 * TILE, hy + 1.7 * TILE, Shape::Circle(0.4 * TILE), 0.0, 0.0);
+            self.push("log", Kind::Prop, hx - 2.3 * TILE, hy + 1.9 * TILE, Shape::Rect(0.6 * TILE, 0.2 * TILE), 0.0, 0.0);
+            self.push("rowboat", Kind::Prop, hx + 0.4 * TILE, hy - 2.6 * TILE, Shape::Rect(0.9 * TILE, 0.35 * TILE), 0.0, 0.0);
             // adacıkta tek yaşlı ağaç
             self.push("oak2", Kind::Tree, l.isle.0 * TILE, l.isle.1 * TILE, Shape::Circle(0.28 * TILE), TREE_HP, 0.4);
         }

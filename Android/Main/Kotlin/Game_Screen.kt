@@ -121,12 +121,12 @@ private val SEE_THROUGH = setOf(Overlay.None, Overlay.Menu, Overlay.Npc, Overlay
 private val FULL_OVERLAYS = setOf(
     Overlay.Settings, Overlay.Bag, Overlay.Craft, Overlay.CraftBench, Overlay.Merchant, Overlay.Map, Overlay.Quests, Overlay.Pass,
     Overlay.Crate, Overlay.Event, Overlay.Skills, Overlay.Me, Overlay.Mail, Overlay.Clan, Overlay.Top, Overlay.Cheat, Overlay.Garage,
-    Overlay.PlayerProfile, Overlay.WizardMap, Overlay.Shop, Overlay.Chars,
+    Overlay.PlayerProfile, Overlay.WizardMap, Overlay.Shop, Overlay.Chars, Overlay.Fishing,
 )
 
 internal enum class Overlay {
     None, Menu, Settings, Bag, Craft, Merchant, Chat, Map, Dead, Trade,
-    Quests, Pass, Crate, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars,
+    Quests, Pass, Crate, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing,
 }
 
 /**
@@ -156,7 +156,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
                     overlay = when (panel) {
                         "bag" -> Overlay.Bag; "craft" -> Overlay.Craft; "craft_bench" -> Overlay.CraftBench; "merchant" -> Overlay.Merchant
                         "chat" -> Overlay.Chat; "map" -> Overlay.Map; "trade" -> Overlay.Trade
-                        "quests" -> Overlay.Quests; "dog" -> Overlay.Dog; else -> Overlay.Menu
+                        "quests" -> Overlay.Quests; "dog" -> Overlay.Dog; "fishing" -> Overlay.Fishing; else -> Overlay.Menu
                     }
                 }
             }
@@ -282,7 +282,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.Npc -> NpcDialogScreen(npcKind, close) { o ->
                 overlay = when (o) {
                     "merchant" -> Overlay.Merchant; "quests" -> Overlay.Quests; "dog" -> Overlay.Dog; "garage" -> Overlay.Garage
-                    "wizard_map" -> Overlay.WizardMap; else -> Overlay.None
+                    "wizard_map" -> Overlay.WizardMap; "fishing" -> Overlay.Fishing; else -> Overlay.None
                 }
             }
             // imePadding: klavye açılınca sohbet paneli klavyenin üstüne kayar
@@ -298,6 +298,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.Clan -> ClanScreen({ overlay = Overlay.None; view.localClan = Account.clan.value?.name ?: ""; Online.setIdentity(view.localName, "") }, inGame = true)
             Overlay.Top -> TopDialog(close)
             Overlay.Garage -> GarageScreen(close)
+            Overlay.Fishing -> FishingScreen(close)
             Overlay.Me -> PlayerProfileDialog(Account.id.value.toString(), close)
             Overlay.Player -> PlayerMenu(picked.first, picked.second, close,
                 trade = { Online.requestTrade(picked.first); overlay = Overlay.Trade },
@@ -1586,7 +1587,7 @@ fun GuideBubble() {
 
 /** NPC portre görseli (atlas npc/<ad>) */
 fun npcSprite(kind: Int) = when (kind) {
-    1 -> "npc/merchant"; 2 -> "npc/quest"; 3 -> "npc/doctor"; 4 -> "npc/mechanic"; 5 -> "npc/trainer"; 7 -> "npc/wizard"; else -> "npc/soldier"
+    1 -> "npc/merchant"; 2 -> "npc/quest"; 3 -> "npc/doctor"; 4 -> "npc/mechanic"; 5, 9 -> "npc/trainer"; 7 -> "npc/wizard"; else -> "npc/soldier"
 }
 
 /** Oyun içinde NPC'ye dokununca: konuşma (Rust talk komutu). */

@@ -384,6 +384,8 @@ pub struct Progress {
     /// V12.2: gezgin tüccardan bu gelişte alınanlar (dilim, bölge, havuz sırası, adet)
     #[serde(default)]
     pub caravan_bought: Vec<(i64, u8, u16, u32)>,
+    /// balıkçılık: olta, yem, sepet, albüm ve yemek etkisi
+    pub fish: crate::fishing::FishBook,
     /// V9: etkinlik puanı sayaçları (istemci farkları sunucuya yollar)
     pub ev: EventStats,
     /// V15: son kayıttaki konum (dünya pikseli); oyuna yeniden girince (uygulama kapanıp açılsa da) buradan devam edilir
@@ -561,6 +563,7 @@ impl Default for Progress {
             home_spawn: false,
             benches: Vec::new(),
             caravan_bought: Vec::new(),
+            fish: Default::default(),
             ev: EventStats::default(),
             last_pos: None,
         };
@@ -1873,6 +1876,7 @@ pub mod rpg {
         if let Some(d) = eq.def("pants") {
             b.speed += d.bonus;
         }
+        crate::fishing::meal_bonus(p, &mut b);
         b.dmg_taken = b.dmg_taken.min(0.6);
         b.dodge = b.dodge.min(0.5);
         b.roll_cd = b.roll_cd.min(0.6);

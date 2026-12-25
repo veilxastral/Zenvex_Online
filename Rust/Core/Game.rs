@@ -108,6 +108,9 @@ pub enum Event {
     Dodge { x: f32, y: f32 },
     #[serde(rename = "knock")]
     Knockdown,
+    /// balıkçılık: cast, land, splash, nibble, bite, early, back, miss, hook, perfect, strain, snap, lost, fish, boot, letter, chest, stop
+    #[serde(rename = "fish")]
+    Fish { k: &'static str, x: f32, y: f32 },
     #[serde(rename = "potion")]
     Potion { kind: u8, item: u16 },
     #[serde(rename = "dmg")]
@@ -515,6 +518,7 @@ pub struct Game {
     /// gerçek saat (1970'ten beri saniye) ve oyuncunun bölgesindeki gökyüzü
     pub utc: f64,
     pub sky: crate::nature::Sky,
+    pub fishing: crate::fishing::Fishing,
     pub boss_t: f32,
     /// V12.1 Titan: (dilim, bölge, x, y) ve bu dilimde öldürüldü mü
     pub titan: (i64, usize, f32, f32),
@@ -643,6 +647,10 @@ impl Game {
             world.resolve(&mut x, &mut y, m(0.4), true, &mut scratch);
             npcs.push(Npc { kind: crate::story::N_COMMANDER, x, y, dir: 0, cd: 0.0, anim_t: 0.6, hit_t: 0.0, hit_id: 0 });
         }
+        {
+            let (x, y) = world.angler_camp();
+            npcs.push(Npc { kind: crate::story::N_ANGLER, x, y, dir: 2, cd: 0.0, anim_t: 1.1, hit_t: 0.0, hit_id: 0 });
+        }
         // Cephe Karargâhı'ndaki büyücü (geri dönüş); tüccar ve diğerleri world.merchants ile gelir
         {
             let (fx, fy) = world::front_spawn();
@@ -706,6 +714,7 @@ impl Game {
             events: Vec::new(),
             time: 0.0,
             utc: day_index as f64 * 86_400.0,
+            fishing: Default::default(),
             sky: crate::nature::sky(day_index as f64 * 86_400.0, crate::areas::FOREST),
             boss_t: 5.0,
             textures: Textures::default(),
@@ -904,6 +913,7 @@ impl Game {
             self.progress.ev.danger_secs += dt as f64;
         }
         self.tick_timers(dt);
+        self.update_meal(dt);
         self.story_tick();
         if self.passenger {
             // yolcu: konumu ağ katmanı verir
@@ -983,6 +993,7 @@ impl Game {
 
     /// Kazanılan altın (satış, görev ödülü): altın kazanma görevlerine de sayılır. Takas ve posta sayılmaz.
     pub fn earn_gold(&mut self, n: u32) {
+        let n = n + (n as f32 * self.progress.fish.boost(crate::fishing::Boost::Gold)) as u32;
         self.progress.add_gold(n);
         let done = self.progress.quest_event(data::QuestKind::Gold, n);
         self.quests_done(done);
@@ -1126,6 +1137,14 @@ impl Game {
             WeaponClass::Fist | WeaponClass::Melee => (A_IDLE, A_WALK),
             _ => (A_RIFLE_IDLE, A_RIFLE_WALK),
         };
+        if self.update_fishing(dt, input) {
+            self.player.atk_active = false;
+            if self.player.anim != A_IDLE {
+                self.player.anim = A_IDLE;
+                self.player.anim_t = 0.0;
+            }
+            return;
+        }
         // ---- saldırı
         let atk_len = input.atk_x.hyp(input.atk_y);
         let wants = input.attacking && atk_len > 0.2;

@@ -48,6 +48,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.FilterQuality
@@ -868,6 +869,202 @@ private fun OrderCard(o: org.json.JSONObject, data: org.json.JSONObject, now: Lo
                 if (left > 0) Px.Text else Px.Name, maxLines = 1)
         }
         Box(Modifier.offset(w * 0.322f, h * 0.805f).size(w * 0.6f * prog, h * 0.07f).background(if (left > 0) Color(0xFFE0A040) else Color(0xFF7AE07A)))
+    }
+}
+
+private val BOOST_NAMES = listOf("Hasar", "Koruma", "Can", "Hız", "Can Yenilenmesi", "Kritik", "Tecrübe", "Altın", "Balık Şansı")
+private val FISH_RARITY = listOf("Yaygın", "Sıradışı", "Nadir", "Destansı", "Efsane")
+private fun fishColor(rarity: Int) = Color(com.zenvex.online.game.Angler.RARITY[rarity.coerceIn(0, 4)])
+
+/** Balık resmi; henüz tutulmadıysa siluet */
+@Composable
+private fun FishPicture(id: Int, modifier: Modifier, known: Boolean = true) {
+    val img = remember(id) { com.zenvex.online.game.FishArt.bitmap(id)?.asImageBitmap() } ?: return
+    Canvas(modifier) {
+        val k = minOf(size.width / img.width, size.height / img.height); val w = img.width * k; val h = img.height * k
+        drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(((size.width - w) / 2).toInt(), ((size.height - h) / 2).toInt()), IntSize(w.toInt(), h.toInt()),
+            colorFilter = if (known) null else ColorFilter.tint(Color(0xFF4A5058)), filterQuality = FilterQuality.None)
+    }
+}
+
+/** Balıkçılık penceresi: sepet, olta ve yem, mutfak, albüm (Rust fishing_json) */
+@Composable
+fun FishingScreen(close: () -> Unit) {
+    var tick by remember { mutableIntStateOf(0) }
+    var tab by remember { mutableIntStateOf(0) }
+    val data = remember(tick) { GameSession.ui("fishing") }
+    fun act(what: String, n: Int? = null) {
+        val r = if (n == null) GameSession.cmd("fish", "do" to what) else GameSession.cmd("fish", "do" to what, "n" to n)
+        if (r.msg.isNotEmpty()) Toaster.show(r.msg, r.ok)
+        if (r.ok) Audio.play(when (what) { "sell" -> "coin"; "cook" -> "eat"; "rod" -> "craft"; else -> "equip" }, 0.8f)
+        tick++
+    }
+    PxDialog("Balıkçılık", close, 860.dp) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            PxTabs(listOf("Sepet", "Olta ve Yem", "Mutfak", "Albüm"), tab, Modifier.weight(1f)) { tab = it }
+            Spacer(Modifier.width(12.dp))
+            PT("${data.optInt("gold")} Altın", 14.sp, Px.Orange)
+        }
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(280.dp)) {
+            when (tab) {
+                0 -> CreelTab(data, ::act)
+                1 -> TackleTab(data, ::act)
+                2 -> KitchenTab(data, ::act)
+                else -> AlbumTab(data)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CreelTab(data: org.json.JSONObject, act: (String, Int?) -> Unit) {
+    val list = data.optJSONArray("creel").objs()
+    val nadya = data.optBoolean("nadya")
+    if (list.isEmpty()) {
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            PT("Sepetin boş.", 18.sp, Px.Text)
+            PT("Suya yaklaş, Balık Tut tuşuna bas; sağ çubuğu geri çekip bırak.", 13.sp, Px.Sub, maxLines = 2)
+        }
+        return
+    }
+    Column(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Fixed(4), Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(list.size) { i ->
+                val f = list[i]
+                Column(Modifier.pxPanel(Px.PanelDark).padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    FishPicture(f.optInt("id"), Modifier.fillMaxWidth().height(38.dp))
+                    PT(f.optString("name"), 13.sp, fishColor(f.optInt("rarity")), fit = true)
+                    PT(com.zenvex.online.game.Angler.weight(f.optInt("g")), 11.sp, Px.Sub)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        PxButton("Bırak", Modifier.weight(1f), color = Px.Blue, height = 48.dp, size = 12.sp) { act("free", i) }
+                        PxButton("${f.optInt("price")}", Modifier.weight(1f), color = Px.Green, height = 48.dp, size = 12.sp, enabled = nadya) { act("sell", i) }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PT("Sepet: ${list.size} / ${data.optInt("room")}", 13.sp, Px.Sub, Modifier.weight(1f))
+            if (!nadya) PT("Satmak için Balıkçı Nadya'ya git", 12.sp, Px.Hard)
+            Spacer(Modifier.width(10.dp))
+            PxButton("Hepsini Sat (${list.sumOf { it.optInt("price") }})", Modifier.width(220.dp), color = Px.Green, height = 48.dp, size = 14.sp, enabled = nadya) { act("sell", null) }
+        }
+    }
+}
+
+@Composable
+private fun TackleTab(data: org.json.JSONObject, act: (String, Int?) -> Unit) {
+    val rods = data.optJSONArray("rods").objs(); val rod = data.optInt("rod"); val nadya = data.optBoolean("nadya")
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(0.9f).fillMaxHeight().pxPanel(Px.PanelDark).padding(10.dp).verticalScroll(rememberScrollState())) {
+            val r = rods.getOrNull(rod) ?: return@Column
+            PT(r.optString("name"), 18.sp, Px.Orange)
+            RodLine("Misina", r.optDouble("line") / 1.9); RodLine("Sarma", r.optDouble("reel") / 1.6); RodLine("Şans", r.optDouble("luck") / 0.6)
+            val next = rods.getOrNull(rod + 1)
+            Spacer(Modifier.height(8.dp))
+            if (next == null) PT("En iyi olta sende.", 13.sp, Px.Name)
+            else {
+                PT("Sıradaki: ${next.optString("name")}", 14.sp, Px.Text)
+                val parts = next.optJSONArray("parts").objs()
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    for (p in parts) {
+                        ItemSlot(p.optString("id"), 0, 0, 38.dp)
+                        PT("${p.optInt("have")} / ${p.optInt("n")}", 12.sp, if (p.optInt("have") >= p.optInt("n")) Px.Name else Color(0xFFFF6A5A))
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                val can = nadya && data.optInt("gold") >= next.optInt("gold") && parts.all { it.optInt("have") >= it.optInt("n") }
+                PxButton("Yükselt (${next.optInt("gold")})", Modifier.fillMaxWidth(), color = Px.Green, height = 48.dp, size = 14.sp, enabled = can) { act("rod", null) }
+                if (!nadya) PT("Oltanı Balıkçı Nadya yükseltir", 12.sp, Px.Hard)
+            }
+        }
+        Column(Modifier.weight(1.3f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            data.optJSONArray("baits").objs().forEachIndexed { i, b ->
+                val on = data.optInt("bait") == i; val n = b.optInt("n"); val free = b.optInt("gold") == 0
+                Row(Modifier.fillMaxWidth().pxPanel(if (on) Px.Dark else Px.PanelDark).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        PT(b.optString("name"), 14.sp, if (on) Px.Orange else Px.Text)
+                        PT(if (free) "Bitmez" else "$n tane", 11.sp, Px.Sub)
+                    }
+                    PxButton(if (on) "Takılı" else "Tak", Modifier.width(92.dp), color = Px.Blue, height = 48.dp, size = 13.sp, enabled = !on && (free || n > 0)) { act("bait", i) }
+                    Spacer(Modifier.width(6.dp))
+                    if (!free) PxButton("10 Al (${b.optInt("gold")})", Modifier.width(130.dp), color = Px.Green, height = 48.dp, size = 13.sp,
+                        enabled = nadya && data.optInt("gold") >= b.optInt("gold")) { act("buy", i) } else Spacer(Modifier.width(130.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RodLine(name: String, v: Double) {
+    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        PT(name, 12.sp, Px.Sub, Modifier.width(70.dp)); PxBar(v.toFloat(), Px.GreenHi, Modifier.weight(1f), 11.dp)
+    }
+}
+
+@Composable
+private fun KitchenTab(data: org.json.JSONObject, act: (String, Int?) -> Unit) {
+    val fire = data.optBoolean("fire"); val meal = data.optString("meal")
+    Column(Modifier.fillMaxSize()) {
+        PT(if (meal.isNotEmpty()) "Etkisi süren: $meal (${(data.optDouble("meal_t") / 60).toInt() + 1} dakika)" else if (fire) "Ateş hazır. Her yemek 15 dakika güç verir." else "Pişirmek için bir ateşe yaklaş.",
+            13.sp, if (meal.isNotEmpty()) Px.Name else if (fire) Px.Sub else Px.Hard)
+        Spacer(Modifier.height(6.dp))
+        val list = data.optJSONArray("dishes").objs()
+        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Fixed(2), Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(list.size) { i ->
+                val d = list[i]; val need = d.optInt("count"); val have = d.optInt("have"); val only = d.optString("fish")
+                Row(Modifier.pxPanel(Px.PanelDark).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        PT(d.optString("name"), 14.sp, fishColor(d.optInt("rarity")), fit = true)
+                        PT("${BOOST_NAMES.getOrElse(d.optInt("boost")) { "" }} +%${Math.round(d.optDouble("amount") * 100)}", 12.sp, Px.Name)
+                        PT(only.ifEmpty { if (d.optInt("rarity") == 0) "Herhangi bir balık" else "En az ${FISH_RARITY[d.optInt("rarity").coerceIn(0, 4)]}" }, 11.sp, Px.Sub, fit = true)
+                    }
+                    PxButton("$have / $need", Modifier.width(88.dp), color = Px.Green, height = 48.dp, size = 13.sp, enabled = fire && have >= need) { act("cook", i) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlbumTab(data: org.json.JSONObject) {
+    val list = data.optJSONArray("album").objs()
+    var picked by remember { mutableIntStateOf(list.indexOfFirst { it.optBoolean("now") }.coerceAtLeast(0)) }
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Fixed(6), Modifier.weight(1.7f).fillMaxHeight(),
+            horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            items(list.size) { i ->
+                val f = list[i]; val known = f.optInt("n") > 0
+                Box(Modifier.height(48.dp).pxPanel(if (i == picked) Px.Dark else Px.PanelDark)
+                    .then(if (f.optBoolean("now")) Modifier.border(1.5.dp, Px.Name, RoundedCornerShape(3.dp)) else Modifier)
+                    .clickable { Audio.play("click", bus = Audio.Bus.Ui); picked = i }.padding(5.dp), contentAlignment = Alignment.Center) {
+                    FishPicture(i, Modifier.fillMaxSize(), known)
+                }
+            }
+        }
+        Column(Modifier.weight(1f).fillMaxHeight().pxPanel(Px.PanelDark).padding(10.dp).verticalScroll(rememberScrollState())) {
+            val f = list.getOrNull(picked) ?: return@Column
+            val known = f.optInt("n") > 0; val rarity = f.optInt("rarity").coerceIn(0, 4)
+            PT("Albüm: ${data.optInt("species")} / ${list.size}", 13.sp, Px.Orange)
+            FishPicture(picked, Modifier.fillMaxWidth().height(62.dp).padding(vertical = 4.dp), known)
+            PT(if (known) f.optString("name") else "???", 17.sp, fishColor(rarity), fit = true)
+            PT(FISH_RARITY[rarity], 12.sp, Px.Sub)
+            if (known) PT("En iyi: ${com.zenvex.online.game.Angler.weight(f.optInt("best"))} · ${f.optInt("n")} kez", 12.sp, Px.Text, fit = true)
+            Spacer(Modifier.height(6.dp))
+            PT(f.optString("area"), 13.sp, Px.Text, fit = true)
+            // nerede, ne zaman: ipucu tutulmadan da görünür
+            fun names(bits: Int, all: List<String>) = all.filterIndexed { i, _ -> bits and (1 shl i) != 0 }.joinToString(", ") { com.zenvex.online.game.I18n.t(it) }
+            val s = f.optInt("season"); val h = f.optInt("hour"); val w = f.optInt("weather")
+            if (s != 0) PT(names(s, listOf("İlkbahar", "Yaz", "Sonbahar", "Kış")), 12.sp, Px.Hard, raw = true, maxLines = 2)
+            if (h != 0) PT(names(h, listOf("Gündüz", "Alacakaranlık", "Gece", "Dolunay")), 12.sp, Px.Hard, raw = true, maxLines = 2)
+            if (w != 0) PT(names(w, listOf("Yağmur", "Fırtına", "Sis", "Kar")), 12.sp, Px.Hard, raw = true, maxLines = 2)
+            PT("Sevdiği yem: ${com.zenvex.online.game.I18n.t(f.optString("bait"))}", 12.sp, Px.Sub, maxLines = 2)
+            if (f.optBoolean("now")) PT("Şu an bu suda", 13.sp, Px.Name)
+        }
     }
 }
 
