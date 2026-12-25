@@ -250,13 +250,15 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Online.rename(myName)
         }
     }
+    // yeni oyuncu ilk kez girince Uyanış sahnesi oynar
+    LaunchedEffect(Unit) { GameSession.cmdNoSave("scene", "do" to "enter") }
     // klan güçlendirmeleri oyuna uygulanır (hasar, tecrübe, hız)
     LaunchedEffect(Account.clan.value) {
         val b = Account.clan.value?.json?.optJSONObject("boosts")
         GameSession.cmd("clan_boost", "dmg" to (b?.optInt("dmg") ?: 0), "xp" to (b?.optInt("xp") ?: 0), "speed" to (b?.optInt("speed") ?: 0))
     }
     Box(Modifier.fillMaxSize()) {
-        if (overlay == Overlay.None && !view.building.value) Hud { overlay = it }
+        if (overlay == Overlay.None && !view.building.value && !view.cinematic.value) Hud { overlay = it }
         // tam ekran pencerelerin arkası düz (oyun görünmez); ayarlardan şeffaf yapılabilir
         // her pencerenin altında dokunuşu yutan katman: pencere dışına dokunmak alttaki oyun tuşlarına geçmez
         // (sohbet hariç: sohbet açıkken oyun oynanmaya devam eder, ama oyun tuşları pencere açmaz)

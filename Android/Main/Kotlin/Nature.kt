@@ -352,12 +352,14 @@ class Nature {
     // ------------------------------------------------------------------ ışık
     /** Işık katmanının tabanı: günün, ayın ve havanın rengi */
     fun base(): Int {
-        fun v(i: Int) = (sky[i] * 255f).toInt().coerceIn(0, 255)
+        fun v(i: Int) = ((mood?.get(i - 10) ?: sky[i]) * 255f).toInt().coerceIn(0, 255)
         return 0xFF000000.toInt() or (v(10) shl 16) or (v(11) shl 8) or v(12)
     }
-    val bright get() = min(sky[10], min(sky[11], sky[12])) > 0.97f
+    /** oyun içi sahnenin kendi ışığı (kırmızı, yeşil, mavi); yoksa günün ışığı */
+    var mood: FloatArray? = null
+    val bright get() = mood == null && min(sky[10], min(sky[11], sky[12])) > 0.97f
     /** Gece ışıklarının gücü: gündüz sıfır */
-    val night get() = ((1f - light) * 1.35f).coerceIn(0f, 1f)
+    val night get() = mood?.let { 1f - (it[0] + it[1] + it[2]) / 3f } ?: ((1f - light) * 1.35f).coerceIn(0f, 1f)
 
     /** Işık katmanına: ayın suya vuran parlaklığı ve ateş böcekleri. [glow]: ekran yeri, yarıçap, renk, güç */
     fun lights(glow: (Float, Float, Float, Int, Float) -> Unit) {

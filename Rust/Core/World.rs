@@ -3239,7 +3239,7 @@ pub mod areas {
                     // V13: önce bölgenin kendi yaratıkları (temel türün seviye aralığıyla)
                     let ranges = creatures(i);
                     let active: Vec<&crate::data::Species> =
-                        crate::data::SPECIES.iter().filter(|s| s.area == a.id && crate::data::species_active(s)).collect();
+                        crate::data::SPECIES.iter().filter(|s| s.area == a.id).collect();
                     let mut mobs: Vec<Value> = active
                         .iter()
                         .map(|s| {

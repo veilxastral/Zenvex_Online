@@ -325,6 +325,16 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_setClock<'l>(
     })
 }
 
+/// Oyun içi sahnenin kamerası, karartması ve ışığı (`scene::RECORD` sayı)
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_scene<'l>(env: EnvUnowned<'l>, _c: JClass<'l>, h: jlong, out: JFloatArray<'l>) {
+    call(env, |env| {
+        if let Some(g) = game(h) {
+            let _ = out.set_region(env, 0, &g.scene_record());
+        }
+    })
+}
+
 /// Balıkçılık kaydı (`fishing::RECORD` sayı) ve ardından [lake] gölünün balık gölgeleri (gölge başına x, y, açı, boy)
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_zenvex_online_game_Native_fishing<'l>(

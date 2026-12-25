@@ -624,6 +624,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 Session.simTime += sdt
             }
             Native.hud(h, hud)
+            if (!stage && cinema.poll(h, dt)) Native.command(h, "{\"cmd\":\"scene\",\"do\":\"skip\"}")
             if (!stage) angler.poll(nature.lakeIndex(), dt)
             Online.remotes(remoteBuf)?.let { n -> Native.setRemotes(h, remoteBuf, n) }
             Online.tick(h)
@@ -647,6 +648,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (stage) staged = time
             val wide = if (stage) 8.4f else when (s.zoom) { 0 -> 10.5f; 1 -> 13f; else -> 16.5f }
             visibleM = if (visibleM == 0f || far && stage) wide else visibleM + (wide - visibleM) * k
+            if (cinema.on && !stage) { camX = cinema.x; camY = cinema.y; visibleM = cinema.width; staged = time }
+            nature.mood = if (stage) null else cinema.light
+            if (cinematic.value != (cinema.on && !stage)) post { cinematic.value = cinema.on && !stage }
             scale = sh / (visibleM * 62.5f)
             viewW = sw / scale; viewH = sh / scale
             viewArr[0] = camX - viewW / 2; viewArr[1] = camY - viewH / 2
@@ -869,6 +873,21 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     fx("dust", x, y, 120f)
                     burst(x, y, 10, 0xFF9A8A70.toInt(), 160f, 4f)
                     Audio.play("swing", 0.6f, 0.8f); vibrate(20, 80)
+                }
+                "say" -> cinema.say(e.optString("who"), e.optString("text"), e.optDouble("time").toFloat())
+                "sound" -> Audio.play(e.optString("name"), e.optDouble("volume").toFloat(), e.optDouble("pitch").toFloat())
+                "effect" -> if (e.optString("name") == "glow") {
+                    flashes += Light(x, y - 40f, e.optDouble("size").toFloat(), 0xFF7AF4C8.toInt(), 2.4f, 2.4f)
+                    burst(x, y - 60f, 26, 0xFF9AFFD8.toInt(), 90f, 4f, 3, 2f, 120f)
+                } else fx(e.optString("name"), x, y, e.optDouble("size").toFloat())
+                "quake" -> { shake(e.optDouble("v").toFloat(), 0.6f); vibrate(140, 160) }
+                "sceneend" -> cinema.end()
+                "aid" -> {
+                    val k = e.optInt("k"); val tx = e.getDouble("tx").toFloat(); val ty = e.getDouble("ty").toFloat()
+                    val col = AID_COLORS[k.coerceIn(0, 3)]
+                    tracers += Tracer(x, y - 70f, tx, ty - 50f, col, 0.45f, 3f)
+                    burst(tx, ty - 50f, 10, col, 120f, 4f, 3, 0.7f, 140f); flashes += Light(tx, ty - 50f, 170f, col, 0.3f, 0.3f)
+                    Audio.play(when (k) { 0 -> "heal"; 1 -> "shield"; 2 -> "groan0"; else -> "rage" }, near(x, y) * 0.6f, if (k == 2) 1.7f else 1.2f)
                 }
                 "charged" -> { chargedAt = time; Audio.play("reload", 0.35f, 1.8f); vibrate(15, 90) }
                 "heavy" -> { fx("shockwave", x, y, 170f); fx("dust", x, y, 150f); feel(BIG, x, y); Audio.play("hit_heavy", 1f, 0.75f) }
@@ -1213,9 +1232,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         nature.drawAir(c)
         drawLighting(c)
         if (nature.drawVeil(c, dt)) { whiteFlash = 0.55f; Audio.play("thunder", 0.4f) }
-        if (!stage) { drawPlates(c); drawFloaters(c) }
+        if (!stage && !cinema.on) { drawPlates(c); drawFloaters(c) }
         c.restore()
         if (stage) return
+        cinema.draw(c, sw.toFloat(), sh.toFloat(), density, fontBold) { s, x, y, size, color -> drawText(c, s, x, y, size, color, true) }
+        if (cinema.on) return
         drawHud(c)
         drawBaseHud(c)
         drawControls(c)
@@ -2217,7 +2238,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val alpha = drawBuf[o + 10]
         val special = drawBuf[o + 11].toInt()
         val enraged = special and 1 == 1
-        val maxHp = special shr 2
+        val guarded = special and 4 == 4
+        val maxHp = special shr 3
         val sx = wx(x); val sy = wy(y)
         if (sx < -400 || sx > sw + 400 || sy < -200 || sy > sh + 700) return
         // V13: Titan'ın Magma İskelet görseli (yürüme 8 yön, diğerleri 5 yön + ayna)
@@ -2273,6 +2295,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             atlas.draw(c, sp, sx, sy, scale, paint, zflip)
             c.restore()
         } else atlas.draw(c, sp, sx, sy, scale, paint, zflip)
+        if (guarded && anim != "death") {
+            // destekçinin kalkanı: gövdeyi saran mavi kabuk
+            val h = sp.ay * sp.k * scale * 0.56f; val w = h * 0.62f; val cy = sy - h * 0.82f
+            fill.color = alphaC(AID_COLORS[1], 0.14f + 0.05f * sin(time * 5f)); c.drawOval(sx - w, cy - h, sx + w, cy + h, fill)
+            stroke.color = alphaC(0xFFBFE0FF.toInt(), 0.75f); stroke.strokeWidth = 2f * scale; c.drawOval(sx - w, cy - h, sx + w, cy + h, stroke)
+        }
         val boss0 = kind == 7
         val elite0 = kind == 5 || kind == 6
         // kalabalıkta plaka yalnız boss, seçkin, hasar almış ya da yakındaki yaratıklarda (en çok 90): yüzlerce isim ve can
@@ -3140,7 +3168,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         fun glow(x: Float, y: Float, rad: Float, col: Int, k: Float) = spot(wx(x), wy(y), rad * scale, col, k)
         // oyuncu feneri
-        if (!stage) glow(hud[Native.PX], hud[Native.PY] - 50, 430f, 0xFFFFE8C0.toInt(), 0.62f * night)
+        if (!stage && !cinema.on) glow(hud[Native.PX], hud[Native.PY] - 50, 430f, 0xFFFFE8C0.toInt(), 0.62f * night)
         // alev kıpırdar
         for (ls in lightSources) {
             val flame = ls[3] == 2f
@@ -4049,6 +4077,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (stage) return false
+        if (cinema.on) {
+            cinema.holding = e.actionMasked != MotionEvent.ACTION_UP && e.actionMasked != MotionEvent.ACTION_CANCEL
+            for (st in listOf(moveStick, atkStick)) { st.pointer = -1; st.vx = 0f; st.vy = 0f }
+            return true
+        }
         val s = Settings.current
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
@@ -4115,6 +4148,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         set(v) { field = v; building.value = v >= 0 }
     /** inşa modu açık mı (Compose HUD bu sırada gizlenir) */
     val building = androidx.compose.runtime.mutableStateOf(false)
+    /** oyun içi sahne oynuyor (üstteki göstergeler gizlenir) */
+    val cinematic = androidx.compose.runtime.mutableStateOf(false)
+    private val cinema = Cinema()
     private var buildX = 0f
     private var buildY = 0f
     private var buildOk = false
@@ -4269,6 +4305,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
 // vuruş hissi kademeleri
 private const val SMALL = 0
+private val AID_COLORS = intArrayOf(0xFF7AE07A.toInt(), 0xFF7AB8FF.toInt(), 0xFFE8D8A0.toInt(), 0xFFFF6A3A.toInt())
 private const val MEDIUM = 1
 private const val BIG = 2
 

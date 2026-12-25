@@ -12,6 +12,8 @@ pub mod world;
 pub mod nature;
 #[path = "Fishing.rs"]
 pub mod fishing;
+#[path = "Scene.rs"]
+pub mod scene;
 #[path = "Data.rs"]
 pub mod data;
 #[path = "Progress.rs"]

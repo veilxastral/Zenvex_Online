@@ -168,6 +168,7 @@ class Oyun:
         m = re.search(r"(\d+)x(\d+)", sh("wm", "size"))
         self.W, self.H = sorted((int(m[1]), int(m[2])), reverse=True)
         self.surecler = set()
+        self.sahne_goruldu = False
 
     def dok(self, x, y):
         sh("input", "tap", str(int(self.W * x)), str(int(self.H * y)))
@@ -197,7 +198,9 @@ class Oyun:
             if time.time() > son:
                 yaz(f"[{ad}] GELMEDİ"); hata.append(f"{ad} gelmedi"); return False
             if bas:
-                self.dok(*bas)   # ağır emülatörde kart geç gelir: gelene kadar aynı yere basılır
+                # ağır emülatörde kart geç gelir: gelene kadar aynı yere basılır; uzun basış açılış sahnesini de atlar
+                x, y = (str(int(v)) for v in (self.W * bas[0], self.H * bas[1]))
+                sh("input", "swipe", x, y, x, y, "2600")
             time.sleep(3)
         yaz(f"[{ad}] geldi"); return True
 
@@ -234,6 +237,10 @@ class Oyun:
 
     def gir(self):
         self.bekle("lobi", self.lobide); self.dok(0.82, 0.84); time.sleep(15)
+        if not self.sahne_goruldu:
+            self.sahne_goruldu = True
+            for k in range(4):
+                self.an(f"sahne_{k + 1}"); time.sleep(6)
         self.bekle("oyun", self.oyunda, bas=(0.5, 0.81)); time.sleep(4)
 
     def yuru(self, i):

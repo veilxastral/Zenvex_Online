@@ -1,0 +1,86 @@
+# Oyun içi sahneler. Her satır: saniye komut … ; yerler: kamp, ağaç, göl, ateş, oyuncu ya da LANDMARKS kimliği, ardından metre olarak kayma.
+# kamera yer dx dy genişlik(m) süre | kişi ad tür yer dx dy yön | yürü ad yer dx dy süre | poz ad anim | git ad | söz ad süre metin
+# ışık r g b süre | karart miktar süre | ses ad güç hız | efekt ad yer dx dy boy | sars güç | bitir
+
+sahne uyanış
+0    karart 1 0
+0    ışık 0.34 0.42 0.78 0
+0    kamera ağaç 0 0 7 0
+0    kişi kahraman hero ağaç 0.9 1.1 0
+0    poz kahraman yat
+0.4  ses spirit 0.5 0.6
+0.8  söz - 3.2 Toprak sıcak. Bir şey nefes alıyor, ama sen değilsin.
+2.0  karart 0 2.5
+2.2  kamera ağaç 0 0.6 9 6
+4.6  efekt glow ağaç 0 0.3 260
+4.6  ses spirit 0.7 0.9
+5.0  söz - 3.0 Kökler parmaklarını birer birer bırakıyor.
+7.6  poz kahraman kalk
+8.2  poz kahraman dur
+8.6  kişi silas npc2 ağaç 9 3.4 6
+9.0  yürü silas ağaç 2.8 1.8 4.2
+9.2  kamera ağaç 1.6 0.8 9 3
+9.4  söz ? 2.6 Kim var orada? Kımıldama!
+12.6 söz Yaşlı Silas 3.2 Olamaz… Bu ağacın altından kimse sağ çıkmadı.
+16.2 söz Yaşlı Silas 3.4 Adını hatırlıyorsan şanslısın. Ötekiler yalnızca açlığı hatırlıyor.
+19.8 ses groan0 0.5 0.7
+20.0 sars 2
+20.2 söz Yaşlı Silas 2.6 Duydun mu? Gece onlarındır. Yürü, ateş yakın.
+21.2 yürü silas ağaç 12 7 5
+22.0 yürü kahraman ağaç 11 6.6 5.2
+22.0 kamera ağaç 5 3 11 4
+25.4 karart 1 1.2
+26.8 git silas
+26.8 git kahraman
+26.8 kişi silas npc2 ateş -1.6 0.5 2
+26.8 kişi kahraman hero ateş 1.5 0.6 6
+26.8 ışık 0.52 0.50 0.72 0
+26.8 kamera ateş 0 0 8 0
+27.2 karart 0 1.4
+28.0 kamera ateş 0 -0.4 11 8
+28.6 söz Yaşlı Silas 3.4 Burası kamp. Işık sönmediği sürece kökler yaklaşamaz.
+32.4 söz Yaşlı Silas 3.4 Uyuyamazsan ağacın sesini dinleme. Seni adınla çağırır.
+36.0 ses spirit 0.6 1.3
+36.2 söz - 2.8 Uzakta, yaprakların arasında biri adını söylüyor.
+39.0 karart 1 0.8
+39.8 bitir
+
+sahne fısıltı
+0    karart 1 0
+0    ışık 0.36 0.46 0.86 0
+0    kişi kahraman hero ağaç 0.4 1.5 4
+0    kamera ağaç 0 0.5 10 0
+0.3  karart 0 1.2
+0.8  kamera ağaç 0 0 6 6
+1.2  yürü kahraman ağaç 0.2 0.9 1.4
+2.8  efekt glow ağaç 0 0.3 320
+2.8  ses spirit 0.8 0.8
+3.0  sars 1.5
+3.4  söz - 2.6 Avcunun altında ağacın kalbi atıyor.
+6.4  söz ? 3.0 Seni bekliyordum.
+9.8  söz ? 3.2 Öbürleri düştü. Sen köklerime tutundun.
+13.4 efekt glow ağaç 0 0.3 420
+13.4 söz ? 3.2 Silas'a sor: beni kim dikti? Kim unuttu?
+17.0 ses groan1 0.4 0.6
+17.2 karart 1 1
+18.4 bitir
+
+sahne titan
+0    karart 1 0
+0    ışık 0.60 0.44 0.52 0
+0    kamera oyuncu 0 -2 10 0
+0    kişi kahraman hero oyuncu 0 0 4
+0.2  karart 0 0.6
+0.4  ses boss 0.9 0.8
+0.6  sars 9
+0.8  söz - 2.2 Yer iki kez nefes alıyor.
+1.6  kamera oyuncu 0 -6 15 2.4
+2.6  kişi titan titan oyuncu 0 -8.5 0
+2.6  efekt shockwave oyuncu 0 -8 420
+2.6  sars 14
+3.4  söz ? 2.6 Kaç. Ona vurma. O yalnızca yarayı kapatıyor.
+6.2  yürü titan oyuncu 0 -6.4 1.8
+6.4  sars 7
+7.2  sars 7
+8.2  karart 1 0.5
+8.8  bitir

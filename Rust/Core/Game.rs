@@ -115,6 +115,20 @@ pub enum Event {
     #[serde(rename = "knock")]
     Knockdown,
     /// ağır vuruş doldu, indi; vuruş tam zamanında taklayla boşa çıktı
+    /// destekçi (x, y) arkadaşına (tx, ty) yardım etti; k = data::Aid
+    #[serde(rename = "aid")]
+    Aid { x: f32, y: f32, tx: f32, ty: f32, k: u8 },
+    /// sahne: konuşma satırı, ses, efekt, sarsıntı, bitiş
+    #[serde(rename = "say")]
+    Say { who: &'static str, text: &'static str, time: f32 },
+    #[serde(rename = "sound")]
+    Sound { name: &'static str, volume: f32, pitch: f32 },
+    #[serde(rename = "effect")]
+    Effect { name: &'static str, x: f32, y: f32, size: f32 },
+    #[serde(rename = "quake")]
+    Quake { v: f32 },
+    #[serde(rename = "sceneend")]
+    SceneEnd,
     #[serde(rename = "charged")]
     Charged,
     #[serde(rename = "heavy")]
@@ -387,6 +401,10 @@ pub struct Zombie {
     pub dog_aggro: f32,
     /// V13 bölge yaratığı (data::SPECIES indeksi + 1; 0 klasik zombi)
     pub species: u8,
+    /// destekçiden: kalan kalkan ve öfke süresi; destekçinin kendi beklemesi
+    pub guard_t: f32,
+    pub fury_t: f32,
+    pub aid_cd: f32,
 }
 
 #[derive(Clone, Debug)]
@@ -537,6 +555,7 @@ pub struct Game {
     pub utc: f64,
     pub sky: crate::nature::Sky,
     pub fishing: crate::fishing::Fishing,
+    pub scene: Option<crate::scene::Playing>,
     pub boss_t: f32,
     /// V12.1 Titan: (dilim, bölge, x, y) ve bu dilimde öldürüldü mü
     pub titan: (i64, usize, f32, f32),
@@ -733,6 +752,7 @@ impl Game {
             time: 0.0,
             utc: day_index as f64 * 86_400.0,
             fishing: Default::default(),
+            scene: None,
             sky: crate::nature::sky(day_index as f64 * 86_400.0, crate::areas::FOREST),
             boss_t: 5.0,
             textures: Textures::default(),
@@ -925,6 +945,9 @@ impl Game {
 
     pub fn step(&mut self, dt: f32, input: Input) {
         let dt = dt.clamp(0.0, 0.05) * self.time_scale;
+        if self.update_scene(dt) {
+            return;
+        }
         self.time += dt;
         self.progress.play_time += dt as f64;
         if !self.player.dead && !crate::world::ZONES_ALL[self.player.zone as usize].safe() {
@@ -2093,7 +2116,7 @@ pub(crate) mod draw {
                 // 1 → 0: vuruş anı parlar, geri sekme bu oranla söner
                 let flash = (z.flash_t / 0.1).clamp(0.0, 1.0);
                 // bit 0: öfkeli, bit 1: can çubuğu görünsün; üstü: azami can
-                let special = if z.enraged { 1.0 } else { 0.0 } + if bar { 2.0 } else { 0.0 } + 4.0 * z.max_hp.round().min(2_000_000.0);
+                let special = if z.enraged || z.fury_t > 0.0 { 1.0 } else { 0.0 } + if bar { 2.0 } else { 0.0 } + if z.guard_t > 0.0 { 4.0 } else { 0.0 } + 8.0 * z.max_hp.round().min(2_000_000.0);
                 self.draw_tmp.push((
                     z.y,
                     [
@@ -2264,6 +2287,15 @@ pub(crate) mod draw {
             // derinliğe göre sıra: 52 baytlık kayıtları kararlı sıralamayla taşımak yerine (anahtar, dizin) çiftleri sıralanır
             // (eşit derinlikte ekleme sırası korunur: dizin alt 32 bitte); kayıtlar çıktıya bir kez kopyalanır
             self.draw_idx.clear();
+            if self.scene.is_some() {
+                // sahnede yalnız dünya ve sahnenin kişileri görünür
+                let mut list = std::mem::take(&mut self.draw_tmp);
+                list.retain(|(_, r)| {
+                    r[0] == D_STATIC || r[0] == D_VEHICLE || r[0] == D_HUMAN && r[1] >= 5.0 && !self.scene_has_npc(r[1] as u8 - 4)
+                });
+                list.extend(self.scene_actors());
+                self.draw_tmp = list;
+            }
             for (i, (y, _)) in self.draw_tmp.iter().enumerate() {
                 let b = y.to_bits();
                 let key = if b & 0x8000_0000 != 0 { !b } else { b | 0x8000_0000 };

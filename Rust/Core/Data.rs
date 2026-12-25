@@ -789,13 +789,29 @@ pub const SPECIES: &[Species] = &[
     sp!("dockbrute", "Rıhtım Canavarı", Tank, "harbor", 1.45, 1.35, 0.95, 1.7),
 ];
 
-/// V17: bölge başına iki imza yaratık kalır (oyuncu her bölgede az ama akılda kalan düşman görür); kalkanlar artık
-/// doğmaz, kayıt/ağ biçimi bozulmasın diye tabloda durur
-pub const RETIRED_SPECIES: &[&str] = &["shroom", "crawler", "ashwraith", "biker", "witch", "dockbrute"];
+/// Destekçi yaratık: tek başına zayıf bir tehdittir, yanındakileri güçlendirir; önce o indirilir
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
+pub enum Aid {
+    /// yaralı arkadaşını iyileştirir
+    Heal,
+    /// çevresindekilere kalkan verir (ağır vuruş kırar)
+    Guard,
+    /// çığlığıyla iki koşucu çağırır
+    Call,
+    /// çevresindekileri öfkelendirir: hızlanır, sert vururlar
+    Rage,
+}
 
-/// Tür hâlâ doğuyor mu
-pub fn species_active(s: &Species) -> bool {
-    !RETIRED_SPECIES.contains(&s.id)
+/// Her bölgenin iki imza yaratığı ve seyrek görülen bir destekçisi vardır
+pub fn aid(s: &Species) -> Option<Aid> {
+    Some(match s.id {
+        "shroom" | "witch" => Aid::Heal,
+        "ashwraith" | "dockbrute" => Aid::Guard,
+        "crawler" => Aid::Call,
+        "biker" => Aid::Rage,
+        _ => return None,
+    })
 }
 
 /// zombinin tür çarpanları (species 0: klasik zombi)

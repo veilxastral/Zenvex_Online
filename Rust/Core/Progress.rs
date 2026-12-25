@@ -386,6 +386,8 @@ pub struct Progress {
     pub caravan_bought: Vec<(i64, u8, u16, u32)>,
     /// balıkçılık: olta, yem, sepet, albüm ve yemek etkisi
     pub fish: crate::fishing::FishBook,
+    /// görülen oyun içi sahneler (scene::ALBUM adları)
+    pub scenes: Vec<String>,
     /// V9: etkinlik puanı sayaçları (istemci farkları sunucuya yollar)
     pub ev: EventStats,
     /// V15: son kayıttaki konum (dünya pikseli); oyuna yeniden girince (uygulama kapanıp açılsa da) buradan devam edilir
@@ -564,6 +566,7 @@ impl Default for Progress {
             benches: Vec::new(),
             caravan_bought: Vec::new(),
             fish: Default::default(),
+            scenes: Vec::new(),
             ev: EventStats::default(),
             last_pos: None,
         };

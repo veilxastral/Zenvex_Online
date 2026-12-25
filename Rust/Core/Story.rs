@@ -3,7 +3,7 @@
 #[allow(unused_imports)]
 use crate::Hyp;
 use crate::data::{self, ZKind};
-use crate::game::{Event, Game};
+use crate::game::{Event, Game, ZState};
 use crate::world::{self, Zone};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -635,6 +635,11 @@ impl Game {
     }
 
     fn story_goals(&mut self) {
+        // Titan ilk kez görülünce
+        let (px, py) = (self.player.x, self.player.y);
+        if !self.player.dead && self.player.vehicle.is_none() && self.zombies.iter().any(|z| z.boss && z.state != ZState::Dead && (z.x - px).hyp(z.y - py) < 760.0) {
+            self.play_scene("titan", false);
+        }
         for which in 0..2u8 {
             let (idx, on, n) = self.story_slot(which);
             let Some(q) = chain(which).get(idx) else { continue };
@@ -648,6 +653,9 @@ impl Game {
                     if (self.player.x - lx).hyp(self.player.y - ly) < (l.r + 1.5) * world::TILE {
                         self.story_set(which, idx, true, q.count);
                         self.story_ready(q);
+                        if id == "tree" {
+                            self.play_scene("fısıltı", false);
+                        }
                     }
                 }
                 Goal::Wear if self.armor_worn() >= q.count => {

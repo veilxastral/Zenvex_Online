@@ -244,7 +244,7 @@ kışın buz deliğinden, *Fırtına Yayını* yalnız fırtınada. Balıktan ba
 
 **Kontrol değişmez:** sol çubuk yürür, sağ çubuk saldırır, takla tuşu vardır. İki yenilik:
 
-- **Ağır vuruş:** sağ çubuğu 0,4 saniye tutup bırak. Kalkanı kırar, düşmanı devirir.
+- **Ağır vuruş:** parmağını saldırı çubuğunda 0,4 saniye beklet (ayağının dibinde halka kapanır), sonra bir yöne it. Kalkanı kırar, düşmanı devirir. Çubuğu itili tutmak bugünkü gibi arka arkaya vurur.
 - **Tam zamanında takla:** vuruş anında yuvarlanırsan dünya 0,25 saniye yavaşlar ve sonraki vuruşun kritik olur.
 
 **Her silah ailesinin tek cümlelik kimliği vardır:** bıçak ve katana arkadan, balta kalkana, çekiç kalabalığa, tırpan geniş yaya, tabanca kaçarken, tüfek sabitken,

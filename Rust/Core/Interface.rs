@@ -238,6 +238,7 @@ impl Game {
                         "stats": stats, "hp": d.map_or(0.0, |d| d.hp), "dead": d.map_or(0.0, |d| d.dead_t) })
             }
             "fishing" => self.fishing_json(),
+            "scenes" => json!({ "list": crate::scene::ALBUM.iter().map(|(id, title)| json!({ "id": id, "title": title, "seen": g.scenes.iter().any(|s| s == id) })).collect::<Vec<_>>() }),
             "cheat" => {
                 let items: Vec<Value> = ITEMS.iter().filter(|d| d.kind != ItemKind::Currency && data::item_in_game(d.id))
                     .map(|d| json!([d.id, d.name, format!("{:?}", d.kind), d.rarity as u8])).collect();
@@ -542,6 +543,23 @@ impl Game {
         }
         let res: Result<String, String> = match cmd {
             "fish" => self.fishing_command(&v),
+            // oyuna ilk giriş, atlama, albümden izleme
+            "scene" => {
+                match v["do"].as_str().unwrap_or("") {
+                    "enter" if self.progress.level == 1 && self.progress.story.main == 0 => {
+                        self.play_scene("uyanış", false);
+                    }
+                    "skip" => self.skip_scene(),
+                    "watch" => {
+                        let name = v["name"].as_str().unwrap_or("").to_string();
+                        if self.progress.scenes.contains(&name) {
+                            self.play_scene(&name, true);
+                        }
+                    }
+                    _ => {}
+                }
+                Ok(String::new())
+            }
             "equip" => self.progress.equip_slot(int("slot")).map(|n| format!("{n} kuşanıldı")).map_err(String::from),
             "unequip" => self.progress.unequip(v["slot"].as_str().unwrap_or("")).map(|_| "Çıkarıldı".into()).map_err(String::from),
             "use" => self.use_slot(int("slot")),

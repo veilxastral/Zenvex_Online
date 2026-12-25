@@ -659,6 +659,17 @@ impl Game {
         if z.state == ZState::Dead {
             return;
         }
+        // destekçinin kalkanı hasarın üçte ikisini tutar; ağır vuruş kalkanı kırar
+        let dmg = if z.guard_t > 0.0 && by_player {
+            if stun {
+                z.guard_t = 0.0;
+                dmg
+            } else {
+                dmg * 0.34
+            }
+        } else {
+            dmg
+        };
         z.hp -= dmg;
         z.flash_t = 0.1;
         z.bar_t = 3.0;
@@ -1031,6 +1042,9 @@ pub(crate) mod zombies {
                 ret: false,
                 dog_aggro: 0.0,
                 species: 0,
+                guard_t: 0.0,
+                fury_t: 0.0,
+                aid_cd: 3.0,
             }
         }
 
@@ -1053,14 +1067,19 @@ pub(crate) mod zombies {
         /// iki ayrı görünüş olmasın), yoksa yürüyen/koşan zombi %40 bölgenin rastgele bir türü olur
         fn pick_species(&mut self, x: f32, y: f32, kind: ZKind) -> u8 {
             let area = crate::areas::AREAS[crate::areas::area_at(x, y)].id;
+            // dokuzda bir destekçi doğar
+            let support = matches!(kind, ZKind::Walker | ZKind::Runner) && self.rng.chance(0.11);
             let list: Vec<u8> = crate::data::SPECIES
                 .iter()
                 .enumerate()
-                .filter(|(_, s)| s.area == area && crate::data::species_active(s))
+                .filter(|(_, s)| s.area == area && crate::data::aid(s).is_some() == support)
                 .map(|(i, _)| i as u8 + 1)
                 .collect();
             if list.is_empty() {
                 return 0;
+            }
+            if support {
+                return list[0];
             }
             let same: Vec<u8> = list.iter().copied().filter(|&s| crate::data::species(s).unwrap().base == kind).collect();
             if !same.is_empty() {
@@ -1185,6 +1204,77 @@ pub(crate) mod zombies {
             z.safe() || z == Zone::Wall
         }
 
+        /// Destekçiler: savaşta olan arkadaşına yardım eder; her yardım bir çizgiyle görünür
+        fn support_zombies(&mut self, dt: f32) {
+            use crate::data::{aid, species, Aid};
+            const REACH: f32 = 340.0;
+            for z in self.zombies.iter_mut() {
+                z.guard_t = (z.guard_t - dt).max(0.0);
+                z.fury_t = (z.fury_t - dt).max(0.0);
+            }
+            for i in 0..self.zombies.len() {
+                let z = &mut self.zombies[i];
+                let Some(kind) = species(z.species).and_then(aid) else { continue };
+                if !matches!(z.state, ZState::Chase | ZState::Attack) {
+                    continue;
+                }
+                z.aid_cd -= dt;
+                if z.aid_cd > 0.0 {
+                    continue;
+                }
+                z.aid_cd = 1.0; // yardım edecek kimse yoksa birazdan yine bakar
+                let (x, y, level) = (z.x, z.y, z.level);
+                if kind == Aid::Call {
+                    self.zombies[i].aid_cd = 14.0;
+                    for side in [-1.0f32, 1.0] {
+                        let a = self.rng.range(0.0, TAU);
+                        let (nx, ny) = (x + side * 240.0 + a.cos() * 60.0, y + a.sin() * 120.0);
+                        let mut c = self.make_zombie(ZKind::Runner, level, nx, ny);
+                        c.state = ZState::Chase;
+                        c.anim = Z_WALK;
+                        self.zombies.push(c);
+                        self.events.push(Event::Aid { x, y, tx: nx, ty: ny, k: kind as u8 });
+                    }
+                    continue;
+                }
+                let mut left = if kind == Aid::Heal { 1 } else { 3 };
+                // en yaralı (iyileştiren) ya da en yakın arkadaşlar
+                let mut near: Vec<(usize, f32)> = (0..self.zombies.len())
+                    .filter(|&j| j != i)
+                    .filter_map(|j| {
+                        let o = &self.zombies[j];
+                        let d = (o.x - x).hyp(o.y - y);
+                        let fit = o.state != ZState::Dead && !o.boss && d < REACH && species(o.species).and_then(aid).is_none();
+                        let need = match kind {
+                            Aid::Heal => o.hp < o.max_hp * 0.8,
+                            Aid::Guard => o.guard_t <= 0.0,
+                            _ => o.fury_t <= 0.0,
+                        };
+                        (fit && need).then_some((j, if kind == Aid::Heal { o.hp / o.max_hp } else { d }))
+                    })
+                    .collect();
+                near.sort_by(|a, b| a.1.total_cmp(&b.1));
+                for (j, _) in near {
+                    if left == 0 {
+                        break;
+                    }
+                    left -= 1;
+                    let o = &mut self.zombies[j];
+                    match kind {
+                        Aid::Heal => {
+                            o.hp = (o.hp + o.max_hp * 0.3).min(o.max_hp);
+                            o.bar_t = 3.0;
+                        }
+                        Aid::Guard => o.guard_t = 6.0,
+                        _ => o.fury_t = 6.0,
+                    }
+                    let (tx, ty) = (o.x, o.y);
+                    self.zombies[i].aid_cd = if kind == Aid::Heal { 5.0 } else { 9.0 };
+                    self.events.push(Event::Aid { x, y, tx, ty, k: kind as u8 });
+                }
+            }
+        }
+
         pub fn update_zombies(&mut self, dt: f32) {
             if self.net == 2 {
                 // istemci: son anlık görüntüden hızla ileri tahmin (en çok 0.35 sn), tahmin edilen noktaya yumuşak takip.
@@ -1230,6 +1320,7 @@ pub(crate) mod zombies {
             let n = self.zombies.len();
             // birbirini itme (ızgarayla: komşu hücreler; eskiden her çift karşılaştırılıyordu, 10 bin yaratıkta kare başına 50 milyon)
             self.separate_zombies();
+            self.support_zombies(dt);
             let mut spawn_puddles: Vec<(f32, f32)> = Vec::new();
             let mut summons: Vec<(f32, f32)> = Vec::new();
             let mut shockwaves: Vec<(f32, f32)> = Vec::new();
@@ -1503,7 +1594,7 @@ pub(crate) mod zombies {
                             z.hit_done = false;
                             z.dir = dir_from_vec(dx, dy);
                         } else if dist >= reach * 0.8 {
-                            let mut sp = def.chase * sp_speed * if z.enraged { 1.4 } else { 1.0 };
+                            let mut sp = def.chase * sp_speed * if z.enraged { 1.4 } else if z.fury_t > 0.0 { 1.3 } else { 1.0 };
                             if z.kind == ZKind::Runner && dist < 260.0 {
                                 sp *= 1.35; // atılma
                             }
@@ -1538,7 +1629,7 @@ pub(crate) mod zombies {
                             z.hit_done = true;
                             let (fx, fy) = dir_vec(z.dir);
                             let facing = (dx * fx + dy * fy) / dist.max(1e-3);
-                            let lvl_dmg = (def.dmg + def.dmg_lv * z.level as f32) * ZOMBIE_DMG_MULT * sp_dmg;
+                            let lvl_dmg = (def.dmg + def.dmg_lv * z.level as f32) * ZOMBIE_DMG_MULT * sp_dmg * if z.fury_t > 0.0 { 1.25 } else { 1.0 };
                             match z.kind {
                                 ZKind::Tank => {
                                     slams.push((z.x + fx * 40.0, z.y + fy * 40.0, m(2.0), lvl_dmg));
@@ -2083,6 +2174,29 @@ mod tests {
         let (light, heavy) = (strike(false), strike(true));
         assert!(light > 0.0, "{light}");
         assert!(heavy > light * 1.6, "{light} {heavy}");
+    }
+
+    #[test]
+    fn supporters_help_and_a_heavy_blow_breaks_the_shield() {
+        let mut g = arena();
+        let (x, y) = (g.player.x, g.player.y);
+        g.player.god = true;
+        let guard = crate::data::SPECIES.iter().position(|s| s.id == "ashwraith").unwrap() as u8 + 1;
+        g.spawn_zombie_at(ZKind::Walker, 5, x + 200.0, y);
+        let z = g.make_species(guard, 5, x + 260.0, y);
+        g.zombies.push(z);
+        for z in g.zombies.iter_mut() {
+            z.state = ZState::Chase;
+        }
+        for _ in 0..60 * 4 {
+            g.step(1.0 / 60.0, Input::default());
+        }
+        assert!(g.zombies[0].guard_t > 0.0);
+        let hp = g.zombies[0].hp;
+        g.hurt_zombie(0, 10.0, false, 1.0, 0.0, false, true);
+        assert!((hp - g.zombies[0].hp - 3.4).abs() < 0.01);
+        g.hurt_zombie(0, 10.0, false, 1.0, 0.0, true, true);
+        assert!(g.zombies[0].guard_t == 0.0);
     }
 
     #[test]
