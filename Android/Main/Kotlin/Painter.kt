@@ -236,7 +236,8 @@ class Painter {
 
     private fun ink(ink: Ink) {
         val g = ink.gradient
-        put(faded(ink.color)); put(if (ink.add) 1 else 0)
+        // geçişte boyanın yalnız saydamlığı sayılır, renk geçişten gelir
+        put(faded(if (g == null) ink.color else ink.color or 0xFFFFFF)); put(if (ink.add) 1 else 0)
         if (g == null) { put(0); return }
         put(if (g.round) 2 else 1); put(g.a); put(g.b); put(g.c); put(g.d)
         put(g.colors.size)
