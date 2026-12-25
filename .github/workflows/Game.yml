@@ -148,7 +148,7 @@ jobs:
         with: { gradle-version: "${{ env.GRADLE }}" }
       - run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
-          cd Android && gradle lintDebug -x cargoBuild --console=plain
+          cd Android && gradle lintDebug -x cargoBuild --console=plain || { cat build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/*.txt; exit 1; }
 
   # Telefona inecek APK: küçültülmüş, imzalı, dört işlemci türü
   apk:

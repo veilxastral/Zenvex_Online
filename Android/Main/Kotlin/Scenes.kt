@@ -4,7 +4,6 @@ import com.zenvex.online.game.quiet
 import android.graphics.Bitmap
 import android.graphics.RuntimeShader
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -902,7 +901,7 @@ fun CodeLogo(height: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier)
  * gürültüyle akan alev (kara cisim renk rampası), kıvrılarak yükselen duman ve sürüklenen sis. Daha eski cihazlarda ve
  * gölgelendirici derlenemezse sahne eski yol çizimine döner (bkz. [SceneShaders.create]).
  */
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@android.annotation.SuppressLint("NewApi") // tek üretim yeri create(): sürümü orada denetler, eskisinde null döner
 class SceneShaders private constructor() {
     private val sky = RuntimeShader(NOISE + SKY)
     private val fires = List(8) { RuntimeShader(NOISE + FIRE) }
