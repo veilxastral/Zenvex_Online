@@ -42,13 +42,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: "24", cpu: x86, image: google_apis, n: s1 }
-          - { api: "25", cpu: x86_64, image: google_apis, n: s1 }
-          - { api: "26", cpu: x86, image: google_apis, n: s1 }
-          - { api: "26", cpu: x86, image: google_apis, n: s2 }
-          - { api: "27", cpu: x86, image: google_apis, n: s1 }
-          - { api: "27", cpu: x86, image: google_apis, n: s2 }
-          - { api: "28", cpu: x86_64, image: google_apis, n: s1 }
+          - { api: "24", cpu: x86, image: google_apis, n: t1 }
+          - { api: "24", cpu: x86, image: google_apis, n: t2 }
+          - { api: "24", cpu: x86, image: google_apis, n: t3 }
+          - { api: "25", cpu: x86_64, image: google_apis, n: t1 }
+          - { api: "26", cpu: x86, image: google_apis, n: t1 }
+          - { api: "26", cpu: x86, image: google_apis, n: t2 }
+          - { api: "27", cpu: x86, image: google_apis, n: t1 }
+          - { api: "27", cpu: x86, image: google_apis, n: t2 }
     env: { API: "${{ matrix.api }}", CPU: "${{ matrix.cpu }}", MEMORY: "4096", IMAGE: "${{ matrix.image }}" }
     steps:
       - uses: actions/checkout@v7

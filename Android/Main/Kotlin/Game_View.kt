@@ -93,8 +93,8 @@ object Frames {
      * Yüzey bırakılmadan önce sistemin çizim iş parçacığını bitirir. Tuvali geri vermek karenin bittiği anlamına gelmez: kare arkada
      * çizilirken yüzey silinirse uygulama kapanabiliyor. Boş bir yüzeye tuval açmak aynı sıraya girer ve sıranın boşalmasını bekler.
      *
-     * Android 7-8'de yüzeye bağlı çizici kendiliğinden kapanmıyor; yüzey sonradan bellekten silinirken uygulamayı kapatıyordu. Orada
-     * çizici burada açıkça kapatılır (kapatma da sıranın boşalmasını bekler).
+     * Android 7-8'de yüzeye bağlı çizici kendiliğinden kapanmıyor ve açık kalan tuval uygulamayı kapatıyor. Orada boş yüzey açılmaz,
+     * çizicinin kendisi kapatılır (kapatma da sıranın boşalmasını bekler).
      */
     fun finish(used: android.view.Surface) {
         try {
@@ -443,6 +443,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     override fun surfaceCreated(h: SurfaceHolder) {
         running = true
+        // Android 7-8 çiziciyi yüzeye sonradan bağlar; arada sistem yüzeyi (bu iş parçacığında) değiştirirse silinmiş yüzeye çizip
+        // kapanıyordu. İlk kareyi burada çizmek bağlanmayı şimdi bitirir.
+        if (Build.VERSION.SDK_INT < 28) try { lockCanvas()?.let { it.drawColor(0xFF000000.toInt()); unlockCanvas(it) } }
+        catch (e: Exception) { android.util.Log.w("zenvex", "ilk kare çizilemedi", e) }
         post { applyResolution() }
         thread = Thread(::loop, "zenvex-render").also { it.priority = Thread.MAX_PRIORITY; it.start() }
     }
