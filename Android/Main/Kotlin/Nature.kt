@@ -246,7 +246,7 @@ class Nature {
             val stays = if (snow > 0.5f) 0.3f else 40f
             if (f.rest && f.life > stays || abs(f.x - camX) > 1600f || abs(f.y - camY) > 1100f) spare += f else leaves[w++] = f
         }
-        while (leaves.size > w) leaves.removeLast()
+        while (leaves.size > w) leaves.removeAt(leaves.size - 1)
     }
     /** Karenin sonunda: bu karede görünen ağaç sayısı bir sonraki karenin kopuşlarına kalır */
     private var seen = 0
