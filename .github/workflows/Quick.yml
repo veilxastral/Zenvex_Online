@@ -10,7 +10,7 @@ jobs:
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           mkdir -p Results
-          gh run download 51849510155 -R veilxastral/Zenvex_Online -p 'shots-*' -D All
+          gh run download 51849519350 -R veilxastral/Zenvex_Online -p 'shots-*' -D All
           python3 -m pip install -q pillow
           python3 - <<'PY'
           import glob, os
@@ -22,4 +22,4 @@ jobs:
           PY
           find Results -name '*.jpg' | wc -l; du -sh Results
           git config user.name ci; git config user.email ci@users.noreply.github.com
-          git checkout --orphan Probe_Shots; git rm -rqf --cached . ; git add -f --sparse Results; git commit -qm Shots; git push -qf origin Probe_Shots
+          git checkout --orphan Probe_Shots; git rm -rqf --cached . ; git rm -rqf --cached . ; git add -f --sparse Results; git commit -qm Shots; git push -qf origin Probe_Shots
