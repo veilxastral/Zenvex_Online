@@ -34,23 +34,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: Package/ }
 
-  before:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { api: "24", cpu: x86, image: google_apis, n: o1 }
-          - { api: "37.0", cpu: x86_64, image: google_apis, n: o1 }
-    env: { API: "${{ matrix.api }}", CPU: "${{ matrix.cpu }}", MEMORY: "4096", IMAGE: "${{ matrix.image }}" }
-    steps:
-      - uses: actions/checkout@v7
-        with: { sparse-checkout: Tools }
-      - env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh run download 51696251699 -R veilxastral/Zenvex_Online -n apk -D Package
-      - run: python3 Tools/Loop.py "$(ls Package/*.apk | head -1)" 12
-
   after:
     needs: build
     runs-on: ubuntu-latest
@@ -59,16 +42,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: "24", cpu: x86, image: google_apis, n: n1 }
-          - { api: "24", cpu: x86, image: google_apis, n: n2 }
-          - { api: "25", cpu: x86_64, image: google_apis, n: n1 }
-          - { api: "26", cpu: x86, image: google_apis, n: n1 }
-          - { api: "28", cpu: x86_64, image: google_apis, n: n1 }
-          - { api: "34", cpu: x86_64, image: google_apis, n: n1 }
-          - { api: "35", cpu: x86_64, image: google_apis, n: n1 }
-          - { api: "37.0", cpu: x86_64, image: google_apis, n: n1 }
-          - { api: "37.0", cpu: x86_64, image: google_apis, n: n2 }
-          - { api: "37.2", cpu: x86_64, image: google_apis_ps16k, n: n1 }
+          - { api: "24", cpu: x86, image: google_apis, n: r1 }
+          - { api: "24", cpu: x86, image: google_apis, n: r2 }
+          - { api: "24", cpu: x86, image: google_apis, n: r3 }
+          - { api: "25", cpu: x86_64, image: google_apis, n: r1 }
+          - { api: "25", cpu: x86_64, image: google_apis, n: r2 }
+          - { api: "26", cpu: x86, image: google_apis, n: r1 }
+          - { api: "27", cpu: x86, image: google_apis, n: r1 }
+          - { api: "37.0", cpu: x86_64, image: google_apis, n: r1 }
     env: { API: "${{ matrix.api }}", CPU: "${{ matrix.cpu }}", MEMORY: "4096", IMAGE: "${{ matrix.image }}" }
     steps:
       - uses: actions/checkout@v7

@@ -46,6 +46,8 @@ for k in range(int(sys.argv[2])):
 g = E.adb("logcat", "-d", "-v", "time", *E.gunluk("main", "system", "crash"), t=120).splitlines()
 for i, s in enumerate(g):
     if "Fatal signal" in s or "FATAL EXCEPTION" in s: yaz("HATA " + s[:200])
+for s in g:
+    if "zapat" in s or "kapatılamadı" in s or "zenvex  " in s: yaz("NOT " + s[:200])
 n = 0
 for s in g:
     if "/DEBUG" in s and (" pc " in s or "signal " in s or "name:" in s) and n < 60: yaz(s[18:200]); n += 1
