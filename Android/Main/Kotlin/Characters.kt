@@ -1,14 +1,11 @@
 package com.zenvex.online.ui
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,12 +13,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -50,16 +44,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -68,7 +59,6 @@ import androidx.compose.ui.unit.sp
 import com.zenvex.online.game.Account
 import com.zenvex.online.game.GameSession
 import com.zenvex.online.game.Mode
-import com.zenvex.online.game.Session
 import com.zenvex.online.net.Backend
 import kotlin.math.PI
 import kotlin.math.cos
@@ -77,238 +67,176 @@ import kotlin.math.sin
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Nadirlik rengi ve adı (karakter kartları) */
+/** Kahramanların renkleri (kaplama nadirliğinde de kullanılır) */
 val RARITY_COL = listOf(Color(0xFFB8C0C8), Color(0xFF5AA8FF), Color(0xFFC07AFF), Color(0xFFFFB43A))
-val RARITY_TR = listOf("Sıradan", "Nadir", "Destansı", "Efsanevi")
 
 /**
- * Kart açma: önce son durum sunucuya kaydedilir, zarı sunucu atar (zx_char_pull), sonuç oyuna uygulanır ve kaydedilir.
- * [done] çıkan karakterlerin sırası ve elmas karşılığıyla çağrılır.
+ * Kahraman ekranı: solda dört kahraman, ortada seçilenin büyük duruşu, sağda gücü ya da kendi hikâyesi.
+ * Kahramanlar seviyeyle kampa katılır, onlarla oynandıkça gelişir. [watch]: oyundaysa biten bölümü yeniden izletir.
  */
-object CharPull {
-    @Volatile var busy = false
-    fun pull(count: Int, done: (results: List<Int>, gems: Int) -> Unit) {
-        if (busy) return
-        if (!Account.loggedIn || Session.sid.isEmpty()) { Toaster.show("Kart açmak için çevrimiçi olmalısın", false); return }
-        busy = true
-        GameSession.save(cloud = true) { ok ->
-            if (!ok) { busy = false; Toaster.show(if (com.zenvex.online.game.Mode.online) "Sunucuya ulaşılamadı" else "Kayıt yazılamadı, yeniden dene", false); return@save }
-            Backend.rpc("zx_char_pull", Account.authJson().put("p_sid", Session.sid).put("p_count", count)) { r ->
-                r.onSuccess { s ->
-                    val o = JSONObject(s)
-                    val res = o.optJSONArray("results") ?: JSONArray()
-                    GameSession.cmdNoSave("char_apply", "results" to res, "gems" to o.optInt("gems"), "cost" to o.optInt("cost"))
-                    GameSession.save(cloud = true)
-                    done(List(res.length()) { res.getInt(it) }, o.optInt("gems"))
-                }.onFailure { Toaster.show(it.message ?: "Kart açılamadı", false) }
-                busy = false
-            }
-        }
-    }
-}
-
 @Composable
-fun CharactersScreen(close: () -> Unit) {
+fun CharactersScreen(close: () -> Unit, watch: (() -> Unit)? = null) {
     var tick by remember { mutableIntStateOf(0) }
     val data = remember(tick) { GameSession.ui("characters") }
-    var reveal by remember { mutableStateOf<Pair<List<Int>, Int>?>(null) }
-    CharactersView(data, { tick++ }, close,
-        pull = { n -> CharPull.pull(n) { r, g -> reveal = r to g; tick++ } })
-    reveal?.let { (r, g) -> CardReveal(r, g, data) { reveal = null } }
-}
-
-@Composable
-internal fun CharactersView(data: JSONObject, changed: () -> Unit, close: () -> Unit, pull: (Int) -> Unit) {
     val chars = data.optJSONArray("chars").objs()
     var sel by remember { mutableIntStateOf(chars.indexOfFirst { it.optBoolean("selected") }.coerceAtLeast(0)) }
-    var odds by remember { mutableStateOf(false) }
+    var tab by remember { mutableIntStateOf(0) }
+    val c = chars.getOrNull(sel) ?: return
     val t = rememberTime()
-    ScreenFrame("Karakterler", "profile", close, right = {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon("coin", 20.dp, Px.Clan); PT(" ${fmtMoney(data.optLong("gold"))}", 15.sp, Px.Clan)
-            Spacer(Modifier.width(10.dp))
-            Icon("gem", 20.dp, Color(0xFF7FE0FF)); PT(" ${fmtL(data.optLong("gems"))}", 15.sp, Color(0xFF7FE0FF))
-        }
-    }, bg = if (UiArt.has(LocalContext.current, "char_bg")) "char_bg" else null) {
+    ScreenFrame("Kahramanlar", "profile", close, bg = if (UiArt.has(LocalContext.current, "char_bg")) "char_bg" else null) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            // sol: dört karakter kartı (kilitliler silüet)
-            Column(Modifier.width(430.dp).fillMaxHeight()) {
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    chars.forEachIndexed { i, c -> CharCard(c, i, i == sel, t, Modifier.weight(1f).fillMaxHeight()) { sel = i } }
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PxButton("1 Kart · ${fmtL(data.optLong("pull_one"))}", Modifier.weight(1f), Px.Blue, icon = "coin", size = 14.sp, height = 42.dp,
-                        enabled = data.optLong("gold") >= data.optLong("pull_one") && !CharPull.busy) { pull(1) }
-                    PxButton("10 Kart · ${fmtL(data.optLong("pull_ten"))}", Modifier.weight(1.2f), Px.Orange, icon = "coin", size = 14.sp, height = 42.dp,
-                        enabled = data.optLong("gold") >= data.optLong("pull_ten") && !CharPull.busy) { pull(10) }
-                    PxIcon("info", size = 42.dp) { odds = true }
-                }
-                PT("10'luk açılış %20 indirimli ve en az bir Nadir garantili.", 11.sp, Px.Sub)
+            Column(Modifier.width(92.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                chars.forEachIndexed { i, h -> HeroTile(h, i, i == sel, t, Modifier.weight(1f).fillMaxWidth()) { sel = i } }
             }
-            // sağ: seçili karakterin ayrıntısı
-            chars.getOrNull(sel)?.let { c -> CharDetail(c, sel, changed, Modifier.weight(1f).fillMaxHeight()) }
+            HeroStage(c, sel, t, Modifier.weight(1f).fillMaxHeight()) { tick++ }
+            Column(Modifier.weight(1.35f).fillMaxHeight()) {
+                PxTabs(listOf("Güç", "Hikâye"), tab, Modifier.fillMaxWidth()) { tab = it }
+                Spacer(Modifier.height(6.dp))
+                Column(Modifier.weight(1f).fillMaxWidth().pxPanel().padding(10.dp).verticalScroll(rememberScrollState())) {
+                    if (tab == 0) HeroPower(c, sel) { tick++ } else HeroTale(c, watch)
+                }
+            }
         }
-    }
-    if (odds) PxDialog("Olasılıklar", { odds = false }, width = 420.dp) {
-        val o = data.optJSONArray("odds"); val g = data.optJSONArray("dupe_gems")
-        for (i in 0 until 4) Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(14.dp).background(RARITY_COL[i]))
-            Spacer(Modifier.width(8.dp))
-            PT("${RARITY_TR[i]} · ${chars.getOrNull(i)?.optString("name") ?: ""}", 15.sp, RARITY_COL[i], Modifier.weight(1f))
-            PT("%${o?.optInt(i)}", 15.sp)
-        }
-        Spacer(Modifier.height(6.dp))
-        PT("İlk kart karakteri açar, her 25 kart 1 seviye (en çok 10). En üst seviyedeki karakterin kartı elmasa döner: " +
-            (0 until 4).joinToString(", ") { "${RARITY_TR[it]} ${g?.optInt(it)}" } + " elmas.", 13.sp, Px.Sub, maxLines = 4)
     }
 }
 
-/** Kart: karakter görseli (char_<id>_card) ya da kahraman silüeti; kilitliyse karanlık + kilit; nadirlik renginde kenar */
 @Composable
-private fun CharCard(c: JSONObject, index: Int, selected: Boolean, t: Float, modifier: Modifier, onClick: () -> Unit) {
-    val r = c.optInt("rarity").coerceIn(0, 3)
-    val col = RARITY_COL[r]
+private fun HeroTile(c: JSONObject, index: Int, selected: Boolean, t: Float, modifier: Modifier, onClick: () -> Unit) {
+    val col = RARITY_COL[index]
     val locked = !c.optBoolean("unlocked")
-    Box(modifier.clip(RoundedCornerShape(6.dp)).background(Brush.verticalGradient(listOf(col.copy(alpha = if (locked) 0.08f else 0.28f), Color(0xF0101014))))
-        .border(if (selected) 3.dp else 1.5.dp, col.copy(alpha = if (selected) 0.6f + 0.4f * sin(t * 3f) else 0.5f), RoundedCornerShape(6.dp))
+    Box(modifier.clip(RoundedCornerShape(6.dp)).background(Brush.verticalGradient(listOf(col.copy(alpha = if (locked) 0.06f else 0.24f), Color(0xF0101014))))
+        .border(if (selected) 3.dp else 1.5.dp, col.copy(alpha = if (selected) 1f else 0.4f), RoundedCornerShape(6.dp))
         .clickable { onClick() }) {
-        val art = "char_${c.optString("id")}_card"
-        if (UiArt.has(LocalContext.current, art)) ArtImage(art, Modifier.fillMaxSize().padding(4.dp), silhouette = locked)
-        else Box(Modifier.fillMaxSize().padding(top = 18.dp, bottom = 40.dp)) { HeroSprite(index, 0, t + r, !locked, actor = "card$index") }
-        if (locked) Icon("lock", 30.dp, Color(0xCCFFFFFF), Modifier.align(Alignment.Center))
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xC0000000)).padding(4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally) {
-            PT(c.optString("name"), 14.sp, col)
-            PT(if (locked) RARITY_TR[r] else "Sv ${c.optInt("level")}", 11.sp, Px.Sub)
+        Box(Modifier.fillMaxSize().padding(top = 2.dp)) { HeroSprite(index, 0, if (selected) t else 0f, !locked, actor = "card$index") }
+        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xC0000000)).padding(horizontal = 5.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            PT(c.optString("name"), 11.sp, col, Modifier.weight(1f))
+            PT(if (locked) "Sv ${c.optInt("join")}" else "${c.optInt("level")}", 11.sp, Px.Sub)
+        }
+    }
+}
+
+/** Seçili kahramanın büyük duruşu: ad, seviye çubuğu ve seçme düğmesi */
+@Composable
+private fun HeroStage(c: JSONObject, i: Int, t: Float, modifier: Modifier, changed: () -> Unit) {
+    val col = RARITY_COL[i]
+    val locked = !c.optBoolean("unlocked")
+    val level = c.optInt("level"); val into = c.optInt("into"); val per = c.optInt("per_level", 25)
+    Column(modifier.pxPanel(Px.PanelDark).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        PT(c.optString("name").uppercase(), 24.sp, col, outline = true)
+        PT(c.optString("class"), 13.sp, Px.Text)
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            // kahramanın kendi renginde, yerden yükselen yumuşak ışık
+            Canvas(Modifier.fillMaxSize()) {
+                val b = 0.20f + 0.04f * sin(t * 1.4f)
+                drawRect(Brush.radialGradient(listOf(col.copy(alpha = b), Color.Transparent), Offset(size.width / 2, size.height * 0.86f), size.width * 0.55f))
+            }
+            val art = "char_${c.optString("id")}_card"
+            if (UiArt.has(LocalContext.current, art)) ArtImage(art, Modifier.fillMaxSize(), silhouette = locked)
+            else HeroSprite(i, 0, t, !locked, actor = "stage$i")
+        }
+        if (locked) PT("${c.optInt("join")}. Seviyede Kampa Katılır", 14.sp, Px.Orange, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
+        else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                PT("Sv $level", 13.sp, col, Modifier.weight(1f))
+                PT(if (level >= 10) "En Üst Seviye" else "$into / $per", 12.sp, Px.Sub)
+            }
+            PxBar(if (level >= 10) 1f else into / per.toFloat(), col, Modifier.fillMaxWidth(), 10.dp)
+            Spacer(Modifier.height(8.dp))
+            if (c.optBoolean("selected")) PT("Seçili", 16.sp, Px.Name)
+            else PxButton("Seç", Modifier.fillMaxWidth(), color = Px.Green, size = 16.sp, height = 44.dp) {
+                val res = GameSession.cmd("select_char", "i" to i); Toaster.show(res.msg, res.ok); changed()
+            }
         }
     }
 }
 
 @Composable
-private fun CharDetail(c: JSONObject, i: Int, changed: () -> Unit, modifier: Modifier) {
-    val r = c.optInt("rarity").coerceIn(0, 3)
-    val col = RARITY_COL[r]
-    val locked = !c.optBoolean("unlocked")
+private fun HeroPower(c: JSONObject, i: Int, changed: () -> Unit) {
+    val col = RARITY_COL[i]
     val lv = c.optInt("level")
-    Column(modifier.pxPanel().padding(12.dp).verticalScroll(rememberScrollState())) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                PT(c.optString("name").uppercase(), 26.sp, col, outline = true)
-                PT("${RARITY_TR[r]} · ${c.optString("class")}", 14.sp, Px.Text)
-            }
-            when {
-                locked -> PT("Kilitli: ilk kartı bul", 14.sp, Px.Orange)
-                c.optBoolean("selected") -> PT("Seçili", 16.sp, Px.Name)
-                else -> PxButton("Seç", color = Px.Green, size = 16.sp, height = 40.dp) {
-                    val res = GameSession.cmd("select_char", "i" to i); Toaster.show(res.msg, res.ok); changed()
-                }
-            }
-        }
-        PT(c.optString("desc"), 13.sp, Px.Sub, maxLines = 3)
-        Spacer(Modifier.height(4.dp))
-        // V20 karakter kimliği: bu seviyedeki değerler (yanında 10. seviyedeki)
-        val st = c.optJSONArray("stats")
-        val stMax = c.optJSONArray("stats_max")
-        if (st != null && st.length() > 0) {
-            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (k in 0 until st.length()) {
-                    val e = st.getJSONArray(k)
-                    val mx = stMax?.optJSONArray(k)?.optString(1).orEmpty()
-                    Row(Modifier.background(Color(0x40000000)).padding(horizontal = 6.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        PT(e.optString(0) + " ", 11.sp, Px.Sub)
-                        PT(e.optString(1), 12.sp, col)
-                        if (lv < 10 && mx.isNotEmpty() && mx != e.optString(1)) PT(" → $mx", 10.sp, Px.Sub)
-                    }
-                }
+    PT(c.optString("desc"), 13.sp, Px.Sub, maxLines = 3)
+    Spacer(Modifier.height(6.dp))
+    Row(Modifier.fillMaxWidth().background(Color(0x332A2040)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon("magic", 26.dp, col)
+        Spacer(Modifier.width(8.dp))
+        Column { PT(c.optString("ability"), 16.sp, Color.White); PT(c.optString("ability_desc"), 12.sp, Px.Sub, maxLines = 2) }
+    }
+    Spacer(Modifier.height(6.dp))
+    // bu seviyedeki değerler, yanında 10. seviyedeki
+    val st = c.optJSONArray("stats"); val top = c.optJSONArray("stats_max")
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (k in 0 until (st?.length() ?: 0)) {
+            val e = st!!.getJSONArray(k)
+            val best = top?.optJSONArray(k)?.optString(1).orEmpty()
+            Row(Modifier.background(Color(0x40000000)).padding(horizontal = 6.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                PT(e.optString(0) + " ", 11.sp, Px.Sub)
+                PT(e.optString(1), 12.sp, col)
+                if (lv < 10 && best.isNotEmpty() && best != e.optString(1)) PT(" → $best", 10.sp, Px.Sub)
             }
         }
-        Spacer(Modifier.height(6.dp))
-        // kart ilerlemesi
-        val cards = c.optInt("cards"); val per = c.optInt("per_level", 25)
-        val into = if (cards == 0) 0 else (cards - 1) % per
-        PT(if (lv >= 10) "En Üst Seviye · Fazla kartlar elmasa döner" else if (locked) "0 Kart" else "Sv $lv → ${lv + 1}: $into / $per kart",
-            13.sp, col)
-        PxBar(if (lv >= 10) 1f else into / per.toFloat(), col, Modifier.fillMaxWidth(), 10.dp)
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth().background(Color(0x332A2040)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon("magic", 26.dp, col)
-            Spacer(Modifier.width(8.dp))
-            Column { PT(c.optString("ability"), 16.sp, Color.White); PT(c.optString("ability_desc"), 12.sp, Px.Sub, maxLines = 2) }
-        }
-        // günlük karakter görevi
+    }
+    if (c.optBoolean("unlocked")) {
         val d = c.optJSONObject("daily") ?: JSONObject()
+        val kills = d.optInt("kills"); val goal = d.optInt("goal", 1)
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth().background(Px.Row).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon("quest", 24.dp, Px.Clan)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                PT("Günlük Görev: ${c.optString("name")} ile ${d.optInt("goal")} zombi öldür", 13.sp, Px.Text, maxLines = 2)
-                PxBar(d.optInt("kills") / d.optInt("goal", 1).toFloat(), Px.Clan, Modifier.fillMaxWidth(), 8.dp)
+                PT("Bugün ${c.optString("name")} ile $goal zombi öldür", 13.sp, Px.Text, maxLines = 2)
+                PxBar(kills / goal.toFloat(), Px.Clan, Modifier.fillMaxWidth(), 8.dp)
             }
             Spacer(Modifier.width(8.dp))
             when {
                 d.optBoolean("claimed") -> PT("Alındı", 13.sp, Px.Name)
-                d.optInt("kills") >= d.optInt("goal", 40) -> PxButton("1 Kart Al", color = Px.Orange, size = 13.sp, height = 34.dp) {
+                kills >= goal -> PxButton("+${d.optInt("points")} Gelişim", color = Px.Orange, size = 13.sp, height = 44.dp) {
                     val res = GameSession.cmd("char_daily_claim", "i" to i); Toaster.show(res.msg, res.ok); changed()
                 }
-                else -> PT("${d.optInt("kills")}/${d.optInt("goal")}", 13.sp, Px.Sub)
+                else -> PT("$kills/$goal", 13.sp, Px.Sub)
             }
         }
-        Spacer(Modifier.height(6.dp))
-        val perks = c.optJSONArray("perks")
-        for (k in 0 until (perks?.length() ?: 0)) {
-            val on = k < lv
-            Row(Modifier.fillMaxWidth().padding(vertical = 1.dp).background(if (on) Color(0xFF2E2A3A) else Px.Row).padding(horizontal = 8.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                LevelBadge(k + 1, size = 24.dp)
-                Spacer(Modifier.width(8.dp))
-                PT(perks!!.getString(k), 13.sp, if (on) Px.Text else Px.Sub, Modifier.weight(1f), maxLines = 2)
-                if (on) Icon("check", 16.dp, Px.Name) else Icon("lock", 14.dp, Px.Sub)
-            }
+    }
+    Spacer(Modifier.height(6.dp))
+    val perks = c.optJSONArray("perks")
+    for (k in 0 until (perks?.length() ?: 0)) {
+        val on = k < lv
+        Row(Modifier.fillMaxWidth().padding(vertical = 1.dp).background(if (on) Color(0xFF2E2A3A) else Px.Row).padding(horizontal = 8.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            LevelBadge(k + 1, size = 24.dp)
+            Spacer(Modifier.width(8.dp))
+            PT(perks!!.getString(k), 13.sp, if (on) Px.Text else Px.Sub, Modifier.weight(1f), maxLines = 2)
+            if (on) Icon("check", 16.dp, Px.Name) else Icon("lock", 14.dp, Px.Sub)
         }
     }
 }
 
-/** Kart açılışı: kartlar sırayla düşer, nadirlik renginde ışık sütunu ve parıltılarla döner */
+/** Kahramanın beş bölümü: biten bölümler oyundayken yeniden izlenir, açık olanın hedefi ve ilerlemesi görünür */
 @Composable
-private fun CardReveal(results: List<Int>, gems: Int, data: JSONObject, close: () -> Unit) {
-    val chars = data.optJSONArray("chars").objs()
-    val t = rememberTime()
-    val shown = remember { Animatable(0f) }
-    LaunchedEffect(results) { shown.animateTo(results.size.toFloat(), tween(450 * results.size)) }
-    Box(Modifier.fillMaxSize().background(Color(0xF0050407)).clickable(remember { MutableInteractionSource() }, null) {
-        if (shown.value >= results.size) close()
-    }, contentAlignment = Alignment.Center) {
-        val best = results.maxOrNull() ?: 0
-        Canvas(Modifier.fillMaxSize()) {
-            val c = center
-            for (k in 0 until 14) {
-                val a = (k / 14f) * 2 * PI.toFloat() + t * 0.3f
-                drawLine(RARITY_COL[best].copy(alpha = 0.18f), c, Offset(c.x + cos(a) * size.maxDimension, c.y + sin(a) * size.maxDimension), 30f)
+private fun HeroTale(c: JSONObject, watch: (() -> Unit)?) {
+    PT("Bölümler ${c.optString("name")} seçiliyken ilerler. Hikâyesi biten kahramanın yeteneği %20 daha sık kullanılır ve sana yeni bir unvan kalır.", 12.sp, Px.Sub, maxLines = 3)
+    Spacer(Modifier.height(6.dp))
+    c.optJSONArray("tale").objs().forEachIndexed { k, s ->
+        val done = s.optBoolean("done"); val open = s.optBoolean("open")
+        Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).pxPanel(Px.PanelDark)
+            .then(if (done && watch != null) Modifier.clickable { GameSession.cmdNoSave("scene", "do" to "watch", "name" to s.optString("scene")); watch() } else Modifier)
+            .padding(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PT("${k + 1}. ", 15.sp, Px.Sub, raw = true)
+                PT(if (done || open) s.optString("title") else "Henüz Hatırlamıyor", 15.sp, if (done) Px.Name else if (open) Px.Clan else Px.Sub, Modifier.weight(1f))
+                if (done) Icon(if (watch != null) "play" else "check", 16.dp, Px.Name)
+                else if (!open) PT("Kahraman Sv ${s.optInt("level")}", 12.sp, Px.Sub)
             }
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                results.forEachIndexed { k, r ->
-                    val p = (shown.value - k).coerceIn(0f, 1f)
-                    val c = chars.getOrNull(r) ?: JSONObject()
-                    Box(Modifier.width(if (results.size > 5) 92.dp else 150.dp).aspectRatio(0.72f).graphicsLayer {
-                        alpha = p; rotationY = (1f - p) * 180f; translationY = (1f - p) * -120f; scaleX = 0.6f + 0.4f * p; scaleY = 0.6f + 0.4f * p
-                    }.clip(RoundedCornerShape(6.dp)).background(Brush.verticalGradient(listOf(RARITY_COL[r].copy(alpha = 0.55f), Color(0xFF0E0C12))))
-                        .border(2.dp, RARITY_COL[r], RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
-                        val art = "char_${c.optString("id")}_card"
-                        if (UiArt.has(LocalContext.current, art)) ArtImage(art, Modifier.fillMaxSize().padding(4.dp))
-                        else Box(Modifier.fillMaxSize().padding(bottom = 26.dp)) { HeroSprite(r, 0, t, true, actor = "pull$k") }
-                        PT(c.optString("name"), 12.sp, RARITY_COL[r], Modifier.align(Alignment.BottomCenter).padding(4.dp))
+            if (open) {
+                val n = s.optInt("n"); val goal = s.optInt("goal", 1)
+                PT(s.optString("hint"), 13.sp, Px.Text, maxLines = 2)
+                if (goal > 1) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PxBar(n / goal.toFloat(), Px.Orange, Modifier.weight(1f), 9.dp)
+                        PT("  $n/$goal", 12.sp, Px.Sub, raw = true)
                     }
                 }
-            }
-            Spacer(Modifier.height(14.dp))
-            if (shown.value >= results.size) {
-                PT(if (gems > 0) "+$gems Elmas (en üst seviyedeki karakterlerden)" else "Kartlar karakterlerine eklendi!", 16.sp, Px.Clan)
-                PT("Kapatmak için dokun", 12.sp, Px.Sub)
             }
         }
     }

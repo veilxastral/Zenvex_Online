@@ -407,7 +407,13 @@ mod tests {
         for (name, _) in ALBUM {
             assert!(has(name), "{name}");
         }
-        assert_eq!(ALBUM.len(), scripts().len());
+        for (i, c) in crate::data::CHARACTERS.iter().enumerate() {
+            for k in 1..=crate::hero::TALES[i].len() {
+                assert!(has(&format!("{}_{k}", c.id)), "{} {k}", c.id);
+            }
+        }
+        // kahraman bölümleri kahraman ekranından izlenir
+        assert_eq!(ALBUM.len() + 20, scripts().len());
     }
     use crate::Progress;
 

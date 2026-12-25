@@ -901,7 +901,7 @@ private fun PurchaseConfirm(id: String) {
                         "card" -> {
                             val days = meta.optInt("days")
                             add("$days gün boyunca her gün ${meta.optInt("daily_gems")} Elmas + ${meta.optLong("daily_gold")} Altın")
-                            if (meta.has("daily_items")) add("Her gün ayrıca 1 karakter kartı")
+                            if (meta.has("daily_items")) add("Her gün ayrıca 1 kahraman nişanı")
                             add("Günlük ödül Mağaza > Kartlar'dan alınır; alınmayan ödüller 3 güne kadar birikir. $days gün sonunda kart kendiliğinden biter.")
                         }
                         "pass" -> add("Geçerli sezonun bileti: oynadığın sunucudaki (${GameSession.server.value.title}) karakterinde açılır, sezon bitince sona erer.")

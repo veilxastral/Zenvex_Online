@@ -264,7 +264,7 @@ private fun CardsTab(s: JSONObject, products: Map<String, JSONObject>, now: Long
                     PT(p.optString("title"), 20.sp, Color.White)
                     PT("Anında ${p.optInt("gems")} elmas", 13.sp, GEM)
                     PT("$days gün boyunca her gün ${m.optInt("daily_gems")} elmas + ${fmtL(m.optLong("daily_gold"))} altın" +
-                        (if (m.has("daily_items")) " + karakter kartı" else ""), 12.sp, Px.Text, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
+                        (if (m.has("daily_items")) " + kahraman nişanı" else ""), 12.sp, Px.Text, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
                     if (c != null) {
                         PT("Aktif · ${fmtLeftMs(c.optLong("ends") - now)}", 12.sp, Px.Name)
                         if (c.optBoolean("claimable")) PxButton("Bugünkü Ödülü Al", color = Px.Orange, size = 14.sp, height = 34.dp) { Store.claimCards(changed) }

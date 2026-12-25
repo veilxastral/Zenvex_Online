@@ -534,3 +534,173 @@ sahne sustur
 23.8 söz Yaşlı Silas 3.0 Alışırız. Odun at, evlat. Gece uzun, ama bizim.
 27.4 karart 1 2
 29.8 bitir
+
+# kahraman bölümleri: iki satırlık kısa anlar; bulunduğun yerde oynar
+
+sahne kaan_1
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.9
+0.9  söz Kael 3.5 Sessiz El'de ilk ders buydu: vurmak değil, orada olmamak.
+4.7  söz Kael 3.8 Beni kapıya koydukları gece adımlarımı saydım. Yirmi dokuz.
+8.9  bitir
+
+sahne kaan_2
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.4
+0.9  söz Kael 3.1 Bunun bileğinde siyah bir ip var. Üç düğümlü.
+4.3  söz Kael 3.7 Bizim düğümümüz. Demek onlar da uyandı… yarım kaldılar.
+8.4  bitir
+
+sahne kaan_3
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.8
+0.9  söz Kael 3.6 Tapınağımız bu arenanın altındaydı. Kapı içeriden sürgülü.
+4.8  söz Kael 3.6 Duvarda tek satır kazılı: Emri reddeden Kael haklıydı.
+8.8  bitir
+
+sahne kaan_4
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 8.1
+0.9  söz Kael 3.7 Askerin listesinde tarikatımın adı var. Varga bizi kiralamış.
+4.9  söz Kael 3.8 Sonra da susturmuş. Kovulduğum gece, kurtulduğum geceymiş.
+9.1  bitir
+
+sahne kaan_5
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 6.5 7.3
+0.9  söz Kael 3.5 Ustam herkesin adını bu ağaca kazımış. Yirmi dokuz isim.
+4.7  söz Kael 3.2 Sonuncusu benim. Üstü çizilmemiş tek isim.
+4.7  efekt glow oyuncu 0 -0.4 200
+4.7  ses spirit 0.5 0.8
+8.3  bitir
+
+sahne tracker_1
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.7
+0.9  söz Lyra 3.6 Miro kaçarken ıslık çalardı. Nerede olduğunu bileyim diye.
+4.8  söz Lyra 3.5 Az önce bir ıslık duydum. Rüzgârdır. Rüzgâr olmalı.
+8.7  bitir
+
+sahne tracker_2
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 6.8
+0.9  söz Lyra 3.4 Bu bereyi ben ördüm. Çarpık dikiş benim, ip annemin.
+4.6  söz Lyra 2.8 İçi kuru. Buraya yeni düşmüş.
+7.8  bitir
+
+sahne tracker_3
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 6.6
+0.9  söz Lyra 3.1 Konvoy listesi: Miro, on üç yaşında, sağlam.
+4.3  söz Lyra 2.9 Sağlam yazmışlar. Dört ay önce.
+7.6  bitir
+
+sahne tracker_4
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.1
+0.9  söz Lyra 2.9 Kumda oklar var. Ona ben öğretmiştim.
+4.1  söz Lyra 3.6 Üç taş, sonra sola. Kaybolursan üç taş bırak, derdim.
+8.1  bitir
+
+sahne tracker_5
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 6.5 7.6
+0.9  söz Lyra 3.2 Üç taş. Sonra sola. Bir kayık yeri ve bir not:
+4.4  söz Lyra 3.8 'Abla, çocukları adaya götürüyorum. Bereyi getir, üşüyorum.'
+4.4  efekt glow oyuncu 0 -0.4 200
+4.4  ses spirit 0.5 0.8
+8.6  bitir
+
+sahne guardian_1
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.2
+0.9  söz Vex 3.1 Taş kırarken susuyor. O yüzden taş kırıyorum.
+4.3  söz Vex 3.5 'Sol omzunu düşürüyorsun.' Haklı. En kötüsü de bu.
+8.2  bitir
+
+sahne guardian_2
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.4
+0.9  söz Vex 3.2 Viktor kulağını zırha dayadı, uzun uzun dinledi.
+4.4  söz Vex 3.6 Ne telsiz varmış içinde ne pil. Sadece ben varmışım.
+8.4  bitir
+
+sahne guardian_3
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.3
+0.9  söz Vex 3.3 Bu göğüslük benimkinin aynısı. Numarası bir eksik.
+4.5  söz Vex 3.4 Biz bir seriymişiz. Ötekiler ayağa kalkamamış.
+8.3  bitir
+
+sahne guardian_4
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.5
+0.9  söz Vex 3.5 Kayıt burada: Çavuş Hale Demir. Beni enkazdan o taşımış.
+4.7  söz Vex 3.4 Yürüyebileyim diye kendi zırhını bana giydirmiş.
+8.5  bitir
+
+sahne guardian_5
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 6.5 7.7
+0.9  söz Vex 3.2 Artık omzumu düşürmüyorum, çavuş. Duyuyor musun?
+4.4  söz Vex 3.9 'Duyuyorum. Nöbet sende.' Sonra sessizlik. İyi bir sessizlik.
+4.4  efekt glow oyuncu 0 -0.4 200
+4.4  ses spirit 0.5 0.8
+8.7  bitir
+
+sahne shadow_1
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.0
+0.9  söz Morvath 3.4 Üç damla uyutur, dördü öldürür. Hocam Sevran öğretti.
+4.6  söz Morvath 3.0 Fincanına dördüncüyü damlatan benim.
+8.0  bitir
+
+sahne shadow_2
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.9
+0.9  söz Morvath 3.6 Defterinin sayfaları kaynağın dibinde. Mürekkebi dağılmamış.
+4.8  söz Morvath 3.7 'Öğrencim beni durduracak. Umarım vaktinde.' diye yazmış.
+8.9  bitir
+
+sahne shadow_3
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.6
+0.9  söz Morvath 3.4 Bendeki tarif hep yarımdı. Öbür yarısını o saklardı.
+4.6  söz Morvath 3.6 Son sayfada duruyor. Altında adım var. Bana bırakmış.
+8.6  bitir
+
+sahne shadow_4
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 7.5 7.6
+0.9  söz Morvath 3.2 Kulübesinde iki fincan. Biri hâlâ benim yerimde.
+4.4  söz Morvath 3.8 Kapıda asker mührü. Onu zorla çalıştırmışlar, söyleyememiş.
+8.6  bitir
+
+sahne shadow_5
+0    kişi kahraman hero oyuncu 0 0 4
+0    kamera oyuncu 0 0 11 0
+0.1  kamera oyuncu 0 -0.4 6.5 7.4
+0.9  söz Morvath 3.7 Dördüncü damlayı isteyen sendin hocam. Yirmi yıl sürdü anlamam.
+4.9  söz Morvath 3.1 Çayını getirdim. Zaten soğuk içerdin.
+4.9  efekt glow oyuncu 0 -0.4 200
+4.9  ses spirit 0.5 0.8
+8.4  bitir

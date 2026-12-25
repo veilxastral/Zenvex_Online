@@ -449,28 +449,7 @@ impl Game {
                     .collect();
                 json!({ "points": g.points, "level": g.level, "reset_cost": 200 * g.level, "skills": list })
             }
-            "characters" => {
-                let day = self.day_index;
-                let cd = &g.char_daily;
-                let list: Vec<Value> = CHARACTERS
-                    .iter()
-                    .enumerate()
-                    .map(|(i, c)| {
-                        let kills = if cd.day == day { cd.kills[i] } else { 0 };
-                        let claimed = cd.day == day && cd.claimed[i];
-                        json!({ "i": i, "id": c.id, "name": c.name, "class": c.class, "desc": c.desc, "ability": c.ability,
-                                "ability_desc": c.ability_desc, "rarity": c.rarity, "perks": c.perks, "unlocked": g.unlocked[i],
-                                "level": g.char_level[i], "cards": g.char_cards[i], "per_level": data::CHAR_CARDS_PER_LEVEL,
-                                "max_cards": data::CHAR_MAX_CARDS, "selected": g.character == i, "costume": g.costume[i],
-                                // V20 karakter kimliği: bu seviyedeki ve en üst seviyedeki değerler
-                                "stats": data::char_stats(i, g.char_level[i].max(1)).into_iter().map(|(k, v)| json!([k, v])).collect::<Vec<_>>(),
-                                "stats_max": data::char_stats(i, 10).into_iter().map(|(k, v)| json!([k, v])).collect::<Vec<_>>(),
-                                "daily": { "kills": kills.min(data::CHAR_DAILY_KILLS), "goal": data::CHAR_DAILY_KILLS, "claimed": claimed } })
-                    })
-                    .collect();
-                json!({ "chars": list, "gold": g.gold, "gems": g.gems, "level": g.level, "pull_one": data::CHAR_PULL_ONE,
-                        "pull_ten": data::CHAR_PULL_TEN, "odds": data::CHAR_ODDS, "dupe_gems": data::CHAR_DUPE_GEMS })
-            }
+            "characters" => g.heroes_json(self.day_index),
             "quests" => {
                 let main = data::MAIN_QUESTS.get(g.quests.main).map(|q| {
                     let prog = if q.kind == data::QuestKind::Level { g.level } else { g.quests.main_progress };
@@ -735,21 +714,7 @@ impl Game {
             "upgrade_skill" => self.progress.upgrade(int("id")).map(|_| "Yetenek geliştirildi".into()).map_err(String::from),
             "reset_skills" => self.progress.reset_skills().map(|_| "Yetenekler sıfırlandı".into()).map_err(String::from),
             "select_char" => self.select_char(int("i")),
-            // kart açma: sunucunun (zx_char_pull) attığı zarlar uygulanır; altın düşer, en üst seviyedeki karakterin kartı elmasa döner
-            "char_apply" => {
-                let cost = v["cost"].as_u64().unwrap_or(0) as u32;
-                let mut gems = 0;
-                let mut got = Vec::new();
-                for r in v["results"].as_array().cloned().unwrap_or_default() {
-                    let i = (r.as_u64().unwrap_or(0) as usize).min(CHARACTERS.len() - 1);
-                    gems += self.progress.add_char_card(i);
-                    got.push(i);
-                }
-                self.progress.gold = self.progress.gold.saturating_sub(cost);
-                self.progress.gems += gems;
-                Ok(serde_json::json!({ "got": got, "gems": gems }).to_string())
-            }
-            // karakter görevi ödülü: o karakterin 1 kartı
+            // günlük avın ödülü
             "char_daily_claim" => {
                 let i = int("i").min(CHARACTERS.len() - 1);
                 let day = self.day_index;
@@ -760,9 +725,8 @@ impl Game {
                     Err("Bugünkü ödül alındı".to_string())
                 } else {
                     cd.claimed[i] = true;
-                    let gems = self.progress.add_char_card(i);
-                    self.progress.gems += gems;
-                    Ok(format!("{} kartı kazandın!", CHARACTERS[i].name))
+                    self.hero_gain(i, crate::hero::DAILY_POINTS);
+                    Ok(format!("{} gelişti", CHARACTERS[i].name))
                 }
             }
             // Elmas Sandığı: sunucunun attığı zar sonucu uygulanır (elmas düşer, ödüller verilir)
@@ -1147,12 +1111,9 @@ impl Game {
             ItemKind::Tool => return Err("Alet çantanda durdukça işe yarar".into()),
             ItemKind::Consumable if d.id == "char_card" => {
                 self.progress.inv.take_n(slot, Some(1));
-                let r = self.rng.below(100);
-                let i = data::char_roll(r);
-                let gems = self.progress.add_char_card(i);
-                self.progress.gems += gems;
-                let c = &CHARACTERS[i];
-                return Ok(if gems > 0 { format!("{} kartı (en üst seviyede: +{gems} elmas)", c.name) } else { format!("{} kartı! ({} kart)", c.name, self.progress.char_cards[i]) });
+                let i = self.progress.character.min(3);
+                let gems = self.hero_gain(i, 1);
+                return Ok(if gems > 0 { format!("{} en üst seviyede: +{gems} elmas", CHARACTERS[i].name) } else { format!("{} gelişti", CHARACTERS[i].name) });
             }
             ItemKind::Consumable => {}
             _ if d.id == "fuel" => {

@@ -1751,7 +1751,7 @@ impl Game {
             1 => {
                 self.start_roll()?;
                 self.player.rage_t = 3.0;
-                self.player.ability_cd = if self.player.no_cd { 0.0 } else { 7.0 * (1.0 - self.progress.bonus().roll_cd).max(0.3) };
+                self.player.ability_cd = if self.player.no_cd { 0.0 } else { 7.0 * (1.0 - self.progress.bonus().roll_cd).max(0.3) * self.progress.hero_cooldown() };
                 self.events.push(Event::Rage);
                 Ok("Gölge Atılımı!".into())
             }
@@ -1760,7 +1760,7 @@ impl Game {
                 let v = self.progress.max_hp() * 0.30;
                 self.player.shield = v;
                 self.player.shield_t = 4.0;
-                self.player.ability_cd = if self.player.no_cd { 0.0 } else { 20.0 };
+                self.player.ability_cd = if self.player.no_cd { 0.0 } else { 20.0 * self.progress.hero_cooldown() };
                 self.player.cast_t = 0.4;
                 self.player.anim = A_CAST;
                 self.player.anim_t = 0.0;
@@ -1777,7 +1777,7 @@ impl Game {
             // Gölge: Kan Yemini — 6 sn can çalma ve saldırı hızı
             3 => {
                 self.player.oath_t = 6.0;
-                self.player.ability_cd = if self.player.no_cd { 0.0 } else { 25.0 };
+                self.player.ability_cd = if self.player.no_cd { 0.0 } else { 25.0 * self.progress.hero_cooldown() };
                 self.events.push(Event::Rage);
                 Ok("Kan Yemini!".into())
             }

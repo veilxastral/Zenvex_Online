@@ -14,6 +14,8 @@ pub mod nature;
 pub mod fishing;
 #[path = "Camp.rs"]
 pub mod camp;
+#[path = "Hero.rs"]
+pub mod hero;
 #[path = "Boss.rs"]
 pub mod boss;
 #[path = "Scene.rs"]

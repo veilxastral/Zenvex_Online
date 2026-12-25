@@ -901,8 +901,7 @@ impl Game {
             let id = if self.rng.chance(0.5) { "medkit" } else { "energy" };
             self.spawn_drop_id(id, 1, z.x, z.y);
         }
-        // karakter görevi: seçili karakterle öldürülen zombi
-        self.progress.char_daily_kill(self.day_index);
+        self.hero_kill(z.kind, z.boss);
         let lf = crate::progress::xp_level_factor(self.progress.level, z.level, z.boss);
         let xp = ((def.xp + z.level * 3) as f32 * crate::data::species(z.species).map_or(1.0, |s| s.xp) * lf).round() as u32;
         if xp > 0 {

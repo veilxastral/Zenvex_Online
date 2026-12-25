@@ -229,7 +229,7 @@ pub const ITEMS: &[ItemDef] = &[
     // V12.1 (sona eklenir: kayıtlar eşyayı sırasıyla tutar)
     item!("workbench", "Tezgâh", Bench, Rare, 3, 80, "Kullan: bulunduğun yere kurulur. Kişisel üssünde kalıcıdır, başka yerde 10 dakika durur. Gelişmiş tarifler tezgâhta üretilir."),
     // V15 karakter sistemi
-    item!("char_card", "Karakter Kartı", Consumable, Epic, 99, 0, "Kullanınca 4 karakterden birinin kartı çıkar (Sıradan %55, Nadir %28, Destansı %13, Efsanevi %4). İlk kart karakteri açar, her 25 kart seviye atlatır."),
+    item!("char_card", "Kahraman Nişanı", Consumable, Epic, 99, 0, "Kullanınca seçili kahramanın 1 gelişim puanı kazanır. En üst seviyedeki kahramanda 2 elmasa döner."),
     // V16 3B silahlar (sona eklenir)
     item!("w_uzi", "Uzi", Weapon, Epic, 1, 600, "Çok hızlı ateş eden kısa namlulu hafif makineli. Yakın mesafede yıkıcı, uzakta dağılır. 32 mermilik şarjör."),
     item!("w_hatchet", "El Baltası", Weapon, Common, 1, 40, "Tek elle savrulan hafif balta. Hızlı ve isabetli kısa darbeler."),
@@ -1147,8 +1147,6 @@ pub struct CharDef {
     /// 0 Sıradan, 1 Nadir, 2 Destansı, 3 Efsanevi
     pub rarity: u8,
     pub desc: &'static str,
-    pub unlock_gold: u32,
-    pub unlock_level: u32,
     pub ability: &'static str,
     pub ability_desc: &'static str,
     /// seviye 1-10 özellikleri (1. seviye karakter açılınca)
@@ -1159,22 +1157,22 @@ pub struct CharDef {
 /// V16: 3B modeller (kael, lyra, vex, morvath); kimlikler kayıtlarla uyum için eski kalır.
 pub const CHARACTERS: &[CharDef] = &[
     CharDef { id: "kaan", name: "Kael", class: "Gölge Gezgin", rarity: 0,
-              desc: "Sürgün gölge suikastçısı. Çevik ve sessiz; yumruk ve kılıçla dövüşür, taklayla kaçar.", unlock_gold: 0, unlock_level: 1,
+              desc: "Sürgün gölge suikastçısı. Çevik ve sessiz; yumruk ve kılıçla dövüşür, taklayla kaçar.",
               ability: "Takla", ability_desc: "Bakılan yöne yuvarlanır, yuvarlanırken hasar almaz. 5 sn bekleme.",
               perks: ["Takla", "Yumruk hasarı +%10", "Hasardan kaçınma +%5", "Hareket hızı +%10", "Takladan sonra 1 sn hasar almama",
                       "Can +50", "Yumruk hasarı +%15", "Takla bekleme −%25", "Öldürünce canın %5'i yenilenir", "Karanlık Aura: yakındaki düşmanlara saniyede 20 hasar"] },
     CharDef { id: "tracker", name: "Lyra", class: "Engerek Silahşor", rarity: 1,
-              desc: "Çorak toprakların hızlı avcısı. Bıçak ve ateşli silahlarda usta, kritik vuruşlarla düşmanın arkasına geçer.", unlock_gold: 0, unlock_level: 1,
+              desc: "Çorak toprakların hızlı avcısı. Bıçak ve ateşli silahlarda usta, kritik vuruşlarla düşmanın arkasına geçer.",
               ability: "Gölge Atılımı", ability_desc: "İleri atılır; 3 sn boyunca vuruşları %40 daha sert. 7 sn bekleme.",
               perks: ["Gölge Atılımı", "Kılıç/bıçak hasarı +%10", "Kritik şansı +%3", "Hareket hızı +%8", "Atılım bekleme −%20",
                       "Can +40", "Kritik hasarı +%25", "Saldırı hızı +%10", "Hasardan kaçınma +%5", "Avcı İçgüdüsü: kritik hasarı +%50"] },
     CharDef { id: "guardian", name: "Vex", class: "Demir Dev", rarity: 2,
-              desc: "Ağır zırhlı dev. Hasarı göğüsler; çekici ve baltasıyla çevresindekileri sersemletir.", unlock_gold: 0, unlock_level: 1,
+              desc: "Ağır zırhlı dev. Hasarı göğüsler; çekici ve baltasıyla çevresindekileri sersemletir.",
               ability: "Kalkan Duvarı", ability_desc: "Canının %30'u kadar kalkan (4 sn), çevredeki düşmanları sersemletir. 20 sn bekleme.",
               perks: ["Kalkan Duvarı", "Can +60", "Alınan hasar −%5", "Hasar yansıtma +%5", "Patlama direnci +%20",
                       "Can +100", "Saniyede +1 can yenilenmesi", "Alınan hasar −%5", "Sersemletme şansı +%10", "Demir İrade: can +250"] },
     CharDef { id: "shadow", name: "Morvath", class: "Veba Simyacısı", rarity: 3,
-              desc: "Buz, kan ve boşluk büyüsüyle dövüşen gizemli simyacı. Tırpanıyla kombo yapar, vurduğu her darbeyle can çalar.", unlock_gold: 0, unlock_level: 1,
+              desc: "Buz, kan ve boşluk büyüsüyle dövüşen gizemli simyacı. Tırpanıyla kombo yapar, vurduğu her darbeyle can çalar.",
               ability: "Kan Yemini", ability_desc: "6 sn boyunca vuruşlar hasarın %15'i kadar can çalar, saldırı hızı +%30. 25 sn bekleme.",
               perks: ["Kan Yemini", "Kılıç hasarı +%12", "Can çalma +%2", "Saldırı hızı +%8", "Kritik şansı +%4",
                       "Can +50", "Kılıç hasarı +%15", "Can çalma +%3", "Hareket hızı +%8", "Kan Gölgesi: kritik hasarı +%40, can çalma +%3"] },
@@ -1221,16 +1219,10 @@ pub fn char_stats(i: usize, lv: u32) -> Vec<(&'static str, String)> {
     out
 }
 
-/// Karakter kartı: her 25 kart bir seviye; ilk kart karakteri açar
+/// Kahramanın gelişim puanı: her 25 puan bir seviye
 pub const CHAR_CARDS_PER_LEVEL: u32 = 25;
 pub const CHAR_MAX_CARDS: u32 = 1 + 9 * CHAR_CARDS_PER_LEVEL;
-/// Kart açma (altın): 1 kart, 10 kart (%20 indirimli)
-pub const CHAR_PULL_ONE: u32 = 2500;
-pub const CHAR_PULL_TEN: u32 = 20000;
-/// Nadirliğe göre çıkma şansı (%) ve karakter en üst seviyedeyken kartın elmas karşılığı
-pub const CHAR_ODDS: [u32; 4] = [55, 28, 13, 4];
-pub const CHAR_DUPE_GEMS: [u32; 4] = [1, 3, 8, 20];
-/// Karakter görevi: o karakterle günde bu kadar zombi → o karakterin 1 kartı
+/// Kahramanın günlük avı
 pub const CHAR_DAILY_KILLS: u32 = 40;
 
 pub fn char_level_of(cards: u32) -> u32 {
@@ -1239,18 +1231,6 @@ pub fn char_level_of(cards: u32) -> u32 {
     } else {
         (1 + (cards - 1) / CHAR_CARDS_PER_LEVEL).min(10)
     }
-}
-
-/// Nadirlik zarı (0-99) → karakter
-pub fn char_roll(r: u32) -> usize {
-    let mut acc = 0;
-    for (i, p) in CHAR_ODDS.iter().enumerate() {
-        acc += p;
-        if r < acc {
-            return i;
-        }
-    }
-    0
 }
 
 pub fn char_xp_to_next(level: u32) -> u32 {
@@ -1684,6 +1664,10 @@ pub const COSMETICS: &[Cosmetic] = &[
         name: "[Sezon 1 Efsanesi]",
         kind: "tag",
     },
+    Cosmetic { id: "tag_kael", name: "[Yirmi Dokuzuncu]", kind: "tag" },
+    Cosmetic { id: "tag_lyra", name: "[Üç Taş]", kind: "tag" },
+    Cosmetic { id: "tag_vex", name: "[Nöbetçi]", kind: "tag" },
+    Cosmetic { id: "tag_morvath", name: "[Dördüncü Damla]", kind: "tag" },
     Cosmetic {
         id: "kaan_night",
         name: "Kaan: Gece Avcısı",

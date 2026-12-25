@@ -389,6 +389,7 @@ pub struct Progress {
     /// görülen oyun içi sahneler (scene::ALBUM adları)
     pub scenes: Vec<String>,
     pub camp: crate::camp::Camp,
+    pub heroes: crate::hero::Heroes,
     /// yenilen patronlar ve son yenildikleri gün
     pub bosses: Vec<(String, u32)>,
     /// hikâyede verilen kararlar: (konu, seçim)
@@ -400,7 +401,7 @@ pub struct Progress {
     pub last_pos: Option<(f32, f32)>,
 }
 
-/// Karakter görevleri: her gün her karakter için "o karakterle N zombi öldür" → o karakterin 1 kartı
+/// Kahramanların günlük avı: seçili kahramanla öldürülen zombi sayılır
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CharDaily {
@@ -573,6 +574,7 @@ impl Default for Progress {
             fish: Default::default(),
             scenes: Vec::new(),
             camp: Default::default(),
+            heroes: Default::default(),
             bosses: Vec::new(),
             choices: Vec::new(),
             ev: EventStats::default(),
@@ -589,7 +591,7 @@ impl Progress {
         self.skills[id] as f32
     }
 
-    /// V15: karakter seviyesi kartlardan (her 25 kart +1); açık olanlar ilk kartla. Savaşçı her zaman açık.
+    /// Kahraman seviyesi gelişim puanından gelir (25 puan +1); ilk puan kampa katılınca verilir. Kael her zaman açık.
     /// Eski kayıtlar: Savaşçı'nın XP ile kazanılmış seviyesi kart karşılığına çevrilir.
     pub fn sync_chars(&mut self) {
         if self.char_cards == [0; 4] {
@@ -613,16 +615,6 @@ impl Progress {
             *d = CharDaily { day, ..Default::default() };
         }
         d.kills[c] = d.kills[c].saturating_add(1);
-    }
-
-    /// Karakter kartı ekler; karakter en üst seviyedeyse kartın elmas karşılığını döner
-    pub fn add_char_card(&mut self, i: usize) -> u32 {
-        if self.char_cards[i] >= data::CHAR_MAX_CARDS {
-            return data::CHAR_DUPE_GEMS[data::CHARACTERS[i].rarity as usize];
-        }
-        self.char_cards[i] += 1;
-        self.sync_chars();
-        0
     }
 
     pub fn add_xp(&mut self, amount: u32) -> u32 {
@@ -843,7 +835,7 @@ impl Progress {
     }
     /// Takla bekleme süresi (sn)
     pub fn roll_cd(&self) -> f32 {
-        5.0 * (1.0 - self.bonus().roll_cd)
+        5.0 * (1.0 - self.bonus().roll_cd) * self.hero_cooldown()
     }
     pub fn run_mult(&self) -> f32 {
         if self.skills[8] > 0 {

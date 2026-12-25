@@ -275,7 +275,7 @@ fun PxButton(
 /** Yalnız simgeli düğmelerin adı (ekran okuyucu için; anahtarlar çeviri dosyalarında var) */
 private val ICON_LABELS = mapOf(
     "back" to "Geri", "bag" to "Çanta", "close" to "Kapat", "craft" to "Üret", "crate" to "Koleksiyon", "gear" to "Ayarlar", "info" to "Yenilikler",
-    "magic" to "Yetenekler", "mail" to "Posta", "menu" to "Menü", "profile" to "Karakterler", "quest" to "Görevler", "trash" to "Sil", "trophy" to "Sıralama",
+    "magic" to "Yetenekler", "mail" to "Posta", "menu" to "Menü", "profile" to "Kahramanlar", "quest" to "Görevler", "trash" to "Sil", "trophy" to "Sıralama",
     "dev" to "Yönetici",
 )
 

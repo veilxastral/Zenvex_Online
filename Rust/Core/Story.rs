@@ -678,29 +678,41 @@ impl Game {
         }
     }
 
+    /// Olay bu hedefi ilerletir mi
+    pub(crate) fn goal_hit(&self, goal: Goal, ev: Ev) -> bool {
+        match (goal, ev) {
+            (Goal::Kill(zone), Ev::Kill { x, y, .. }) => zone.is_none_or(|z| self.world.zone(x, y) == z),
+            (Goal::KillKind(k), Ev::Kill { kind, .. }) => k == kind,
+            (Goal::Cleanse(id), Ev::Kill { kind, x, y }) => {
+                let l = world::landmark(id);
+                let (lx, ly) = l.pos();
+                kind == ZKind::Toxic && (x - lx).hyp(y - ly) < (l.r + 6.0) * world::TILE
+            }
+            (Goal::Chop, Ev::Chop) | (Goal::Pocket, Ev::Pocket) | (Goal::Roll, Ev::Roll) | (Goal::Loot, Ev::Loot) => true,
+            (Goal::Craft(a), Ev::Craft(b)) | (Goal::Use(a), Ev::Use(b)) => a == b,
+            (Goal::Talk(a), Ev::Talk(b)) => a == b,
+            (Goal::Soldier, Ev::Soldier) | (Goal::Dog, Ev::Dog) | (Goal::Train, Ev::Train) | (Goal::Mine, Ev::Mine) => true,
+            (Goal::Ping(a), Ev::Ping(b)) | (Goal::Boss(a), Ev::Boss(b)) => a == b,
+            _ => false,
+        }
+    }
+
+    pub(crate) fn at_landmark(&self, id: &str) -> bool {
+        let l = world::landmark(id);
+        let (x, y) = l.pos();
+        (self.player.x - x).hyp(self.player.y - y) < (l.r + 1.5) * world::TILE
+    }
+
     /// Olayı etkin görevlere işler; hedef tamamlanınca bir kez haber verir.
     pub fn story_event(&mut self, ev: Ev) {
+        self.hero_event(ev);
         for which in 0..2u8 {
             let (idx, on, n) = self.story_slot(which);
             let Some(q) = chain(which).get(idx) else { continue };
             if !on || n >= q.count {
                 continue;
             }
-            let hit = match (q.goal, ev) {
-                (Goal::Kill(zone), Ev::Kill { x, y, .. }) => zone.is_none_or(|z| self.world.zone(x, y) == z),
-                (Goal::KillKind(k), Ev::Kill { kind, .. }) => k == kind,
-                (Goal::Cleanse(id), Ev::Kill { kind, x, y }) => {
-                    let l = world::landmark(id);
-                    let (lx, ly) = l.pos();
-                    kind == ZKind::Toxic && (x - lx).hyp(y - ly) < (l.r + 6.0) * world::TILE
-                }
-                (Goal::Chop, Ev::Chop) | (Goal::Pocket, Ev::Pocket) | (Goal::Roll, Ev::Roll) | (Goal::Loot, Ev::Loot) => true,
-                (Goal::Craft(a), Ev::Craft(b)) | (Goal::Use(a), Ev::Use(b)) => a == b,
-                (Goal::Talk(a), Ev::Talk(b)) => a == b,
-                (Goal::Soldier, Ev::Soldier) | (Goal::Dog, Ev::Dog) | (Goal::Train, Ev::Train) | (Goal::Mine, Ev::Mine) => true,
-                (Goal::Ping(a), Ev::Ping(b)) | (Goal::Boss(a), Ev::Boss(b)) => a == b,
-                _ => false,
-            };
+            let hit = self.goal_hit(q.goal, ev);
             if hit {
                 let n = n + 1;
                 self.story_set(which, idx, true, n);
@@ -804,6 +816,8 @@ impl Game {
 
     /// Her saniye: yer ve seviye hedefleri, otomatik rehber
     pub fn story_tick(&mut self) {
+        self.hero_join();
+        self.hero_reach();
         self.story_goals();
         self.auto_guide();
     }
@@ -823,9 +837,7 @@ impl Game {
             }
             match q.goal {
                 Goal::Reach(id) => {
-                    let l = world::landmark(id);
-                    let (lx, ly) = l.pos();
-                    if (self.player.x - lx).hyp(self.player.y - ly) < (l.r + 1.5) * world::TILE {
+                    if self.at_landmark(id) {
                         self.story_set(which, idx, true, q.count);
                         self.story_ready(q);
                         if id == "tree" {
@@ -853,7 +865,7 @@ impl Game {
     }
 
     /// Görev hedefinin dünyadaki yeri (harita/mini harita işareti): teslimde veren NPC, yer görevinde o yer.
-    fn quest_target(&self, q: &Quest, ready: bool) -> Option<(f32, f32)> {
+    fn quest_target(&self, goal: Goal, giver: u8, ready: bool) -> Option<(f32, f32)> {
         // aynı bölgedeki NPC öncelikli (bölgeler ayrı harita)
         let npc = |k: u8| {
             let (px, py) = (self.player.x, self.player.y);
@@ -866,7 +878,7 @@ impl Game {
                 .map(|n| (n.x, n.y))
         };
         if ready {
-            return npc(q.giver);
+            return npc(giver);
         }
         // V19: her görev bir yere götürür: zombi görevleri en yakın uygun zombiye, ganimet yerdeki eşyaya (yoksa
         // ganimet düşüren zombiye), ağaç/kaya en yakınına, tezgâh tarifi en yakın tezgâha, satış/sipariş/ışınlanma NPC'sine
@@ -880,7 +892,7 @@ impl Game {
             near(&mut self.zombies.iter().filter(|z| z.state != crate::game::ZState::Dead && !z.boss && f(z)).map(|z| (z.x, z.y)))
         };
         let statics = |k: world::Kind| near(&mut self.world.statics.iter().filter(|s| s.kind == k && !s.broken).map(|s| (s.x, s.y)));
-        match q.goal {
+        match goal {
             Goal::Reach(id) | Goal::Cleanse(id) => Some(world::landmark(id).pos()),
             Goal::Boss(id) => crate::boss::boss_index(id).map(|i| world::landmark(crate::boss::BOSSES[i].place).pos()),
             Goal::Talk(k) => npc(k),
@@ -928,28 +940,40 @@ impl Game {
                 v["bench"] = json!(crate::data::RECIPES.iter().any(|r| r.out == id && r.bench));
             }
             // kabul edilmemiş görev: veren NPC işaretlenir (seviye yetiyorsa)
-            let target = if on { self.quest_target(q, ready) } else if self.progress.level >= q.min_level { self.quest_target(q, true) } else { None };
-            if let Some((mut x, mut y)) = target {
-                // hedef başka bölgede: bu bölgedeki en yakın büyücü gösterilir ("via": gidilecek bölge)
-                let (px, py) = (self.player.x, self.player.y);
-                let (here, there) = (crate::areas::area_at(px, py), crate::areas::area_at(x, y));
-                if here != there {
-                    v["via"] = json!(crate::areas::AREAS[there].name);
-                    if let Some(w) = self
-                        .npcs
-                        .iter()
-                        .filter(|n| n.kind == N_WIZARD && crate::areas::area_at(n.x, n.y) == here)
-                        .min_by_key(|n| (n.x - px).hyp(n.y - py) as u32)
-                    {
-                        (x, y) = (w.x, w.y);
-                    }
-                }
-                v["x"] = json!(x);
-                v["y"] = json!(y);
-            }
+            let target = if on || self.progress.level >= q.min_level { self.quest_target(q.goal, q.giver, ready || !on) } else { None };
+            self.point_to(&mut v, target);
+            list.push(v);
+        }
+        if let Some((c, n)) = self.hero_quest() {
+            let name = data::CHARACTERS[self.progress.character.min(3)].name;
+            let mut v = json!({ "id": "hero", "title": c.title, "hint": c.hint, "n": n, "goal": c.count, "on": true, "ready": false,
+                                "giver": name, "giver_kind": 0, "guide": false, "hero": true, "min_level": 1 });
+            self.point_to(&mut v, self.quest_target(c.goal, 0, false));
             list.push(v);
         }
         json!(list)
+    }
+
+    /// Görevin yerini yazar; hedef başka bölgedeyse yolu bu bölgenin büyücüsünden geçer
+    fn point_to(&self, v: &mut Value, target: Option<(f32, f32)>) {
+        if let Some((mut x, mut y)) = target {
+            // hedef başka bölgede: bu bölgedeki en yakın büyücü gösterilir ("via": gidilecek bölge)
+            let (px, py) = (self.player.x, self.player.y);
+            let (here, there) = (crate::areas::area_at(px, py), crate::areas::area_at(x, y));
+            if here != there {
+                v["via"] = json!(crate::areas::AREAS[there].name);
+                if let Some(w) = self
+                    .npcs
+                    .iter()
+                    .filter(|n| n.kind == N_WIZARD && crate::areas::area_at(n.x, n.y) == here)
+                    .min_by_key(|n| (n.x - px).hyp(n.y - py) as u32)
+                {
+                    (x, y) = (w.x, w.y);
+                }
+            }
+            v["x"] = json!(x);
+            v["y"] = json!(y);
+        }
     }
 
     /// Bir NPC ile konuşma: satırlar + seçenekler. `opt`: seçilen seçenek (boşsa açılış).

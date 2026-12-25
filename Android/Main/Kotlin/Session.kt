@@ -686,7 +686,6 @@ object LocalServer {
             "zx_pass_claim" -> passClaim(a.optInt("p_tier"), a.optBoolean("p_premium"), now).toString()
             "zx_skins" -> JSONObject().put("owned", arr("skins")).put("pity", 50).toString()
             "zx_level_gems" -> levelGems().toString()
-            "zx_char_pull" -> charPull(a.optInt("p_count")).toString()
 
             "zx_event_current" -> { tick(now); eventCurrent(now).toString() }
             "zx_event_board" -> eventBoard(now).toString()
@@ -945,32 +944,13 @@ object LocalServer {
         return JSONObject().put("ok", true).put("gems", gems)
     }
 
-    // ------------------------------------------------------------------ seviye ödülü, karakter kartı
+    // ------------------------------------------------------------------ seviye ödülü
     private fun levelGems(): JSONObject {
         val from = st.optInt("level_gems", 1).coerceAtLeast(1); val to = level
         if (to <= from) return JSONObject().put("gems", 0)
         val total = (from + 1..to.coerceAtMost(60)).sumOf { l -> when { l <= 10 -> 25; l <= 20 -> 50; l <= 30 -> 100; l <= 40 -> 150; else -> 250 } }
         st.put("level_gems", to); persist()
         return JSONObject().put("gems", total).put("from", from).put("to", to)
-    }
-
-    private fun charPull(n: Int): JSONObject {
-        if (n != 1 && n != 10) throw Refuse("Geçersiz adet")
-        val cost = if (n == 10) 20_000 else 2_500
-        if (save.optLong("gold") < cost) throw Refuse("Yetersiz altın ($cost gerekli)")
-        val have = LongArray(4) { save.at("char_cards", it) }
-        if (have[0] == 0L) have[0] = 1L
-        val dupe = intArrayOf(1, 3, 8, 20)
-        val out = JSONArray(); var gems = 0; var rare = false
-        for (k in 1..n) {
-            val r = rnd.nextInt(100)
-            var i = when { r < 55 -> 0; r < 83 -> 1; r < 96 -> 2; else -> 3 }
-            if (n == 10 && k == 10 && !rare && i == 0) i = 1   // 10'luda en az bir Nadir
-            if (i > 0) rare = true
-            if (have[i] >= 226) gems += dupe[i] else have[i]++
-            out.put(i)
-        }
-        return JSONObject().put("results", out).put("gems", gems).put("cost", cost)
     }
 
     // ------------------------------------------------------------------ araç siparişi (Tamirci Viktor)

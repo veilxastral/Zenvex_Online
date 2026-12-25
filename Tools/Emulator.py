@@ -67,15 +67,18 @@ def hazirla(apk, abi=""):
         sh("settings", "put", "global", k, "0")
     sh("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     sh("settings", "put", "global", "hide_error_dialogs", "1")
-    for _ in range(4):   # açılıştan hemen sonra paket hizmeti bir kez daha başlayabiliyor
+    # açılıştan hemen sonra paket hizmeti bir kez daha başlayabiliyor; akışla kurulum eski Android'de bazen hiç dönmüyor
+    for yol in ([], ["--no-streaming"], None, ["--no-streaming"], []):
+        if yol is None:
+            adb("reboot"); time.sleep(20); adb("wait-for-device", t=300); otur(); continue
         if "package:" in sh("pm", "path", "android"):
-            r = adb("install", "-r", "-g", *(["--abi", abi] if abi else []), str(apk), t=400).strip()
+            r = adb("install", *yol, "-r", "-g", *(["--abi", abi] if abi else []), str(apk), t=150).strip()
             if "Success" in r:
                 break
-            yaz("kurulum yeniden denenecek: " + r[-160:])
+            yaz("kurulum yeniden denenecek: " + (r[-160:] or "yanıt gelmedi"))
         else:
             r = "paket hizmeti hazır değil"
-        time.sleep(20)
+        time.sleep(15)
     yaz(f"Android {sh('getprop', 'ro.build.version.release').strip()} (API {sh('getprop', 'ro.build.version.sdk').strip()}) "
         f"işlemci {sh('getprop', 'ro.product.cpu.abilist').strip()}")
     yaz("kurulum: " + r[-300:])

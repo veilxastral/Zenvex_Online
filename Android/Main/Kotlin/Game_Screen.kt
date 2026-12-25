@@ -311,7 +311,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.PlayerProfile -> PlayerProfileDialog(picked.second, close)
             Overlay.Cheat -> DevMenu(close)
             Overlay.Shop -> ShopScreen(close)
-            Overlay.Chars -> CharactersScreen(close)
+            Overlay.Chars -> CharactersScreen(close, watch = close)
             Overlay.Dead -> DeadDialog({ overlay = Overlay.None }, toLobby)
             Overlay.None -> {}
         }
@@ -584,7 +584,7 @@ internal fun SideMenu(close: () -> Unit, open: (Overlay) -> Unit, toLobby: () ->
                 Triple("Profil", "profile", Overlay.Me), Triple("Sıralama", "trophy", Overlay.Top),
                 // Elmas Sandığı henüz kapalı (HUD tuşu da "çok yakında" der): menüden de açılmaz; yerine Görevler
                 Triple("Sezon Bileti", "crown", Overlay.Pass), Triple("Görevler", "quest", Overlay.Quests),
-                Triple("Karakterler", "profile", Overlay.Chars), Triple("Mağaza", "crate", Overlay.Shop),
+                Triple("Kahramanlar", "profile", Overlay.Chars), Triple("Mağaza", "crate", Overlay.Shop),
                 Triple("Ayarlar", "gear", Overlay.Settings),
             ).filter { Mode.online || (it.third != Overlay.Clan && it.third != Overlay.Top && it.third != Overlay.Shop) }
             // iki sütun: küçük ekranda da taşmaz
@@ -1157,7 +1157,7 @@ internal fun QuestsView(q: JSONObject, back: () -> Unit, inGame: Boolean = false
                             }
                             Spacer(Modifier.width(8.dp))
                             PT(m.optString("title"), 17.sp, if (ready) Px.Clan else Px.Text, Modifier.weight(1f))
-                            PT(if (m.optBoolean("guide")) "Rehber" else "Görevci", 12.sp, Px.Sub)
+                            PT(if (m.optBoolean("guide")) "Rehber" else m.optString("giver"), 12.sp, Px.Sub)
                         }
                         Spacer(Modifier.height(4.dp))
                         val txt = when {
