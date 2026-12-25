@@ -1,0 +1,133 @@
+emulator-5554 Android 15 (API 35) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 6208 · WaitTime: 6242 · Complete
+[01_open] süreç 3215 · görüntü 896 KB
+[lobi] geldi, renk (110, 140, 58)
+[02_lobby] süreç 3215 · görüntü 2041 KB
+[03_controls] süreç 3215 · görüntü 97 KB
+[oyun] geldi, renk (199, 71, 60)
+[04_play] süreç 3215 · görüntü 3533 KB
+[dönüş] geldi, renk (204, 76, 64)
+[05_return] süreç 3215 · görüntü 3530 KB
+[yeniden açılış: ad sorulmaz, lobi gelir] geldi, renk (110, 140, 58)
+[06_reopen] süreç 5566 · görüntü 2015 KB
+[yeniden oyun] geldi, renk (204, 76, 64)
+[07_play_again] süreç 5566 · görüntü 3528 KB
+[tekrar lobi 0] geldi, renk (110, 140, 58)
+[tekrar oyun 0] geldi, renk (204, 76, 64)
+[08_again_0] süreç 6820 · görüntü 3530 KB
+[tekrar lobi 1] GELMEDİ, renk (15, 15, 25)
+[tekrar oyun 1] GELMEDİ, renk (227, 231, 241)
+[08_again_1] süreç YOK · görüntü 1343 KB
+[tekrar lobi 2] geldi, renk (110, 140, 58)
+[tekrar oyun 2] geldi, renk (204, 76, 64)
+[08_again_2] süreç 11147 · görüntü 3531 KB
+[tekrar lobi 3] geldi, renk (110, 140, 58)
+[tekrar oyun 3] geldi, renk (204, 76, 64)
+[08_again_3] süreç 11668 · görüntü 3534 KB
+OLAY 12-25 00:09:55.146 I/am_kill (  559): [0,3215,com.zenvex.online,0,stop com.zenvex.online due to from pid 5550,494248]
+OLAY 12-25 00:11:06.837 I/am_kill (  559): [0,5566,com.zenvex.online,0,stop com.zenvex.online due to from pid 6804,487300]
+OLAY 12-25 00:12:15.368 I/am_kill (  559): [0,6820,com.zenvex.online,0,stop com.zenvex.online due to from pid 7621,442496]
+OLAY 12-25 00:12:51.283 I/am_proc_died( 8065): [0,9976,com.zenvex.online,905,19]
+OLAY 12-25 00:18:40.762 I/am_kill ( 8065): [0,11147,com.zenvex.online,0,stop com.zenvex.online due to from pid 11644,452216]
+HERKES 12-25 00:12:26.636 F/libc    (  559): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x20 in tid 1950 (binder:559_1A), pid 559 (system_server)
+HERKES 12-25 00:12:57.764 F/libc    ( 8772): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x10 in tid 8954 (aiai-min-shared), pid 8772 (ogle.android.as)
+HERKES 12-25 00:17:07.913 F/libc    ( 8920): Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x7c8d1f24c2f1 in tid 10060 (ThreadPoolForeg), pid 8920 (earchbox:search)
+çökme:
+12-25 00:12:29.720 E/AndroidRuntime( 7641): FATAL EXCEPTION: main
+12-25 00:12:29.720 E/AndroidRuntime( 7641): Process: com.zenvex.online, PID: 7641
+12-25 00:12:29.720 E/AndroidRuntime( 7641): DeadSystemException: The system died; earlier logs will point to the root cause
+12-25 00:12:29.720 I/HWUI    ( 7641): Davey! duration=707ms; Flags=0, FrameTimelineVsyncId=41468, IntendedVsync=437139637777, Vsync=437422971099, InputEventId=0, HandleInputStart=437502686699, AnimationStart=437502687764, PerformTraversalsS
+12-25 00:12:29.720 D/ActivityThread( 7641): Too many transaction errors, throttling freezer binder callback.
+12-25 00:12:29.720 I/Process ( 7641): Sending signal. PID: 7641 SIG: 9
+12-25 00:12:31.981 W/PackageSettings( 8065): Missing permission state for package com.zenvex.online on user 0
+12-25 00:12:34.385 V/StorageManagerService( 8065): Package com.zenvex.online does not have legacy storage
+12-25 00:12:34.449 V/GameManagerService_GamePackageConfiguration( 8065): No android.game_mode_config meta-data found for package com.zenvex.online
+12-25 00:12:34.454 V/GameManagerService( 8065): Inactive package config for com.zenvex.online:[Name:com.zenvex.online Modes: {}]
+12-25 00:12:34.454 V/GameManagerService( 8065): Package configuration not found for com.zenvex.online
+12-25 00:12:38.251 D/ShortcutService( 8065): Found updated package com.zenvex.online updateTime=1798157171281
+12-25 00:12:38.251 D/ShortcutService( 8065): rescanPackageIfNeeded 0@com.zenvex.online, forceRescan=true , isNewApp=true
+12-25 00:12:38.252 D/ShortcutService( 8065): Package com.zenvex.online has 0 manifest shortcut(s), and 0 share target(s)
+12-25 00:12:50.860 I/ActivityManager( 8065): Start proc 9976:com.zenvex.online/u0a207 for broadcast {com.zenvex.online/androidx.work.impl.background.systemalarm.RescheduleReceiver}
+12-25 00:12:50.878 I/m.zenvex.online( 9976): Using CollectorTypeCMC GC.
+12-25 00:12:50.879 W/m.zenvex.online( 9976): Unexpected CPU variant for x86: x86_64.
+12-25 00:12:50.879 W/m.zenvex.online( 9976): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-25 00:12:50.880 E/m.zenvex.online( 9976): Not starting debugger since process cannot load the jdwp agent.
+12-25 00:12:50.884 D/nativeloader( 9976): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-25 00:12:50.904 D/nativeloader( 9976): Load libstats_jni.so using APEX ns com_android_os_statsd for caller /apex/com.android.os.statsd/javalib/framework-statsd.jar: ok
+12-25 00:12:50.915 D/ApplicationLoaders( 9976): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-25 00:12:50.915 D/ApplicationLoaders( 9976): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-25 00:12:50.937 D/nativeloader( 9976): Configuring clns-7 for other apk /data/app/~~lTg4vZXQgWaccbSt9UuMyQ==/com.zenvex.online-5yYXcBrgAnZ_jwVim0Jzww==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~lTg4vZXQgW
+12-25 00:12:50.954 V/GraphicsEnvironment( 9976): Currently set values for:
+12-25 00:12:50.954 V/GraphicsEnvironment( 9976):   angle_gl_driver_selection_pkgs=[]
+12-25 00:12:50.954 V/GraphicsEnvironment( 9976):   angle_gl_driver_selection_values=[]
+12-25 00:12:50.954 V/GraphicsEnvironment( 9976): Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-25 00:12:50.954 V/GraphicsEnvironment( 9976): Neither updatable production driver nor prerelease driver is supported.
+12-25 00:12:50.967 D/WM-WrkMgrInitializer( 9976): Initializing WorkManager with default configuration.
+12-25 00:12:50.987 D/WM-Schedulers( 9976): Created SystemJobScheduler and enabled SystemJobService
+12-25 00:12:51.000 D/WM-ForceStopRunnable( 9976): The default process name was not specified.
+12-25 00:12:51.000 D/WM-RescheduleReceiver( 9976): Received intent Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 cmp=com.zenvex.online/androidx.work.impl.background.systemalarm.RescheduleReceiver (has extras) }
+12-25 00:12:51.006 D/WM-ForceStopRunnable( 9976): Performing cleanup operations.
+12-25 00:12:51.028 D/WM-SystemJobScheduler( 9976): Reconciling jobs
+12-25 00:12:51.055 D/WM-ForceStopRunnable( 9976): Found unfinished work, scheduling it.
+12-25 00:12:51.065 D/WM-SystemJobScheduler( 9976): Scheduling work ID f7ee8071-8896-4262-8efb-cbb88f87a2a9 (com.zenvex.online.game.Notifier$Worker), Job ID 1
+12-25 00:12:51.069 E/JobScheduler.JobStatus( 8065): App com.zenvex.online became active but still in NEVER bucket
+12-25 00:12:51.272 I/lowmemorykiller(  155): Kill 'com.zenvex.online' (9976), uid 10207, oom_score_adj 905 to free 120140kB rss, 0kB swap; reason: low watermark is breached
+12-25 00:12:51.283 I/ActivityManager( 8065): Process com.zenvex.online (pid 9976) has died: cch+5 CEM 
+12-25 00:12:53.195 W/.apps.wellbeing( 8744): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~lTg4vZXQgWaccbSt9UuMyQ==/com.zenvex.online-5yYXcBrgAnZ_jwVim0Jzww==/base.apk' with 1 weak references
+12-25 00:12:53.368 W/ogle.android.as( 8772): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~lTg4vZXQgWaccbSt9UuMyQ==/com.zenvex.online-5yYXcBrgAnZ_jwVim0Jzww==/base.apk' with 1 weak references
+12-25 00:12:59.610 F/DEBUG   (10379): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-25 00:12:59.611 F/DEBUG   (10379): Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+12-25 00:12:59.611 F/DEBUG   (10379): Revision: '0'
+12-25 00:12:59.611 F/DEBUG   (10379): ABI: 'x86_64'
+12-25 00:12:59.611 F/DEBUG   (10379): Timestamp: 2026-12-25 00:12:59.334096407+0000
+12-25 00:12:59.611 F/DEBUG   (10379): Process uptime: 22s
+12-25 00:12:59.611 F/DEBUG   (10379): Page size: 16384 bytes
+12-25 00:12:59.611 F/DEBUG   (10379): Cmdline: com.google.android.as
+12-25 00:12:59.611 F/DEBUG   (10379): pid: 8772, tid: 8954, name: aiai-min-shared  >>> com.google.android.as <<<
+12-25 00:12:59.611 F/DEBUG   (10379): uid: 10134
+12-25 00:12:59.611 F/DEBUG   (10379): signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000010
+12-25 00:12:59.611 F/DEBUG   (10379): Cause: null pointer dereference
+12-25 00:12:59.611 F/DEBUG   (10379):     rax 0000000000000000  rbx 00000000fffffffe  rcx 0000000000000020  rdx 0000000000000005
+12-25 00:12:59.611 F/DEBUG   (10379):     r8  00007c8dc8cd39d0  r9  0000000000000020  r10 00007c8da6a39da8  r11 00007c90484f95f8
+12-25 00:12:59.611 F/DEBUG   (10379):     r12 0000000000000020  r13 00007cacd8123098  r14 00007c8cd81230d8  r15 0000000000000000
+12-25 00:12:59.611 F/DEBUG   (10379):     rdi 00007c8cd81230d8  rsi 00007c8da6e98b62
+12-25 00:12:59.611 F/DEBUG   (10379):     rbp 0000000000000005  rsp 00007c8c979177c0  rip 00007c8da79051c4
+12-25 00:12:59.611 F/DEBUG   (10379): 46 total frames
+12-25 00:12:59.611 F/DEBUG   (10379): backtrace:
+12-25 00:12:59.611 F/DEBUG   (10379):       #00 pc 00000000008551c4  /apex/com.android.art/lib64/libart.so (art::mirror::Class::FindClassMethod(art::ObjPtr<art::mirror::DexCache>, unsigned int, art::PointerSize)+3876) (BuildId: e4a3c6c284a8
+12-25 00:12:59.611 F/DEBUG   (10379):       #01 pc 00000000005b1638  /apex/com.android.art/lib64/libart.so (art::ClassLinker::FindResolvedMethod(art::ObjPtr<art::mirror::Class>, art::ObjPtr<art::mirror::DexCache>, art::ObjPtr<art::mirror::C
+12-25 00:12:59.611 F/DEBUG   (10379):       #02 pc 00000000005c8f4f  /apex/com.android.art/lib64/libart.so (art::ArtMethod* art::ClassLinker::ResolveMethod<(art::ClassLinker::ResolveMode)0>(unsigned int, art::Handle<art::mirror::DexCache>, 
+12-25 00:12:59.611 F/DEBUG   (10379):       #03 pc 0000000000a879f9  /apex/com.android.art/lib64/libart.so (NterpGetMethod+1209) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #04 pc 000000000020f949  /apex/com.android.art/lib64/libart.so (nterp_get_method+73) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #05 pc 0000000000204058  /apex/com.android.art/lib64/libart.so (nterp_op_invoke_direct+88) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #06 pc 00000000001d597a  /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk (tvv.a+54)
+12-25 00:12:59.611 F/DEBUG   (10379):       #07 pc 000000000020a565  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #08 pc 0000000000235498  /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk (ves.a+24)
+12-25 00:12:59.611 F/DEBUG   (10379):       #09 pc 000000000020a565  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #10 pc 00000000003c0e88  /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk (wmr.e+4)
+12-25 00:12:59.611 F/DEBUG   (10379):       #11 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #12 pc 0000000000275e16  /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk (wnm.run+82)
+12-25 00:12:59.611 F/DEBUG   (10379):       #13 pc 000000000020a565  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #14 pc 00000000003c0f60  /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk (won.execute+0)
+12-25 00:12:59.611 F/DEBUG   (10379):       #15 pc 000000000020a565  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #16 pc 00000000002758b4  /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk (wni.h+0)
+12-25 00:12:59.611 F/DEBUG   (10379):       #17 pc 0000000000059b3d  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (wni.k+589)
+12-25 00:12:59.611 F/DEBUG   (10379):       #18 pc 0000000000208a15  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #19 pc 0000000000275a8e  /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk (wni.p+54)
+12-25 00:12:59.611 F/DEBUG   (10379):       #20 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #21 pc 00000000003c0ec8  /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk (wmr.f+4)
+12-25 00:12:59.611 F/DEBUG   (10379):       #22 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #23 pc 0000000000275e22  /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk (wnm.run+94)
+12-25 00:12:59.611 F/DEBUG   (10379):       #24 pc 000000000020a565  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #25 pc 0000000000279492  /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk (wqe.run+150)
+12-25 00:12:59.611 F/DEBUG   (10379):       #26 pc 00000000001ad162  /system/framework/x86_64/boot.oat (java.util.concurrent.Executors$RunnableAdapter.call+66) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+12-25 00:12:59.611 F/DEBUG   (10379):       #27 pc 000000000020a5ca  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+12-25 00:12:59.611 F/DEBUG   (10379):       #28 pc 0000000000279c2c  /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk (wqm.a+4)
+SONUÇ: HATA
+tekrar lobi 1 gelmedi
+tekrar oyun 1 gelmedi
+08_again_1: oyun kapandı
+12-25 00:12:29.720 E/AndroidRuntime( 7641): FATAL EXCEPTION: main
