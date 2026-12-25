@@ -2,7 +2,7 @@
 //! Oyun nesnesi `Box<Game>` olarak tutulur, Kotlin'e `Long` tutamaç olarak verilir.
 #![allow(non_snake_case)]
 
-use jni::objects::{JByteArray, JClass, JFloatArray, JIntArray, JString};
+use jni::objects::{JClass, JFloatArray, JIntArray, JString};
 use jni::sys::{jfloat, jint, jlong};
 use jni::{Env, EnvUnowned};
 use std::cell::RefCell;

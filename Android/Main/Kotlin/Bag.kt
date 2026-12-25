@@ -782,7 +782,7 @@ private fun TutorialBagLayer(
 fun GarageScreen(close: () -> Unit) {
     var tick by remember { mutableIntStateOf(0) }
     val data = remember(tick) { GameSession.ui("garage") }
-    var orders by remember { mutableStateOf(JSONArray(com.zenvex.online.net.Backend.canned("zx_vehicle_orders") ?: "[]")) }
+    var orders by remember { mutableStateOf(JSONArray()) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var busy by remember { mutableStateOf(false) }
     LaunchedEffect(tick) { Account.vehicleOrders { r -> r.onSuccess { orders = it } } }

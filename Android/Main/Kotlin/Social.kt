@@ -116,8 +116,8 @@ fun ClanScreen(close: () -> Unit, inGame: Boolean = false) {
 
 @Composable
 internal fun NoClanView(changed: () -> Unit) {
-    var list by remember { mutableStateOf(Backend.canned("zx_clans")?.let { JSONArray(it) }) }
-    var invites by remember { mutableStateOf(JSONArray(Backend.canned("zx_clan_invites") ?: "[]")) }
+    var list by remember { mutableStateOf<JSONArray?>(null) }
+    var invites by remember { mutableStateOf(JSONArray()) }
     var name by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
         Account.clans { r -> r.onSuccess { list = it } }
@@ -1083,7 +1083,7 @@ val RULES = listOf(
 @Composable
 fun FriendsPanel(modifier: Modifier = Modifier) {
     if (!Account.loggedIn) { PT("Arkadaşlar İçin Hesap Gerekli.", 14.sp, Px.Sub, modifier); return }
-    var data by remember { mutableStateOf(JSONObject(com.zenvex.online.net.Backend.canned("zx_friends") ?: "{}")) }
+    var data by remember { mutableStateOf(JSONObject()) }
     var tick by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf<JSONObject?>(null) }
     var add by remember { mutableStateOf("") }

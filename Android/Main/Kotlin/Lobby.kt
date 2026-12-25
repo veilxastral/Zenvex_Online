@@ -913,7 +913,7 @@ fun ColumnScope.LegalPanel() {
 
 @Composable
 internal fun PurchasesDialog(close: () -> Unit) {
-    var list by remember { mutableStateOf(com.zenvex.online.net.Backend.canned("zx_my_purchases")?.let { JSONArray(it) }) }
+    var list by remember { mutableStateOf<JSONArray?>(null) }
     var err by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { Account.myPurchases { r -> r.onSuccess { list = it }.onFailure { err = it.message.orEmpty() } } }
     PxDialog("Satın Almalarım", close, width = 640.dp) {
@@ -944,7 +944,7 @@ internal fun PurchasesDialog(close: () -> Unit) {
 @Composable
 internal fun MyDataDialog(close: () -> Unit) {
     val ctx = LocalContext.current
-    var data by remember { mutableStateOf(com.zenvex.online.net.Backend.canned("zx_my_data")?.let { JSONObject(it) }) }
+    var data by remember { mutableStateOf<JSONObject?>(null) }
     var err by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { Account.myData { r -> r.onSuccess { data = it }.onFailure { err = it.message.orEmpty() } } }
     PxDialog("Sunucudaki Verilerim", close, width = 680.dp) {

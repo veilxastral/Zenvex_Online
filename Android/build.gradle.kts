@@ -104,8 +104,6 @@ android {
         // en eski sürümde bulunmayan bir çağrı derlemeyi durdurur
         checkOnly += listOf("NewApi", "InlinedApi")
         abortOnError = true
-        textReport = true
-        textOutput = file("stdout")
     }
 }
 
