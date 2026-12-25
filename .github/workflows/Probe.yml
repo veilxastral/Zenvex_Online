@@ -9,21 +9,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: "35", cpu: x86_64, image: google_apis_ps16k, n: a }
-          - { api: "35", cpu: x86_64, image: google_apis_ps16k, n: b }
-          - { api: "35", cpu: x86_64, image: google_apis_ps16k, n: c }
-          - { api: "37.2", cpu: x86_64, image: google_apis_ps16k, n: a }
-          - { api: "37.2", cpu: x86_64, image: google_apis_ps16k, n: b }
-          - { api: "37.2", cpu: x86_64, image: google_apis_ps16k, n: c }
-          - { api: "36", cpu: x86_64, image: google_apis, n: a }
-          - { api: "37.0", cpu: x86_64, image: google_apis, n: a }
+          - { api: "35", cpu: x86_64, image: google_apis_ps16k, n: k1 }
+          - { api: "35", cpu: x86_64, image: google_apis_ps16k, n: k2 }
+          - { api: "37.2", cpu: x86_64, image: google_apis_ps16k, n: k1 }
+          - { api: "37.2", cpu: x86_64, image: google_apis_ps16k, n: k2 }
+          - { api: "35", cpu: x86_64, image: google_apis, n: k1 }
+          - { api: "36", cpu: x86_64, image: google_apis, n: k1 }
     env: { API: "${{ matrix.api }}", CPU: "${{ matrix.cpu }}", MEMORY: "4096", IMAGE: "${{ matrix.image }}" }
     steps:
       - uses: actions/checkout@v7
         with: { sparse-checkout: Tools }
-      - env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh run download 51687539598 -R veilxastral/Zenvex_Online -n apk -D Package
-      - run: python3 Tools/Emulator.py release 'Package/*.apk'
+      - run: python3 Tools/Control.py
       - if: always()
         env: { GITHUB_TOKEN: "${{ github.token }}" }
         run: python3 Tools/Emulator.py publish Results "Probe_${{ matrix.api }}_${{ matrix.n }}"
