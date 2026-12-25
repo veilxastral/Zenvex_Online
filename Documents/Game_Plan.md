@@ -527,7 +527,9 @@ Isı, harcanan işin toplamıdır. Bu yüzden hedef şu bütçelere çevrildi; b
 
 - Her yayında: release APK Android 7-17 emülatörlerinde oynanır; işlemci, bellek ve kare süresi yazılır, bir önceki yayınla karşılaştırılır.
 - Haftada bir: 5,5 saatlik kesintisiz koşu; bellek sızıntısı ve kare süresi kayması aranır.
-- **Emülatör ısı ölçemez.** Isı hedefi ancak gerçek bir 4 GB, 32 bit telefonda 6 saat oynanıp pil sıcaklığı izlenerek "tuttu" denebilir. O ölçüm yapılmadan hedefin tuttuğunu yazmayacağım.
+- Uzun koşu **32 bit, 2 GB bellekli** emülatörde yapılır: hedeften daha dar bir cihazda bütçeyi tutan sürüm, 4 GB olanda rahat eder.
+- **Emülatör ısı ölçemez.** Elinde 4 GB, 32 bit telefon olmadığı için gerçek ısı ölçümü senin kendi telefonunda yapılır: Ayarlar > Performans ekranı oyun süresini, başlangıç ve
+  şimdiki pil sıcaklığını ve kare süresini gösterecek; ekran görüntüsü yeter. 32 bit cihaz için "ısınmadı" sözünü böyle bir cihazda denenmeden vermeyeceğim.
 
 ---
 
@@ -588,7 +590,7 @@ Neden bu sıra: çizici önce gelir çünkü doğa, balık, sahne ve lobi onun �
 
 1. **Çizimler** (sırası ve istemleri `Art_List.md`): önce kahramanlar (bugün 3D'den çevrilmiş geçici piksel kareler var), sonra ağaçların dört mevsimi, göl kıyısı, patronlar.
 2. **Videolar:** 5 adet, istemleri aynı dosyada.
-3. **Gerçek telefon denemesi:** 4 GB, 32 bit bir telefon varsa ısı ölçümü için.
+3. **Kendi telefonunda uzun deneme:** yeni sürüm çıkınca oyna, Performans ekranının görüntüsünü gönder (tek gerçek ısı ölçümümüz bu).
 4. **Ses:** yeni müzikler (kamp gündüz, kamp gece, göl, 7 patron, final) ya da ücretsiz lisanslı kaynak seçmem için onay.
 5. Sunucu, mağaza ve satış adımları geldiğinde ayrıca sorarım; para harcayan hiçbir şeyi kendim yapmam.
 

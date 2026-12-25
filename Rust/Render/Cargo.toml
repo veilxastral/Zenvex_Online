@@ -1,0 +1,10 @@
+[package]
+name = "zenvex_render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Oyunun ekran kartı çizicisi (OpenGL ES 2.0)"
+
+[lib]
+name = "zenvex_render"
+path = "Library.rs"

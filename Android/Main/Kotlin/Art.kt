@@ -96,7 +96,32 @@ object Figures {
             o.wingX = wingX; o.wingY = wingY; o.grip.set(grip); pts.copyInto(o.pts); o.top = top; o.width = width; o.density = density
         }
 
-        /** (x, y) ayak noktası, [k] büyütme */
+        /** Oyun dünyasında çizim; (x, y) ayak noktası, [k] büyütme */
+        fun draw(c: Painter, x: Float, y: Float, k: Float, ink: Ink) {
+            val b = body ?: return
+            c.save(); c.translate(x, y); c.scale(if (flip) -k else k, k)
+            if (!wingsFront) spread(c, ink)
+            if (weaponBehind) hold(c, ink)
+            put(c, b, ink)
+            if (!weaponBehind) hold(c, ink)
+            if (wingsFront) spread(c, ink)
+            c.restore()
+        }
+        private fun spread(c: Painter, ink: Ink) {
+            val w = wings ?: return
+            c.save(); c.translate(wingX, wingY); c.scale(density / DENSITY, density / DENSITY); put(c, w, ink); c.restore()
+        }
+        private fun hold(c: Painter, ink: Ink) {
+            val w = weapon ?: return
+            c.save(); c.concat(grip); put(c, w, ink); c.restore()
+        }
+        private fun put(c: Painter, cell: Cell, ink: Ink) {
+            val t = sheets?.get(cell.sheet, c) ?: return
+            val r = cell.src
+            c.draw(t, r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.bottom.toFloat(), -cell.ax, -cell.ay, r.width() - cell.ax, r.height() - cell.ay, ink)
+        }
+
+        /** Arayüzde çizim (lobi, çanta) */
         fun draw(c: Canvas, x: Float, y: Float, k: Float, paint: Paint) {
             val b = body ?: return
             c.save()
@@ -125,12 +150,12 @@ object Figures {
             c.drawBitmap(bmp, cell.src, box, paint)
         }
 
-        internal fun fill(clip: Clip, dir8: Int, i: Int, next: Int, mix: Float, weaponName: String, wingName: String, wingT: Float, showcase: Boolean): Boolean {
+        internal fun fill(clip: Clip, dir8: Int, i: Int, next: Int, mix: Float, weaponName: String, wingName: String, wingT: Float, showcase: Boolean, painter: Painter?): Boolean {
             flip = clip.dirs == 5 && dir8 > 4 || clip.dirs == 9 && dir8 > 8
             val d = if (clip.dirs == 1) 0 else if (flip) (clip.dirs - 1) * 2 - dir8 else dir8
             val o = record(clip, d, i); val n = record(clip, d, next)
             val b = cell(o)
-            if (sheet(b.sheet) == null) return false
+            if (!open(b.sheet, painter)) return false
             body = b; top = b.ay; width = b.src.width().toFloat()
             density = if (showcase) DENSITY * 2f else DENSITY
             val s = if (flip) -1f else 1f
@@ -142,7 +167,7 @@ object Figures {
             val g = gear[weaponName]
             if (g != null && (num(o, 9) != 0 || num(o, 10) != 0)) {
                 val w = clips[if (showcase) "$weaponName/two/full" else "$weaponName/one/full"]?.let { cell(record(it, 0, 0)) }
-                if (w != null && sheet(w.sheet) != null) {
+                if (w != null && open(w.sheet, painter)) {
                     weapon = w; weaponBehind = num(o, 13) == 1
                     aim(o); values[2] = num(o, 7) / 8f; values[5] = num(o, 8) / 8f
                     grip.setValues(values)
@@ -160,7 +185,7 @@ object Figures {
             val wc = clips["$wingName/all/flap"]
             if (wc != null) {
                 val f = ((wingT * 0.32f).let { it - kotlin.math.floor(it) } * wc.frames).toInt().coerceIn(0, wc.frames - 1)
-                wings = cell(record(wc, d.coerceAtMost(wc.dirs - 1), f)).also { sheet(it.sheet) }
+                wings = cell(record(wc, d.coerceAtMost(wc.dirs - 1), f)).also { open(it.sheet, painter) }
                 wingX = num(o, 16) / 8f; wingY = num(o, 17) / 8f
                 wingsFront = d >= 3
             }
@@ -218,9 +243,10 @@ object Figures {
         val b = ByteBuffer.wrap(am.open("Figures/Figures.bin").use { it.readBytes() }).order(ByteOrder.LITTLE_ENDIAN)
         fun word(): String { val a = ByteArray(b.get().toInt() and 0xFF); b.get(a); return String(a) }
         b.position(4)
-        val sheets = b.short.toInt(); val weapons = b.short.toInt(); val n = b.short.toInt()
-        names = Array(sheets) { word() }
-        pages = arrayOfNulls(sheets); used = LongArray(sheets)
+        val count = b.short.toInt(); val weapons = b.short.toInt(); val n = b.short.toInt()
+        names = Array(count) { word() }
+        pages = arrayOfNulls(count); used = LongArray(count)
+        sheets = Sheets(am, names.map { "Figures/$it.webp" })
         repeat(weapons) { val k = word(); gear[k] = Gear(b.short.toInt(), b.float, b.float, b.float, b.float) }
         val all = ShortArray(b.remaining() / 2); var at = 0
         repeat(n) {
@@ -241,6 +267,11 @@ object Figures {
         }.onFailure { Log.w("zenvex", "Çizim sayfası açılamadı: ${names[i]}", it) }
         asked -= i
     }
+
+    /** Oyun dünyasının dokuları (arayüzünkiler ayrı durur, oyundayken bırakılır) */
+    private var sheets: Sheets? = null
+    private fun open(i: Int, painter: Painter?): Boolean = if (painter != null) sheets?.get(i, painter) != null else sheet(i) != null
+    fun trimTextures(idleMs: Long, painter: Painter) = sheets?.trim(idleMs, painter)
 
     private fun sheet(i: Int): Bitmap? {
         used[i] = android.os.SystemClock.uptimeMillis()
@@ -302,7 +333,7 @@ object Figures {
      * Kahraman karesi. [actor]: aktörün kimliği (kare nesnesi yeniden kullanılır; sayfa henüz açılmadıysa son karesi kalır).
      * [yaw]: derece, 0 güney. [iron]: demir kademe alet. Hiç kare yoksa null.
      */
-    @Synchronized fun hero(actor: String, hero: String, weapon0: String, anim: Int, t: Float, yaw: Float, wings: String = "", iron: Boolean = false): Frame? {
+    @Synchronized fun hero(actor: String, hero: String, weapon0: String, anim: Int, t: Float, yaw: Float, wings: String = "", iron: Boolean = false, painter: Painter? = null): Frame? {
         if (!ready) return null
         val weapon = when (anim) { 17 -> if (iron) "hand_axe" else "hatchet"; 18 -> "pickaxe"; else -> weapon0 }
         val c = clips[clip(hero, weapon, anim)] ?: clips["$hero/fist/idle"] ?: return null
@@ -311,7 +342,7 @@ object Figures {
         val known = actors[actor]
         val f = known ?: Frame()
         val dir = ((yaw / 45f).roundToInt() % 8 + 8) % 8
-        if (!f.fill(c, dir, index, nextIndex, phase, weapon, wings, t, false)) return known
+        if (!f.fill(c, dir, index, nextIndex, phase, weapon, wings, t, false, painter)) return known
         if (known == null) actors[actor] = f
         return f
     }
@@ -323,19 +354,19 @@ object Figures {
         time(0, t, c.frames, hero, weapon)
         val known = actors[actor]
         val f = known ?: Frame()
-        if (!f.fill(c, 0, index, nextIndex, phase, weapon, wings, t, true)) return known
+        if (!f.fill(c, 0, index, nextIndex, phase, weapon, wings, t, true, null)) return known
         if (known == null) actors[actor] = f
         return f
     }
 
     /** Araç karesi: 16 yön, iki tekerlek evresi. [rider]: motosikletteki kahraman ("" boş) */
-    @Synchronized fun vehicle(actor: String, name: String, rider: String, yaw: Float, wheel: Float): Frame? {
+    @Synchronized fun vehicle(actor: String, name: String, rider: String, yaw: Float, wheel: Float, painter: Painter? = null): Frame? {
         if (!ready) return null
         val c = clips["$name/${rider.ifEmpty { "empty" }}/drive"] ?: return null
         val known = actors[actor]
         val f = known ?: Frame()
         val i = (wheel / 36f).toInt() and 1
-        if (!f.fill(c, ((yaw / 22.5f).roundToInt() % 16 + 16) % 16, i, i, 0f, "", "", 0f, false)) return known
+        if (!f.fill(c, ((yaw / 22.5f).roundToInt() % 16 + 16) % 16, i, i, 0f, "", "", 0f, false, painter)) return known
         if (known == null) actors[actor] = f
         return f
     }
@@ -398,16 +429,11 @@ class Atlas private constructor(ctx: Context) {
     private val am = ctx.assets
     private val manifest = JSONObject(am.open("Atlas/Manifest.json").bufferedReader().readText())
     private val pageFiles = ArrayList<String>()
-    private val pages = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
-    /** sayfanın son kullanıldığı an (ms, [tick] ile ilerler); [trim] uzun süre kullanılmayanları boşaltır */
-    private var lastUse = LongArray(0)
-    @Volatile private var now = 0L
+    private val sheets by lazy { Sheets(am, pageFiles.map { "Atlas/$it" }) }
     private val pageGroup = HashMap<Int, String>()
     private val groups = HashMap<String, IntArray>()
     private val sprites = HashMap<String, Sprite>()
     private val attach = manifest.optJSONObject("attach") ?: JSONObject()
-    // Sayfalar GPU belleğinde (HARDWARE) tutulur: Java yığınını doldurmaz, donanım tuvalinde doğrudan çizilir.
-    private val opts = BitmapFactory.Options().apply { inPreferredConfig = if (android.os.Build.VERSION.SDK_INT >= 26) Bitmap.Config.HARDWARE else Bitmap.Config.ARGB_8888; inScaled = false }
     private val softOpts = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888; inScaled = false }
     /** efekt meta: ad → [kare, fps, döngü(1/0), toplamalı(1/0), piksel(1/0: süzgeçsiz çizilir)] */
     val fx = HashMap<String, FloatArray>()
@@ -435,7 +461,6 @@ class Atlas private constructor(ctx: Context) {
             sprites[k] = Sprite(a.getInt(0), Rect(x, y, x + a.getInt(3), y + a.getInt(4)), a.getDouble(5).toFloat(), a.getDouble(6).toFloat(),
                 if (a.length() > 7) a.getDouble(7).toFloat() else 1f)
         }
-        lastUse = LongArray(pageFiles.size)
         manifest.optJSONObject("fx")?.let { f ->
             for (k in f.keys()) {
                 val m = f.getJSONObject(k)
@@ -462,34 +487,13 @@ class Atlas private constructor(ctx: Context) {
 
     fun has(key: String) = sprites.containsKey(key)
 
-    /** Sayfayı (gerekirse yükleyerek) döndürür. */
-    fun page(i: Int): Bitmap? {
-        if (i in lastUse.indices) lastUse[i] = now
-        return pages[i] ?: synchronized(pages) {
-            pages[i] ?: runCatching {
-                am.open("Atlas/" + pageFiles[i]).use { BitmapFactory.decodeStream(it, null, opts) }
-            }.getOrNull()?.also { pages[i] = it }
-        }
-    }
-
-    /** Oyun döngüsü her karede çağırır (sayfa kullanım saati) */
-    fun tick(ms: Long) { now = ms }
-
     /**
-     * [idleMs] süredir çizilmeyen yaratık/kahraman sayfalarını GPU belleğinden boşaltır (görünürse yeniden yüklenir).
-     * Eskiden hiç boşaltılmıyordu: bölgeler gezildikçe karşılaşılan her yaratığın sayfası birikiyordu (tümü ~277 MB).
+     * [idleMs] süredir çizilmeyen yaratık sayfalarını ekran kartından bırakır (görünürse yeniden açılır).
      * Dünya, eşya, NPC, araç, bölge ve efekt sayfaları hep kalır.
      */
-    fun trim(idleMs: Long) {
-        synchronized(pages) {
-            for ((i, b) in pages) {
-                if (pageGroup[i] in KEEP) continue
-                if (now - lastUse.getOrElse(i) { 0L } > idleMs) { pages.remove(i); b.recycle() }
-            }
-        }
-    }
+    fun trim(idleMs: Long, painter: Painter) = sheets.trim(idleMs, painter) { pageGroup[it] in KEEP }
 
-    fun preload(group: String) { groups[group]?.forEach { page(it) } }
+    fun preload(group: String) { groups[group]?.forEach { sheets.prepare(it) } }
 
 
 
@@ -503,21 +507,19 @@ class Atlas private constructor(ctx: Context) {
 
     private val dst = RectF()
 
-    /** (x, y) ekran noktası çapaya gelecek şekilde çizer. */
-    fun draw(c: Canvas, sp: Sprite, x: Float, y: Float, scale0: Float, paint: Paint?, flipX: Boolean = false) {
-        val bmp = page(sp.page) ?: return
-        val scale = scale0 * sp.k
-        val l = x - sp.ax * scale
-        val t = y - sp.ay * scale
-        dst.set(l, t, l + sp.w * scale, t + sp.h * scale)
-        if (flipX) {
-            c.save(); c.scale(-1f, 1f, x, y); c.drawBitmap(bmp, sp.src, dst, paint); c.restore()
-        } else c.drawBitmap(bmp, sp.src, dst, paint)
+    /** (x, y) ekran noktası çapaya gelecek şekilde çizer. [lean]: üst kenarın yana kayması (rüzgâr) */
+    fun draw(c: Painter, sp: Sprite, x: Float, y: Float, scale0: Float, ink: Ink?, flipX: Boolean = false, lean: Float = 0f) {
+        val page = sheets.get(sp.page, c) ?: return
+        val scale = scale0 * sp.k; val s = sp.src
+        val l = x - sp.ax * scale; val t = y - sp.ay * scale
+        // aynalı çizim: kaynağın sol ve sağ kenarı yer değiştirir
+        if (flipX) c.draw(page, s.left.toFloat(), s.top.toFloat(), s.right.toFloat(), s.bottom.toFloat(), 2 * x - l, t, 2 * x - l - sp.w * scale, t + sp.h * scale, ink, lean)
+        else c.draw(page, s.left.toFloat(), s.top.toFloat(), s.right.toFloat(), s.bottom.toFloat(), l, t, l + sp.w * scale, t + sp.h * scale, ink, lean)
     }
 
     /**
-     * Yazılımsal tuvale çizim (ekran dışı resimler, ör. bölge haritası): asıl sayfalar GPU'da (HARDWARE) olduğundan
-     * yazılımsal tuvale çizilemez (Android hata verir); sayfanın yazılımsal kopyası kullanılır.
+     * Yazılımsal tuvale çizim (ekran dışı resimler, ör. bölge haritası): asıl sayfalar ekran kartındadır,
+     * sayfanın yazılımsal kopyası kullanılır.
      */
     fun drawSoft(c: Canvas, sp: Sprite, x: Float, y: Float, scale0: Float, paint: Paint?) = synchronized(softPages) {
         val bmp = softPages[sp.page] ?: runCatching { am.open("Atlas/" + pageFiles[sp.page]).use { BitmapFactory.decodeStream(it, null, softOpts) } }
@@ -530,12 +532,9 @@ class Atlas private constructor(ctx: Context) {
     }
 
     /** Görseli bir kutuya sığdırarak çizer (arayüz ikonları). */
-    fun drawFit(c: Canvas, sp: Sprite, box: RectF, paint: Paint?) {
-        val bmp = page(sp.page) ?: return
+    fun drawFit(c: Painter, sp: Sprite, box: RectF, ink: Ink?) {
         val s = minOf(box.width() / sp.w, box.height() / sp.h)
-        val w = sp.w * s; val h = sp.h * s
-        dst.set(box.centerX() - w / 2, box.centerY() - h / 2, box.centerX() + w / 2, box.centerY() + h / 2)
-        c.drawBitmap(bmp, sp.src, dst, paint)
+        draw(c, sp, box.centerX() - (sp.w / 2f - sp.ax) * s, box.centerY() - (sp.h / 2f - sp.ay) * s, s / sp.k, ink)
     }
 
     /** Tek bir görseli ayrı Bitmap olarak keser (Compose arayüzü için). */
@@ -548,10 +547,10 @@ class Atlas private constructor(ctx: Context) {
         return Bitmap.createBitmap(page, sp.src.left, sp.src.top, sp.w, sp.h)
     }
 
-    /** Arayüz için yazılımsal sayfa önbelleği (en fazla 6 sayfa). */
+    /** Arayüz için yazılımsal sayfa önbelleği (en fazla 3 sayfa). */
     private val softPages = object : LinkedHashMap<Int, Bitmap>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, Bitmap>): Boolean {
-            if (size > 6) { eldest.value.recycle(); return true }
+            if (size > 3) { eldest.value.recycle(); return true }
             return false
         }
     }
@@ -583,8 +582,8 @@ object Skins {
     @Volatile var wings = ""
     @Volatile var pity = 50
 
-    /** 4×5 renk matrisi (Android ColorMatrix sırası). Karakter: alfa korunur, renk kaydırılır. */
-    fun matrix(id: String): FloatArray? = when (id) {
+    /** Kaplamanın renk ayarı: kanal çarpanları, griye çekme, kanal kaydırmaları (0-1) */
+    fun tone(id: String): FloatArray? = when (id) {
         "sk_night" -> m(0.45f, 0.55f, 1.15f, -10f, -4f, 18f, 0.15f)
         "sk_blood" -> m(1.35f, 0.45f, 0.45f, 22f, -8f, -8f, 0.1f)
         "sk_frost" -> m(0.75f, 1.05f, 1.35f, 10f, 22f, 36f, 0.2f)
@@ -595,30 +594,29 @@ object Skins {
         "vs_flame" -> m(1.45f, 0.75f, 0.35f, 26f, 0f, -12f, 0.2f)
         "vs_camo" -> m(0.75f, 0.95f, 0.55f, -6f, 4f, -10f, 0.35f)
         "vs_neon" -> m(0.85f, 0.55f, 1.5f, 10f, -6f, 30f, 0.1f)
-        else -> Seasons.number(id).takeIf { it > 0 }?.let { seasonMatrix(Seasons.theme(it).color) }
+        else -> Seasons.number(id).takeIf { it > 0 }?.let { seasonTone(Seasons.theme(it).color) }
+    }
+
+    /** Arayüz çizimi için aynı ayarın 4×5 renk matrisi (Android ColorMatrix sırası) */
+    fun matrix(id: String): FloatArray? = tone(id)?.let { t ->
+        val lr = 0.299f * t[3]; val lg = 0.587f * t[3]; val lb = 0.114f * t[3]; val k = 1f - t[3]
+        floatArrayOf(
+            (k + lr) * t[0], lg * t[0], lb * t[0], 0f, t[4] * 255f,
+            lr * t[1], (k + lg) * t[1], lb * t[1], 0f, t[5] * 255f,
+            lr * t[2], lg * t[2], (k + lb) * t[2], 0f, t[6] * 255f,
+            0f, 0f, 0f, 1f, 0f,
+        )
     }
 
     /** Sezon bileti kaplaması: zırhı/boyayı sezonun ana rengine çeker, parlak yerler rengini korur */
-    private fun seasonMatrix(rgb: Int): FloatArray {
+    private fun seasonTone(rgb: Int): FloatArray {
         val r = ((rgb shr 16) and 0xFF) / 255f; val g = ((rgb shr 8) and 0xFF) / 255f; val b = (rgb and 0xFF) / 255f
         fun k(c: Float) = 0.5f + 0.95f * c
         fun o(c: Float) = (c - 0.45f) * 46f
         return m(k(r), k(g), k(b), o(r), o(g), o(b), 0.45f)
     }
 
-    /**
-     * Önce `desat` oranında griye çeker (kaplama rengi baskın olsun), sonra kanal çarpanı + kaydırma uygular.
-     */
-    private fun m(r: Float, g: Float, b: Float, ro: Float, go: Float, bo: Float, desat: Float): FloatArray {
-        val lr = 0.299f * desat; val lg = 0.587f * desat; val lb = 0.114f * desat
-        val k = 1f - desat
-        return floatArrayOf(
-            (k + lr) * r, lg * r, lb * r, 0f, ro,
-            lr * g, (k + lg) * g, lb * g, 0f, go,
-            lr * b, lg * b, (k + lb) * b, 0f, bo,
-            0f, 0f, 0f, 1f, 0f,
-        )
-    }
+    private fun m(r: Float, g: Float, b: Float, ro: Float, go: Float, bo: Float, gray: Float) = floatArrayOf(r, g, b, gray, ro / 255f, go / 255f, bo / 255f)
 
     /** Efsanevi karakter kaplamasının parçacık rengi (yoksa 0) */
     fun trail(id: String): Int = when (id) {

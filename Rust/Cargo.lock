@@ -1613,7 +1613,12 @@ version = "0.6.0"
 dependencies = [
  "jni",
  "zenvex_core",
+ "zenvex_render",
 ]
+
+[[package]]
+name = "zenvex_render"
+version = "0.6.0"
 
 [[package]]
 name = "zenvex_server"

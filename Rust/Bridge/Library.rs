@@ -8,6 +8,7 @@ use jni::{Env, EnvUnowned};
 use std::cell::RefCell;
 use zenvex_core::game::{Remote, STRIDE};
 use zenvex_core::{Game, Input};
+use zenvex_render::Renderer;
 
 /// Uzak oyuncu kaydı: x, y, yön, anim, anim_t, karakter, ekipman0..2, araç
 pub const REMOTE_STRIDE: usize = 10;
@@ -294,7 +295,11 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_setRegionTextures<'l>(
         g.textures.tex.truncate(base);
         let per = size * size;
         for c in all.chunks(per).take(4) {
-            g.textures.tex.push(if c.len() == per { c.iter().map(|&p| p as u32).collect() } else { Vec::new() });
+            g.textures.tex.push(if c.len() == per {
+                c.iter().map(|&p| p as u32).collect()
+            } else {
+                Vec::new()
+            });
         }
         g.textures.area = if area >= 0 { Some(area as usize) } else { None };
     })
@@ -411,7 +416,12 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_localState<'l>(
 
 /// Ev sahibi: zombi anlık görüntüsü (net::NET_STRIDE kayıtlar); kayıt sayısı döner.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_zenvex_online_game_Native_netSnapshot<'l>(env: EnvUnowned<'l>, _c: JClass<'l>, h: jlong, out: JFloatArray<'l>) -> jint {
+pub extern "system" fn Java_com_zenvex_online_game_Native_netSnapshot<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+    out: JFloatArray<'l>,
+) -> jint {
     call(env, |env| {
         let Some(g) = game(h) else { return 0 };
         let cap = out.len(env).unwrap_or(0);
@@ -424,7 +434,13 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_netSnapshot<'l>(env: E
 
 /// İstemci: ev sahibinin görüntüsünü uygula.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_zenvex_online_game_Native_netApply<'l>(env: EnvUnowned<'l>, _c: JClass<'l>, h: jlong, data: JFloatArray<'l>, count: jint) {
+pub extern "system" fn Java_com_zenvex_online_game_Native_netApply<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+    data: JFloatArray<'l>,
+    count: jint,
+) {
     call(env, |env| {
         let Some(g) = game(h) else { return };
         let n = count.max(0) as usize * zenvex_core::net::NET_STRIDE;
@@ -457,7 +473,16 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_renderRegion<'l>(
         }
         let (w, hh) = (w.max(1) as usize, hh.max(1) as usize);
         let mut buf = vec![0u32; w * hh];
-        zenvex_core::ground::render_scaled(&g.world, &g.textures, x0, y0, step.max(0.1), w, hh, &mut buf);
+        zenvex_core::ground::render_scaled(
+            &g.world,
+            &g.textures,
+            x0,
+            y0,
+            step.max(0.1),
+            w,
+            hh,
+            &mut buf,
+        );
         let ints: Vec<i32> = buf.iter().map(|&p| p as i32).collect();
         let _ = out.set_region(env, 0, &ints);
         1
@@ -491,5 +516,67 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_regionStatics<'l>(
         }
         let _ = out.set_region(env, 0, &v);
         (v.len() / 4) as jint
+    })
+}
+
+/// Ekran kartı çizicisini kurar; olmazsa 0 döner (nedeni Kotlin'e istisna olarak iletilir).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_painterCreate<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+) -> jlong {
+    // SAFETY: Kotlin bu işlevi çizim bağlamının etkin olduğu iş parçacığından çağırır.
+    call(env, |_| match unsafe { Renderer::new() } {
+        Ok(r) => Box::into_raw(Box::new(r)) as jlong,
+        Err(note) => panic!("çizici kurulamadı: {note}"),
+    })
+}
+
+/// Bir kareyi çizer; üst 32 bit çizim çağrısı, alt 32 bit köşe sayısıdır.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_painterDraw<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+    data: JIntArray<'l>,
+    count: jint,
+    width: jint,
+    height: jint,
+    light_divide: jint,
+    background: jint,
+) -> jlong {
+    thread_local! {
+        static COMMANDS: RefCell<Vec<i32>> = const { RefCell::new(Vec::new()) };
+    }
+    call(env, |env| {
+        if h == 0 {
+            return 0;
+        }
+        // SAFETY: tutamaç `painterCreate` ile oluşturuldu; yalnız çizim iş parçacığı kullanır.
+        let renderer = unsafe { &mut *(h as *mut Renderer) };
+        COMMANDS.with_borrow_mut(|commands| {
+            commands.resize(count.max(0) as usize, 0);
+            if data.get_region(env, 0, commands).is_err() {
+                return 0;
+            }
+            // SAFETY: çizim bağlamı bu iş parçacığında etkindir.
+            unsafe { renderer.draw(commands, width, height, light_divide, background) };
+            let c = renderer.counters;
+            ((c.draws as jlong) << 32) | c.vertices as jlong
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_painterDestroy<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+) {
+    call(env, |_| {
+        if h != 0 {
+            // SAFETY: tutamaç bir kez bırakılır; ekran kartındaki kaynaklar bağlamla birlikte silinir.
+            drop(unsafe { Box::from_raw(h as *mut Renderer) });
+        }
     })
 }

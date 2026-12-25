@@ -135,14 +135,12 @@ class WeaponEffects {
     private val emit = HashMap<String, Float>()
 
     // ------------------------------------------------------------------ çizim araçları
-    private val add = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD) }
-    private val norm = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
-    private val addLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
-        xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
-    }
-    private val path = Path()
+    private val add = Ink(add = true)
+    private val norm = Ink()
+    private val PILLAR = floatArrayOf(0f, 0.55f, 1f)
+    private val line = Ink(line = true)
+    private val addLine = Ink(line = true, add = true)
+    private val path = Outline()
     private val rect = RectF()
     private val glowBmp: Bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).also { b ->
         val c = Canvas(b)
@@ -151,13 +149,10 @@ class WeaponEffects {
             floatArrayOf(0f, 0.25f, 0.6f, 1f), Shader.TileMode.CLAMP)
         c.drawCircle(32f, 32f, 32f, p)
     }
-    private val glowPaints = HashMap<Int, Paint>()
-    private fun glowPaint(color: Int, alpha: Float): Paint {
+    private val glowPaints = HashMap<Int, Ink>()
+    private fun glowPaint(color: Int, alpha: Float): Ink {
         val p = glowPaints.getOrPut(color or 0xFF000000.toInt()) {
-            Paint(Paint.FILTER_BITMAP_FLAG).apply {
-                xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
-                colorFilter = LightingColorFilter(color and 0xFFFFFF, 0)
-            }
+            Ink(add = true).apply { filter = color }
         }
         p.alpha = (alpha.coerceIn(0f, 1f) * 255).toInt()
         return p
@@ -166,16 +161,12 @@ class WeaponEffects {
     var enabled = true
 
     // doku çizimi (FxTex): renk çarpımlı boya önbelleği
-    private val texPaints = HashMap<Long, Paint>()
-    private fun tex(color: Int, additive: Boolean): Paint = texPaints.getOrPut((color.toLong() and 0xFFFFFFL) or (if (additive) 1L shl 40 else 0L)) {
-        Paint().apply {
-            isFilterBitmap = false; isAntiAlias = false
-            colorFilter = LightingColorFilter(color or 0xFF000000.toInt(), 0)
-            if (additive) xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
-        }
+    private val texPaints = HashMap<Long, Ink>()
+    private fun tex(color: Int, additive: Boolean): Ink = texPaints.getOrPut((color.toLong() and 0xFFFFFFL) or (if (additive) 1L shl 40 else 0L)) {
+        Ink(smooth = false, add = additive).apply { filter = color }
     }
 
-    private fun drawTex(c: Canvas, b: Bitmap, x: Float, y: Float, w: Float, rot: Float, p: Paint, a: Float, squash: Float = 1f, bottom: Boolean = false) {
+    private fun drawTex(c: Painter, b: Bitmap, x: Float, y: Float, w: Float, rot: Float, p: Ink, a: Float, squash: Float = 1f, bottom: Boolean = false) {
         if (a <= 0.01f || w < 1f) return
         p.alpha = (a * 255f).toInt().coerceIn(0, 255)
         val h = w * b.height / b.width * squash
@@ -784,7 +775,7 @@ class WeaponEffects {
 
     // ------------------------------------------------------------------ çizim
     /** Zemindeki izler (kan lekesi): aktörlerden önce */
-    fun drawGround(c: Canvas, camX: Float, camY: Float, scale: Float, sw: Float, sh: Float) {
+    fun drawGround(c: Painter, camX: Float, camY: Float, scale: Float, sw: Float, sh: Float) {
         for (p in ps) {
             if (p.kind != K.SPLAT) continue
             val sx = (p.x - camX) * scale + sw / 2f; val sy = (p.y - camY) * scale + sh / 2f
@@ -795,7 +786,7 @@ class WeaponEffects {
     }
 
     /** İzler, parçacıklar, yıldırımlar, namlu alevleri: aktörlerden sonra */
-    fun draw(c: Canvas, camX: Float, camY: Float, scale: Float, sw: Float, sh: Float) {
+    fun draw(c: Painter, camX: Float, camY: Float, scale: Float, sw: Float, sh: Float) {
         fun X(x: Float) = (x - camX) * scale + sw / 2f
         fun Y(y: Float) = (y - camY) * scale + sh / 2f
         for (t in trails.values) drawTrail(c, t, ::X, ::Y, scale)
@@ -866,9 +857,9 @@ class WeaponEffects {
                     // kabarcık: ince halka + iç parıltı; ömrünün sonunda şişip patlar
                     val grow = 1f + (1f - k) * 0.5f
                     val rr = r * grow
-                    norm.style = Paint.Style.STROKE; norm.strokeWidth = max(1.3f, rr * 0.16f); norm.color = withAlpha(p.color, min(1f, k * 3f) * 0.9f)
+                    norm.line = true; norm.strokeWidth = max(1.3f, rr * 0.16f); norm.color = withAlpha(p.color, min(1f, k * 3f) * 0.9f)
                     c.drawCircle(sx, sy, rr, norm)
-                    norm.style = Paint.Style.FILL; norm.color = withAlpha(p.color, min(1f, k * 3f) * 0.18f); c.drawCircle(sx, sy, rr, norm)
+                    norm.line = false; norm.color = withAlpha(p.color, min(1f, k * 3f) * 0.18f); c.drawCircle(sx, sy, rr, norm)
                     norm.color = withAlpha(0xFFFFFFFF.toInt(), min(1f, k * 3f) * 0.8f); c.drawCircle(sx - rr * 0.35f, sy - rr * 0.35f, max(1f, rr * 0.18f), norm)
                 }
                 K.FIRE -> {
@@ -913,7 +904,7 @@ class WeaponEffects {
     }
 
     /** Hilal dalgası: iki bıçaklı dilimli hilal (geniş soluk + dar parlak) ve parlak dış kenar; halka türü doku halkasıdır */
-    private fun drawWave(c: Canvas, w: Wave, X: (Float) -> Float, Y: (Float) -> Float, scale: Float) {
+    private fun drawWave(c: Painter, w: Wave, X: (Float) -> Float, Y: (Float) -> Float, scale: Float) {
         val k = (w.life / w.max).coerceIn(0f, 1f)
         val age = 1f - k
         if (w.kind == 4) {
@@ -922,10 +913,10 @@ class WeaponEffects {
             val hh = w.size * scale * 5.5f * min(1f, age * 4f + 0.15f); val ww = w.size * scale * (0.8f - 0.45f * age)
             val a = if (age < 0.15f) age / 0.15f else k * k
             for ((wk, ak) in arrayOf(1.0f to 0.14f, 0.7f to 0.22f, 0.45f to 0.34f, 0.2f to 0.6f)) {
-                add.shader = android.graphics.LinearGradient(0f, by - hh, 0f, by, intArrayOf(withAlpha(w.color, 0f), withAlpha(w.color, ak * a), withAlpha(w.core, ak * 1.4f * a)), floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
+                add.gradient = Gradient(false, intArrayOf(withAlpha(w.color, 0f), withAlpha(w.color, ak * a), withAlpha(w.core, ak * 1.4f * a)), PILLAR).at(0f, by - hh, 0f, by)
                 c.drawRect(bx - ww * wk, by - hh, bx + ww * wk, by, add)
             }
-            add.shader = null
+            add.gradient = null
             return
         }
         if (w.kind == 2) {
@@ -977,7 +968,7 @@ class WeaponEffects {
     }
 
     /** Silah ucunun yolu: Catmull-Rom ile alt bölünmüş şerit; dışta renkli hale, uç kenarda parlak çekirdek */
-    private fun drawTrail(c: Canvas, t: Trail, X: (Float) -> Float, Y: (Float) -> Float, scale: Float) {
+    private fun drawTrail(c: Painter, t: Trail, X: (Float) -> Float, Y: (Float) -> Float, scale: Float) {
         val n = t.pts.size
         if (n < 2) return
         val life = trailLife(t.weapon)
@@ -1039,7 +1030,7 @@ class WeaponEffects {
     }
 
     /** Kırık çizgi yıldırım: iki katman (geniş mavi hale + ince beyaz çekirdek), her karede yeniden titrer */
-    private fun drawArc(c: Canvas, a: Arc, x1: Float, y1: Float, x2: Float, y2: Float, scale: Float) {
+    private fun drawArc(c: Painter, a: Arc, x1: Float, y1: Float, x2: Float, y2: Float, scale: Float) {
         val k = (a.life / a.max).coerceIn(0f, 1f)
         val r = Random(a.seed + (a.life * 60f).toInt())
         val segs = 7
@@ -1062,7 +1053,7 @@ class WeaponEffects {
     }
 
     /** Namlu alevi: atış yönünde uzun dil + yan dilcikler + sıcak hale (yön yoksa yuvarlak patlama) */
-    private fun drawFlash(c: Canvas, f: Flash, sx: Float, sy: Float, scale: Float) {
+    private fun drawFlash(c: Painter, f: Flash, sx: Float, sy: Float, scale: Float) {
         val k = (f.life / f.max).coerceIn(0f, 1f)
         val s = f.size * scale
         val halo = s * (1.2f + (1f - k) * 0.6f)
@@ -1287,20 +1278,16 @@ object FxTex {
  * Atlasa aynı adla görsel konursa (fx/<ad>/<kare>) GameView onu kullanır, burası devre dışı kalır.
  */
 class FxLoop {
-    private val paints = HashMap<Long, Paint>()
+    private val paints = HashMap<Long, Ink>()
     private val rect = RectF()
-    private val px = Paint().apply { isAntiAlias = false }
-    private val pxAdd = Paint().apply { isAntiAlias = false; xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD) }
+    private val px = Ink()
+    private val pxAdd = Ink(add = true)
 
-    private fun tint(color: Int, additive: Boolean): Paint = paints.getOrPut((color.toLong() and 0xFFFFFFL) or (if (additive) 1L shl 40 else 0L)) {
-        Paint().apply {
-            isFilterBitmap = false; isAntiAlias = false
-            colorFilter = LightingColorFilter(color or 0xFF000000.toInt(), 0)
-            if (additive) xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
-        }
+    private fun tint(color: Int, additive: Boolean): Ink = paints.getOrPut((color.toLong() and 0xFFFFFFL) or (if (additive) 1L shl 40 else 0L)) {
+        Ink(smooth = false, add = additive).apply { filter = color }
     }
 
-    private fun tex(c: Canvas, b: Bitmap, x: Float, y: Float, w: Float, color: Int, additive: Boolean, a: Float, rot: Float = 0f, squash: Float = 1f, bottom: Boolean = false) {
+    private fun tex(c: Painter, b: Bitmap, x: Float, y: Float, w: Float, color: Int, additive: Boolean, a: Float, rot: Float = 0f, squash: Float = 1f, bottom: Boolean = false) {
         if (a <= 0.01f || w < 1f) return
         val p = tint(color, additive); p.alpha = (a * 255f).toInt().coerceIn(0, 255)
         val h = w * b.height / b.width * squash
@@ -1311,7 +1298,7 @@ class FxLoop {
     }
 
     /** ızgaraya oturan piksel (kenarı yumuşamaz) */
-    private fun dot(c: Canvas, x: Float, y: Float, s: Float, color: Int, a: Float, additive: Boolean = false) {
+    private fun dot(c: Painter, x: Float, y: Float, s: Float, color: Int, a: Float, additive: Boolean = false) {
         if (a <= 0.01f) return
         val p = if (additive) pxAdd else px
         p.color = (color and 0xFFFFFF) or ((a * 255f).toInt().coerceIn(0, 255) shl 24)
@@ -1327,7 +1314,7 @@ class FxLoop {
      * [x],[y]: ekranda merkez, [s]: efektin çapı (ekran pikseli), [t]: süre (sn), [a]: 0..1 görünürlük, [f]: "capture" için ilerleme (0..1), "blood_pool" için leke biçimi.
      * Dönüş: bilinen bir durum efekti miydi.
      */
-    fun draw(c: Canvas, name: String, x: Float, y: Float, s: Float, t: Float, a: Float, f: Float = 0f): Boolean {
+    fun draw(c: Painter, name: String, x: Float, y: Float, s: Float, t: Float, a: Float, f: Float = 0f): Boolean {
         val u = max(1f, s / 64f) // efektin piksel boyu
         when (name) {
             "shield" -> {
@@ -1456,10 +1443,9 @@ object AuraFx {
         Palette(0xFFFFC850.toInt(), 0xFF8A1A10.toInt(), 0xFFFFF4C0.toInt()),
     )
 
-    private val add = PorterDuffXfermode(PorterDuff.Mode.ADD)
-    private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; xfermode = add }
-    private val core = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; xfermode = add }
-    private val path = Path()
+    private val glow = Ink(line = true, add = true)
+    private val core = Ink(line = true, add = true)
+    private val path = Outline()
     private val rect = RectF()
 
     // rün parçaları: birim kutuda çizgi dizileri (x1, y1, x2, y2); oyun dünyasındaki bir "yazı" izlenimi
@@ -1472,11 +1458,11 @@ object AuraFx {
         floatArrayOf(-0.8f, 1f, 0f, -1f, 0f, -1f, 0.8f, 1f, -0.5f, 0.2f, 0.5f, 0.2f),
     )
 
-    private fun ellipse(c: Canvas, rx: Float, ry: Float, p: Paint) { rect.set(-rx, -ry, rx, ry); c.drawOval(rect, p) }
+    private fun ellipse(c: Painter, rx: Float, ry: Float, p: Ink) { rect.set(-rx, -ry, rx, ry); c.drawOval(rect, p) }
 
     private var glowOn = true
 
-    private fun stroke(c: Canvas, w: Float, color: Int, a: Float, body: (Paint) -> Unit) {
+    private fun stroke(c: Painter, w: Float, color: Int, a: Float, body: (Ink) -> Unit) {
         // geniş soluk parıltı + ince parlak çizgi
         if (glowOn) { glow.strokeWidth = w * 3.2f; glow.color = withA(color, a * 0.22f); body(glow) }
         core.strokeWidth = w; core.color = withA(color, a); body(core)
@@ -1487,7 +1473,7 @@ object AuraFx {
     /**
      * (sx, sy) ayak merkezi (ekran), [rx] yatay yarıçap (px), [t] saniye, [power] 0..1 ışıma gücü (seviyeye göre).
      */
-    fun draw(c: Canvas, sx: Float, sy: Float, rx: Float, t: Float, pal: Palette, density: Float, power: Float, detail: Int = 3) {
+    fun draw(c: Painter, sx: Float, sy: Float, rx: Float, t: Float, pal: Palette, density: Float, power: Float, detail: Int = 3) {
         glowOn = detail >= 2
         val ry = rx * 0.5f
         val lw = max(1.2f, 1.6f * density)
@@ -1496,14 +1482,14 @@ object AuraFx {
 
         // 1) zemine oturan iz: koyu leke halkası (disk değil): mührün dış-iç bandı boyalı gibi görünür
         glow.strokeWidth = rx * 0.16f; glow.color = withA(pal.dark, 0.34f * power)
-        glow.xfermode = null; ellipse(c, rx * 0.86f, ry * 0.86f, glow); glow.xfermode = add
+        glow.add = false; ellipse(c, rx * 0.86f, ry * 0.86f, glow); glow.add = true
 
         // 2) dış çift halka (biri dönen kesik çizgili)
         stroke(c, lw * 1.35f, pal.main, 0.95f * pulse * power) { ellipse(c, rx, ry, it) }
         stroke(c, lw, pal.main, 0.75f * power) { ellipse(c, rx * 0.93f, ry * 0.93f, it) }
-        core.pathEffect = DashPathEffect(floatArrayOf(rx * 0.10f, rx * 0.07f), -t * rx * 0.35f)
+        core.dash = floatArrayOf(rx * 0.10f, rx * 0.07f); core.dashShift = -t * rx * 0.35f
         stroke(c, lw * 1.1f, pal.hot, 0.85f * power) { ellipse(c, rx * 0.80f, ry * 0.80f, it) }
-        core.pathEffect = null; glow.pathEffect = null
+        core.dash = null; glow.dash = null
 
         // 3) çentik halkası: 48 çentik, yavaş döner (düşük detayda yok)
         val ticks = if (detail >= 1) 48 else 0
@@ -1553,7 +1539,7 @@ object AuraFx {
         }
         stroke(c, lw, pal.main, 0.7f * power) { ellipse(c, rx * 0.17f, ry * 0.17f, it) }
         // merkez nabzı
-        glow.style = Paint.Style.FILL; glow.color = withA(pal.hot, 0.45f * pulse * power); ellipse(c, rx * 0.05f, ry * 0.05f, glow); glow.style = Paint.Style.STROKE
+        glow.line = false; glow.color = withA(pal.hot, 0.45f * pulse * power); ellipse(c, rx * 0.05f, ry * 0.05f, glow); glow.line = true
 
         // 6) nabız dalgası: her 2,4 sn'de içten dışa genişleyen halka
         val ph = (t % 2.4f) / 2.4f

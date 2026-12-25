@@ -85,30 +85,6 @@ object Frames {
     fun pause() { active = false; synchronized(lock) {} }
     fun resume() { active = true }
     fun draw(block: () -> Unit) = synchronized(lock) { if (active) block() }
-
-    /**
-     * Yüzey bırakılmadan önce sistemin çizim iş parçacığını bitirir. Tuvali geri vermek karenin bittiği anlamına gelmez: kare arkada
-     * çizilirken yüzey silinirse uygulama kapanabiliyor. Boş bir yüzeye tuval açmak aynı sıraya girer ve sıranın boşalmasını bekler.
-     *
-     * Android 7-8'de yüzeye bağlı çizici kendiliğinden kapanmıyor ve açık kalan tuval uygulamayı kapatıyor. Orada boş yüzey açılmaz,
-     * çizicinin kendisi kapatılır (kapatma da sıranın boşalmasını bekler).
-     */
-    fun finish(used: android.view.Surface) {
-        try {
-            if (Build.VERSION.SDK_INT < 28) {
-                val field = android.view.Surface::class.java.getDeclaredField("mHwuiContext").apply { isAccessible = true }
-                val drawer = field.get(used) ?: return
-                drawer.javaClass.getDeclaredMethod("destroy").apply { isAccessible = true }.invoke(drawer)
-                field.set(used, null)
-            } else {
-                val texture = android.graphics.SurfaceTexture(0)
-                val surface = android.view.Surface(texture)
-                try { surface.lockHardwareCanvas() } finally { surface.release(); texture.release() }
-            }
-        } catch (e: Exception) {
-            android.util.Log.w("zenvex", "yüzey kapatılamadı", e)
-        }
-    }
 }
 
 /**
@@ -209,25 +185,23 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** dokunma koordinatı → yüzey koordinatı çarpanı */
     private var touchK = 1f
     private var appliedRes = -1
-    private val bmpPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+    private val bmpPaint = Ink()
     /** piksel sanat (kahraman): yumuşatmasız, keskin pikseller */
-    private val pixelPaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false }
-    private val alphaPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
-    private val flashPaint = Paint(Paint.FILTER_BITMAP_FLAG).apply { colorFilter = PorterDuffColorFilter(0xB0FFFFFF.toInt(), PorterDuff.Mode.SRC_ATOP) }
-    private val tintPaint = Paint(Paint.FILTER_BITMAP_FLAG)
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val pixelPaint = Ink(smooth = false)
+    private val alphaPaint = Ink()
+    private val flashPaint = Ink().apply { tint = 0xB0FFFFFF.toInt() }
+    private val tintPaint = Ink()
+    private val fill = Ink()
+    private val stroke = Ink(line = true)
     private val fontBold: Typeface = ResourcesCompat.getFont(context, R.font.outfit_bold) ?: Typeface.DEFAULT_BOLD
     private val fontDisplay: Typeface = ResourcesCompat.getFont(context, R.font.display_bold) ?: Typeface.DEFAULT_BOLD
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = fontBold; color = Color.WHITE }
-    private val textStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = fontBold; color = 0xE0101418.toInt(); style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND
+    private val text = Ink().apply { typeface = fontBold; color = Color.WHITE }
+    private val textStroke = Ink().apply {
+        typeface = fontBold; color = 0xE0101418.toInt(); line = true
     }
-    private val lightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val multiply = Paint(Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.MULTIPLY) }
-    private val addMode = PorterDuffXfermode(PorterDuff.Mode.ADD)
+    private val lightPaint = Ink()
     private val rect = RectF()
-    private val path = Path()
+    private val path = Outline()
 
     // ------------------------------------------------------------------ zemin parçaları
     // Zemin parçaları arka planda çizilir (zx-ground): parça başına 8 şerit, her şerit oyun kilidini kısa süre tutar; oyun
@@ -235,21 +209,26 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     // Görünen parçalar önce, sonra görüşün bir parça çevresi ve gidiş yönündeki iki parça önceden hazırlanır.
     private val CH = 256
     private val chunkPx = IntArray(CH * CH)
-    /** erişim sırası LRU; yalnız `chunks` kilidiyle. Atılan bitmap geri dönüştürülmez (donanım tuvali kareyi sonra çizer) */
-    // düşük bellekli cihazda (1-2 GB) daha az parça; parçalar donanım bitmap'i (yalnız GPU'da: Java yığını ve GPU'da çift kopya yok)
-    private val maxChunks = run {
+    /** ekran kartındaki zemin sayfaları: her sayfada 8×8 parça; yer kalmayınca en uzun süredir görünmeyen parçanın yeri kullanılır */
+    private val groundPages = ArrayList<Texture>()
+    private val chunks = LinkedHashMap<Long, Texture>(128, 0.75f, true)
+    private val freeSlots = ArrayDeque<Texture>()
+    /** çizilmiş, ekran kartına yüklenmeyi bekleyen parçalar (`chunks` kilidiyle) */
+    private val freshChunks = HashMap<Long, Bitmap>()
+    private val maxPages = run {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
-        if (am?.isLowRamDevice == true || (am?.memoryClass ?: 256) < 192) 64 else 110
+        if (am?.isLowRamDevice == true || (am?.memoryClass ?: 256) < 192) 1 else 2
     }
-    private val chunks = object : LinkedHashMap<Long, Bitmap>(128, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, Bitmap>): Boolean = size > maxChunks
-    }
-    /** Yazılım bitmap'ini GPU'ya taşır (Android 8+ donanım bitmap'i); olmazsa olduğu gibi */
-    private fun toGpu(b: Bitmap): Bitmap {
-        if (Build.VERSION.SDK_INT < 26) return b.also { it.prepareToDraw() }
-        val h = runCatching { b.copy(Bitmap.Config.HARDWARE, false) }.getOrNull() ?: return b.also { it.prepareToDraw() }
-        b.recycle()
-        return h
+
+    private fun placeChunk(c: Painter, key: Long, b: Bitmap): Texture {
+        if (freeSlots.isEmpty() && groundPages.size < maxPages) {
+            val page = c.sheet(CH * 8); groundPages += page
+            for (i in 0 until 64) freeSlots += Texture(page.id, CH * 8, CH * 8, i % 8 * CH, i / 8 * CH, CH, CH)
+        }
+        val slot = freeSlots.removeFirstOrNull() ?: chunks.entries.iterator().let { val old = it.next().value; it.remove(); old }
+        c.fill(slot, b); b.recycle()
+        chunks[key] = slot
+        return slot
     }
     private val groundQ = java.util.concurrent.LinkedBlockingDeque<Long>()
     private val groundPending = HashSet<Long>()
@@ -273,7 +252,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             System.arraycopy(strip, 0, out, y * CH, CH * rows)
             y += rows
         }
-        return toGpu(Bitmap.createBitmap(out, 0, CH, CH, CH, Bitmap.Config.ARGB_8888))
+        return Bitmap.createBitmap(out, 0, CH, CH, CH, Bitmap.Config.ARGB_8888)
     }
 
     private fun startGroundWorker() {
@@ -286,7 +265,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 val b = try { renderChunkStrips(key, epoch, out, strip) } catch (_: Throwable) { null }
                 synchronized(chunks) {
                     groundPending -= key
-                    if (b != null && epoch == groundEpoch) chunks[key] = b
+                    if (b != null && epoch == groundEpoch) freshChunks[key] = b
                 }
                 // dokular hazır değilken düşer; ilk başarılı parçada yeniden hazır (eskiden bir kez düşünce hiç düzelmiyordu:
                 // ayrıntılı bölge haritası hiç çizilmiyor, mini harita ve büyük harita eski düz renkli dünya haritasında kalıyordu)
@@ -298,7 +277,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** Parçayı kuyruğa ekler (önde: görünen, arkada: önceden yükleme); zaten varsa ya da sıradaysa bir şey yapmaz */
     private fun requestChunk(key: Long, urgent: Boolean) {
         synchronized(chunks) {
-            if (chunks.containsKey(key) || key in groundPending) return
+            if (chunks.containsKey(key) || freshChunks.containsKey(key) || key in groundPending) return
             groundPending += key
         }
         if (urgent) groundQ.addFirst(key) else groundQ.addLast(key)
@@ -405,7 +384,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private class Ghost(val x: Float, val y: Float, val key: String, val flip: Boolean, var life: Float, val fr: Figures.Frame? = null)
     private val ghosts = ArrayList<Ghost>()
     private var ghostT = 0f
-    private val ghostPaint = Paint().apply { colorFilter = PorterDuffColorFilter(0xFFB09AFF.toInt(), PorterDuff.Mode.SRC_ATOP) }
+    private val ghostPaint = Ink(smooth = false).apply { tint = 0xFFB09AFF.toInt() }
     /** tanrıların yıldırımı: zikzak çizgi noktaları + ömür */
     private class Bolt(val x: Float, val y: Float, val pts: FloatArray) { var life = 0.45f }
     private val bolts = ArrayList<Bolt>()
@@ -438,10 +417,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     override fun surfaceCreated(h: SurfaceHolder) {
         running = true
-        // Android 7-8 çiziciyi yüzeye sonradan bağlar; arada sistem yüzeyi (bu iş parçacığında) değiştirirse silinmiş yüzeye çizip
-        // kapanıyordu. İlk kareyi burada çizmek bağlanmayı şimdi bitirir.
-        if (Build.VERSION.SDK_INT < 28) try { lockCanvas()?.let { it.drawColor(0xFF000000.toInt()); unlockCanvas(it) } }
-        catch (e: Exception) { android.util.Log.w("zenvex", "ilk kare çizilemedi", e) }
         post { applyResolution() }
         thread = Thread(::loop, "zenvex-render").also { it.priority = Thread.MAX_PRIORITY; it.start() }
     }
@@ -467,7 +442,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     override fun surfaceDestroyed(h: SurfaceHolder) {
         running = false
         thread?.join(3000)   // süren kare bitmeden yüzey geri verilmez
-        Frames.finish(h.surface)
         thread = null
         GameSession.save()
     }
@@ -478,10 +452,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      */
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        screen?.close(); screen = null; painter?.close(); painter = null
         groundThread?.interrupt(); groundThread = null
         groundEpoch++
         groundQ.clear()
-        synchronized(chunks) { chunks.clear(); groundPending.clear() }
+        synchronized(chunks) { freeSlots += chunks.values; chunks.clear(); freshChunks.clear(); groundPending.clear() }
     }
 
     private fun layoutControls(w: Int, h: Int) {
@@ -520,7 +495,26 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var xpTxt = ""; private var xpTxtLv = -1; private var xpTxtV = -1; private var xpTxtN = -1
     private var posTxt = ""; private var posTxtX = Int.MIN_VALUE; private var posTxtY = Int.MIN_VALUE
 
+    private var screen: Screen? = null
+    private var painter: Painter? = null
+
+    /** Yüzeyi ekran kartına bağlar; bağlam kaybolduysa (uzun arka plan, sürücü hatası) her şeyi baştan kurar */
+    private fun attach(): Painter? {
+        for (attempt in 0..1) {
+            val s = screen ?: Screen().also { screen = it }
+            if (s.attach(holder.surface)) return painter ?: Painter().also { painter = it }
+            dropScreen()
+        }
+        return null
+    }
+    private fun dropScreen() {
+        screen?.close(); screen = null
+        painter?.close(); painter = null
+        synchronized(chunks) { chunks.clear(); freeSlots.clear(); groundPages.clear() }
+    }
+
     private fun loop() {
+        var c = try { attach() } catch (e: Exception) { android.util.Log.e("zenvex", "çizim yüzeyi açılamadı", e); null }
         var last = SystemClock.elapsedRealtimeNanos()
         var fpsAcc = 0f
         var fpsN = 0
@@ -535,14 +529,17 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 if (Frames.active || Mode.online) update(dt)   // tek kişilik oyun arka planda ilerlemez
                 val guncel = SystemClock.elapsedRealtimeNanos()
                 // atlas: kullanım saati; 5 sn'de bir 45 sn'dir görünmeyen yaratık sayfaları boşaltılır
-                atlas.tick(SystemClock.uptimeMillis())
                 Thermal.poll(SystemClock.uptimeMillis())
                 trimT += dt
-                if (trimT > 5f) { trimT = 0f; atlas.trim(45_000L) }
+                if (trimT > 5f) { trimT = 0f; Figures.trim(10_000L)
+                    c?.let { atlas.trim(45_000L, it); Figures.trimTextures(45_000L, it) } }
                 if (!covered) Frames.draw {
-                    val c = try { lockCanvas() } catch (_: Exception) { null }
-                    if (c != null) {
-                        try { render(c, dt) } finally { unlockCanvas(c) }
+                    val p = c
+                    if (p != null) {
+                        p.begin()
+                        render(p, dt)
+                        p.end(sw, sh, 0xFF203018.toInt())
+                        if (screen?.show() != true) { dropScreen(); c = attach() }
                         if (!drawn.value) post { drawn.value = true }
                     }
                 }
@@ -555,12 +552,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (spent < target) Thread.sleep((target - spent) / 1_000_000L, ((target - spent) % 1_000_000L).toInt())
         }
     }
-
-    /** Ekran kartıyla çizilen tuval; SurfaceHolder'daki karşılığı Android 8'de geldi, Android 7'de yüzeyin kendisinden alınır */
-    private fun lockCanvas(): Canvas? = if (Build.VERSION.SDK_INT >= 26) holder.lockHardwareCanvas() else holder.surface.takeIf { it.isValid }?.lockHardwareCanvas()
-
-    private fun unlockCanvas(c: Canvas) { if (Build.VERSION.SDK_INT >= 26) holder.unlockCanvasAndPost(c) else holder.surface.unlockCanvasAndPost(c) }
-
 
     // ------------------------------------------------------------------ güncelleme
     private fun update(dt: Float) {
@@ -1079,10 +1070,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     internal var hideMe = false
     internal var promoZoom = 0f
 
-    private fun render(c: Canvas, dt: Float) {
+    private fun render(c: Painter, dt: Float) {
         val s = Settings.current
         frameDt = dt
-        c.drawColor(0xFF203018.toInt())
         c.save()
         if (shakeT > 0) {
             val a = shakeAmp * (shakeT / 0.3f).coerceIn(0f, 1f) * density
@@ -1174,7 +1164,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** zemin dokuları yüklü bölge (değişince bölgenin kendi dokuları yüklenir, parçalar yeniden çizilir) */
     private var groundArea = -2
 
-    private fun drawGround(c: Canvas) {
+    private fun drawGround(c: Painter) {
         val ai = com.zenvex.online.ui.areaIndexAt(areas, hud[Native.PX], hud[Native.PY])
         if (ai != groundArea && ai >= 0) {
             groundArea = ai
@@ -1192,13 +1182,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (!sync) startGroundWorker()
         for (cy in y0..y1) for (cx in x0..x1) {
             val key = chunkKey(cx, cy)
-            var b = synchronized(chunks) { chunks[key] }
+            var b = synchronized(chunks) { chunks[key] ?: freshChunks.remove(key)?.let { placeChunk(c, key, it) } }
             if (b == null) {
                 if (sync) {
                     val ok = synchronized(GameSession.lock) { Native.renderChunk(GameSession.handle, cx * CH.toFloat(), cy * CH.toFloat(), CH, chunkPx) }
                     if (ok != 0) {
-                        b = toGpu(Bitmap.createBitmap(chunkPx, 0, CH, CH, CH, Bitmap.Config.ARGB_8888))
-                        synchronized(chunks) { chunks[key] = b }
+                        val made = Bitmap.createBitmap(chunkPx, 0, CH, CH, CH, Bitmap.Config.ARGB_8888)
+                        b = synchronized(chunks) { placeChunk(c, key, made) }
                         groundFill = chunkPx[CH * CH / 2 + CH / 2] or 0xFF000000.toInt()
                         groundReady = true
                     } else groundReady = false
@@ -1206,7 +1196,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             }
             val l = wx(cx * CH.toFloat()); val t = wy(cy * CH.toFloat())
             rect.set(l, t, l + CH * scale + 1, t + CH * scale + 1)
-            if (b != null) c.drawBitmap(b, null, rect, bmpPaint)
+            if (b != null) c.draw(b, 0f, 0f, CH.toFloat(), CH.toFloat(), rect.left, rect.top, rect.right, rect.bottom, bmpPaint)
             else { fill.color = groundFill; c.drawRect(rect, fill) }
         }
         if (sync) return
@@ -1224,7 +1214,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** Hazır olmayan parçanın yerine bölgenin ortalama zemin tonu (yeşil kare göze batmasın) */
     private var groundFill = 0xFF3E4A2E.toInt()
 
-    private fun drawStatic(c: Canvas, o: Int, px: Float, py: Float) {
+    private fun drawStatic(c: Painter, o: Int, px: Float, py: Float) {
         val si = drawBuf[o + 1].toInt()
         val sp = staticSprites.getOrNull(si) ?: return
         val x = drawBuf[o + 2] + drawBuf[o + 7]
@@ -1235,7 +1225,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val w = sp.w * scale; val h = sp.h * scale
         // ekran dışı ise atla
         if (sx + w < 0 || sx - w > sw || sy - h > sh || sy + h * 0.3f < 0) return
-        var paint: Paint = if (sp.k != 1f) pixelPaint else bmpPaint  // V6 piksel kamp nesneleri keskin çizilir
+        var paint: Ink = if (sp.k != 1f) pixelPaint else bmpPaint  // V6 piksel kamp nesneleri keskin çizilir
         // ağaç / bina arkasında kalan oyuncuyu göstermek için saydamlaştır
         if (Settings.current.treeFade && (kind == 0 || kind == 4 || kind == 11) && py < y - 10) {
             // görsel ölçüsü kaynak pikselinde: dünya birimine sp.k ile
@@ -1253,10 +1243,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         if (kind == 0 && Settings.current.wind) {
             val sway = sin(time * 1.3f + phase * 6.28f) * 0.9f + sin(time * 2.9f + phase * 3f) * 0.3f
-            c.save()
-            c.translate(sx, sy); c.skew(sway * 0.012f, 0f); c.translate(-sx, -sy)
-            atlas.draw(c, sp, sx, sy, scale, paint)
-            c.restore()
+            atlas.draw(c, sp, sx, sy, scale, paint, lean = -sway * 0.012f * h * sp.k)
         } else atlas.draw(c, sp, sx, sy, scale, paint)
         val hp = drawBuf[o + 8]
         if (hp >= 0) bar(c, sx, sy - sp.ay * sp.k * scale * 0.55f, 46 * density, hp, 0xFFE0C060.toInt())
@@ -1354,7 +1341,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         return keyBuf.toString()
     }
 
-    private fun drawHuman(c: Canvas, o: Int) {
+    private fun drawHuman(c: Painter, o: Int) {
         val ch = drawBuf[o + 1].toInt()
         val x = drawBuf[o + 2]; val y = drawBuf[o + 3]
         val dir = drawBuf[o + 4].toInt()
@@ -1424,7 +1411,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var heldRx = 0f
     private var heldRy = 0f
     private var heldStage = 0
-    private val spShadowPaint = Paint(Paint.FILTER_BITMAP_FLAG).apply { colorFilter = PorterDuffColorFilter(0xFF000000.toInt(), PorterDuff.Mode.SRC_IN) }
+    private val spShadowPaint = Ink().apply { tint = 0xFF000000.toInt() }
     private val spShadowM = android.graphics.Matrix()
     private val spShadowVals = FloatArray(9).also { it[8] = 1f }
 
@@ -1433,7 +1420,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * [contact]: ayak altındaki küçük koyu temas lekesinin genişliği (px). "Gölgeler" kapalıysa hiçbir şey çizilmez; efekt
      * kalitesi düşükken tek geçiş.
      */
-    private fun castShadow(c: Canvas, sx: Float, sy: Float, contact: Float, strength: Float = 1f, draw: (Paint) -> Unit) {
+    private fun castShadow(c: Painter, sx: Float, sy: Float, contact: Float, strength: Float = 1f, draw: (Ink) -> Unit) {
         val st = Settings.current
         if (!st.shadows) return
         val passes = if (st.fx >= 2) 2 else 1
@@ -1453,7 +1440,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Siluet çıkarılamayan (gökteki, dönen, aracın içi) şeyler için yalnız yer lekesi: ayarla birlikte kapanır */
-    private fun groundBlob(c: Canvas, sx: Float, sy: Float, rx: Float, ry: Float, a: Float) {
+    private fun groundBlob(c: Painter, sx: Float, sy: Float, rx: Float, ry: Float, a: Float) {
         if (!Settings.current.shadows) return
         fill.color = alphaC(0xFF000000.toInt(), a)
         c.drawOval(sx - rx, sy - ry, sx + rx, sy + ry, fill)
@@ -1465,7 +1452,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /**
      * Kahraman: gövde karesi, eldeki silah ve kanat (Figures). Sayfa henüz açılmadıysa aktörün son karesi görünür.
      */
-    private fun drawHero(c: Canvas, ch: Int, x: Float, y: Float, sx: Float, sy: Float, dir: Int, animI: Int, t: Float, flash: Float,
+    private fun drawHero(c: Painter, ch: Int, x: Float, y: Float, sx: Float, sy: Float, dir: Int, animI: Int, t: Float, flash: Float,
                            who: Float, wIdx: Int): Boolean {
         if (!Figures.ready) return false
         val id = when {
@@ -1500,12 +1487,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val drinking = who == -1f && animI in intArrayOf(0, 5, 7) && (time - drinkT) in 0f..0.9f
         val iron = who == -1f && (animI == 17 && hud[Native.TOOL_AXE] >= 2f || animI == 18 && hud[Native.TOOL_PICK] >= 2f)
         val fr = Figures.hero(id, Figures.HEROES[ch], weapon, if (drinking) 20 else animI, if (drinking) (time - drinkT) / 0.9f else t, yaw,
-            if (who == -1f) Skins.wings else "", iron) ?: return false
+            if (who == -1f) Skins.wings else "", iron, c) ?: return false
         val k = pxPerM / fr.density
         val skin = when { who == -1f -> Skins.char; who >= 0f -> Online.lastSkins.getOrNull(who.toInt()) ?: ""; else -> "" }
         val paint = when {
             flash == 1f -> flashPaint
-            flash == 2f -> { tintPaint.colorFilter = pdf(0x66FFD34A, PorterDuff.Mode.SRC_ATOP); tintPaint }
+            flash == 2f -> { tintPaint.tint = 0x66FFD34A; tintPaint }
             skin.isNotEmpty() -> skinPaint(skin, false)
             else -> bmpPaint
         }
@@ -1602,7 +1589,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Sandıklar: sandık görseli (ahşap / askerî), yakındaysa doluluk plakası. */
-    private fun drawChests(c: Canvas) {
+    private fun drawChests(c: Painter) {
         synchronized(chestMarks) {
             for ((i, m) in chestMarks.withIndex()) {
                 val sx = wx(m.x); val sy = wy(m.y)
@@ -1646,7 +1633,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * Piksel NPC: tek görsel, çalışma anında ızgara (mesh) ile canlandırılır — göğüs nefesle genişler ve kalkar,
      * üst gövde hafifçe salınır; ek animasyon karesi yok (APK'ya yük yok). Görseller sağa bakar; oyuncu soldaysa aynalanır.
      */
-    private fun drawNpc6(c: Canvas, ch: Int, x: Float, y: Float, sx: Float, sy: Float, dir: Int, t: Float): Boolean {
+    private fun drawNpc6(c: Painter, ch: Int, x: Float, y: Float, sx: Float, sy: Float, dir: Int, t: Float): Boolean {
         val name = npc6Names.getOrNull(ch - 4) ?: return false
         val key = "npc/$name"
         // V13 Gezgin Tüccar Marco: 5 yönlü bekleme animasyonu (batı yanı doğunun aynası)
@@ -1684,8 +1671,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     meshVerts[i++] = vx; meshVerts[i++] = vy
                 }
             }
-            castShadow(c, sx, sy, w * 0.6f) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, 0, null, 0, p) }
-            c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, 0, null, 0, pixelPaint)
+            castShadow(c, sx, sy, w * 0.6f) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, p) }
+            c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, pixelPaint)
         }
         // büyücü: çevresinde yükselen mavi-mor kıvılcımlar
         if (ch == 11 && Settings.current.particles && Math.random() < 0.25)
@@ -1708,9 +1695,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     // ------------------------------------------------------------------ V8 devlet üsleri
-    private val friendPaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false
-        colorFilter = android.graphics.LightingColorFilter(0xFFC8DCFF.toInt(), 0x00081428) }
-    private val deadPaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false }
+    private val friendPaint = Ink(smooth = false).apply { skin = floatArrayOf(0.78f, 0.86f, 1f, 0f, 0.03f, 0.08f, 0.16f) }
+    private val deadPaint = Ink(smooth = false)
     @Volatile private var baseNear: JSONObject? = null
     private var baseNearT = 0f
 
@@ -1724,7 +1710,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * (keskin nişancıda dürbünlü uzun namlu) nişan açısına döner. Keskin nişancı nişan alırken kırmızı lazer çizer.
      * Kayıt: [10, tür(+2 kule), x, y, açı, durum, t, efekt(1 vuruş, 2 ölümsüz), can, seviye, düşman+lazerMesafe*2, ölüm/nişan].
      */
-    private fun drawSoldier(c: Canvas, o: Int) {
+    private fun drawSoldier(c: Painter, o: Int) {
         val kf = drawBuf[o + 1].toInt(); val kind = kf % 4; val sniper = kind == 1; val tower = kf >= 4
         val x = drawBuf[o + 2]; val y = drawBuf[o + 3]; val face = drawBuf[o + 4]
         val state = drawBuf[o + 5].toInt(); val t = drawBuf[o + 6]; val fxf = drawBuf[o + 7].toInt()
@@ -1788,8 +1774,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             }
         }
         val paint = when { dead -> deadPaint; fxf == 1 -> flashPaint; !hostile -> friendPaint; else -> pixelPaint }
-        if (!dead) castShadow(c, sx + ox, sy + oy, w * 0.55f) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, 0, null, 0, p) }
-        c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, 0, null, 0, paint)
+        if (!dead) castShadow(c, sx + ox, sy + oy, w * 0.55f) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, p) }
+        c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, paint)
         // tüfek: omuzdan nişan yönüne (V8 karelerde tüfek çizimin içinde; yalnız namlu ucu hesaplanır)
         if (!dead) {
             val shx = sx + ox + (if (flip) -1f else 1f) * w * 0.08f
@@ -1799,14 +1785,14 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val ex = if (tip != null) { val tx = left + tip.first * w; if (flip) 2 * (sx + ox) - tx else tx } else shx + dirX * len
             val ey = if (tip != null) top + tip.second * h else shy + dirY * len * 0.55f
             if (!v8) {
-            stroke.strokeCap = Paint.Cap.ROUND
+           
             stroke.color = 0xFF15140F.toInt(); stroke.strokeWidth = 6.5f * scale; c.drawLine(shx, shy, ex, ey, stroke)
             stroke.color = if (sniper) 0xFF5A5040.toInt() else 0xFF3A3C3E.toInt(); stroke.strokeWidth = 3.5f * scale; c.drawLine(shx, shy, ex, ey, stroke)
             if (sniper) {
                 val mx = shx + dirX * len * 0.45f; val my = shy + dirY * len * 0.25f
                 fill.color = 0xFF101010.toInt(); c.drawRect(mx - 6 * scale, my - 6 * scale, mx + 6 * scale, my - 1 * scale, fill)
             }
-            stroke.strokeCap = Paint.Cap.BUTT
+           
             }
             if (state == 3 && key != "npc/soldier_fire") {
                 fill.color = 0xFFFFE08A.toInt(); c.drawCircle(ex + dirX * 6 * scale, ey + dirY * 3 * scale, 6f * scale, fill)
@@ -1832,7 +1818,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * V13 Cephe botları (kalkanlı / alev makineli asker): 5 yönlü animasyon (batı yanı doğunun aynası), ölüm güney/doğu.
      * Durum: 0 bekleme, 1 yürüme, 2-3 nişan/ateş, 4 ölü (extra = ölüm süresi).
      */
-    private fun drawBot(c: Canvas, kind: Int, x: Float, y: Float, sx: Float, sy: Float, face: Float, state: Int, t: Float, fxf: Int,
+    private fun drawBot(c: Painter, kind: Int, x: Float, y: Float, sx: Float, sy: Float, face: Float, state: Int, t: Float, fxf: Int,
                         hp: Float, lv: Int, hostile: Boolean, extra: Float): Boolean {
         val name = if (kind == 2) "shieldbot" else "flamebot"
         if (!atlas.has("z/$name/idle_0_0")) return false
@@ -1867,7 +1853,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var heliDustT = 0f
 
     /** Takviye helikopteri: zeminde gölge, gövde + kuyruk + kızaklar, dönen pervane; alçalınca toz kaldırır. */
-    private fun drawHeli(c: Canvas, o: Int) {
+    private fun drawHeli(c: Painter, o: Int) {
         val x = drawBuf[o + 2]; val y = drawBuf[o + 3]; val alt = drawBuf[o + 4]; val ang = drawBuf[o + 5]; val t = drawBuf[o + 6]
         val gx = wx(x); val gy = wy(y)
         if (gx < -800 || gx > sw + 800 || gy < -900 || gy > sh + 600) return
@@ -1925,7 +1911,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * Üs bayrağı (merkezde ele geçirme alanı): direk + dalgalanan bez (devlet haki/yıldız, klan rengi, kendi klanın
      * yeşil çerçeve); zeminde alan halkası ve ele geçirme ilerlemesi.
      */
-    private fun drawFlag(c: Canvas, o: Int) {
+    private fun drawFlag(c: Painter, o: Int) {
         val x = drawBuf[o + 2]; val y = drawBuf[o + 3]; val rgb = drawBuf[o + 4].toInt(); val who = drawBuf[o + 5].toInt()
         val cap = drawBuf[o + 7]
         val sx = wx(x); val sy = wy(y)
@@ -1935,9 +1921,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         c.save(); c.scale(1f, 0.5f, sx, sy)
         stroke.color = alphaC(if (who == 2) 0xFF60FF90.toInt() else 0xFFFFFFFF.toInt(), 0.25f + 0.1f * sin(time * 2f))
         stroke.strokeWidth = 2.5f * density
-        stroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(10 * density, 8 * density), time * 20f)
+        stroke.dash = floatArrayOf(10 * density, 8 * density); stroke.dashShift = time * 20f
         c.drawCircle(sx, sy, rr, stroke)
-        stroke.pathEffect = null
+        stroke.dash = null
         c.restore()
         // ele geçirme halkası: ilerlemeye göre dolan altın dilimler
         if (cap > 0f) drawFxSprite(c, "capture", x, y, rr * 2.1f / scale, time, fixedFrame = (cap.coerceIn(0f, 1f) * 5.99f).toInt(), f = cap)
@@ -1968,7 +1954,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Üsse yaklaşınca üst ortada bilgi kartı: sahip, kalan asker, ödül ve süresi, ele geçirme çubuğu. */
-    private fun drawBaseHud(c: Canvas) {
+    private fun drawBaseHud(c: Painter) {
         val b = baseNear ?: return
         if (!b.has("id")) return
         val d = density
@@ -2005,7 +1991,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Savaşçı Sv10 karanlık aura: zeminde dönen mor halka + yükselen kıvılcımlar */
-    private fun drawAura(c: Canvas, sx: Float, sy: Float, tier: Int) {
+    private fun drawAura(c: Painter, sx: Float, sy: Float, tier: Int) {
         val pal = AuraFx.PALETTES[tier.coerceIn(0, 3)]
         val rx = (150f + 22f * tier) * scale
         AuraFx.draw(c, sx, sy, rx, time, pal, density, 0.80f + 0.07f * tier, Settings.current.fx)
@@ -2048,7 +2034,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Köpek yardımcı: tek görünüm (fularlı çoban köpeği, animasyonlu), "Köpek" etiketiyle. Seviye görünümü değiştirmez. */
-    private fun drawPet(c: Canvas, o: Int) {
+    private fun drawPet(c: Painter, o: Int) {
         val x = drawBuf[o + 2]; val y = drawBuf[o + 3]
         val dir = drawBuf[o + 4].toInt()
         var anim = zAnimNames.getOrElse(drawBuf[o + 5].toInt()) { "idle" }
@@ -2074,7 +2060,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     private val magmaArt by lazy { atlas.has("z/magma/idle_0_0") }
 
-    private fun drawZombie(c: Canvas, o: Int) {
+    private fun drawZombie(c: Painter, o: Int) {
         val code = drawBuf[o + 1].toInt()
         val kind = code % 8
         val species = code / 8
@@ -2130,7 +2116,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val paint = when {
             flash > 0 -> flashPaint
             alpha < 0.99f -> { alphaPaint.alpha = (alpha * 255).toInt().coerceIn(0, 255); alphaPaint }
-            enraged -> { tintPaint.colorFilter = pdf(0x55FF2010, PorterDuff.Mode.SRC_ATOP); tintPaint }
+            enraged -> { tintPaint.tint = 0x55FF2010; tintPaint }
             pix -> pixelPaint
             else -> bmpPaint
         }
@@ -2170,7 +2156,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             particles += Particle(x + (Math.random().toFloat() - 0.5f) * 30, y, 80f, 0f, 0f, 50f, 0.8f, 0.8f, 0xFFB070FF.toInt(), 4f, 3)
     }
 
-    private fun drawDrop(c: Canvas, o: Int) {
+    private fun drawDrop(c: Painter, o: Int) {
         val item = drawBuf[o + 1].toInt()
         val x = drawBuf[o + 2]; val y = drawBuf[o + 3]
         val age = drawBuf[o + 6]
@@ -2186,8 +2172,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val col = rarityColor(rarity)
         // gölge + parıltı halkası
         groundBlob(c, sx, sy, sz * 0.4f, 4 * density, 0.3f)
-        fill.alpha = 255; fill.shader = radial(sx, sy - sz * 0.5f + bob, sz * 0.9f, (col and 0x00FFFFFF) or 0x70000000, 0)
-        c.drawCircle(sx, sy - sz * 0.5f + bob, sz * 0.9f, fill); fill.shader = null
+        fill.alpha = 255; fill.gradient = radial(sx, sy - sz * 0.5f + bob, sz * 0.9f, (col and 0x00FFFFFF) or 0x70000000, 0)
+        c.drawCircle(sx, sy - sz * 0.5f + bob, sz * 0.9f, fill); fill.gradient = null
         if (rarity >= 2) {
             stroke.color = col; stroke.strokeWidth = 2 * density; stroke.alpha = (160 + 90 * sin(age * 5f)).toInt().coerceIn(0, 255)
             c.drawCircle(sx, sy - sz * 0.5f + bob, sz * 0.62f, stroke); stroke.alpha = 255
@@ -2197,8 +2183,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // efsanevi ve sezonluk eşya uzaktan görünsün: yukarı uzanan ince ışık sütunu
         if (rarity >= 3 && pop >= 1f) {
             val bh = 120f * density; val bw = (5f + 1.5f * sin(age * 4f)) * density
-            fill.alpha = 255; fill.shader = linear(sx, sy, sx, sy - bh, (col and 0x00FFFFFF) or 0x90000000.toInt(), col and 0x00FFFFFF)
-            c.drawRect(sx - bw / 2, sy - bh, sx + bw / 2, sy, fill); fill.shader = null
+            fill.alpha = 255; fill.gradient = linear(sx, sy, sx, sy - bh, (col and 0x00FFFFFF) or 0x90000000.toInt(), col and 0x00FFFFFF)
+            c.drawRect(sx - bw / 2, sy - bh, sx + bw / 2, sy, fill); fill.gradient = null
         }
         // düşerken yana yatar, yere değince doğrulur
         if (pop < 1f) { c.save(); c.rotate((1f - pop) * 50f * (if ((item + count) % 2 == 0) 1f else -1f), sx, sy - sz / 2 + bob) }
@@ -2210,7 +2196,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (count > 1) drawText(c, "x$count", sx + sz * 0.35f, sy + bob, 11 * density, Color.WHITE)
     }
 
-    private fun drawProj(c: Canvas, o: Int) {
+    private fun drawProj(c: Painter, o: Int) {
         val kind = drawBuf[o + 1].toInt()
         val x = drawBuf[o + 2]; val y = drawBuf[o + 3]
         val ang = drawBuf[o + 7]
@@ -2220,9 +2206,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             0, 2 -> {
                 val len = 46f * scale
                 stroke.strokeWidth = 2.6f * density
-                stroke.shader = linear(sx, sy, sx - dx * len, sy - dy * len, if (kind == 0) 0xFFFFF0A0.toInt() else 0xFF80F0FF.toInt(), 0)
+                stroke.gradient = linear(sx, sy, sx - dx * len, sy - dy * len, if (kind == 0) 0xFFFFF0A0.toInt() else 0xFF80F0FF.toInt(), 0)
                 c.drawLine(sx, sy, sx - dx * len, sy - dy * len, stroke)
-                stroke.shader = null
+                stroke.gradient = null
             }
             1, 4 -> {
                 // roket / dron füzesi: zeytin gövde, sivri başlık, kuyruk kanatçıkları; arkasında sıcak egzoz alevi ve kalıcı duman izi
@@ -2255,13 +2241,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 flashes += Light(x, y - 70f, 150f, 0xFFFF9A40.toInt(), 0.05f, 0.05f)
             }
             3 -> {
-                fill.alpha = 255; fill.shader = radial(sx, sy, 14 * scale, 0xFFB0FF50.toInt(), 0x0040A010)
-                c.drawCircle(sx, sy, 14 * scale, fill); fill.shader = null
+                fill.alpha = 255; fill.gradient = radial(sx, sy, 14 * scale, 0xFFB0FF50.toInt(), 0x0040A010)
+                c.drawCircle(sx, sy, 14 * scale, fill); fill.gradient = null
             }
         }
     }
 
-    private fun drawVehicle(c: Canvas, o: Int) {
+    private fun drawVehicle(c: Painter, o: Int) {
         val kind = drawBuf[o + 1].toInt()
         val x = drawBuf[o + 2]; val y = drawBuf[o + 3]
         val dir = drawBuf[o + 4].toInt()
@@ -2277,7 +2263,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (!ride) {
             val sp = atlas["x8/truck/$dir"] ?: return
             val vib = if (speed > 5 && !wreck) sin(time * 50f) * 0.6f * density else 0f
-            val paint = if (wreck) { tintPaint.colorFilter = pdf(0x90201810.toInt(), PorterDuff.Mode.SRC_ATOP); tintPaint } else bmpPaint
+            val paint = if (wreck) { tintPaint.tint = 0x90201810.toInt(); tintPaint } else bmpPaint
             atlas.draw(c, sp, sx, sy + vib, scale, paint)
             if (hp < 0.999f && !wreck) bar(c, sx, sy - sp.ay * sp.k * scale - 6 * density, 56 * density, hp, 0xFF60D0FF.toInt())
             if (driver >= 0 && speed > 20 && !wreck) surfaceFx(x, y, dir, speed, kind)
@@ -2305,7 +2291,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * Araç: tekerlekler hızla döner, hızlanırken arka çöker / frende burun iner, yolda hafif sarsılır; motosiklette
      * sürücü eyerde.
      */
-    private fun drawRide(c: Canvas, kind: Int, id: String, x: Float, y: Float, sx: Float, sy: Float, angle: Float, speed: Float,
+    private fun drawRide(c: Painter, kind: Int, id: String, x: Float, y: Float, sx: Float, sy: Float, angle: Float, speed: Float,
                               driver: Int, hp: Float, wreck: Boolean, dir: Int): Boolean {
         if (!Figures.ready) return false
         val name = if (kind == 1) "night_stalker" else "hellhound"
@@ -2337,7 +2323,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         c.restore()
         val mine = driver >= 0 && hypot(x - hud[Native.PX], y - hud[Native.PY]) < 8f && Skins.vehicle.isNotEmpty()
         val paint = when {
-            wreck -> { tintPaint.colorFilter = pdf(0x90201810.toInt(), PorterDuff.Mode.SRC_ATOP); tintPaint }
+            wreck -> { tintPaint.tint = 0x90201810.toInt(); tintPaint }
             mine -> skinPaint(Skins.vehicle, false)
             else -> bmpPaint
         }
@@ -2381,11 +2367,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888)
     }
-    private val cloudPaint = Paint(Paint.FILTER_BITMAP_FLAG)
-    private val bandMask = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
+    private val cloudPaint = Ink()
     /** V19 bulut denizi dokusu (kusursuz döşenir); yoksa düz renk */
     private val cloudTile: Bitmap? by lazy { com.zenvex.online.ui.UiArt.bitmap(context, "cloud_tile") }
-    private val cloudBase = Paint().apply { style = Paint.Style.FILL }
+    private val cloudBase = Ink()
     private val cloudDst = RectF()
 
     private fun cloudHash(i: Int, j: Int, k: Int): Float {
@@ -2394,8 +2379,20 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         return ((h xor (h ushr 16)) and 0xFFFF) / 65535f
     }
 
+    /** Yavaşça süzülen bulut dokusunu ekrandaki dikdörtgene döşer; taşan kısımlar çizilmeden kırpılır */
+    private fun tiled(c: Painter, tile: Bitmap, l: Float, t: Float, r: Float, b: Float, alpha: Int) {
+        val size = 360f * scale; val k = tile.width / size
+        val ox = wx(time * 7f); val oy = wy(time * 2.5f)
+        cloudPaint.tint = 0; cloudPaint.alpha = alpha
+        for (j in floor((t - oy) / size).toInt()..floor((b - oy) / size).toInt()) for (i in floor((l - ox) / size).toInt()..floor((r - ox) / size).toInt()) {
+            val x = ox + i * size; val y = oy + j * size
+            val x0 = max(x, l); val y0 = max(y, t); val x1 = min(x + size, r); val y1 = min(y + size, b)
+            if (x1 > x0 && y1 > y0) c.drawBitmap(tile, (x0 - x) * k, (y0 - y) * k, (x1 - x) * k, (y1 - y) * k, x0, y0, x1, y1, cloudPaint)
+        }
+    }
+
     /** Bölgenin dışı bulutla kaplı; içeride kenardan içeri doğru seyrelir. Komşu bölge görünmez. */
-    private fun drawBorderClouds(c: Canvas) {
+    private fun drawBorderClouds(c: Painter) {
         val ai = groundArea
         if (ai < 0 || ai >= areas.size) return
         val rs = areas[ai].rects
@@ -2420,22 +2417,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             floatArrayOf(0f, ty0, min(l, W0), ty1), floatArrayOf(max(r, 0f), ty0, W0, ty1))
         // V19: bölge dışı kullanıcının bulut denizi dokusuyla (Interface/cloud_tile) döşenir, yavaşça süzülür
         val tile = cloudTile
-        cloudPaint.colorFilter = null; cloudPaint.alpha = 255
+        cloudPaint.tint = 0; cloudPaint.alpha = 255
         for (o in outs) {
             if (o[2] <= o[0] || o[3] <= o[1]) continue
             if (tile == null) { c.drawRect(o[0], o[1], o[2], o[3], cloudBase); continue }
-            c.save(); c.clipRect(o[0], o[1], o[2], o[3])
-            val T = 360f
-            val ox = time * 7f; val oy = time * 2.5f
-            val gx0 = floor((camX - viewW / 2 - ox) / T).toInt(); val gx1 = floor((camX + viewW / 2 - ox) / T).toInt()
-            val gy0 = floor((camY - viewH / 2 - oy) / T).toInt(); val gy1 = floor((camY + viewH / 2 - oy) / T).toInt()
-            for (gj in gy0..gy1) for (gi in gx0..gx1) {
-                val x0 = wx(gi * T + ox); val y0 = wy(gj * T + oy)
-                cloudDst.set(x0, y0, x0 + T * scale + 1f, y0 + T * scale + 1f)
-                if (cloudDst.right < o[0] || cloudDst.left > o[2] || cloudDst.bottom < o[1] || cloudDst.top > o[3]) continue
-                c.drawBitmap(tile, null, cloudDst, cloudPaint)
-            }
-            c.restore()
+            tiled(c, tile, o[0], o[1], o[2], o[3], 255)
         }
         // V19: kenar keskin bir çizgiyle kesilmesin: bulut dokusu bölgenin içine doğru ~3 karo boyunca dalgalı ve yumuşak
         // söner (dört kenar bandı ayrı katmanda çizilir, içe doğru saydamlaşan degrade ile maskelenir)
@@ -2451,22 +2437,17 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             for (bd in bands) {
                 val bx0 = max(bd[0], 0f); val by0 = max(bd[1], 0f); val bx1 = min(bd[2], W0); val by1 = min(bd[3], H0)
                 if (bx1 <= bx0 || by1 <= by0) continue
-                val layer = c.saveLayer(bx0, by0, bx1, by1, null)
-                val T = 360f
-                val ox = time * 7f; val oy = time * 2.5f
-                val gx0 = floor((camX - viewW / 2 - ox) / T).toInt(); val gx1 = floor((camX + viewW / 2 - ox) / T).toInt()
-                val gy0 = floor((camY - viewH / 2 - oy) / T).toInt(); val gy1 = floor((camY + viewH / 2 - oy) / T).toInt()
-                for (gj in gy0..gy1) for (gi in gx0..gx1) {
-                    val x0 = wx(gi * T + ox); val y0 = wy(gj * T + oy)
-                    cloudDst.set(x0, y0, x0 + T * scale + 1f, y0 + T * scale + 1f)
-                    if (cloudDst.right < bx0 || cloudDst.left > bx1 || cloudDst.bottom < by0 || cloudDst.top > by1) continue
-                    c.drawBitmap(tile, null, cloudDst, cloudPaint)
+                // kenardan içeri doğru yumuşakça sönen şeritler
+                val steps = 10
+                for (q in 0 until steps) {
+                    val a = q / steps.toFloat(); val z = (q + 1) / steps.toFloat()
+                    val left = if (bd[5] != bd[7]) bx0 else max(bx0, min(bd[4] + (bd[6] - bd[4]) * a, bd[4] + (bd[6] - bd[4]) * z))
+                    val right = if (bd[5] != bd[7]) bx1 else min(bx1, max(bd[4] + (bd[6] - bd[4]) * a, bd[4] + (bd[6] - bd[4]) * z))
+                    val top = if (bd[5] == bd[7]) by0 else max(by0, min(bd[5] + (bd[7] - bd[5]) * a, bd[5] + (bd[7] - bd[5]) * z))
+                    val low = if (bd[5] == bd[7]) by1 else min(by1, max(bd[5] + (bd[7] - bd[5]) * a, bd[5] + (bd[7] - bd[5]) * z))
+                    val k = 1f - (a + z) / 2
+                    if (right > left && low > top) tiled(c, tile, left, top, right, low, (240 * k * k * (3 - 2 * k)).toInt())
                 }
-                // degrade: kenarda tam bulut, içeri doğru yumuşakça (kare değil, ease) söner
-                g3[0] = 0xF0000000.toInt(); g3[1] = 0x80000000.toInt(); g3[2] = 0
-                bandMask.shader = linear(bd[4], bd[5], bd[6], bd[7], g3, pos3b)
-                c.drawRect(bx0, by0, bx1, by1, bandMask)
-                c.restoreToCount(layer)
             }
         }
         val i0 = floor(vx0 / G).toInt(); val i1 = floor(vx1 / G).toInt(); val j0 = floor(vy0 / G).toInt(); val j1 = floor(vy1 / G).toInt()
@@ -2487,17 +2468,17 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val sz = G * (2.0f + 1.1f * h3) * scale
             val sx = wx(wx0); val sy = wy(wy0)
             // gölge (alt, koyu) sonra ışıklı üst yüz: hacim hissi
-            cloudPaint.colorFilter = null
+            cloudPaint.tint = 0
             cloudPaint.alpha = (alpha * 150).toInt()
-            cloudPaint.colorFilter = pdf(0xFF4A4E70.toInt(), PorterDuff.Mode.SRC_IN)
+            cloudPaint.tint = 0xFF4A4E70.toInt()
             cloudDst.set(sx - sz / 2, sy - sz * 0.38f + sz * 0.08f, sx + sz / 2, sy + sz * 0.38f + sz * 0.08f)
             c.drawBitmap(puffBmp, null, cloudDst, cloudPaint)
             cloudPaint.alpha = (alpha * 255).toInt()
-            cloudPaint.colorFilter = pdf(if (h1 > 0.5f) 0xFFF4F4FF.toInt() else 0xFFE2E6F8.toInt(), PorterDuff.Mode.SRC_IN)
+            cloudPaint.tint = if (h1 > 0.5f) 0xFFF4F4FF.toInt() else 0xFFE2E6F8.toInt()
             cloudDst.set(sx - sz * 0.46f, sy - sz * 0.40f - sz * 0.04f, sx + sz * 0.46f, sy + sz * 0.34f - sz * 0.04f)
             c.drawBitmap(puffBmp, null, cloudDst, cloudPaint)
         }
-        cloudPaint.colorFilter = null
+        cloudPaint.tint = 0
     }
 
     // ------------------------------------------------------------------ yüzeye göre araç izi ve tozu
@@ -2585,7 +2566,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private class Pool(val x: Float, val y: Float, val size: Float, var t: Float = 0f)
     private val pools = ArrayList<Pool>()
 
-    private fun drawPools(c: Canvas, dt: Float) {
+    private fun drawPools(c: Painter, dt: Float) {
         val it = pools.iterator()
         while (it.hasNext()) {
             val p = it.next()
@@ -2595,7 +2576,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
-    private fun drawTracks(c: Canvas, dt: Float) {
+    private fun drawTracks(c: Painter, dt: Float) {
         if (tracks.isEmpty()) return
         val it = tracks.iterator()
         while (it.hasNext()) {
@@ -2619,7 +2600,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
-    private fun drawDrone(c: Canvas, o: Int) {
+    private fun drawDrone(c: Painter, o: Int) {
         val x = drawBuf[o + 2]; val y = drawBuf[o + 3]
         val t = drawBuf[o + 6]
         val sx = wx(x); val sy = wy(y)
@@ -2639,7 +2620,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         c.drawCircle(sx, cy + 2 * scale, 4 * scale, fill)
     }
 
-    private fun drawArea(c: Canvas, o: Int) {
+    private fun drawArea(c: Painter, o: Int) {
         val kind = drawBuf[o + 1].toInt()
         val x = drawBuf[o + 2]; val y = drawBuf[o + 3]
         val age = drawBuf[o + 6]
@@ -2651,8 +2632,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         when (kind) {
             0 -> { // zehir birikintisi
                 g3[0] = alphaC(0xFF8AE030.toInt(), 0.75f * fade); g3[1] = alphaC(0xFF5AA020.toInt(), 0.5f * fade); g3[2] = 0
-                fill.alpha = 255; fill.shader = radial(sx, sy, r, g3, pos3a)
-                c.save(); c.scale(1f, 0.6f, sx, sy); c.drawCircle(sx, sy, r, fill); c.restore(); fill.shader = null
+                fill.alpha = 255; fill.gradient = radial(sx, sy, r, g3, pos3a)
+                c.save(); c.scale(1f, 0.6f, sx, sy); c.drawCircle(sx, sy, r, fill); c.restore(); fill.gradient = null
                 if (Settings.current.particles && Math.random() < 0.15) particles += Particle(x + (Math.random().toFloat() - 0.5f) * r / scale, y + (Math.random().toFloat() - 0.5f) * r / scale * 0.5f, 0f, 0f, 0f, 30f, 0.8f, 0.8f, 0xFFB0FF60.toInt(), 3f, 3)
             }
             1 -> { // zehir bulutu
@@ -2660,18 +2641,18 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 for (k in 0..4) {
                     val a = age * 0.6f + k * 1.3f
                     val cx = sx + cos(a) * r * 0.35f; val cy = sy - 40 * scale + sin(a * 1.3f) * r * 0.2f
-                    fill.alpha = 255; fill.shader = radial(cx, cy, r * 0.7f, alphaC(0xFF90E040.toInt(), 0.35f * fade), 0)
+                    fill.alpha = 255; fill.gradient = radial(cx, cy, r * 0.7f, alphaC(0xFF90E040.toInt(), 0.35f * fade), 0)
                     c.drawCircle(cx, cy, r * 0.7f, fill)
                 }
-                fill.shader = null
+                fill.gradient = null
             }
             2 -> { // şifa alanı
                 drawFxSprite(c, "heal", x, y + 8, drawBuf[o + 7] * 0.7f, age, alpha = (230 * fade).toInt())
                 stroke.color = alphaC(0xFF60FF90.toInt(), 0.8f * fade); stroke.strokeWidth = 3 * density
                 c.save(); c.scale(1f, 0.55f, sx, sy)
                 c.drawCircle(sx, sy, r, stroke)
-                fill.alpha = 255; fill.shader = radial(sx, sy, r, alphaC(0xFF60FF90.toInt(), 0.25f * fade), 0)
-                c.drawCircle(sx, sy, r, fill); fill.shader = null
+                fill.alpha = 255; fill.gradient = radial(sx, sy, r, alphaC(0xFF60FF90.toInt(), 0.25f * fade), 0)
+                c.drawCircle(sx, sy, r, fill); fill.gradient = null
                 c.restore()
                 if (Settings.current.particles && Math.random() < 0.3) particles += Particle(x + (Math.random().toFloat() - 0.5f) * r / scale * 1.4f, y + (Math.random().toFloat() - 0.5f) * r / scale * 0.6f, 10f, 0f, 0f, 70f, 1f, 1f, 0xFF80FFA0.toInt(), 4f, 3)
             }
@@ -2687,8 +2668,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             5 -> { // patlama
                 val k = 1f - lifeF
                 g3[0] = alphaC(0xFFFFF0C0.toInt(), lifeF); g3[1] = alphaC(0xFFFF8020.toInt(), lifeF * 0.8f); g3[2] = 0
-                fill.alpha = 255; fill.shader = radial(sx, sy - 30 * scale, r * (0.4f + k), g3, pos3b)
-                c.drawCircle(sx, sy - 30 * scale, r * (0.4f + k), fill); fill.shader = null
+                fill.alpha = 255; fill.gradient = radial(sx, sy - 30 * scale, r * (0.4f + k), g3, pos3b)
+                c.drawCircle(sx, sy - 30 * scale, r * (0.4f + k), fill); fill.gradient = null
                 fill.color = alphaC(0xFF1A1410.toInt(), 0.5f * lifeF)
                 c.save(); c.scale(1f, 0.5f, sx, sy); c.drawCircle(sx, sy, r * 0.9f, fill); c.restore()
             }
@@ -2697,16 +2678,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     private fun alphaC(c: Int, a: Float): Int = (c and 0x00FFFFFF) or ((a.coerceIn(0f, 1f) * ((c ushr 24) and 255)).toInt() shl 24)
 
-    // ------------------------------------------------------------------ önbellekli gradyan ve renk süzgeçleri
-    // Eskiden her karede (her yaratık, ışık, düğme için) yeni RadialGradient/LinearGradient/PorterDuffColorFilter nesnesi
-    // üretiliyordu: saniyede binlerce nesne → sık GC duraklaması (takılma) ve fazladan işlemci (ısınma). Gradyanlar birim
-    // boyutta bir kez kurulur ve yalnız yerel matrisle konumlanır; alfa 8'lik basamaklara yuvarlanır (göze fark yok).
-    private class ShaderLru : LinkedHashMap<Long, Shader>(128, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, Shader>) = size > 192
+    // ------------------------------------------------------------------ önbellekli renk geçişleri (alfa 8'lik basamaklara yuvarlanır)
+    private class GradientCache : LinkedHashMap<Long, Gradient>(128, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, Gradient>) = size > 192
     }
-    private val radialCache = ShaderLru()
-    private val linearCache = ShaderLru()
-    private val shaderM = android.graphics.Matrix()
+    private val radialCache = GradientCache()
+    private val linearCache = GradientCache()
     private val g2 = IntArray(2)
     private val g3 = IntArray(3)
     private val pos3a = floatArrayOf(0f, 0.7f, 1f)
@@ -2724,34 +2701,21 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         return h * 31 + cols.size
     }
     /** Geçişli boyada saydamlık renklerden gelir: çizmeden önce fill.alpha = 255 (önceki çizimin saydamlığı kalırsa patlama, portre, çubuk soluk çıkar) */
-    private fun radial(cx: Float, cy: Float, r: Float, c0: Int, c1: Int): Shader { g2[0] = c0; g2[1] = c1; return radial(cx, cy, r, g2, null) }
-    private fun radial(cx: Float, cy: Float, r: Float, cols: IntArray, pos: FloatArray?): Shader {
-        val s = radialCache.getOrPut(shaderKey(cols, pos)) { RadialGradient(0f, 0f, 1f, IntArray(cols.size) { qa(cols[it]) }, pos?.copyOf(), Shader.TileMode.CLAMP) }
-        val rr = max(r, 0.01f)
-        shaderM.setScale(rr, rr); shaderM.postTranslate(cx, cy); s.setLocalMatrix(shaderM)
-        return s
-    }
-    private fun linear(x0: Float, y0: Float, x1: Float, y1: Float, c0: Int, c1: Int): Shader { g2[0] = c0; g2[1] = c1; return linear(x0, y0, x1, y1, g2, null) }
-    private fun linear(x0: Float, y0: Float, x1: Float, y1: Float, cols: IntArray, pos: FloatArray?): Shader {
-        val s = linearCache.getOrPut(shaderKey(cols, pos)) { LinearGradient(0f, 0f, 1f, 0f, IntArray(cols.size) { qa(cols[it]) }, pos?.copyOf(), Shader.TileMode.CLAMP) }
-        val dx = x1 - x0; val dy = y1 - y0
-        val len = max(hypot(dx, dy), 0.01f)
-        shaderM.setScale(len, len); shaderM.postRotate(Math.toDegrees(atan2(dy, dx).toDouble()).toFloat()); shaderM.postTranslate(x0, y0)
-        s.setLocalMatrix(shaderM)
-        return s
-    }
-    private val filterCache = HashMap<Long, android.graphics.ColorFilter>()
-    private fun pdf(color: Int, mode: PorterDuff.Mode): android.graphics.ColorFilter =
-        filterCache.getOrPut((color.toLong() shl 8) or mode.ordinal.toLong()) { PorterDuffColorFilter(color, mode) }
+    private fun radial(cx: Float, cy: Float, r: Float, c0: Int, c1: Int): Gradient { g2[0] = c0; g2[1] = c1; return radial(cx, cy, r, g2, null) }
+    private fun radial(cx: Float, cy: Float, r: Float, cols: IntArray, pos: FloatArray?): Gradient =
+        radialCache.getOrPut(shaderKey(cols, pos)) { Gradient(true, IntArray(cols.size) { qa(cols[it]) }, pos?.copyOf()) }.at(cx, cy, max(r, 0.01f))
+    private fun linear(x0: Float, y0: Float, x1: Float, y1: Float, c0: Int, c1: Int): Gradient { g2[0] = c0; g2[1] = c1; return linear(x0, y0, x1, y1, g2, null) }
+    private fun linear(x0: Float, y0: Float, x1: Float, y1: Float, cols: IntArray, pos: FloatArray?): Gradient =
+        linearCache.getOrPut(shaderKey(cols, pos)) { Gradient(false, IntArray(cols.size) { qa(cols[it]) }, pos?.copyOf()) }.at(x0, y0, x1, y1)
 
     // ------------------------------------------------------------------ sprite efektleri
     private class Fx(val name: String, var x: Float, var y: Float, val size: Float, val rot: Float, val follow: Boolean, val dur: Float, val frame: Int) {
         var t = 0f
     }
     private val fxs = ArrayList<Fx>()
-    private val addPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD) }
-    private val addPixPaint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD) }
-    private val fxPixPaint = Paint()
+    private val addPaint = Ink(add = true)
+    private val addPixPaint = Ink(smooth = false, add = true)
+    private val fxPixPaint = Ink(smooth = false)
 
 
 
@@ -2787,7 +2751,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val fxLoop = FxLoop()
 
     /** Süren efekt: atlasta görseli varsa kareleri, yoksa koddaki karşılığı ([FxLoop]); [f]: ilerleme (0..1) */
-    private fun drawFxSprite(c: Canvas, name: String, wxp: Float, wyp: Float, size: Float, t: Float, rot: Float = 0f, alpha: Int = 255, fixedFrame: Int = -1, f: Float = 0f) {
+    private fun drawFxSprite(c: Painter, name: String, wxp: Float, wyp: Float, size: Float, t: Float, rot: Float = 0f, alpha: Int = 255, fixedFrame: Int = -1, f: Float = 0f) {
         if (!atlas.has("fx/$name/0")) { fxLoop.draw(c, name, wx(wxp), wy(wyp), size * scale, t, alpha / 255f, f); return }
         val m = atlas.fx[name] ?: return
         val frames = m[0].toInt()
@@ -2808,7 +2772,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** İksir etkileri: süre HUD'dan gelir; bitince ya da araçtayken çizilmez. */
-    private fun drawUseIcon(c: Canvas) {
+    private fun drawUseIcon(c: Painter) {
         val sp = useIcon ?: return
         val k = (time - useIconT) / 0.95f
         if (k !in 0f..1f) { useIcon = null; return }
@@ -2821,7 +2785,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         atlas.drawFit(c, sp, rect, alphaPaint); alphaPaint.alpha = 255
     }
 
-    private fun drawBuffs(c: Canvas) {
+    private fun drawBuffs(c: Painter) {
         if (hud[Native.IN_VEHICLE] > 0.5f || hud[Native.DEAD] > 0.5f) return
         val px = hud[Native.PX]; val py = hud[Native.PY] - 60
         val hl = hud[Native.HEAL_T]
@@ -2836,7 +2800,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         ring(hud[Native.SPEED_T], "wind_ring", py + 10, 135f, 0.3f)
     }
 
-    private fun drawFx(c: Canvas) {
+    private fun drawFx(c: Painter) {
         drawBuffs(c)
         drawUseIcon(c)
         for (f in fxs) {
@@ -2848,28 +2812,24 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     // ------------------------------------------------------------------ doku parçacıkları
-    private val texPaints = HashMap<Long, Paint>()
+    private val texPaints = HashMap<Long, Ink>()
     private val texRect = RectF()
 
     /** Renk çarpımlı doku boyası (renk başına bir kez; alpha çizimde ayarlanır) */
-    private fun texPaint(color: Int, additive: Boolean): Paint {
+    private fun texPaint(color: Int, additive: Boolean): Ink {
         val key = (color.toLong() and 0xFFFFFFL) or (if (additive) 1L shl 40 else 0L)
         return texPaints.getOrPut(key) {
-            Paint().apply {
-                isFilterBitmap = false; isAntiAlias = false
-                colorFilter = android.graphics.LightingColorFilter(color or 0xFF000000.toInt(), 0)
-                if (additive) xfermode = addMode
-            }
+            Ink(smooth = false, add = additive).apply { filter = color }
         }
     }
 
     /** Dokuyu (sx, sy) merkezli [w] px genişlikte çiz; [squash] dikey ezme (yere yatık bulutlar), [anchorBottom] tabanı sabitle (alev) */
     /** Ayakta yere yatık, dokulu halka (toplamalı): düz daire yerine titrek, dithered kenarlı halka */
-    private fun drawTexRing(c: Canvas, sx: Float, sy: Float, rx: Float, color: Int, a: Float) {
+    private fun drawTexRing(c: Painter, sx: Float, sy: Float, rx: Float, color: Int, a: Float) {
         drawTex(c, FxTex.ring, sx, sy, rx * 2f, 0f, texPaint(color, true), a, 0.5f)
     }
 
-    private fun drawTex(c: Canvas, bmp: Bitmap, sx: Float, sy: Float, w: Float, rot: Float, paint: Paint, alpha: Float,
+    private fun drawTex(c: Painter, bmp: Bitmap, sx: Float, sy: Float, w: Float, rot: Float, paint: Ink, alpha: Float,
                         squash: Float = 1f, anchorBottom: Boolean = false) {
         if (alpha <= 0.01f || w < 1f) return
         paint.alpha = (alpha * 255f).toInt().coerceIn(0, 255)
@@ -2882,7 +2842,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         c.restore()
     }
 
-    private fun drawParticles(c: Canvas, under: Boolean = false) {
+    private fun drawParticles(c: Painter, under: Boolean = false) {
         val u = scale * density
         for (p in particles) {
             if ((p.kind == 8 || p.under) != under) continue
@@ -2930,7 +2890,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * Düşen bomba: hedefte büyüyen kırmızı halka ve gölge, gökten inen kanatçıklı bomba (düştükçe hızlanır).
      * Görsel gelirse (atlas "s/air_bomb") onu kullanır; yoksa kodla çizilir.
      */
-    private fun drawBombs(c: Canvas) {
+    private fun drawBombs(c: Painter) {
         for (b in bombs) {
             val f = (b.t / b.dur).coerceIn(0f, 1f)
             val sx = wx(b.x); val sy = wy(b.y)
@@ -2969,7 +2929,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
-    private fun drawSpears(c: Canvas) {
+    private fun drawSpears(c: Painter) {
         for (s in spears) {
             val f = (s.t / s.dur).coerceIn(0f, 1f)
             val arc = 160f * 4f * f * (1f - f)
@@ -2988,13 +2948,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             c.drawLine(bx, by, tx, ty, stroke)
             // demir uç
             val px = -uy; val py = ux; val h = 9f * scale; val w = 4f * scale
-            val path = android.graphics.Path()
+            val path = Outline()
             path.moveTo(tx + ux * h, ty + uy * h); path.lineTo(tx + px * w, ty + py * w); path.lineTo(tx - px * w, ty - py * w); path.close()
             fill.color = 0xFFD8DDE2.toInt(); c.drawPath(path, fill)
         }
     }
 
-    private fun drawBolts(c: Canvas) {
+    private fun drawBolts(c: Painter) {
         for (b in bolts) {
             val a = (b.life / 0.45f).coerceIn(0f, 1f)
             for (pass in 0..1) {
@@ -3005,7 +2965,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
-    private fun drawTracers(c: Canvas) {
+    private fun drawTracers(c: Painter) {
         val sp = atlas["fx/tracer/0"]
         for (t in tracers) {
             val k = t.life / 0.12f
@@ -3025,38 +2985,28 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     // gece ışık haritası (çeyrek çözünürlük)
-    private var lightBmp: Bitmap? = null
-    private var lightCanvas: Canvas? = null
 
-    private fun drawLighting(c: Canvas) {
+    private fun drawLighting(c: Painter) {
         val light = hud[Native.LIGHT]
         val night = (1f - light).coerceIn(0f, 1f)
         if (night < 0.04f) { lightSources.clear(); return }
-        val lw = sw / 4; val lh = sh / 4
-        if (lightBmp == null || lightBmp!!.width != lw || lightBmp!!.height != lh) {
-            lightBmp?.recycle()
-            lightBmp = Bitmap.createBitmap(max(1, lw), max(1, lh), Bitmap.Config.ARGB_8888)
-            lightCanvas = Canvas(lightBmp!!)
-        }
-        val lc = lightCanvas!!
         val amb = 1f - night * 1.15f
         val r = (amb * 255 * 0.55f + 20).toInt().coerceIn(0, 255)
         val g = (amb * 255 * 0.62f + 25).toInt().coerceIn(0, 255)
         val b = (amb * 255 * 0.85f + 45).toInt().coerceIn(0, 255)
-        lc.drawColor(Color.rgb(r, g, b), PorterDuff.Mode.SRC)
+        c.beginLight(Color.rgb(r, g, b))
+        lightPaint.add = true
         fun glow(x: Float, y: Float, rad: Float, col: Int, k: Float) {
-            val lx = wx(x) / 4; val ly = wy(y) / 4; val lr = rad * scale / 4
-            lightPaint.shader = radial(lx, ly, lr, alphaC(col, k), 0)
-            lightPaint.xfermode = addMode
-            lc.drawCircle(lx, ly, lr, lightPaint)
+            val lx = wx(x); val ly = wy(y); val lr = rad * scale
+            lightPaint.gradient = radial(lx, ly, lr, alphaC(col, k), 0)
+            c.drawCircle(lx, ly, lr, lightPaint)
         }
         // oyuncu feneri
         glow(hud[Native.PX], hud[Native.PY] - 50, 520f, 0xFFFFE8C0.toInt(), 0.85f)
         for (ls in lightSources) glow(ls[0], ls[1], ls[2], if (ls[3] == 2f) 0xFFFFA040.toInt() else 0xFFFFE0A0.toInt(), 0.9f)
         if (Settings.current.fx > 0) for (f in flashes) glow(f.x, f.y, f.r, f.color, f.life / f.max)
         lightSources.clear()
-        rect.set(0f, 0f, sw.toFloat(), sh.toFloat())
-        c.drawBitmap(lightBmp!!, null, rect, multiply)
+        c.endLight()
     }
 
     /** Konuşma balonları: isim → (metin, bitiş zamanı) */
@@ -3066,7 +3016,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** Yazılan sohbet mesajını konuşanın kafasının üstünde 5 sn gösterir. */
     fun bubble(name: String, text: String) { bubbles[name] = text.take(140) to time + (4f + text.length * 0.05f).coerceAtMost(9f) }
 
-    private fun drawPlates(c: Canvas) {
+    private fun drawPlates(c: Painter) {
         plateRects.clear()
         val d = density
         // kameraya yakın olanlar önce; kendi karakterin her zaman ilk. İsimler asla yerinden kaydırılmaz: başkasınınkiyle
@@ -3090,7 +3040,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val crowded = !p.self && !p.boss && plateRects.any { RectF.intersects(it, r) }
             plateRects += r
             named++
-            if (crowded) c.saveLayerAlpha(r.left - 40 * d, r.top - 30 * d, r.right + 40 * d, r.bottom + 4 * d, 80)
+            if (crowded) c.saveFaded(80)
             drawText(c, p.text, p.x, y, ts, p.color, center = true, tr = !p.person)   // oyuncu ve klan adı çevrilmez
             var top = y - ts
             if (p.sub != null) { drawText(c, p.sub, p.x, y - ts * 1.1f, ts * 0.85f, p.subColor, center = true, tr = !p.person); top -= ts }
@@ -3104,10 +3054,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
-    private val bubbleText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
+    private val bubbleText = Ink().apply { color = 0xFFFFFFFF.toInt() }
 
     /** Sohbet balonu: [bottom] kuyruğun ucu. Yazı konturuz, satırlara bölünür; son yarım saniyede söner. */
-    private fun drawBubble(c: Canvas, msg: String, x: Float, bottom: Float, left: Float) {
+    private fun drawBubble(c: Painter, msg: String, x: Float, bottom: Float, left: Float) {
         val d = density
         val ts = 13f * d
         bubbleText.typeface = fontBold; bubbleText.textSize = ts
@@ -3132,7 +3082,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         c.drawPath(path, fill)
         stroke.color = Color.argb((150 * a).toInt(), 255, 255, 255); stroke.strokeWidth = 1.2f * d
         c.drawRoundRect(bb, 7 * d, 7 * d, stroke)
-        bubbleText.alpha = (255 * a).toInt(); bubbleText.textAlign = Paint.Align.CENTER
+        bubbleText.alpha = (255 * a).toInt(); bubbleText.centered = true
         lines.forEachIndexed { i, l -> c.drawText(l, x, bb.top + 4.5f * d + lh * (i + 1) - lh * 0.22f, bubbleText) }
     }
 
@@ -3140,7 +3090,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * Yaratık plakası: üstte adı (türün rengi), altında can çubuğu. Çubuğun solunda kalkan biçimli seviye rozeti: rengi
      * seviye farkını söyler (gri: XP vermez, yeşil: kolay, sarı: denk, turuncu: zor, kırmızı: çok zor). Can çubuğun içinde.
      */
-    private fun drawCreaturePlate(c: Canvas, p: Plate, myLevel: Int) {
+    private fun drawCreaturePlate(c: Painter, p: Plate, myLevel: Int) {
         val d = density
         val bw = if (p.boss) 150 * d else if (p.small) 66 * d else 84 * d
         val bh = if (p.boss) 13 * d else 10 * d
@@ -3150,12 +3100,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val area = RectF(left - bh, by - bh * 2.2f, left + bw, by + bh)
         val crowded = !p.boss && plateRects.any { RectF.intersects(it, area) }
         plateRects += area
-        if (crowded) c.saveLayerAlpha(area.left - 4 * d, area.top - 14 * d, area.right + 4 * d, area.bottom + 6 * d, 70)
+        if (crowded) c.saveFaded(70)
         drawCreaturePlateBody(c, p, myLevel, bw, bh, by, left)
         if (crowded) c.restore()
     }
 
-    private fun drawCreaturePlateBody(c: Canvas, p: Plate, myLevel: Int, bw: Float, bh: Float, by: Float, left: Float) {
+    private fun drawCreaturePlateBody(c: Painter, p: Plate, myLevel: Int, bw: Float, bh: Float, by: Float, left: Float) {
         val d = density
         // çubuk
         rect.set(left - 1.5f * d, by - bh / 2 - 1.5f * d, left + bw + 1.5f * d, by + bh / 2 + 1.5f * d)
@@ -3163,8 +3113,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val col = if (p.boss) 0xFFFF4A3A.toInt() else 0xFFD8403C.toInt()
         rect.set(left, by - bh / 2, left + bw * p.hp.coerceIn(0f, 1f), by + bh / 2)
         if (rect.width() > 0) {
-            fill.shader = linear(0f, rect.top, 0f, rect.bottom, lighten(col, 1.4f), col)
-            c.drawRoundRect(rect, 2 * d, 2 * d, fill); fill.shader = null
+            fill.gradient = linear(0f, rect.top, 0f, rect.bottom, lighten(col, 1.4f), col)
+            c.drawRoundRect(rect, 2 * d, 2 * d, fill); fill.gradient = null
         }
         if (p.hpCur >= 0) drawText(c, "${fmtShort(p.hpCur)} / ${fmtShort(p.hpMax)}", p.x + 7 * d, by + bh * 0.36f, bh * 0.92f, 0xFFFFFFFF.toInt(), center = true)
         // seviye rozeti (kalkan)
@@ -3200,7 +3150,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * 1. altın, 2. gümüş, 3. bronz: metal geçişli yazı, üstünden kayan ışık, çevresinde göz kırpan piksel yıldızlar;
      * 1.'nin önünde küçük taç. 4-10 sade açık mavi.
      */
-    private fun drawTitle(c: Canvas, raw: String, rank: Int, x: Float, y: Float, size: Float) {
+    private fun drawTitle(c: Painter, raw: String, rank: Int, x: Float, y: Float, size: Float) {
         val t = I18n.t(raw)
         val d = density
         val ts = size * 0.92f
@@ -3223,18 +3173,18 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         c.drawLine(tutOval.left + 4 * d, tutOval.top + 1.6f * d, tutOval.right - 4 * d, tutOval.top + 1.6f * d, stroke)
         // koyu kontur
         textStroke.typeface = fontBold; textStroke.textSize = ts; textStroke.strokeWidth = ts * 0.2f
-        textStroke.textAlign = Paint.Align.CENTER; textStroke.alpha = 230
+        textStroke.centered = true; textStroke.alpha = 230
         c.drawText(t, x, y, textStroke)
         // metal geçiş + kayan ışık bandı
         val u = left + ((time * 0.45f + rank * 0.3f) % 1.6f) * (tw + 80 * d) - 40 * d
         g3[0] = hi; g3[1] = mid; g3[2] = lo
-        text.shader = linear(0f, top, 0f, y, g3, pos3d)
-        text.textAlign = Paint.Align.CENTER
+        text.gradient = linear(0f, top, 0f, y, g3, pos3d)
+        text.centered = true
         c.drawText(t, x, y, text)
         g3[0] = 0x00FFFFFF; g3[1] = 0xB0FFFFFF.toInt(); g3[2] = 0x00FFFFFF
-        text.shader = linear(u - 18 * d, top, u + 18 * d, y, g3, null)
+        text.gradient = linear(u - 18 * d, top, u + 18 * d, y, g3, null)
         c.drawText(t, x, y, text)
-        text.shader = null; text.textAlign = Paint.Align.LEFT
+        text.gradient = null; text.centered = false
         // 1.: küçük piksel taç
         if (rank == 1) {
             val cx = left - 9 * d; val cy = y - ts * 0.42f; val k = ts * 0.09f
@@ -3263,15 +3213,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Kaplama boyası: kaplama başına önbellekli renk matrisi filtresi (piksel kahramanda bulanıksız) */
-    private val skinPaints = HashMap<String, Paint>()
-    private fun skinPaint(id: String, pixel: Boolean): Paint = skinPaints.getOrPut(id + pixel) {
-        Paint(if (pixel) 0 else Paint.FILTER_BITMAP_FLAG).apply {
-            Skins.matrix(id)?.let { colorFilter = android.graphics.ColorMatrixColorFilter(it) }
-        }
+    private val skinPaints = HashMap<String, Ink>()
+    private fun skinPaint(id: String, pixel: Boolean): Ink = skinPaints.getOrPut(id + pixel) {
+        Ink(smooth = !pixel).apply { skin = Skins.tone(id) }
     }
 
 
-    private fun drawFloaters(c: Canvas) {
+    private fun drawFloaters(c: Painter) {
         for (f in floaters) {
             val k = (f.life / f.max)
             // girişte büyüyüp oturur; kritikte daha sert ve iki aşamalı
@@ -3281,38 +3229,37 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
-    private fun drawText(c: Canvas, raw: String, x: Float, y: Float, size: Float, color: Int, center: Boolean = false, font: Typeface = fontBold, tr: Boolean = true) {
+    private fun drawText(c: Painter, raw: String, x: Float, y: Float, size: Float, color: Int, center: Boolean = false, font: Typeface = fontBold, tr: Boolean = true) {
         val s = if (tr) I18n.t(raw) else raw
         text.typeface = font; textStroke.typeface = font
         text.textSize = size; textStroke.textSize = size
         textStroke.strokeWidth = size * 0.18f
-        text.textAlign = if (center) Paint.Align.CENTER else Paint.Align.LEFT
-        textStroke.textAlign = text.textAlign
+        text.centered = center; textStroke.centered = center
         textStroke.alpha = (color ushr 24) and 255
         c.drawText(s, x, y, textStroke)
         text.color = color
         c.drawText(s, x, y, text)
     }
 
-    private fun bar(c: Canvas, cx: Float, y: Float, w: Float, v: Float, color: Int) {
+    private fun bar(c: Painter, cx: Float, y: Float, w: Float, v: Float, color: Int) {
         val h = 5 * density
         rect.set(cx - w / 2 - 1.5f * density, y - h / 2 - 1.5f * density, cx + w / 2 + 1.5f * density, y + h / 2 + 1.5f * density)
         fill.color = 0xC0101418.toInt(); c.drawRoundRect(rect, h, h, fill)
         rect.set(cx - w / 2, y - h / 2, cx - w / 2 + w * v.coerceIn(0f, 1f), y + h / 2)
-        fill.shader = linear(0f, rect.top, 0f, rect.bottom, lighten(color, 1.35f), color)
-        c.drawRoundRect(rect, h / 2, h / 2, fill); fill.shader = null
+        fill.gradient = linear(0f, rect.top, 0f, rect.bottom, lighten(color, 1.35f), color)
+        c.drawRoundRect(rect, h / 2, h / 2, fill); fill.gradient = null
     }
 
     private fun lighten(c: Int, k: Float): Int = Color.argb(Color.alpha(c), min(255, (Color.red(c) * k).toInt()), min(255, (Color.green(c) * k).toInt()), min(255, (Color.blue(c) * k).toInt()))
 
-    private fun placeholder(c: Canvas, x: Float, y: Float, col: Int) {
+    private fun placeholder(c: Painter, x: Float, y: Float, col: Int) {
         groundBlob(c, x, y, 20 * scale, 6 * scale, 0.3f)
         fill.color = col; c.drawRoundRect(x - 14 * scale, y - 100 * scale, x + 14 * scale, y, 12 * scale, 12 * scale, fill)
     }
 
     // ------------------------------------------------------------------ HUD
 
-    private fun drawHud(c: Canvas) {
+    private fun drawHud(c: Painter) {
         val d = density
         val hp = hud[Native.HP]; val maxHp = max(1f, hud[Native.MAXHP])
         // kırmızı vinyet (hasar / düşük can)
@@ -3321,23 +3268,19 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val vr = max(vignetteRed, low * 0.6f)
         if (vr > 0.01f) {
             g3[0] = 0; g3[1] = 0; g3[2] = alphaC(0xFFB00010.toInt(), vr)
-            fill.alpha = 255; fill.shader = radial(sw / 2f, sh / 2f, max(sw, sh) * 0.7f, g3, pos3c)
-            c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill); fill.shader = null
+            fill.alpha = 255; fill.gradient = radial(sw / 2f, sh / 2f, max(sw, sh) * 0.7f, g3, pos3c)
+            c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill); fill.gradient = null
         }
         // ---- sol üst: portre + barlar
         val px0 = 16 * d; val py0 = 14 * d
         val pr = 30 * d
         val ch = hud[Native.CHARACTER].toInt()
         val pcx = px0 + pr; val pcy = py0 + pr
-        fill.alpha = 255; fill.shader = radial(pcx, pcy, pr, 0xFF2E4A70.toInt(), 0xFF101828.toInt())
-        c.drawCircle(pcx, pcy, pr, fill); fill.shader = null
+        fill.alpha = 255; fill.gradient = radial(pcx, pcy, pr, 0xFF2E4A70.toInt(), 0xFF101828.toInt())
+        c.drawCircle(pcx, pcy, pr, fill); fill.gradient = null
         val face = Figures.portraitNow(Figures.HEROES.getOrElse(ch) { "kael" })
         if (face != null) {
-            c.save()
-            path.reset(); path.addCircle(pcx, pcy, pr - 2 * d, Path.Direction.CW); c.clipPath(path)
-            rect.set(pcx - pr, pcy - pr, pcx + pr, pcy + pr)
-            c.drawBitmap(face, null, rect, bmpPaint)
-            c.restore()
+            c.drawPicture(face, null, pcx - pr + 2 * d, pcy - pr + 2 * d, pcx + pr - 2 * d, pcy + pr - 2 * d, pr)
         }
         stroke.color = 0xFFFFD34A.toInt(); stroke.strokeWidth = 2.5f * d
         c.drawCircle(pcx, pcy, pr, stroke)
@@ -3414,8 +3357,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val a = if (k > 0.85f) (1f - k) / 0.15f else if (k < 0.2f) k / 0.2f else 1f
             val y = max(sh * 0.26f, slotBottom + 46 * d)
             g3[0] = 0; g3[1] = alphaC(0xCC0A0E16.toInt(), a); g3[2] = 0
-            fill.alpha = 255; fill.shader = linear(sw * 0.2f, 0f, sw * 0.8f, 0f, g3, null)
-            c.drawRect(0f, y - 44 * d, sw.toFloat(), y + 26 * d, fill); fill.shader = null
+            fill.alpha = 255; fill.gradient = linear(sw * 0.2f, 0f, sw * 0.8f, 0f, g3, null)
+            c.drawRect(0f, y - 44 * d, sw.toFloat(), y + 26 * d, fill); fill.gradient = null
             // uzun bölge adı soldaki kısayolların üstüne taşmasın
             text.typeface = fontDisplay; text.textSize = 30 * d
             val fit = min(1f, sw * 0.32f / text.measureText(I18n.t(banner)).coerceAtLeast(1f))
@@ -3424,13 +3367,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
-    private fun hudBar(c: Canvas, x: Float, y: Float, w: Float, h: Float, v: Float, color: Int, label: String?, over: Float) {
+    private fun hudBar(c: Painter, x: Float, y: Float, w: Float, h: Float, v: Float, color: Int, label: String?, over: Float) {
         val d = density
         rect.set(x - 2 * d, y - 2 * d, x + w + 2 * d, y + h + 2 * d)
         fill.color = 0xD0101418.toInt(); c.drawRoundRect(rect, h, h, fill)
         rect.set(x, y, x + w * v.coerceIn(0f, 1f), y + h)
-        fill.shader = linear(0f, y, 0f, y + h, lighten(color, 1.4f), color)
-        c.drawRoundRect(rect, h / 2, h / 2, fill); fill.shader = null
+        fill.gradient = linear(0f, y, 0f, y + h, lighten(color, 1.4f), color)
+        c.drawRoundRect(rect, h / 2, h / 2, fill); fill.gradient = null
         fill.color = 0x30FFFFFF; c.drawRoundRect(x, y, x + w * v.coerceIn(0f, 1f), y + h * 0.45f, h / 2, h / 2, fill)
         if (over > 0) {
             rect.set(x, y, x + w * over.coerceIn(0f, 1f), y + h)
@@ -3440,63 +3383,37 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Mini harita: dünya görüntüsünden (binalar, ağaçlar) oyuncu çevresi + canlı noktalar. Dokununca tam harita. */
-    private val mapSrc = Rect()
-    private val mapDst = RectF()
-    private val mapClip = Path()
     private var radarCx = 0f; private var radarCy = 0f; private var radarR = 0f
     private val mapSrcF = RectF()
-    private fun drawRadar(c: Canvas, cx: Float, cy: Float, r: Float) {
+    private fun drawRadar(c: Painter, cx: Float, cy: Float, r: Float) {
         val d = density
         radarCx = cx; radarCy = cy; radarR = r
         val px = hud[Native.PX]; val py = hud[Native.PY]
         val range = 1500f
         val bmp = com.zenvex.online.ui.WorldMapImage.bitmap()
-        c.save()
-        mapClip.reset(); mapClip.addCircle(cx, cy, r, Path.Direction.CW); c.clipPath(mapClip)
-        fill.color = 0xFF2A3A20.toInt(); c.drawCircle(cx, cy, r, fill)
+        // bölge dışı bulut denizi: oyundaki sınırla aynı doku, aynı yavaşlıkta süzülür
+        val tile = cloudTile
+        if (tile == null) { fill.color = 0xFFA8ACC8.toInt(); c.drawCircle(cx, cy, r, fill) }
+        else {
+            val k = tile.width / 360f; val ox = ((px - time * 7f) % 360f + 360f) % 360f; val oy = ((py - time * 2.5f) % 360f + 360f) % 360f
+            mapSrcF.set(ox * 0.1f * k, oy * 0.1f * k, (ox * 0.1f + 320f) * k, (oy * 0.1f + 320f) * k)
+            c.drawPicture(tile, mapSrcF, cx - r, cy - r, cx + r, cy + r, r)
+        }
         val rm = RegionMap.snap?.takeIf { it.area == groundArea }
         if (rm != null) {
             // V15: bölgenin gerçek küçültülmüş görüntüsü
             mapSrcF.set(rm.u(px - range), rm.v(py - range), rm.u(px + range), rm.v(py + range))
-            mapSrcF.round(mapSrc)
-            mapDst.set(cx - r, cy - r, cx + r, cy + r)
-            c.drawBitmap(rm.bmp, mapSrc, mapDst, bmpPaint)
+            c.drawPicture(rm.bmp, mapSrcF, cx - r, cy - r, cx + r, cy + r, r)
         } else if (bmp != null) {
             val k = bmp.width / mapPx
             val sr = range * k
-            mapSrc.set((px * k - sr).toInt(), (py * k - sr).toInt(), (px * k + sr).toInt(), (py * k + sr).toInt())
-            mapDst.set(cx - r, cy - r, cx + r, cy + r)
-            c.drawBitmap(bmp, mapSrc, mapDst, pixelPaint)
-        }
-        // bölge dışı (başka harita) karanlık
-        areas.getOrNull(com.zenvex.online.ui.areaIndexAt(areas, px, py))?.let { a ->
-            c.save()
-            for (q in a.rects) {
-                rect.set(cx + (q[0] - px) / range * r, cy + (q[1] - py) / range * r, cx + (q[2] - px) / range * r, cy + (q[3] - py) / range * r)
-                if (Build.VERSION.SDK_INT >= 26) c.clipOutRect(rect)
-                else @Suppress("DEPRECATION") c.clipRect(rect, android.graphics.Region.Op.DIFFERENCE)
-            }
-            // bölge dışı bulut denizi: oyundaki sınırla aynı doku (düz beyaz alan değil), aynı yavaşlıkta süzülür
-            val tile = cloudTile
-            if (tile == null) { fill.color = 0xF2A8ACC8.toInt(); c.drawCircle(cx, cy, r, fill) }
-            else {
-                cloudPaint.colorFilter = null; cloudPaint.alpha = 255
-                val T = 360f; val ts = T / range * r
-                val ox = time * 7f; val oy = time * 2.5f
-                val gx0 = floor((px - range - ox) / T).toInt(); val gx1 = floor((px + range - ox) / T).toInt()
-                val gy0 = floor((py - range - oy) / T).toInt(); val gy1 = floor((py + range - oy) / T).toInt()
-                for (gj in gy0..gy1) for (gi in gx0..gx1) {
-                    val x0 = cx + (gi * T + ox - px) / range * r; val y0 = cy + (gj * T + oy - py) / range * r
-                    cloudDst.set(x0, y0, x0 + ts + 1f, y0 + ts + 1f)
-                    c.drawBitmap(tile, null, cloudDst, cloudPaint)
-                }
-            }
-            c.restore()
+            mapSrcF.set(px * k - sr, py * k - sr, px * k + sr, py * k + sr)
+            c.drawPicture(bmp, mapSrcF, cx - r, cy - r, cx + r, cy + r, r)
         }
         // kenar karartması
         g3[0] = 0; g3[1] = 0; g3[2] = 0x90000000.toInt()
-        fill.alpha = 255; fill.shader = radial(cx, cy, r, g3, pos3a)
-        c.drawCircle(cx, cy, r, fill); fill.shader = null
+        fill.alpha = 255; fill.gradient = radial(cx, cy, r, g3, pos3a)
+        c.drawCircle(cx, cy, r, fill); fill.gradient = null
         for (i in 0 until radarN) {
             val x = radarBuf[i * 3]; val y = radarBuf[i * 3 + 1]; val t = radarBuf[i * 3 + 2].toInt()
             var dx = (x - px) / range; var dy = (y - py) / range
@@ -3522,7 +3439,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             fill.color = col; c.drawCircle(sx, sy, rad, fill)
             if (t == 5) drawText(c, "!", sx, sy - 5 * d, 12 * d, 0xFFFF9A2A.toInt(), true, fontBold)
         }
-        c.restore()
         // oyuncu oku (bakış yönü)
         c.save(); c.rotate(dirAngle(hud[Native.PX], hud[Native.PY]), cx, cy)
         path.reset()
@@ -3563,7 +3479,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val tutOval = RectF()
 
     /** Yerde iki dalga halinde genişleyip sönen halka (izometrik elips) */
-    private fun groundRing(c: Canvas, x: Float, y: Float, rad: Float, color: Int) {
+    private fun groundRing(c: Painter, x: Float, y: Float, rad: Float, color: Int) {
         for (k in 0..1) {
             val ph = (time * 0.8f + k * 0.5f) % 1f
             val rr = rad * (0.5f + 0.7f * ph)
@@ -3575,7 +3491,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Küçük ok başı: ucu (x, y), [ang] yönünü gösterir */
-    private fun chevron(c: Canvas, x: Float, y: Float, ang: Float, size: Float, color: Int, a: Float) {
+    private fun chevron(c: Painter, x: Float, y: Float, ang: Float, size: Float, color: Int, a: Float) {
         c.save(); c.rotate(Math.toDegrees(ang.toDouble()).toFloat(), x, y)
         path.reset()
         path.moveTo(x, y); path.lineTo(x - size, y - size * 0.75f); path.lineTo(x - size * 0.55f, y); path.lineTo(x - size, y + size * 0.75f); path.close()
@@ -3585,7 +3501,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Yuvarlak köşeli yarı saydam küçük etiket */
-    private fun pill(c: Canvas, s: String, x: Float, y: Float, color: Int, a: Float = 1f) {
+    private fun pill(c: Painter, s: String, x: Float, y: Float, color: Int, a: Float = 1f) {
         val d = density
         val w = text.apply { typeface = fontBold; textSize = 12 * d }.measureText(s) + 16 * d
         fill.color = alphaC(0xB0101010.toInt(), a); tutOval.set(x - w / 2, y - 10 * d, x + w / 2, y + 9 * d)
@@ -3594,7 +3510,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Ekrandaki bir tuşun çevresinde sönerek genişleyen ince halka */
-    private fun hintRing(c: Canvas, x: Float, y: Float, r: Float) {
+    private fun hintRing(c: Painter, x: Float, y: Float, r: Float) {
         for (k in 0..1) {
             val ph = (time * 1.1f + k * 0.5f) % 1f
             stroke.color = alphaC(0xFFFFE6A0.toInt(), 0.55f * (1f - ph)); stroke.strokeWidth = 2.5f * density
@@ -3614,7 +3530,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * ortada, bölge adı ve bağlamsal panelin altında, 9 sn sonra söner; duyuru afişi varken bekler ve süresi işlemez), dünya
      * işaretlerini (denetim halkası, hedef halkası, ekran dışı yön oku) burada çizer.
      */
-    private fun drawTutorial(c: Canvas) {
+    private fun drawTutorial(c: Painter) {
         if (hud[Native.DEAD] > 0.5f) { HudLayout.tutMsg = ""; return }
         val d = density
         val dt = (time - tutLast).coerceIn(0f, 0.1f); tutLast = time
@@ -3721,25 +3637,25 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     // ------------------------------------------------------------------ kontroller
-    private fun drawControls(c: Canvas) {
+    private fun drawControls(c: Painter) {
         val s = Settings.current
         val op = s.joystickOpacity
         for (st in listOf(moveStick, atkStick)) {
             val isAtk = st === atkStick
             if (isAtk && inVehicleNow()) continue // araçta saldırı yok
-            fill.alpha = 255; fill.shader = radial(st.cx, st.cy, stickR, alphaC(0xFF000000.toInt(), 0.1f * op), alphaC(0xFF000000.toInt(), 0.35f * op))
-            c.drawCircle(st.cx, st.cy, stickR, fill); fill.shader = null
+            fill.alpha = 255; fill.gradient = radial(st.cx, st.cy, stickR, alphaC(0xFF000000.toInt(), 0.1f * op), alphaC(0xFF000000.toInt(), 0.35f * op))
+            c.drawCircle(st.cx, st.cy, stickR, fill); fill.gradient = null
             stroke.color = alphaC(if (isAtk) 0xFFFF7A5A.toInt() else 0xFFFFFFFF.toInt(), 0.55f * op); stroke.strokeWidth = 2.5f * density
             c.drawCircle(st.cx, st.cy, stickR, stroke)
             val kr = stickR * 0.45f
-            fill.shader = radial(st.x - kr * 0.3f, st.y - kr * 0.3f, kr * 1.4f,
+            fill.gradient = radial(st.x - kr * 0.3f, st.y - kr * 0.3f, kr * 1.4f,
                 alphaC(if (isAtk) 0xFFFF9A7A.toInt() else 0xFFF4F6F8.toInt(), 0.95f * op), alphaC(if (isAtk) 0xFFB03A28.toInt() else 0xFF8A96A4.toInt(), 0.9f * op))
-            c.drawCircle(st.x, st.y, kr, fill); fill.shader = null
+            c.drawCircle(st.x, st.y, kr, fill); fill.gradient = null
             if (isAtk) {
                 // saldırı topuzu: katana izi tuş görseli (yoksa vektör kılıç)
                 val art = btnArt("attack")
                 if (art != null) {
-                    artPaint.alpha = (255 * op.coerceAtLeast(0.6f)).toInt(); artPaint.colorFilter = null
+                    artPaint.alpha = (255 * op.coerceAtLeast(0.6f)).toInt(); artPaint.filter = -1
                     val ar = kr * 1.12f
                     artRect.set(st.x - ar, st.y - ar, st.x + ar, st.y + ar)
                     c.drawBitmap(art, null, artRect, artPaint)
@@ -3751,9 +3667,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 if (l > 0.1f) {
                     val px = wx(hud[Native.PX]); val py = wy(hud[Native.PY] - 60)
                     stroke.color = 0x60FFFFFF; stroke.strokeWidth = 2 * density
-                    stroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(10 * density, 8 * density), time * 40)
+                    stroke.dash = floatArrayOf(10 * density, 8 * density); stroke.dashShift = time * 40
                     c.drawLine(px, py, px + st.vx / l * 160 * density, py + st.vy / l * 160 * density, stroke)
-                    stroke.pathEffect = null
+                    stroke.dash = null
                 }
             }
         }
@@ -3787,15 +3703,15 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * Şarjör tuşu: şarjör + dönen ok simgesi, altında şarjördeki mermi; şarjör boşken kırmızı nabız halkası,
      * değiştirilirken simgenin çevresinde dönen yay.
      */
-    private fun drawReloadBtn(c: Canvas) {
+    private fun drawReloadBtn(c: Painter) {
         val b = btnReload
         val d = density
         val cx = b.r.centerX(); val cy = b.r.centerY(); val r = b.r.width() / 2 * (if (b.pressed >= 0) 0.92f else 1f)
         val reloading = hud[Native.RELOADING] > 0
         val mag = hud[Native.MAG].toInt(); val empty = mag <= 0 && !reloading
         fill.color = 0x59000000; c.drawCircle(cx, cy + 2 * d, r, fill)
-        fill.shader = radial(cx - r * 0.3f, cy - r * 0.4f, r * 1.5f, alphaC(0xFF4A5A6A.toInt(), 0.92f), alphaC(0xFF141A22.toInt(), 0.92f))
-        c.drawCircle(cx, cy, r, fill); fill.shader = null
+        fill.gradient = radial(cx - r * 0.3f, cy - r * 0.4f, r * 1.5f, alphaC(0xFF4A5A6A.toInt(), 0.92f), alphaC(0xFF141A22.toInt(), 0.92f))
+        c.drawCircle(cx, cy, r, fill); fill.gradient = null
         stroke.color = if (empty) 0xFFFF5A4A.toInt() else 0xFF8A949E.toInt(); stroke.strokeWidth = 3f * d
         c.drawCircle(cx, cy, r, stroke)
         if (empty) {
@@ -3816,7 +3732,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // şarjörü saran dönüş oku: değiştirilirken döner
         val ar = r * 0.74f
         c.save(); if (reloading) c.rotate(time * 360f, cx, cy)
-        stroke.color = 0xFF7AF4FF.toInt(); stroke.strokeWidth = r * 0.11f; stroke.strokeCap = Paint.Cap.ROUND
+        stroke.color = 0xFF7AF4FF.toInt(); stroke.strokeWidth = r * 0.11f
         rect.set(cx - ar, cy - ar, cx + ar, cy + ar); c.drawArc(rect, -60f, 290f, false, stroke)
         val ea = Math.toRadians(-60.0)
         val ex = cx + cos(ea).toFloat() * ar; val ey = cy + sin(ea).toFloat() * ar
@@ -3828,12 +3744,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         path.lineTo(ex - tx * hs * 0.4f + nx * hs * 0.8f, ey - ty * hs * 0.4f + ny * hs * 0.8f)
         path.lineTo(ex - tx * hs * 0.4f - nx * hs * 0.8f, ey - ty * hs * 0.4f - ny * hs * 0.8f); path.close()
         fill.color = 0xFF7AF4FF.toInt(); c.drawPath(path, fill)
-        c.restore(); stroke.strokeCap = Paint.Cap.BUTT
+        c.restore()
         // şarjördeki mermi (tuşun altında, okunur boy)
         drawText(c, if (reloading) "…" else mag.toString(), cx, cy + r + 14 * d, 13 * d, if (empty) 0xFFFF7A6A.toInt() else 0xFFF2EEE4.toInt(), true, fontBold)
     }
 
-    private fun roundBtn(c: Canvas, b: Btn, icon: String, label: String?, color: Int, dim: Boolean, small: Boolean = false) {
+    private fun roundBtn(c: Painter, b: Btn, icon: String, label: String?, color: Int, dim: Boolean, small: Boolean = false) {
         val cx = b.r.centerX(); val cy = b.r.centerY(); val r = b.r.width() / 2 * (if (b.pressed >= 0) 0.92f else 1f)
         val op = if (small) 0.92f else Settings.current.joystickOpacity.coerceAtLeast(0.55f)
         fill.color = alphaC(0xFF000000.toInt(), 0.35f * op); c.drawCircle(cx, cy + 2 * density, r, fill)
@@ -3841,7 +3757,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (art != null) {
             // piksel tuş görseli (camgöbeği halkalı metal); basılıyken küçülür, beklemedeyken kararır
             artPaint.alpha = (255 * op).toInt()
-            artPaint.colorFilter = if (dim) dimFilter else null
+            artPaint.filter = if (dim) 0xFF737373.toInt() else -1
             artRect.set(cx - r, cy - r, cx + r, cy + r)
             c.drawBitmap(art, null, artRect, artPaint)
             if (b.flash > 0f || b.pressed >= 0) {
@@ -3849,14 +3765,14 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 c.drawCircle(cx, cy, r * 0.8f, fill)
             }
         } else {
-            fill.shader = radial(cx - r * 0.3f, cy - r * 0.4f, r * 1.5f, alphaC(lighten(color, 1.6f), op), alphaC(color, op))
-            c.drawCircle(cx, cy, r, fill); fill.shader = null
+            fill.gradient = radial(cx - r * 0.3f, cy - r * 0.4f, r * 1.5f, alphaC(lighten(color, 1.6f), op), alphaC(color, op))
+            c.drawCircle(cx, cy, r, fill); fill.gradient = null
             stroke.color = alphaC(0xFFFFFFFF.toInt(), 0.35f * op + b.flash * 0.5f); stroke.strokeWidth = 2 * density
             c.drawCircle(cx, cy, r, stroke)
             // V11 piksel simgesi varsa (takas…) onu, yoksa vektör simge
             val px = if (icon == "trade") com.zenvex.online.ui.UiArt.bitmap(context, "ic_trade") else null
             if (px != null) {
-                artPaint.alpha = if (dim) 110 else 255; artPaint.colorFilter = null
+                artPaint.alpha = if (dim) 110 else 255; artPaint.filter = -1
                 val hs = r * 0.62f
                 artRect.set(cx - hs, cy - hs, cx + hs, cy + hs)
                 c.drawBitmap(px, null, artRect, artPaint)
@@ -3875,9 +3791,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     // HUD tuş görselleri (Interface/btn_*.png); bulunamazsa vektör ikon çizilir
-    private val artPaint = Paint().apply { isFilterBitmap = false }
+    private val artPaint = Ink(smooth = false)
     private val artRect = RectF()
-    private val dimFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setScale(0.45f, 0.45f, 0.45f, 1f) })
     /** Araçta (sürücü ya da yolcu) */
     private fun inVehicleNow() = hud[Native.IN_VEHICLE] > 0 || rideUid != null
 
@@ -3887,8 +3802,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }?.let { com.zenvex.online.ui.UiArt.bitmap(context, it) }
 
     /** Basit vektör ikonlar (tuşlar için). */
-    private fun drawIcon(c: Canvas, name: String, cx: Float, cy: Float, s: Float, color: Int) {
-        stroke.color = color; stroke.strokeWidth = s * 0.16f; stroke.strokeCap = Paint.Cap.ROUND; stroke.strokeJoin = Paint.Join.ROUND
+    private fun drawIcon(c: Painter, name: String, cx: Float, cy: Float, s: Float, color: Int) {
+        stroke.color = color; stroke.strokeWidth = s * 0.16f
         fill.color = color
         path.reset()
         when (name) {
@@ -3972,7 +3887,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 path.lineTo(cx - s * 0.25f, cy + s * 0.5f); path.lineTo(cx - s * 0.75f, cy + s * 0.7f); path.close(); c.drawPath(path, stroke)
             }
         }
-        stroke.strokeCap = Paint.Cap.BUTT
+       
     }
 
     // ------------------------------------------------------------------ dokunma
@@ -4051,7 +3966,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var buildPtr = -1
     private val buildYes = RectF()
     private val buildNo = RectF()
-    private val buildPaint = Paint().apply { alpha = 170; isFilterBitmap = false }
+    private val buildPaint = Ink(smooth = false).apply { alpha = 170 }
 
     fun startBuild(slot: Int) {
         buildX = hud[Native.PX] + 70f; buildY = hud[Native.PY] + 10f
@@ -4087,7 +4002,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         return true
     }
 
-    private fun drawBuild(c: Canvas) {
+    private fun drawBuild(c: Painter) {
         if (buildSlot < 0) return
         val d = density
         val col = if (buildOk) 0xFF5BE38A.toInt() else 0xFFFF5A4A.toInt()
@@ -4191,7 +4106,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     fun clearChunks() {
         groundEpoch++
         groundQ.clear()
-        synchronized(chunks) { chunks.clear(); groundPending.clear() }
+        synchronized(chunks) { freeSlots += chunks.values; chunks.clear(); freshChunks.clear(); groundPending.clear() }
     }
 }
 
@@ -4265,23 +4180,6 @@ object RegionMap {
         val order = (0 until n).sortedBy { buf[it * 4 + 2] }
         val atlas = Atlas.peek() ?: return Snap(ai, ground, x0, y0, step)
         val paint = Paint().apply { isFilterBitmap = true }
-        // Atlas sayfaları GPU'da (HARDWARE): yazılımsal tuvale çizilemez (eskiden burada hata alınıyor, harita hiç
-        // oluşmuyor, mini harita ve büyük harita eski düz renkli dünya haritasında kalıyordu). Android 9+ resim GPU'da
-        // kaydedilip donanımla çizilir; olmazsa sayfaların yazılımsal kopyalarıyla.
-        if (android.os.Build.VERSION.SDK_INT >= 28) {
-            val hw = runCatching {
-                val pic = android.graphics.Picture()
-                val pc = pic.beginRecording(w, h)
-                pc.drawBitmap(ground, 0f, 0f, null)
-                for (i in order) {
-                    val sp = statics.getOrNull(buf[i * 4].toInt()) ?: continue
-                    atlas.draw(pc, sp, (buf[i * 4 + 1] - x0) / step, (buf[i * 4 + 2] - y0) / step, 1f / step, paint)
-                }
-                pic.endRecording()
-                Bitmap.createBitmap(pic, w, h, Bitmap.Config.HARDWARE)
-            }.getOrNull()
-            if (hw != null) { ground.recycle(); return Snap(ai, hw, x0, y0, step) }
-        }
         val bmp = ground.copy(Bitmap.Config.ARGB_8888, true)
         ground.recycle()
         val c = Canvas(bmp)

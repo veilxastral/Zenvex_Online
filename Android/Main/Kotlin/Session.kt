@@ -556,6 +556,10 @@ object Native {
     external fun localState(h: Long, out: FloatArray)
     external fun netSnapshot(h: Long, out: FloatArray): Int
     external fun netApply(h: Long, data: FloatArray, count: Int)
+    // ekran kartı çizicisi (Rust/Render); çizim iş parçacığından çağrılır
+    external fun painterCreate(): Long
+    external fun painterDraw(h: Long, data: IntArray, count: Int, width: Int, height: Int, lightDivide: Int, background: Int): Long
+    external fun painterDestroy(h: Long)
 }
 
 /**

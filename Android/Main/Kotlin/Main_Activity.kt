@@ -98,7 +98,6 @@ class MainActivity : ComponentActivity() {
         super.onTrimMemory(level)
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
             val idle = if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) 0L else 10_000L
-            quiet { com.zenvex.online.game.Atlas.get(this).trim(idle) }
             com.zenvex.online.game.Figures.trim(idle)
             com.zenvex.online.ui.SpriteCache.clear()
         }
