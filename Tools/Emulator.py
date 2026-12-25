@@ -308,6 +308,21 @@ class Oyun:
             yaz("balık: hiç ısırık yakalanamadı")
         bas(*tus, *tus, 60); time.sleep(1)
 
+    # yalnız kök yetkisi olan emülatörde: kayıt dosyası dışarıdan ileri alınır, oyuna deneme kapısı konmaz
+    DOSYA = f"/data/data/{PKT}/files/save_yerel.json"
+
+    def kaydi_al(self):
+        sh("input", "keyevent", "3"); time.sleep(6)   # ana ekrana dönüş kaydı yazdırır
+        self.sahip = sh("stat", "-c", "%u:%g", self.DOSYA).strip()
+        return json.loads(sh("cat", self.DOSYA))
+
+    def kayitla_ac(self, kayit):
+        """kaydı yerine koyar, oyunu baştan açar ve OYNA'ya basar"""
+        sh("am", "force-stop", PKT); time.sleep(2)
+        Path("/tmp/kayit.json").write_text(json.dumps(kayit, ensure_ascii=False), encoding="utf-8")
+        adb("push", "/tmp/kayit.json", self.DOSYA); sh("rm", "-f", self.DOSYA + ".bak"); sh("chown", self.sahip, self.DOSYA)
+        self.ac(); self.bekle("lobi", self.lobide); self.dok(0.82, 0.84)
+
     def odakta(self):
         m = re.search(r"mCurrentFocus=.*", sh("dumpsys", "window")); return bool(m and PKT in m[0])
 
@@ -505,19 +520,23 @@ def nature(apk):
     for i, m in enumerate(MEVSIM):
         kur(i, "öğle", "açık"); o.an(f"kamp_{m}")
     kur(3, "gece", "açık"); o.an("kamp_kış_gece")
-    # Ayna Gölü kampın doğusunda; kıyıya dayanana kadar koşulur
+    # Ayna Gölü'nün batı kıyısı: oyuncu kayıtla oraya konur, seviyesi yaratıklara dayanacak kadar yüksektir
     kur(1, "öğle", "açık")
+    k = o.kaydi_al(); k["level"], k["last_pos"] = 40, [206.0 * 64, 287.0 * 64]; k["story"]["guide"] = 99
+    k["camp"] = {"steps": 30, "harvest": 0}
+    o.kayitla_ac(k); time.sleep(15); o.bekle("göl", o.oyunda, bas=(0.5, 0.45))
     x, y = o.W * 0.12, o.H * 0.76
-    for i in range(9):
-        sh("input", "swipe", *(str(int(v)) for v in (x, y, x + o.W * 0.11, y - o.H * (0.05, 0.16, 0)[i % 3], 4000)))
-        if i % 3 == 2:
-            o.an(f"yol_{i}")
+    for i in range(3):
+        sh("input", "swipe", *(str(int(v)) for v in (x, y, x + o.W * 0.11, y, 2500))); o.an(f"kıyı_{i}")
     for i, m in enumerate(MEVSIM):
         kur(i, "öğle", "açık"); o.an(f"göl_{m}")
         kur(i, "gece", "açık"); o.an(f"göl_{m}_gece")
     for i, v, h in ((1, "akşam", "açık"), (0, "öğle", "yağmur"), (1, "gece", "fırtına"), (2, "öğle", "sis"), (3, "öğle", "kar"), (3, "öğle", "tipi")):
         kur(i, v, h); o.an(f"göl_{MEVSIM[i]}_{v}_{h}")
-    kur(1, "öğle", "açık"); o.balik(); o.olc(); o.gunluk_bak()
+    kur(1, "öğle", "açık"); o.balik(); o.olc()
+    # on yapısı bitmiş kamp: lobi ve dünya
+    k["last_pos"] = None; o.kayitla_ac(k); time.sleep(15); o.an("kamp_bitmiş")
+    sh("am", "force-stop", PKT); time.sleep(2); o.ac(); o.bekle("lobi", o.lobide); o.an("lobi_kamp_bitmiş"); o.gunluk_bak()
 
 
 def story(apk):
@@ -531,22 +550,16 @@ def story(apk):
     sira = re.findall(r'^    q!\("(\w+)"', metin[metin.index("pub const MAIN"):metin.index("/// Perdeler")], re.M)
     yerler = {m[0]: (float(m[1]), float(m[2])) for m in re.findall(r'Landmark \{ id: "(\w+)".*?tx: ([\d.]+), ty: ([\d.]+)', (kaynak / "World.rs").read_text(encoding="utf-8"))}
     kare = float(re.search(r"pub const TILE: f32 = ([\d.]+)", (kaynak / "World.rs").read_text(encoding="utf-8"))[1])
-    dosya = f"/data/data/{PKT}/files/save_yerel.json"
     o = Oyun(); o.sahne_goruldu = True
     o.ac(); o.isim(); o.gir(); time.sleep(5)
-    sh("input", "keyevent", "3"); time.sleep(6)   # ana ekrana dönüş kaydı yazdırır
-    kayit = json.loads(sh("cat", dosya))
-    sahip = sh("stat", "-c", "%u:%g", dosya).strip()
+    kayit = o.kaydi_al()
 
     def bolum(ad, gorev, yer, seviye, dx=4.5, dy=3.0):
         k = json.loads(json.dumps(kayit))
         k["level"], k["last_pos"] = seviye, [(yerler[yer][0] + dx) * kare, (yerler[yer][1] + dy) * kare]
         k["story"].update(guide=99, guide_on=False, main=sira.index(gorev), main_on=True, main_n=0, main_v=2)
         k["eq"]["weapon"] = "w_katana"
-        sh("am", "force-stop", PKT); time.sleep(2)
-        Path("/tmp/kayit.json").write_text(json.dumps(k, ensure_ascii=False), encoding="utf-8")
-        adb("push", "/tmp/kayit.json", dosya); sh("rm", "-f", dosya + ".bak"); sh("chown", sahip, dosya)
-        o.ac(); o.bekle("lobi", o.lobide); o.dok(0.82, 0.84)
+        o.kayitla_ac(k)
 
     for ad, gorev, yer, seviye in (("Fısıldayan", "a_whisper", "hollow", 14), ("Sirenci", "b_siren", "square", 20), ("Kor_Ana", "c_ember", "kiln", 25), ("Kum_Akrebi", "d_scorpion", "wreck", 31),
                                    ("Bataklık_Devi", "e_giant", "sink", 36), ("Demir_Titan", "f_iron", "hangar", 42), ("Varga", "h_varga", "ship", 50)):
