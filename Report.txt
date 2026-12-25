@@ -1,0 +1,39 @@
+emulator-5554 Android 15 (API 35) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 4821 · WaitTime: 4929 · Complete
+[01_open] süreç 3055 · görüntü 897 KB
+[lobi] geldi, renk (110, 140, 58)
+[02_lobby] süreç 3055 · görüntü 2008 KB
+[03_controls] süreç 3055 · görüntü 1605 KB
+[oyun] geldi, renk (201, 73, 62)
+[04_play] süreç 3055 · görüntü 3580 KB
+[dönüş] GELMEDİ, renk (34, 33, 32)
+[05_return] süreç 6262 · görüntü 2014 KB
+[yeniden açılış: ad sorulmaz, lobi gelir] geldi, renk (110, 140, 58)
+[06_reopen] süreç 6716 · görüntü 1979 KB
+[yeniden oyun] geldi, renk (202, 74, 62)
+[07_play_again] süreç 6716 · görüntü 3581 KB
+[tekrar lobi 0] geldi, renk (110, 140, 58)
+[tekrar oyun 0] geldi, renk (202, 74, 62)
+[08_again_0] süreç 7010 · görüntü 3578 KB
+[tekrar lobi 1] geldi, renk (110, 140, 58)
+[tekrar oyun 1] geldi, renk (202, 74, 62)
+[08_again_1] süreç 7334 · görüntü 3584 KB
+[tekrar lobi 2] geldi, renk (110, 140, 58)
+[tekrar oyun 2] geldi, renk (202, 74, 62)
+[08_again_2] süreç 7660 · görüntü 3585 KB
+[tekrar lobi 3] geldi, renk (110, 140, 58)
+[tekrar oyun 3] geldi, renk (202, 74, 62)
+[08_again_3] süreç 8102 · görüntü 3584 KB
+OLAY 12-25 00:09:25.723 I/am_proc_died(  544): [0,3055,com.zenvex.online,200,2]
+OLAY 12-25 00:09:26.137 I/am_proc_died(  544): [0,6246,com.zenvex.online,905,19]
+OLAY 12-25 00:12:02.980 I/am_kill (  544): [0,6262,com.zenvex.online,0,stop com.zenvex.online due to from pid 6691,404064]
+OLAY 12-25 00:12:57.674 I/am_kill (  544): [0,6716,com.zenvex.online,0,stop com.zenvex.online due to from pid 6993,446920]
+OLAY 12-25 00:13:47.935 I/am_kill (  544): [0,7010,com.zenvex.online,0,stop com.zenvex.online due to from pid 7318,450440]
+OLAY 12-25 00:14:43.145 I/am_kill (  544): [0,7334,com.zenvex.online,0,stop com.zenvex.online due to from pid 7644,447732]
+OLAY 12-25 00:15:36.739 I/am_kill (  544): [0,7660,com.zenvex.online,0,stop com.zenvex.online due to from pid 8088,447916]
+HERKES 12-25 00:06:07.294 F/libc    ( 1508): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 1701 (BG Thread #1), pid 1508 (earchbox:search)
+SONUÇ: HATA
+dönüş gelmedi
