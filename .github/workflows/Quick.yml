@@ -1,59 +1,19 @@
 name: Quick
-on: { push: { branches: [Probe_Lint] } }
-permissions: { contents: read, actions: read }
-env:
-  JAVA: "25"
-  GRADLE: "9.9.4"
-  SDK: ndk;30.0.16248370 platforms;android-37.2 build-tools;37.0.0
+on: { push: { branches: [Probe_Key] } }
 jobs:
-  build:
+  key:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env: { ZX_OYUNCU: "1", RUST_ANDROID_TARGETS: "x86_64,x86" }
+    env: { KEYSTORE_BASE64: "${{ secrets.KEYSTORE_BASE64 }}", KEYSTORE_PASSWORD: "${{ secrets.KEYSTORE_PASSWORD }}" }
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: "${{ env.JAVA }}" }
-      - uses: dtolnay/rust-toolchain@stable
-        with: { targets: "x86_64-linux-android,i686-linux-android" }
-      - uses: Swatinem/rust-cache@v2
-        with: { workspaces: Rust }
-      - name: Android derleme araçları
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK > /dev/null
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
-      - run: cargo install cargo-ndk --locked
-      - uses: gradle/actions/setup-gradle@v6
-        with: { gradle-version: "${{ env.GRADLE }}" }
-      # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
-      - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
-      - name: APK
-        working-directory: Android
-        env: { RUST_ANDROID_TARGETS: "x86_64,x86" }
-        run: gradle assembleRelease --console=plain && mkdir -p ../Package && cp build/outputs/apk/release/*.apk ../Package/
-      - uses: actions/upload-artifact@v7
-        with: { name: apk, path: Package/ }
-
-  after:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { api: "24", cpu: x86, image: google_apis, n: t1 }
-          - { api: "24", cpu: x86, image: google_apis, n: t2 }
-          - { api: "24", cpu: x86, image: google_apis, n: t3 }
-          - { api: "25", cpu: x86_64, image: google_apis, n: t1 }
-          - { api: "26", cpu: x86, image: google_apis, n: t1 }
-          - { api: "26", cpu: x86, image: google_apis, n: t2 }
-          - { api: "27", cpu: x86, image: google_apis, n: t1 }
-          - { api: "27", cpu: x86, image: google_apis, n: t2 }
-    env: { API: "${{ matrix.api }}", CPU: "${{ matrix.cpu }}", MEMORY: "4096", IMAGE: "${{ matrix.image }}" }
-    steps:
-      - uses: actions/checkout@v7
-        with: { sparse-checkout: Tools }
-      - uses: actions/download-artifact@v8
-        with: { name: apk, path: Package }
-      - run: python3 Tools/Loop.py "$(ls Package/*.apk | head -1)" 12
+      - run: |
+          [ -n "$KEYSTORE_BASE64" ] && echo "KEYSTORE_BASE64 var" || echo "KEYSTORE_BASE64 YOK"
+          [ -n "$KEYSTORE_PASSWORD" ] && echo "KEYSTORE_PASSWORD var" || echo "KEYSTORE_PASSWORD YOK"
+          F="$RUNNER_TEMP/Zenvex_Online.p12"
+          printf %s "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$F" && echo "base64 çözüldü: $(stat -c %s "$F") bayt" || echo "BASE64 BOZUK"
+          file -b "$F"
+          for t in "aynen" "kırpılmış"; do
+            P="$KEYSTORE_PASSWORD"; [ "$t" = "kırpılmış" ] && P="$(printf %s "$KEYSTORE_PASSWORD" | tr -d '\r\n' | sed 's/^ *//;s/ *$//')"
+            export P
+            if keytool -list -v -keystore "$F" -storetype PKCS12 -storepass:env P -alias zenvex > /tmp/o 2>&1; then echo "$t: anahtar açıldı"; grep -E "Alias|Owner|Valid|Signature alg|Public Key" /tmp/o; break; else echo "$t: AÇILMADI"; sed 's/:.*password.*/: şifre uyuşmuyor/' /tmp/o | head -2; keytool -list -keystore "$F" -storetype PKCS12 -storepass:env P 2>&1 | grep -iE "entry|alias" | head -3; fi
+          done
+          rm -f "$F" /tmp/o
