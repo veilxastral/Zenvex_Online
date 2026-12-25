@@ -1,0 +1,39 @@
+emulator-5554 Android 15 (API 35) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 3582 · WaitTime: 3649 · Complete
+[01_open] süreç 3257 · görüntü 897 KB
+[lobi] geldi, renk (110, 140, 58)
+[02_lobby] süreç 3257 · görüntü 2023 KB
+[03_controls] süreç 3257 · görüntü 97 KB
+[oyun] geldi, renk (199, 71, 60)
+[04_play] süreç 3257 · görüntü 3605 KB
+[dönüş] GELMEDİ, renk (35, 33, 32)
+[05_return] süreç 6137 · görüntü 1997 KB
+[yeniden açılış: ad sorulmaz, lobi gelir] geldi, renk (110, 140, 58)
+[06_reopen] süreç 6689 · görüntü 1983 KB
+[yeniden oyun] geldi, renk (202, 75, 63)
+[07_play_again] süreç 6689 · görüntü 3607 KB
+[tekrar lobi 0] geldi, renk (110, 140, 58)
+[tekrar oyun 0] geldi, renk (202, 75, 63)
+[08_again_0] süreç 6984 · görüntü 3607 KB
+[tekrar lobi 1] geldi, renk (110, 140, 58)
+[tekrar oyun 1] geldi, renk (202, 75, 63)
+[08_again_1] süreç 7310 · görüntü 3610 KB
+[tekrar lobi 2] geldi, renk (110, 140, 58)
+[tekrar oyun 2] geldi, renk (202, 75, 63)
+[08_again_2] süreç 7641 · görüntü 3607 KB
+[tekrar lobi 3] geldi, renk (110, 140, 58)
+[tekrar oyun 3] geldi, renk (202, 75, 63)
+[08_again_3] süreç 7995 · görüntü 3610 KB
+OLAY 12-25 00:08:44.895 I/am_proc_died(  543): [0,3257,com.zenvex.online,200,2]
+OLAY 12-25 00:11:19.364 I/am_kill (  543): [0,6137,com.zenvex.online,0,stop com.zenvex.online due to from pid 6655,412364]
+OLAY 12-25 00:12:18.885 I/am_kill (  543): [0,6689,com.zenvex.online,0,stop com.zenvex.online due to from pid 6969,452008]
+OLAY 12-25 00:13:12.349 I/am_kill (  543): [0,6984,com.zenvex.online,0,stop com.zenvex.online due to from pid 7295,450276]
+OLAY 12-25 00:14:02.740 I/am_kill (  543): [0,7310,com.zenvex.online,0,stop com.zenvex.online due to from pid 7625,455072]
+OLAY 12-25 00:14:54.298 I/am_kill (  543): [0,7641,com.zenvex.online,0,stop com.zenvex.online due to from pid 7953,447256]
+HERKES 12-25 00:05:50.084 F/libc    ( 1471): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x40 in tid 2149 (aiai-cc-datasha), pid 1471 (ogle.android.as)
+HERKES 12-25 00:07:49.456 F/libc    ( 1199): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xc in tid 1206 (HeapTaskDaemon), pid 1199 (.gms.persistent)
+SONUÇ: HATA
+dönüş gelmedi
