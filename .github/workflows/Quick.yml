@@ -10,7 +10,7 @@ jobs:
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           mkdir -p Results
-          gh run download 51851708394 -R veilxastral/Zenvex_Online -n shots-Android_10_X86 -n shots-Android_12_X64 -n shots-Android_13_X64 -D All
+          gh run download 51855693782 -R veilxastral/Zenvex_Online -n shots-Tour_Turkish -n shots-Android_7_X86 -n shots-Android_12_X64 -n shots-Android_17_X64 -D All
           python3 -m pip install -q pillow
           python3 - <<'PY'
           import glob, os
