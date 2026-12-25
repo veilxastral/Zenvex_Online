@@ -800,6 +800,7 @@ impl Game {
         };
         // kervanlar ilk karede yerinde olsun (harita ve dükkân hemen doğru konumu görsün)
         g.update_caravans();
+        g.raise_camp();
         g.restore_pos();
         if refund > 0 {
             g.msg(format!("Eski eşyaların altına çevrildi: +{refund} altın"));

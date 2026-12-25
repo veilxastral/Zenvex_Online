@@ -589,6 +589,8 @@ pub struct World {
     pub ground: Vec<u8>,
     pub zones: Vec<u8>,
     pub statics: Vec<Static>,
+    /// kampın büyüyen yapılarının listedeki ilk sırası
+    pub camp_from: Option<usize>,
     pub grid: Vec<Vec<u32>>,
     /// çarpışma ızgarası (CSR): yalnız katı nesneler, kapladıkları her COL_CELL hücresine yazılı; hücre c'nin öğeleri
     /// citems[cstart[c]..cstart[c + 1]]. Çarpışma sorgusu yalnız yakın 1-4 hücreye bakar (çizim ızgarası 512 + 400 pay)
@@ -852,6 +854,7 @@ impl World {
             benches: Vec::new(),
             snipers: Vec::new(),
             frozen: false,
+            camp_from: None,
             look: Default::default(),
         };
         // ---- bölgeler ve zemin
@@ -2503,6 +2506,17 @@ impl World {
         self.push("hq_flag", Kind::Prop, (hq.tx + hq.r - 1.5) * t, (hq.ty - hq.r + 1.5) * t, Shape::Circle(0.3 * t), 0.0, 0.0);
         self.push("hq_flag", Kind::Prop, (hq.tx - hq.r + 1.5) * t, (hq.ty - hq.r + 1.5) * t, Shape::Circle(0.3 * t), 0.0, 0.0);
         self.push("hq_sign", Kind::Prop, (hq.tx + 3.0) * t, (hq.ty + hq.r + 1.2) * t, Shape::Circle(0.15 * t), 0.0, 0.0);
+    }
+
+    /// Kampın büyüyen yapıları: her zaman nesne listesinin sonundadır, değişince yeniden dizilir
+    pub fn set_camp(&mut self, list: &[(&'static str, f32, f32, f32, f32)]) {
+        let from = *self.camp_from.get_or_insert(self.statics.len());
+        self.statics.truncate(from);
+        for &(name, x, y, w, h) in list {
+            let (kind, shape) = crate::camp::part(w, h);
+            self.push(name, kind, x, y, shape, 0.0, 0.0);
+        }
+        self.build_grid();
     }
 
     pub fn build_grid(&mut self) {

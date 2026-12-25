@@ -562,7 +562,7 @@ impl Game {
     fn hook(&mut self) {
         let area = self.water_area();
         let (rod, bait) = (self.progress.fish.rod as usize % RODS.len(), self.progress.fish.bait);
-        let luck = RODS[rod].luck + BAITS[bait as usize % BAITS.len()].luck + self.progress.fish.boost(Boost::Luck);
+        let luck = RODS[rod].luck + BAITS[bait as usize % BAITS.len()].luck + self.progress.fish.boost(Boost::Luck) + self.progress.camp.fish_luck();
         self.use_bait();
         let r = self.rng.f32();
         let letters = self.progress.fish.letters as usize;
@@ -654,6 +654,8 @@ impl Game {
         let kind = match haul {
             Haul::Fish(id, grams) => {
                 (first, record) = self.progress.fish.record(id as usize, grams);
+                let done = self.progress.quest_event(crate::data::QuestKind::Fish, 1);
+                self.quests_done(done);
                 // sepet doluysa en ucuzu göle geri döner
                 let creel = &mut self.progress.fish.creel;
                 creel.push((id, grams));
@@ -850,8 +852,10 @@ impl Game {
                     self.progress.fish.creel.remove(i);
                 }
                 self.progress.fish.meal = n as u8;
-                self.progress.fish.meal_t = MEAL;
+                self.progress.fish.meal_t = self.progress.camp.meal_time();
                 self.player.hp = self.player.hp.min(self.progress.max_hp());
+                let done = self.progress.quest_event(crate::data::QuestKind::Cook, 1);
+                self.quests_done(done);
                 Ok(format!("{} yendi", d.name))
             }
             _ => Err("Bilinmeyen işlem".into()),
@@ -877,12 +881,13 @@ pub(crate) fn meal_bonus(p: &Progress, b: &mut crate::rpg::Bonus) {
     if f.meal_t <= 0.0 {
         return;
     }
-    b.dmg_pct += f.boost(Boost::Damage);
-    b.dmg_taken += f.boost(Boost::Guard);
-    b.hp_pct += f.boost(Boost::Health);
-    b.speed += f.boost(Boost::Speed);
-    b.regen += f.boost(Boost::Regen);
-    b.crit += f.boost(Boost::Crit);
+    let k = p.camp.meal_power();
+    b.dmg_pct += f.boost(Boost::Damage) * k;
+    b.dmg_taken += f.boost(Boost::Guard) * k;
+    b.hp_pct += f.boost(Boost::Health) * k;
+    b.speed += f.boost(Boost::Speed) * k;
+    b.regen += f.boost(Boost::Regen) * k;
+    b.crit += f.boost(Boost::Crit) * k;
 }
 
 #[cfg(test)]

@@ -388,6 +388,7 @@ pub struct Progress {
     pub fish: crate::fishing::FishBook,
     /// görülen oyun içi sahneler (scene::ALBUM adları)
     pub scenes: Vec<String>,
+    pub camp: crate::camp::Camp,
     /// yenilen patronlar ve son yenildikleri gün
     pub bosses: Vec<(String, u32)>,
     /// hikâyede verilen kararlar: (konu, seçim)
@@ -571,6 +572,7 @@ impl Default for Progress {
             caravan_bought: Vec::new(),
             fish: Default::default(),
             scenes: Vec::new(),
+            camp: Default::default(),
             bosses: Vec::new(),
             choices: Vec::new(),
             ev: EventStats::default(),
@@ -979,13 +981,12 @@ impl Progress {
     }
 
     // ---- görevler
-    /// Günlük (3) ve haftalık (4) görevleri gün numarasına göre yeniler; hafta Pazartesi başlar.
+    /// Kamp panosu (5 iş, istediğin 3'ü) ve haftalık (4) görevleri gün numarasına göre yeniler; hafta Pazartesi başlar.
     pub fn ensure_dailies(&mut self, day: u32) {
         if self.quests.day != day || self.quests.daily.is_empty() {
             self.quests.day = day;
             let n = data::DAILY_POOL.len();
-            let picks = [(day as usize * 7) % n, (day as usize * 7 + 3) % n, (day as usize * 7 + 5) % n];
-            self.quests.daily = picks.iter().map(|&i| (data::DAILY_POOL[i].id.to_string(), 0, false)).collect();
+            self.quests.daily = (0..5).map(|k| (data::DAILY_POOL[(day as usize * 7 + k * 3) % n].id.to_string(), 0, false)).collect();
         }
         let week = (day + 3) / 7;
         if self.quests.week != week || self.quests.weekly.is_empty() {
@@ -1035,9 +1036,11 @@ impl Progress {
         let lists = [&mut self.quests.daily, &mut self.quests.weekly, &mut self.quests.season];
         let mut gold = 0u32;
         let mut pass_xp = 0u32;
-        for list in lists {
+        for (which, list) in lists.into_iter().enumerate() {
+            // panodan günde üç iş sayılır
+            let mut left = if which == 0 { data::DAILY_PICKS.saturating_sub(list.iter().filter(|q| q.2).count()) } else { usize::MAX };
             for (id, prog, claimed) in list.iter_mut() {
-                if *claimed {
+                if *claimed || left == 0 {
                     continue;
                 }
                 let Some(q) = find(id) else { continue };
@@ -1050,6 +1053,7 @@ impl Progress {
                 }
                 if *prog >= q.goal {
                     *claimed = true;
+                    left -= 1;
                     gold = gold.saturating_add(q.gold);
                     pass_xp += q.pass_xp;
                     done.push(q.title.to_string());
@@ -1886,6 +1890,7 @@ pub mod rpg {
             b.speed += d.bonus;
         }
         crate::fishing::meal_bonus(p, &mut b);
+        crate::camp::camp_bonus(p, &mut b);
         b.dmg_taken = b.dmg_taken.min(0.6);
         b.dodge = b.dodge.min(0.5);
         b.roll_cd = b.roll_cd.min(0.6);

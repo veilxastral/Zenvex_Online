@@ -1061,6 +1061,7 @@ impl Game {
             "shop" => open = "merchant",
             "garage" => open = "garage",
             "tackle" => open = "fishing",
+            "camp" => open = "camp",
             "dailies" => open = "quests",
             "dog" => open = "dog",
             "heal" => match self.npc_doctor() {
@@ -1153,8 +1154,11 @@ impl Game {
                 match kind {
                     N_MERCHANT => opts.push(("shop".into(), "Alışveriş Yap".into())),
                     N_ANGLER => opts.push(("tackle".into(), "Olta, Yem ve Balık".into())),
-                    N_QUEST => opts.push(("dailies".into(), "Günlük Görevler".into())),
-                    N_DOCTOR => opts.push(("heal".into(), format!("Tedavi Ol ({} Altın)", crate::ui::DOCTOR_PRICE))),
+                    N_QUEST => {
+                        opts.push(("camp".into(), "Kampı Büyüt".into()));
+                        opts.push(("dailies".into(), "Günlük Görevler".into()));
+                    }
+                    N_DOCTOR => opts.push(("heal".into(), if self.progress.camp.doctor_free() { "Tedavi Ol".into() } else { format!("Tedavi Ol ({} Altın)", crate::ui::DOCTOR_PRICE) })),
                     N_MECHANIC => {
                         opts.push(("garage".into(), "Araç Üret".into()));
                         opts.push(("repair".into(), format!("Aracımı Onar ({} Altın)", crate::ui::MECHANIC_PRICE)));

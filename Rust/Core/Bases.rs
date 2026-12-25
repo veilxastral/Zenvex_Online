@@ -1013,7 +1013,7 @@ pub(crate) mod home {
                 .filter(|&(i, a)| i != here && self.progress.level >= a.level)
                 .map(|(i, a)| {
                     let (x, y) = areas::hub(i);
-                    Dest { id: a.id, name: a.name, x, y, cost: a.cost }
+                    Dest { id: a.id, name: a.name, x, y, cost: self.progress.camp.travel(a.cost) }
                 })
                 .collect()
         }

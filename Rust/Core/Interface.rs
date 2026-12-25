@@ -22,6 +22,7 @@ pub(crate) fn item_json(id: &str) -> Value {
         Some(i) if !id.is_empty() => {
             let d = &ITEMS[i];
             json!({ "i": i, "id": d.id, "name": d.name, "kind": d.kind, "rarity": d.rarity as u8, "desc": d.desc,
+                    "style": data::WEAPONS.iter().find(|w| w.item == id).map_or("", |w| data::style(w).text()),
                     "armor": d.armor, "bonus": d.bonus, "value": d.value })
         }
         _ => Value::Null,
@@ -70,13 +71,14 @@ impl Game {
         if self.player.hp >= max - 0.5 && self.player.poison_t <= 0.0 {
             return Err("Sağlığın yerinde".into());
         }
-        if self.progress.gold < DOCTOR_PRICE {
+        let free = self.progress.camp.doctor_free();
+        if !free && self.progress.gold < DOCTOR_PRICE {
             return Err(format!("{DOCTOR_PRICE} altın gerekli"));
         }
-        self.progress.gold -= DOCTOR_PRICE;
+        self.progress.gold -= if free { 0 } else { DOCTOR_PRICE };
         self.player.hp = max;
         self.player.poison_t = 0.0;
-        Ok(format!("Doktor yaralarını sardı (-{DOCTOR_PRICE} altın)"))
+        Ok(if free { "Doktor yaralarını sardı".into() } else { format!("Doktor yaralarını sardı (-{DOCTOR_PRICE} altın)") })
     }
 
     /// Kamp tamircisi: 12 m içindeki araçları onarır ve yakıtı 100'e tamamlar (30 altın).
@@ -238,6 +240,7 @@ impl Game {
                         "stats": stats, "hp": d.map_or(0.0, |d| d.hp), "dead": d.map_or(0.0, |d| d.dead_t) })
             }
             "fishing" => self.fishing_json(),
+            "camp" => self.camp_json(),
             "scenes" => json!({ "acts": crate::story::acts_json(g.story.main), "list": crate::scene::ALBUM.iter().map(|(id, title)| json!({ "id": id, "title": title, "seen": g.scenes.iter().any(|s| s == id) })).collect::<Vec<_>>() }),
             "cheat" => {
                 let items: Vec<Value> = ITEMS.iter().filter(|d| d.kind != ItemKind::Currency && data::item_in_game(d.id))
@@ -295,7 +298,7 @@ impl Game {
                                 // dayanıklılık yüzdesi (0-100) ve onarım bedeli
                                 v["dur"] = json!((s.dur as f32 / 10.0).round() as i32);
                                 v["dur_raw"] = json!(s.dur);
-                                v["repair"] = json!(Self::repair_cost(s.item as usize, s.dur));
+                                v["repair"] = json!(self.repair_price(s.item as usize, s.dur));
                             }
                             if let Some((left, max)) = self.item_cd(id) {
                                 v["cd"] = json!(left);
@@ -337,7 +340,7 @@ impl Game {
                     let mut v = item_json(id);
                     if let Some(i) = data::item_index(id).filter(|&i| crate::inventory::durable(i)) {
                         v["dur"] = json!((e.dur(k) as f32 / 10.0).round() as i32);
-                        v["repair"] = json!(Self::repair_cost(i, e.dur(k)));
+                        v["repair"] = json!(self.repair_price(i, e.dur(k)));
                     }
                     eq.insert(k.into(), v);
                 }
@@ -543,6 +546,7 @@ impl Game {
         }
         let res: Result<String, String> = match cmd {
             "fish" => self.fishing_command(&v),
+            "camp" => self.camp_command(v["do"].as_str().unwrap_or("")),
             // oyuna ilk giriş, atlama, albümden izleme
             "scene" => {
                 match v["do"].as_str().unwrap_or("") {
@@ -1317,6 +1321,11 @@ impl Game {
         ((ITEMS[item].value as f32) * 0.25 * missing).ceil().max(1.0) as u32
     }
 
+    /// Atölye kurulduysa onarım ucuzlar
+    fn repair_price(&self, item: usize, dur: u16) -> u32 {
+        (Self::repair_cost(item, dur) as f32 * self.progress.camp.repair()).ceil() as u32
+    }
+
     /// Onarım: tezgâh başında ya da Tamirci Viktor'un yanında. slot → çantadaki eşya, eq → kuşanılan yuva, all → hepsi.
     fn repair(&mut self, slot: Option<i64>, eq: Option<&str>, all: bool) -> Result<String, String> {
         if !self.near_bench() && !self.near_npc(4) {
@@ -1347,7 +1356,7 @@ impl Game {
         if todo.is_empty() {
             return Err("Onarılacak eşya yok".into());
         }
-        let cost: u32 = todo.iter().map(|t| Self::repair_cost(t.2, t.3)).sum();
+        let cost: u32 = todo.iter().map(|t| self.repair_price(t.2, t.3)).sum();
         if self.progress.gold < cost {
             return Err(format!("{cost} altın gerekli"));
         }

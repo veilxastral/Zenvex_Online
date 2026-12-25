@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -653,6 +654,8 @@ fun PxItemDetail(item: JSONObject) {
         Spacer(Modifier.height(6.dp))
     }
     PT(item.optString("desc"), 12.sp, Px.Text, maxLines = 6)
+    // silah ailesinin tek cümlelik kimliği
+    if (item.optString("style").isNotEmpty()) PT(item.optString("style"), 12.sp, Px.Clan, maxLines = 4)
     if (isTool(item.optString("id"))) PT("Alet yalnız elindeyken işe yarar; çantada dururken ağaca ve kayaya yumruk gücüyle vurursun.", 11.sp, Px.Sub, maxLines = 3)
     Spacer(Modifier.height(4.dp))
     PT("Değer: ${item.optInt("value")} Altın", 11.sp, Px.Clan)
@@ -875,6 +878,75 @@ private fun OrderCard(o: org.json.JSONObject, data: org.json.JSONObject, now: Lo
 private val BOOST_NAMES = listOf("Hasar", "Koruma", "Can", "Hız", "Can Yenilenmesi", "Kritik", "Tecrübe", "Altın", "Balık Şansı")
 private val FISH_RARITY = listOf("Yaygın", "Sıradışı", "Nadir", "Destansı", "Efsane")
 private fun fishColor(rarity: Int) = Color(com.zenvex.online.game.Angler.RARITY[rarity.coerceIn(0, 4)])
+
+/** Kampı büyütme penceresi: on yapı, her biri üç aşama (Rust camp_json) */
+@Composable
+fun CampScreen(close: () -> Unit) {
+    var tick by remember { mutableIntStateOf(0) }
+    val data = remember(tick) { GameSession.ui("camp") }
+    val list = data.optJSONArray("list").objs()
+    val now = list.indexOfFirst { it.optBoolean("next") }
+    var pick by remember { mutableIntStateOf(now.coerceAtLeast(0)) }
+    fun act(what: String) {
+        val r = GameSession.cmd("camp", "do" to what)
+        if (r.msg.isNotEmpty()) Toaster.show(r.msg, r.ok)
+        tick++
+        if (r.ok && what == "build") GameSession.ui("camp").optJSONArray("list").objs().indexOfFirst { it.optBoolean("next") }.let { if (it >= 0) pick = it }
+    }
+    PxDialog("Kamp", close, 860.dp) {
+        Row(Modifier.fillMaxWidth().height(330.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).fillMaxHeight(), androidx.compose.foundation.lazy.rememberLazyListState(now.coerceAtLeast(0))) {
+                items(list.size) { i ->
+                    val b = list[i]; val stage = b.optInt("stage")
+                    Row(Modifier.fillMaxWidth().padding(bottom = 5.dp).pxPanel(if (i == pick) Px.Panel else Px.PanelDark).clickable { pick = i }
+                        .heightIn(min = 48.dp).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        PT("${i + 1}", 14.sp, Px.Sub, Modifier.width(24.dp), raw = true)
+                        PT(b.optString("name"), 15.sp, if (stage == 3) Px.Name else if (i == now) Px.Orange else Px.Sub, Modifier.weight(1f))
+                        if (stage == 3) Icon("check", 18.dp, Px.Name)
+                        else repeat(3) { k -> Box(Modifier.padding(start = 4.dp).size(9.dp).background(if (k < stage) Px.Orange else Color(0xFF3A3830))) }
+                    }
+                }
+            }
+            val b = list.getOrNull(pick)
+            if (b != null) PxPanel(Modifier.weight(1.2f).fillMaxHeight(), pad = 12.dp) {
+                val stage = b.optInt("stage")
+                PT(b.optString("name"), 20.sp, Px.Orange)
+                PT(b.optString("gain"), 13.sp, if (stage == 3) Px.Name else Px.Text, maxLines = 3)
+                Spacer(Modifier.height(8.dp))
+                if (stage == 3) {
+                    PT("Bu yapı kampında ayakta.", 13.sp, Px.Sub)
+                    if (pick == 8 && data.optBoolean("harvest")) {
+                        Spacer(Modifier.weight(1f))
+                        PxButton("Serayı Topla", Modifier.fillMaxWidth(), color = Px.Green, height = 48.dp, size = 16.sp) { act("harvest") }
+                    }
+                } else {
+                    PT("Aşama ${stage + 1} / 3 için:", 13.sp, Px.Sub)
+                    Spacer(Modifier.height(6.dp))
+                    var ready = data.optInt("level") >= b.optInt("level") && data.optInt("gold") >= b.optInt("gold")
+                    for (c in b.optJSONArray("cost").objs()) {
+                        val ok = c.optInt("have") >= c.optInt("n"); ready = ready && ok
+                        Row(Modifier.padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            ItemArt(c.optString("id"), Modifier.size(28.dp))
+                            Spacer(Modifier.width(8.dp))
+                            PT(c.optString("name"), 14.sp, Px.Text, Modifier.weight(1f))
+                            PT("${c.optInt("have")} / ${c.optInt("n")}", 14.sp, if (ok) Px.Name else Px.Hard, raw = true)
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon("coin", 24.dp, Px.Orange)
+                        Spacer(Modifier.width(12.dp))
+                        PT("Altın", 14.sp, Px.Text, Modifier.weight(1f))
+                        PT("${data.optInt("gold")} / ${b.optInt("gold")}", 14.sp, if (data.optInt("gold") >= b.optInt("gold")) Px.Name else Px.Hard, raw = true)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (pick != now) PT("Önce sıradaki yapıyı bitir.", 13.sp, Px.Sub)
+                    else if (data.optInt("level") < b.optInt("level")) PT("${b.optInt("level")}. Seviyede Açılır.", 14.sp, Px.Hard)
+                    else PxButton("Aşamayı Kur", Modifier.fillMaxWidth(), color = Px.Green, height = 48.dp, size = 16.sp, enabled = ready) { act("build") }
+                }
+            }
+        }
+    }
+}
 
 /** Balık resmi; henüz tutulmadıysa siluet */
 @Composable

@@ -144,7 +144,7 @@ five separate fishing rods in a row, each lying diagonally: a simple tree branch
 ```
 `Baits` (sekiz yem)
 ```
-eight separate fishing bait icons in a 4 by 2 grid, in this order: a piece of bread, a yellow corn kernel, a wriggling earthworm, a green grasshopper, a shiny metal spoon lure, a chunk of raw meat, a glowing firefly, a pinch of glowing teal dust. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
+eight separate fishing bait icons in a 4 by 2 grid, in this order: a piece of bread, a wriggling earthworm, a yellow corn kernel, a green grasshopper, a chunk of raw meat, a shiny metal spoon lure, a glowing firefly, a pinch of glowing teal dust. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
 ```
 
 ### D. Patronlar

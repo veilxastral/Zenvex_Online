@@ -131,6 +131,7 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int, world: LiveWorld) {
             Dock("btn_quests", "quest", "Görevler", 3) { panel = "quests" }
             Dock("btn_skills", "magic", "Yetenekler", 4, badge = prof.optInt("points")) { panel = "skills" }
             Dock("btn_pass", "crate", "Sezon", 5) { panel = "pass" }
+            Dock("btn_camp", "flame", "Kamp", 6) { dialog = "camp" }
         }
         // ---- sağ alt: sıradaki hedef ve OYNA
         Column(Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 16.dp).width(290.dp).enter(1f, 0f, 2), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -168,6 +169,7 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int, world: LiveWorld) {
                 else NameDialog { dialog = ""; tick++ }
             "top" -> TopDialog { dialog = "" }
             "news" -> NewsDialog { dialog = "" }
+            "camp" -> CampScreen { dialog = ""; tick++ }
             "dev" -> DevMenu(onClose = { dialog = ""; tick++ })
             "profile" -> ProfileEditor({ dialog = "" }) { dialog = "rename" }
             "rename" -> RenameDialog { dialog = "profile" }

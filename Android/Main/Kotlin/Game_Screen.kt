@@ -121,12 +121,12 @@ private val SEE_THROUGH = setOf(Overlay.None, Overlay.Menu, Overlay.Npc, Overlay
 private val FULL_OVERLAYS = setOf(
     Overlay.Settings, Overlay.Bag, Overlay.Craft, Overlay.CraftBench, Overlay.Merchant, Overlay.Map, Overlay.Quests, Overlay.Pass,
     Overlay.Crate, Overlay.Event, Overlay.Skills, Overlay.Me, Overlay.Mail, Overlay.Clan, Overlay.Top, Overlay.Cheat, Overlay.Garage,
-    Overlay.PlayerProfile, Overlay.WizardMap, Overlay.Shop, Overlay.Chars, Overlay.Fishing,
+    Overlay.PlayerProfile, Overlay.WizardMap, Overlay.Shop, Overlay.Chars, Overlay.Fishing, Overlay.Camp,
 )
 
 internal enum class Overlay {
     None, Menu, Settings, Bag, Craft, Merchant, Chat, Map, Dead, Trade,
-    Quests, Pass, Crate, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing,
+    Quests, Pass, Crate, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing, Camp,
 }
 
 /**
@@ -286,7 +286,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.Npc -> NpcDialogScreen(npcKind, close) { o ->
                 overlay = when (o) {
                     "merchant" -> Overlay.Merchant; "quests" -> Overlay.Quests; "dog" -> Overlay.Dog; "garage" -> Overlay.Garage
-                    "wizard_map" -> Overlay.WizardMap; "fishing" -> Overlay.Fishing; else -> Overlay.None
+                    "wizard_map" -> Overlay.WizardMap; "fishing" -> Overlay.Fishing; "camp" -> Overlay.Camp; else -> Overlay.None
                 }
             }
             // imePadding: klavye açılınca sohbet paneli klavyenin üstüne kayar
@@ -303,6 +303,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.Top -> TopDialog(close)
             Overlay.Garage -> GarageScreen(close)
             Overlay.Fishing -> FishingScreen(close)
+            Overlay.Camp -> CampScreen(close)
             Overlay.Me -> PlayerProfileDialog(Account.id.value.toString(), close)
             Overlay.Player -> PlayerMenu(picked.first, picked.second, close,
                 trade = { Online.requestTrade(picked.first); overlay = Overlay.Trade },
@@ -1176,17 +1177,21 @@ internal fun QuestsView(q: JSONObject, back: () -> Unit, inGame: Boolean = false
             }
             PxPanel(Modifier.weight(1f).fillMaxHeight(), pad = 10.dp) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    for ((key, title, reset) in listOf(Triple("daily", "Günlük Görevler", nextDay(now)), Triple("weekly", "Haftalık Görevler", nextWeek(now)))) {
+                    for ((key, title, reset) in listOf(Triple("daily", "Kamp Panosu", nextDay(now)), Triple("weekly", "Haftalık Görevler", nextWeek(now)))) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             PT(title, 16.sp, Px.Clan, Modifier.weight(1f))
                             Icon("calendar", 14.dp, Px.Orange)
                             Spacer(Modifier.width(4.dp))
                             PT("Yenilenmeye ${fmtLeft(reset - now)}", 12.sp, Px.Orange)
                         }
-                        PT("Sezon Bileti XP'si Verir", 11.sp, Px.Sub)
+                        val jobs = q.optJSONArray(key).objs(); val finished = jobs.count { it.optBoolean("done") }
+                        // panodan istediğin üç iş: üçü bitince ötekiler söner
+                        val full = key == "daily" && finished >= 3
+                        PT(if (key == "daily") (if (full) "Bugünkü Üç İşi Bitirdin" else "İstediğin Üçünü Yap: $finished / 3") else "Sezon Bileti XP'si Verir", 11.sp, if (full) Px.Name else Px.Sub)
                         Spacer(Modifier.height(6.dp))
-                        for (d in q.optJSONArray(key).objs()) {
+                        for (d in jobs) {
                             val done = d.optBoolean("done")
+                            if (full && !done) continue
                             Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).pxPanel(if (done) Color(0xF0243A20) else Px.PanelDark).padding(8.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     PT(d.optString("title"), 14.sp, if (done) Px.Name else Px.Text, Modifier.weight(1f))

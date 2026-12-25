@@ -365,6 +365,53 @@ pub struct WeaponDef {
     pub sprite: &'static str,
 }
 
+/// Silah ailesinin kimliği: rakamla değil durumla seçilir
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Style {
+    Fist,
+    /// arkadan keser
+    Blade,
+    /// kalkanı ve iri gövdeyi yarar
+    Axe,
+    /// kalabalıkta güçlenir
+    Blunt,
+    /// yürürken ateş eder
+    Light,
+    /// yere basınca dağılmaz
+    Rifle,
+    /// uzaktan başa vurur
+    Sniper,
+    Heavy,
+}
+
+impl Style {
+    pub fn text(self) -> &'static str {
+        match self {
+            Style::Fist => "",
+            Style::Blade => "Arkadan vurursan yarısı kadar fazla keser.",
+            Style::Axe => "Kalkanı her vuruşta kırar, iri yaratıklara dörtte bir fazla vurur.",
+            Style::Blunt => "Bir savuruşta ne kadar çok düşmana değerse o kadar sert vurur.",
+            Style::Light => "Yürürken beşte bir fazla vurur.",
+            Style::Rifle => "Durup nişan alınca mermi dağılmaz, hasar artar.",
+            Style::Sniper => "On metreden uzaktaki hedefi başından vurur.",
+            Style::Heavy => "Patlar; sıkışık sürüye karşı en iyisidir.",
+        }
+    }
+}
+
+pub fn style(w: &WeaponDef) -> Style {
+    match (w.class, w.item) {
+        (WeaponClass::Fist, _) => Style::Fist,
+        (WeaponClass::Heavy, _) => Style::Heavy,
+        (WeaponClass::Sniper, _) => Style::Sniper,
+        (WeaponClass::Pistol, _) | (_, "w_uzi") => Style::Light,
+        (WeaponClass::Rifle, _) => Style::Rifle,
+        (_, "w_katana" | "ev_blood_weapon" | "ev_breath_weapon" | "ev_pack_weapon") => Style::Blade,
+        (_, "w_hatchet" | "w_handaxe" | "t_axe_stone" | "t_axe_iron" | "ev_titan_weapon" | "ev_scrap_weapon") => Style::Axe,
+        _ => Style::Blunt,
+    }
+}
+
 pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "",
@@ -1302,6 +1349,10 @@ pub enum QuestKind {
     BaseCap,
     /// kaya kır (kazma)
     Mine,
+    /// balık tut
+    Fish,
+    /// ateşte yemek pişir
+    Cook,
 }
 
 pub struct QuestDef {
@@ -1389,6 +1440,8 @@ pub const MAIN_QUESTS: &[QuestDef] = &[
     },
 ];
 
+/// Kamp panosundan günde kaç iş yapılır
+pub const DAILY_PICKS: usize = 3;
 pub const DAILY_POOL: &[QuestDef] = &[
     QuestDef {
         id: "d_kill",
@@ -1469,6 +1522,24 @@ pub const DAILY_POOL: &[QuestDef] = &[
         goal: 12,
         gold: 90,
         xp: 150,
+        pass_xp: 200,
+    },
+    QuestDef {
+        id: "d_fish",
+        title: "4 balık tut",
+        kind: QuestKind::Fish,
+        goal: 4,
+        gold: 120,
+        xp: 200,
+        pass_xp: 250,
+    },
+    QuestDef {
+        id: "d_cook",
+        title: "1 yemek pişir",
+        kind: QuestKind::Cook,
+        goal: 1,
+        gold: 100,
+        xp: 160,
         pass_xp: 200,
     },
 ];
