@@ -65,8 +65,8 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
     var tab by remember { mutableIntStateOf(initialTab) }
     fun set(n: Settings) { s = n; Settings.save(ctx, n) }
     fun custom(n: Settings) = set(n.copy(preset = 4))
-    val tabs = listOf("Grafik", "Kontroller", "Ses", "Bildirimler", "Hesap", "Destek", "Dil · Language", "Yasal", "Performans")
-    val tabIcons = listOf("eye", "fist", "volume", "mail", "user", "info", "globe", "scroll", "bolt")
+    val tabs = listOf("Grafik", "Kontroller", "Ses", "Bildirimler", "Hesap", "Destek", "Dil · Language", "Yasal", "Performans", "Rahatlık")
+    val tabIcons = listOf("eye", "fist", "volume", "mail", "user", "info", "globe", "scroll", "bolt", "heart")
 
     PxFrame("Ayarlar", "gear", back) {
         // sekmeler: kabartma plaka; etkin olan yeşil, üstten ışıklı ve altında altın çizgi
@@ -106,7 +106,6 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
                         Toggle("Arkasındayken Ağacı Saydamlaştır", s.treeFade) { set(s.copy(treeFade = it)) }
                     }
                     Col {
-                        Slider("Ekran Sarsıntısı", s.screenShake, 0f, 1f, pct = true) { set(s.copy(screenShake = it)) }
                         Toggle("Hasar Sayıları", s.damageNumbers) { set(s.copy(damageNumbers = it)) }
                         Toggle("Pil Tasarrufu (30 FPS)", s.batterySaver) { set(s.copy(batterySaver = it)) }
                         Toggle("FPS Göstergesi", s.showFps) { set(s.copy(showFps = it)) }
@@ -168,6 +167,19 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
                 5 -> SupportSection()
                 6 -> LanguageSection(s.language) { Settings.markLanguageChosen(ctx); set(s.copy(language = it)) }
                 8 -> PerformancePanel()
+                9 -> Cols {
+                    Col {
+                        Head("Görüntü")
+                        Slider("Ekran Sarsıntısı", s.screenShake, 0f, 1f, pct = true) { set(s.copy(screenShake = it)) }
+                        Slider("Gece Aydınlığı", s.nightLight, 0f, 1f, pct = true) { set(s.copy(nightLight = it)) }
+                        Toggle("Parlamaları Azalt", s.reduceFlash) { set(s.copy(reduceFlash = it)) }
+                    }
+                    Col {
+                        Head("Menüler")
+                        Choice("Yazı Boyutu", listOf("Normal", "Büyük", "Çok Büyük"), s.textSize) { set(s.copy(textSize = it)) }
+                        Toggle("Menü Hareketini Azalt", s.reduceMotion) { set(s.copy(reduceMotion = it)) }
+                    }
+                }
                 else -> if (Mode.online) LegalPanel() else OfflineLegal()
             }
         }

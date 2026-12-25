@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -63,11 +64,17 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -816,33 +823,51 @@ fun Modifier.artCover(name: String, dim: Float = 0f, ay: Float = 0.5f): Modifier
  * zaman kilitlenmez (pencere gelirken de basılabilir). Telefonda "animasyonları kaldır" açıksa Compose süreleri sıfırlar.
  */
 object Motion {
-    /** ekran görüntüsü testleri ilk kareyi çeker: hareket kapatılır */
-    @JvmField var on = true
     private val OUT = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
+    private val calm get() = com.zenvex.online.game.Settings.current.reduceMotion
 
-    /** Tam ekran bölüm: alttan 14 dp kayarak ve belirerek gelir */
-    fun Modifier.screenIn(): Modifier = if (!on) this else composed {
-        val k = remember { Animatable(0f) }
-        LaunchedEffect(Unit) { k.animateTo(1f, tween(200, easing = OUT)) }
-        graphicsLayer { alpha = (k.value * 1.6f).coerceAtMost(1f); translationY = (1f - k.value) * 14.dp.toPx() }
+    /** son dokunulan yer (pencere pikseli): pencere, onu açan tuştan büyüyerek çıkar */
+    private var touch = Offset.Unspecified
+    fun Modifier.rememberTouch(): Modifier = pointerInput(Unit) {
+        awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.changedToDownIgnoreConsumed() }?.let { touch = it.position } }
     }
 
-    /** Pencere: ortasından büyür, çok az yaylanır */
-    fun Modifier.windowIn(): Modifier = if (!on) this else composed {
+    /** Açan tuştan çıkıp yerine oturma: [from] başlangıç büyüklüğü */
+    private fun Modifier.growFrom(k: Float, from: Float): Modifier = composed {
+        val start = remember { touch }
+        var origin by remember { mutableStateOf(TransformOrigin.Center) }
+        onPlaced { c ->
+            if (start.isSpecified) {
+                val at = c.positionInRoot()
+                origin = TransformOrigin((start.x - at.x) / c.size.width.coerceAtLeast(1), (start.y - at.y) / c.size.height.coerceAtLeast(1))
+            }
+        }.graphicsLayer { val s = from + (1f - from) * k; scaleX = s; scaleY = s; transformOrigin = origin; alpha = (k * 2.2f).coerceIn(0f, 1f) }
+    }
+
+    /** Tam ekran bölüm: onu açan tuştan büyüyerek gelir */
+    fun Modifier.screenIn(): Modifier = composed {
         val k = remember { Animatable(0f) }
-        LaunchedEffect(Unit) { k.animateTo(1f, spring(dampingRatio = 0.78f, stiffness = 700f)) }
-        graphicsLayer { val s = 0.92f + 0.08f * k.value; scaleX = s; scaleY = s; alpha = (k.value * 2.2f).coerceIn(0f, 1f) }
+        LaunchedEffect(Unit) { k.animateTo(1f, tween(260, easing = OUT)) }
+        if (calm) graphicsLayer { alpha = k.value } else growFrom(k.value, 0.80f)
+    }
+
+    /** Pencere: onu açan tuştan çıkar */
+    fun Modifier.windowIn(): Modifier = composed {
+        val k = remember { Animatable(0f) }
+        // sönümü 1: kendiliğinden açılan pencere sallanmaz
+        LaunchedEffect(Unit) { k.animateTo(1f, spring(dampingRatio = 1f, stiffness = 420f)) }
+        if (calm) graphicsLayer { alpha = k.value.coerceIn(0f, 1f) } else growFrom(k.value, 0.55f)
     }
 
     /** Karartma perdesi */
-    fun Modifier.scrimIn(): Modifier = if (!on) this else composed {
+    fun Modifier.scrimIn(): Modifier = composed {
         val k = remember { Animatable(0f) }
         LaunchedEffect(Unit) { k.animateTo(1f, tween(140)) }
         graphicsLayer { alpha = k.value }
     }
 
     /** Değeri değişen yuva ([key]: adet ya da eşya): kısa bir büyüme; ilk çizimde hareket yok */
-    fun Modifier.bump(key: Any?): Modifier = if (!on) this else composed {
+    fun Modifier.bump(key: Any?): Modifier = composed {
         val k = remember { Animatable(1f) }
         val first = remember { booleanArrayOf(true) }
         LaunchedEffect(key) {

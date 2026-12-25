@@ -352,7 +352,9 @@ class Nature {
     // ------------------------------------------------------------------ ışık
     /** Işık katmanının tabanı: günün, ayın ve havanın rengi */
     fun base(): Int {
-        fun v(i: Int) = ((mood?.get(i - 10) ?: sky[i]) * 255f).toInt().coerceIn(0, 255)
+        // Rahatlık > Gece Aydınlığı karanlığı kaldırır, gündüzün rengine dokunmaz
+        val lift = Settings.current.nightLight * 0.6f
+        fun v(i: Int) = ((mood?.get(i - 10) ?: (sky[i] + max(0f, 0.8f - sky[i]) * lift)) * 255f).toInt().coerceIn(0, 255)
         return 0xFF000000.toInt() or (v(10) shl 16) or (v(11) shl 8) or v(12)
     }
     /** oyun içi sahnenin kendi ışığı (kırmızı, yeşil, mavi); yoksa günün ışığı */

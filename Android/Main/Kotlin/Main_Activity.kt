@@ -32,6 +32,7 @@ import com.zenvex.online.game.Settings
 import com.zenvex.online.ui.GameScreen
 import com.zenvex.online.ui.LoadingScreen
 import com.zenvex.online.ui.LobbyScreen
+import com.zenvex.online.ui.Motion.rememberTouch
 import com.zenvex.online.ui.Pal
 import com.zenvex.online.ui.Screen
 import com.zenvex.online.ui.SettingsScreen
@@ -71,7 +72,11 @@ class MainActivity : ComponentActivity() {
             val world = remember { com.zenvex.online.ui.LiveWorld() }
             LaunchedEffect(screen) { Audio.music(if (screen == Screen.Game) "game" else "lobby") }
             BackHandler(enabled = screen == Screen.Settings) { go(settingsFrom) }
-            Box(Modifier.fillMaxSize().background(Pal.Bg)) {
+            // Rahatlık > Yazı Boyutu: bütün ekranların yazısı birlikte büyür
+            val base = androidx.compose.ui.platform.LocalDensity.current
+            val grow = when (Settings.shown.value.textSize) { 0 -> 1f; 1 -> 1.12f; else -> 1.25f }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(base.density, base.fontScale * grow)) {
+            Box(Modifier.fillMaxSize().rememberTouch().background(Pal.Bg)) {
                 val reset = {
                     GameSession.resetSave()
                     Toaster.show(if (com.zenvex.online.game.Mode.online) "Bu sunucudaki ilerleme silindi." else "İlerleme silindi, baştan başlıyorsun.", false); go(Screen.Lobby)
@@ -90,6 +95,7 @@ class MainActivity : ComponentActivity() {
                 com.zenvex.online.ui.GateHost()
                 com.zenvex.online.ui.LegalHost()
                 ToastHost()
+            }
             }
         }
     }

@@ -57,6 +57,11 @@ data class Settings(
     val resolution: Int = 2,
     val treeFade: Boolean = true,
     val screenShake: Float = 0.7f,
+    // Rahatlık: parlamalar kısılır, pencereler kaymadan belirir, yazılar büyür, gece aydınlanır
+    val reduceFlash: Boolean = false,
+    val reduceMotion: Boolean = false,
+    val textSize: Int = 0, // 0 normal, 1 büyük, 2 çok büyük
+    val nightLight: Float = 0f,
     val damageNumbers: Boolean = true,
     val showFps: Boolean = false,
     val showPing: Boolean = true,
@@ -103,10 +108,9 @@ data class Settings(
 
     companion object {
         @Volatile var current = Settings()
-            private set
-
-        /** Testler: ayarı kalıcı depoya yazmadan uygula */
-        internal fun preview(s: Settings) { current = s }
+            private set(v) { field = v; shown.value = v }
+        /** arayüzün izlediği aynı ayarlar */
+        val shown = androidx.compose.runtime.mutableStateOf(Settings())
 
         fun load(ctx: Context) {
             val p = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -127,6 +131,10 @@ data class Settings(
                 resolution = p.getInt("resolution", d.resolution),
                 treeFade = p.getBoolean("treeFade", d.treeFade),
                 screenShake = p.getFloat("screenShake", d.screenShake),
+                reduceFlash = p.getBoolean("reduceFlash", d.reduceFlash),
+                reduceMotion = p.getBoolean("reduceMotion", d.reduceMotion),
+                textSize = p.getInt("textSize", d.textSize),
+                nightLight = p.getFloat("nightLight", d.nightLight),
                 damageNumbers = p.getBoolean("damageNumbers", d.damageNumbers),
                 showFps = p.getBoolean("showFps", d.showFps),
                 showPing = p.getBoolean("showPing", d.showPing),
@@ -167,6 +175,7 @@ data class Settings(
                 .putInt("vegetation", s.vegetation).putBoolean("wind", s.wind)
                 .putBoolean("shadows", s.shadows).putBoolean("particles", s.particles).putInt("fx", s.fx).putInt("resolution", s.resolution)
                 .putBoolean("treeFade", s.treeFade).putFloat("screenShake", s.screenShake)
+                .putBoolean("reduceFlash", s.reduceFlash).putBoolean("reduceMotion", s.reduceMotion).putInt("textSize", s.textSize).putFloat("nightLight", s.nightLight)
                 .putBoolean("damageNumbers", s.damageNumbers).putBoolean("showFps", s.showFps).putBoolean("showPing", s.showPing).putBoolean("hideTitles", s.hideTitles).putBoolean("uiTransparent", s.uiTransparent)
                 .putBoolean("batterySaver", s.batterySaver).putBoolean("moveDynamic", s.moveDynamic)
                 .putFloat("moveSensitivity", s.moveSensitivity).putFloat("moveDeadZone", s.moveDeadZone)

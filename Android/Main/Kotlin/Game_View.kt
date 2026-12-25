@@ -3248,7 +3248,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val live = if (flame) 0.9f + 0.1f * sin(time * 9f + ls[0]) * sin(time * 5.3f + ls[1]) else 1f
             glow(ls[0], ls[1], ls[2] * live, if (flame) 0xFFFFA040.toInt() else 0xFFFFE0A0.toInt(), 0.95f * night * live)
         }
-        if (Settings.current.fx > 0) for (f in flashes) glow(f.x, f.y, f.r, f.color, f.life / f.max)
+        if (Settings.current.fx > 0) for (f in flashes) glow(f.x, f.y, f.r, f.color, f.life / f.max * if (Settings.current.reduceFlash) 0.3f else 1f)
         lightSources.clear()
         nature.lights(::spot)
         c.endLight()
@@ -3509,8 +3509,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val hp = hud[Native.HP]; val maxHp = max(1f, hud[Native.MAXHP])
         // kırmızı vinyet (hasar / düşük can)
         val low = ((0.3f - hp / maxHp) / 0.3f).coerceIn(0f, 1f) * (0.5f + 0.5f * sin(time * 5f))
-        if (whiteFlash > 0.01f) { fill.color = alphaC(0xFFE8F0FF.toInt(), whiteFlash * 0.6f); c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill) }
-        val vr = max(vignetteRed, low * 0.6f)
+        if (whiteFlash > 0.01f) { fill.color = alphaC(0xFFE8F0FF.toInt(), whiteFlash * if (Settings.current.reduceFlash) 0.12f else 0.6f); c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill) }
+        val vr = max(vignetteRed, low * 0.6f) * if (Settings.current.reduceFlash) 0.55f else 1f
         if (vr > 0.01f) {
             g3[0] = 0; g3[1] = 0; g3[2] = alphaC(0xFFB00010.toInt(), vr)
             fill.alpha = 255; fill.gradient = radial(sw / 2f, sh / 2f, max(sw, sh) * 0.7f, g3, pos3c)

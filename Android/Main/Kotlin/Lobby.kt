@@ -190,10 +190,10 @@ private fun nextGoal(): Pair<String, String>? {
 /** Lobi parçaları kenarlarından süzülerek gelir; [order] sırayla başlatır */
 @Composable
 private fun Modifier.enter(fromX: Float, fromY: Float, order: Int): Modifier {
-    if (!com.zenvex.online.ui.Motion.on) return this
+    val far = if (com.zenvex.online.game.Settings.current.reduceMotion) 0f else 56f
     val k = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60L * order); k.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 260f)) }
-    return graphicsLayer { val d = (1f - k.value) * 56.dp.toPx(); translationX = d * fromX; translationY = d * fromY; alpha = k.value.coerceIn(0f, 1f) }
+    return graphicsLayer { val d = (1f - k.value) * far.dp.toPx(); translationX = d * fromX; translationY = d * fromY; alpha = k.value.coerceIn(0f, 1f) }
 }
 
 @Composable
