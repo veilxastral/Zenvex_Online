@@ -5,16 +5,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
-import android.graphics.PorterDuffXfermode
-import android.graphics.RadialGradient
-import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Build
 import android.os.SystemClock
@@ -127,6 +119,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     // ------------------------------------------------------------------ dünya tabloları
     private val staticNames: Array<String>
     private val staticSprites: Array<Sprite?>
+    private val staticGreen: FloatArray
+    private val staticCover: FloatArray
+    private val staticBroad: BooleanArray
+    private val nature = Nature()
+    private val plantInk = Ink()
     private val zombieSprite: Array<String>
     private val zombieName: Array<String>
     /** V13 bölge yaratıkları: görsel kimliği ve adı (zombi tür alanı = temel tür + 8 × (indeks + 1)) */
@@ -154,6 +151,19 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val n = w.getJSONArray("names")
         staticNames = Array(n.length()) { n.getString(it) }
         staticSprites = Array(n.length()) { atlas["s/" + staticNames[it]] }
+        // mevsim: hangi görselin yeşili döner, hangisi kar tutar
+        staticGreen = FloatArray(n.length()) { i -> val s = staticNames[i]; when {
+            s.startsWith("pine") -> 0.14f
+            s.startsWith("oak") || s.startsWith("birch") || s.startsWith("bush") || s.startsWith("grass") || s.startsWith("reeds") || s == "moss_tree" -> 1f
+            s.startsWith("d_forest") || s.startsWith("d_bswamp") || s.startsWith("d_home") || s.startsWith("d_city") -> 0.85f
+            else -> 0f
+        } }
+        staticCover = FloatArray(n.length()) { i -> val s = staticNames[i]; when {
+            s == "campfire" || s == "lamp" || s == "street_lamp" || s == "portal" || s == "stove" || s.startsWith("snow") || s.contains("harbor") || s.contains("desert") -> 0f
+            s.startsWith("grass") || s.startsWith("flower") || s.startsWith("reeds") -> 0.8f
+            else -> 0.92f
+        } }
+        staticBroad = BooleanArray(n.length()) { i -> val s = staticNames[i]; s.startsWith("oak") || s.startsWith("birch") }
         val z = w.getJSONArray("zombies")
         zombieName = Array(z.length()) { z.getJSONArray(it).getString(0) }
         zombieSprite = Array(z.length()) { z.getJSONArray(it).getString(1) }
@@ -443,6 +453,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         running = false
         thread?.join(3000)   // süren kare bitmeden yüzey geri verilmez
         thread = null
+        Ambience.stop()
         GameSession.save()
     }
 
@@ -530,6 +541,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 val guncel = SystemClock.elapsedRealtimeNanos()
                 // atlas: kullanım saati; 5 sn'de bir 45 sn'dir görünmeyen yaratık sayfaları boşaltılır
                 Thermal.poll(SystemClock.uptimeMillis())
+                Performance.poll(context, SystemClock.uptimeMillis())
                 trimT += dt
                 if (trimT > 5f) { trimT = 0f; Figures.trim(10_000L)
                     c?.let { atlas.trim(45_000L, it); Figures.trimTextures(45_000L, it) } }
@@ -549,6 +561,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (appliedRes != Settings.current.resolution) post { applyResolution() }
             val target = 1_000_000_000L / (if (covered) 20 else Settings.current.effectiveFps)
             val spent = SystemClock.elapsedRealtimeNanos() - now
+            if (!covered) { Performance.frame(dt, spent / 1e6f); Performance.draws = painter?.draws ?: 0 }
             if (spent < target) Thread.sleep((target - spent) / 1_000_000L, ((target - spent) % 1_000_000L).toInt())
         }
     }
@@ -590,7 +603,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             camX += (px - camX) * k
             camY += (py - 40f - camY) * k
             if (abs(px - camX) > 1500 || abs(py - camY) > 1500) { camX = px; camY = py - 40f }
-            val visibleM = if (promoZoom > 0f) promoZoom else when (s.zoom) { 0 -> 10.5f; 1 -> 13f; else -> 16.5f }
+            val visibleM = when (s.zoom) { 0 -> 10.5f; 1 -> 13f; else -> 16.5f }
             scale = sh / (visibleM * 62.5f)
             viewW = sw / scale; viewH = sh / scale
             viewArr[0] = camX - viewW / 2; viewArr[1] = camY - viewH / 2
@@ -850,7 +863,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     // eski kıvılcım sprite'ı ve parçacık patlaması ikinci kez çizilmesin
                     val armedHit = kind == 0 && time - heldT < 0.3f && heldWeapon in 1..WeaponEffects.CHAINSAW
                     when (kind) {
-                        1 -> weaponFx.chopHit(x, y - 12f, 62.5f, y + 40f, lastAtkX)
+                        1 -> { weaponFx.chopHit(x, y - 12f, 62.5f, y + 40f, lastAtkX); nature.shake(x, y + 40f) }
                         2 -> weaponFx.mineHit(x, y - 4f, 62.5f, y + 40f, lastAtkX)
                         else -> if (!armedHit) fx("spark", x, y, 70f, (Math.random() * 4).toInt() * 90f)
                     }
@@ -1064,12 +1077,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                         val lvl: Int = 0, val hpCur: Int = -1, val hpMax: Int = 0, val self: Boolean = false, val person: Boolean = false)
     private val plates = ArrayList<Plate>()
 
-    /** tanıtım/test: arayüzsüz (temiz) kare ve sabit görüş yüksekliği (metre); oyuncu ayarlarına dokunmaz */
-    internal var clean = false
-    /** yerel oyuncu çizilmez (lobi arka planı çekimi: kahraman lobide ayrıca çizilir) */
-    internal var hideMe = false
-    internal var promoZoom = 0f
-
     private fun render(c: Painter, dt: Float) {
         val s = Settings.current
         frameDt = dt
@@ -1083,6 +1090,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         drawTracks(c, dt)
         drawPools(c, dt)
         drawChests(c)
+        nature.drawGround(c)
         drawParticles(c, under = true)
         weaponFx.drawGround(c, camX, camY, scale, sw.toFloat(), sh.toFloat())
         // V19: sınır bulutu varlıkların altında: sınıra dayanan oyuncu ve zombiler bulutun içinde kaybolmaz (kenara 6
@@ -1117,21 +1125,21 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         drawSpears(c)
         drawBombs(c)
         drawBolts(c)
+        nature.drawAir(c)
         drawLighting(c)
-        if (!clean) drawPlates(c)
+        if (nature.drawVeil(c, dt)) { whiteFlash = 0.55f; Audio.play("thunder", 0.4f) }
+        drawPlates(c)
         drawFloaters(c)
         c.restore()
-        if (!clean) {
-            drawHud(c)
-            drawBaseHud(c)
-            drawControls(c)
-            drawBuild(c)
-            drawTutorial(c)
-            publishGuideTargets()
-        }
+        drawHud(c)
+        drawBaseHud(c)
+        drawControls(c)
+        drawBuild(c)
+        drawTutorial(c)
+        publishGuideTargets()
         // FPS ve ping: sağ alt köşede tek satır (sol alttaki seviye/koordinat yazılarıyla çakışmaz)
         val ping = s.showPing && Mode.online // çevrimdışı sürümde ölçülecek bağlantı yok
-        if (!clean && (s.showFps || ping)) {
+        if (s.showFps || ping) {
             val d = density
             var x = sw - 10 * d
             val y = sh - 9 * d
@@ -1177,6 +1185,17 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val y0 = floor((camY - viewH / 2) / CH).toInt() - 0
         val x1 = floor((camX + viewW / 2) / CH).toInt()
         val y1 = floor((camY + viewH / 2) / CH).toInt()
+        if (nature.begin(c, time, frameDt, camX, camY, scale, sw, sh)) { clearChunks(); RegionMap.repaint() }
+        nature.foot(hud[Native.PX], hud[Native.PY], frameDt)
+        if (nature.drawWater(c)) { reflectHero(c); for (i in 0 until drawN) {
+            // kıyıdaki ağaç, kaya ve yapıların sudaki aksi; karaya taşan kısmı zemin örter
+            val o = i * Native.STRIDE
+            if (drawBuf[o].toInt() != Native.D_STATIC) continue
+            val si = drawBuf[o + 1].toInt(); val sp = staticSprites.getOrNull(si) ?: continue
+            if (sp.h * sp.k < 34f) continue
+            val page = atlas.page(sp, c) ?: continue
+            nature.reflect(c, page, sp, drawBuf[o + 2], drawBuf[o + 3], if (nature.painted) nature.plant(staticGreen[si], staticCover[si], drawBuf[o + 6], staticBroad[si]) else null)
+        } }
         // ilk kare / bölge değişimi (ışınlanma, yükleme ekranı arkası): görünenler eşzamanlı, sonra hep arka planda
         val sync = synchronized(chunks) { chunks.isEmpty() }
         if (!sync) startGroundWorker()
@@ -1211,6 +1230,21 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
+    /** oyuncunun son çizilen karesi: su kenarında aksi görünsün */
+    private var heroFrame: Figures.Frame? = null
+    private var heroK = 1f
+    private val mirrorInk = Ink().apply { alpha = 120; filter = 0xFF9CC4DC.toInt() }
+    private fun reflectHero(c: Painter) {
+        val f = heroFrame ?: return
+        heroFrame = null
+        val x = hud[Native.PX]; val y = hud[Native.PY]
+        if (nature.snow > 0.6f || nature.depth(x, y + 40f) <= 0f && nature.depth(x, y + 90f) <= 0f) return
+        val sx = wx(x) + sin(time * 2.1f) * 1.6f * scale; val sy = wy(y)
+        c.save(); c.scale(1f, -0.8f, sx, sy)
+        f.draw(c, sx, sy, heroK, mirrorInk)
+        c.restore()
+    }
+
     /** Hazır olmayan parçanın yerine bölgenin ortalama zemin tonu (yeşil kare göze batmasın) */
     private var groundFill = 0xFF3E4A2E.toInt()
 
@@ -1241,8 +1275,16 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 alphaPaint.alpha = if (veh) 48 else 115; paint = alphaPaint
             }
         }
+        if (nature.painted) {
+            val plant = nature.plant(staticGreen[si], staticCover[si], phase, staticBroad[si])
+            if (plant[0] > 0f || plant[1] > 0f) {
+                plantInk.plant = plant; plantInk.alpha = paint.alpha; plantInk.smooth = paint.smooth; paint = plantInk
+            }
+            if (kind == 0 && staticBroad[si]) nature.tree(x, y, sp.ay * sp.k, plant[2])
+        } else if (kind == 0 && staticBroad[si]) nature.tree(x, y, sp.ay * sp.k, 0.3f)
         if (kind == 0 && Settings.current.wind) {
-            val sway = sin(time * 1.3f + phase * 6.28f) * 0.9f + sin(time * 2.9f + phase * 3f) * 0.3f
+            val force = 0.5f + nature.wind * 2.2f
+            val sway = (sin(time * (1.1f + nature.wind) + phase * 6.28f + x * 0.002f) * 0.9f + sin(time * 2.9f + phase * 3f) * 0.3f) * force + nature.wind * 0.8f
             atlas.draw(c, sp, sx, sy, scale, paint, lean = -sway * 0.012f * h * sp.k)
         } else atlas.draw(c, sp, sx, sy, scale, paint)
         val hp = drawBuf[o + 8]
@@ -1268,6 +1310,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         // ışık kaynakları
         if (kind == 7 || kind == 8) {
+            if (kind == 8) nature.fire(x, y)
             val night = 1f - hud[Native.LIGHT]
             if (night > 0.05f) {
                 val ly = if (kind == 7) y - sp.ay + 22 else y - 25
@@ -1352,7 +1395,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val sx = wx(x)
         var sy = wy(y)
         if (sx < -300 || sx > sw + 300 || sy < -200 || sy > sh + 500) return
-        if (hideMe && who == -1f) return
         if (ch >= 4 && drawNpc6(c, ch, x, y, sx, if (who <= -3f) sy - 235f * scale else sy, dir, t)) return
         // aura karakterin altında, zeminde
         if (who == -1f && hud[Native.DEAD] < 0.5f) {
@@ -1489,6 +1531,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val fr = Figures.hero(id, Figures.HEROES[ch], weapon, if (drinking) 20 else animI, if (drinking) (time - drinkT) / 0.9f else t, yaw,
             if (who == -1f) Skins.wings else "", iron, c) ?: return false
         val k = pxPerM / fr.density
+        if (who == -1f) { heroFrame = fr; heroK = k }
         val skin = when { who == -1f -> Skins.char; who >= 0f -> Online.lastSkins.getOrNull(who.toInt()) ?: ""; else -> "" }
         val paint = when {
             flash == 1f -> flashPaint
@@ -1683,7 +1726,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (ch >= 5 && d < 170f && d < nearNpcD) { nearNpc = ch; nearNpcD = d }
         if (ch >= 5) npcBoxes += floatArrayOf(ch.toFloat(), sx - w * 0.4f, top, sx + w * 0.4f, sy, d)
         npc6Plate.getOrNull(ch - 4)?.let { (n, sub) -> plates += Plate(sx, top - 4 * density, n, 0xFFFFD34A.toInt(), -1f, false, sub) }
-        if (!clean) questMarks[ch]?.let { m ->
+        questMarks[ch]?.let { m ->
             // başın üstünde zıplayan görev işareti
             val by = top - 34 * density + sin(time * 4f) * 4 * density
             fill.color = 0xFF15140F.toInt(); c.drawRect(sx - 11 * density, by - 13 * density, sx + 11 * density, by + 11 * density, fill)
@@ -2984,28 +3027,29 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
-    // gece ışık haritası (çeyrek çözünürlük)
-
+    /** Işık katmanı: günün ve havanın rengi tabandır, üstüne ateş, fener, büyü ve ay eklenir */
     private fun drawLighting(c: Painter) {
-        val light = hud[Native.LIGHT]
-        val night = (1f - light).coerceIn(0f, 1f)
-        if (night < 0.04f) { lightSources.clear(); return }
-        val amb = 1f - night * 1.15f
-        val r = (amb * 255 * 0.55f + 20).toInt().coerceIn(0, 255)
-        val g = (amb * 255 * 0.62f + 25).toInt().coerceIn(0, 255)
-        val b = (amb * 255 * 0.85f + 45).toInt().coerceIn(0, 255)
-        c.beginLight(Color.rgb(r, g, b))
+        if (nature.bright) { lightSources.clear(); nature.lights { _, _, _, _, _ -> }; return }
+        c.beginLight(nature.base())
         lightPaint.add = true
-        fun glow(x: Float, y: Float, rad: Float, col: Int, k: Float) {
-            val lx = wx(x); val ly = wy(y); val lr = rad * scale
+        val night = nature.night
+        fun spot(lx: Float, ly: Float, lr: Float, col: Int, k: Float) {
+            if (k < 0.02f || lx < -lr || ly < -lr || lx > sw + lr || ly > sh + lr) return
             lightPaint.gradient = radial(lx, ly, lr, alphaC(col, k), 0)
             c.drawCircle(lx, ly, lr, lightPaint)
         }
+        fun glow(x: Float, y: Float, rad: Float, col: Int, k: Float) = spot(wx(x), wy(y), rad * scale, col, k)
         // oyuncu feneri
-        glow(hud[Native.PX], hud[Native.PY] - 50, 520f, 0xFFFFE8C0.toInt(), 0.85f)
-        for (ls in lightSources) glow(ls[0], ls[1], ls[2], if (ls[3] == 2f) 0xFFFFA040.toInt() else 0xFFFFE0A0.toInt(), 0.9f)
+        glow(hud[Native.PX], hud[Native.PY] - 50, 430f, 0xFFFFE8C0.toInt(), 0.62f * night)
+        // alev kıpırdar
+        for (ls in lightSources) {
+            val flame = ls[3] == 2f
+            val live = if (flame) 0.9f + 0.1f * sin(time * 9f + ls[0]) * sin(time * 5.3f + ls[1]) else 1f
+            glow(ls[0], ls[1], ls[2] * live, if (flame) 0xFFFFA040.toInt() else 0xFFFFE0A0.toInt(), 0.95f * night * live)
+        }
         if (Settings.current.fx > 0) for (f in flashes) glow(f.x, f.y, f.r, f.color, f.life / f.max)
         lightSources.clear()
+        nature.lights(::spot)
         c.endLight()
     }
 
@@ -3314,6 +3358,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val rr = 64 * d
         val rcx = sw - 16 * d - rr; val rcy = 16 * d + rr
         drawRadar(c, rcx, rcy, rr)
+        // saat, mevsim ve hava
+        drawText(c, nature.clock() + " · " + nature.label(), rcx, rcy + rr + 15 * density, 10.5f * density, 0xFFF2E8CC.toInt(), true, tr = false)
         // ---- araç durumu: "Araçtan İn" tuşunun altında (sol üstteki tuş sırası bu çubuğun üstünü örtüyordu)
         if (hud[Native.IN_VEHICLE] > 0) {
             val vx = btnVehicle.r.centerX(); val vy = btnVehicle.r.bottom + 28 * d
@@ -3619,7 +3665,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     // ------------------------------------------------------------------ kontrol rehberi (ilk giriş; çizimi Compose'ta)
     /** Rehber istenen durumda mı: ilk girişte (1-2. seviye, ilk öğretici adımı) ya da Ayarlar'dan yeniden gösterme */
-    private fun controlsGuideWanted() = !clean && hud[Native.DEAD] < 0.5f &&
+    private fun controlsGuideWanted() = hud[Native.DEAD] < 0.5f &&
         (HudLayout.guideReplay || (Settings.current.controlsGuide && hud[Native.LEVEL] < 3f && guideStep == "g1"))
 
     /** Compose rehberinin işaretleyeceği denetimlerin konumu (GameView yüzey pikseli); yüzey boyutu ölçek için */
@@ -4136,9 +4182,10 @@ object RegionMap {
 
     /** Bölge [ai] için harita yoksa arka planda çizer. Dokular henüz yüklü değilse sonra yeniden denenir. */
     fun ensure(ai: Int, areas: List<MapArea>, statics: Array<Sprite?>) {
-        if (ai < 0 || snap?.area == ai || building >= 0 || System.currentTimeMillis() < retryAt) return
+        if (ai < 0 || snap?.area == ai && !stale || building >= 0 || System.currentTimeMillis() < retryAt) return
         val a = areas.getOrNull(ai) ?: return
         building = ai
+        stale = false
         Thread {
             try {
                 val s = build(ai, a, statics)
@@ -4183,8 +4230,10 @@ object RegionMap {
         val bmp = ground.copy(Bitmap.Config.ARGB_8888, true)
         ground.recycle()
         val c = Canvas(bmp)
+        val tone = Nature.mapTone // ağaçlar haritada da mevsimin rengindedir
         for (i in order) {
             val sp = statics.getOrNull(buf[i * 4].toInt()) ?: continue
+            paint.colorFilter = if (buf[i * 4 + 3].toInt() == 0) tone else null
             atlas.drawSoft(c, sp, (buf[i * 4 + 1] - x0) / step, (buf[i * 4 + 2] - y0) / step, 1f / step, paint)
         }
         return Snap(ai, bmp, x0, y0, step)
@@ -4192,4 +4241,7 @@ object RegionMap {
 
     /** Dünya yeniden oluşturulunca (sunucu/karakter değişimi) eski resim atılır */
     fun clear() { snap = null }
+    /** Mevsim döndü: eski resim yenisi hazır olana dek kalır */
+    fun repaint() { stale = true }
+    @Volatile private var stale = false
 }

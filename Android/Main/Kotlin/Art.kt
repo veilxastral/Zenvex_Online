@@ -507,6 +507,9 @@ class Atlas private constructor(ctx: Context) {
 
     private val dst = RectF()
 
+    /** Görselin ekran kartındaki sayfası; henüz açılmadıysa null */
+    fun page(sp: Sprite, c: Painter): Texture? = sheets.get(sp.page, c)
+
     /** (x, y) ekran noktası çapaya gelecek şekilde çizer. [lean]: üst kenarın yana kayması (rüzgâr) */
     fun draw(c: Painter, sp: Sprite, x: Float, y: Float, scale0: Float, ink: Ink?, flipX: Boolean = false, lean: Float = 0f) {
         val page = sheets.get(sp.page, c) ?: return

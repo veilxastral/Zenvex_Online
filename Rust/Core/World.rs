@@ -588,6 +588,31 @@ pub struct World {
     pub merchants: Vec<(f32, f32)>,
     pub benches: Vec<(f32, f32)>,
     pub snipers: Vec<(f32, f32)>,
+    /// kışın su donar ve üstünde yürünür
+    pub frozen: bool,
+    /// zeminin mevsim boyası (Game::set_clock verir)
+    pub look: crate::nature::Look,
+}
+
+/// Göl: kıyısı gürültüyle dalgalanan elips; ortasında kışın yürünerek varılan bir adacık durur (karo)
+pub struct Lake {
+    pub name: &'static str,
+    pub x: f32,
+    pub y: f32,
+    pub rx: f32,
+    pub ry: f32,
+    pub isle: (f32, f32, f32),
+}
+pub const LAKES: &[Lake] = &[Lake { name: "Ayna Gölü", x: 223.0, y: 286.0, rx: 15.0, ry: 9.0, isle: (227.0, 283.0, 2.6) }];
+/// Kıyıdan bu kadar içeriye (piksel) yürünür
+const WADE: f32 = 20.0;
+
+impl Lake {
+    /// Kıyı payıyla birlikte dünya kutusu (piksel)
+    pub fn bounds(&self) -> (f32, f32, f32, f32) {
+        let (w, h) = ((self.rx + 3.5) * TILE, (self.ry + 3.5) * TILE);
+        (self.x * TILE - w, self.y * TILE - h, self.x * TILE + w, self.y * TILE + h)
+    }
 }
 
 pub const GRID_CELL: f32 = 512.0;
@@ -596,6 +621,86 @@ pub const COL_N: usize = (MAP_PX / COL_CELL) as usize + 1;
 pub const GRID_N: usize = (MAP_PX / GRID_CELL) as usize + 1;
 
 impl World {
+    /// Suyun derinliği (piksel): artı içeride kıyıya uzaklık, eksi karada suya uzaklık; gölden uzakta büyük eksi
+    pub fn water(&self, x: f32, y: f32) -> f32 {
+        let mut depth = -1.0e6f32;
+        for l in LAKES {
+            let (x0, y0, x1, y1) = l.bounds();
+            if x < x0 || y < y0 || x > x1 || y > y1 {
+                continue;
+            }
+            let wave = (value_noise(self.seed ^ 0x6A4E, x / 210.0, y / 210.0) - 0.5) * 150.0 + (value_noise(self.seed ^ 0x6A4F, x / 58.0, y / 58.0) - 0.5) * 26.0;
+            let (rx, ry) = (l.rx * TILE, l.ry * TILE);
+            let k = ((x - l.x * TILE) / rx).hyp((y - l.y * TILE) / ry);
+            // elipste merkezden uzaklık oranı kıyıya uzaklığa yaklaşık çevrilir
+            let shore = (1.0 - k) * ry + wave;
+            let isle = (x - l.isle.0 * TILE).hyp(y - l.isle.1 * TILE) - l.isle.2 * TILE + wave * 0.25;
+            depth = depth.max(shore.min(isle));
+        }
+        depth
+    }
+
+    fn near_water(x0: f32, y0: f32, x1: f32, y1: f32) -> bool {
+        LAKES.iter().any(|l| {
+            let b = l.bounds();
+            x1 > b.0 && y1 > b.1 && x0 < b.2 && y0 < b.3
+        })
+    }
+
+    /// Gölün derinlik resmi (w × h, 0-255 = 0-170 piksel): su gölgelendiricisi kıyı köpüğünü ve sığlığı buradan okur
+    pub fn depth_map(&self, lake: usize, w: usize, h: usize, out: &mut [u8]) {
+        let (x0, y0, x1, y1) = LAKES[lake.min(LAKES.len() - 1)].bounds();
+        for (i, o) in out.iter_mut().take(w * h).enumerate() {
+            let (u, v) = (((i % w) as f32 + 0.5) / w as f32, ((i / w) as f32 + 0.5) / h as f32);
+            *o = (self.water(x0 + (x1 - x0) * u, y0 + (y1 - y0) * v) * 1.5).clamp(0.0, 255.0) as u8;
+        }
+    }
+
+    /// Gölün içinde kalan nesneler kalkar; kıyıya saz, taş ve sandal gelir
+    fn place_lakes(&mut self) {
+        let mut statics = std::mem::take(&mut self.statics);
+        statics.retain(|s| self.water(s.x, s.y) < -if matches!(s.kind, Kind::Deco) { 14.0 } else { 40.0 });
+        self.statics = statics;
+        let mut rng = Rng::new(self.seed ^ 0x6A4E_0001);
+        for l in LAKES {
+            let (x0, y0, x1, y1) = l.bounds();
+            let mut boats = 0;
+            for _ in 0..900 {
+                let (x, y) = (rng.range(x0, x1), rng.range(y0, y1));
+                let (d, k, ph) = (self.water(x, y), rng.f32(), rng.range(0.0, std::f32::consts::TAU));
+                if (-16.0..10.0).contains(&d) && k < 0.55 {
+                    let name = ["reeds0", "reeds1", "reeds"][rng.below(3) as usize];
+                    self.push(name, Kind::Deco, x, y, Shape::None, 0.0, ph);
+                } else if (-34.0..-8.0).contains(&d) && k < 0.72 {
+                    self.push(["rock_small0", "rock_small1", "rock_small2"][rng.below(3) as usize], Kind::Deco, x, y, Shape::None, 0.0, ph);
+                } else if (-20.0..0.0).contains(&d) && boats < 2 && y > l.y * TILE {
+                    boats += 1;
+                    self.push("rowboat", Kind::Prop, x, y, Shape::Rect(0.9 * TILE, 0.35 * TILE), 0.0, 0.0);
+                }
+            }
+            // adacıkta tek yaşlı ağaç
+            self.push("oak2", Kind::Tree, l.isle.0 * TILE, l.isle.1 * TILE, Shape::Circle(0.28 * TILE), TREE_HP, 0.4);
+        }
+    }
+
+    /// Derine giren daireyi kıyıya iter (donmuş gölde serbest)
+    fn resolve_water(&self, x: &mut f32, y: &mut f32) -> bool {
+        if self.frozen {
+            return false;
+        }
+        let deep = self.water(*x, *y) - WADE;
+        if deep <= 0.0 {
+            return false;
+        }
+        let e = 12.0;
+        let gx = self.water(*x + e, *y) - self.water(*x - e, *y);
+        let gy = self.water(*x, *y + e) - self.water(*x, *y - e);
+        let g = gx.hyp(gy).max(0.01);
+        *x -= gx / g * deep;
+        *y -= gy / g * deep;
+        true
+    }
+
     pub fn zone(&self, x: f32, y: f32) -> Zone {
         let tx = ((x / TILE) as usize).min(MAP_TILES - 1);
         let ty = ((y / TILE) as usize).min(MAP_TILES - 1);
@@ -681,6 +786,8 @@ impl World {
             merchants: Vec::new(),
             benches: Vec::new(),
             snipers: Vec::new(),
+            frozen: false,
+            look: Default::default(),
         };
         // ---- bölgeler ve zemin
         for ty in 0..n {
@@ -915,6 +1022,7 @@ impl World {
                 v.0 = 2;
             }
         }
+        w.place_lakes();
         w.build_grid();
         w
     }
@@ -2475,6 +2583,7 @@ impl World {
                 }
             }
         }
+        hit |= self.resolve_water(x, y);
         *x = x.clamp(TILE, MAP_PX - TILE);
         *y = y.clamp(TILE, MAP_PX - TILE);
         hit
@@ -2737,6 +2846,9 @@ pub mod terrain {
             }
             world.ground_at(tx as usize, ty as usize)
         };
+        let wet = World::near_water(x0, y0, x0 + w as f32 * step, y0 + h as f32 * step);
+        // liman ve çölün kendi zemini mevsime boyanmaz
+        let plain = !world.look.any() || matches!(tex.area, Some(crate::areas::HARBOR | crate::areas::DESERT));
         for py in 0..h {
             let wy = y0 + py as f32 * step;
             for px in 0..w {
@@ -2833,9 +2945,41 @@ pub mod terrain {
                         c = 0xFFE8E2C8;
                     }
                 }
+                if !plain && m != ground::R_VOID {
+                    let n = value_noise(seed ^ 0x5EA5, wx / 46.0, wy / 46.0) * 0.6 + value_noise(seed ^ 0x5EA6, wx / 17.0, wy / 17.0) * 0.4;
+                    // patikada kar ezilmiştir
+                    let trodden = if m == ground::R_PATH { 0.55 } else { 1.0 };
+                    c = world.look.paint(c, n, trodden);
+                }
+                if wet {
+                    c = shore(world, c, wx, wy, coarse, &sample);
+                }
                 out[idx] = c;
             }
         }
+    }
+
+    /// Göl kıyısı: ıslak kum şeridi, sığda görünen dip; derinde saydamdır, altından su yüzeyi görünür
+    fn shore(world: &World, c: u32, x: f32, y: f32, map: bool, sample: &dyn Fn(u8) -> u32) -> u32 {
+        let d = world.water(x, y);
+        if d < -44.0 {
+            return c;
+        }
+        let snow = world.look.snow;
+        let sand = shade(mix(sample(ground::R_PATH), 0xFFC9AE7C, 0.45), 0.96);
+        let sand = mix(sand, 0xFFDCE6F0, snow * 0.7);
+        if d < 0.0 {
+            // çimenden kuma, sonra suyun ıslattığı koyu şerit
+            let t = ((d + 44.0) / 24.0).clamp(0.0, 1.0);
+            let damp = ((d + 13.0) / 9.0).clamp(0.0, 1.0);
+            return shade(mix(c, sand, t * 0.92), 1.0 - 0.28 * damp);
+        }
+        if map {
+            return mix(mix(0xFF4F8E9C, 0xFF1E4C66, (d / 120.0).min(1.0)), 0xFFC4DCEB, snow);
+        }
+        let clear = (1.0 - d / 74.0).clamp(0.0, 1.0);
+        let a = (clear * clear * 0.72 * 255.0) as u32;
+        (a << 24) | (shade(sand, 0.66) & 0x00FF_FFFF)
     }
 }
 
@@ -2868,6 +3012,9 @@ pub mod areas {
 
     pub const FOREST: usize = 0;
     pub const CITY: usize = 1;
+    pub const DESERT: usize = 3;
+    pub const SWAMP: usize = 4;
+    pub const HARBOR: usize = 5;
     pub const FRONT: usize = 6;
     pub const HOME: usize = 7;
     /// Titan'ın uyanabildiği bölgeler (başlangıç ormanı, cephe ve kişisel üs hariç)

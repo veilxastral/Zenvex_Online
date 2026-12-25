@@ -12,6 +12,12 @@ const STROKE: i32 = 5;
 const CLIP: i32 = 6;
 const LIGHT: i32 = 7;
 const SCREEN: i32 = 8;
+const NATURE: i32 = 9;
+const WATER: i32 = 10;
+const MIST: i32 = 11;
+/// NATURE komutundaki sayı adedi (Kotlin tarafındaki Painter.nature ile aynı sıra)
+const NATURE_SIZE: usize = 41;
+const NOISE_SIZE: usize = 64;
 
 /// Tek seferde çizilebilecek köşe sayısı 16 bitle sınırlıdır; dolunca yeni bölüm açılır.
 const SECTION: usize = 60_000;
@@ -85,6 +91,81 @@ void main() {
   gl_FragColor = c;
 }";
 
+/// Mevsim boyalı görsel (Core/Nature.rs Look::paint ile aynı hesap)
+// vShape: yeşilin ve karın gücü, ağacın kendi tonu, çiçek açma; vBlend: dünyaya bağlı gürültü yeri
+const PLANT: &str = "\
+precision mediump float;
+uniform sampler2D page; uniform sampler2D noise; uniform vec3 leafA; uniform vec3 leafB; uniform vec3 bloom;
+varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vShape;
+void main() {
+  vec4 c = texture2D(page, vPlace);
+  float n = mix(texture2D(noise, vBlend).r, vShape.z, 0.6);
+  float luma = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+  float leaf = clamp((c.g - max(c.r * 0.92, c.b)) * 9.0, 0.0, 1.0) * vShape.x;
+  vec3 tone = mix(mix(leafA, leafB, n), bloom, vShape.w * smoothstep(0.35, 0.6, texture2D(noise, vBlend * 3.0).g));
+  vec3 g = mix(c.rgb, tone * luma * 2.1, leaf);
+  float cover = clamp((luma * 1.5 + n * 0.55 - 0.62 + vShape.y * 0.45) * 4.0, 0.0, 1.0) * vShape.y;
+  vec3 snow = (vec3(0.80, 0.86, 0.95) + vec3(0.20, 0.14, 0.05) * luma) * min(0.62 + 0.55 * luma, 1.0);
+  gl_FragColor = vec4(min(mix(g, snow * c.a, cover), c.a), c.a) * vColor;
+}";
+
+/// Göl yüzeyi: dalga, sığlık, kıyı köpüğü, gökyüzü ışıltısı, ay ve ateşlerin kırık yansıması, kışın buz.
+// vPlace: derinlik resmindeki yer; vBlend: dünyaya bağlı yer (1 birim = 512 dünya pikseli)
+const LAKE: &str = "\
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D page; uniform sampler2D noise;
+uniform vec4 clock; uniform vec3 shallow; uniform vec3 deep; uniform vec3 sky; uniform vec4 moon; uniform vec3 fire[4];
+varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor;
+void main() {
+  float depth = texture2D(page, vPlace).a;
+  vec2 p = floor(vBlend * 170.0) / 170.0;
+  float t = clock.x;
+  vec3 a = texture2D(noise, p * vec2(2.3, 5.1) + vec2(t * 0.021, t * 0.013)).rgb;
+  vec3 b = texture2D(noise, p * vec2(3.7, 8.3) + vec2(-t * 0.018, t * 0.024)).rgb;
+  float wave = a.r + b.g - 1.0;
+  vec3 c = mix(shallow, deep, smoothstep(0.0, 0.75, depth + wave * 0.12));
+  c += sky * (smoothstep(0.02, 0.40, wave) * 0.20 + step(0.24, wave) * 0.09);
+  c += shallow * step(abs(a.r - b.r), 0.035) * (1.0 - depth) * 0.45;
+  float lap = 0.07 + 0.035 * sin(t * 0.9 + a.b * 6.0);
+  float foam = step(abs(depth + wave * 0.05 - lap), 0.018) + step(abs(depth + wave * 0.08 - lap * 2.6), 0.010) * 0.5;
+  c = mix(c, vec3(0.92, 0.97, 1.0), clamp(foam, 0.0, 1.0) * 0.75);
+  c += vec3(step(0.66, wave + a.b * 0.3)) * clock.z * smoothstep(0.1, 0.3, depth);
+  vec2 m = p - moon.xy;
+  float face = 0.95 - 0.28 * smoothstep(0.45, 0.62, texture2D(noise, m * 2.2 + vec2(0.3, 0.6)).g);
+  m.x += wave * 0.035;
+  float disc = (1.0 - smoothstep(moon.z, moon.z * 1.12, length(m * vec2(1.0, 1.15)))) * step(wave, 0.36);
+  float path = exp(-m.x * m.x * 420.0) * (1.0 - smoothstep(0.0, 0.75, abs(m.y))) * step(abs(m.y) * 0.34 - 0.02, wave) * (1.0 - disc);
+  c = mix(c, vec3(0.0), disc * moon.w) + vec3(1.0, 0.97, 0.86) * (disc * face + path * 0.6) * moon.w;
+  for (int i = 0; i < 4; i++) {
+    vec2 q = p - fire[i].xy;
+    q.x += wave * 0.05;
+    c += vec3(1.0, 0.55, 0.20) * fire[i].z * exp(-q.x * q.x * 700.0) * (1.0 - smoothstep(0.0, 0.55, abs(q.y - 0.12))) * step(-0.05, wave) * 0.8;
+  }
+  if (clock.y > 0.0) {
+    vec3 u = texture2D(noise, p * 0.9).rgb;
+    vec3 ice = mix(vec3(0.60, 0.76, 0.86), vec3(0.36, 0.56, 0.72), depth * 0.8 + u.b * 0.2);
+    ice += step(abs(u.r - 0.5), 0.012) * 0.30 + step(abs(texture2D(noise, p * 2.2).g - 0.5), 0.02) * 0.14;
+    ice = mix(ice, vec3(0.90, 0.95, 1.0), smoothstep(0.52, 0.60, u.g * 0.75 + texture2D(noise, p * 3.1).r * 0.25) * 0.9);
+    ice += vec3(1.0, 0.97, 0.86) * (1.0 - smoothstep(0.0, moon.z * 2.4, length(p - moon.xy))) * moon.w * 0.35;
+    c = mix(c, ice, clock.y);
+  }
+  gl_FragColor = vec4(min(c, 1.0), 1.0) * vColor;
+}";
+
+/// Bütün ekranı kaplayan ince örtü: sis, tipi, kum fırtınası
+const VEIL: &str = "\
+precision mediump float;
+uniform sampler2D noise; uniform vec4 clock;
+varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor;
+void main() {
+  float a = texture2D(noise, vPlace).r * 0.6 + texture2D(noise, vBlend).g * 0.4;
+  gl_FragColor = vColor * smoothstep(0.30, 0.78, a);
+}";
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct Vertex {
@@ -101,7 +182,11 @@ enum Kind {
     Sprite,
     Form,
     Skin,
+    Plant,
+    Lake,
+    Veil,
 }
+const KINDS: usize = 6;
 
 #[derive(Clone, Copy, PartialEq)]
 struct State {
@@ -123,7 +208,22 @@ struct Batch {
 struct Program {
     id: u32,
     screen: i32,
+    /// doğa sayılarının yerleri ([`NATURE_FIELDS`] sırasıyla; programda yoksa -1)
+    nature: [i32; NATURE_FIELDS.len()],
 }
+
+/// Doğa sayıları: gölgelendiricideki ad, dizideki başlangıç, kaçlık ve kaç tane
+const NATURE_FIELDS: [(&std::ffi::CStr, usize, usize, i32); 9] = [
+    (c"clock", 3, 4, 1),
+    (c"leafA", 7, 3, 1),
+    (c"leafB", 10, 3, 1),
+    (c"bloom", 13, 3, 1),
+    (c"shallow", 16, 3, 1),
+    (c"deep", 19, 3, 1),
+    (c"sky", 22, 3, 1),
+    (c"moon", 25, 4, 1),
+    (c"fire", 29, 3, 4),
+];
 
 /// Bir karenin ölçüsü: çizim çağrısı, köşe ve boyanan alanın ekrana oranı (yüzde).
 #[derive(Clone, Copy, Default)]
@@ -141,9 +241,11 @@ struct Ink {
 }
 
 pub struct Renderer {
-    sprite: Program,
-    form: Program,
-    skin: Program,
+    /// [`Kind`] sırasıyla
+    programs: [Program; KINDS],
+    /// ekran → gürültü ölçeği ve kayması (3), sonra [`NATURE_FIELDS`]
+    nature: [f32; NATURE_SIZE],
+    noise: u32,
     vertex_buffer: u32,
     index_buffer: u32,
     ramp: u32,
@@ -237,10 +339,55 @@ unsafe fn program(fragment: &str) -> Result<Program, String> {
     glUseProgram(id);
     glUniform1i(glGetUniformLocation(id, c"page".as_ptr()), 0);
     glUniform1i(glGetUniformLocation(id, c"ramp".as_ptr()), 1);
+    glUniform1i(glGetUniformLocation(id, c"noise".as_ptr()), 2);
     Ok(Program {
         id,
         screen: glGetUniformLocation(id, c"screen".as_ptr()),
+        nature: NATURE_FIELDS.map(|(name, ..)| glGetUniformLocation(id, name.as_ptr())),
     })
+}
+
+/// Kenarları birleşen gürültü: her kanal ayrı desendir, değerler 0-255 arasına yayılır.
+fn noise_picture() -> Vec<u8> {
+    let n = NOISE_SIZE;
+    let value = |x: usize, y: usize, step: usize, seed: u32| {
+        let cells = n / step;
+        let corner = |cx: usize, cy: usize| {
+            let mut h = ((cx % cells) as u32).wrapping_mul(0x9E37_79B1)
+                ^ ((cy % cells) as u32).wrapping_mul(0x85EB_CA77)
+                ^ seed.wrapping_mul(0xC2B2_AE3D);
+            h = (h ^ (h >> 15)).wrapping_mul(0x2C1B_3C6D);
+            h = (h ^ (h >> 12)).wrapping_mul(0x297A_2D39);
+            ((h ^ (h >> 15)) & 0xFFFF) as f32 / 65_535.0
+        };
+        let (cx, cy) = (x / step, y / step);
+        let ease = |v: usize| {
+            let t = (v % step) as f32 / step as f32;
+            t * t * (3.0 - 2.0 * t)
+        };
+        let (u, v) = (ease(x), ease(y));
+        let top = corner(cx, cy) * (1.0 - u) + corner(cx + 1, cy) * u;
+        let low = corner(cx, cy + 1) * (1.0 - u) + corner(cx + 1, cy + 1) * u;
+        top * (1.0 - v) + low * v
+    };
+    let mut out = vec![255u8; n * n * 4];
+    for channel in 0..3 {
+        let field: Vec<f32> = (0..n * n)
+            .map(|i| {
+                let (x, y, s) = (i % n, i / n, channel as u32 * 7);
+                value(x, y, 16, s + 1) * 0.5
+                    + value(x, y, 8, s + 2) * 0.3
+                    + value(x, y, 4, s + 3) * 0.2
+            })
+            .collect();
+        let (low, high) = field
+            .iter()
+            .fold((f32::MAX, f32::MIN), |(l, h), &v| (l.min(v), h.max(v)));
+        for (i, v) in field.iter().enumerate() {
+            out[i * 4 + channel] = ((v - low) / (high - low).max(1e-4) * 255.0) as u8;
+        }
+    }
+    out
 }
 
 unsafe fn texture(width: i32, height: i32, filter: i32) -> u32 {
@@ -273,18 +420,41 @@ impl Renderer {
     /// # Safety
     /// Çizim bağlamı bu iş parçacığında etkin olmalıdır; bütün öteki çağrılar da aynı iş parçacığından yapılır.
     pub unsafe fn new() -> Result<Self, String> {
-        let (sprite, form, skin) = (program(SPRITE)?, program(FORM)?, program(SKIN)?);
+        let programs = [
+            program(SPRITE)?,
+            program(FORM)?,
+            program(SKIN)?,
+            program(PLANT)?,
+            program(LAKE)?,
+            program(VEIL)?,
+        ];
         let mut buffers = [0u32; 2];
         glGenBuffers(2, buffers.as_mut_ptr());
         glActiveTexture(TEXTURE_0 + 1);
         let ramp = texture(RAMP_WIDTH as i32, RAMP_ROWS as i32, LINEAR);
+        glActiveTexture(TEXTURE_0 + 2);
+        let size = NOISE_SIZE as i32;
+        let noise = texture(size, size, LINEAR);
+        glTexSubImage2D(
+            TEXTURE_2D,
+            0,
+            0,
+            0,
+            size,
+            size,
+            RGBA,
+            UNSIGNED_BYTE,
+            noise_picture().as_ptr() as *const c_void,
+        );
+        glTexParameteri(TEXTURE_2D, WRAP_S, REPEAT);
+        glTexParameteri(TEXTURE_2D, WRAP_T, REPEAT);
         glActiveTexture(TEXTURE_0);
         let mut light_frame = 0;
         glGenFramebuffers(1, &mut light_frame);
         Ok(Self {
-            sprite,
-            form,
-            skin,
+            programs,
+            nature: [0.0; NATURE_SIZE],
+            noise,
             vertex_buffer: buffers[0],
             index_buffer: buffers[1],
             ramp,
@@ -394,6 +564,13 @@ impl Renderer {
                     self.to_light = false;
                     self.multiply_light();
                 }
+                NATURE => {
+                    for v in &mut self.nature {
+                        *v = r.real();
+                    }
+                }
+                WATER => self.water(&mut r),
+                MIST => self.mist(&mut r),
                 _ => break, // tanınmayan komut: kalan okunmaz
             }
         }
@@ -503,10 +680,15 @@ impl Renderer {
                 ((lift[2] + 0.5) * 255.0).round() + gray.clamp(0.0, 0.99),
             ];
         }
+        let plant = flags & 8 != 0;
+        if plant {
+            kind = Kind::Plant;
+            form = r.four();
+        }
         let v = |p: Point, u: f32, w: f32| Vertex {
             position: p,
             place: [u, w],
-            blend: shift,
+            blend: if plant { self.noise_at(p) } else { shift },
             color: c,
             tint: [tr, tg, tb, ta],
             shape: form,
@@ -522,6 +704,58 @@ impl Renderer {
             &corners,
             &[0, 1, 2, 0, 2, 3],
         );
+    }
+
+    /// derinlik resmi, ekrandaki kutu, resimdeki kutu
+    fn water(&mut self, r: &mut Reader) {
+        let (texture, d, s) = (r.whole() as u32, r.four(), r.four());
+        let v = |x: usize, y: usize| {
+            let position = self.at(d[x], d[y]);
+            Vertex {
+                position,
+                place: [s[x], s[y]],
+                blend: self.noise_at(position),
+                color: [255; 4],
+                tint: [0; 4],
+                shape: [0.0; 4],
+            }
+        };
+        let corners = [v(0, 1), v(2, 1), v(2, 3), v(0, 3)];
+        self.add(
+            self.state(Kind::Lake, texture, true),
+            &corners,
+            &[0, 1, 2, 0, 2, 3],
+        );
+    }
+
+    /// renk, iki katmanın ölçeği ve kayması (x, y)
+    fn mist(&mut self, r: &mut Reader) {
+        let c = color(r.whole(), false);
+        let (k, first, second) = (r.real(), [r.real(), r.real()], [r.real(), r.real()]);
+        let (w, h) = (self.width as f32, self.height as f32);
+        let v = |x: f32, y: f32| {
+            let u = [x * w / h * k, y * k];
+            Vertex {
+                position: [x * w, y * h],
+                place: [u[0] + first[0], u[1] + first[1]],
+                blend: [u[0] * 2.1 + second[0], u[1] * 2.1 + second[1]],
+                color: c,
+                tint: [0; 4],
+                shape: [0.0; 4],
+            }
+        };
+        let corners = [v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0), v(0.0, 1.0)];
+        self.add(
+            self.state(Kind::Veil, 0, true),
+            &corners,
+            &[0, 1, 2, 0, 2, 3],
+        );
+    }
+
+    /// Ekrandaki noktanın dünyaya bağlı gürültüdeki yeri
+    fn noise_at(&self, p: Point) -> [f32; 2] {
+        let n = &self.nature;
+        [p[0] * n[0] + n[1], p[1] * n[0] + n[2]]
     }
 
     /// renk, ayar (1 toplamalı), geçiş türü; geçiş varsa yeri ve renkleri. Resim geçişinde doku numarası gelir.
@@ -782,6 +1016,8 @@ impl Renderer {
         for i in 0..6 {
             glEnableVertexAttribArray(i);
         }
+        glActiveTexture(TEXTURE_0 + 2);
+        glBindTexture(TEXTURE_2D, self.noise);
         glActiveTexture(TEXTURE_0 + 1);
         glBindTexture(TEXTURE_2D, self.ramp);
         glActiveTexture(TEXTURE_0);
@@ -811,9 +1047,17 @@ impl Renderer {
         glClear(COLOR_BIT);
         // ışık yüzeyi ters durur (çarpılırken düzelir); ekranda y aşağı doğru artar
         let (sx, sy) = (2.0 / self.width as f32, -2.0 / self.height as f32);
-        for p in [&self.sprite, &self.form, &self.skin] {
+        for p in &self.programs {
             glUseProgram(p.id);
             glUniform4f(p.screen, sx, sy, -1.0, 1.0);
+            for (&place, (_, start, size, count)) in p.nature.iter().zip(NATURE_FIELDS) {
+                let data = self.nature[start..].as_ptr();
+                match (place, size) {
+                    (-1, _) => {}
+                    (_, 3) => glUniform3fv(place, count, data),
+                    _ => glUniform4fv(place, count, data),
+                }
+            }
         }
         let mut last: Option<State> = None;
         let mut section = usize::MAX;
@@ -830,11 +1074,7 @@ impl Renderer {
             }
             let s = b.state;
             if last.is_none_or(|l| l.kind != s.kind) {
-                glUseProgram(match s.kind {
-                    Kind::Sprite => self.sprite.id,
-                    Kind::Form => self.form.id,
-                    Kind::Skin => self.skin.id,
-                });
+                glUseProgram(self.programs[s.kind as usize].id);
             }
             if s.texture != 0 && last.is_none_or(|l| l.texture != s.texture || l.smooth != s.smooth)
             {

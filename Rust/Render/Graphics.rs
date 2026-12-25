@@ -32,6 +32,8 @@ graphics! {
     glGetUniformLocation(program: u32, name: *const c_char) -> i32;
     glUniform1i(place: i32, a: i32);
     glUniform4f(place: i32, a: f32, b: f32, c: f32, d: f32);
+    glUniform3fv(place: i32, count: i32, data: *const f32);
+    glUniform4fv(place: i32, count: i32, data: *const f32);
     glGenBuffers(count: i32, out: *mut u32);
     glBindBuffer(target: u32, buffer: u32);
     glBufferData(target: u32, size: isize, data: *const c_void, usage: u32);
@@ -71,6 +73,7 @@ pub const WRAP_T: u32 = 0x2803;
 pub const NEAREST: i32 = 0x2600;
 pub const LINEAR: i32 = 0x2601;
 pub const CLAMP: i32 = 0x812F;
+pub const REPEAT: i32 = 0x2901;
 pub const ARRAY_BUFFER: u32 = 0x8892;
 pub const INDEX_BUFFER: u32 = 0x8893;
 pub const STREAM_DRAW: u32 = 0x88E0;

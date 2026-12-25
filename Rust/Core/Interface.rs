@@ -1597,19 +1597,6 @@ impl Game {
                 self.player.speed_cheat = num(1, 2.0).clamp(0.2, 6.0);
                 Ok(format!("Hız ×{}", self.player.speed_cheat))
             }
-            "time" | "saat" => {
-                let h = num(1, 12.0).clamp(0.0, 24.0);
-                self.day_t = self.day_t.floor() + h / 24.0;
-                Ok(format!("Saat {h:.0}:00"))
-            }
-            "night" | "gece" => {
-                self.day_t = self.day_t.floor() + 0.0;
-                Ok("Gece oldu".into())
-            }
-            "day" | "gunduz" => {
-                self.day_t = self.day_t.floor() + 0.5;
-                Ok("Gündüz oldu".into())
-            }
             "guide" | "rehber" if arg(1) == "off" => {
                 // öğretici zincirini bitmiş say (tanıtım klipleri ve test için)
                 self.progress.story.guide = crate::story::GUIDE.len();
@@ -1809,7 +1796,7 @@ impl Game {
                 Ok("Profil sıfırlandı".into())
             }
             _ => Err("Komutlar: gold N, gem N, item id N, items, weapons, level N, xp N, charlevel N, \
-                      god, onehit, speed X, time H, day, night, heal, spawn tür N lvl, boss, killall, tp city|camp|boss|swamp|downtown|deep|burnt|desert|bswamp|military|harbor|home|base N|x y, \
+                      god, onehit, speed X, heal, spawn tür N lvl, boss, killall, tp city|camp|boss|swamp|downtown|deep|burnt|desert|bswamp|military|harbor|home|base N|x y, \
                       unlock, pass N, pass buy [elite], vehicle moto|car, points N, fuel, clearbag, nocd, invis, timescale X, dog N, potions, reset"
                 .into()),
         }

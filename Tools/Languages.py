@@ -26,6 +26,7 @@ TR = "çğıöşüâîûÇĞİÖŞÜÂÎÛ"
 
 # çevrilmeyenler: dil adları (her dil kendi adıyla görünür), protokol başlıkları, iç adlar
 SKIP = {
+    "%.1f ms", "ekran kartı açılamadı", "uygun çizim düzeni yok", "çizim bağlamı kurulamadı", "çizim yüzeyi açılamadı",
     "Öğretici kapatıldı", "ilk kare çizilemedi", "yüzey kapatılamadı", "Çizim sayfası açılamadı: {0}",
     "Türkçe", "English", "Español", "Português (Brasil)", "Русский", "Deutsch", "Français", "Italiano",
     "Bahasa Indonesia", "العربية", "Authorization", "Bearer {0}", "%.2f Mr", "Zenvex Online", "Zenvex",

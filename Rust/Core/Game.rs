@@ -512,7 +512,9 @@ pub struct Game {
     pub clan_boost: [u8; 3],
     pub events: Vec<Event>,
     pub time: f32,
-    pub day_t: f32,
+    /// gerçek saat (1970'ten beri saniye) ve oyuncunun bölgesindeki gökyüzü
+    pub utc: f64,
+    pub sky: crate::nature::Sky,
     pub boss_t: f32,
     /// V12.1 Titan: (dilim, bölge, x, y) ve bu dilimde öldürüldü mü
     pub titan: (i64, usize, f32, f32),
@@ -703,7 +705,8 @@ impl Game {
             clan_boost: [0; 3],
             events: Vec::new(),
             time: 0.0,
-            day_t: 0.3,
+            utc: day_index as f64 * 86_400.0,
+            sky: crate::nature::sky(day_index as f64 * 86_400.0, crate::areas::FOREST),
             boss_t: 5.0,
             textures: Textures::default(),
             rng: Rng::new(seed ^ 0x5EED),
@@ -866,13 +869,23 @@ impl Game {
         self.zombies.retain(|z| (z.x - x).hyp(z.y - y) > 900.0);
     }
 
-    /// V18: gece/gündüz döngüsü kalktı; her zaman gündüz (`day_t` yalnız eski kayıtlar ve hile için duruyor)
+    /// Gerçek saati verir; mevsim boyası değiştiyse (zemin yeniden boyanmalı) `true` döner
+    pub fn set_clock(&mut self, utc: f64) -> bool {
+        self.utc = utc;
+        self.sky = crate::nature::sky(utc, crate::areas::area_at(self.player.x, self.player.y));
+        let look = crate::nature::Look::of(&self.sky);
+        self.world.frozen = look.snow > 0.6;
+        let changed = look != self.world.look;
+        self.world.look = look;
+        changed
+    }
+
     pub fn light(&self) -> f32 {
-        1.0
+        self.sky.light
     }
 
     pub fn is_night(&self) -> bool {
-        false
+        !(5.8..20.2).contains(&self.sky.hour)
     }
 
     /// Eldeki silah (kırıksa yumruk: onarana dek iş görmez)
@@ -886,7 +899,6 @@ impl Game {
     pub fn step(&mut self, dt: f32, input: Input) {
         let dt = dt.clamp(0.0, 0.05) * self.time_scale;
         self.time += dt;
-        self.day_t += dt / 960.0;
         self.progress.play_time += dt as f64;
         if !self.player.dead && !crate::world::ZONES_ALL[self.player.zone as usize].safe() {
             self.progress.ev.danger_secs += dt as f64;

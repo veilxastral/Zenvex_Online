@@ -53,6 +53,8 @@ class Ink(var smooth: Boolean = true, var line: Boolean = false, var add: Boolea
     var dashShift = 0f
     /** görselin renk ayarı: kırmızı, yeşil, mavi çarpanı; griye çekme; kırmızı, yeşil, mavi kayması ([Skins.tone]) */
     var skin: FloatArray? = null
+    /** mevsim boyası: yeşilin gücü, kar, ağacın kendi tonu (0-1), çiçek ([Nature]) */
+    var plant: FloatArray? = null
     var textSize = 12f
     var typeface: Typeface = Typeface.DEFAULT
     var centered = false
@@ -399,11 +401,12 @@ class Painter {
         // yumuşak büyütmede komşu görselin kenarı sızmasın
         val e = if (ink?.smooth != false) 0.5f else 0f
         val pw = t.pageWidth.toFloat(); val ph = t.pageHeight.toFloat()
-        put(IMAGE); put(t.id); put((if (ink?.smooth != false) 1 else 0) or (if (ink?.add == true) 2 else 0) or (if (ink?.skin != null) 4 else 0))
+        put(IMAGE); put(t.id); put((if (ink?.smooth != false) 1 else 0) or (if (ink?.add == true) 2 else 0) or (if (ink?.skin != null) 4 else 0) or (if (ink?.plant != null) 8 else 0))
         put((t.left + sl + e) / pw); put((t.top + st + e) / ph); put((t.left + sr - e) / pw); put((t.top + sb - e) / ph)
         put(l); put(top); put(r); put(b)
         put(faded(((ink?.filter ?: -1) and 0xFFFFFF) or (a shl 24))); put(ink?.tint ?: 0); put(lean)
         ink?.skin?.let { for (v in it) put(v) }
+        ink?.plant?.let { for (v in it) put(v) }
     }
 
     /** Görseli köşeleri yuvarlak bir kutunun içine çizer ([radius]: yarı en ise daire) */
@@ -501,6 +504,18 @@ class Painter {
     /** Işık katmanını dünyanın üstüne çarpar ve ekrana döner */
     fun endLight() { room(1); put(SCREEN) }
 
+    // ---- doğa
+    /** Mevsim, su ve gökyüzü sayıları (Rust/Render/Renderer.rs NATURE_FIELDS); bundan sonraki bitki ve su çizimleri kullanır */
+    fun nature(values: FloatArray) { room(1 + values.size); put(NATURE); for (v in values) put(v) }
+    /** Göl yüzeyi: [depth] derinlik resminin bütünü verilen ekran kutusuna oturur */
+    fun water(depth: Texture, l: Float, t: Float, r: Float, b: Float) {
+        matrix(); room(10); put(WATER); put(depth.id); put(l); put(t); put(r); put(b); put(0f); put(0f); put(1f); put(1f)
+    }
+    /** Bütün ekrana ince örtü; iki gürültü katmanı ayrı kayar */
+    fun mist(color: Int, size: Float, x1: Float, y1: Float, x2: Float, y2: Float) {
+        room(7); put(MIST); put(color); put(size); put(x1); put(y1); put(x2); put(y2)
+    }
+
     fun begin() {
         n = 0; depth = 0; changed = false; frame++
         m.fill(0f); m[0] = 1f; m[3] = 1f; m[6] = 1f
@@ -514,7 +529,7 @@ class Painter {
 
     private companion object {
         const val MATRIX = 1; const val IMAGE = 2; const val SHAPE = 3; const val POLYGON = 4; const val STROKE = 5; const val CLIP = 6
-        const val LIGHT = 7; const val SCREEN = 8
+        const val LIGHT = 7; const val SCREEN = 8; const val NATURE = 9; const val WATER = 10; const val MIST = 11
     }
 }
 

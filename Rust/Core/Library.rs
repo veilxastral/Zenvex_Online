@@ -8,6 +8,8 @@
 pub mod game;
 #[path = "World.rs"]
 pub mod world;
+#[path = "Nature.rs"]
+pub mod nature;
 #[path = "Data.rs"]
 pub mod data;
 #[path = "Progress.rs"]

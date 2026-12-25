@@ -217,9 +217,6 @@ object Audio {
     /** volume: 0..1 ek çarpan (ör. uzaklık); pitch: 0.5..2 */
     private val lastPlay = HashMap<String, Long>()
 
-    /** Test/tanıtım: çalınan her sesi dinler (ad, ses, perde); kare kare video için sesleri olayın anına yerleştirmek içindir */
-    @JvmField var tap: ((String, Float, Float) -> Unit)? = null
-
     /**
      * Karışım tablosu: ses başına seviye (sesler farklı yükseklikte üretildi; burada dengelenir) ve öncelik
      * (0 arka plan: adım, inilti … 3 kritik: patlama, boss, seviye). 16 kanal dolunca SoundPool düşük öncelikliyi keser.
@@ -249,7 +246,6 @@ object Audio {
     private val rnd = java.util.Random()
 
     fun play(name: String, volume: Float = 1f, pitch: Float = 1f, bus: Bus = Bus.Sfx) {
-        tap?.invoke(name, volume, pitch)
         val p = pool ?: return
         val id = ids[AssetName.of(name)] ?: return
         val mix = MIX[name] ?: DEFAULT_MIX
@@ -679,7 +675,17 @@ object Thermal {
     private var pm: PowerManager? = null
     private var lastPoll = 0L
 
-    private val level: Int get() = maxOf(status, predicted)
+    /** pil sıcaklığından gelen basamak: ısı durumunu bildirmeyen eski telefonlarda tek ölçü budur */
+    @Volatile private var warm = 0
+
+    private val level: Int get() = maxOf(status, predicted, warm)
+
+    /** Pil sıcaklığı (derece): 40 hafif, 43 orta, 46 güçlü yavaşlama; bir derece soğumadan geri dönmez */
+    fun battery(degrees: Float) {
+        val up = when { degrees >= 46f -> 4; degrees >= 43f -> 3; degrees >= 40f -> 2; else -> 0 }
+        val down = when { degrees >= 45f -> 4; degrees >= 42f -> 3; degrees >= 39f -> 2; else -> 0 }
+        warm = if (up > warm) up else minOf(warm, maxOf(up, down))
+    }
 
     /** termal duruma göre kare sınırı (0 = sınır yok) */
     val fpsCap: Int get() = when { level >= 4 -> 30; level >= 3 -> 36; level >= 2 -> 48; level >= 1 -> 55; else -> 0 }
@@ -710,6 +716,49 @@ object Thermal {
         // yükselişte hemen, düşüşte bir basamak (kare hızı inip çıkıp titremesin)
         predicted = if (want >= predicted) want else predicted - 1
     }
+}
+
+/**
+ * Uzun oyunun ölçümü (Ayarlar > Performans): oyun süresi, pil sıcaklığının gidişi, kare süresi, bellek. Telefonun ısınıp ısınmadığı
+ * buradan görülür; hiçbir yere gönderilmez.
+ */
+object Performance {
+    /** oyunda geçen süre (sn) */
+    @Volatile var played = 0f; private set
+    /** pil sıcaklığı: ilk ölçüm, şimdiki, en yüksek (derece; 0 ölçülmedi) */
+    @Volatile var firstHeat = 0f; private set
+    @Volatile var heat = 0f; private set
+    @Volatile var topHeat = 0f; private set
+    /** dakikada bir pil sıcaklığı (son 6 saat) */
+    val heatLine = ArrayList<Float>()
+    /** karenin işlemci süresi (ms, yumuşatılmış) ve çizim çağrısı */
+    @Volatile var frame = 0f; private set
+    @Volatile var draws = 0
+    private var lastRead = 0L
+    private var lastMinute = -1
+
+    fun frame(dt: Float, work: Float) {
+        played += dt
+        frame = if (frame == 0f) work else frame + (work - frame) * 0.02f
+    }
+
+    /** Oyun döngüsünden: 30 sn'de bir pil sıcaklığını okur */
+    fun poll(ctx: Context, nowMs: Long) {
+        if (nowMs - lastRead < 30_000L && lastRead != 0L) return
+        lastRead = nowMs
+        val b = quiet2 { ctx.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)) } ?: return
+        val t = b.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) / 10f
+        if (t <= 0f) return
+        if (firstHeat == 0f) firstHeat = t
+        heat = t; topHeat = maxOf(topHeat, t)
+        Thermal.battery(t)
+        val minute = (played / 60f).toInt()
+        if (minute != lastMinute) { lastMinute = minute; synchronized(heatLine) { heatLine += t; if (heatLine.size > 360) heatLine.removeAt(0) } }
+    }
+
+    fun memory(): Int { val m = Debug.MemoryInfo(); Debug.getMemoryInfo(m); return m.totalPss / 1024 }
+
+    private inline fun <T> quiet2(f: () -> T?): T? = runCatching(f).getOrNull()
 }
 
 /**

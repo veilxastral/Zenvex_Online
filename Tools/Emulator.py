@@ -3,6 +3,7 @@
 
   python3 Tools/Emulator.py play <apk> [abi]          ilk açılıştan oyuna, arka plan, kapatıp açma, gidiş geliş
   python3 Tools/Emulator.py tour <apk>                lobi ve oyun içindeki bütün pencereler, dünyada dövüş
+  python3 Tools/Emulator.py nature <apk>              emülatörün saatini değiştirip dört mevsimi, geceyi, havayı ve gölü görüntüler
   python3 Tools/Emulator.py publish <klasör> <dal>    görüntüleri ayrı bir dala koyar (telefondan bakılabilsin)
 
 API ortam değişkeni emülatörü de kurar: API=24 CPU=x86 IMAGE=google_apis MEMORY=2048 LOCALE=tr-TR
@@ -221,6 +222,18 @@ class Oyun:
         for _ in range(4):
             self.dok(0.86, 0.78)
 
+    def kos(self, i):
+        """kamptan çıkıp uzağa koşar, sonra olduğu yerde dövüşür"""
+        ux, uy = [(-0.115, 0), (-0.08, 0.2), (0, 0.22), (-0.115, 0), (0.25, 0.1), (0.05, -0.6)][i // 2 % 6]
+        x, y = self.W * 0.12, self.H * 0.76
+        sh("input", "swipe", *(str(int(v)) for v in (x, y, x + self.W * ux, y + self.H * uy, 5000)))
+        x, y = self.W * 0.86, self.H * 0.78
+        for a, b in ((0.05, 0), (-0.05, 0), (0, -0.09), (0, 0.09)):
+            sh("input", "swipe", *(str(int(v)) for v in (x, y, x + self.W * a, y + self.H * b, 700)))
+
+    def odakta(self):
+        m = re.search(r"mCurrentFocus=.*", sh("dumpsys", "window")); return bool(m and PKT in m[0])
+
     def olc(self):
         """kare süresi, bellek ve işlemci: emülatörde ısı ölçülemez, bunlar yalnız yükü gösterir"""
         sh("dumpsys", "gfxinfo", PKT, "reset"); t = time.time()
@@ -287,7 +300,7 @@ def play(apk, abi=""):
 # ------------------------------------------------------------------ pencere turu
 class Gezgin:
     """Ekrandaki düğmeleri erişilebilirlik ağacından okur, her birine bir kez dokunur, açılanı görüntüler, geri döner."""
-    SAKIN = re.compile(r"sil|sıfırla|çık|kapat|satın|oturum|yasal|delete|reset|exit|close|buy|₺|https?:", re.I)
+    SAKIN = re.compile(r"oyna|play|العب|sil|sıfırla|çık|kapat|satın|oturum|yasal|delete|reset|exit|close|buy|₺|https?:", re.I)
 
     def __init__(self, W, H):
         self.W, self.H, self.n = W, H, 0
@@ -336,23 +349,100 @@ def tour(apk):
     oyun.ac(); oyun.isim()
 
     def lobiye():
+        for _ in range(4):
+            if oyun.odakta() and oyun.lobide():
+                return
+            if oyun.odakta():
+                sh("input", "keyevent", "BACK"); time.sleep(2)
+            else:
+                sh("am", "start", "-n", ACT); time.sleep(8)
+        oyun.bekle("lobiye dönüş", oyun.lobide, 60)
+
+    def oyuna():
         sh("input", "keyevent", "BACK"); time.sleep(1.2)
-        if PKT not in sh("dumpsys", "window", "windows"):
+        if not oyun.odakta():
             sh("am", "start", "-n", ACT); time.sleep(4)
 
     g.tur("lobi", lobiye)
     sh("am", "force-stop", PKT); time.sleep(2); oyun.ac(); oyun.gir()
-    g.tur("oyun", lobiye)
+    g.tur("oyun", oyuna)
     sh("am", "force-stop", PKT); time.sleep(2); oyun.ac(); oyun.gir()
-    for tur in range(10):
-        oyun.yuru(tur); oyun.an(f"dunya_{tur:02d}")
+    for tur in range(12):
+        oyun.kos(tur); oyun.an(f"dunya_{tur:02d}")
     oyun.olc()
     oyun.gunluk_bak()
 
 
+# ------------------------------------------------------------------ doğa turu
+MEVSIM = ("İlkbahar", "Yaz", "Sonbahar", "Kış")
+# Rust/Core/Nature.rs ile aynı takvim: başlangıç ormanının hava olasılıkları ve gündüz uzunluğu
+HAVA = ({"açık": 45, "bulut": 15, "yağmur": 30, "sis": 10}, {"açık": 75, "bulut": 13, "fırtına": 12},
+        {"açık": 35, "bulut": 25, "yağmur": 18, "sis": 22}, {"açık": 35, "bulut": 20, "kar": 35, "tipi": 10})
+GUNDUZ = (1320, 1560, 1320, 1080)
+
+
+def saat_bul(mevsim, vakit, hava, bas):
+    """[bas] saniyesinden sonra istenen mevsim, vakit (öğle, akşam, gece) ve havanın ortasına denk gelen an"""
+    M = (1 << 64) - 1
+    def rasgele(a):
+        h = (a * 0x9E3779B97F4A7C15) & M
+        h = ((h ^ (h >> 29)) * 0xBF58476D1CE4E5B9) & M
+        return ((h ^ (h >> 32)) & 0xFFFF) / 65535
+    for utc in range(int(bas), int(bas) + 5 * 604800, 40):
+        hafta = (utc - 4 * 86400 - 7200) / 604800
+        if (int(hafta) + 3) % 4 != mevsim or hafta % 1 > 0.8 or not 60 < utc % 480 < 400:
+            continue
+        t = utc % 2400 - 120
+        if vakit != ("öğle" if 200 < t < GUNDUZ[mevsim] - 200 else "akşam" if 60 < t - GUNDUZ[mevsim] < 130 else "gece" if t > GUNDUZ[mevsim] + 300 else ""):
+            continue
+        if vakit == "gece" and utc // 2400 % 8 not in (3, 4, 5):   # dolunay çevresi
+            continue
+        zar = int(rasgele(utc // 480) * 100)
+        for ad, n in HAVA[mevsim].items():
+            if zar < n:
+                break
+            zar -= n
+        if ad == hava:
+            return utc
+    raise ValueError((mevsim, vakit, hava))
+
+
+def nature(apk):
+    """Emülatörün saati ileri alınır; aynı yerin dört mevsimi, akşamı, gecesi ve havası görüntülenir."""
+    ag(False)
+    if not hazirla(apk):
+        return
+    adb("root"); time.sleep(5); adb("wait-for-device")
+    for k in ("auto_time", "auto_time_zone"):
+        sh("settings", "put", "global", k, "0")
+    o = Oyun(); simdi = time.time()
+
+    def kur(mevsim, vakit, hava):
+        sh("date", "-u", time.strftime("%m%d%H%M%Y.%S", time.gmtime(saat_bul(mevsim, vakit, hava, simdi)))); time.sleep(7)
+
+    kur(1, "öğle", "açık")
+    o.ac(); o.isim(); o.gir()
+    for i, m in enumerate(MEVSIM):
+        kur(i, "öğle", "açık"); o.an(f"kamp_{m}")
+    kur(3, "gece", "açık"); o.an("kamp_kış_gece")
+    # Ayna Gölü kampın doğusunda; kıyıya dayanana kadar koşulur
+    kur(1, "öğle", "açık")
+    x, y = o.W * 0.12, o.H * 0.76
+    for i in range(9):
+        sh("input", "swipe", *(str(int(v)) for v in (x, y, x + o.W * 0.11, y - o.H * (0.05, 0.16, 0)[i % 3], 4000)))
+        if i % 3 == 2:
+            o.an(f"yol_{i}")
+    for i, m in enumerate(MEVSIM):
+        kur(i, "öğle", "açık"); o.an(f"göl_{m}")
+        kur(i, "gece", "açık"); o.an(f"göl_{m}_gece")
+    for i, v, h in ((1, "akşam", "açık"), (0, "öğle", "yağmur"), (1, "gece", "fırtına"), (2, "öğle", "sis"), (3, "öğle", "kar"), (3, "öğle", "tipi")):
+        kur(i, v, h); o.an(f"göl_{MEVSIM[i]}_{v}_{h}")
+    kur(2, "öğle", "açık"); o.olc(); o.gunluk_bak()
+
+
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "tour", "publish"):
+    if is_ not in ("play", "tour", "nature", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))

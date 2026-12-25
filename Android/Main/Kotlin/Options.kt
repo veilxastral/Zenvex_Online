@@ -65,8 +65,8 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
     var tab by remember { mutableIntStateOf(initialTab) }
     fun set(n: Settings) { s = n; Settings.save(ctx, n) }
     fun custom(n: Settings) = set(n.copy(preset = 4))
-    val tabs = listOf("Grafik", "Kontroller", "Ses", "Bildirimler", "Hesap", "Destek", "Dil · Language", "Yasal")
-    val tabIcons = listOf("eye", "fist", "volume", "mail", "user", "info", "globe", "scroll")
+    val tabs = listOf("Grafik", "Kontroller", "Ses", "Bildirimler", "Hesap", "Destek", "Dil · Language", "Yasal", "Performans")
+    val tabIcons = listOf("eye", "fist", "volume", "mail", "user", "info", "globe", "scroll", "bolt")
 
     PxFrame("Ayarlar", "gear", back) {
         // sekmeler: kabartma plaka; etkin olan yeşil, üstten ışıklı ve altında altın çizgi
@@ -167,6 +167,7 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
                 4 -> if (Mode.online) AccountSettings(inGame, onReset) else PlayerSettings(inGame, onReset)
                 5 -> SupportSection()
                 6 -> LanguageSection(s.language) { Settings.markLanguageChosen(ctx); set(s.copy(language = it)) }
+                8 -> PerformancePanel()
                 else -> if (Mode.online) LegalPanel() else OfflineLegal()
             }
         }
@@ -181,6 +182,49 @@ private fun ColumnScope.Cols(content: @Composable RowScope.() -> Unit) =
 @Composable
 private fun RowScope.Col(weight: Float = 1f, content: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.weight(weight).fillMaxHeight(), content = content)
+
+/** Uzun oyunun ölçümü: süre, pil sıcaklığı ve gidişi, kare süresi, bellek */
+@Composable
+private fun ColumnScope.PerformancePanel() {
+    val p = com.zenvex.online.game.Performance
+    var tick by remember { mutableIntStateOf(0) }
+    var memory by remember { mutableIntStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        while (true) {
+            memory = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { p.memory() }
+            tick++; kotlinx.coroutines.delay(5000)
+        }
+    }
+    fun degrees(v: Float) = if (v <= 0f) "—" else "%.1f °C".format(v)
+    Cols {
+        Col {
+            androidx.compose.runtime.key(tick) {
+                Head("Oyun Süresi")
+                PT("%d:%02d".format((p.played / 3600).toInt(), (p.played / 60).toInt() % 60), 22.sp)
+                Head("Pil Sıcaklığı")
+                Measure("Başlangıç", degrees(p.firstHeat)); Measure("Şimdi", degrees(p.heat)); Measure("En Yüksek", degrees(p.topHeat))
+                Head("Yük")
+                Measure("Kare Süresi", if (p.frame <= 0f) "—" else "%.1f ms".format(p.frame)); Measure("Çizim Çağrısı", p.draws.toString()); Measure("Bellek", "$memory MB")
+            }
+        }
+        Col(1.6f) {
+            Head("Sıcaklığın Gidişi")
+            val line = remember(tick) { synchronized(p.heatLine) { p.heatLine.toFloatArray() } }
+            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().weight(1f).padding(vertical = 6.dp)) {
+                // 25-50 derece arası; 40 derece çizgisi telefonun ısındığı yerdir
+                fun y(t: Float) = size.height * (1f - ((t - 25f) / 25f).coerceIn(0f, 1f))
+                for (t in 25..50 step 5) drawLine(if (t == 40) Color(0xFFE08A3A) else Color(0x22FFFFFF), Offset(0f, y(t.toFloat())), Offset(size.width, y(t.toFloat())), if (t == 40) 2.dp.toPx() else 1f)
+                for (i in 1 until line.size) drawLine(Px.Clan, Offset(size.width * (i - 1) / (line.size - 1), y(line[i - 1])), Offset(size.width * i / (line.size - 1), y(line[i])), 2.5f.dp.toPx())
+            }
+            PT("Turuncu çizgi 40 °C. Bu ölçümler yalnız bu telefonda kalır.", 12.sp, Px.Sub, maxLines = 2)
+        }
+    }
+}
+
+@Composable
+private fun Measure(name: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) { PT(name, 13.sp, Px.Sub, Modifier.weight(1f)); PT(value, 13.sp) }
+}
 
 private fun notifEnabled(ctx: android.content.Context) = runCatching { androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled() }.getOrDefault(true)
 

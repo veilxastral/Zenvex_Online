@@ -3,7 +3,7 @@
 #![allow(non_snake_case)]
 
 use jni::objects::{JClass, JFloatArray, JIntArray, JString};
-use jni::sys::{jfloat, jint, jlong};
+use jni::sys::{jdouble, jfloat, jint, jlong};
 use jni::{Env, EnvUnowned};
 use std::cell::RefCell;
 use zenvex_core::game::{Remote, STRIDE};
@@ -302,6 +302,51 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_setRegionTextures<'l>(
             });
         }
         g.textures.area = if area >= 0 { Some(area as usize) } else { None };
+    })
+}
+
+/// Gerçek saati verir ve gökyüzünü `out`a yazar (sıra: Sky::record). Zemin yeniden boyanmalıysa 1 döner.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_setClock<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+    utc: jdouble,
+    out: JFloatArray<'l>,
+) -> jint {
+    call(env, |env| {
+        let Some(g) = game(h) else { return 0 };
+        let changed = g.set_clock(utc);
+        let _ = out.set_region(env, 0, &g.sky.record());
+        changed as jint
+    })
+}
+
+/// Gölün derinlik resmi (`w` x `hh`, saydamlık kanalında) ve dünya kutusu (4 sayı); böyle bir göl yoksa 0 döner.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_lake<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+    index: jint,
+    w: jint,
+    hh: jint,
+    depth: JIntArray<'l>,
+    bounds: JFloatArray<'l>,
+) -> jint {
+    call(env, |env| {
+        let Some(g) = game(h) else { return 0 };
+        let Some(lake) = zenvex_core::world::LAKES.get(index as usize) else {
+            return 0;
+        };
+        let (w, hh) = (w.max(1) as usize, hh.max(1) as usize);
+        let mut map = vec![0u8; w * hh];
+        g.world.depth_map(index as usize, w, hh, &mut map);
+        let map: Vec<i32> = map.iter().map(|&v| ((v as u32) << 24) as i32).collect();
+        let _ = depth.set_region(env, 0, &map);
+        let b = lake.bounds();
+        let _ = bounds.set_region(env, 0, &[b.0, b.1, b.2, b.3]);
+        1
     })
 }
 

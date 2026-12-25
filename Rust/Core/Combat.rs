@@ -870,6 +870,8 @@ impl Game {
 
     pub fn give_xp(&mut self, x: f32, y: f32, xp: u32) {
         let xp = if self.hardcore { xp + xp / 2 } else { xp };
+        // gece daha tehlikeli ve daha kazançlıdır
+        let xp = if self.is_night() { xp + xp * 3 / 10 } else { xp };
         // klan tecrübe güçlendirmesi: seviye başı %3
         let xp = (xp as f32 * (1.0 + 0.03 * self.clan_boost[1] as f32)).round() as u32;
         self.events.push(Event::Xp {
@@ -1436,7 +1438,7 @@ pub(crate) mod zombies {
                             if md < 6.0 {
                                 z.timer = 0.0;
                             } else {
-                                self.move_zombie(&mut z, mx / md, my / md, dt, def.speed * sp_speed);
+                                self.move_zombie(&mut z, mx / md, my / md, dt, def.speed * sp_speed * if self.is_night() { 1.25 } else { 1.0 });
                             }
                         }
                     }
