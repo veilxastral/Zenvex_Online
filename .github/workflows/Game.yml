@@ -122,6 +122,7 @@ jobs:
           # bütün pencereler ve dünya
           - { name: Tour_Turkish, mode: tour, api: "34", cpu: x86_64, memory: "4096" }
           - { name: Story, mode: story, api: "30", cpu: x86_64, memory: "4096" }
+          - { name: Deep, mode: deep, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Nature, mode: nature, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Tour_English, mode: tour, api: "24", cpu: x86, memory: "2048", locale: en-US }
           - { name: Tour_Arabic, mode: tour, api: "35", cpu: x86_64, memory: "4096", locale: ar-SA }

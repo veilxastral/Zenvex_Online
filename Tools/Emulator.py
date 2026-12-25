@@ -264,12 +264,21 @@ class Oyun:
         for a, b in ((0.05, 0), (-0.05, 0), (0, -0.09), (0, 0.09)):
             sh("input", "swipe", *(str(int(v)) for v in (x, y, x + self.W * a, y + self.H * b, 700)))
 
+    def birim(self):
+        """bir arayüz biriminin pikseli"""
+        return int(re.search(r"(\d+)\s*$", sh("wm", "density").strip())[1]) / 160
+
+    def cember_tusu(self, aci):
+        """saldırı tuşunun çevresindeki tuşun yeri (derece)"""
+        d = self.birim(); r = 62 * d
+        a = math.radians(aci); hal = r + 58 * d
+        return self.W - r * 1.55 - 24 * d - math.cos(a) * hal, self.H - r * 1.55 * 0.92 - math.sin(a) * hal
+
     def balik(self, atis=14):
         """Kıyıda olta: atar, şamandıra batınca çeker, yorar, çıkarır; sonra balıkçılık penceresine bakar"""
-        d = int(re.search(r"(\d+)\s*$", sh("wm", "density").strip())[1]) / 160
-        r = 62 * d; ax, ay = self.W - r * 1.55 - 24 * d, self.H - r * 1.55 * 0.92
-        a = math.radians(62); hal = r + 58 * d
-        tus = (ax - math.cos(a) * hal, ay - math.sin(a) * hal)
+        d = self.birim(); r = 62 * d
+        ax, ay = self.W - r * 1.55 - 24 * d, self.H - r * 1.55 * 0.92
+        tus = self.cember_tusu(62)
         bas = lambda x, y, x2, y2, ms: sh("input", "swipe", *(str(int(v)) for v in (x, y, x2, y2, ms)))
 
         def sari():
@@ -476,6 +485,55 @@ HAVA = ({"açık": 45, "bulut": 15, "yağmur": 30, "sis": 10}, {"açık": 75, "b
 GUNDUZ = (1320, 1560, 1320, 1080)
 
 
+def deep(apk):
+    """Derin Kök: ağacın dibinden inilir, odalar dövüşülür, armağan seçilir; çıkınca kahraman ekranına bakılır"""
+    ag(False)
+    if not hazirla(apk):
+        return
+    adb("root"); time.sleep(5); adb("wait-for-device")
+    o = Oyun(); o.sahne_goruldu = True
+    o.ac(); o.isim(); o.gir(); time.sleep(5)
+    k = o.kaydi_al()
+    k["level"], k["last_pos"], k["char_cards"] = 40, [232.0 * 64, 264.5 * 64], [226, 60, 30, 1]
+    k["story"].update(guide=99, guide_on=False, main=99, main_on=False, main_v=2)
+    k["eq"].update(weapon="w_katana", jacket="jacket_military", pants="pants_military", boots="boots_military")
+    k["heroes"] = {"tale": [2, 0, 0, 0], "n": [0, 0, 0, 0], "hunt": [0, 0, 0, 0]}
+    o.kayitla_ac(k); time.sleep(15); o.bekle("ağacın dibi", o.oyunda, bas=(0.5, 0.45)); o.an("ağacın_dibi")
+    g = Gezgin(o.W, o.H)
+
+    def bas(*adlar, sira=0):
+        L = [d for d in g.dugmeler() if any(a in d[0] for a in adlar)]
+        if L:
+            sh("input", "tap", str(L[min(sira, len(L) - 1)][1]), str(L[min(sira, len(L) - 1)][2])); time.sleep(2.5)
+        return bool(L)
+
+    x, y = o.cember_tusu(28)
+    sh("input", "tap", str(int(x)), str(int(y))); time.sleep(3); o.an("kapı")
+    if not bas("İn"):
+        hata.append("Derin Kök penceresi açılmadı"); return
+    armagan = 0
+    x, y = o.W * 0.86, o.H * 0.78
+    for tur in range(26):
+        for a, b in ((0.05, 0), (0.04, -0.07), (0.04, 0.07), (-0.05, 0), (0, -0.09), (0.05, 0)):
+            sh("input", "swipe", *(str(int(v)) for v in (x, y, x + o.W * a, y + o.H * b, 420)))
+        if tur % 2 == 0:
+            o.an(f"kat_{tur:02d}")
+        ad = [d for d in g.dugmeler()]
+        if any("Kata İn" in d[0] or "Dibinde" in d[0] for d in ad):
+            o.an("kat_sonu"); break
+        # armağan penceresinde yalnız üç seçenek dokunulur durumdadır
+        if len(ad) == 3:
+            armagan += 1; o.an(f"armağan_{armagan}")
+            sh("input", "tap", str(ad[armagan % 3][1]), str(ad[armagan % 3][2])); time.sleep(3); o.an(f"oda_{armagan + 1}")
+    yaz(f"Derin Kök: {armagan} armağan seçildi")
+    if not armagan:
+        hata.append("Derin Kök'te hiçbir oda bitmedi")
+    # kahraman ekranı: güç ve hikâye
+    sh("am", "force-stop", PKT); time.sleep(2); o.ac(); o.bekle("lobi", o.lobide)
+    bas("Kahraman"); o.an("kahraman_güç"); bas("Hikâye"); o.an("kahraman_hikâye")
+    o.gunluk_bak()
+
+
 def saat_bul(mevsim, vakit, hava, bas):
     """[bas] saniyesinden sonra istenen mevsim, vakit (öğle, akşam, gece) ve havanın ortasına denk gelen an"""
     M = (1 << 64) - 1
@@ -584,7 +642,7 @@ def story(apk):
 
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "tour", "nature", "story", "publish"):
+    if is_ not in ("play", "tour", "nature", "story", "deep", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))
