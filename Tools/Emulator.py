@@ -248,6 +248,12 @@ class Oyun:
             if "FATAL EXCEPTION" in s or "Fatal signal" in s or "ANR in" in s or "UnsatisfiedLinkError" in s:
                 hata.append(s.strip()[:260])
                 yaz("çökme:\n" + "\n".join(x[:240] for x in satirlar[i:i + 60]))
+        if any("ANR in" in h for h in hata):
+            # donmada ana iş parçacığının nerede beklediği (emülatörde kök erişimi var)
+            adb("root"); time.sleep(3)
+            iz = sh("cat", "/data/anr/*", t=60)
+            for blok in re.findall(r'^"main" prio.*?(?=^\n|^")', iz, re.S | re.M)[:2]:
+                yaz("ana iş parçacığı:\n" + "\n".join(blok.splitlines()[:40]))
 
 
 def play(apk, abi=""):

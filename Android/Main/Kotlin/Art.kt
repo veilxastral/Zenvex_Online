@@ -198,7 +198,7 @@ object Figures {
 
     private fun num(record: Int, field: Int): Int = data[record + field].toInt()
     private fun record(c: Clip, dir: Int, frame: Int) = c.at + (dir.coerceIn(0, c.dirs - 1) * c.frames + frame.coerceIn(0, c.frames - 1)) * FIELDS
-    private val cells = HashMap<Int, Cell>()
+    private val cells = java.util.concurrent.ConcurrentHashMap<Int, Cell>()
     private fun cell(o: Int): Cell = cells.getOrPut(o) {
         val x = num(o, 1); val y = num(o, 2)
         Cell(num(o, 0), Rect(x, y, x + num(o, 3), y + num(o, 4)), num(o, 5) / 8f, num(o, 6) / 8f)
@@ -351,19 +351,34 @@ object Figures {
         return d.decodeRegion(c.src, null).also { d.recycle() } to o
     }
 
-    private val pictures = HashMap<String, Bitmap>()
+    // Portre ve araç resmi büyük sayfadan kesilir (yavaş iş): kendi kilidinde yapılır, kare çizen iş parçacıkları beklemez
+    private val pictures = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
+    private val pictureLock = Any()
+    private val pictureAsked = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /** Portre hazırsa hemen verir; değilse arka planda hazırlatır ve null döner (oyun döngüsü ve ana iş parçacığı için) */
+    fun portraitNow(hero: String): Bitmap? = pictures["portrait/$hero"] ?: run {
+        if (ready && pictureAsked.add(hero)) Thread({ portrait(hero) }, "zenvex-portrait").apply { isDaemon = true }.start()
+        null
+    }
+    /** Araç resmi hazırsa verir, beklemez */
+    fun vehiclePictureNow(name: String): Bitmap? = pictures[name]
 
     /** Kahramanın baş ve omuz portresi */
-    @Synchronized fun portrait(hero: String): Bitmap? = pictures["portrait/$hero"] ?: run {
+    fun portrait(hero: String): Bitmap? = pictures["portrait/$hero"] ?: synchronized(pictureLock) { pictures["portrait/$hero"] ?: cutPortrait(hero) }
+
+    private fun cutPortrait(hero: String): Bitmap? {
         val (b, o) = picture("$hero/show_fist/idle", 0) ?: return null
         val c = cell(o)
         val side = maxOf(b.height * 0.30f, b.width * 0.62f).toInt().coerceAtMost(minOf(b.width, b.height))
         val x = (c.ax + num(o, 14) / 8f - side / 2f).toInt().coerceIn(0, b.width - side)
-        Bitmap.createBitmap(b, x, 0, side, side).also { pictures["portrait/$hero"] = it }
+        return Bitmap.createBitmap(b, x, 0, side, side).also { pictures["portrait/$hero"] = it }
     }
 
     /** Aracın yarı yandan görüntüsü (çanta, mağaza) */
-    @Synchronized fun vehiclePicture(name: String): Bitmap? = pictures[name] ?: picture("$name/empty/drive", 5)?.first?.also { pictures[name] = it }
+    fun vehiclePicture(name: String): Bitmap? = pictures[name] ?: synchronized(pictureLock) {
+        pictures[name] ?: picture("$name/empty/drive", 5)?.first?.also { pictures[name] = it }
+    }
 }
 
 /** Atlas içindeki bir görsel. ax/ay: çapa (ayak noktası) kırpılmış görüntüde. */

@@ -1773,11 +1773,11 @@ fun vehicleFigure(id: String): String = if (id == "veh_car") "hellhound" else "n
 @Composable
 fun rememberVehicleIcon(id: String): ImageBitmap? {
     val model = vehicleFigure(id)
-    val img by produceState<ImageBitmap?>(Figures.vehiclePicture(model)?.asImageBitmap(), model) {
+    val img by produceState<ImageBitmap?>(Figures.vehiclePictureNow(model)?.asImageBitmap(), model) {
         var n = 0
         while (value == null && n++ < 100) {
-            Figures.vehiclePicture(model)?.let { value = it.asImageBitmap(); return@produceState }
-            delay(150)
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Figures.vehiclePicture(model) }?.asImageBitmap()
+            if (value == null) delay(150)
         }
     }
     return img

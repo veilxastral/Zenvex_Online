@@ -3331,7 +3331,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val pcx = px0 + pr; val pcy = py0 + pr
         fill.alpha = 255; fill.shader = radial(pcx, pcy, pr, 0xFF2E4A70.toInt(), 0xFF101828.toInt())
         c.drawCircle(pcx, pcy, pr, fill); fill.shader = null
-        val face = Figures.portrait(Figures.HEROES.getOrElse(ch) { "kael" })
+        val face = Figures.portraitNow(Figures.HEROES.getOrElse(ch) { "kael" })
         if (face != null) {
             c.save()
             path.reset(); path.addCircle(pcx, pcy, pr - 2 * d, Path.Direction.CW); c.clipPath(path)
