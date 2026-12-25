@@ -2168,8 +2168,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** Savaşçı Sv10 karanlık aura: zeminde dönen mor halka + yükselen kıvılcımlar */
     private fun drawAura(c: Painter, sx: Float, sy: Float, tier: Int) {
         val pal = AuraFx.PALETTES[tier.coerceIn(0, 3)]
-        val rx = (150f + 22f * tier) * scale
-        AuraFx.draw(c, sx, sy, rx, time, pal, density, 0.80f + 0.07f * tier, Settings.current.fx)
+        // mühür kahramanı süsler, dövüşü örtmez: ayak çevresinde ve yarı saydam
+        val rx = (92f + 10f * tier) * scale
+        AuraFx.draw(c, sx, sy, rx, time, pal, density, 0.42f + 0.05f * tier, Settings.current.fx)
         if (!Settings.current.particles) return
         val px = hud[Native.PX]; val py = hud[Native.PY]
         val world = rx / scale
@@ -2609,19 +2610,22 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // dış zemin: bulut tabanı (koyu leylak-gri), bölge dikdörtgeni kesilir
         val l = wx(ax0); val t = wy(ay0); val r = wx(ax1); val b = wy(ay1)
         // (dört dikdörtgenle: clipOutRect bazı ortamlarda desteklenmiyor)
-        cloudBase.color = 0xFF8E92B0.toInt()
+        // yerin altında gök yoktur: Derin Kök'ün dışı karanlıktır
+        val deep = hud[Native.DEEP] > 0f
+        cloudBase.color = if (deep) 0xFF050706.toInt() else 0xFF8E92B0.toInt()
         val W0 = sw.toFloat(); val H0 = sh.toFloat()
         val ty0 = max(t, 0f); val ty1 = min(b, H0)
         val outs = arrayOf(floatArrayOf(0f, 0f, W0, min(t, H0)), floatArrayOf(0f, max(b, 0f), W0, H0),
             floatArrayOf(0f, ty0, min(l, W0), ty1), floatArrayOf(max(r, 0f), ty0, W0, ty1))
         // V19: bölge dışı kullanıcının bulut denizi dokusuyla (Interface/cloud_tile) döşenir, yavaşça süzülür
-        val tile = cloudTile
+        val tile = if (deep) null else cloudTile
         cloudPaint.tint = 0; cloudPaint.alpha = 255
         for (o in outs) {
             if (o[2] <= o[0] || o[3] <= o[1]) continue
             if (tile == null) { c.drawRect(o[0], o[1], o[2], o[3], cloudBase); continue }
             tiled(c, tile, o[0], o[1], o[2], o[3], 255)
         }
+        if (deep) return
         // V19: kenar keskin bir çizgiyle kesilmesin: bulut dokusu bölgenin içine doğru ~3 karo boyunca dalgalı ve yumuşak
         // söner (dört kenar bandı ayrı katmanda çizilir, içe doğru saydamlaşan degrade ile maskelenir)
         if (tile != null) {
@@ -3633,8 +3637,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val range = 1500f
         val bmp = com.zenvex.online.ui.WorldMapImage.bitmap()
         // bölge dışı bulut denizi: oyundaki sınırla aynı doku, aynı yavaşlıkta süzülür
-        val tile = cloudTile
-        if (tile == null) { fill.color = 0xFFA8ACC8.toInt(); c.drawCircle(cx, cy, r, fill) }
+        val deep = hud[Native.DEEP] > 0f
+        val tile = if (deep) null else cloudTile
+        if (tile == null) { fill.color = if (deep) 0xFF050706.toInt() else 0xFFA8ACC8.toInt(); c.drawCircle(cx, cy, r, fill) }
         else {
             val k = tile.width / 360f; val ox = ((px - time * 7f) % 360f + 360f) % 360f; val oy = ((py - time * 2.5f) % 360f + 360f) % 360f
             mapSrcF.set(ox * 0.1f * k, oy * 0.1f * k, (ox * 0.1f + 320f) * k, (oy * 0.1f + 320f) * k)
@@ -3823,6 +3828,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         HudLayout.tutTop = (slotBottom + 6 * density) / sh.coerceAtLeast(1)
         HudLayout.tutDiana = guideStep == "g8" || guideStep == "g9" || (guideOffer && guideGiver == 8)
         // görev hedefi: ekrandaysa yerde halka + küçük işaret, ekran dışındaysa kenarda yön göstergesi
+        if (hud[Native.DEEP] > 0f) return // yer altında yüzeydeki görevin yönü gösterilmez
         val tgt = questTargets.firstOrNull { it.guide } ?: questTargets.firstOrNull() ?: return
         val px = hud[Native.PX]; val py = hud[Native.PY]
         val gx = wx(tgt.x); val gy = wy(tgt.y)

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -1154,11 +1155,17 @@ private val lockedPaint = android.graphics.Paint().apply { colorFilter = android
 @Composable
 fun HeroView(actor: String, ch: Int, dir: Int, t: Float, unlocked: Boolean, weapon: String = "", modifier: Modifier = Modifier.fillMaxSize(), wings: String = "") {
     val hero = Figures.HEROES.getOrElse(ch) { "kael" }
+    // çizim sayfası arka planda açılır; duran vitrin (t sabit) açılana dek yeniden sorar
+    val shown = remember(hero, weapon) { BooleanArray(1) }
+    var ask by remember(hero, weapon) { mutableIntStateOf(0) }
+    LaunchedEffect(shown) { while (!shown[0] && ask < 100) { delay(100); ask++ } }
     Canvas(modifier) {
+        check(ask >= 0)
         val foot = size.height * 0.95f
         drawOval(Brush.radialGradient(listOf(Color(0x8C000000), Color(0x00000000)), Offset(size.width / 2, foot), size.width * 0.24f),
             Offset(size.width / 2 - size.width * 0.24f, foot - size.height * 0.035f), Size(size.width * 0.48f, size.height * 0.07f))
         val fr = (if (dir == 0) Figures.showcase(actor, hero, weapon, t, wings) else Figures.hero("$actor/turn", hero, weapon, 0, t, dir * 45f, wings)) ?: return@Canvas
+        shown[0] = true
         // en uzun kahraman (Vex, 1,98 m) kutunun %86'sı; pikseller tam kat büyür, yoksa kenarlar dişlenir
         val k = (size.height * 0.86f / 2f / fr.density).let { if (it >= 1f) kotlin.math.floor(it * 2f) / 2f else it }
         drawContext.canvas.nativeCanvas.let { fr.draw(it, size.width / 2, foot, k, if (unlocked) figurePaint else lockedPaint) }

@@ -495,6 +495,7 @@ def deep(apk):
     o.ac(); o.isim(); o.gir(); time.sleep(5)
     k = o.kaydi_al()
     k["level"], k["last_pos"], k["char_cards"] = 40, [232.0 * 64, 264.5 * 64], [226, 60, 30, 1]
+    k["tree"] = [*range(28, 43), *range(55, 70)]   # bıçak ve dayanıklılık dallarının ana yolu
     k["story"].update(guide=99, guide_on=False, main=99, main_on=False, main_v=2)
     k["eq"].update(weapon="w_katana", jacket="jacket_military", pants="pants_military", boots="boots_military")
     k["heroes"] = {"tale": [2, 0, 0, 0], "n": [0, 0, 0, 0], "hunt": [0, 0, 0, 0]}
@@ -515,7 +516,7 @@ def deep(apk):
     x, y = o.W * 0.86, o.H * 0.78
     for tur in range(26):
         for a, b in ((0.05, 0), (0.04, -0.07), (0.04, 0.07), (-0.05, 0), (0, -0.09), (0.05, 0)):
-            sh("input", "swipe", *(str(int(v)) for v in (x, y, x + o.W * a, y + o.H * b, 420)))
+            sh("input", "swipe", *(str(int(v)) for v in (x, y, x + o.W * a, y + o.H * b, 900)))
         if tur % 2 == 0:
             o.an(f"kat_{tur:02d}")
         ad = [d for d in g.dugmeler()]

@@ -283,7 +283,7 @@ impl Game {
         self.areas.clear();
         self.raise_camp();
         let (x, y) = centre(cave);
-        self.teleport(x - (HALF.0 - 2.5) * TILE, y);
+        self.teleport(x - (HALF.0 - 4.0) * TILE, y);
         self.player.dir = 2;
         self.events.push(Event::Sound { name: "teleport", volume: 0.8, pitch: 0.8 });
         let Some(run) = &self.deep else { return };
@@ -335,6 +335,8 @@ impl Game {
         let kin: Vec<(u8, bool)> = data::SPECIES.iter().enumerate().filter(|(_, s)| s.area == CAVES[cave].area).map(|(i, s)| (i as u8 + 1, data::aid(s).is_some())).collect();
         let fighters: Vec<u8> = kin.iter().filter(|k| !k.1).map(|k| k.0).collect();
         let helper = kin.iter().find(|k| k.1).map(|k| k.0);
+        // iri olanlar katla çoğalır: ilk katlarda dalgada en çok bir tane
+        let mut heavy = 1 + floor / 4;
         for i in 0..n as u32 {
             // oyuncunun karşısındaki yayda doğarlar
             let away = (cy - self.player.y).atan2(cx - self.player.x) + self.rng.range(-1.3, 1.3);
@@ -346,6 +348,9 @@ impl Game {
                 _ if fighters.is_empty() => 0,
                 _ => fighters[self.rng.below(fighters.len() as u32) as usize],
             };
+            let big = species > 0 && data::species(species).is_some_and(|s| s.base == ZKind::Tank);
+            let species = if big && heavy == 0 { 0 } else { species };
+            heavy -= u32::from(big && heavy > 0);
             let mut z = if species > 0 && self.rng.chance(0.75) { self.make_species(species, level, x, y) } else { self.make_zombie(ZKind::Walker, level, x, y) };
             z.hp *= grow;
             z.max_hp = z.hp;
