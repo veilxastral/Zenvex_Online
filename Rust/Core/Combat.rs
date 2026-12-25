@@ -153,7 +153,7 @@ impl Game {
             }
             let (dx, dy) = (z.x - px, z.y - py);
             let d = dx.hyp(dy);
-            let zr = ZOMBIES[z.kind as usize].radius;
+            let zr = body_radius(z);
             if d > range + zr {
                 continue;
             }
@@ -515,7 +515,7 @@ impl Game {
                         if z.state == ZState::Dead || p.hit.contains(&zi) {
                             continue;
                         }
-                        let r = ZOMBIES[z.kind as usize].radius + 8.0;
+                        let r = body_radius(z) + 8.0;
                         if (z.x - x).hyp(z.y - y) < r {
                             hit_z = Some(zi);
                             break;
@@ -659,6 +659,10 @@ impl Game {
         if z.state == ZState::Dead {
             return;
         }
+        // yerin altındaki patrona vurulmaz
+        if z.hidden > 0.0 {
+            return;
+        }
         // destekçinin kalkanı hasarın üçte ikisini tutar; ağır vuruş kalkanı kırar
         let dmg = if z.guard_t > 0.0 && by_player {
             if stun {
@@ -687,7 +691,9 @@ impl Game {
         z.kx = kx * push;
         z.ky = ky * push;
         let (zx, zy) = (z.x, z.y);
-        let head = if z.kind == ZKind::Titan {
+        let head = if z.lord > 0 {
+            200.0
+        } else if z.kind == ZKind::Titan {
             300.0
         } else if z.kind == ZKind::Tank {
             150.0
@@ -720,7 +726,7 @@ impl Game {
             z.anim_t = 0.0;
             z.timer = 3.0;
             self.on_zombie_killed(i, by_player);
-        } else if stun && !heavy && z.state != ZState::Flee {
+        } else if stun && !heavy && z.lord == 0 && z.state != ZState::Flee {
             // yalnız sersemletme durdurur; sıradan vuruşta zombi saldırmaya devam eder
             z.state = ZState::Hurt;
             z.anim = Z_HURT;
@@ -766,6 +772,10 @@ impl Game {
 
     /// Öldürme ödülleri (yerel ya da ağdan gelen öldürme için).
     pub fn kill_rewards(&mut self, z: Zombie) {
+        if z.lord > 0 {
+            self.boss_down(&z);
+            return;
+        }
         let def = &ZOMBIES[z.kind as usize];
         let kh = self.progress.bonus().kill_heal;
         if kh > 0.0 && !self.player.dead {
@@ -935,6 +945,11 @@ impl Game {
                         self.player.poison_t = self.player.poison_t.max(1.5);
                     }
                 }
+                AreaKind::Fire | AreaKind::Ice => {
+                    if (px - a.x).hyp(py - a.y) < a.r {
+                        pdmg += a.dps * dt;
+                    }
+                }
                 AreaKind::Shockwave => {
                     let k = 1.0 - a.life / a.max_life;
                     let rr = a.r * k;
@@ -970,6 +985,11 @@ impl Game {
             }
         }
     }
+}
+
+/// Vuruşun değeceği gövde: patronlar iridir
+fn body_radius(z: &Zombie) -> f32 {
+    ZOMBIES[z.kind as usize].radius * if z.lord > 0 { crate::boss::BOSSES[z.lord as usize - 1].scale } else { 1.0 }
 }
 
 pub(crate) mod zombies {
@@ -1045,6 +1065,10 @@ pub(crate) mod zombies {
                 guard_t: 0.0,
                 fury_t: 0.0,
                 aid_cd: 3.0,
+                lord: 0,
+                phase: 0,
+                step: 0,
+                hidden: 0.0,
             }
         }
 
@@ -1368,6 +1392,11 @@ pub(crate) mod zombies {
                         z.kx = 0.0;
                         z.ky = 0.0;
                     }
+                }
+                // patronun aklı ayrıdır (Boss.rs); ölüsü olağan yoldan kalkar
+                if z.lord > 0 && z.state != ZState::Dead {
+                    self.zombies[zi] = z;
+                    continue;
                 }
                 // hedef: en yakın oyuncu (ev sahibinde uzak oyuncular dahil)
                 let mut ti: i32 = -1;
@@ -1891,7 +1920,7 @@ pub(crate) mod zombies {
             }
         }
 
-        fn move_zombie(&mut self, z: &mut Zombie, nx: f32, ny: f32, dt: f32, speed_m: f32) {
+        pub(crate) fn move_zombie(&mut self, z: &mut Zombie, nx: f32, ny: f32, dt: f32, speed_m: f32) {
             let sp = m(speed_m) * ZOMBIE_PACE;
             let r = ZOMBIES[z.kind as usize].radius;
             let (mut x, mut y) = (z.x + nx * sp * dt, z.y + ny * sp * dt);

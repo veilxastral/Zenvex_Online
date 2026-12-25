@@ -69,6 +69,10 @@ pub enum Goal {
     Equip(&'static str),
     /// V18: üstündeki zırh parçası sayısı (kask, ceket, pantolon, bot; canlı okunur)
     Wear,
+    /// bölge patronunu yen (boss::BOSSES kimliği)
+    Boss(&'static str),
+    /// görevi verenin sorusuna cevap: konu ve iki seçenek
+    Choice(&'static str, [&'static str; 2]),
     /// V18: arayüz ve sistem olayı (ışınlanma, harita, yetenek ağacı, sohbet, tezgâh kurma, satış, araç siparişi…)
     Ping(&'static str),
 }
@@ -258,55 +262,72 @@ pub fn migrate_guide_v2(old: usize) -> usize {
     }
 }
 
-/// Görevcinin ana zinciri (sıradan ve sıra dışı görevler).
+/// Ana hikâye: yedi perde. Her görev bir kişiyi ya da gizemi ilerletir; kimlikler kayda yazılır, silinmez.
 pub const MAIN: &[Quest] = &[
+    // ---- 1. perde: Kök (Başlangıç Ormanı)
     q!("q1", N_QUEST, "Ormanı Temizle", "Başlangıç Ormanında 5 Zombi Öldür",
-       ["Gel evlat, gel. Kampın çevresi zombi kaynıyor; geceleri uyuyamıyoruz.",
-        "Başlangıç Ormanında 5 zombi öldür. Karşılığında altın ve tecrübe var."],
-       "Sağ ol evlat. Bu gece biraz rahat uyuruz.",
+       ["Uyandığın ağacı ben diktim, evlat. Altından kimsenin sağ çıktığını görmedim. Sen çıktın.",
+        "Ateşin çevresi doldu. Başlangıç Ormanında 5 zombi öldür; bu gece çocuklar uyusun."],
+       "Onları indirirken yüzlerine baktın mı? Ben artık bakamıyorum. Al, hak ettin.",
        Goal::Kill(Some(Zone::Forest)), 5, 1, 60, 80, &[], &[]),
     q!("q2", N_QUEST, "Sahra Hastanesi", "1 İlk Yardım Kiti Üret",
-       ["Doktor Elena batıdaki sahra hastanesinde yaralılara bakıyor; malzemesi bitmek üzere.",
-        "Sana gereken malzemeyi veriyorum: bandaj, bataklık yosunu ve kurutulmuş deri. Tezgâhta İlk Yardım Kiti üret."],
-       "Bu kit bir hayat kurtaracak. Elena'ya selamımı söyle.",
+       ["Kızım Elena batıdaki sahra hastanesinde. Doktordur. Bana küs değil, yalnızca meşgul… öyle söylüyor.",
+        "Malzemesi bitmek üzere. Bandaj, bataklık yosunu ve kurutulmuş deri veriyorum; bir İlk Yardım Kiti üret."],
+       "Güzel sarmışsın. Bunu ona sen götür; benden geldiğini söylemesen de olur.",
        Goal::Craft("medkit"), 1, 2, 80, 100, &[], &[("bandage", 2), ("swamp_moss", 1), ("dried_hide", 1)]),
+    q!("a_doctor", N_QUEST, "Parlayan Yaralar", "Doktor Elena ile Konuş",
+       ["Kiti Elena'ya götür. Batı patikasını izle, beyaz çadırları göreceksin.",
+        "Sana yaralarını soracak. Doğruyu söyle; o yalanı benden iyi tanır."],
+       "Yaralarının içinde ışık mı görmüş? Hım. Boş ver, evlat. Ateş böceğidir.",
+       Goal::Talk(N_DOCTOR), 1, 2, 60, 120, &[("bandage", 2)], &[("medkit", 1)]),
     q!("q3", N_QUEST, "Gizemli Ağacı Keşfet", "Haritadaki Gizemli Ağaca Git",
-       ["Ormanın doğusunda, yaprakları hiç dökülmeyen bir ağaç varmış. Çevresinde mantarlar halka çizermiş.",
-        "Zombiler ona yaklaşmıyormuş… Haritanda işaretledim. Git, gör ve bana anlat."],
-       "Demek gerçekmiş! O ağacın altında bir şey var, eminim. Bunu kimseye söyleme.",
+       ["Elena'ya bakma sen, o her şeye bir ad koymak ister. Bazı şeylerin adı olmamalı.",
+        "Ama madem merak ettin: doğudaki ağaca bir de uyanıkken git. Yaprağını hiç dökmez. Zombiler yaklaşmaz."],
+       "Adını mı söyledi? Otuz yıl önce dikerken ben de duymuştum. Bunu kimseye anlatma.",
        Goal::Reach("tree"), 1, 3, 90, 150, &[("potion_speed", 1)], &[]),
-    q!("q4", N_QUEST, "Oduncu", "8 Ağaç Kes",
-       ["Kışa hazırlanmalıyız. Kamp ateşi sönmemeli.",
-        "Saldırı tuşuyla ağaçlara vurursan devrilir. 8 ağaç kes."],
-       "Bu odun bize bir hafta yeter. Ellerine sağlık.",
+    q!("q4", N_QUEST, "Kışa Odun", "8 Ağaç Kes",
+       ["Göl donunca kökler uyur, sis çekilir. O güne kadar ateş sönmemeli.",
+        "8 ağaç kes. Yalnız doğudakine balta vurma."],
+       "Bu odun bize bir hafta yeter. Ağaçlar kesilince inlemedi, değil mi? İyi.",
        Goal::Chop, 8, 3, 70, 120, &[("rope", 2)], &[]),
     q!("q5", N_QUEST, "Uluyan Sürü", "5 Zombi Köpek Öldür",
-       ["Geceleri uluyan o yaratıklar… Bir zamanlar birinin köpeğiydiler.",
-        "5 zombi köpeği huzura kavuştur. Barınaktaki Jack'in köpekleri de rahat etsin."],
-       "Uluma kesildi. Jack sana teşekkür etmek isteyebilir.",
+       ["Geceleri uluyan o yaratıklar bir zamanlar birinin köpeğiydi. Çoğunu Jack büyütmüştü.",
+        "5 tanesini huzura kavuştur. Jack bunu kendi yapamaz, istemeye de dili varmaz."],
+       "Uluma kesildi. Jack'e uğra; sana gösterecek bir şeyi varmış.",
        Goal::KillKind(ZKind::Dog), 5, 4, 100, 160, &[("bone", 3)], &[]),
+    q!("a_jack", N_QUEST, "Isırılmayan Köpekler", "Eğitmen Jack ile Konuş",
+       ["Jack doğudaki köpek barınağında. Köpekleri üç kez ısırıldı, üçünde de dönüşmediler.",
+        "Bunu yalnız bana söyledi. Git, kendi gözünle gör. Ama Elena'ya henüz bir şey deme."],
+       "Demek köpekler toprağı kazıp kök çıkarıyor. Kökü bulup yiyorlar ha? Akıllı hayvanlar.",
+       Goal::Talk(N_TRAINER), 1, 5, 80, 180, &[("bone", 2)], &[]),
     q!("q6", N_QUEST, "Benzin Kokusu", "Benzin İstasyonundaki Tamirci Viktor'u Bul",
-       ["Kuzeydeki eski benzin istasyonunda Viktor diye bir tamirci kalıyormuş.",
-        "Araçlarımızı o tamir edebilir. Git, onunla konuş."],
-       "Viktor hâlâ hayatta demek! Artık araçlarımız yolda kalmaz.",
+       ["Kuzeydeki benzin istasyonunda Viktor kalır. Eskiden devletin makinelerini yapardı.",
+        "Ne yaptığını sorma, gözleri kaçar. Motorlarımızı onarsın yeter. Git, onunla konuş."],
+       "Viktor seni sevmiş. Elleri titriyor muydu? Bir şey bekliyor o adam, biliyorum.",
        Goal::Talk(N_MECHANIC), 1, 5, 80, 180, &[("fuel", 2)], &[]),
     q!("q7", N_QUEST, "Derin Ormanın Sessizliği", "Derin Ormanda 15 Zombi Öldür",
-       ["Derin ormanda koşucular türedi. Hızlılar ve aç gözlüler.",
-        "15 tanesini temizle; kampa ulaşmadan durdurmalıyız."],
-       "Derin orman artık biraz daha güvenli. Sen gerçek bir avcısın.",
+       ["Derin ormanda kuş sesi kesildi. Koşucular bir şeyin çevresinde toplanıyor.",
+        "15 tanesini temizle. Bir yere mi bakıyorlar, yoksa bir şeyi mi dinliyorlar, onu öğren."],
+       "Dinliyorlar dedin… O zaman ağaçların arasındaki fısıltıyı tek ben duymuyorum.",
        Goal::Kill(Some(Zone::DeepForest)), 15, 6, 160, 300, &[("potion_power", 1)], &[]),
     q!("q8", N_QUEST, "Zehirden Arındır", "Zehirli Kaynakta 6 Zehirli Zombi Öldür",
-       ["Batıdaki bataklıkta bir kaynak var; suyu yeşile döndü.",
-        "Zehirli zombiler oradan çıkıyor. Kaynağın çevresinde 6 tanesini yok et ki su arınsın.",
-        "Panzehir taşımayı unutma, evlat."],
-       "Kaynak duruldu! Kurbağalar bile geri döndü. Bunu hak ettin.",
+       ["Batıda, kampın suyunu veren kaynak yeşile döndü. Kök suyun altından geçiyor ve hasta.",
+        "Çevresinde 6 zehirli zombi yok et. Panzehirsiz gitme.",
+        "Bir de… yer sarsılırsa durma, koş. Ona vurmaya kalkma."],
+       "Kaynak duruldu, kurbağalar döndü. Bekle. Ayağının altını hissediyor musun?",
        Goal::Cleanse("spring"), 6, 8, 220, 420, &[("antidote", 3), ("potion_heal", 2)], &[]),
+    q!("a_whisper", N_QUEST, "Fısıldayan", "Suskun Açıklık'ta Fısıldayan'ı Yen",
+       ["Titan seni ezebilirdi, ezmedi. Neden? Cevabı ormandaki o fısıltı biliyor.",
+        "Derin ormanda ağaçsız bir yer var: Suskun Açıklık. Kuşlar üstünden uçmaz. Oraya git.",
+        "Yere bak, evlat. Vuracağı yer önce parlar."],
+       "O şeyin içinden bir projenin künyesi mi çıktı? Üstünde ne yazıyor… Zenvex mi? Ver onu bana.",
+       Goal::Boss("whisperer"), 1, 9, 260, 700, &[("potion_power", 1), ("medkit", 1)], &[]),
     q!("q9", N_QUEST, "Şehre Yolculuk", "Seviye 10'a Ulaş",
-       ["Şehir ancak güçlü olanları kabul eder. Oraya yürüyerek gidilmez; Büyücü Aldric götürür.",
-        "10. seviyeye ulaş, sonra Aldric'ten seni şehre götürmesini iste. Orada daha büyük tehlikeler ve hazineler var."],
-       "10. seviyedesin! Aldric seni şehre götürmeye hazır. Artık bu kampın hikâyesi seninle anlatılacak.",
+       ["Künyenin arkasında bir adres var: Devlet Arşivi, Yıkık Şehir. Ben oraya bir daha adım atmam.",
+        "10. seviyeye ulaş, o zaman Büyücü Aldric seni götürür. Künyeyi görünce yüzü değişti; dikkat et."],
+       "Hazırsın. Şehirde Komutan Diana'yı bul. Beni sorarsa öldüğümü söyle.",
        Goal::Level, 10, 8, 300, 0, &[("medkit", 2)], &[]),
-    // V18: araç kurulumu (parçaları tezgâhta yap, Viktor'a ver; motosiklet postaya gelir)
+    // ---- 2. perde: Beton (Yıkık Şehir)
     q!("q9a", N_QUEST, "Motosiklet: Gövde", "Tezgâhta 1 Motosiklet Gövdesi Üret",
        ["Şehre gidecek biri tek ayakla yetmez, evlat. Motosiklet işini görür ama kendin kuracaksın.",
         "Önce gövde. Gereken hurda, dişli ve deriyi verdim; tezgâhın Araç sekmesinden Motosiklet Gövdesi üret."],
@@ -326,66 +347,199 @@ pub const MAIN: &[Quest] = &[
         "Viktor parçaları alır, 10 dakika sonra Motosiklet Anahtarı postana gelir. Anahtarı kullanınca motorun yanına gelir; sür ve zombileri geride bırak."],
        "Sipariş verildi! Postanı kontrol et; anahtar gelince çantandan kullan, motosiklete bin. Sürerken yakıt ve can çubuğuna dikkat.",
        Goal::Ping("order"), 1, 10, 200, 300, &[("fuel", 2)], &[]),
-    // V16: Sv 40'a kadar bölge zinciri: her bölgenin karakoluna git (Aldric götürür), bölgeyi avla; sonunda Titan
-    q!("q10", N_QUEST, "Kül Karakolu'na Git", "Kül Karakolu'na Git",
-       ["Şehrin doğusunda bir zamanlar ormandı; şimdi yalnız kül ve kor. Orada bir karakol kalmış.",
-        "Büyücü Aldric seni oraya götürür. Karakola ulaş, güvende olduğunu bana bildir."],
-       "Kül Karakolu hâlâ ayakta! Orada kor tazıları ve kömürleşmiş zombiler dolaşır; dikkatli ol.",
-       Goal::Reach("burnt_post"), 1, 15, 200, 400, &[("medkit", 2)], &[]),
+    q!("b_streets", N_COMMANDER, "Sokak Sokak", "Banliyöde 15 Zombi Öldür",
+       ["Silas'ın kokusu var üstünde: çam reçinesi ve pişmanlık. Öldüğünü söylemeni mi istedi? Tahmin ettim.",
+        "Arşive giden yol kapalı. Banliyöde 15 zombi indir, sonra konuşuruz."],
+       "Yol açık. Bu şehirde herkes aynı amblemi arıyor; sen elinde tutuyorsun.",
+       Goal::Kill(Some(Zone::Suburb)), 15, 11, 240, 700, &[("potion_heal", 2)], &[]),
+    q!("b_archive", N_COMMANDER, "Devlet Arşivi", "Devlet Arşivi'ne Git",
+       ["Arşiv banliyönün doğusunda. Ben de bir kez girdim; dosyaların yarısı yakılmıştı.",
+        "Zenvex adını ara. O gece bize ormanı yakma emri geldiğinde kâğıtta bu yazıyordu. Ben imzalamadım."],
+       "Bu fotoğraf… Soldaki genç adam Silas. Demek bize ölü olduğunu söyletmek istemesi boşuna değilmiş.",
+       Goal::Reach("archive"), 1, 13, 300, 900, &[("medkit", 2)], &[]),
+    q!("b_siren", N_COMMANDER, "Sirenci", "Siren Meydanı'nda Sirenci'yi Yen",
+       ["Fotoğrafı bulduğundan beri şehrin hoparlörleri çalıyor. Biri sürüyü üstümüze çağırıyor.",
+        "Siren Meydanı'nda bir kadın vardı: şehrin son anons görevlisi. Hâlâ görevinin başında.",
+        "Çığlığının halkası yerde belirir. Ya dibine gir ya dışına çık."],
+       "Sustu. Son anonsu neydi biliyor musun? 'General Varga'nın emriyle kapılar kapatılmıştır.'",
+       Goal::Boss("siren"), 1, 16, 600, 2200, &[("medkit", 2), ("potion_power", 2)], &[]),
+    // ---- 3. perde: Kül (Yanık Orman)
+    q!("q10", N_QUEST, "Kül Karakolu", "Kül Karakolu'na Git",
+       ["Fotoğrafı gördün. Kızma, anlatacağım. Ama burada değil; o kelimeleri kül olan yerde söylemem gerek.",
+        "Aldric seni Yanık Orman'a götürür. Kül Karakolu'nda buluşalım."],
+       "Burası bir zamanlar nefes alırdı. Şimdi yalnız çıtırdıyor. Otur, önce çevreyi güvene alalım.",
+       Goal::Reach("burnt_post"), 1, 17, 200, 900, &[("medkit", 2)], &[]),
     q!("q11", N_QUEST, "Kor Avı", "Yanık Ormanda 20 Zombi Öldür",
-       ["Yanık Orman'daki yaratıklar ateşe dayanıklı. Kömürleşmiş zombiler yaklaşınca etrafı tutuşturur.",
-        "20 tanesini temizle. Yanıklara karşı bandaj ve iksir taşı."],
-       "Yanık Orman biraz daha nefes alıyor. Külden bir şey doğacak belki.",
-       Goal::Kill(Some(Zone::BurntForest)), 20, 15, 350, 800, &[("potion_heal", 3), ("bandage", 5)], &[]),
-    q!("q12", N_QUEST, "Çöl Karakolu'na Git", "Çöl Karakolu'na Git",
-       ["Güneyde otoyol kumlara gömülmüş. Mumyalar, akrepler ve motorcu zombiler orada.",
-        "Aldric'le Çöl Karakolu'na git. Susuzluk yok ama kum her yere işliyor."],
-       "Çöl Karakolu seni gördü, iyi. Orada hız iksiri ve araç işe yarar.",
-       Goal::Reach("desert_post"), 1, 20, 300, 700, &[("potion_speed", 2)], &[]),
+       ["Kömürleşmiş olanlar yangın gecesi buradaydı. Yaklaşınca tutuşurlar.",
+        "20 tanesini dindir. Yanıklar için bandaj ve iksir taşı."],
+       "Hepsinin sırtı kampa dönüktü, fark ettin mi? Kaçıyorlardı. Kapıları kilitliydi.",
+       Goal::Kill(Some(Zone::BurntForest)), 20, 18, 350, 1400, &[("potion_heal", 3), ("bandage", 5)], &[]),
+    q!("c_ash", N_QUEST, "Kül Hatırlar", "8 Karanlık Zombi Öldür",
+       ["Kül Hayaletleri geceleri bir ad fısıldar. Ben duymazdan geliyorum. Sen gelme.",
+        "8 tanesini durdur ve ne söylediklerini bana getir."],
+       "'Arınma' mı dediler? O emrin adıydı. Demek kül bile unutmamış.",
+       Goal::KillKind(ZKind::Dark), 8, 19, 400, 1700, &[("potion_power", 1)], &[]),
+    q!("c_ember", N_QUEST, "Kor Ana", "Kor Ocağı'nda Kor Ana'yı Yen",
+       ["O gece kapıyı içeriden açmaya çalışan bir kadın vardı. Hemşireydi. Elena'nın annesi.",
+        "Karım hâlâ Kor Ocağı'nda yanıyor. Ben yapamadım. Senden bunu istemeye hakkım yok ama istiyorum.",
+        "Yanan yerde durma. Halkaların arası serindir."],
+       "Bitti mi? Yüzü… son anda sakin miydi? Teşekkür ederim, evlat. Artık Elena'ya söylemeliyim.",
+       Goal::Boss("ember"), 1, 21, 800, 3400, &[("medkit", 3)], &[]),
+    q!("c_truth", N_QUEST, "Elena'nın Sorusu", "Doktor Elena ile Konuş",
+       ["Ona ben anlatamam; ağzımı açınca otuz yıllık yalan geliyor. Sen git, Elena'ya her şeyi söyle.",
+        "Projeyi, yangını, annesini. Sonra bana ne dediğini de söyle. Olduğu gibi."],
+       "'Babam o gece öldü' mü dedi? Haklı. Bırak gitsin. Bataklığın yolunu tuttuysa bir bildiği vardır.",
+       Goal::Talk(N_DOCTOR), 1, 22, 300, 1600, &[("potion_heal", 2)], &[]),
+    // ---- 4. perde: Kum (Çöl Otoyolu)
+    q!("q12", N_QUEST, "Çöl Karakolu", "Çöl Karakolu'na Git",
+       ["Elena'nın izi güneye iniyor. Tüccar Marco onu konvoyuna almış; ilaç karşılığı bataklığa bırakacakmış.",
+        "Aldric'le Çöl Karakolu'na git. Marco'ya yetiş."],
+       "Konvoy bir gün önce geçmiş. Kum izleri kapatıyor, acele edelim.",
+       Goal::Reach("desert_post"), 1, 23, 300, 1600, &[("potion_speed", 2)], &[]),
     q!("q13", N_QUEST, "Kum Fırtınası", "Çöl Otoyolunda 25 Zombi Öldür",
-       ["Otoyolu açık tutmak istiyorum: ticaret yoluydu.",
-        "Çöl Otoyolu'nda 25 zombi öldür. Akrep zehrine dikkat, panzehir şart."],
-       "Yol açıldı! Tüccar Marco'nun kamyoneti artık oradan geçebilir.",
-       Goal::Kill(Some(Zone::Desert)), 25, 20, 600, 1400, &[("potion_power", 2), ("medkit", 2)], &[]),
-    q!("q14", N_QUEST, "Kara Bataklık Karakolu'na Git", "Kara Bataklık Karakolu'na Git",
-       ["Kara Bataklık Karakolu'na kadar git. Panzehirsiz gitme.",
-        "Bataklığın kara kısmında zehirli sis var; cadılar ve şişkinler orada yaşar."],
-       "Karakola ulaştın. Çıkışta mutlaka gözlerini aç; sis her yerde.",
-       Goal::Reach("bswamp_post"), 1, 25, 500, 1200, &[("antidote", 3)], &[]),
+       ["Otoyolu motorcular tutmuş. Marco'nun kamyoneti geçerken neden hiç saldırmıyorlar, bilmiyorum.",
+        "25 zombi öldür, yolu aç. Akrep zehrine karşı panzehir al."],
+       "Marco'nun kamyoneti dokunulmadan geçiyor, bizimkiler parçalanıyor. Bu şans değil.",
+       Goal::Kill(Some(Zone::Desert)), 25, 24, 600, 2600, &[("potion_power", 2), ("medkit", 2)], &[]),
+    q!("d_marco", N_QUEST, "Konvoy", "Tüccar Marco ile Konuş",
+       ["Marco'yu bul ve sor: Elena nerede, motorcular ona neden dokunmuyor?",
+        "Gülümserse yalan söylüyordur. Marco hep gülümser."],
+       "Gözlerini kaçırdı ha? Eyvah. Evlat, arkandaki motor sesleri bizimkiler değil!",
+       Goal::Talk(N_MERCHANT), 1, 25, 400, 2000, &[("potion_speed", 2)], &[]),
+    q!("d_scorpion", N_QUEST, "Kumun Altındaki", "Batık Konvoy'da Kum Akrebi'ni Yen",
+       ["Marco bizi Varga'ya sattı. Kaçarken konvoyu gördün: kuma gömülü kamyonlar, içleri boş.",
+        "Onları yutan şey hâlâ orada. İlaç sandığı da. O sandık olmadan Elena bataklıkta bir hafta yaşar.",
+        "Kum kabarınca oradan çekil; altından gelecek."],
+       "İlaçlar sağlam! Sandığın dibinde bir de not var: 'Baba, gelme.' El yazısı Elena'nın.",
+       Goal::Boss("scorpion"), 1, 27, 1100, 4800, &[("medkit", 3), ("antidote", 3)], &[]),
+    // ---- 5. perde: Çamur (Kara Bataklık)
+    q!("q14", N_QUEST, "Kara Bataklık Karakolu", "Kara Bataklık Karakolu'na Git",
+       ["Gelme demiş. Elbette gideceğiz.",
+        "Aldric seni Kara Bataklık Karakolu'na bıraksın. Panzehirsiz gitme; sis ciğere işler."],
+       "Karakoldakiler bir kadın görmüş: sırtında çanta, yanında bir köpek. Jack'in köpeği. Yaşıyor.",
+       Goal::Reach("bswamp_post"), 1, 28, 500, 2400, &[("antidote", 3)], &[]),
     q!("q15", N_QUEST, "Bataklığın Dibi", "Kara Bataklıkta 25 Zombi Öldür",
-       ["Kara Bataklık'ta 25 yaratık öldür; sürüyü seyrelt.",
-        "Bataklık Devi geceleri çamurdan çıkıp karakolu eziyor."],
-       "Bataklık sustu. Güçlendiğini hissediyorum evlat.",
-       Goal::Kill(Some(Zone::BlackSwamp)), 25, 26, 900, 2200, &[("medkit", 3), ("potion_heal", 3)], &[]),
-    q!("q16", N_QUEST, "Cephe Karargâhı'na Git", "Cephe Karargâhı'na Git",
-       ["Doğuda, devlet üslerinin ve klanların kapıştığı yer: Cephe Hattı.",
-        "Aldric seni oraya götürür. Karargâhta durum raporu al, sonra bana dön."],
-       "Cephe sıcak demek. Klanınla gitmeden üs almaya kalkma.",
-       Goal::Reach("front_hq"), 1, 30, 800, 2000, &[("potion_power", 2)], &[]),
-    q!("q17", N_QUEST, "Cephe Baskını", "Cephe Hattında 10 Asker Etkisiz Bırak",
-       ["Cephe Hattı'nda zombi yoktur; üsleri ağır silahlı askerler korur. Çoğu hâlâ görev başında.",
-        "10 askeri etkisiz bırak. Ağır zırh ve iyi bir silah şart."],
-       "Cepheyi sarstın! Askerlerden düşen devre kartları işine yarar.",
-       Goal::Soldier, 10, 34, 1400, 3500, &[("medkit", 4), ("potion_power", 2)], &[]),
-    q!("q18", N_QUEST, "Liman Karakolu'na Git", "Liman Karakolu'na Git",
-       ["En uzakta, buzla kaplı bir liman var. Donmuş denizciler ve rıhtım canavarları orada.",
-        "Liman Karakolu'na git; sıcak giyin."],
-       "Liman Karakolu'ndasın! Burası dünyanın en soğuk köşesi.",
-       Goal::Reach("harbor_post"), 1, 40, 1100, 3000, &[("potion_heal", 5)], &[]),
+       ["Cadılar sürüyü iyileştiriyor, sayıları azalmıyor. Önce onları indir.",
+        "25 yaratık öldür; Elena'nın geçtiği yolu açalım."],
+       "Ağaçlara bez bağlamış, yol göstermiş. Çocukken de böyle yapardı, kaybolmayayım diye.",
+       Goal::Kill(Some(Zone::BlackSwamp)), 25, 29, 900, 3600, &[("medkit", 3), ("potion_heal", 3)], &[]),
+    q!("e_find", N_QUEST, "Elena'nın İzi", "Kök Ocağı'na Git",
+       ["Bezler bataklığın ortasında bitiyor. Eski haritalarda orada bir laboratuvar var: Kök Ocağı.",
+        "Ben kapıda beklerim. Beni görmek istemeyebilir."],
+       "Aldric'in de orada olduğunu söylüyorsun. Demek o da artık susamadı.",
+       Goal::Reach("mire"), 1, 30, 700, 3200, &[("antidote", 2)], &[]),
+    q!("e_giant", N_WIZARD, "Bataklık Devi", "Çamur Yatağı'nda Bataklık Devi'ni Yen",
+       ["Evet, ben büyücü değilim. Kök'ü ben çizdim, kapıları da onun damarları. Bir gün beni affet diye sormayacağım.",
+        "Serum için Kök'ün saf özü gerek. Onu bir dev koruyor: ilk denemem. Adı vardı. Unuttum. Bu daha kötü.",
+        "Kollarını kaldırınca yanından geç, arkası açıktır."],
+       "Özü getirdin… ve o artık dinleniyor. Adı Tomas'tı. Şimdi hatırladım.",
+       Goal::Boss("giant"), 1, 32, 1500, 6500, &[("medkit", 3), ("potion_power", 2)], &[]),
+    q!("e_serum", N_WIZARD, "Bir Dakikalık İnsan", "3 Panzehir Üret",
+       ["Köpeklerin kanı, Kök'ün özü, Elena'nın elleri. Eksik olan yalnızca taşıyıcı sıvı.",
+        "3 panzehir üret. Gerisini biz karıştırırız. Eğer tutarsa… hiçbir şey eskisi gibi olmaz."],
+       "Altmış saniye. Altmış saniye boyunca kendi adını söyledi. Bunu gördükten sonra kimse geri dönemez.",
+       Goal::Craft("antidote"), 3, 33, 1200, 5000, &[("medkit", 3)], &[]),
+    // ---- 6. perde: Demir (Cephe Hattı)
+    q!("q16", N_COMMANDER, "Cephe Karargâhı", "Cephe Karargâhı'na Git",
+       ["Serum haberi Varga'ya ulaştı. Bütün üsleri uyandırıyor. O şeyi silah sanıyor.",
+        "Klanlar ilk kez aynı masada. Aldric'le Cephe Karargâhı'na git, durumu gör."],
+       "Otuz bayrak, tek harita. Yirmi yıldır bu günü bekledim.",
+       Goal::Reach("front_hq"), 1, 34, 800, 4000, &[("potion_power", 2)], &[]),
+    q!("q17", N_COMMANDER, "Cephe Baskını", "Cephe Hattında 10 Asker Etkisiz Bırak",
+       ["Askerlerin çoğu savaşın bittiğini bilmiyor; telsizde hâlâ Varga'nın eski kaydı dönüyor.",
+        "Teslim olmayanlardan 10 tanesini etkisiz bırak. Ağır zırh giy."],
+       "Kaydı susturduk. İki üs kapısını kendiliğinden açtı. Savaş bazen bir düğmedir.",
+       Goal::Soldier, 10, 35, 1400, 5500, &[("medkit", 4), ("potion_power", 2)], &[]),
+    q!("f_marco", N_COMMANDER, "Marco'nun Hükmü", "Marco'nun Kaderine Karar Ver",
+       ["Marco'yu siperde yakaladık. Varga'nın bütün yollarını, depolarını, şifrelerini biliyor. Bizi satan da o.",
+        "Kızı üç yıldır Varga'nın elindeymiş. Doğru olabilir. Marco hep gülümser ama bu kez gülümsemedi.",
+        "Klanlar senin sözünü dinler. Ne yapalım?"],
+       "Söylediğin gibi olacak. Doğru mu, bilmiyorum. Komuta etmek böyle bir şey.",
+       Goal::Choice("marco", ["Ona Bir Şans Ver", "Bedelini Ödesin"]), 1, 36, 1000, 3000, &[("potion_heal", 3)], &[]),
+    q!("f_iron", N_COMMANDER, "Demir Titan", "Demir Hangar'da Demir Titan'ı Yen",
+       ["Viktor sonunda konuştu: beklediği şey buydu. Varga'nın hangarındaki makineyi o yaptı.",
+        "Dört reaktörü var. Kabuğu kapanınca ağır vur, namlular parlayınca yana çekil."],
+       "Viktor enkazın başında bir saat oturdu. Sonra eldivenini çıkarıp üstüne bıraktı. Varga ise limana kaçtı.",
+       Goal::Boss("iron"), 1, 38, 2600, 10000, &[("medkit", 4), ("titan_shard", 1)], &[]),
+    // ---- 7. perde: Buz (Donmuş Liman)
+    q!("q18", N_QUEST, "Liman Karakolu", "Liman Karakolu'na Git",
+       ["Ağın kalbi bir gemide: Zenvex Bir. Kök'ü oraya biz yükledik, donsun ve uyusun diye.",
+        "Varga onu uyandırmaya gidiyor. Liman Karakolu'nda toplanıyoruz. Bu kez ben de geliyorum."],
+       "Elena da burada. Konuşmadık. Ama atkımı düzeltti.",
+       Goal::Reach("harbor_post"), 1, 40, 1100, 5000, &[("potion_heal", 5)], &[]),
     q!("q19", N_QUEST, "Buz Altında", "Donmuş Limanda 30 Zombi Öldür",
-       ["Rıhtım canavarları buzu kıran bir kuvvetle vurur; ama ateşe karşı zayıftırlar.",
-        "30 yaratığı temizle ve donmuş balık topla, sıcak yemek iyileştirir."],
-       "Liman temiz! Sen artık bir efsanesin, evlat.",
-       Goal::Kill(Some(Zone::Harbor)), 30, 40, 2000, 5000, &[("medkit", 5), ("potion_power", 3)], &[]),
-    q!("q20", N_QUEST, "Titan'ın Sonu", "Bir Titan'ı Yen",
-       ["Titan her çeyrek saatte bir bölgede uyanır; haritada nerede olduğunu Aldric gösterir.",
-        "Tek başına gidilmez. Klanınla git, ağır silah ve bol iksir al. Titan'ı yenersen senin adın destan olur."],
-       "TİTAN'I YENDİN! Duvarlar bunu yüzyıllarca anlatır. Ganimeti hak ettin.",
-       Goal::KillKind(ZKind::Titan), 1, 40, 5000, 10000, &[("titan_shard", 3)], &[]),
+       ["Denizciler geminin mürettebatıydı. Kalbi korumaya yemin ettiler; hâlâ tutuyorlar.",
+        "30 yaratığı temizle. Gemiye giden buz yolunu açalım."],
+       "Yol açık. Buzun altında ışık yürüyor, gördün mü? Kalp atıyor.",
+       Goal::Kill(Some(Zone::Harbor)), 30, 42, 2000, 8000, &[("medkit", 5), ("potion_power", 3)], &[]),
+    q!("h_ship", N_QUEST, "Zenvex Bir", "Zenvex Bir'e Ulaş",
+       ["Gemi buzun ortasında. Varga'nın ayak izleri tek yönlü.",
+        "Git. Biz arkandayız. Ağaç sana adınla seslenirse bu kez cevap ver."],
+       "Kalple birleşti demek. O artık bir adam değil, bir öfke. Dinlen; sonra bitirelim şunu.",
+       Goal::Reach("ship"), 1, 44, 1600, 7000, &[("medkit", 4)], &[]),
+    q!("h_varga", N_QUEST, "Kalp", "Zenvex Bir'de General Varga'yı Yen",
+       ["Bütün kapılar, bütün bölgeler, bütün o ölüler onun damarlarında artık. Vurduğun her yer bir ormana acı verir.",
+        "O yüzden çabuk bitir. Halkaların arasında kal, buzda oyalanma.",
+        "Evlat. Seni o ağacın altında bulduğum için hiç pişman olmadım."],
+       "Bitti. Kalp hâlâ atıyor ve sana bakıyor. Şimdi kimsenin senin yerine veremeyeceği bir karar var.",
+       Goal::Boss("varga"), 1, 46, 5000, 20000, &[("titan_shard", 3), ("medkit", 5)], &[]),
+    q!("h_choice", N_QUEST, "Karar", "Kök'ün Kaderine Karar Ver",
+       ["Elena serumu kalbe verebilir. Kök iyileşir; dünya onunla birlikte yaşar. Ölüler de uyanabilir, ormanlar da.",
+        "Ya da Aldric kapıları sonsuza dek kapatır. Kök uyur. İnsanlar yalnız ama özgür kalır.",
+        "İkisi de doğru olabilir. Biz otuz yıl önce kimseye sormadan karar verdik. Bu kez sen ver."],
+       "Öyleyse öyle olsun. Gel, ateşin başına dönelim. Hikâyenin gerisini ağaçlar anlatır.",
+       Goal::Choice("root", ["Kök'ü İyileştir", "Kök'ü Sustur"]), 1, 46, 6000, 20000, &[("titan_shard", 5)], &[]),
+    // ---- final sonrası
+    q!("q20", N_QUEST, "Titan'ın Uykusu", "Bir Titan'ı Yen",
+       ["Titan hâlâ her çeyrek saatte bir yerde uyanıyor. Eskiden yarayı kapatıyordu; artık kapanacak yara azaldı.",
+        "Ona uykusunu ver. Tek başına zordur; ağır silah ve bol iksir al. Yerini haritada Aldric gösterir."],
+       "Titan uyudu. Kökün üstünde bir filiz gördüm, evlat. Bu hikâye bitmedi; yalnızca mevsim değişti.",
+       Goal::KillKind(ZKind::Titan), 1, 46, 5000, 20000, &[("titan_shard", 3)], &[]),
+];
+
+/// Perdeler: adı, geçtiği yer, son görevi
+pub const ACTS: &[(&str, &str, &str)] = &[
+    ("Kök", "Başlangıç Ormanı", "q9"),
+    ("Beton", "Yıkık Şehir", "b_siren"),
+    ("Kül", "Yanık Orman", "c_truth"),
+    ("Kum", "Çöl Otoyolu", "d_scorpion"),
+    ("Çamur", "Kara Bataklık", "e_serum"),
+    ("Demir", "Cephe Hattı", "f_iron"),
+    ("Buz", "Donmuş Liman", "h_choice"),
+];
+
+/// Hikâye defteri: her perdenin adı, yeri, biten ve toplam görevi
+pub fn acts_json(main: usize) -> Value {
+    let mut from = 0;
+    json!(ACTS
+        .iter()
+        .map(|&(name, place, last)| {
+            let to = MAIN.iter().position(|q| q.id == last).map_or(from, |i| i + 1);
+            let row = json!({ "name": name, "place": place, "done": main.clamp(from, to) - from, "all": to - from });
+            from = to;
+            row
+        })
+        .collect::<Vec<_>>())
+}
+
+/// Görev sahneleri: (görev, tesliminde mi yoksa hedefe varınca mı, sahne)
+const BEATS: &[(&str, bool, &str)] = &[
+    ("q8", true, "titan"),
+    ("b_archive", false, "arşiv"),
+    ("c_ember", true, "arınma"),
+    ("c_truth", true, "veda"),
+    ("d_marco", true, "ihanet"),
+    ("e_find", false, "itiraf"),
+    ("e_serum", true, "serum"),
+    ("f_marco", true, "marco"),
+    ("h_ship", false, "gemi"),
+    ("h_choice", true, "son"),
 ];
 
 const OLD_GUIDE_V2: [&str; 17] = ["g1", "g2", "g3", "g4", "g4b", "g4c", "g4a", "g4d", "g4e", "g4f", "g4g", "g5", "g6", "g6b", "g7", "g8", "g9"];
 const OLD_MAIN_V0: [&str; 20] = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q15", "q16", "q17", "q18", "q19", "q20"];
+
+const OLD_MAIN_V1: [&str; 24] = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q9a", "q9b", "q9c", "q9d", "q10", "q11", "q12", "q13", "q14", "q15", "q16", "q17", "q18", "q19", "q20"];
 
 /// Eski zincirdeki sıradan (kimlikle) yeni zincirdeki sıraya; bitmiş zincir yeni zincirin sonu olur
 fn remap(old: &[&str], new: &[Quest], idx: usize) -> usize {
@@ -430,8 +584,13 @@ impl StoryState {
             self.guide_v = 3;
         }
         if self.main_v < 1 {
-            self.main = remap(&OLD_MAIN_V0, MAIN, self.main);
+            self.main = OLD_MAIN_V0.get(self.main).map_or(OLD_MAIN_V1.len(), |id| OLD_MAIN_V1.iter().position(|q| q == id).unwrap_or(0));
             self.main_v = 1;
+        }
+        // yedi perdeli hikâye: aradaki yeni görevler geçilmiş sayılır
+        if self.main_v < 2 {
+            self.main = remap(&OLD_MAIN_V1, MAIN, self.main);
+            self.main_v = 2;
         }
     }
 }
@@ -451,6 +610,7 @@ pub enum Ev {
     Dog,
     Train,
     Mine,
+    Boss(&'static str),
     /// V18: arayüz/sistem olayı adı (bkz. [`ping_name`])
     Ping(&'static str),
 }
@@ -538,7 +698,7 @@ impl Game {
                 (Goal::Craft(a), Ev::Craft(b)) | (Goal::Use(a), Ev::Use(b)) => a == b,
                 (Goal::Talk(a), Ev::Talk(b)) => a == b,
                 (Goal::Soldier, Ev::Soldier) | (Goal::Dog, Ev::Dog) | (Goal::Train, Ev::Train) | (Goal::Mine, Ev::Mine) => true,
-                (Goal::Ping(a), Ev::Ping(b)) => a == b,
+                (Goal::Ping(a), Ev::Ping(b)) | (Goal::Boss(a), Ev::Boss(b)) => a == b,
                 _ => false,
             };
             if hit {
@@ -549,6 +709,19 @@ impl Game {
                 }
             }
         }
+    }
+
+    /// Görevin hedefinde ya da tesliminde oynayan sahne
+    fn beat(&mut self, quest: &str, done: bool) {
+        let Some(&(_, _, scene)) = BEATS.iter().find(|b| b.0 == quest && b.1 == done) else { return };
+        // karar sahnesi verilen karara göre değişir
+        let pick = |about: &str| self.progress.choices.iter().find(|c| c.0 == about).map_or(0, |c| c.1);
+        let scene = match scene {
+            "son" => ["iyileştir", "sustur"][pick("root") as usize],
+            "marco" => ["marco_affı", "marco_sonu"][pick("marco") as usize],
+            s => s,
+        };
+        self.queue_scene(scene);
     }
 
     fn story_ready(&mut self, q: &Quest) {
@@ -601,6 +774,7 @@ impl Game {
             }
         }
         self.events.push(Event::Quest { title: format!("Görev Teslim Edildi: {}", q.title) });
+        self.beat(q.id, true);
         self.story_set(w, idx + 1, false, 0);
         self.check_level_quests();
         got
@@ -635,10 +809,11 @@ impl Game {
     }
 
     fn story_goals(&mut self) {
+        self.wake_boss();
         // Titan ilk kez görülünce
         let (px, py) = (self.player.x, self.player.y);
-        if !self.player.dead && self.player.vehicle.is_none() && self.zombies.iter().any(|z| z.boss && z.state != ZState::Dead && (z.x - px).hyp(z.y - py) < 760.0) {
-            self.play_scene("titan", false);
+        if !self.player.dead && self.player.vehicle.is_none() && self.zombies.iter().any(|z| z.kind == ZKind::Titan && z.state != ZState::Dead && (z.x - px).hyp(z.y - py) < 760.0) {
+            self.queue_scene("titan");
         }
         for which in 0..2u8 {
             let (idx, on, n) = self.story_slot(which);
@@ -654,8 +829,9 @@ impl Game {
                         self.story_set(which, idx, true, q.count);
                         self.story_ready(q);
                         if id == "tree" {
-                            self.play_scene("fısıltı", false);
+                            self.queue_scene("fısıltı");
                         }
+                        self.beat(q.id, false);
                     }
                 }
                 Goal::Wear if self.armor_worn() >= q.count => {
@@ -706,6 +882,7 @@ impl Game {
         let statics = |k: world::Kind| near(&mut self.world.statics.iter().filter(|s| s.kind == k && !s.broken).map(|s| (s.x, s.y)));
         match q.goal {
             Goal::Reach(id) | Goal::Cleanse(id) => Some(world::landmark(id).pos()),
+            Goal::Boss(id) => crate::boss::boss_index(id).map(|i| world::landmark(crate::boss::BOSSES[i].place).pos()),
             Goal::Talk(k) => npc(k),
             Goal::Kill(zone) => zombie(&|z| zone.is_none_or(|zn| self.world.zone(z.x, z.y) == zn)),
             Goal::KillKind(k) => zombie(&|z| z.kind == k),
@@ -789,13 +966,8 @@ impl Game {
             self.story_event(Ev::Talk(kind));
         }
         // bu NPC'nin verdiği görev (rehber: 0, görevci: 1)
-        let which = match kind {
-            N_COMMANDER => Some(0u8),
-            N_QUEST => Some(1u8),
-            _ => None,
-        }
-        // zincirin sıradaki görevi bu NPC'nin değilse (ör. rehber zincirinde şehir adımları komutandadır) görev seçeneği yok
-        .filter(|&w| chain(w).get(self.story_slot(w).0).is_some_and(|q| q.giver == kind));
+        // zincirin sıradaki görevi bu kişinin değilse görev seçeneği yok; iki zincir de ondaysa önce rehber
+        let which = (0..2u8).find(|&w| chain(w).get(self.story_slot(w).0).is_some_and(|q| q.giver == kind));
         // menü türü: ana menü, konu menüsü ya da tek çıkış
         enum Menu {
             Main,
@@ -824,6 +996,22 @@ impl Game {
                         menu = Menu::Leave;
                     } else if opt == "turnin" && on && self.quest_progress(q, n) >= q.count {
                         lines.push(q.done.to_string());
+                        let got = self.quest_turnin(w, idx);
+                        lines.push(format!("Ödülün: {}", got.join(", ")));
+                        menu = Menu::AfterTurnin;
+                    }
+                }
+            }
+            // karar: seçim yazılır, görev o anda teslim edilir
+            t if t.starts_with("pick:") && which.is_some() => {
+                let w = which.unwrap();
+                let (idx, on, _) = self.story_slot(w);
+                if let Some(Quest { goal: Goal::Choice(about, _), min_level, done, .. }) = chain(w).get(idx) {
+                    if !on && self.progress.level >= *min_level {
+                        let pick = u8::from(t == "pick:1");
+                        self.progress.choices.retain(|(a, _)| a != about);
+                        self.progress.choices.push((about.to_string(), pick));
+                        lines.push(done.to_string());
                         let got = self.quest_turnin(w, idx);
                         lines.push(format!("Ödülün: {}", got.join(", ")));
                         menu = Menu::AfterTurnin;
@@ -952,7 +1140,10 @@ impl Game {
                 if let Some(w) = which {
                     let (idx, on, n) = self.story_slot(w);
                     if let Some(q) = chain(w).get(idx) {
-                        if !on && self.progress.level >= q.min_level {
+                        if let (Goal::Choice(_, picks), false, true) = (q.goal, on, self.progress.level >= q.min_level) {
+                            opts.push(("pick:0".into(), picks[0].into()));
+                            opts.push(("pick:1".into(), picks[1].into()));
+                        } else if !on && self.progress.level >= q.min_level {
                             opts.push(("accept".into(), "Görevi Kabul Et".into()));
                         } else if on && self.quest_progress(q, n) >= q.count {
                             opts.push(("turnin".into(), "Görevi Teslim Et".into()));

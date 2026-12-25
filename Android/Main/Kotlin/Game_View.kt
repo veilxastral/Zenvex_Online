@@ -144,6 +144,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** V13 bölge yaratıkları: görsel kimliği ve adı (zombi tür alanı = temel tür + 8 × (indeks + 1)) */
     private val speciesId: Array<String>
     private val speciesName: Array<String>
+    /** bölge patronları: ad, gövde büyüklüğü, renk */
+    private val lordName: Array<String>
+    private val lordScale: FloatArray
+    private val lordColor: IntArray
     private val zombieColor: IntArray
     private val vehicleIds: Array<String>
     private val weaponSprites: Array<String>
@@ -186,6 +190,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val spj = w.optJSONArray("species") ?: org.json.JSONArray()
         speciesId = Array(spj.length()) { spj.getJSONArray(it).getString(0) }
         speciesName = Array(spj.length()) { spj.getJSONArray(it).getString(1) }
+        val lords = w.getJSONArray("bosses")
+        lordName = Array(lords.length()) { lords.getJSONArray(it).getString(0) }
+        lordScale = FloatArray(lords.length()) { lords.getJSONArray(it).getDouble(1).toFloat() }
+        lordColor = IntArray(lords.length()) { lords.getJSONArray(it).getInt(2) or 0xFF000000.toInt() }
         zombieColor = IntArray(z.length()) { z.getJSONArray(it).getLong(2).toInt() }
         val v = w.getJSONArray("vehicles")
         vehicleIds = Array(v.length()) { v.getJSONArray(it).getString(0) }
@@ -2224,6 +2232,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     private val magmaArt by lazy { atlas.has("z/magma/idle_0_0") }
 
+    private var drawingLord = false
+
     private fun drawZombie(c: Painter, o: Int) {
         val code = drawBuf[o + 1].toInt()
         val kind = code % 8
@@ -2235,13 +2245,27 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val flash = drawBuf[o + 7]
         val hp = drawBuf[o + 8]
         val lvl = drawBuf[o + 9].toInt()
-        val alpha = drawBuf[o + 10]
+        // saydamlık + 2 × patron sırası
+        val lord = (drawBuf[o + 10] / 2f).toInt()
+        val alpha = drawBuf[o + 10] - 2f * lord
+        if (alpha < 0.02f) return
         val special = drawBuf[o + 11].toInt()
         val enraged = special and 1 == 1
         val guarded = special and 4 == 4
         val maxHp = special shr 3
         val sx = wx(x); val sy = wy(y)
         if (sx < -400 || sx > sw + 400 || sy < -200 || sy > sh + 700) return
+        if (lord > 0 && !drawingLord) {
+            // patron, ödünç gövdesiyle ayağından büyütülür
+            val k = lordScale.getOrElse(lord - 1) { 1.6f }
+            drawTexRing(c, sx, sy, 62f * k * scale, lordColor.getOrElse(lord - 1) { -1 }, 0.5f + 0.15f * sin(time * 3f))
+            drawingLord = true
+            c.save(); c.scale(k, k, sx, sy)
+            drawZombie(c, o)
+            c.restore()
+            drawingLord = false
+            return
+        }
         // V13: Titan'ın Magma İskelet görseli (yürüme 8 yön, diğerleri 5 yön + ayna)
         val sid = if (species > 0) speciesId.getOrNull(species - 1) else if (kind == 7 && magmaArt) "magma" else null
         val name = sid ?: zombieSprite.getOrElse(kind) { "walker" }
@@ -2301,7 +2325,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             fill.color = alphaC(AID_COLORS[1], 0.14f + 0.05f * sin(time * 5f)); c.drawOval(sx - w, cy - h, sx + w, cy + h, fill)
             stroke.color = alphaC(0xFFBFE0FF.toInt(), 0.75f); stroke.strokeWidth = 2f * scale; c.drawOval(sx - w, cy - h, sx + w, cy + h, stroke)
         }
-        val boss0 = kind == 7
+        val boss0 = kind == 7 || lord > 0
         val elite0 = kind == 5 || kind == 6
         // kalabalıkta plaka yalnız boss, seçkin, hasar almış ya da yakındaki yaratıklarda (en çok 90): yüzlerce isim ve can
         // yazısı hem okunmaz hem kareyi yavaşlatır
@@ -2315,10 +2339,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             // yaratık plakası: adı üstte, can çubuğu altta; seviye rozeti ve "can / en çok" çubuğun içinde
             val cur = if (hp >= 0f && maxHp > 0) (hp * maxHp).roundToInt().coerceAtLeast(if (hp > 0f) 1 else 0) else -1
             val label = when {
+                lord > 0 -> lordName.getOrElse(lord - 1) { "" }
                 sid != null && species > 0 -> speciesName.getOrElse(species - 1) { "" }
                 else -> zombieName.getOrElse(kind) { "" }
             }
-            plates += Plate(sx, sy - sp.ay * sp.k * scale + 4 * density, label, zombieColor.getOrElse(kind) { -1 }, if (hp >= 0f) hp else 1f, boss, null,
+            plates += Plate(sx, sy - sp.ay * sp.k * scale * (if (lord > 0) lordScale.getOrElse(lord - 1) { 1f } else 1f) + 4 * density, label, zombieColor.getOrElse(kind) { -1 }, if (hp >= 0f) hp else 1f, boss, null,
                 small = !boss && !elite, lvl = lvl.coerceAtLeast(1), hpCur = cur, hpMax = maxHp)
         }
         if (kind == 3 && Settings.current.particles && Math.random() < 0.12)
@@ -2801,6 +2826,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (sx + r < 0 || sx - r > sw || sy + r < 0 || sy - r > sh) return
         val fade = min(1f, lifeF * 3f)
         when (kind) {
+            6, 7 -> { // patronun bıraktığı yer: yanan ya da donmuş
+                val hot = kind == 6
+                g3[0] = alphaC(if (hot) 0xFFFFB040.toInt() else 0xFFD8F4FF.toInt(), 0.55f * fade); g3[1] = alphaC(if (hot) 0xFFE04810.toInt() else 0xFF70B8F0.toInt(), 0.42f * fade); g3[2] = 0
+                fill.alpha = 255; fill.gradient = radial(sx, sy, r, g3, pos3a); c.drawCircle(sx, sy, r, fill); fill.gradient = null
+                if (Settings.current.particles && Math.random() < 0.25) particles += Particle(x + (Math.random().toFloat() - 0.5f) * r / scale * 1.5f, y + (Math.random().toFloat() - 0.5f) * r / scale * 1.5f, 0f, 0f, 0f, if (hot) 70f else 25f, 0.8f, 0.8f, if (hot) 0xFFFFA040.toInt() else 0xFFD0F0FF.toInt(), 4f, if (hot) 6 else 3)
+            }
+            10, 11, 12 -> drawMark(c, o, kind, sx, sy, r)
             0 -> { // zehir birikintisi
                 g3[0] = alphaC(0xFF8AE030.toInt(), 0.75f * fade); g3[1] = alphaC(0xFF5AA020.toInt(), 0.5f * fade); g3[2] = 0
                 fill.alpha = 255; fill.gradient = radial(sx, sy, r, g3, pos3a)
@@ -2843,6 +2875,38 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 c.drawCircle(sx, sy - 30 * scale, r * (0.4f + k), fill); fill.gradient = null
                 fill.color = alphaC(0xFF1A1410.toInt(), 0.5f * lifeF)
                 c.save(); c.scale(1f, 0.5f, sx, sy); c.drawCircle(sx, sy, r * 0.9f, fill); c.restore()
+            }
+        }
+    }
+
+    /** Patronun vuracağı yer: boyutu gerçek vuruş alanıdır; içi dolunca vurur */
+    private fun drawMark(c: Painter, o: Int, kind: Int, sx: Float, sy: Float, r: Float) {
+        val k = drawBuf[o + 8]
+        val len = drawBuf[o + 5] * scale
+        val base = drawBuf[o + 9].toInt() or 0xFF000000.toInt()
+        val hot = k > 0.82f
+        val edge = if (hot) 0xFFFFFFFF.toInt() else base
+        stroke.color = alphaC(edge, 0.55f + 0.4f * k); stroke.strokeWidth = (if (hot) 4f else 2.5f) * density
+        when (kind) {
+            10 -> {
+                fill.color = alphaC(base, 0.16f); c.drawCircle(sx, sy, r, fill)
+                fill.color = alphaC(base, 0.30f); c.drawCircle(sx, sy, r * k, fill)
+                c.drawCircle(sx, sy, r, stroke)
+            }
+            11 -> {
+                c.save(); c.translate(sx, sy); c.rotate(Math.toDegrees(drawBuf[o + 4].toDouble()).toFloat())
+                fill.color = alphaC(base, 0.16f); c.drawRect(-r, -r, len, r, fill)
+                fill.color = alphaC(base, 0.30f); c.drawRect(-r, -r, -r + (len + r) * k, r, fill)
+                c.drawLine(-r, -r, len, -r, stroke); c.drawLine(-r, r, len, r, stroke); c.drawLine(len, -r, len, r, stroke)
+                c.restore()
+            }
+            else -> {
+                // halka: kalın çember; ortası ve dışı güvenlidir
+                val w = r - len
+                stroke.color = alphaC(base, 0.18f); stroke.strokeWidth = w; c.drawCircle(sx, sy, len + w / 2f, stroke)
+                stroke.color = alphaC(base, 0.28f); stroke.strokeWidth = w * k; c.drawCircle(sx, sy, len + w * k / 2f, stroke)
+                stroke.color = alphaC(edge, 0.55f + 0.4f * k); stroke.strokeWidth = (if (hot) 4f else 2.5f) * density
+                c.drawCircle(sx, sy, len, stroke); c.drawCircle(sx, sy, r, stroke)
             }
         }
     }
@@ -3478,7 +3542,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // boss barı (üst orta bağlamsal panel)
         if (bossOn) {
             val w = sw * 0.42f
-            drawText(c, "TİTAN", sw / 2f, 64 * d, 16 * d, 0xFFFF6A50.toInt(), true, fontDisplay)
+            drawText(c, lordName.getOrElse(hud[Native.BOSS_ID].toInt() - 1) { "TİTAN" }, sw / 2f, 64 * d, 16 * d, 0xFFFF6A50.toInt(), true, fontDisplay)
             hudBar(c, sw / 2f - w / 2, 70 * d, w, 12 * d, hud[Native.BOSS_HP] / hud[Native.BOSS_MAX], 0xFFD02A20.toInt(),
                 "${hud[Native.BOSS_HP].roundToInt()}", 0f)
         }

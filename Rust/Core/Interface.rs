@@ -238,7 +238,7 @@ impl Game {
                         "stats": stats, "hp": d.map_or(0.0, |d| d.hp), "dead": d.map_or(0.0, |d| d.dead_t) })
             }
             "fishing" => self.fishing_json(),
-            "scenes" => json!({ "list": crate::scene::ALBUM.iter().map(|(id, title)| json!({ "id": id, "title": title, "seen": g.scenes.iter().any(|s| s == id) })).collect::<Vec<_>>() }),
+            "scenes" => json!({ "acts": crate::story::acts_json(g.story.main), "list": crate::scene::ALBUM.iter().map(|(id, title)| json!({ "id": id, "title": title, "seen": g.scenes.iter().any(|s| s == id) })).collect::<Vec<_>>() }),
             "cheat" => {
                 let items: Vec<Value> = ITEMS.iter().filter(|d| d.kind != ItemKind::Currency && data::item_in_game(d.id))
                     .map(|d| json!([d.id, d.name, format!("{:?}", d.kind), d.rarity as u8])).collect();
@@ -550,6 +550,7 @@ impl Game {
                         self.play_scene("uyanış", false);
                     }
                     "skip" => self.skip_scene(),
+                    "busy" => self.busy = v["on"].as_bool().unwrap_or(false),
                     "watch" => {
                         let name = v["name"].as_str().unwrap_or("").to_string();
                         if self.progress.scenes.contains(&name) {

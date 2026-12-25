@@ -30,6 +30,8 @@ enum Body {
     Hero,
     Npc(u8),
     Zombie(ZKind),
+    /// bölge patronu (boss::BOSSES sırası)
+    Boss(u8),
 }
 
 #[derive(Debug)]
@@ -89,6 +91,9 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
                     "hero" => Body::Hero,
                     "titan" => Body::Zombie(ZKind::Titan),
                     "zombi" => Body::Zombie(ZKind::Walker),
+                    k if k.starts_with("patron:") => {
+                        Body::Boss(crate::boss::boss_index(&k[7..]).ok_or_else(|| bad(&format!("bilinmeyen patron: {k}")))? as u8)
+                    }
                     k => Body::Npc(k.strip_prefix("npc").and_then(|k| k.parse().ok()).ok_or_else(|| bad(&format!("bilinmeyen kişi türü: {k}")))?),
                 };
                 Cue::Enter(name, body, Spot { at: anchor(word()?)?, dx: num(word()?)?, dy: num(word()?)? }, num(word()?)? as u8)
@@ -227,6 +232,13 @@ impl Game {
         true
     }
 
+    /// Sahneyi sıraya koyar: kısa bir soluktan sonra ve hiçbir pencere açık değilken başlar
+    pub(crate) fn queue_scene(&mut self, name: &str) {
+        if self.net == 0 && scripts().iter().any(|s| s.name == name) && !self.progress.scenes.iter().any(|s| s == name) {
+            self.pending_scene = Some((name.into(), 0.7));
+        }
+    }
+
     pub fn skip_scene(&mut self) {
         if self.scene.take().is_some() {
             self.events.push(Event::SceneEnd);
@@ -235,7 +247,17 @@ impl Game {
 
     /// Sahneyi ilerletir; sahne varsa dünya bu karede durur
     pub(crate) fn update_scene(&mut self, dt: f32) -> bool {
-        let Some(mut s) = self.scene.take() else { return false };
+        let Some(mut s) = self.scene.take() else {
+            if !self.busy {
+                if let Some((name, left)) = self.pending_scene.take() {
+                    if left <= 0.0 {
+                        return self.play_scene(&name, false);
+                    }
+                    self.pending_scene = Some((name, left - dt));
+                }
+            }
+            return false;
+        };
         s.t += dt;
         for g in [&mut s.camera.t, &mut s.light.t, &mut s.fade.t] {
             *g += dt;
@@ -316,6 +338,12 @@ impl Game {
                 let rec = match a.body {
                     Body::Hero => [D_HUMAN, self.progress.character as f32, x, y, a.dir as f32, a.anim as f32, a.anim_t, 0.0, -1.0, 0.0, 0.0, -1.0],
                     Body::Npc(k) => [D_HUMAN, 4.0 + k as f32, x, y, a.dir as f32, a.anim as f32, a.anim_t, 0.0, -1.0, 0.0, 0.0, -2.0],
+                    Body::Boss(i) => {
+                        let body = crate::boss::BOSSES[i as usize].body;
+                        let species = crate::data::SPECIES.iter().position(|s| s.id == body).map_or(0, |s| s + 1);
+                        let anim = if a.anim == A_WALK { Z_WALK } else { Z_IDLE };
+                        [D_ZOMBIE, (ZKind::Tank as usize + species * 8) as f32, x, y, a.dir as f32, anim as f32, a.anim_t, 0.0, -1.0, 1.0, 1.0 + 2.0 * (i as f32 + 1.0), 0.0]
+                    }
                     Body::Zombie(k) => {
                         let anim = if a.anim == A_WALK { Z_WALK } else { Z_IDLE };
                         [D_ZOMBIE, k as u8 as f32, x, y, a.dir as f32, anim as f32, a.anim_t, 0.0, -1.0, 1.0, 1.0, 0.0]
@@ -333,19 +361,60 @@ impl Game {
 }
 
 /// Albümdeki sahneler (ad, başlık)
-pub const ALBUM: &[(&str, &str)] = &[("uyanış", "Uyanış"), ("fısıltı", "Ağacın Sesi"), ("titan", "İlk Titan")];
+pub const ALBUM: &[(&str, &str)] = &[
+    ("uyanış", "Uyanış"),
+    ("fısıltı", "Ağacın Sesi"),
+    ("titan", "İlk Titan"),
+    ("whisperer_giriş", "Fısıldayan"),
+    ("whisperer_bitiş", "Paslı Künye"),
+    ("bomba", "Sahipsiz Üs"),
+    ("arşiv", "Yanmış Raflar"),
+    ("siren_giriş", "Sirenci"),
+    ("siren_bitiş", "Son Anons"),
+    ("ember_giriş", "Kor Ana"),
+    ("ember_bitiş", "Kapı Açık"),
+    ("arınma", "Arınma"),
+    ("veda", "Elena Gidiyor"),
+    ("ihanet", "Hesap Basit"),
+    ("scorpion_giriş", "Kum Akrebi"),
+    ("scorpion_bitiş", "Baba, Gelme"),
+    ("itiraf", "Büyü Yok"),
+    ("giant_giriş", "Bataklık Devi"),
+    ("giant_bitiş", "Tomas"),
+    ("serum", "Altmış Saniye"),
+    ("marco_affı", "Bir Şans"),
+    ("marco_sonu", "Bedel"),
+    ("iron_giriş", "Demir Titan"),
+    ("iron_bitiş", "Eksik Cıvata"),
+    ("gemi", "Zenvex Bir"),
+    ("varga_giriş", "General Varga"),
+    ("varga_bitiş", "Sessizlik"),
+    ("iyileştir", "İlk Sonbahar"),
+    ("sustur", "Uzun Gece"),
+];
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Her patronun girişi ve bitişi, her görev sahnesi ve albümdeki her satır gerçekten yazılmış olmalı
+    #[test]
+    fn every_named_scene_exists() {
+        let has = |n: &str| scripts().iter().any(|s| s.name == n);
+        for b in crate::boss::BOSSES {
+            assert!(has(&format!("{}_giriş", b.id)) && has(&format!("{}_bitiş", b.id)), "{}", b.id);
+        }
+        for (name, _) in ALBUM {
+            assert!(has(name), "{name}");
+        }
+        assert_eq!(ALBUM.len(), scripts().len());
+    }
     use crate::Progress;
 
     #[test]
     fn every_scene_reads_and_ends() {
         let all = parse(include_str!("Scenes.txt")).unwrap();
-        assert_eq!(all.len(), ALBUM.len());
-        for (s, a) in all.iter().zip(ALBUM) {
-            assert_eq!(s.name, a.0);
+        for s in &all {
             assert!(matches!(s.cues.last(), Some((_, Cue::End))));
             let mut g = Game::new(7, Progress::default(), 1);
             assert!(g.play_scene(s.name, false));

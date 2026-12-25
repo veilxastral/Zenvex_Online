@@ -405,6 +405,11 @@ pub struct Zombie {
     pub guard_t: f32,
     pub fury_t: f32,
     pub aid_cd: f32,
+    /// bölge patronu (boss::BOSSES indeksi + 1; 0 sıradan yaratık), aşaması, sıradaki hareketi ve gözden kaybolduğu süre
+    pub lord: u8,
+    pub phase: u8,
+    pub step: u8,
+    pub hidden: f32,
 }
 
 #[derive(Clone, Debug)]
@@ -451,6 +456,9 @@ pub enum AreaKind {
     ShieldFx = 3,
     Shockwave = 4,
     Explosion = 5,
+    /// patron izleri: yanan ve donmuş yer
+    Fire = 6,
+    Ice = 7,
 }
 
 #[derive(Clone, Debug)]
@@ -556,6 +564,11 @@ pub struct Game {
     pub sky: crate::nature::Sky,
     pub fishing: crate::fishing::Fishing,
     pub scene: Option<crate::scene::Playing>,
+    /// sırada bekleyen sahne ve kalan süre: pencere açıkken arayüz bekletir
+    pub pending_scene: Option<(String, f32)>,
+    pub marks: Vec<crate::boss::Mark>,
+    /// arayüzde pencere açık: sahne bekler
+    pub busy: bool,
     pub boss_t: f32,
     /// V12.1 Titan: (dilim, bölge, x, y) ve bu dilimde öldürüldü mü
     pub titan: (i64, usize, f32, f32),
@@ -753,6 +766,9 @@ impl Game {
             utc: day_index as f64 * 86_400.0,
             fishing: Default::default(),
             scene: None,
+            pending_scene: None,
+            marks: Vec::new(),
+            busy: false,
             sky: crate::nature::sky(day_index as f64 * 86_400.0, crate::areas::FOREST),
             boss_t: 5.0,
             textures: Textures::default(),
@@ -967,6 +983,7 @@ impl Game {
         self.update_zone();
         self.update_dog(dt);
         self.update_zombies(dt);
+        self.update_bosses(dt);
         self.update_projectiles(dt);
         self.update_areas(dt);
         self.update_npcs(dt);
@@ -1939,7 +1956,7 @@ pub(crate) mod draw {
     use crate::world::{Kind, Shape, STATIC_NAMES};
 
     /// HUD dizisinin uzunluğu (Kotlin Native.HUD_SIZE)
-    pub const HUD_N: usize = 43;
+    pub const HUD_N: usize = 44;
 
     /// Ekipman kodları (Kotlin ile ortak): 0 yok, 1 basit, 2 polis, 3 askerî, 4 titan
     pub const EQ_CLOAK: f32 = 32.0;
@@ -2075,6 +2092,12 @@ pub(crate) mod draw {
                     ],
                 ));
             }
+            for a in self.marks.iter().filter(|a| a.t > 0.0) {
+                self.draw_tmp.push((
+                    -1e9 + a.y,
+                    [D_AREA, a.shape as u8 as f32, a.x, a.y, a.a, a.len, a.t, a.r, (a.t / a.wait).min(1.0), (a.color & 0xFFFFFF) as f32, 0.0, 0.0],
+                ));
+            }
             for a in &self.areas {
                 if a.x < x0 - a.r || a.x > x1 + a.r || a.y < y0 - a.r || a.y > y1 + a.r {
                     continue;
@@ -2082,7 +2105,7 @@ pub(crate) mod draw {
                 // yer efektleri en altta çizilir (anahtar çok küçük)
                 let key = if matches!(
                     a.kind,
-                    AreaKind::ToxicPuddle | AreaKind::Heal | AreaKind::Shockwave
+                    AreaKind::ToxicPuddle | AreaKind::Heal | AreaKind::Shockwave | AreaKind::Fire | AreaKind::Ice
                 ) {
                     -1e9 + a.y
                 } else {
@@ -2131,7 +2154,8 @@ pub(crate) mod draw {
                         flash,
                         hp,
                         z.level as f32,
-                        z.alpha,
+                        // saydamlık + 2 × patron (Kotlin ayırır)
+                        z.alpha + 2.0 * z.lord as f32,
                         special,
                     ],
                 ));
@@ -2337,7 +2361,7 @@ pub(crate) mod draw {
                 .zombies
                 .iter()
                 .find(|z| z.boss && z.state != ZState::Dead && (z.x - p.x).hyp(z.y - p.y) < 1400.0);
-            let (bhp, bmax) = boss.map_or((-1.0, 0.0), |b| (b.hp, b.max_hp));
+            let (bhp, bmax, lord) = boss.map_or((-1.0, 0.0, 0), |b| (b.hp, b.max_hp, b.lord));
             let veh = p.vehicle.map(|i| &self.vehicles[i]);
             [
                 p.hp,
@@ -2383,6 +2407,7 @@ pub(crate) mod draw {
                 if self.pvp_at(p.x, p.y) { 1.0 } else { 0.0 },
                 g.tool_tier("t_axe_"),
                 g.tool_tier("t_pick_"),
+                lord as f32,
             ]
         }
 

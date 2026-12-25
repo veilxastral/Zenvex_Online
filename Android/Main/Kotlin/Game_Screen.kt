@@ -188,6 +188,8 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
         }
     }
     // öğretici: harita, yetenek ağacı ve posta açılınca ilgili adım ilerler
+    // pencere açıkken hikâye sahnesi bekler, kapanınca başlar
+    LaunchedEffect(overlay == Overlay.None) { GameSession.cmdNoSave("scene", "do" to "busy", "on" to (overlay != Overlay.None)) }
     LaunchedEffect(overlay) {
         when (overlay) {
             Overlay.Map -> Tut.ping("map")
@@ -274,7 +276,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.Craft -> CraftScreen(close)
             Overlay.CraftBench -> CraftScreen(close, bench = true)
             Overlay.Merchant -> MerchantScreen(close) { overlay = Overlay.Shop }
-            Overlay.Quests -> QuestsScreen(close)
+            Overlay.Quests -> QuestsScreen(close, inGame = true)
             Overlay.Pass -> PassScreen(close)
             // Elmas Sandığı henüz kapalı: hiçbir yoldan açılmaz (ekran kodda duruyor; açılınca bu satır CrateScreen(close) olur)
             Overlay.Crate -> LaunchedEffect(Unit) { Toaster.show("Koleksiyon Eşyaları Çok Yakında Geliyor"); close() }
@@ -1123,20 +1125,25 @@ internal fun MerchantView(data: JSONObject, tab: Int, setTab: (Int) -> Unit, bac
 
 // =========================================================================== görevler
 @Composable
-fun QuestsScreen(back: () -> Unit) {
+fun QuestsScreen(back: () -> Unit, inGame: Boolean = false) {
     val q = remember { GameSession.ui("quests") }
-    QuestsView(q, back)
+    QuestsView(q, back, inGame)
 }
 
 @Composable
-internal fun QuestsView(q: JSONObject, back: () -> Unit) {
+internal fun QuestsView(q: JSONObject, back: () -> Unit, inGame: Boolean = false) {
     // yenilenme sayacı sunucu saatiyle (Türkiye gece yarısı / Pazartesi)
     var now by remember { mutableLongStateOf(com.zenvex.online.game.Pass.now()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = com.zenvex.online.game.Pass.now() } }
+    var book by remember { mutableStateOf(false) }
     PxFrame("Görevler", "quest", back) {
-        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (book) StoryBook(inGame, back = { book = false }, watch = back)
+        else Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PxPanel(Modifier.weight(1.2f).fillMaxHeight(), pad = 10.dp) {
-                PT("Hikâye", 16.sp, Px.Clan)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PT("Hikâye", 16.sp, Px.Clan, Modifier.weight(1f))
+                    PxButton("Hikâye Defteri", color = Px.Panel, height = 34.dp, size = 13.sp) { book = true }
+                }
                 Spacer(Modifier.height(6.dp))
                 val st = q.optJSONArray("story").objs()
                 if (st.isEmpty()) PT("Tüm Görevleri Tamamladın. Efsanesin!", 15.sp, Px.Name)
@@ -1195,6 +1202,50 @@ internal fun QuestsView(q: JSONObject, back: () -> Unit) {
                             }
                         }
                         Spacer(Modifier.height(6.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Hikâye defteri: yedi perdenin ilerlemesi ve görülen sahneler; sahneye dokununca oyunda yeniden oynar */
+@Composable
+private fun StoryBook(playing: Boolean, back: () -> Unit, watch: () -> Unit) {
+    val q = remember { GameSession.ui("scenes") }
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        PxPanel(Modifier.weight(1f).fillMaxHeight(), pad = 10.dp) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                PT("Perdeler", 16.sp, Px.Clan)
+                Spacer(Modifier.height(6.dp))
+                q.optJSONArray("acts").objs().forEachIndexed { i, a ->
+                    val done = a.optInt("done"); val all = a.optInt("all", 1)
+                    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).pxPanel(Px.PanelDark).padding(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            PT("${i + 1}. ", 15.sp, Px.Sub, raw = true)
+                            PT(a.optString("name"), 15.sp, if (done >= all) Px.Name else Px.Text, Modifier.weight(1f))
+                            PT(a.optString("place"), 12.sp, Px.Sub)
+                        }
+                        PxBar(done / all.toFloat(), if (done >= all) Px.GreenHi else Px.Orange, Modifier.fillMaxWidth().padding(top = 4.dp), 9.dp)
+                    }
+                }
+            }
+        }
+        PxPanel(Modifier.weight(1.2f).fillMaxHeight(), pad = 10.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PT("Sahneler", 16.sp, Px.Clan, Modifier.weight(1f))
+                PxButton("Görevlere Dön", color = Px.Panel, height = 34.dp, size = 13.sp) { back() }
+            }
+            PT(if (playing) "Gördüğün Sahneye Dokun, Yeniden İzle" else "Sahneler Oyundayken İzlenir", 11.sp, Px.Sub)
+            Spacer(Modifier.height(6.dp))
+            LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
+                items(q.optJSONArray("list").objs()) { s ->
+                    val seen = s.optBoolean("seen")
+                    Row(Modifier.fillMaxWidth().padding(bottom = 5.dp).pxPanel(Px.PanelDark)
+                        .then(if (seen && playing) Modifier.clickable { GameSession.cmdNoSave("scene", "do" to "watch", "name" to s.optString("id")); watch() } else Modifier)
+                        .heightIn(min = 44.dp).padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        PT(if (seen) s.optString("title") else "Henüz Görülmedi", 14.sp, if (seen) Px.Text else Px.Sub, Modifier.weight(1f))
+                        if (seen) Icon("play", 16.dp, Px.Name)
                     }
                 }
             }

@@ -12,6 +12,8 @@ pub mod world;
 pub mod nature;
 #[path = "Fishing.rs"]
 pub mod fishing;
+#[path = "Boss.rs"]
+pub mod boss;
 #[path = "Scene.rs"]
 pub mod scene;
 #[path = "Data.rs"]
@@ -23,7 +25,7 @@ pub mod story;
 #[path = "Bases.rs"]
 pub mod bases;
 #[path = "Combat.rs"]
-mod combat;
+pub(crate) mod combat;
 #[path = "Vehicles.rs"]
 mod vehicles;
 
@@ -112,6 +114,7 @@ pub fn world_json(g: &Game) -> String {
         "zones": zones,
         "chars": chars,
         // V13 bölge yaratıkları: [kimlik (z/<kimlik> görselleri), ad]
+        "bosses": boss::BOSSES.iter().map(|b| json!([b.name, b.scale, b.color & 0xFFFFFF])).collect::<Vec<_>>(),
         "species": data::SPECIES.iter().map(|s| json!([s.id, s.name])).collect::<Vec<_>>(),
         "city_level": progress::CITY_LEVEL,
         // V12 bölgeler: ad ve dünya pikseli dikdörtgenleri (oyun ekranı bölge dışını karartır, harita bölgeye sınırlanır)

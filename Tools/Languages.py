@@ -32,16 +32,21 @@ SKIP = {
     "Bahasa Indonesia", "العربية", "Authorization", "Bearer {0}", "%.2f Mr", "Zenvex Online", "Zenvex",
     "Material", "Consumable", "Ammo", "Weapon", "Helmet", "Jacket", "Boots", "Bag", "Cloak", "Ring", "Necklace",
     "Pants", "Chest", "Currency", "Tool",
+    # sahne çizelgesinin komutları ve sınama yazıları
+    "%.2f kg", "ateş", "ağaç", "göl", "kişi", "söz", "yürü", "ışık", "eksik sözcük", "sahne adı yok", "sözün süresi yok", "zaman geri gidiyor",
 }
 
 
 def translatable(s: str) -> bool:
     if s.strip() in SKIP:
         return False
+    # sahne kimlikleri: tek sözcük, küçük harf
+    if re.fullmatch(r"[a-zçğıöşü_{}0-9]+", s) and (s.endswith(("_giriş", "_bitiş", "_affı")) or s in ("uyanış", "fısıltı", "arşiv", "arınma", "iyileştir")):
+        return False
     # hile/test komutları ve biçim kalıpları (oyuncuya gösterilmez)
     if re.match(r"^(spawn|item|tp|vehicle|points|level|gold|gem|dog|shot failed)\b", s.strip()) or s.strip() in ("dd.MM HH:mm", "dd.MM.yyyy HH:mm") or s.startswith("bot {0},"):
         return False
-    if s.startswith(("HTTP/1.1", "\"liga\"")) or "zenvex_server" in s or "API_KEY" in s:
+    if s.startswith(("Scenes.txt", "bilinmeyen ", "sayı değil", "HTTP/1.1", "\"liga\"")) or "zenvex_server" in s or "API_KEY" in s:
         return False
     core = re.sub(r"\{\d+\}", "", s).strip()
     letters = re.findall(r"[A-Za-zÇĞİÖŞÜçğıöşü]", core)
@@ -327,6 +332,11 @@ def main():
     for f in glob.glob(os.path.join(ROOT, "Database/Functions/*.ts")):
         found.update(m.group(1) for m in re.finditer(r'error:\s*"([^"]+)"', open(f, encoding="utf-8").read()))
     extra = {x.strip() for x in SERVER_TEXTS.split("\n") if x.strip() and not x.startswith("#")}
+    # oyun içi sahnelerin konuşmaları: "saniye söz kişi süre metin" (kişi "-" ya da "?" ise anlatıcıdır)
+    for line in open(os.path.join(ROOT, "Rust/Core/Scenes.txt"), encoding="utf-8"):
+        said = re.match(r"[\d.]+\s+söz\s+(.+?)\s+[\d.]+\s+(.+)", line)
+        if said:
+            extra.update(t.strip() for t in said.groups() if len(t.strip()) > 1)
     # ilk açılış bilgilendirmesi ve yasal sayfa başlıkları (sayfaların kendisi yalnız Türkçe)
     legal = json.load(open(os.path.join(ROOT, "Android/Main/Assets/Legal_Texts.json"), encoding="utf-8"))
     for line in legal["notice"]:

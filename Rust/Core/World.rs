@@ -254,6 +254,16 @@ pub const LANDMARKS: &[Landmark] = &[
     // 10. seviyenin ilk şehir görevi: banliyödeki kavşak (arena 20-30. seviye merkezde kalıyordu, yeni gelen orada ölüyordu)
     Landmark { id: "suburb_post", name: "Banliyö Kavşağı", tx: 213.5, ty: 97.5, r: 4.0, safe: false },
     Landmark { id: "arena_post", name: "Eski Arena", tx: 238.0, ty: 52.0, r: 4.0, safe: false },
+    // hikâyenin yerleri ve patronların uyandığı açıklıklar
+    Landmark { id: "hollow", name: "Suskun Açıklık", tx: 262.0, ty: 246.0, r: 5.0, safe: false },
+    Landmark { id: "archive", name: "Devlet Arşivi", tx: 229.5, ty: 113.5, r: 5.0, safe: false },
+    Landmark { id: "square", name: "Siren Meydanı", tx: 200.0, ty: 112.0, r: 5.0, safe: false },
+    Landmark { id: "kiln", name: "Kor Ocağı", tx: 486.0, ty: 216.0, r: 5.0, safe: false },
+    Landmark { id: "wreck", name: "Batık Konvoy", tx: 250.0, ty: 482.0, r: 5.0, safe: false },
+    Landmark { id: "mire", name: "Kök Ocağı", tx: 128.0, ty: 500.0, r: 5.0, safe: false },
+    Landmark { id: "sink", name: "Çamur Yatağı", tx: 106.0, ty: 470.0, r: 5.0, safe: false },
+    Landmark { id: "hangar", name: "Demir Hangar", tx: 792.0, ty: 268.0, r: 5.0, safe: false },
+    Landmark { id: "ship", name: "Zenvex Bir", tx: 478.0, ty: 528.0, r: 5.0, safe: false },
     // V15: her bölgenin tek girişi (büyücü, doğuş); eski ara karakollar (derin orman, bataklık, merkez, kuzey kül) kalktı
     Landmark { id: "burnt_post", name: "Kül Karakolu", tx: 452.0, ty: 258.0, r: 6.0, safe: true },
     Landmark { id: "desert_post", name: "Çöl Karakolu", tx: 262.0, ty: 532.0, r: 6.0, safe: true },
@@ -3321,13 +3331,13 @@ pub mod areas {
                 self.titan = (slot, a, x, y);
                 // bu dilimde zaten öldürüldüyse (çıkıp yeniden girdiysek) yeniden doğmaz
                 self.titan_dead = self.progress.titan_killed == slot;
-                self.zombies.retain(|z| !z.boss);
+                self.zombies.retain(|z| !z.boss || z.lord > 0);
                 if !first {
                     self.msg(format!("TİTAN {} bölgesinde uyandı! 15 dakika orada kalacak.", AREAS[a].name));
                 }
             }
             let (_, _, bx, by) = self.titan;
-            let alive = self.zombies.iter().any(|z| z.boss && z.state != crate::game::ZState::Dead);
+            let alive = self.zombies.iter().any(|z| z.boss && z.lord == 0 && z.state != crate::game::ZState::Dead);
             if !alive && !self.titan_dead && (bx - px).hyp(by - py) < 1600.0 {
                 self.spawn_zombie_at(ZKind::Titan, 50, bx, by);
                 self.events.push(crate::game::Event::Boss { name: "TİTAN".into() });

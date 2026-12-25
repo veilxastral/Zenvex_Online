@@ -388,6 +388,10 @@ pub struct Progress {
     pub fish: crate::fishing::FishBook,
     /// görülen oyun içi sahneler (scene::ALBUM adları)
     pub scenes: Vec<String>,
+    /// yenilen patronlar ve son yenildikleri gün
+    pub bosses: Vec<(String, u32)>,
+    /// hikâyede verilen kararlar: (konu, seçim)
+    pub choices: Vec<(String, u8)>,
     /// V9: etkinlik puanı sayaçları (istemci farkları sunucuya yollar)
     pub ev: EventStats,
     /// V15: son kayıttaki konum (dünya pikseli); oyuna yeniden girince (uygulama kapanıp açılsa da) buradan devam edilir
@@ -567,6 +571,8 @@ impl Default for Progress {
             caravan_bought: Vec::new(),
             fish: Default::default(),
             scenes: Vec::new(),
+            bosses: Vec::new(),
+            choices: Vec::new(),
             ev: EventStats::default(),
             last_pos: None,
         };
@@ -2069,6 +2075,7 @@ pub(crate) mod training {
                 self.player.hp = self.progress.max_hp();
                 self.msg("Bomba üssü yerle bir etti. Şehirde uyandın; Komutan Diana'ya rapor ver.");
                 self.story_event(crate::story::Ev::Train);
+                self.queue_scene("bomba");
             }
         }
     }
