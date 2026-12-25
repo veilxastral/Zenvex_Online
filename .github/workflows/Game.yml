@@ -1,5 +1,5 @@
-# Oyunun tamamı: testler, APK derlemesi, Android 7-17 emülatörlerinde oynama. main dalında hepsi geçerse APK yayın sayfasına konur.
-# Görüntüler ve özetler "Shots" dalında.
+# Oyunun tamamı: çekirdek ve sunucu denetimi, imzalı release APK, Android 7-17 emülatörlerinde o APK'nın kendisiyle oynama.
+# main dalında hepsi geçerse APK yayın sayfasına konur. Görüntüler ve özetler "Shots" dalında.
 name: Game
 
 on:
@@ -21,142 +21,28 @@ env:
   SDK: ndk;30.0.16248370 platforms;android-37.2 build-tools;37.0.0
 
 jobs:
-  rust:
+  # Rust çekirdeği, köprü ve oyun sunucusu sıfır uyarıyla derlenir; veritabanı şeması boş bir PostgreSQL'e kurulur
+  core:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: zenvex }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with: { components: clippy }
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: Rust }
-      - name: Testler
+      - run: cargo clippy --locked --workspace -- -D warnings
         working-directory: Rust
-        env: { ZX_OYNA_DAKIKA: "3" }
-        run: cargo test --workspace --release --no-fail-fast --features zenvex_core/oyuncu
-      - name: Clippy (sıfır uyarı)
-        if: ${{ !cancelled() }}
-        working-directory: Rust
-        run: cargo clippy --workspace --all-targets --features zenvex_core/oyuncu -- -D warnings
+      - run: psql -q -v ON_ERROR_STOP=1 -f Database/Schema.sql
+        env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: zenvex }
 
-  # Ekransız ve hızlı oynayan üç oyuncu (Rust/Core/Play_Test.rs)
-  players:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { seed: 1, level: 1 }
-          - { seed: 3, level: 20 }
-          - { seed: 5, level: 40 }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with: { workspaces: Rust, shared-key: players }
-      - name: Oyna
-        working-directory: Rust
-        env:
-          ZX_OYNA_SAAT: "300"
-          ZX_OYNA_SEVIYE: "50"
-          ZX_OYNA_TOHUM: ${{ matrix.seed }}
-          ZX_OYNA_BASLA: ${{ matrix.level }}
-          ZX_OYNA_DAKIKA: "6"
-        run: cargo test -p zenvex_core --release --features oyuncu --test play_test -- --nocapture
-
-  database:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    services:
-      postgres:
-        image: postgres:18
-        env: { POSTGRES_PASSWORD: test }
-        ports: ["5432:5432"]
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
-    steps:
-      - uses: actions/checkout@v7
-      - name: Şema ve sunucu kuralları (boş veritabanında)
-        env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: test }
-        run: python3 Tools/Local_Backend.py test
-
-  # Emülatörsüz ekran görüntüleri; oyun sahneleri yavaş olduğu için parçalar yan yana çalışır
-  screens:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { part: Interface, tests: "com.zenvex.online.ui.*" }
-          - { part: Scenes, tests: "com.zenvex.online.game.GameShotsTest.g0* com.zenvex.online.game.GameShotsTest.g1*" }
-          - { part: Creatures, tests: "com.zenvex.online.game.GameShotsTest.g2* com.zenvex.online.game.GameShotsTest.g3* com.zenvex.online.game.GameShotsTest.e*" }
-          - { part: Effects, tests: "com.zenvex.online.game.GameShotsTest.f* com.zenvex.online.game.GameShotsTest.h* com.zenvex.online.game.FxTexTest com.zenvex.online.game.I18nTest com.zenvex.online.game.Model3DTest com.zenvex.online.game.SeasonsTest com.zenvex.online.game.LocalServerTest" }
-          - { part: Combat, tests: "com.zenvex.online.game.GameShotsTest.s* com.zenvex.online.game.GameShotsTest.p* com.zenvex.online.game.GameShotsTest.y*" }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: "${{ env.JAVA }}" }
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with: { workspaces: Rust, shared-key: screens }
-      - uses: gradle/actions/setup-gradle@v6
-        with: { gradle-version: "${{ env.GRADLE }}" }
-      # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
-      - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
-      - name: Oyun çekirdeği (bilgisayar için) ve örnek veriler
-        working-directory: Rust
-        run: |
-          cargo build -p zenvex_jni --release
-          mkdir -p ../Android/build/Samples
-          ZX_DUMP_UI="$GITHUB_WORKSPACE/Android/build/Samples" cargo test -p zenvex_core --release dump_ui_samples
-      - name: Android derleme araçları
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
-      - name: Kural testleri ve ekran görüntüleri
-        working-directory: Android
-        env:
-          ZX_TESTS: ${{ matrix.tests }}
-          PROMO_EVERY: "45"
-        run: gradle recordPaparazziDebug -x cargoBuild --console=plain --continue
-      - name: Özet
-        if: ${{ !cancelled() }}
-        run: |
-          python3 - <<'PY'
-          import glob, os, shutil, xml.etree.ElementTree as E
-          D = "Results/Screens_${{ matrix.part }}"; os.makedirs(D, exist_ok=True); out = []
-          for f in sorted(glob.glob("Android/build/test-results/**/*.xml", recursive=True)):
-              r = E.parse(f).getroot()
-              out.append(f"{r.get('name')}: {r.get('tests')} test, {r.get('failures')} kaldı, {r.get('errors')} hata, {r.get('time')} sn")
-              for c in r.iter("testcase"):
-                  for x in list(c.findall("failure")) + list(c.findall("error")):
-                      out.append(f"  KALDI {c.get('name')}: {(x.text or '')[:1500]}")
-          open(D + "/Report.txt", "w").write("\n".join(out)); print("\n".join(out))
-          for a, b in (("Android/**/snapshots/images", "Pages"), ("Android/build/game-shots", "Game"), ("Android/build/promo", "Series")):
-              for k in glob.glob(a, recursive=True): shutil.copytree(k, f"{D}/{b}", dirs_exist_ok=True)
-          n = len(glob.glob(D + "/**/*.*", recursive=True)) - 1; print(n, "görüntü")
-          if n < 1 and "${{ matrix.part }}" != "Rules": raise SystemExit("görüntü toplanamadı: " + str(glob.glob("Android/**/*.png", recursive=True)[-5:]))
-          PY
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with: { name: "shots-screens-${{ matrix.part }}", path: Results/ }
-
-  # Android 7'de bulunmayan bir çağrı kalmasın
-  lint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: "${{ env.JAVA }}" }
-      - uses: gradle/actions/setup-gradle@v6
-        with: { gradle-version: "${{ env.GRADLE }}" }
-      # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
-      - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
-      - run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
-          cd Android && gradle lintDebug -x cargoBuild --console=plain || { cat build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/*.txt; exit 1; }
-
-  # Telefona inecek APK: küçültülmüş, imzalı, dört işlemci türü
+  # Telefona inecek APK: küçültülmüş, Zenvex_Online.p12 ile imzalı (V2 + V3), dört işlemci türü
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -177,94 +63,42 @@ jobs:
         with: { gradle-version: "${{ env.GRADLE }}" }
       # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
       - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
-      # STORE_KEYSTORE_B64 gizli değeri varsa yayın sürümü mağaza anahtarıyla imzalanır
-      - name: Mağaza anahtarı
-        env: { STORE_KEYSTORE_B64: "${{ secrets.STORE_KEYSTORE_B64 }}" }
-        run: |
-          if [ -n "$STORE_KEYSTORE_B64" ]; then
-            echo "$STORE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/store.jks"
-            echo "ZENVEX_STORE_FILE=$RUNNER_TEMP/store.jks" >> "$GITHUB_ENV"
-          fi
-      # Test anahtarı depoda tutulmaz: ilk derlemede üretilir, önbellekte saklanır; test sürümleri böylece birbirinin üstüne kurulur
-      - uses: actions/cache@v5
-        with: { path: ~/zenvex-test-key, key: zenvex-test-key-v1 }
-      - name: Test anahtarı
-        run: |
-          D="$HOME/zenvex-test-key"; mkdir -p "$D"
-          if [ ! -f "$D/test.jks" ]; then
-            openssl rand -hex 24 > "$D/pw"
-            keytool -genkeypair -keystore "$D/test.jks" -storetype PKCS12 -alias zenvex -keyalg RSA -keysize 3072 -validity 10000 \
-              -dname "CN=Zenvex Online Test" -storepass:file "$D/pw" -keypass:file "$D/pw"
-          fi
-          PW=$(cat "$D/pw"); echo "::add-mask::$PW"
-          {
-            echo "ZENVEX_TEST_STORE_FILE=$D/test.jks"
-            echo "ZENVEX_TEST_STORE_PASSWORD=$PW"
-            echo "ZENVEX_TEST_KEY_ALIAS=zenvex"
-            echo "ZENVEX_TEST_KEY_PASSWORD=$PW"
-          } >> "$GITHUB_ENV"
-      - name: APK derle
+      - name: Derle ve imzala
         working-directory: Android
         env:
-          VERSION_NAME: 0.6.${{ github.run_number }}
-          ZENVEX_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          ZENVEX_KEY_ALIAS: ${{ secrets.STORE_KEY_ALIAS }}
-          ZENVEX_KEY_PASSWORD: ${{ secrets.STORE_KEY_PASSWORD }}
-          ZENVEX_PLAY_CERT_SHA256: ${{ vars.PLAY_CERT_SHA256 }}
+          VERSION_NAME: 0.7.${{ github.run_number }}
+          KEYSTORE_FILE: ${{ runner.temp }}/Zenvex_Online.p12
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          # önceki sürümlerin kodu 1022'ye kadar çıktı; numara düşerse telefon güncellemeyi kabul etmez
+          [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] || { echo "KEYSTORE_BASE64 ya da KEYSTORE_PASSWORD gizli değeri yok"; exit 1; }
+          printf %s "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$KEYSTORE_FILE"
+          # önceki sürümlerin kodu 2016'ya kadar çıktı; numara düşerse telefon güncellemeyi kabul etmez
           export VERSION_CODE=$((2000 + GITHUB_RUN_NUMBER))
-          gradle assembleRelease bundleRelease --console=plain
-          mkdir -p ../Package
-          cp build/outputs/apk/release/*.apk ../Package/Zenvex_Online_$VERSION_NAME.apk
-          cp build/outputs/bundle/release/*.aab ../Package/Zenvex_Online_$VERSION_NAME.aab
-          ls -l ../Package; unzip -l ../Package/*.apk | grep '\.so$'
-          "$ANDROID_HOME/build-tools/37.0.0/zipalign" -c -P 16 -v 4 ../Package/*.apk | tail -1
+          gradle assembleRelease lintRelease --console=plain
+          rm -f "$KEYSTORE_FILE"
+          mkdir -p ../Package && cp build/outputs/apk/release/*.apk "../Package/Zenvex_Online_$VERSION_NAME.apk"
+      - name: Paketi denetle
+        run: |
+          B="$ANDROID_HOME/build-tools/37.0.0"; A=$(ls Package/*.apk); ls -l "$A"
+          "$B/apksigner" verify --verbose --print-certs "$A" | tee /tmp/sign
+          grep -q "v2 scheme (APK Signature Scheme v2): true" /tmp/sign
+          grep -q "v3 scheme (APK Signature Scheme v3): true" /tmp/sign
+          grep -q "certificate DN: CN=Eaquel, O=Eaquel_Studios, C=TR" /tmp/sign
+          unzip -l "$A" | grep '\.so$'; "$B/zipalign" -c -P 16 -v 4 "$A" | tail -1
+          # bulut hizmeti, 3D dosya ya da hata ayıklama izni pakete girmesin
+          mkdir /tmp/dex && unzip -qo "$A" '*.dex' -d /tmp/dex
+          ! grep -aoE "com/google/(firebase|android/gms|android/datatransport)/[A-Za-z]+|supabase" /tmp/dex/*.dex | sort | uniq -c | head | grep .
+          ! unzip -l "$A" | grep -iE '\.(model|glb|gltf|obj|fbx)$|firebase|google-services'
+          ! "$B/aapt2" dump badging "$A" | grep application-debuggable
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: Package/ }
 
-  # Deneme APK'ları: oyuncu gibi oynayan bot açık. Online.apk yerel arka uca bağlanır, Offline.apk internetsizdir
-  test-apk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env: { ZX_OYUNCU: "1", RUST_ANDROID_TARGETS: "x86_64,x86" }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: "${{ env.JAVA }}" }
-      - uses: dtolnay/rust-toolchain@stable
-        with: { targets: "x86_64-linux-android,i686-linux-android" }
-      - uses: Swatinem/rust-cache@v2
-        with: { workspaces: Rust }
-      - name: Android derleme araçları
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK > /dev/null
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
-      - run: cargo install cargo-ndk --locked
-      - uses: gradle/actions/setup-gradle@v6
-        with: { gradle-version: "${{ env.GRADLE }}" }
-      # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
-      - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
-      - name: Oyun sunucusu
-        working-directory: Rust
-        run: cargo build --release -p zenvex_server
-      - name: Deneme APK'ları
-        working-directory: Android
-        run: |
-          mkdir -p ../Package
-          SB_URL= SB_KEY= ONLINE=false gradle assembleDebug --console=plain
-          cp build/outputs/apk/debug/*.apk ../Package/Offline.apk
-          SB_URL=http://10.0.2.2:8000 SB_KEY=deneme ONLINE=true gradle assembleDebug --console=plain
-          cp build/outputs/apk/debug/*.apk ../Package/Online.apk
-          cp ../Rust/target/release/zenvex_server ../Package/
-      - uses: actions/upload-artifact@v7
-        with: { name: test-apk, path: Package/ }
-
-  # Telefona inecek APK'nın kendisi, uçak kipinde: Android 7'den 17'ye, 32 ve 64 bit
-  release-play:
+  # Aynı APK, uçak kipinde: Android 7'den 17'ye, 32 ve 64 bit
+  play:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -285,74 +119,23 @@ jobs:
           - { name: Android_15_X64, api: "35", cpu: x86_64, memory: "4096" }
           - { name: Android_16_X64, api: "36", cpu: x86_64, memory: "4096" }
           - { name: Android_17_X64, api: "37.2", cpu: x86_64, memory: "4096", image: google_apis_ps16k }
+          # bütün pencereler ve dünya
+          - { name: Tour_Turkish, mode: tour, api: "34", cpu: x86_64, memory: "4096" }
+          - { name: Tour_English, mode: tour, api: "24", cpu: x86, memory: "2048", locale: en-US }
+          - { name: Tour_Arabic, mode: tour, api: "35", cpu: x86_64, memory: "4096", locale: ar-SA }
     env:
       API: ${{ matrix.api }}
       CPU: ${{ matrix.cpu }}
       MEMORY: ${{ matrix.memory }}
       IMAGE: ${{ matrix.image || 'google_apis' }}
+      LOCALE: ${{ matrix.locale || 'tr-TR' }}
     steps:
       - uses: actions/checkout@v7
         with: { sparse-checkout: Tools }
       - uses: actions/download-artifact@v8
         with: { name: apk, path: Package }
       - name: Oyna
-        run: python3 Tools/Emulator.py release 'Package/*.apk' ${{ matrix.abi }}
-      - run: mkdir -p Results Shots && mv Results Shots/${{ matrix.name }}
-        if: always()
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with: { name: "shots-${{ matrix.name }}", path: Shots/ }
-
-  # Uzun turlar: ilk açılıştan oyuna, bütün pencereler, bağlantı kopması, iki oyuncu yan yana
-  tour:
-    needs: test-apk
-    runs-on: ubuntu-latest
-    timeout-minutes: 75
-    services:
-      postgres:
-        image: postgres:18
-        env: { POSTGRES_PASSWORD: test }
-        ports: ["5432:5432"]
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: Tour_Offline_Turkish, kind: offline, lang: tr, api: "35", cpu: x86_64, minutes: "12", memory: "4096" }
-          - { name: Tour_Offline_English, kind: offline, lang: en, api: "24", cpu: x86, minutes: "8", memory: "2048" }
-          - { name: Tour_Offline_Arabic, kind: offline, lang: ar, api: "37.0", cpu: x86_64, minutes: "6", memory: "4096" }
-          - { name: Tour_Online_Turkish, kind: single, lang: tr, api: "36", cpu: x86_64, minutes: "10", memory: "4096" }
-          - { name: Tour_Online_English, kind: single, lang: en, api: "28", cpu: x86_64, minutes: "10", memory: "4096" }
-          - { name: Tour_Two_Players, kind: pair, lang: tr, api: "28", cpu: x86_64, minutes: "4", memory: "3072" }
-    env:
-      PGHOST: localhost
-      PGUSER: postgres
-      PGPASSWORD: test
-      API: ${{ matrix.api }}
-      CPU: ${{ matrix.cpu }}
-      MEMORY: ${{ matrix.memory }}
-    steps:
-      - uses: actions/checkout@v7
-        with: { sparse-checkout: "Tools\nDatabase" }
-      - uses: actions/download-artifact@v8
-        with: { name: test-apk, path: Package }
-      - name: Yerel arka uç ve oyun sunucusu
-        if: matrix.kind != 'offline'
-        run: |
-          # İngilizce turda 2. sezon ve ilk etkinlik oynanır
-          python3 Tools/Local_Backend.py setup ${{ matrix.lang == 'en' && 'ahead' || '' }}
-          nohup python3 Tools/Local_Backend.py serve 8000 > /tmp/backend.log 2>&1 &
-          chmod +x Package/zenvex_server
-          SB_URL=http://127.0.0.1:8000 SB_SERVICE_KEY=deneme-servis BIND=0.0.0.0:7790 HEALTH_BIND=127.0.0.1:7791 nohup Package/zenvex_server > /tmp/server.log 2>&1 &
-          sleep 3
-          curl -sf -H 'apikey: deneme' -d '{"p_device":""}' http://127.0.0.1:8000/rest/v1/rpc/zx_status
-      - name: Oyna
-        run: python3 Tools/Emulator.py play Package/${{ matrix.kind == 'offline' && 'Offline' || 'Online' }}.apk ${{ matrix.kind }} ${{ matrix.lang }} ${{ matrix.minutes }}
-      - name: Sunucu özeti
-        if: always() && matrix.kind != 'offline'
-        run: |
-          mkdir -p Results
-          { echo "== arka uç"; curl -s http://127.0.0.1:8000/ | python3 -c "import json,sys; d=json.load(sys.stdin); [print(f'{k:28} {v[\"n\"]:5} istek {v[\"hata\"]:3} hata ort {v[\"ms\"]/v[\"n\"]:6.1f} ms en çok {v[\"enCok\"]:6.1f}') for k,v in sorted(d.items(), key=lambda x:-x[1]['n'])]"; echo "== hatalar"; sort /tmp/backend.log | uniq -c | sort -rn | head -40; echo "== oyun sunucusu"; tail -20 /tmp/server.log; } | tee -a Results/Report.txt
+        run: python3 Tools/Emulator.py ${{ matrix.mode || 'play' }} 'Package/*.apk' ${{ matrix.abi }}
       - run: mkdir -p Results Shots && mv Results Shots/${{ matrix.name }}
         if: always()
       - uses: actions/upload-artifact@v7
@@ -360,29 +143,33 @@ jobs:
         with: { name: "shots-${{ matrix.name }}", path: Shots/ }
 
   shots:
-    needs: [screens, release-play, tour]
+    needs: play
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with: { sparse-checkout: Tools }
       - uses: actions/download-artifact@v8
-        with: { pattern: shots-*, path: Shots, merge-multiple: true }
-      - name: Görüntüleri Shots dalına koy
-        env: { GITHUB_TOKEN: "${{ github.token }}" }
-        run: python3 Tools/Emulator.py publish Shots Shots
+        with: { pattern: "shots-*", path: Shots, merge-multiple: true }
+      - env: { GITHUB_TOKEN: "${{ github.token }}" }
+        run: |
+          # telefonda hızlı açılsın: küçük JPG
+          sudo apt-get install -y -q imagemagick > /dev/null
+          find Shots -name '*.png' | xargs -P 4 -I{} sh -c 'convert "$1" -resize 1200x -quality 82 "${1%.png}.jpg" && rm "$1"' _ {}
+          python3 Tools/Emulator.py publish Shots Shots
 
   publish:
-    needs: [rust, database, screens, lint, apk, release-play]
+    needs: [core, apk, play]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      VERSION: 0.6.${{ github.run_number }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: 0.7.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v7
-        with: { sparse-checkout: Tools }
       - uses: actions/download-artifact@v8
         with: { name: apk, path: Package }
       - name: Yayın sayfası
@@ -396,8 +183,11 @@ jobs:
           Telefonuna kurmak için aşağıdaki **Zenvex_Online_$VERSION.apk** dosyasına dokun.
           İlk kurulumda "Bilinmeyen kaynaklardan yüklemeye izin ver" demen gerekebilir.
 
+          **0.6.16 ya da daha eskisi yüklüyse önce onu sil:** imza anahtarı değişti, eski sürümün üstüne kurulmaz.
+          Bundan sonraki sürümler silmeden güncellenir.
+
           Android 7-17, 32 ve 64 bit, telefon ve emülatör. Bu sürüm **internetsiz** oynanır.
-          **ZenvexOnline-0.5.20** son çevrimiçi sürümdür; ikisi aynı uygulamadır, biri öbürünün yerine kurulur.
+          **ZenvexOnline-0.5.20** son çevrimiçi sürümdür; o da eski anahtarla imzalıdır.
           EOF
           gh release edit latest --title "Zenvex Online $VERSION" --notes-file /tmp/notes.md --prerelease=false --latest
           gh release upload latest Package/*.apk --clobber

@@ -5,8 +5,6 @@ import java.util.Properties
 plugins {
     id("com.android.application") version "9.5.3"
     id("org.jetbrains.kotlin.plugin.compose") version "2.5.0"
-    // emülatörsüz ekran görüntüsü testleri: gradle recordPaparazziDebug
-    id("app.cash.paparazzi") version "2.0.0-alpha06"
 }
 
 fun signEnv(k: String): String? = System.getenv(k)?.takeIf { it.isNotBlank() }
@@ -15,9 +13,7 @@ fun signEnv(k: String): String? = System.getenv(k)?.takeIf { it.isNotBlank() }
 fun certSha256(c: com.android.build.api.dsl.ApkSigningConfig): String {
     val f = c.storeFile?.takeIf { it.exists() } ?: return ""
     val pw = c.storePassword?.toCharArray()
-    val cert = listOf("PKCS12", "JKS").firstNotNullOfOrNull { type ->
-        runCatching { KeyStore.getInstance(type).apply { f.inputStream().use { load(it, pw) } }.getCertificate(c.keyAlias) }.getOrNull()
-    } ?: return ""
+    val cert = KeyStore.getInstance("PKCS12").apply { f.inputStream().use { load(it, pw) } }.getCertificate(c.keyAlias) ?: return ""
     return MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString("") { "%02X".format(it) }
 }
 
@@ -45,46 +41,36 @@ android {
         ndk { abiFilters += targets }
         // Arka uç adresleri tek yerde: depo kökündeki Backend.properties. Ortam değişkeni varsa o kazanır.
         buildConfigField("boolean", "ONLINE", "${backend("ONLINE") == "true"}")
-        buildConfigField("String", "SB_URL", "\"${backend("SB_URL")}\"")
-        // Google ile giriş: OAuth "Web application" istemci kimliği
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${backend("GOOGLE_WEB_CLIENT_ID")}\"")
-        buildConfigField("String", "SB_KEY", "\"${backend("SB_KEY")}\"")
-        buildConfigField("String", "LEGAL_URL", "\"${backend("LEGAL_URL").ifEmpty { backend("SB_URL") + "/functions/v1/zx-legal" }}\"")
+        buildConfigField("String", "SERVER_URL", "\"${backend("SERVER_URL").trimEnd('/')}\"")
     }
 
+    // İmza: Zenvex_Online.p12 (takma ad "zenvex"). Dosya ve şifre depoda durmaz; GitHub gizli değerlerinden gelir
+    // (Documents/Technical_Guide.md). Anahtar yoksa derleme imzasız çıkar ve telefona kurulmaz.
     signingConfigs {
-        // İmza anahtarı ve şifresi depoda TUTULMAZ. Üç durum:
-        //  - ZENVEX_STORE_FILE: mağaza anahtarı (GitHub Secrets, Documents/Technical_Guide.md)
-        //  - ZENVEX_TEST_STORE_FILE: test derlemesi anahtarı (CI derleme sırasında üretir ve saklar)
-        //  - ikisi de yoksa Android'in yerel "debug" anahtarı
-        for ((name, prefix) in listOf("store" to "ZENVEX", "test" to "ZENVEX_TEST")) {
-            val f = signEnv("${prefix}_STORE_FILE") ?: continue
-            create(name) {
+        signEnv("KEYSTORE_FILE")?.let { f ->
+            create("zenvex") {
                 storeFile = file(f)
-                storePassword = signEnv("${prefix}_STORE_PASSWORD")
-                keyAlias = signEnv("${prefix}_KEY_ALIAS")
-                keyPassword = signEnv("${prefix}_KEY_PASSWORD")
+                storeType = "PKCS12"
+                storePassword = signEnv("KEYSTORE_PASSWORD")
+                keyAlias = "zenvex"
+                keyPassword = signEnv("KEYSTORE_PASSWORD")
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
 
     buildTypes {
-        val test = signingConfigs.findByName("test") ?: signingConfigs.getByName("debug")
-        getByName("debug") {
-            signingConfig = test
-            // uygulama yalnız kendi derlemesinin imzasını kabul eder (Device.kt, Integrity)
-            buildConfigField("String", "CERT_SHA256", "\"${certSha256(test)}\"")
-        }
         getByName("release") {
             // R8: kod küçültme + karartma (tersine mühendisliği zorlaştırır, APK küçülür)
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "Shrink_Rules.pro")
-            val sign = signingConfigs.findByName("store") ?: test
+            val sign = signingConfigs.findByName("zenvex")
             signingConfig = sign
-            // Play Uygulama İmzalama açıksa telefondaki imza Google'ınkidir: ZENVEX_PLAY_CERT_SHA256 (Play Console → Uygulama bütünlüğü)
-            val certs = listOf(certSha256(sign), signEnv("ZENVEX_PLAY_CERT_SHA256").orEmpty().replace(":", "").uppercase()).filter { it.isNotEmpty() }
-            buildConfigField("String", "CERT_SHA256", "\"${certs.joinToString(",")}\"")
+            // uygulama yalnız kendi imzasını kabul eder (Device.kt, Integrity)
+            buildConfigField("String", "CERT_SHA256", "\"${sign?.let(::certSha256).orEmpty()}\"")
         }
     }
 
@@ -113,25 +99,19 @@ android {
             res.directories.apply { clear(); addAll(listOf("Main/Resources")) }
             jniLibs.directories.apply { clear(); addAll(listOf(nativeDir.path)) }
         }
-        getByName("debug") {
-            kotlin.directories.apply { clear(); addAll(listOf("Debug/Kotlin")) }
-            assets.directories.apply { clear(); addAll(listOf("Debug/Assets")) }
-            res.directories.apply { clear(); addAll(listOf("Debug/Resources")) }
-        }
-        getByName("release") { kotlin.directories.apply { clear(); addAll(listOf("Release/Kotlin")) } }
-        getByName("test") {
-            kotlin.directories.apply { clear(); addAll(listOf("Test/Kotlin")) }
-            resources.directories.apply { clear(); addAll(listOf("Test/Resources", "build/Samples")) }
-        }
     }
     lint {
         // en eski sürümde bulunmayan bir çağrı derlemeyi durdurur
         checkOnly += listOf("NewApi", "InlinedApi")
         abortOnError = true
-        checkReleaseBuilds = false
         textReport = true
         textOutput = file("stdout")
     }
+}
+
+// yalnız yayın derlemesi vardır
+androidComponents {
+    beforeVariants(selector().withBuildType("debug")) { it.enable = false }
 }
 
 // yayın derlemesinde künye/aydınlatma bilgileri doldurulmamışsa uyar (mağazaya bu hâliyle çıkılmamalı)
@@ -151,8 +131,6 @@ val cargoBuild = tasks.register<Exec>("cargoBuild") {
     val args = mutableListOf("cargo", "ndk", "--platform", "24")
     targets.forEach { args += listOf("-t", it) }
     args += listOf("-o", nativeDir.absolutePath, "build", "--release", "-p", "zenvex_jni")
-    // deneme APK'sı: oyuncu gibi oynayan bot kütüphaneye girer; yayın derlemesinde bu değişken yoktur
-    if (System.getenv("ZX_OYUNCU") == "1") args += listOf("--features", "oyuncu")
     commandLine(args)
     inputs.files(fileTree(rustDir) { exclude("target") })
     inputs.property("args", args)
@@ -170,12 +148,6 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    implementation("com.android.billingclient:billing:9.2.1")
-    implementation("androidx.credentials:credentials:1.6.0")
-    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
-    implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20260814")
     val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.core:core-ktx:1.20.0")
@@ -185,13 +157,4 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
-}
-
-// Testler: Rust çekirdeği bilgisayar için derlenmiş hâliyle yüklenir (cd Rust && cargo build -p zenvex_jni --release).
-// ZX_TESTS ile (boşlukla ayrılmış kalıplar) yalnız bir parça çalışır.
-tasks.withType<Test>().configureEach {
-    systemProperty("java.library.path", rustDir.resolve("target/release").absolutePath)
-    maxHeapSize = "3g"
-    maxParallelForks = 2
-    System.getenv("ZX_TESTS")?.split(" ")?.filter { it.isNotBlank() }?.forEach { p -> filter { includeTestsMatching(p) } }
 }

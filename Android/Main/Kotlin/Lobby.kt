@@ -75,8 +75,6 @@ import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 
-val HERO_IDS = listOf("kaan", "nova", "rady", "elif")
-val HERO_COLORS = listOf(Color(0xFFFF7A4A), Color(0xFF4AD8FF), Color(0xFFB277FF), Color(0xFF5BE38A))
 
 fun fmt(n: Int): String = com.zenvex.online.game.I18n.num(n.toLong())
 
@@ -147,8 +145,8 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int) {
         // ---- sağ alt: sürüm (7 dokunuş → geliştirici menüsü)
         PT(appVersion(), 13.sp, Px.Sub, Modifier.align(Alignment.BottomEnd).padding(10.dp)
             .clickable(remember { MutableInteractionSource() }, null) {
-                devTaps++
-                if (devTaps >= 7) { devTaps = 0; dialog = "dev" } else if (devTaps >= 4) Toaster.show("Geliştirici menüsüne ${7 - devTaps} dokunuş")
+                if (Mode.online) devTaps++
+                if (devTaps >= 7) { devTaps = 0; dialog = "dev" } else if (devTaps >= 4) Toaster.show("Yönetici paneline ${7 - devTaps} dokunuş")
             })
 
         when (dialog) {
@@ -166,33 +164,8 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int) {
 
 @Composable
 internal fun HeroSprite(sel: Int, dir: Int, t: Float, unlocked: Boolean, actor: String = "lobby", weapon: String = "") {
-    // 3B vitrin (modeller yüklendiyse); kilit simgesi üstte
     Box(Modifier.fillMaxSize()) {
-        if (Hero3DView(actor, sel, dir, t, unlocked, weapon, Modifier.fillMaxSize().padding(bottom = 26.dp))) {
-            if (!unlocked) Icon("lock", 44.dp, Color.White.copy(alpha = 0.85f), Modifier.align(Alignment.Center))
-            return@Box
-        }
-        HeroSpritePixel(sel, dir, t, unlocked)
-    }
-}
-
-@Composable
-private fun HeroSpritePixel(sel: Int, dir: Int, t: Float, unlocked: Boolean) {
-    val ctx = LocalContext.current
-    val frame = ((t * 6f).toInt()) % 6
-    val key = "l/${HERO_IDS[sel]}/0_$frame"  // tek görünüm; sağa bakış aynalanır
-    val flip = dir in 1..3
-    val img = remember(key) { SpriteCache.get(ctx, key) ?: SpriteCache.get(ctx, "l/${HERO_IDS[sel]}/0_0") }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawOval(Color(0x66000000), androidx.compose.ui.geometry.Offset(size.width * 0.32f, size.height * 0.8f),
-                androidx.compose.ui.geometry.Size(size.width * 0.36f, size.height * 0.08f))
-        }
-        if (img != null) {
-            val dark = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToScale(0.12f, 0.12f, 0.15f, 1f) }) }
-            Image(img, null, Modifier.fillMaxSize().padding(bottom = 26.dp).graphicsLayer { scaleX = if (flip) -1f else 1f },
-                filterQuality = FilterQuality.None, colorFilter = if (unlocked) null else dark)
-        }
+        HeroView(actor, sel, dir, t, unlocked, weapon, Modifier.fillMaxSize().padding(bottom = 26.dp))
         if (!unlocked) Icon("lock", 44.dp, Color.White.copy(alpha = 0.85f), Modifier.align(Alignment.Center))
     }
 }
@@ -262,7 +235,7 @@ fun AccountDialog(first: Boolean = false, close: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf("") }
     var newKey by remember { mutableStateOf("") }
-    // Kullanım Şartları onayı: hesap açmadan, Google ile ya da ID ile girmeden önce zorunlu
+    // Kullanım Şartları onayı: hesap açmadan ya da ID ile girmeden önce zorunlu
     var terms by remember { mutableStateOf(false) }
     val needTerms = { if (!terms) err = "Devam etmek için Kullanım Şartları'nı onayla"; terms }
     val ctx = LocalContext.current
@@ -289,24 +262,9 @@ fun AccountDialog(first: Boolean = false, close: () -> Unit) {
                 return@PxPanel
             }
             // V19: yatay telefonda (360 dp yükseklik) tek sütun sığmıyordu, Giriş Yap ve Kapat ekranın altına kayıyordu:
-            // iki sütun — solda Google, sekmeler ve bilgi; sağda alanlar ve düğme
+            // iki sütun — solda sekmeler ve bilgi; sağda alanlar ve düğme
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.weight(1f)) {
-                    // Google ile tek dokunuşla giriş (yoksa hesap açılır)
-                    PxButton(if (busy) "Bekle…" else "Google ile devam et", Modifier.fillMaxWidth(), Color(0xFFE8E4D4), icon = "user",
-                        textColor = Color(0xFF1E1D19), enabled = !busy, height = 42.dp, size = 15.sp) {
-                        val act = ctx as? android.app.Activity ?: return@PxButton
-                        if (!needTerms()) return@PxButton
-                        busy = true; err = ""
-                        com.zenvex.online.net.GoogleSignIn.start(act, link = false) { e ->
-                            if (e != null) { busy = false; err = e } else {
-                                com.zenvex.online.game.Legal.acceptTerms()
-                                GameSession.prefs().edit().putBoolean("guest_ok", true).apply()
-                                GameSession.reload { busy = false; Toaster.show("Hoş geldin ${Account.name.value}!"); close() }
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
                     PxTabs(listOf("Yeni hesap", "Giriş yap"), mode) { mode = it; err = "" }
                     Spacer(Modifier.height(8.dp))
                     PT(if (first) "Zenvex tamamen çevrimiçi bir oyundur: ilerlemen sunucuda saklanır, her telefondan devam edersin."
@@ -449,7 +407,7 @@ private val NEWS: List<List<Pair<String, String>>> = listOf(
         "Her Ay Yeni Sezon" to "2027 boyunca her ayın ilk günü yeni bir sezon başlar: 30 kademelik bilet, sezona özel görev, karakter kaplaması ve araç boyası. Ay bitmeden ödüllerini al.",
         "Yılın Dört Etkinliği" to "Ocakta Üs Fırtınası, nisanda Sürü Lideri, temmuzda Titan Avı, ekimde Kan Ayı. Her biri 14 gün sürer; etkinlik ekranı sıradakine kalan süreyi gösterir.",
         "Klan Görevleri" to "Haftalık klan görevleri tamamlanınca klan XP'si, altın ve iksirler kendiliğinden klana eklenir.",
-        "Canlı NPC'ler" to "Marco, Silas, Elena, Viktor, Jack, Aldric, Diana ve üs askerleri artık 3B: yaklaşınca sana döner ve konuşur.",
+        "Yeni Piksel Kahramanlar" to "Kahramanlar, silahlar, kanatlar ve araçlar artık 2D piksel çizim. Elindeki silah her yönde ve her vuruşta elinde görünür.",
         "Her Şeyin Canı Var" to "Silah, alet, zırh, yüzük ve kolye kullandıkça yıpranır (çantalar kırılmaz): yuvanın altındaki çubuk kalan canı, eşyaya dokununca yüzdesi görünür. Kırık eşya onarılana dek işe yaramaz; tezgâhta ya da Tamirci Viktor'da onar.",
         "Araçların Canı" to "Araba 500, motosiklet 200 can. Sürerken araç hasarı üstlenir ve yavaşça aşınır; patlarsa araba 60, motosiklet 30 saniye sonra yeniden çağrılır.",
         "Daha Düzenli Ekran" to "Üstteki yazılar artık sırayla gelir, üst üste binmez. Altın ve elmas tek kapsülde, şarjör tuşu saldırı çemberinin yanında. Etkinlikler 10. seviyede açılır.",
@@ -460,9 +418,6 @@ private val NEWS: List<List<Pair<String, String>>> = listOf(
     ),
 )
 
-fun frameColor(f: String) = when (f) {
-    "frame_bronze" -> Color(0xFFCD7F32); "frame_silver" -> Color(0xFFD8DEE6); "frame_gold" -> Pal.Gold; "frame_s1" -> Pal.Red; else -> Color(0xFF4D9BFF)
-}
 
 /** İsim değiştirme (profil düzenleyiciden). */
 @Composable
@@ -518,7 +473,7 @@ fun GateHost() {
     val m = Gate.maintenance.value
     when {
         ban != null -> BanScreen(ban)
-        Gate.offline.value && !Demo.on -> NoConnectionScreen()
+        Gate.offline.value -> NoConnectionScreen()
         m != null && !Account.admin.value && !Account.adminDevice.value -> MaintenanceScreen(MaintMsg.pick(m.optString("msg"), com.zenvex.online.game.I18n.lang))
     }
 }
@@ -676,8 +631,8 @@ fun LegalHost() {
     // hesap değişince (giriş, kayıt, çıkış) onaylanan şartlar sürümü ve bildirim tercihi sunucudan alınır
     LaunchedEffect(Account.id.value) { if (Account.loggedIn) Legal.sync() else Legal.termsNeeded.value = false }
     when {
-        !Legal.noticeSeen.value && !Demo.on -> NoticeDialog()
-        Legal.termsNeeded.value && Account.loggedIn && !Demo.on -> TermsUpdateDialog()
+        !Legal.noticeSeen.value -> NoticeDialog()
+        Legal.termsNeeded.value && Account.loggedIn -> TermsUpdateDialog()
     }
     Store.confirm.value?.let { PurchaseConfirm(it) }
     Legal.open.value?.let { id -> LegalReader(id) { Legal.open.value = null } }
@@ -822,7 +777,7 @@ private fun PurchaseConfirm(id: String) {
     val p = Store.product(id) ?: JSONObject().put("id", id).put("title", id)
     val meta = p.optJSONObject("meta") ?: JSONObject()
     val kind = p.optString("kind")
-    val price = Store.price(id, p.optDouble("price"))
+    val price = Store.price(p.optDouble("price"))
     var ok by remember(id) { mutableStateOf(false) }
     val close = { Store.confirm.value = null }
     LegalDialogFrame("Satın Alma Onayı", "crate") {
@@ -863,11 +818,11 @@ private fun PurchaseConfirm(id: String) {
                     Spacer(Modifier.width(6.dp))
                     PT(price, 18.sp, Px.Clan)
                 }
-                PT("Vergiler dahildir. Ek masraf yoktur; kesin tutar Google Play ödeme ekranında gösterilir.", 11.sp, Px.Sub, maxLines = 3)
+                PT("Vergiler dahildir. Ek masraf yoktur.", 11.sp, Px.Sub, maxLines = 3)
                 Spacer(Modifier.height(4.dp))
                 LegalPara("- Tek seferlik satın alma: abonelik değildir, otomatik yenilenmez, tekrar ücret alınmaz.")
                 LegalPara("- Teslim: ödeme onaylanınca hemen; elmas, altın ve eşyalar postana, bilet karakterine, kart Mağaza > Kartlar'a.")
-                LegalPara("- Ödeme Google Play ile alınır; kart bilgilerin bize ulaşmaz.")
+                LegalPara("- Kart bilgilerin bize ulaşmaz.")
                 LegalPara("- Satıcı: ${Legal.operator["UNVAN"].orEmpty()}")
             }
             // sağ: cayma hakkı, metinler, onay
@@ -888,7 +843,7 @@ private fun PurchaseConfirm(id: String) {
         Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PxButton("Vazgeç", Modifier.weight(1f), color = Px.Dark, height = 40.dp, size = 14.sp) { close() }
-            PxButton("Siparişi Onayla · Ödeme Yükümlülüğü Doğurur", Modifier.weight(1.6f), enabled = ok, height = 40.dp, size = 13.sp) { Store.launch(id) }
+            PxButton("Siparişi Onayla · Ödeme Yükümlülüğü Doğurur", Modifier.weight(1.6f), enabled = ok, height = 40.dp, size = 13.sp) { Store.launch() }
         }
     }
 }
@@ -958,7 +913,7 @@ fun ColumnScope.LegalPanel() {
 
 @Composable
 internal fun PurchasesDialog(close: () -> Unit) {
-    var list by remember { mutableStateOf(com.zenvex.online.net.Supa.canned("zx_my_purchases")?.let { JSONArray(it) }) }
+    var list by remember { mutableStateOf(com.zenvex.online.net.Backend.canned("zx_my_purchases")?.let { JSONArray(it) }) }
     var err by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { Account.myPurchases { r -> r.onSuccess { list = it }.onFailure { err = it.message.orEmpty() } } }
     PxDialog("Satın Almalarım", close, width = 640.dp) {
@@ -982,14 +937,14 @@ internal fun PurchasesDialog(close: () -> Unit) {
             }
         }
         Spacer(Modifier.height(6.dp))
-        PT("Kesin tutar Google Play makbuzundadır. Teslimle ilgili sorunlar için Ayarlar > Destek > Ödeme.", 11.sp, Px.Sub, maxLines = 2)
+        PT("Teslimle ilgili sorunlar için Ayarlar > Destek > Ödeme.", 11.sp, Px.Sub, maxLines = 2)
     }
 }
 
 @Composable
 internal fun MyDataDialog(close: () -> Unit) {
     val ctx = LocalContext.current
-    var data by remember { mutableStateOf(com.zenvex.online.net.Supa.canned("zx_my_data")?.let { JSONObject(it) }) }
+    var data by remember { mutableStateOf(com.zenvex.online.net.Backend.canned("zx_my_data")?.let { JSONObject(it) }) }
     var err by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { Account.myData { r -> r.onSuccess { data = it }.onFailure { err = it.message.orEmpty() } } }
     PxDialog("Sunucudaki Verilerim", close, width = 680.dp) {
@@ -1066,48 +1021,4 @@ fun PhotoNoticeDialog(close: () -> Unit, proceed: () -> Unit) {
 fun AccountTerms(checked: Boolean, onChange: (Boolean) -> Unit) {
     LegalCheck(checked, "Kullanım Şartları'nı okudum ve kabul ediyorum.") { onChange(it) }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { LegalLink("terms"); LegalLink("privacy", "Aydınlatma Metni") }
-}
-
-/**
- * Otomatik gösterim (yalnız test): oyunu açıp ekranları sırayla gezer; görüntüleri Tools/Emulator.py alır.
- */
-object Demo {
-    @Volatile var on = false
-
-    private var account = -1L
-
-    /**
-     * Gösterim canlı sunucuya hiç bağlanmaz: ekranlar Demo_Answers.json içindeki hazır yanıtlarla dolar (uydurma oyuncular).
-     * Görüntüler herkese açık depoya konduğu için gerçek oyuncuların adı ve sohbeti görünmemeli. Dosya yalnız hata ayıklama paketinde.
-     */
-    fun prepare(ctx: android.content.Context) {
-        val fn = HashMap<String, String>()
-        runCatching {
-            val raw = ctx.assets.open("Demo_Answers.json").bufferedReader().use { it.readText() }
-            val shift = System.currentTimeMillis() - org.json.JSONObject(raw).getLong("at")
-            // zaman damgaları (13 haneli) bugüne taşınır: sezon ve etkinlik sayaçları hep açık görünür
-            val o = org.json.JSONObject(Regex("(?<![0-9])1[789][0-9]{11}(?![0-9])").replace(raw) { (it.value.toLong() + shift).toString() })
-            account = o.getLong("id")
-            val f = o.getJSONObject("fn")
-            for (k in f.keys()) fn[k] = f.get(k).toString()
-        }.onFailure { Log.w("ZXDEMO", it.toString()) }
-        com.zenvex.online.net.Supa.preview = fn
-    }
-
-    fun login() {
-        if (account < 0) return
-        com.zenvex.online.game.Account.previewLogin(account)
-        com.zenvex.online.game.Account.refresh()
-        com.zenvex.online.game.Pass.sync()
-    }
-
-    /** Tools/Emulator.py bu satırı görünce ekranı yakalar; ekran bu sırada sabit tutulur */
-    suspend fun shot(name: String) {
-        Log.i("ZXDEMO", "ready $name")
-        kotlinx.coroutines.delay(4000)
-    }
-
-    fun done() {
-        Log.i("ZXDEMO", "done")
-    }
 }

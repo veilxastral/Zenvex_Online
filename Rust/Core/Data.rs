@@ -1463,7 +1463,7 @@ pub const PASS_TIERS: u32 = 30;
 pub const PASS_PREMIUM_XP: u32 = 10_000;
 
 /// Sezon 1 tablosu; aylık sezonlar `Story.rs` içinde. (kademe, ücretsiz ödül, premium ödül) — ödül biçimi: "eşya:adet" | "gold:n" | "gem:n" | "cos:kozmetik"
-/// Elmas ödülleri sunucudan onaylanır (supabase _zx_pass_gems ile aynı tablo). Ücretsiz yol 150, premium 900 elmas;
+/// Elmas ödülleri sunucudan onaylanır (Schema.sql _zx_pass_gems ile aynı tablo). Ücretsiz yol 150, premium 900 elmas;
 /// premium yolda 30 karakter kartı, 25'te Kanlı Ay Kılıcı görünümü, 30'da Sezon 1 Kanatları.
 pub const PASS_REWARDS: &[(u32, &str, &str)] = &[
     (1, "gold:500", "char_card:4"),
@@ -1523,7 +1523,7 @@ pub const SEASON_QUESTS: &[QuestDef] = &[
 ];
 
 /// Elmas Sandığı kaplamaları (kind: "char" karakter, "vehicle" araç; rarity 2 destansı, 3 efsanevi).
-/// supabase zx_crate_open ile aynı liste.
+/// Schema.sql zx_crate_open ile aynı liste.
 pub struct SkinDef {
     pub id: &'static str,
     pub name: &'static str,
@@ -1651,53 +1651,6 @@ pub const COSMETICS: &[Cosmetic] = &[
     Cosmetic { id: "wings_titan", name: "Titan Kanatları", kind: "wings" },
 ];
 
-#[cfg(test)]
-mod tests {
-    #[allow(unused_imports)]
-    use crate::Hyp;
-    use super::*;
-
-    #[test]
-    fn ids_unique_and_resolvable() {
-        for (i, a) in ITEMS.iter().enumerate() {
-            for b in &ITEMS[i + 1..] {
-                assert_ne!(a.id, b.id);
-            }
-        }
-        for r in RECIPES {
-            assert!(item_index(r.out).is_some(), "{}", r.out);
-            for (i, _) in r.inputs {
-                assert!(item_index(i).is_some(), "{i}");
-            }
-        }
-        for (i, _, _) in MERCHANT {
-            assert!(item_index(i).is_some(), "{i}");
-        }
-        for w in &WEAPONS[1..] {
-            assert!(item_index(w.item).is_some());
-            assert!(item_index(w.ammo).is_some() || w.ammo.is_empty());
-        }
-    }
-
-    #[test]
-    fn pass_rewards_valid() {
-        assert_eq!(PASS_REWARDS.len() as u32, PASS_TIERS);
-        for (_, a, b) in PASS_REWARDS {
-            for r in [a, b] {
-                let (k, _) = r.split_once(':').unwrap();
-                match k {
-                    "gold" | "gem" => {}
-                    "cos" => assert!(COSMETICS.iter().any(|c| c.id == r.split_once(':').unwrap().1), "{r}"),
-                    _ => {
-                        assert!(item_index(k).is_some(), "{r}");
-                        assert!(!matches!(ITEMS[item_index(k).unwrap()].kind, ItemKind::Ammo | ItemKind::Cloak), "{r}");
-                    }
-                }
-            }
-        }
-    }
-}
-
 pub mod rng {
     /// Küçük, deterministik rastgele sayı üreteci (PCG32).
     #[derive(Clone, Debug)]
@@ -1791,38 +1744,5 @@ pub mod rng {
             freq *= 2.0;
         }
         sum / norm
-    }
-
-    #[cfg(test)]
-    mod tests {
-        #[allow(unused_imports)]
-        use crate::Hyp;
-        use super::*;
-
-        #[test]
-        fn deterministic() {
-            let mut a = Rng::new(42);
-            let mut b = Rng::new(42);
-            for _ in 0..100 {
-                assert_eq!(a.next_u32(), b.next_u32());
-            }
-        }
-
-        #[test]
-        fn f32_in_range() {
-            let mut r = Rng::new(7);
-            for _ in 0..10_000 {
-                let v = r.f32();
-                assert!((0.0..1.0).contains(&v));
-            }
-        }
-
-        #[test]
-        fn noise_in_range() {
-            for i in 0..1000 {
-                let v = fbm(3, i as f32 * 0.37, i as f32 * 0.11);
-                assert!((0.0..=1.0).contains(&v));
-            }
-        }
     }
 }

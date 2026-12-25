@@ -10,10 +10,6 @@ name = "zenvex"
 path = "Library.rs"
 crate-type = ["cdylib", "rlib"]
 
-[features]
-oyuncu = ["zenvex_core/oyuncu"]
-
 [dependencies]
 zenvex_core = { path = "../Core" }
-zenvex_r3d = { path = "../Models" }
 jni = "0.22"

@@ -24,15 +24,15 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * 3B silahların kodla çizilen efektleri: savurma izi (silah ucunun gerçek yolu, Catmull-Rom ile yumuşatılmış şerit),
+ * Silahların kodla çizilen efektleri: savurma izi (silah ucunun gerçek yolu, Catmull-Rom ile yumuşatılmış şerit),
  * silahın elementine göre sürekli efekt (magma koru, buz sisi ve kar, kan damlası, boşluk dumanı, yıldırım, testere
  * kıvılcımı, ruh alevi), namlu alevi + kovan, vuruş patlaması.
  *
  * Koordinatlar "ekran dünyası": X dünya x'i, Y = zemin y'si − yükseklik (dünya birimi). Kamera yalnız kaydığı için
  * çizimde wx/wy dönüşümü yeterli.
  */
-class Fx3D {
-    /** Wk sırası (Rust/Models/Animation.rs Wk::ALL) */
+class WeaponEffects {
+    /** Wk sırası (Figures.bin içindeki silah türü) */
     companion object {
         const val NONE = 0; const val KNIFE = 1; const val HATCHET = 2; const val HANDAXE = 3; const val CLUB = 4
         const val EFFIGY = 5; const val KATANA = 6; const val CLAW = 7; const val BLOOD = 8; const val ICE = 9
@@ -419,12 +419,6 @@ class Fx3D {
     var followX = 0f
     var followY = 0f
 
-    private fun puffColor(a: Int, b: Int, k: Float): Int {
-        val r = ((a shr 16 and 255) * (1 - k) + (b shr 16 and 255) * k).toInt()
-        val g = ((a shr 8 and 255) * (1 - k) + (b shr 8 and 255) * k).toInt()
-        val bl = ((a and 255) * (1 - k) + (b and 255) * k).toInt()
-        return 0xFF000000.toInt() or (r shl 16) or (g shl 8) or bl
-    }
 
     /**
      * Ada göre efekt üretir (GameView.fx çağrılarının kodla karşılığı). size: sprite çapı (dünya pikseli), rot: derece.

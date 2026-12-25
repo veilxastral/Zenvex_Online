@@ -28,7 +28,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.zenvex.online.MainActivity
 import com.zenvex.online.R
-import com.zenvex.online.net.Supa
+import com.zenvex.online.net.Backend
 import com.zenvex.online.ui.titleTr
 import java.io.File
 import java.net.InetSocketAddress
@@ -48,8 +48,6 @@ data class Settings(
     val fpsLimit: Int = 60,
     val zoom: Int = 1, // 0 Yakın, 1 Normal, 2 Uzak
     val vegetation: Int = 2, // 0 düşük, 1 orta, 2 yüksek
-    /** 3B karakter kalitesi: 0 düşük (küçük ölçek), 1 orta, 2 yüksek (kenar yumuşatma) */
-    val model3d: Int = 2,
     val wind: Boolean = true,
     val shadows: Boolean = true,
     val particles: Boolean = true,
@@ -94,14 +92,12 @@ data class Settings(
     val fxScale: Float get() = if (!particles) 0f else Thermal.fxK * when (fx) { 0 -> 0.3f; 1 -> 0.6f; 2 -> 1f; else -> 1.35f }
     val renderScale: Float get() = when (resolution) { 0 -> 0.67f; 1 -> 0.8f; else -> 1f }
     val effectiveFps: Int get() = (if (batterySaver) 30 else fpsLimit).let { f -> Thermal.fpsCap.let { c -> if (c > 0) minOf(f, c) else f } }
-    /** Sanal ekran yüksekliği (piksel sanat pikseli cinsinden) */
-    val virtualHeight: Int get() = when (zoom) { 0 -> 230; 1 -> 290; else -> 360 }
 
     fun withPreset(p: Int): Settings = when (p) {
-        0 -> copy(preset = 0, vegetation = 0, model3d = 0, wind = false, shadows = false, particles = true, fx = 0, resolution = 0, fpsLimit = 30)
-        1 -> copy(preset = 1, vegetation = 1, model3d = 1, wind = true, shadows = true, particles = true, fx = 1, resolution = 1, fpsLimit = 60)
-        2 -> copy(preset = 2, vegetation = 2, model3d = 2, wind = true, shadows = true, particles = true, fx = 2, resolution = 2, fpsLimit = 60)
-        3 -> copy(preset = 3, vegetation = 2, model3d = 2, wind = true, shadows = true, particles = true, fx = 3, resolution = 2, fpsLimit = 120)
+        0 -> copy(preset = 0, vegetation = 0, wind = false, shadows = false, particles = true, fx = 0, resolution = 0, fpsLimit = 30)
+        1 -> copy(preset = 1, vegetation = 1, wind = true, shadows = true, particles = true, fx = 1, resolution = 1, fpsLimit = 60)
+        2 -> copy(preset = 2, vegetation = 2, wind = true, shadows = true, particles = true, fx = 2, resolution = 2, fpsLimit = 60)
+        3 -> copy(preset = 3, vegetation = 2, wind = true, shadows = true, particles = true, fx = 3, resolution = 2, fpsLimit = 120)
         else -> copy(preset = 4)
     }
 
@@ -124,7 +120,6 @@ data class Settings(
                 fpsLimit = p.getInt("fpsLimit", d.fpsLimit),
                 zoom = p.getInt("zoom", d.zoom),
                 vegetation = p.getInt("vegetation", d.vegetation),
-                model3d = p.getInt("model3d", d.model3d),
                 wind = p.getBoolean("wind", d.wind),
                 shadows = p.getBoolean("shadows", d.shadows),
                 particles = p.getBoolean("particles", d.particles),
@@ -169,7 +164,7 @@ data class Settings(
             current = s
             ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
                 .putInt("preset", s.preset).putInt("fpsLimit", s.fpsLimit).putInt("zoom", s.zoom)
-                .putInt("vegetation", s.vegetation).putInt("model3d", s.model3d).putBoolean("wind", s.wind)
+                .putInt("vegetation", s.vegetation).putBoolean("wind", s.wind)
                 .putBoolean("shadows", s.shadows).putBoolean("particles", s.particles).putInt("fx", s.fx).putInt("resolution", s.resolution)
                 .putBoolean("treeFade", s.treeFade).putFloat("screenShake", s.screenShake)
                 .putBoolean("damageNumbers", s.damageNumbers).putBoolean("showFps", s.showFps).putBoolean("showPing", s.showPing).putBoolean("hideTitles", s.hideTitles).putBoolean("uiTransparent", s.uiTransparent)
@@ -364,7 +359,6 @@ object I18n {
         private set
     /** Türkçe dışındaki dillerde "Her Kelime Büyük" dönüşümü yapılmaz (çeviriler doğru yazımla gelir) */
     val turkish get() = lang == "tr"
-    val rtl get() = lang == "ar"
 
     private class Tpl(val re: Regex, val out: String, val anchor: String, val weight: Int)
 
@@ -596,7 +590,7 @@ object Notifier {
         val np = ctx.getSharedPreferences("notify", Context.MODE_PRIVATE)
         // ilk çalışmada geçmiş birikmiş postalar için bildirim yağmuru olmasın
         val since = np.getLong("since", System.currentTimeMillis())
-        val o = JSONObject(Supa.rpcSync("zx_notify", JSONObject().put("p_id", id).put("p_key", key).put("p_since", since)))
+        val o = JSONObject(Backend.rpcSync("zx_notify", JSONObject().put("p_id", id).put("p_key", key).put("p_since", since)))
         np.edit().putLong("since", o.optLong("now", System.currentTimeMillis())).apply()
         if (foreground) return
         show(ctx, o)
@@ -662,7 +656,7 @@ object Notifier {
             val pending = goAsync()
             Thread {
                 quiet {
-                    Supa.rpcSync("zx_consent", JSONObject().put("p_id", acc).put("p_key", key).put("p_kind", "promo").put("p_version", 0).put("p_granted", false))
+                    Backend.rpcSync("zx_consent", JSONObject().put("p_id", acc).put("p_key", key).put("p_kind", "promo").put("p_version", 0).put("p_granted", false))
                 }
                 pending.finish()
             }.start()
@@ -799,8 +793,6 @@ object Integrity {
         val sig = runCatching { signingSha256(ctx) }.getOrDefault(emptyList())
         val debuggable = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         ok = when {
-            // yerel hata ayıklama derlemesinde anahtar parmak izi bilinmeyebilir; yayın sürümünde boş liste asla kabul edilmez
-            expected.isEmpty() && com.zenvex.online.BuildConfig.DEBUG -> true
             sig.none { it in expected } -> { reason = "Uygulama imzası doğrulanamadı. Oyunu resmi kaynaktan yükle."; false }
             !debuggable && Debug.isDebuggerConnected() -> { reason = "Hata ayıklayıcı algılandı."; false }
             else -> true

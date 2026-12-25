@@ -104,7 +104,7 @@ import com.zenvex.online.game.GameView
 import com.zenvex.online.game.HudLayout
 import com.zenvex.online.game.I18n
 import com.zenvex.online.game.Mode
-import com.zenvex.online.game.Model3D
+import com.zenvex.online.game.Figures
 import com.zenvex.online.game.Native
 import com.zenvex.online.game.Online
 import com.zenvex.online.game.Settings
@@ -170,7 +170,7 @@ fun GameScreen(toLobby: () -> Unit) {
     }
     // çevrimiçi dünya menüde de durmaz (yalnız bağlantı koparsa oturum dünyayı durdurur)
     // tek oyunculu: çanta, harita, menü gibi pencereler açıkken dünya durur (pencerede gezerken ısırılmazsın)
-    view.paused = !Mode.online && !Demo.on && (overlay in FULL_OVERLAYS || overlay == Overlay.Menu || overlay == Overlay.Dog)
+    view.paused = !Mode.online && (overlay in FULL_OVERLAYS || overlay == Overlay.Menu || overlay == Overlay.Dog)
     // tam ekran pencere oyunu tamamen örtüyorsa sahne çizilmez (dünya 20 Hz işlemeye devam eder): görünmeyen sahneyi
     // saniyede 60 kez çizmek boşa GPU/işlemci ve ısı demekti. Saydam arka plan ayarında oyun görünür, çizim sürer.
     view.covered = overlay in FULL_OVERLAYS && !com.zenvex.online.game.Settings.current.uiTransparent
@@ -180,7 +180,7 @@ fun GameScreen(toLobby: () -> Unit) {
     // güvenlik ağı: oturum oyundayken sessizce kapandıysa (atılma nedeni yoksa) donuk dünyada bekletme, lobiye dön
     val sessionState = com.zenvex.online.game.Session.state.value
     LaunchedEffect(sessionState) {
-        if (sessionState == com.zenvex.online.game.Session.State.Off && !Demo.on) {
+        if (sessionState == com.zenvex.online.game.Session.State.Off) {
             delay(800)
             if (com.zenvex.online.game.Session.state.value == com.zenvex.online.game.Session.State.Off) {
                 Toaster.show("Oturum Kapandı, Tekrar Gir", false); toLobby()
@@ -253,47 +253,6 @@ fun GameScreen(toLobby: () -> Unit) {
         val b = Account.clan.value?.json?.optJSONObject("boosts")
         GameSession.cmd("clan_boost", "dmg" to (b?.optInt("dmg") ?: 0), "xp" to (b?.optInt("xp") ?: 0), "speed" to (b?.optInt("speed") ?: 0))
     }
-    // test gösterimi: ekranları sırayla aç ve görüntüle (Lobby.kt, Demo)
-    if (Demo.on) LaunchedEffect(Unit) {
-        val act = ctx as android.app.Activity
-        fun cheat(t: String) = GameSession.cmd("cheat", "text" to t)
-        suspend fun step(name: String, o: Overlay, wait: Long = 1800) { overlay = o; kotlinx.coroutines.delay(wait); Demo.shot(name) }
-        kotlinx.coroutines.delay(8000)
-        Demo.shot("01_spawn")
-        for (t in listOf("level 6", "potions", "item medkit 4", "item cloth 6", "item tape 4", "item w_katana 1", "dog 3", "points 5")) cheat(t)
-        val inv = GameSession.ui("inventory").optJSONArray("slots")
-        for (i in 4 until (inv?.length() ?: 0)) if (inv!!.optJSONObject(i)?.optString("id") == "potion_heal") { GameSession.cmd("move", "from" to i, "to" to 0); break }
-        step("02_bag", Overlay.Bag)
-        step("03_map", Overlay.Map)
-        npcKind = 6; step("04_npc_guide", Overlay.Npc, 2500)
-        step("05_quests", Overlay.Quests)
-        step("06_skills", Overlay.Skills)
-        step("07_craft", Overlay.Craft)
-        step("08_dog", Overlay.Dog)
-        step("09_menu", Overlay.Menu)
-        step("10_settings", Overlay.Settings)
-        step("11_chat", Overlay.Chat)
-        cheat("level 25"); cheat("gold 90000"); cheat("gem 900")
-        GameSession.cmd("pass_sync", "season" to 2, "normal" to true, "elite" to false)
-        step("14_pass", Overlay.Pass)
-        step("15_characters", Overlay.Chars, 2600)
-        step("16_merchant", Overlay.Merchant)
-        step("17_garage", Overlay.Garage)
-        step("18_shop", Overlay.Shop)
-        step("19_wizard_map", Overlay.WizardMap)
-        step("20_bench", Overlay.CraftBench)
-        step("21_event", Overlay.Event)
-        step("22_mail", Overlay.Mail)
-        step("23_clan", Overlay.Clan)
-        step("24_ranking", Overlay.Top)
-        step("25_profile", Overlay.Me)
-        step("26_dead", Overlay.Dead)
-        overlay = Overlay.None
-        cheat("tp deep"); cheat("spawn walker 4 3"); cheat("spawn dog 2 3")
-        kotlinx.coroutines.delay(3500)
-        Demo.shot("12_combat")
-        Demo.done()
-    }
     Box(Modifier.fillMaxSize()) {
         AndroidView({ view }, Modifier.fillMaxSize())
         if (overlay == Overlay.None && !view.building.value) Hud { overlay = it }
@@ -357,7 +316,7 @@ fun GameScreen(toLobby: () -> Unit) {
             }
         }
         // bağlantı koptu: dünya durdu, yeniden bağlanılıyor
-        if (com.zenvex.online.game.Session.state.value == com.zenvex.online.game.Session.State.Lost && !Demo.on) ConnectionLost()
+        if (com.zenvex.online.game.Session.state.value == com.zenvex.online.game.Session.State.Lost) ConnectionLost()
         // gelen takas isteği
         Online.tradeRequest.value?.let { (_, n) ->
             Box(Modifier.align(Alignment.TopCenter).padding(top = 90.dp)) {
@@ -610,20 +569,6 @@ private fun ShopButton(onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun QuickSlot(item: JSONObject?, onClick: () -> Unit) {
-    Box(
-        Modifier.size(54.dp).clip(CircleShape).background(Color(0x99201F1C)).border(2.dp, Color(0x66FFFFFF), CircleShape)
-            .clickable(remember { MutableInteractionSource() }, null) { onClick() },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (item != null) {
-            SpriteImage("i/${item.optString("id")}", Modifier.size(38.dp))
-            val n = item.optInt("count")
-            if (n > 1) PT("$n", 12.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 2.dp))
-        }
-    }
-}
 
 // =========================================================================== menü
 @Composable
@@ -732,10 +677,11 @@ fun SplashScreen(done: () -> Unit) {
     var progress by remember { mutableStateOf(0f) }
     LaunchedEffect(Unit) {
         // lobi görsellerini ve eşya simgelerini önceden çöz
-        val keys = HERO_IDS.map { "l/$it/0_0" } + listOf("i/wood")
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            keys.forEachIndexed { i, k -> quiet { SpriteCache.get(ctx, k) }; progress = (i + 1f) / keys.size }
-        }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { quiet { SpriteCache.get(ctx, "i/wood") } }
+        progress = 0.5f
+        // kahraman çizimlerinin listesi açılınca lobi boş görünmez
+        repeat(100) { if (!com.zenvex.online.game.Figures.ready) delay(20) }
+        progress = 1f
         delay(400)
         done()
     }
@@ -784,31 +730,26 @@ fun LoadingScreen(back: () -> Unit = {}, done: () -> Unit) {
     val tip = remember { TIPS.random() }
     LaunchedEffect(attempt) {
         err = null; p = 0f
-        if (com.zenvex.online.net.Supa.preview != null && !Demo.on) return@LaunchedEffect   // görüntü testi: oturum ve ağ yok
         // 1) sunucu oturumu: kayıt sunucudan gelir; bağlantı / bakım / yasak varsa oyuna girilmez
-        // otomatik gösterim (yalnız hata ayıklama sürümü): oturumsuz, cihazdaki kayıtla
-        val data = if (Demo.on) null else kotlinx.coroutines.suspendCancellableCoroutine<String?> { c ->
+        val data = kotlinx.coroutines.suspendCancellableCoroutine<String?> { c ->
             com.zenvex.online.game.Session.start(ctx, GameSession.server.value.id) { d, e ->
                 if (e != null) err = e
                 if (c.isActive) c.resumeWith(Result.success(if (e == null) d.orEmpty() else null))
             }
         }
-        if (!Demo.on) {
-            if (data == null) return@LaunchedEffect
-            GameSession.openFromServer(data)
-            // V21: bağlantı kopmuşsa oyuncu kaldığı yerde değil başlangıç ormanında (kamp) doğar
-            if (com.zenvex.online.game.Session.takeLost(ctx)) GameSession.cmd("to_camp")
-        }
+        if (data == null) return@LaunchedEffect
+        GameSession.openFromServer(data)
+        // bağlantı kopmuşsa oyuncu kaldığı yerde değil başlangıç ormanında (kamp) doğar
+        if (com.zenvex.online.game.Session.takeLost(ctx)) GameSession.cmd("to_camp")
         p = 0.15f
-        val ch = GameSession.ui("profile").optInt("character")
-        val groups = listOf("world", "items", "gear", "vehicles", "npcs", "hero_${HERO_IDS[ch]}", "zombie_walker", "zombie_runner", "zombie_dog",
+        val groups = listOf("world", "items", "gear", "vehicles", "npcs", "zombie_walker", "zombie_runner", "zombie_dog",
             "zombie_toxic", "zombie_dark", "zombie_tank", "zombie_mystery")
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             GameSession.awaitTextures()
             groups.forEachIndexed { i, g -> quiet { Atlas.get(ctx).preload(g) }; p = 0.15f + 0.85f * (i + 1f) / groups.size }
         }
         Online.start(Account.name.value.ifEmpty { GameSession.ui("profile").optString("name") }, GameSession.ui("profile").optString("tag_name"))
-        if (!Demo.on) com.zenvex.online.game.Events.onSessionStart()
+        com.zenvex.online.game.Events.onSessionStart()
         delay(200)
         done()
     }
@@ -840,23 +781,6 @@ private val RARITY_NAMES = listOf("Sıradan", "Nadir", "Destansı", "Efsanevi", 
 private val KIND_NAMES = mapOf("Material" to "Malzeme", "Consumable" to "Tüketilebilir", "Ammo" to "Mermi", "Weapon" to "Silah", "Helmet" to "Kask",
     "Jacket" to "Ceket", "Boots" to "Bot", "Bag" to "Çanta", "Pants" to "Pantolon", "Ring" to "Yüzük", "Necklace" to "Kolye", "Currency" to "Para", "Tool" to "Alet")
 
-@Composable
-fun ItemDetail(item: JSONObject) {
-    val r = item.optInt("rarity")
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        ItemSlot(item.optString("id"), 0, r, 74.dp)
-        Spacer(Modifier.width(10.dp))
-        Column {
-            T(item.optString("name"), 16.sp, Pal.rarity(r), bold = true)
-            T("${RARITY_NAMES.getOrElse(r) { "" }} · ${KIND_NAMES[item.optString("kind")] ?: ""}", 11.sp, Pal.Sub)
-            if (item.optInt("count") > 1) T("Adet: ${item.optInt("count")}", 11.sp, Pal.Sub)
-        }
-    }
-    Spacer(Modifier.height(8.dp))
-    T(item.optString("desc"), 12.sp, Pal.Text)
-    if (item.optDouble("armor", 0.0) > 0) T("Zırh +${item.optDouble("armor").toInt()}", 12.sp, Pal.Blue, bold = true)
-    T("Değer: ${item.optInt("value")} altın", 11.sp, Pal.Gold)
-}
 
 
 // =========================================================================== üretim
@@ -1725,8 +1649,7 @@ internal fun NpcDialogView(d: JSONObject, onOption: (String) -> Unit, onClose: (
         Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.Bottom) {
             // portre
             Box(Modifier.size(170.dp, 220.dp), contentAlignment = Alignment.BottomCenter) {
-                // 3B model konuşma animasyonuyla; model yoksa eski görsel
-                if (!Npc3DView(d.optInt("npc"), t)) SpriteImage(npcSprite(d.optInt("npc")), Modifier.fillMaxSize().offset(y = (sin(t * 2f) * 1.5f).dp))
+                SpriteImage(npcSprite(d.optInt("npc")), Modifier.fillMaxSize().offset(y = (sin(t * 2f) * 1.5f).dp))
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
@@ -1770,36 +1693,6 @@ internal fun NpcDialogView(d: JSONObject, onOption: (String) -> Unit, onClose: (
     }
 }
 
-/** Sol üst görev takipçisi: rehber ve görevci görevleri; tamamlanınca teslim uyarısı. */
-@Composable
-fun QuestTracker(story: JSONArray, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val t = rememberTime()
-    Column(modifier.widthIn(max = 260.dp).clickable(remember { MutableInteractionSource() }, null) { onClick() },
-        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        for (i in 0 until story.length()) {
-            val q = story.getJSONObject(i)
-            val on = q.optBoolean("on"); val ready = q.optBoolean("ready")
-            if (!on && !q.has("x")) continue
-            Column(Modifier.clip(RoundedCornerShape(3.dp)).background(Color(0xB0151410))
-                .border(1.dp, if (ready) Px.Clan.copy(alpha = 0.5f + 0.5f * sin(t * 4f)) else Color(0x40FFFFFF), RoundedCornerShape(3.dp))
-                .padding(horizontal = 8.dp, vertical = 5.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(16.dp).background(if (q.optBoolean("guide")) Px.Blue else Color(0xFFB08A2A)), contentAlignment = Alignment.Center) {
-                        PT(if (ready) "?" else "!", 12.sp, Color.White)
-                    }
-                    Spacer(Modifier.width(6.dp))
-                    PT(q.optString("title"), 14.sp, if (ready) Px.Clan else Px.Text)
-                }
-                val hint = when {
-                    ready -> "Teslim Et: ${q.optString("giver")}"
-                    !on -> "${q.optString("giver")} Seni Bekliyor"
-                    else -> "${q.optString("hint")}  ${q.optInt("n")}/${q.optInt("goal")}"
-                }
-                PT(hint, 12.sp, if (ready) Px.Name else Px.Sub, maxLines = 2)
-            }
-        }
-    }
-}
 
 /**
  * Ölçüsü sıfır çapa: içerik yerleşimi hiç etkilemez (işaretlenen tuş genişlemez, yanındaki tuşlar kaymaz). (ax, ay):
@@ -1816,38 +1709,8 @@ private fun TutLabel(label: String) {
         .padding(horizontal = 9.dp, vertical = 2.dp)) { PT(label, 12.sp, Color(0xFFFFF0C0)) }
 }
 
-@Composable
-private fun TutArrowHead(up: Boolean, t: Float) {
-    androidx.compose.foundation.Canvas(Modifier.size(16.dp, 12.dp)) {
-        val p = androidx.compose.ui.graphics.Path().apply {
-            if (up) { moveTo(size.width / 2, 0f); lineTo(0f, size.height); lineTo(size.width / 2, size.height * 0.6f); lineTo(size.width, size.height) }
-            else { moveTo(size.width / 2, size.height); lineTo(0f, 0f); lineTo(size.width / 2, size.height * 0.4f); lineTo(size.width, 0f) }
-            close()
-        }
-        drawPath(p, Color(0xFFFFD34A).copy(alpha = 0.75f + 0.25f * sin(t * 4f)))
-        drawPath(p, Color(0xB015140F), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f))
-    }
-}
 
-/** Öğretici işaretçisi: hedefin tam üst ortasında zıplayan ok + etiket. [modifier] hedef kutusunda Alignment.TopCenter ister. */
-@Composable
-fun TutArrow(label: String, modifier: Modifier = Modifier) {
-    val t = rememberTime()
-    Column(modifier.offset(y = (-4 - (1f + sin(t * 4f)) * 3).dp).tutAnchor(0.5f, 1f), horizontalAlignment = Alignment.CenterHorizontally) {
-        TutLabel(label)
-        TutArrowHead(false, t)
-    }
-}
 
-/** Hedefin tam alt ortasında yukarı bakan ok ve etiket (ekranın üst kenarına yakın tuşlar için) */
-@Composable
-fun BoxScope.TutArrowBelow(label: String) {
-    val t = rememberTime()
-    Column(Modifier.align(Alignment.BottomCenter).offset(y = (4 + (1f + sin(t * 4f)) * 3).dp).tutAnchor(0.5f, 0f), horizontalAlignment = Alignment.CenterHorizontally) {
-        TutArrowHead(true, t)
-        TutLabel(label)
-    }
-}
 
 /**
  * Dokun eli (Interface/tut_hand): parmak ucu hedefin ortasına iner, basıp kalkar; dokunuşta halka yayılır. Etiket
@@ -1903,42 +1766,17 @@ fun TutPulseWide(modifier: Modifier = Modifier) {
     }
 }
 
-/** Araç eşyasının 3B modeli: veh_moto → Nightstalker, veh_car → Hellhound */
-fun vehicleModel(id: String): String = if (id == "veh_car") "hellhound" else "nightstalker"
-
-/**
- * V20: çantada araç eşyaları anahtar simgesiyle değil aracın kendi görüntüsüyle görünür: oyundaki 3B model 3/4 yandan
- * bir kez çizilip siluetine kırpılır ve saklanır.
- */
-object VehicleIcons {
-    private val cache = HashMap<String, Bitmap>()
-
-    @Synchronized fun bitmap(model: String): Bitmap? {
-        cache[model]?.let { return it }
-        if (!Model3D.ready) return null
-        val fr = Model3D.vehicle("icon_$model", model, "", 120f, 0f, 0f, 0f, 0f, if (model == "hellhound") 46f else 70f, 3) ?: return null
-        val src = fr.bmp
-        val w = src.width; val h = src.height
-        val px = IntArray(w * h); src.getPixels(px, 0, w, 0, 0, w, h)
-        var minX = w; var maxX = 0; var minY = h; var maxY = 0
-        for (y in 0 until h) for (x in 0 until w) if ((px[y * w + x] ushr 24) > 24) {
-            if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y
-        }
-        if (maxX <= minX || maxY <= minY) return null
-        val out = Bitmap.createBitmap(src, minX, minY, maxX - minX + 1, maxY - minY + 1)
-        cache[model] = out
-        return out
-    }
-}
+/** Araç eşyasının çizimi */
+fun vehicleFigure(id: String): String = if (id == "veh_car") "hellhound" else "night_stalker"
 
 /** Araç görüntüsü hazır olana dek yoklar (model yüklenip çizilene kadar) */
 @Composable
 fun rememberVehicleIcon(id: String): ImageBitmap? {
-    val model = vehicleModel(id)
-    val img by produceState<ImageBitmap?>(VehicleIcons.bitmap(model)?.asImageBitmap(), model) {
+    val model = vehicleFigure(id)
+    val img by produceState<ImageBitmap?>(Figures.vehiclePicture(model)?.asImageBitmap(), model) {
         var n = 0
         while (value == null && n++ < 100) {
-            VehicleIcons.bitmap(model)?.let { value = it.asImageBitmap(); return@produceState }
+            Figures.vehiclePicture(model)?.let { value = it.asImageBitmap(); return@produceState }
             delay(150)
         }
     }

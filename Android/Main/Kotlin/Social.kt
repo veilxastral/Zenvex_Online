@@ -82,7 +82,7 @@ import com.zenvex.online.game.Mode
 import com.zenvex.online.game.Online
 import com.zenvex.online.game.Pass
 import com.zenvex.online.game.Support
-import com.zenvex.online.net.Supa
+import com.zenvex.online.net.Backend
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -116,8 +116,8 @@ fun ClanScreen(close: () -> Unit, inGame: Boolean = false) {
 
 @Composable
 internal fun NoClanView(changed: () -> Unit) {
-    var list by remember { mutableStateOf(Supa.canned("zx_clans")?.let { JSONArray(it) }) }
-    var invites by remember { mutableStateOf(JSONArray(Supa.canned("zx_clan_invites") ?: "[]")) }
+    var list by remember { mutableStateOf(Backend.canned("zx_clans")?.let { JSONArray(it) }) }
+    var invites by remember { mutableStateOf(JSONArray(Backend.canned("zx_clan_invites") ?: "[]")) }
     var name by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
         Account.clans { r -> r.onSuccess { list = it } }
@@ -1083,7 +1083,7 @@ val RULES = listOf(
 @Composable
 fun FriendsPanel(modifier: Modifier = Modifier) {
     if (!Account.loggedIn) { PT("Arkadaşlar İçin Hesap Gerekli.", 14.sp, Px.Sub, modifier); return }
-    var data by remember { mutableStateOf(JSONObject(com.zenvex.online.net.Supa.canned("zx_friends") ?: "{}")) }
+    var data by remember { mutableStateOf(JSONObject(com.zenvex.online.net.Backend.canned("zx_friends") ?: "{}")) }
     var tick by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf<JSONObject?>(null) }
     var add by remember { mutableStateOf("") }
@@ -1705,7 +1705,7 @@ private fun SupportTicket(o: JSONObject, open: Boolean, openPlayer: (Long) -> Un
                         loading = true
                         Support.adminPhotos(o.optLong("id")) { r ->
                             r.onSuccess { urls ->
-                                com.zenvex.online.net.Supa.bg {
+                                com.zenvex.online.net.Backend.bg {
                                     val out = urls.mapNotNull { u ->
                                         runCatching { java.net.URL(u).openStream().use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull()
                                     }
@@ -1740,7 +1740,7 @@ private fun SupportTicket(o: JSONObject, open: Boolean, openPlayer: (Long) -> Un
 internal fun AdminEconomyTab(open: (Long) -> Unit, report: (String, Boolean) -> Unit) {
     var d by remember { mutableStateOf<JSONObject?>(null) }
     LaunchedEffect(Unit) {
-        com.zenvex.online.net.Supa.rpc("zx_admin_economy", Account.authJson()) { r ->
+        com.zenvex.online.net.Backend.rpc("zx_admin_economy", Account.authJson()) { r ->
             r.onSuccess { d = JSONObject(it) }.onFailure { report(it.message ?: "", false) }
         }
     }

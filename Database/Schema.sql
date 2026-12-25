@@ -1,11 +1,11 @@
--- Zenvex Online veritabanı: boş bir PostgreSQL / Supabase veritabanına baştan sona bir kez uygulanır.
+-- Zenvex Online veritabanı: boş bir PostgreSQL veritabanına baştan sona bir kez uygulanır.
 -- Bölümler yazıldıkları sırayla durur; sonraki bölüm öncekinin işlevlerini yenileyebilir (geçerli olan en sondakidir).
 
 -- ====================================================================================================
 -- 2026-10-18 · Zenvex Core
 -- ====================================================================================================
--- Zenvex Online — Supabase şeması.
--- Hesap = Zenvex ID + hesap anahtarı (Supabase Auth kullanılmaz; panelde ayar gerekmez).
+-- Zenvex Online şeması.
+-- Hesap = Zenvex ID + hesap anahtarı (ayrı bir kimlik hizmeti kullanılmaz).
 -- Tablolara doğrudan erişim kapalıdır (RLS açık, politika yok); istemci yalnızca zx_* RPC'lerini çağırır.
 -- zenvex-online projesine kuruldu (18.10.2026). Yeni projeye: SQL Editor → bu dosyanın tamamı → Run.
 
@@ -351,63 +351,7 @@ begin
   return r;
 end $$;
 
--- ====================================================================================================
--- 2026-10-20 · Google Login
--- ====================================================================================================
--- Google ile giriş: hesap Google kimliğine (sub) bağlanır.
--- Bu fonksiyonları yalnızca zx-google edge function'ı (service_role) çağırır; Google ID jetonu orada doğrulanır.
-alter table public.accounts add column if not exists google_sub text unique;
 alter table public.accounts add column if not exists email text;
-
--- Google hesabıyla giriş: yoksa yeni Zenvex hesabı açılır (isim Google adından türetilir).
--- Her girişte yeni anahtar üretilir ve istemciye döner (cihaz kimlik + anahtarı saklar).
-create or replace function public.zx_google_login(p_sub text, p_email text, p_name text) returns jsonb
-language plpgsql security definer set search_path = public, extensions as $$
-declare a public.accounts; k text := public._zx_key(); base text; n text; tries int := 0; fresh boolean := false;
-begin
-  if p_sub is null or char_length(p_sub) < 5 then raise exception 'Geçersiz Google hesabı'; end if;
-  select * into a from public.accounts where google_sub = p_sub;
-  if a.id is null then
-    base := regexp_replace(coalesce(nullif(split_part(coalesce(p_name, ''), ' ', 1), ''), split_part(coalesce(p_email, ''), '@', 1), ''),
-                           '[^A-Za-z0-9_ÇçĞğİıÖöŞşÜü]', '', 'g');
-    base := left(base, 11);
-    if char_length(base) < 3 then base := 'Oyuncu'; end if;
-    n := base;
-    while exists (select 1 from public.accounts where lower(name) = lower(n)) loop
-      tries := tries + 1;
-      n := base || (1000 + floor(random() * 9000))::int::text;
-      if tries > 30 then raise exception 'İsim üretilemedi'; end if;
-    end loop;
-    insert into public.accounts (key_hash, name, google_sub, email)
-    values (crypt(k, gen_salt('bf', 8)), n, p_sub, p_email) returning * into a;
-    insert into public.mail (account_id, title, body, gold, items)
-    values (a.id, 'Hoş geldin!', 'Zenvex Online''a hoş geldin. Başlangıç hediyen ekte.', 250,
-            '[{"id":"bandage","n":5},{"id":"food","n":3}]');
-    fresh := true;
-  else
-    update public.accounts set key_hash = crypt(k, gen_salt('bf', 8)), key_changed_at = now(), last_seen = now(),
-           email = coalesce(p_email, email)
-    where id = a.id returning * into a;
-  end if;
-  return jsonb_build_object('key', k, 'new', fresh) || public._zx_profile(a);
-end $$;
-
--- Var olan (misafir) Zenvex hesabını Google'a bağlar.
-create or replace function public.zx_google_link(p_id bigint, p_key text, p_sub text, p_email text) returns jsonb
-language plpgsql security definer set search_path = public, extensions as $$
-declare a public.accounts := public._zx_auth(p_id, p_key);
-begin
-  if exists (select 1 from public.accounts where google_sub = p_sub and id <> a.id) then
-    raise exception 'Bu Google hesabı başka bir oyuncuya bağlı';
-  end if;
-  update public.accounts set google_sub = p_sub, email = p_email where id = a.id returning * into a;
-  return jsonb_build_object('linked', true) || public._zx_profile(a);
-end $$;
-
-revoke all on function public.zx_google_login(text, text, text) from public, anon, authenticated;
-revoke all on function public.zx_google_link(bigint, text, text, text) from public, anon, authenticated;
-grant execute on function public.zx_google_login(text, text, text) to service_role;
-grant execute on function public.zx_google_link(bigint, text, text, text) to service_role;
 
 -- ====================================================================================================
 -- 2026-10-21 · Social Clan Admin
@@ -1396,7 +1340,7 @@ begin
   if t.id is null then raise exception 'Oyuncu bulunamadı'; end if;
   return public._zx_profile(t) || jsonb_build_object(
     'created_at', t.created_at, 'last_seen', t.last_seen, 'banned_until', t.banned_until, 'ban_reason', t.ban_reason,
-    'email', t.email, 'google', t.google_sub is not null,
+    'email', t.email,
     'activity', coalesce((select jsonb_agg(jsonb_build_object('k', kind, 't', text, 'ts', (extract(epoch from created_at) * 1000)::bigint) order by id desc)
         from (select * from public.activity where account_id = t.id order by id desc limit 120) x), '[]'::jsonb),
     'chat', coalesce((select jsonb_agg(jsonb_build_object('ch', server, 't', text, 'ts', (extract(epoch from created_at) * 1000)::bigint) order by id desc)
@@ -1498,7 +1442,7 @@ begin
     from (select * from public.accounts where name ilike '%' || trim(p_name) || '%' or id::text = trim(p_name) order by last_seen desc limit 20) t), '[]'::jsonb);
 end $$;
 
--- hesap silme (geri alınabilir): giriş kapanır, klandan çıkar, Google bağı kalkar
+-- hesap silme (geri alınabilir): giriş kapanır, klandan çıkar
 create or replace function public.zx_admin_delete(p_id bigint, p_key text, p_target bigint, p_reason text) returns text
 language plpgsql security definer set search_path = public as $$
 declare a public.accounts := public._zx_admin(p_id, p_key); t public.accounts; c bigint;
@@ -1509,7 +1453,7 @@ begin
   if t.deleted_at is not null then raise exception 'Hesap zaten silinmiş'; end if;
   c := t.clan_id;
   update public.accounts set deleted_at = now(), deleted_reason = left(coalesce(p_reason, ''), 120),
-    clan_id = null, clan_rank = 0, google_sub = null where id = t.id;
+    clan_id = null, clan_rank = 0 where id = t.id;
   if c is not null and (select owner from public.clans where id = c) = t.id then
     update public.clans set owner = coalesce((select id from public.accounts where clan_id = c
       order by clan_rank desc, clan_joined_at nulls last, created_at limit 1), -1) where id = c;
@@ -1566,7 +1510,7 @@ begin
   if t.id is null then raise exception 'Oyuncu bulunamadı'; end if;
   return public._zx_profile(t) || jsonb_build_object(
     'created_at', t.created_at, 'last_seen', t.last_seen, 'banned_until', t.banned_until, 'ban_reason', t.ban_reason,
-    'email', t.email, 'google', t.google_sub is not null,
+    'email', t.email,
     'activity', coalesce((select jsonb_agg(jsonb_build_object('k', kind, 't', text, 'ts', (extract(epoch from created_at) * 1000)::bigint) order by id desc)
         from (select * from public.activity where account_id = t.id order by id desc limit 120) x), '[]'::jsonb),
     'chat', coalesce((select jsonb_agg(jsonb_build_object('ch', server, 't', text, 'ts', (extract(epoch from created_at) * 1000)::bigint) order by id desc)
@@ -1583,7 +1527,6 @@ begin
     'pending', (select count(*) from public.admin_actions where account_id = t.id and done_at is null));
 end $$;
 
--- profil: Google bağlı mı (Ayarlar → Hesap doğru durumu gösterir)
 CREATE OR REPLACE FUNCTION public._zx_profile(a accounts)
  RETURNS jsonb
  LANGUAGE sql
@@ -1602,8 +1545,7 @@ AS $function$
     'friend_req', (select count(*) from public.friends f where f.b = a.id and not f.accepted and not f.removed),
     'dm_unread', (select count(*) from public.dm d where d.to_id = a.id and not d.read),
     'invites', (select count(*) from public.clan_invites i where i.account_id = a.id),
-    'key_changed_at', a.key_changed_at,
-    'google', a.google_sub is not null)
+    'key_changed_at', a.key_changed_at)
 $function$;
 
 -- ====================================================================================================
@@ -2616,8 +2558,7 @@ AS $function$
     'friend_req', (select count(*) from public.friends f where f.b = a.id and not f.accepted and not f.removed),
     'dm_unread', (select count(*) from public.dm d where d.to_id = a.id and not d.read),
     'invites', (select count(*) from public.clan_invites i where i.account_id = a.id),
-    'key_changed_at', a.key_changed_at,
-    'google', a.google_sub is not null)
+    'key_changed_at', a.key_changed_at)
 $function$;
 
 -- kayıtta sıralama sayaçları da güncellenir
@@ -3622,8 +3563,7 @@ language sql stable security definer set search_path = public as $$
     'friend_req', (select count(*) from public.friends f where f.b = a.id and not f.accepted and not f.removed),
     'dm_unread', (select count(*) from public.dm d where d.to_id = a.id and not d.read),
     'invites', (select count(*) from public.clan_invites i where i.account_id = a.id),
-    'key_changed_at', a.key_changed_at,
-    'google', a.google_sub is not null)
+    'key_changed_at', a.key_changed_at)
 $$;
 
 -- ====================================================================================================
@@ -3811,11 +3751,11 @@ end $$;
 -- ====================================================================================================
 -- 2026-11-13 · Game Server
 -- ====================================================================================================
--- V15 oyun sunucusu (Rust/Server): canlı oyun Supabase Realtime yerine kendi WebSocket sunucumuzda.
+-- V15 oyun sunucusu (Rust/Server): canlı oyun kendi WebSocket sunucumuzda.
 --  - zx_net_auth: oyun sunucusu, bağlanan oyuncunun oturumunu doğrular ve imzayı kontrol etmek için oturum sırrını
 --    alır. Yalnız servis anahtarı (service_role) çağırabilir; oyuncular çağıramaz.
 --  - zx_status: app_config 'game_server' ({"url": "wss://..."}) dolu ise istemciler oyun sunucusuna bağlanır,
---    boşsa eskisi gibi Supabase Realtime kullanılır (sunucu kurulana kadar).
+--    boşsa canlı oyun kapalıdır (sunucu kurulana kadar).
 
 create or replace function public.zx_net_auth(p_id bigint, p_sid uuid) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
@@ -3849,7 +3789,7 @@ grant execute on function public.zx_status(text) to anon, authenticated;
 -- 2026-11-14 · Store Vip
 -- ====================================================================================================
 -- V15 mağaza: gerçek parayla elmas, seviye paketleri, haftalık / aylık kart, sezon bileti; VIP puanı ve seviyeleri.
--- Ödeme Google Play ile yapılır; zx-billing edge function'ı satın almayı Google'dan doğrular ve zx_store_verified'ı
+-- Ödemeyi doğrulayan sunucu işlevi (mağazaya çıkarken yazılacak) satın almayı onaylatıp zx_store_verified'ı
 -- (yalnız servis anahtarı) çağırır. İçerik posta olarak gelir (posta alınınca grants kaydı düşer, kayıt doğrulayıcısı
 -- elmas artışını kabul eder). Aynı sipariş iki kez işlenmez (order_id tekil).
 
@@ -3984,7 +3924,7 @@ begin
 end $$;
 revoke all on function public._zx_store_grant(bigint, text, text, text, text, boolean) from public, anon, authenticated;
 
--- zx-billing edge function'ı (servis anahtarı) Google doğrulamasından sonra çağırır
+-- ödemeyi doğrulayan sunucu işlevi (servis anahtarı) doğrulamadan sonra çağırır
 create or replace function public.zx_store_verified(p_id bigint, p_key text, p_server text, p_product text, p_order text, p_token text)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare a public.accounts := public._zx_auth(p_id, p_key);
@@ -4161,7 +4101,7 @@ begin
   return jsonb_build_object('ok', true, 'gems', g);
 end $$;
 
--- elmasla bilet artık yok (Google Play ile alınır)
+-- elmasla bilet artık yok (Mağaza'dan alınır)
 create or replace function public.zx_pass_buy(p_id bigint, p_key text, p_sid uuid, p_elite boolean)
 returns jsonb language plpgsql security definer set search_path = public as $$
 begin
@@ -4223,7 +4163,7 @@ end $function$;
 --  - Bildirim: neden + 200 karakterlik açıklama. Yönetici her bildirimde iki profil kartını (seviye, klan, cihaz, geçmiş
 --    bildirimler, son sohbet satırları) yan yana görür; ele alınan bildirim kapanır.
 --  - Destek: konu + açıklama + en çok 10 fotoğraf (her biri en çok 10 MB). Aynı cihazdan ve aynı hesaptan 15 dakikada
---    bir talep. Fotoğraflar gizli "support" kovasında; yüklemeyi ve imzalı bağlantıyı zx-support edge function'ı yapar
+--    bir talep. Fotoğraflar gizli "support" kovasında; yüklemeyi ve imzalı bağlantıyı destek sunucu ucu yapar
 --    (servis anahtarıyla, yalnız bu fonksiyonların onayladığı yollar için). Yanıt oyuncuya posta olarak gider.
 
 alter table public.reports add column if not exists note text not null default '';
@@ -4329,7 +4269,7 @@ begin
 end $$;
 grant execute on function public.zx_support_open(bigint, text, text, text, text, integer) to anon, authenticated;
 
--- edge function: fotoğraf yüklemeden önce yolu onaylar (talep sahibi, sıra numarası talepteki sayının altında, yeni)
+-- sunucu ucu: fotoğraf yüklemeden önce yolu onaylar (talep sahibi, sıra numarası talepteki sayının altında, yeni)
 create or replace function public.zx_support_photo_path(p_id bigint, p_key text, p_ticket bigint, p_idx integer, p_ext text)
 returns text language plpgsql security definer set search_path = public as $$
 declare a public.accounts := public._zx_auth(p_id, p_key); t public.support_tickets; path text;
@@ -4358,7 +4298,7 @@ begin
 end $$;
 grant execute on function public.zx_admin_support(bigint, text, boolean) to anon, authenticated;
 
--- edge function: yönetici imzalı bağlantı istemeden önce (yönetici mi, yollar bu talebin mi)
+-- sunucu ucu: yönetici imzalı bağlantı istemeden önce (yönetici mi, yollar bu talebin mi)
 create or replace function public.zx_admin_support_paths(p_id bigint, p_key text, p_ticket bigint)
 returns text[] language plpgsql security definer set search_path = public as $$
 declare a public.accounts := public._zx_admin(p_id, p_key);
@@ -4674,7 +4614,7 @@ begin
   values (new.account_id, 'Mağaza', 'Satın Alma Bilgilendirmesi',
     'Sipariş no: ' || new.order_id || E'\n' ||
     'Ürün: ' || coalesce(pr.title, new.product) || E'\n' ||
-    'Tutar: ' || replace(to_char(new.price_try, 'FM9999990.00'), '.', ',') || ' TL (vergiler dahil; Google Play makbuzundaki tutar esastır)' || E'\n' ||
+    'Tutar: ' || replace(to_char(new.price_try, 'FM9999990.00'), '.', ',') || ' TL (vergiler dahil)' || E'\n' ||
     'Tarih: ' || to_char(new.created_at at time zone 'Europe/Istanbul', 'DD.MM.YYYY HH24:MI') || E'\n' ||
     'Satıcı ve sözleşme: Ayarlar > Yasal > Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi.' || E'\n' ||
     'Dijital içerik anında teslim edildiğinden cayma hakkı yoktur (Mesafeli Sözleşmeler Yönetmeliği m.15/1-ğ). ' ||
@@ -4705,7 +4645,7 @@ begin
     'generated_at', now(),
     'controller', 'Zenvex Online veri sorumlusu (Ayarlar > Yasal > Künye)',
     'account', jsonb_build_object('id', a.id, 'name', a.name, 'created_at', a.created_at, 'last_seen', a.last_seen,
-      'google_linked', a.google_sub is not null, 'email', a.email, 'profile_photo', coalesce(a.photo, '') <> '',
+      'email', a.email, 'profile_photo', coalesce(a.photo, '') <> '',
       'clan_id', a.clan_id, 'vip_points', a.vip_points, 'terms_version', a.terms_version, 'terms_accepted_at', a.terms_at,
       'delete_requested_at', a.delete_requested_at, 'banned_until', a.banned_until, 'ban_reason', a.ban_reason),
     'characters', (select coalesce(jsonb_agg(to_jsonb(c) - 'data'), '[]'::jsonb) from public.characters c where c.account_id = a.id),
@@ -4725,8 +4665,7 @@ begin
       'reports_sent', (select count(*) from public.reports where reporter = a.id),
       'support_tickets', (select count(*) from public.support_tickets where account_id = a.id),
       'traffic_log', (select count(*) from public.traffic_log where account_id = a.id)),
-    'recipients', jsonb_build_array('Supabase Inc. (AB Frankfurt bölgesinde barındırma)', 'Google LLC / Google Ireland (Google ile giriş, Google Play ödeme)',
-      'Gerçek zamanlı oyun sunucusu sağlayıcısı', 'Kanunen yetkili kamu kurumları'),
+    'recipients', jsonb_build_array('Oyun sunucusunun barındırma sağlayıcısı', 'Kanunen yetkili kamu kurumları'),
     'retention', 'Ayarlar > Yasal > KVKK Aydınlatma Metni, 7. bölüm');
 end $$;
 grant execute on function public.zx_my_data(bigint, text) to anon, authenticated;
@@ -4789,7 +4728,7 @@ begin
   update public.state_bases set captured_by = null where captured_by = p;
   update public.support_tickets set body = '[anonimleştirildi]', reply = null, device = '' where account_id = p;
   update public.accounts set
-    name = 'Silinen~' || id, key_hash = crypt(gen_random_uuid()::text, gen_salt('bf', 8)), google_sub = null, email = null,
+    name = 'Silinen~' || id, key_hash = crypt(gen_random_uuid()::text, gen_salt('bf', 8)), email = null,
     photo = '', avatar = 0, frame = '', title_kind = '', clan_id = null, clan_rank = 0, clan_muted_until = null, clan_joined_at = null,
     vip_until = null, ban_reason = '', deleted_at = coalesce(deleted_at, now()), deleted_reason = 'Anonimleştirildi (KVKK)',
     anonymized_at = now()
@@ -4845,7 +4784,7 @@ language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.zx_support_purge_done(bigint) from public, anon, authenticated;
 
--- günlük çalıştırma: pg_cron varsa veritabanında, yoksa .github/workflows/retention.yml
+-- günlük çalıştırma: pg_cron varsa veritabanında, yoksa sunucuda zamanlanmış görev
 do $$
 begin
   begin
@@ -4853,7 +4792,7 @@ begin
     perform cron.unschedule(jobid) from cron.job where jobname = 'zx_retention';
     perform cron.schedule('zx_retention', '17 0 * * *', 'select public.zx_retention_purge()');
   exception when others then
-    raise notice 'pg_cron kurulamadı (%); saklama temizliği GitHub Actions ile çalışır', sqlerrm;
+    raise notice 'pg_cron kurulamadı (%); saklama temizliği sunucuda zamanlanmalı', sqlerrm;
   end;
 end $$;
 

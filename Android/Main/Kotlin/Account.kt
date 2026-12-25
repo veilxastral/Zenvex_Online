@@ -9,17 +9,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.android.billingclient.api.BillingClient
-import com.android.billingclient.api.BillingClientStateListener
-import com.android.billingclient.api.BillingFlowParams
-import com.android.billingclient.api.BillingResult
-import com.android.billingclient.api.ConsumeParams
-import com.android.billingclient.api.PendingPurchasesParams
-import com.android.billingclient.api.ProductDetails
-import com.android.billingclient.api.Purchase
-import com.android.billingclient.api.QueryProductDetailsParams
-import com.android.billingclient.api.QueryPurchasesParams
-import com.zenvex.online.net.Supa
+import com.zenvex.online.net.Backend
 import com.zenvex.online.ui.Toaster
 import java.lang.ref.WeakReference
 import org.json.JSONArray
@@ -35,7 +25,7 @@ val SERVERS: List<GameServer> get() = if (Mode.online) ONLINE_SERVERS else SOLO
 fun serverById(id: String) = SERVERS.firstOrNull { it.id == id } ?: SERVERS[0]
 
 /**
- * Zenvex hesabı: Zenvex ID + hesap anahtarı (Supabase `zx_*` fonksiyonları).
+ * Zenvex hesabı: Zenvex ID + hesap anahtarı (sunucudaki `zx_*` işlevleri).
  * Hesap yoksa oyun çevrimdışı/misafir olarak çalışır; ilerleme cihazda kalır.
  */
 object Account {
@@ -57,8 +47,6 @@ object Account {
     val banned = mutableStateOf<String?>(null)
     var key = ""
         private set
-    /** Testler: oturum açmış gibi göster */
-    internal fun previewLogin(id: Long) { this.id.value = id; key = "PREVIEWKEY" }
     private lateinit var prefs: android.content.SharedPreferences
 
     val loggedIn: Boolean get() = id.value >= 0 && key.isNotEmpty()
@@ -122,10 +110,9 @@ object Account {
         // V13: yönetici hesabının girdiği cihaz "yönetici cihazı"dır; bakımda da girebilir (sunucu cihaz kimliğinden bilir)
         // KVKK m.10: aydınlatma metni görülmeden cihaz kimliği gönderilmez
         val dev = if (!Legal.noticeSeen.value) "" else appCtx?.let { runCatching { Guard.deviceId(it) }.getOrNull() }.orEmpty()
-        Supa.rpc("zx_status", JSONObject().put("p_device", dev)) { r ->
+        Backend.rpc("zx_status", JSONObject().put("p_device", dev)) { r ->
             done(obj(r).map { o ->
                 adminDevice.value = o.optBoolean("admin_device")
-                // V15: kendi oyun sunucumuzun adresi (boşsa canlı oyun Supabase Realtime üzerinden)
                 gameServer = o.optJSONObject("net")?.optString("url").orEmpty()
                 if (::prefs.isInitialized) prefs.edit().putString("game_server", gameServer).apply()
                 if (::prefs.isInitialized) prefs.edit().putBoolean("admin_device", adminDevice.value).apply()
@@ -136,60 +123,59 @@ object Account {
 
     /** bu cihaz yönetici cihazı mı (bakım ekranı gösterilmez) */
     val adminDevice = androidx.compose.runtime.mutableStateOf(false)
-    /** oyun sunucusu adresi (wss://…); boşsa Supabase Realtime */
+    /** oyun sunucusu adresi (wss://…) */
     @Volatile var gameServer = ""
 
     // ------------------------------------------------------------------ profil
     fun setProfile(avatar: Int, frame: String, done: (String?) -> Unit) =
-        Supa.rpc("zx_profile_set", auth().put("p_avatar", avatar).put("p_frame", frame)) { r ->
+        Backend.rpc("zx_profile_set", auth().put("p_avatar", avatar).put("p_frame", frame)) { r ->
             r.onSuccess { applyProfile(JSONObject(it)) }; done(r.exceptionOrNull()?.message)
         }
 
     fun viewProfile(name: String, done: (Result<JSONObject>) -> Unit) =
-        Supa.rpc("zx_profile_view", JSONObject().put("p_name", name)) { r ->
-            done(obj(r.mapCatching { if (it.trim() == "null") throw Supa.RpcError("Oyuncu bulunamadı") else it }))
+        Backend.rpc("zx_profile_view", JSONObject().put("p_name", name)) { r ->
+            done(obj(r.mapCatching { if (it.trim() == "null") throw Backend.RpcError("Oyuncu bulunamadı") else it }))
         }
 
-    fun topPlayers(kind: String, done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_top2", JSONObject().put("p_kind", kind)) { r -> done(arr(r)) }
 
     // ------------------------------------------------------------------ sezon bileti (oturum gerekir)
     private fun sess() = auth().put("p_sid", Session.sid)
-    fun passState(done: (Result<JSONObject>) -> Unit) = Supa.rpc("zx_pass_state", sess()) { r -> done(obj(r)) }
+    fun passState(done: (Result<JSONObject>) -> Unit) = Backend.rpc("zx_pass_state", sess()) { r -> done(obj(r)) }
     fun passClaim(tier: Int, premium: Boolean, done: (Result<JSONObject>) -> Unit) =
-        Supa.rpc("zx_pass_claim", sess().put("p_tier", tier).put("p_premium", premium)) { r -> done(obj(r)) }
+        Backend.rpc("zx_pass_claim", sess().put("p_tier", tier).put("p_premium", premium)) { r -> done(obj(r)) }
 
     /** Sıralama: kategoride ilk 10 (level, kills, pvp, titan, soldiers, bases, dog, crafted, time) */
-    fun board(kind: String, done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_board", JSONObject().put("p_kind", kind)) { r -> done(arr(r)) }
+    fun board(kind: String, done: (Result<JSONArray>) -> Unit) = Backend.rpc("zx_board", JSONObject().put("p_kind", kind)) { r -> done(arr(r)) }
     /** oyuncunun kendi sırası (ilk 10'da olmasa da): {"rank": 0 = sıralamada yok, "v"} */
     fun boardMe(kind: String, done: (JSONObject) -> Unit) {
         if (!loggedIn) return
-        Supa.rpc("zx_board_me", authJson().put("p_kind", kind)) { r -> r.getOrNull()?.let { runCatching { JSONObject(it) }.getOrNull() }?.let(done) }
+        Backend.rpc("zx_board_me", authJson().put("p_kind", kind)) { r -> r.getOrNull()?.let { runCatching { JSONObject(it) }.getOrNull() }?.let(done) }
     }
     /** sıralamanın bir sonraki sunucu yenilemesi (ms; tablolar 15 dakikada bir hesaplanır) */
-    fun boardNext(kind: String, done: (Long) -> Unit) = Supa.rpc("zx_board_next", JSONObject().put("p_kind", kind)) { r ->
+    fun boardNext(kind: String, done: (Long) -> Unit) = Backend.rpc("zx_board_next", JSONObject().put("p_kind", kind)) { r ->
         r.getOrNull()?.trim()?.toLongOrNull()?.let(done)
     }
 
     /** Unvan seç ("" = unvansız); sunucu yalnız o kategoride ilk 10'daysa kabul eder */
     fun setTitle(kind: String, done: (String?) -> Unit) =
-        Supa.rpc("zx_title_set", auth().put("p_kind", kind)) { r ->
+        Backend.rpc("zx_title_set", auth().put("p_kind", kind)) { r ->
             r.onSuccess { applyProfile(JSONObject(it)); Online.retrack() }; done(r.exceptionOrNull()?.message)
         }
 
     /** Cihazdan profil fotoğrafı (96×96 WebP, base64; "" = kaldır) */
     fun setPhoto(b64: String, done: (String?) -> Unit) =
-        Supa.rpc("zx_photo_set", auth().put("p_photo", b64)) { r ->
+        Backend.rpc("zx_photo_set", auth().put("p_photo", b64)) { r ->
             r.onSuccess { applyProfile(JSONObject(it)) }; done(r.exceptionOrNull()?.message)
         }
 
     // ------------------------------------------------------------------ arkadaşlar + özel mesaj
-    fun friends(done: (Result<JSONObject>) -> Unit) = Supa.rpc("zx_friends", auth()) { r -> done(obj(r)) }
-    fun friendRequest(name: String, done: (Result<String>) -> Unit) = Supa.rpc("zx_friend_request", auth().put("p_name", name)) { r -> done(txt(r)) }
+    fun friends(done: (Result<JSONObject>) -> Unit) = Backend.rpc("zx_friends", auth()) { r -> done(obj(r)) }
+    fun friendRequest(name: String, done: (Result<String>) -> Unit) = Backend.rpc("zx_friend_request", auth().put("p_name", name)) { r -> done(txt(r)) }
     fun friendRespond(from: Long, accept: Boolean, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_friend_respond", auth().put("p_from", from).put("p_accept", accept)) { r -> done(txt(r)) }
-    fun friendRemove(other: Long, done: (Result<String>) -> Unit) = Supa.rpc("zx_friend_remove", auth().put("p_other", other)) { r -> done(txt(r)) }
+        Backend.rpc("zx_friend_respond", auth().put("p_from", from).put("p_accept", accept)) { r -> done(txt(r)) }
+    fun friendRemove(other: Long, done: (Result<String>) -> Unit) = Backend.rpc("zx_friend_remove", auth().put("p_other", other)) { r -> done(txt(r)) }
     fun dmSend(to: Long, text: String, done: (Result<JSONObject>) -> Unit) =
-        Supa.rpc("zx_dm_send", auth().put("p_to", to).put("p_text", text)) { r -> done(obj(r)) }
+        Backend.rpc("zx_dm_send", auth().put("p_to", to).put("p_text", text)) { r -> done(obj(r)) }
     /**
      * Seviye ödülü elmasları (2-10: 25, 11-20: 50, 21-30: 100, 31-40: 150, 41-50: 250 her seviye için).
      * Önce kayıt gönderilir (sunucu yeni seviyeyi görsün), sonra sunucu elması "grant" olarak yazar, oyun elması ekler.
@@ -198,7 +184,7 @@ object Account {
         if (!loggedIn || Session.state.value != Session.State.Live) return
         GameSession.save(cloud = true) { ok ->
             if (!ok) return@save
-            Supa.rpc("zx_level_gems", auth().put("p_sid", Session.sid)) { r ->
+            Backend.rpc("zx_level_gems", auth().put("p_sid", Session.sid)) { r ->
                 val g = r.getOrNull()?.let { runCatching { JSONObject(it).optInt("gems") }.getOrNull() } ?: 0
                 if (g > 0) {
                     GameSession.cmdNoSave("crate_apply", "cost" to 0, "rewards" to JSONArray().put("gem:$g"))
@@ -211,98 +197,98 @@ object Account {
 
     /** Oyuncu şikâyeti (yöneticiye düşer) */
     fun report(target: Long, reason: String, note: String, done: (String?) -> Unit) =
-        Supa.rpc("zx_report", auth().put("p_target", target).put("p_reason", reason).put("p_note", note)) { r -> done(r.exceptionOrNull()?.message) }
+        Backend.rpc("zx_report", auth().put("p_target", target).put("p_reason", reason).put("p_note", note)) { r -> done(r.exceptionOrNull()?.message) }
     fun dmList(with: Long, after: Long, done: (Result<JSONArray>) -> Unit) =
-        Supa.rpc("zx_dm_list", auth().put("p_with", with).put("p_after", after)) { r -> done(arr(r)) }
+        Backend.rpc("zx_dm_list", auth().put("p_with", with).put("p_after", after)) { r -> done(arr(r)) }
 
     // ------------------------------------------------------------------ klan v2
-    fun clanInfo(clanId: Long, done: (Result<JSONObject>) -> Unit) = Supa.rpc("zx_clan_info", JSONObject().put("p_clan", clanId)) { r -> done(obj(r)) }
-    fun clanInvites(done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_clan_invites", auth()) { r -> done(arr(r)) }
-    fun clanInvite(name: String, done: (Result<String>) -> Unit) = Supa.rpc("zx_clan_invite", auth().put("p_name", name)) { r -> done(txt(r)) }
+    fun clanInfo(clanId: Long, done: (Result<JSONObject>) -> Unit) = Backend.rpc("zx_clan_info", JSONObject().put("p_clan", clanId)) { r -> done(obj(r)) }
+    fun clanInvites(done: (Result<JSONArray>) -> Unit) = Backend.rpc("zx_clan_invites", auth()) { r -> done(arr(r)) }
+    fun clanInvite(name: String, done: (Result<String>) -> Unit) = Backend.rpc("zx_clan_invite", auth().put("p_name", name)) { r -> done(txt(r)) }
     fun clanRank(member: Long, rank: Int, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_clan_set_rank", auth().put("p_member", member).put("p_rank", rank)) { r -> done(txt(r)) }
-    fun clanKick(member: Long, done: (Result<String>) -> Unit) = Supa.rpc("zx_clan_kick", auth().put("p_member", member)) { r -> done(txt(r)) }
+        Backend.rpc("zx_clan_set_rank", auth().put("p_member", member).put("p_rank", rank)) { r -> done(txt(r)) }
+    fun clanKick(member: Long, done: (Result<String>) -> Unit) = Backend.rpc("zx_clan_kick", auth().put("p_member", member)) { r -> done(txt(r)) }
     fun clanMute(member: Long, minutes: Int, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_clan_mute", auth().put("p_member", member).put("p_minutes", minutes)) { r -> done(txt(r)) }
+        Backend.rpc("zx_clan_mute", auth().put("p_member", member).put("p_minutes", minutes)) { r -> done(txt(r)) }
     fun clanSend(member: Long, item: String, n: Int, note: String, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_clan_send", auth().put("p_member", member).put("p_item", item).put("p_n", n).put("p_note", note)) { r -> done(txt(r)) }
+        Backend.rpc("zx_clan_send", auth().put("p_member", member).put("p_item", item).put("p_n", n).put("p_note", note)) { r -> done(txt(r)) }
     fun clanSettings(officerSend: Boolean, motto: String, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_clan_settings", auth().put("p_officer_send", officerSend).put("p_motto", motto)) { r -> done(txt(r)) }
-    fun clanBoost(kind: String, done: (Result<JSONObject>) -> Unit) = Supa.rpc("zx_clan_boost", auth().put("p_kind", kind)) { r -> done(obj(r)) }
-    fun clanRanking(kind: String, done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_clan_ranking", JSONObject().put("p_kind", kind)) { r -> done(arr(r)) }
+        Backend.rpc("zx_clan_settings", auth().put("p_officer_send", officerSend).put("p_motto", motto)) { r -> done(txt(r)) }
+    fun clanBoost(kind: String, done: (Result<JSONObject>) -> Unit) = Backend.rpc("zx_clan_boost", auth().put("p_kind", kind)) { r -> done(obj(r)) }
+    fun clanRanking(kind: String, done: (Result<JSONArray>) -> Unit) = Backend.rpc("zx_clan_ranking", JSONObject().put("p_kind", kind)) { r -> done(arr(r)) }
 
     // ------------------------------------------------------------------ posta
     fun favoriteMail(mailId: Long, on: Boolean, done: (String?) -> Unit) =
-        Supa.rpc("zx_mail_favorite", auth().put("p_mail", mailId).put("p_on", on)) { r -> done(r.exceptionOrNull()?.message) }
-    fun removeMail(mailId: Long, done: (String?) -> Unit) = Supa.rpc("zx_mail_remove", auth().put("p_mail", mailId)) { r -> done(r.exceptionOrNull()?.message) }
+        Backend.rpc("zx_mail_favorite", auth().put("p_mail", mailId).put("p_on", on)) { r -> done(r.exceptionOrNull()?.message) }
+    fun removeMail(mailId: Long, done: (String?) -> Unit) = Backend.rpc("zx_mail_remove", auth().put("p_mail", mailId)) { r -> done(r.exceptionOrNull()?.message) }
 
-    fun requestDelete(done: (String?) -> Unit) = Supa.rpc("zx_request_delete", auth()) { r -> done(r.exceptionOrNull()?.message) }
-    fun cancelDelete(done: (String?) -> Unit) = Supa.rpc("zx_delete_cancel", auth()) { r -> done(r.exceptionOrNull()?.message) }
+    fun requestDelete(done: (String?) -> Unit) = Backend.rpc("zx_request_delete", auth()) { r -> done(r.exceptionOrNull()?.message) }
+    fun cancelDelete(done: (String?) -> Unit) = Backend.rpc("zx_delete_cancel", auth()) { r -> done(r.exceptionOrNull()?.message) }
     /** KVKK m.11: sunucudaki verilerimin özeti */
-    fun myData(done: (Result<JSONObject>) -> Unit) = Supa.rpc("zx_my_data", auth()) { r -> done(obj(r)) }
-    fun myPurchases(done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_my_purchases", auth()) { r -> done(arr(r)) }
-    fun consentState(done: (Result<JSONObject>) -> Unit) = Supa.rpc("zx_consent_state", auth()) { r -> done(obj(r)) }
+    fun myData(done: (Result<JSONObject>) -> Unit) = Backend.rpc("zx_my_data", auth()) { r -> done(obj(r)) }
+    fun myPurchases(done: (Result<JSONArray>) -> Unit) = Backend.rpc("zx_my_purchases", auth()) { r -> done(arr(r)) }
+    fun consentState(done: (Result<JSONObject>) -> Unit) = Backend.rpc("zx_consent_state", auth()) { r -> done(obj(r)) }
 
     // ------------------------------------------------------------------ yönetici işlem kuyruğu (oyuncu tarafı)
-    fun actionsPull(done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_actions_pull", auth()) { r -> done(arr(r)) }
-    fun actionsDone(ids: List<Long>) = Supa.rpc("zx_actions_done", auth().put("p_ids", JSONArray(ids))) { }
+    fun actionsPull(done: (Result<JSONArray>) -> Unit) = Backend.rpc("zx_actions_pull", auth()) { r -> done(arr(r)) }
+    fun actionsDone(ids: List<Long>) = Backend.rpc("zx_actions_done", auth().put("p_ids", JSONArray(ids))) { }
     /** Yakın ve klan sohbetinin kaydı (yönetici denetimi için) */
     fun chatLog(channel: String, text: String) {
         if (!loggedIn) return
-        Supa.bg { Supa.rpcSync("zx_chat_log", auth().put("p_channel", channel).put("p_text", text)) }
+        Backend.bg { Backend.rpcSync("zx_chat_log", auth().put("p_channel", channel).put("p_text", text)) }
     }
 
     /** V8 devlet üssü ele geçirme: sunucu güncel üs listesini döndürür */
     fun baseCapture(server: String, base: Int, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_base_capture", auth().put("p_server", server).put("p_base", base)) { r -> done(r) }
+        Backend.rpc("zx_base_capture", auth().put("p_server", server).put("p_base", base)) { r -> done(r) }
 
     // ------------------------------------------------------------------ yönetici
-    fun adminPlayer(target: Long, done: (Result<JSONObject>) -> Unit) = Supa.rpc("zx_admin_player", auth().put("p_target", target)) { r -> done(obj(r)) }
+    fun adminPlayer(target: Long, done: (Result<JSONObject>) -> Unit) = Backend.rpc("zx_admin_player", auth().put("p_target", target)) { r -> done(obj(r)) }
     fun adminAction(target: Long, action: JSONObject, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_admin_action", auth().put("p_target", target).put("p_action", action)) { r -> done(txt(r)) }
+        Backend.rpc("zx_admin_action", auth().put("p_target", target).put("p_action", action)) { r -> done(txt(r)) }
     fun adminMaintenance(on: Boolean, msg: String, done: (Result<JSONObject>) -> Unit) =
-        Supa.rpc("zx_admin_maintenance", auth().put("p_on", on).put("p_msg", msg)) { r -> done(obj(r)) }
-    fun adminFind(name: String, done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_admin_find", auth().put("p_name", name)) { r -> done(arr(r)) }
+        Backend.rpc("zx_admin_maintenance", auth().put("p_on", on).put("p_msg", msg)) { r -> done(obj(r)) }
+    fun adminFind(name: String, done: (Result<JSONArray>) -> Unit) = Backend.rpc("zx_admin_find", auth().put("p_name", name)) { r -> done(arr(r)) }
     fun adminBan(target: Long, hours: Int, reason: String, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_admin_ban", auth().put("p_target", target).put("p_hours", hours).put("p_reason", reason)) { r -> done(txt(r)) }
+        Backend.rpc("zx_admin_ban", auth().put("p_target", target).put("p_hours", hours).put("p_reason", reason)) { r -> done(txt(r)) }
     fun adminDelete(target: Long, reason: String, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_admin_delete", auth().put("p_target", target).put("p_reason", reason)) { r -> done(txt(r)) }
-    fun adminRestore(target: Long, done: (Result<String>) -> Unit) = Supa.rpc("zx_admin_restore", auth().put("p_target", target)) { r -> done(txt(r)) }
+        Backend.rpc("zx_admin_delete", auth().put("p_target", target).put("p_reason", reason)) { r -> done(txt(r)) }
+    fun adminRestore(target: Long, done: (Result<String>) -> Unit) = Backend.rpc("zx_admin_restore", auth().put("p_target", target)) { r -> done(txt(r)) }
     /** yeni anahtarı döndürür (oyuncuya iletilir) */
-    fun adminResetKey(target: Long, done: (Result<String>) -> Unit) = Supa.rpc("zx_admin_reset_key", auth().put("p_target", target)) { r -> done(txt(r)) }
-    fun adminDeleteRequests(done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_admin_delete_requests", auth()) { r -> done(arr(r)) }
-    fun adminFlags(target: Long, done: (Result<JSONObject>) -> Unit) = Supa.rpc("zx_admin_flags", auth().put("p_target", target)) { r -> done(obj(r)) }
+    fun adminResetKey(target: Long, done: (Result<String>) -> Unit) = Backend.rpc("zx_admin_reset_key", auth().put("p_target", target)) { r -> done(txt(r)) }
+    fun adminDeleteRequests(done: (Result<JSONArray>) -> Unit) = Backend.rpc("zx_admin_delete_requests", auth()) { r -> done(arr(r)) }
+    fun adminFlags(target: Long, done: (Result<JSONObject>) -> Unit) = Backend.rpc("zx_admin_flags", auth().put("p_target", target)) { r -> done(obj(r)) }
     fun adminBanDevice(device: String, on: Boolean, reason: String, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_admin_ban_device", auth().put("p_device", device).put("p_on", on).put("p_reason", reason)) { r -> done(txt(r)) }
+        Backend.rpc("zx_admin_ban_device", auth().put("p_device", device).put("p_on", on).put("p_reason", reason)) { r -> done(txt(r)) }
     // ------------------------------------------------------------------ etkinlikler
-    fun eventCurrent(done: (Result<JSONObject>) -> Unit) = Supa.rpc("zx_event_current") { r -> done(obj(r)) }
-    fun eventBoard(done: (Result<JSONObject>) -> Unit) = Supa.rpc("zx_event_board", auth()) { r -> done(obj(r)) }
+    fun eventCurrent(done: (Result<JSONObject>) -> Unit) = Backend.rpc("zx_event_current") { r -> done(obj(r)) }
+    fun eventBoard(done: (Result<JSONObject>) -> Unit) = Backend.rpc("zx_event_board", auth()) { r -> done(obj(r)) }
     /** Tamirci Viktor: araç siparişi (0 motosiklet, 1 araba) ve bekleyen siparişler */
     fun vehicleOrder(kind: Int, done: (Result<JSONObject>) -> Unit) =
-        Supa.rpc("zx_vehicle_order", auth().put("p_sid", Session.sid).put("p_kind", kind)) { r -> done(obj(r)) }
-    fun vehicleOrders(done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_vehicle_orders", auth()) { r -> done(arr(r)) }
-    fun adminEventStart(kind: String, done: (Result<String>) -> Unit) = Supa.rpc("zx_admin_event_start", auth().put("p_kind", kind)) { r -> done(txt(r)) }
-    fun adminEventStop(done: (Result<String>) -> Unit) = Supa.rpc("zx_admin_event_stop", auth()) { r -> done(txt(r)) }
+        Backend.rpc("zx_vehicle_order", auth().put("p_sid", Session.sid).put("p_kind", kind)) { r -> done(obj(r)) }
+    fun vehicleOrders(done: (Result<JSONArray>) -> Unit) = Backend.rpc("zx_vehicle_orders", auth()) { r -> done(arr(r)) }
+    fun adminEventStart(kind: String, done: (Result<String>) -> Unit) = Backend.rpc("zx_admin_event_start", auth().put("p_kind", kind)) { r -> done(txt(r)) }
+    fun adminEventStop(done: (Result<String>) -> Unit) = Backend.rpc("zx_admin_event_stop", auth()) { r -> done(txt(r)) }
     fun adminMail2(to: String, title: String, body: String, gold: Int, gems: Int, xp: Int, items: JSONArray, kind: String, done: (Result<Int>) -> Unit) =
-        Supa.rpc("zx_admin_mail2", auth().put("p_to", to).put("p_title", title).put("p_body", body).put("p_gold", gold).put("p_gems", gems)
+        Backend.rpc("zx_admin_mail2", auth().put("p_to", to).put("p_title", title).put("p_body", body).put("p_gold", gold).put("p_gems", gems)
             .put("p_xp", xp).put("p_items", items).put("p_kind", kind)) { r -> done(obj(r).map { it.optInt("sent") }) }
 
     fun refresh(done: (String?) -> Unit = {}) {
         if (!loggedIn) { done("Hesap yok"); return }
         status.value = "Bağlanıyor…"
-        Supa.rpc("zx_login", auth()) { r ->
+        Backend.rpc("zx_login", auth()) { r ->
             r.onSuccess { applyProfile(JSONObject(it)); status.value = if (Mode.online) "Çevrimiçi" else "Çevrimdışı"; banned.value = null; done(null) }
                 .onFailure { e -> checkBan(e.message); status.value = e.message ?: "Hata"; done(e.message) }
         }
         servers()
     }
 
-    fun servers() = if (!Mode.online) Unit else Supa.rpc("zx_servers") { r ->
+    fun servers() = if (!Mode.online) Unit else Backend.rpc("zx_servers") { r ->
         r.onSuccess { s -> runCatching { JSONObject(s) }.getOrNull()?.let { o -> online.clear(); for (k in o.keys()) online[k] = o.optInt(k) } }
     }
 
     fun register(nick: String, done: (String?) -> Unit) {
-        Supa.rpc("zx_register", JSONObject().put("p_name", nick.trim())) { r ->
+        Backend.rpc("zx_register", JSONObject().put("p_name", nick.trim())) { r ->
             r.onSuccess {
                 val o = JSONObject(it)
                 key = o.optString("key")
@@ -314,7 +300,7 @@ object Account {
     }
 
     fun login(newId: Long, newKey: String, done: (String?) -> Unit) {
-        Supa.rpc("zx_login", JSONObject().put("p_id", newId).put("p_key", newKey.trim().uppercase())) { r ->
+        Backend.rpc("zx_login", JSONObject().put("p_id", newId).put("p_key", newKey.trim().uppercase())) { r ->
             r.onSuccess {
                 key = newKey.trim().uppercase()
                 applyProfile(JSONObject(it))
@@ -324,29 +310,11 @@ object Account {
         }
     }
 
-    /**
-     * Google ile giriş (link = false) ya da açık hesabı Google'a bağlama (link = true).
-     * Google ID jetonu sunucuda (zx-google edge function) doğrulanır; girişte yeni anahtar döner ve saklanır.
-     */
-    fun google(idToken: String, link: Boolean, done: (String?) -> Unit) {
-        val body = JSONObject().put("id_token", idToken).put("action", if (link) "link" else "login")
-        if (link) body.put("id", id.value).put("key", key)
-        Supa.fn("zx-google", body) { r ->
-            r.onSuccess {
-                val o = JSONObject(it)
-                if (!link) key = o.optString("key")
-                applyProfile(o)
-                status.value = "Çevrimiçi"
-                done(null)
-            }.onFailure { done(it.message) }
-        }
-    }
-
-    fun changeKey(done: (String?) -> Unit) = Supa.rpc("zx_change_key", auth()) { r ->
+    fun changeKey(done: (String?) -> Unit) = Backend.rpc("zx_change_key", auth()) { r ->
         r.onSuccess { key = JSONObject(it).optString("key"); persist(); done(null) }.onFailure { done(it.message) }
     }
 
-    fun rename(nick: String, done: (String?) -> Unit) = Supa.rpc("zx_rename", auth().put("p_name", nick.trim())) { r ->
+    fun rename(nick: String, done: (String?) -> Unit) = Backend.rpc("zx_rename", auth().put("p_name", nick.trim())) { r ->
         r.onSuccess { applyProfile(JSONObject(it)); done(null) }.onFailure { done(it.message) }
     }
 
@@ -359,129 +327,67 @@ object Account {
     /** Bulut kaydı (arka plan iş parçacığında çağrılmalı). Hesap yoksa null. */
     fun loadCloudSync(server: String): String? {
         if (!loggedIn) return null
-        val s = runCatching { Supa.rpcSync("zx_load", auth().put("p_server", server)) }.getOrNull() ?: return null
+        val s = runCatching { Backend.rpcSync("zx_load", auth().put("p_server", server)) }.getOrNull() ?: return null
         // PostgREST metin döndürür: "\"...\"" ya da null
         return runCatching { JSONArray("[$s]").optString(0, "") }.getOrNull()?.takeIf { it.isNotBlank() && it != "null" }
     }
 
     // ------------------------------------------------------------------ posta
-    fun mail(done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_mail_list", auth()) { r ->
+    fun mail(done: (Result<JSONArray>) -> Unit) = Backend.rpc("zx_mail_list", auth()) { r ->
         done(r.map { JSONArray(it) }); if (r.isSuccess) unread.intValue = 0
     }
 
     fun claimMail(mailId: Long, done: (Result<JSONObject>) -> Unit) =
-        Supa.rpc("zx_mail_claim", auth().put("p_mail", mailId)) { r -> done(r.map { JSONObject(it) }) }
+        Backend.rpc("zx_mail_claim", auth().put("p_mail", mailId)) { r -> done(r.map { JSONObject(it) }) }
 
-    /** Yönetici postası: to = oyuncu adı ya da "*" (herkes). items = [{"id":..,"n":..}] */
-    fun adminMail(to: String, title: String, body: String, gold: Int, xp: Int, items: JSONArray, done: (Result<Int>) -> Unit) =
-        Supa.rpc("zx_admin_mail", auth().put("p_to", to).put("p_title", title).put("p_body", body).put("p_gold", gold).put("p_xp", xp).put("p_items", items)) { r ->
-            done(r.map { JSONObject(it).optInt("sent") })
-        }
 
     // ------------------------------------------------------------------ klan
-    fun clans(done: (Result<JSONArray>) -> Unit) = Supa.rpc("zx_clans") { r -> done(r.map { JSONArray(it) }) }
+    fun clans(done: (Result<JSONArray>) -> Unit) = Backend.rpc("zx_clans") { r -> done(r.map { JSONArray(it) }) }
 
-    fun clanMembers(clanId: Long, done: (Result<JSONArray>) -> Unit) =
-        Supa.rpc("zx_clan_members", JSONObject().put("p_clan", clanId)) { r -> done(r.map { JSONArray(it) }) }
 
     fun createClan(clanName: String, color: Int, done: (String?) -> Unit) =
-        Supa.rpc("zx_clan_create", auth().put("p_name", clanName).put("p_color", color)) { r ->
+        Backend.rpc("zx_clan_create", auth().put("p_name", clanName).put("p_color", color)) { r ->
             r.onSuccess { applyProfile(JSONObject(it)) }; done(r.exceptionOrNull()?.message)
         }
 
-    fun joinClan(clanId: Long, done: (String?) -> Unit) = Supa.rpc("zx_clan_join", auth().put("p_clan", clanId)) { r ->
+    fun joinClan(clanId: Long, done: (String?) -> Unit) = Backend.rpc("zx_clan_join", auth().put("p_clan", clanId)) { r ->
         r.onSuccess { applyProfile(JSONObject(it)) }; done(r.exceptionOrNull()?.message)
     }
 
-    fun leaveClan(done: (String?) -> Unit) = Supa.rpc("zx_clan_leave", auth()) { r ->
+    fun leaveClan(done: (String?) -> Unit) = Backend.rpc("zx_clan_leave", auth()) { r ->
         r.onSuccess { applyProfile(JSONObject(it)) }; done(r.exceptionOrNull()?.message)
     }
 
     // ------------------------------------------------------------------ sıralama / sohbet geçmişi
     fun top(server: String, done: (Result<JSONArray>) -> Unit) =
-        Supa.rpc("zx_top", JSONObject().put("p_server", server)) { r -> done(r.map { JSONArray(it) }) }
+        Backend.rpc("zx_top", JSONObject().put("p_server", server)) { r -> done(r.map { JSONArray(it) }) }
 
     fun postChat(server: String, text: String) {
         if (!loggedIn) return
-        Supa.bg { Supa.rpcSync("zx_chat_post", auth().put("p_server", server).put("p_text", text)) }
+        Backend.bg { Backend.rpcSync("zx_chat_post", auth().put("p_server", server).put("p_text", text)) }
     }
 
     fun recentChat(server: String, done: (Result<JSONArray>) -> Unit) =
-        Supa.rpc("zx_chat_recent", JSONObject().put("p_server", server)) { r -> done(r.map { JSONArray(it) }) }
+        Backend.rpc("zx_chat_recent", JSONObject().put("p_server", server)) { r -> done(r.map { JSONArray(it) }) }
 }
 
 /**
- * Mağaza: ürünler, VIP, seviye paketi teklifleri, kartlar (Supabase zx_store_state) ve Google Play ile ödeme.
- *
- * Satın alma akışı: Play ödeme ekranı → satın alma jetonu → zx-billing edge function'ı jetonu Google'dan doğrular ve
- * içeriği posta olarak yollar → jeton tüketilir (aynı ürün yeniden alınabilir). Uygulama ödeme sırasında kapanırsa
- * bir sonraki açılışta tüketilmemiş satın almalar yeniden doğrulanır (sunucu aynı siparişi iki kez işlemez).
+ * Mağaza: ürünler, VIP, seviye paketi teklifleri ve kartlar (sunucudaki zx_store_state). Uygulamada ödeme kitaplığı yoktur;
+ * gerçek parayla satış, oyun mağazaya çıkarken seçilecek ödeme yoluyla [launch] içine bağlanır.
  */
 object Store {
     val state = mutableStateOf<JSONObject?>(null)
-    /** Play'den gelen yerel fiyatlar (ürün kimliği → "₺99,99"); yoksa veritabanındaki TL fiyatı gösterilir */
-    val prices = mutableStateMapOf<String, String>()
-    val busy = mutableStateOf<String?>(null)
-    private var client: BillingClient? = null
-    private val details = HashMap<String, ProductDetails>()
-    private var activity: WeakReference<Activity>? = null
-    @Volatile private var ready = false
-
-    fun attach(a: Activity) {
-        activity = WeakReference(a)
-        if (client != null) return
-        client = BillingClient.newBuilder(a.applicationContext)
-            .setListener { r, list -> onPurchases(r, list) }
-            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
-            .enableAutoServiceReconnection()
-            .build()
-        client?.startConnection(object : BillingClientStateListener {
-            override fun onBillingSetupFinished(r: BillingResult) {
-                ready = r.responseCode == BillingClient.BillingResponseCode.OK
-                if (ready) { loadDetails(); recover() }
-            }
-
-            override fun onBillingServiceDisconnected() { ready = false }
-        })
-    }
-
-    private fun productIds(): List<String> {
-        val arr = state.value?.optJSONArray("products") ?: return DEFAULT_IDS
-        return (0 until arr.length()).map { arr.getJSONObject(it).optString("id") }
-    }
-
-    private fun loadDetails() {
-        val c = client ?: return
-        val products = productIds().map {
-            QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(BillingClient.ProductType.INAPP).build()
-        }
-        c.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(products).build()) { r, res ->
-            if (r.responseCode != BillingClient.BillingResponseCode.OK) return@queryProductDetailsAsync
-            for (d in res.productDetailsList) {
-                details[d.productId] = d
-                d.oneTimePurchaseOfferDetails?.formattedPrice?.let { p -> prices[d.productId] = p }
-            }
-        }
-    }
-
-    /** Ödeme sırasında yarım kalmış (doğrulanmamış / tüketilmemiş) satın almaları tamamla */
-    private fun recover() {
-        client?.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()) { r, list ->
-            if (r.responseCode == BillingClient.BillingResponseCode.OK) list.forEach { verify(it) }
-        }
-    }
-
     /** Mağaza durumunu yeniler (seviye paketi teklifi seviyeye ulaşınca burada açılır) */
     fun refresh(done: (() -> Unit)? = null) {
         if (!Account.loggedIn || !Mode.online) { done?.invoke(); return }
         val lv = GameSession.hud()[Native.LEVEL].toInt().coerceAtLeast(1)
-        Supa.rpc("zx_store_state", Account.authJson().put("p_server", GameSession.server.value.id).put("p_level", lv)) { r ->
-            r.onSuccess { s -> runCatching { JSONObject(s) }.getOrNull()?.let { state.value = it; if (ready && details.isEmpty()) loadDetails() } }
+        Backend.rpc("zx_store_state", Account.authJson().put("p_server", GameSession.server.value.id).put("p_level", lv)) { r ->
+            r.onSuccess { s -> runCatching { JSONObject(s) }.getOrNull()?.let { state.value = it } }
             done?.invoke()
         }
     }
 
-    fun price(id: String, fallbackTry: Double): String = prices[id] ?: "₺" + "%.2f".format(fallbackTry).replace('.', ',')
+    fun price(lira: Double): String = "₺" + "%.2f".format(lira).replace('.', ',')
 
     /**
      * Satın alma onay penceresinde bekleyen ürün. Mesafeli Sözleşmeler Yönetmeliği m.5: ödeme ekranından önce ürünün
@@ -495,82 +401,29 @@ object Store {
         return (0 until arr.length()).map { arr.getJSONObject(it) }.firstOrNull { it.optString("id") == id }
     }
 
-    /** Satın Al düğmesi: önce ön bilgilendirme ve onay penceresi açılır; ödeme ekranı ancak onaydan sonra gelir. */
+    /** Satın Al düğmesi: önce ön bilgilendirme ve onay penceresi açılır. */
     fun buy(id: String) {
         if (!Account.loggedIn) { Toaster.show("Satın almak için hesabına gir", false); return }
-        if (activity?.get() == null || client == null || !ready || details[id] == null) {
-            Toaster.show("Google Play ödeme sistemi şu an kullanılamıyor. Uygulamayı Play Store'dan kurduğundan emin ol.", false)
-            return
-        }
         confirm.value = id
     }
 
-    /** Onay penceresinde "Siparişi Onayla": Google Play ödeme ekranı açılır. */
-    fun launch(id: String) {
+    /** Onay penceresinde "Siparişi Onayla". */
+    fun launch() {
         confirm.value = null
-        val a = activity?.get()
-        val d = details[id]
-        val c = client
-        if (a == null || c == null || !ready || d == null) {
-            Toaster.show("Google Play ödeme sistemi şu an kullanılamıyor. Uygulamayı Play Store'dan kurduğundan emin ol.", false)
-            return
-        }
-        val p = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).build()
-        busy.value = id
-        val r = c.launchBillingFlow(a, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(p))
-            .setObfuscatedAccountId(Account.id.value.toString()).build())
-        if (r.responseCode != BillingClient.BillingResponseCode.OK) { busy.value = null; Toaster.show("Ödeme başlatılamadı", false) }
+        Toaster.show("Satın alma şu an kapalı", false)
     }
 
-    private fun onPurchases(r: BillingResult, list: List<Purchase>?) {
-        when (r.responseCode) {
-            BillingClient.BillingResponseCode.OK -> list?.forEach { verify(it) }
-            BillingClient.BillingResponseCode.USER_CANCELED -> busy.value = null
-            else -> { busy.value = null; Toaster.show("Ödeme tamamlanamadı (${r.responseCode})", false) }
-        }
-    }
-
-    private fun verify(p: Purchase) {
-        if (p.purchaseState != Purchase.PurchaseState.PURCHASED) {
-            if (p.purchaseState == Purchase.PurchaseState.PENDING) Toaster.show("Ödeme bekleniyor; tamamlanınca ürünün postana gelir")
-            return
-        }
-        val product = p.productsList.firstOrNull()?.productId ?: return
-        val args = JSONObject().put("id", Account.id.value).put("key", Account.authJson().optString("p_key"))
-            .put("server", GameSession.server.value.id).put("product", product).put("token", p.purchaseToken)
-        Supa.fn("zx-billing", args) { res ->
-            busy.value = null
-            res.onSuccess {
-                // içerik postada: jeton tüketilir, ürün yeniden alınabilir
-                client?.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { _, _ -> }
-                // bilet postayla değil doğrudan açılır: sunucudaki bilet oyuna uygulanır
-                if (product.startsWith("pass_")) { Toaster.show("Satın alma tamam! Sezon Biletin açıldı."); Pass.sync() }
-                else { Toaster.show("Satın alma tamam! Ödülün postana geldi."); Account.unread.intValue = Account.unread.intValue + 1 }
-                refresh()
-            }.onFailure { e ->
-                Log.w("zenvex", "satın alma doğrulanamadı", e)
-                Toaster.show(e.message ?: "Satın alma doğrulanamadı; bir sonraki açılışta yeniden denenecek", false)
-            }
-        }
-    }
-
-    fun claimCards(done: () -> Unit) = Supa.rpc("zx_card_claim", Account.authJson()) { r ->
+    fun claimCards(done: () -> Unit) = Backend.rpc("zx_card_claim", Account.authJson()) { r ->
         r.onSuccess { Toaster.show("Kart ödülün postana geldi"); Account.unread.intValue = Account.unread.intValue + 1 }
             .onFailure { Toaster.show(it.message ?: "", false) }
         refresh(done)
     }
 
-    /** Yönetici: ödeme olmadan test satın alması  */
-    fun adminTest(target: Long, product: String, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_admin_test_purchase", Account.authJson().put("p_target", target).put("p_product", product)
-            .put("p_server", GameSession.server.value.id), done)
 
-    private val DEFAULT_IDS = listOf("gems_60", "gems_220", "gems_600", "gems_1300", "gems_2800", "gems_6000", "pack_start", "pack_growth",
-        "pack_war", "card_week", "card_month", "pass_vip", "pass_premium", "pass_upgrade")
 }
 
 /**
- * Sezon Bileti: sezon bilgisi sunucudan gelir, bilet Mağaza'dan (Google Play) alınır ve [sync] ile oyuna uygulanır,
+ * Sezon Bileti: sezon bilgisi sunucudan gelir, bilet Mağaza'dan alınır ve [sync] ile oyuna uygulanır,
  * elmaslı kademe ödülleri sunucudan onaylanır (kayıt doğrulayıcısı elmas artışını ancak böyle kabul eder).
  */
 object Pass {
@@ -634,14 +487,14 @@ object Pass {
 
 /**
  * Yasal metinler ve onaylar. Metinlerin tek kaynağı Assets/Legal_Texts.json: uygulamaya
- * Legal_Texts.json olarak paketlenir, web sayfaları (zx-legal) da aynı dosyayı okur; metinler birebir aynıdır.
+ * Legal_Texts.json olarak paketlenir, web sayfaları (Database/Legal.ts) da aynı dosyayı okur; metinler birebir aynıdır.
  *
  *  - Aydınlatma (KVKK m.10): ilk açılışta (ve metin sürümü değişince) gösterilir. Görülmeden cihaz kimliği sunucuya gitmez.
  *  - Kullanım Şartları: hesap açarken ya da girerken onaylanır; sürüm değişince yeniden onay istenir (sunucuda kayıtlı).
  *  - Ticari elektronik ileti (etkinlik/kampanya bildirimi): yalnız açık onayla, varsayılan kapalı (6563, KVKK m.5/1).
  */
 object Legal {
-    val URL: String get() = com.zenvex.online.BuildConfig.LEGAL_URL
+    val URL: String get() = com.zenvex.online.BuildConfig.SERVER_URL + "/legal"
 
     data class Page(val id: String, val title: String, val paras: List<String>)
 
@@ -678,7 +531,7 @@ object Legal {
             val op = o.optJSONObject("operator") ?: JSONObject()
             val updated = o.optString("updated")
             val key = Regex("\\{\\{([A-Z_]+)\\}\\}")
-            // [[...]]: içindeki künye alanı boşsa parça hiç yazılmaz (zx-legal/index.ts ile aynı kural)
+            // [[...]]: içindeki künye alanı boşsa parça hiç yazılmaz (Legal.ts ile aynı kural)
             fun fill(raw: String) = key.replace(Regex("\\[\\[(.*?)\\]\\]").replace(raw) { g ->
                 if (key.findAll(g.groupValues[1]).any { op.has(it.groupValues[1]) && op.optString(it.groupValues[1]).isEmpty() }) "" else g.groupValues[1]
             }) { m ->
@@ -716,7 +569,7 @@ object Legal {
         termsNeeded.value = false
         // önce cihazda: sunucu yanıtı gecikse de pencere yeniden açılmasın
         prefs?.edit()?.putInt("terms_${Account.id.value}", version)?.apply()
-        Supa.rpc("zx_consent", Account.authJson().put("p_kind", "terms").put("p_version", version).put("p_granted", true)) { r ->
+        Backend.rpc("zx_consent", Account.authJson().put("p_kind", "terms").put("p_version", version).put("p_granted", true)) { r ->
             done?.invoke(r.exceptionOrNull()?.message)
         }
         record("notice", true)
@@ -731,13 +584,13 @@ object Legal {
 
     private fun record(kind: String, granted: Boolean) {
         if (!Account.loggedIn || !Mode.online) return
-        Supa.rpc("zx_consent", Account.authJson().put("p_kind", kind).put("p_version", version).put("p_granted", granted)) { }
+        Backend.rpc("zx_consent", Account.authJson().put("p_kind", kind).put("p_version", version).put("p_granted", granted)) { }
     }
 
     /** Giriş yapılınca: hesabın onayladığı şartlar sürümü ve son bildirim tercihi sunucudan alınır. */
     fun sync() {
         if (!Account.loggedIn || !Mode.online) return
-        Supa.rpc("zx_consent_state", Account.authJson()) { r ->
+        Backend.rpc("zx_consent_state", Account.authJson()) { r ->
             r.onSuccess { s ->
                 val o = runCatching { JSONObject(s) }.getOrNull() ?: return@onSuccess
                 val local = prefs?.getInt("terms_${Account.id.value}", 0) ?: 0

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Zenvex Online oyun sunucusu (Ubuntu 22.04 / 24.04, root ile). Actions → Server → Artifacts paketinin içinde gelir.
-#   sudo ./Server_Setup.sh install    ilk kurulum (Supabase servis anahtarını sorar, depoya girmez)
+#   sudo ./Server_Setup.sh install    ilk kurulum (veritabanı adresini ve servis anahtarını sorar, depoya girmez)
 #   sudo ./Server_Setup.sh update     yeni zenvex_server programını yerine koyar
 # Ayarlar (isteğe bağlı): DOMAIN=oyun.ornek.com PORT=7787 HEALTH_PORT=7788 WEB=nginx|caddy|none
 # Sunucudaki öteki projelere dokunmaz: dolu portta durur, çalışan nginx'e yalnız kendi dosyasını ekler.
@@ -21,8 +21,8 @@ case "${1:-}" in
 esac
 
 # arka uç adresi paketteki Backend.properties dosyasından (depodaki tek adres dosyası)
-SB_URL=${SB_URL:-$(sed -n 's/^SB_URL=//p' Backend.properties | tr -d '\r')}
-[ -n "$SB_URL" ] || { echo "SB_URL yok (Backend.properties)"; exit 1; }
+API_URL=${API_URL:-$(sed -n 's/^SERVER_URL=//p' Backend.properties | tr -d '\r')}
+[ -n "$API_URL" ] || { echo "SERVER_URL yok (Backend.properties)"; exit 1; }
 
 IP=$(curl -fsS https://api.ipify.org || hostname -I | awk '{print $1}')
 DOMAIN=${DOMAIN:-$(echo "$IP" | tr '.' '-').sslip.io}
@@ -36,8 +36,8 @@ if [ -z "${WEB:-}" ]; then
   holder=$(ss -ltnpH "( sport = :80 or sport = :443 )" | grep -o '"[^"]*"' | head -1 | tr -d '"' || true)
   case "$holder" in "" | caddy) WEB=caddy ;; nginx) WEB=nginx ;; *) WEB=none; echo "80/443 portu '$holder' tarafından kullanılıyor: web ayarını elle yap." ;; esac
 fi
-if [ -z "${SB_SERVICE_KEY:-}" ]; then
-  read -r -s -p "Supabase servis anahtarı (service_role): " SB_SERVICE_KEY; echo
+if [ -z "${API_KEY:-}" ]; then
+  read -r -s -p "Servis anahtarı: " API_KEY; echo
 fi
 
 id zenvex >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin zenvex
@@ -47,8 +47,8 @@ umask 077
 cat > /etc/zenvex/server.env <<ENV
 BIND=127.0.0.1:${PORT}
 HEALTH_BIND=127.0.0.1:${HEALTH_PORT}
-SB_URL=${SB_URL}
-SB_SERVICE_KEY=${SB_SERVICE_KEY}
+API_URL=${API_URL}
+API_KEY=${API_KEY}
 INTEREST_PX=3000
 ENV
 chmod 600 /etc/zenvex/server.env
@@ -120,5 +120,5 @@ sleep 2
 echo
 echo "Kurulum tamam. Durum: curl -s 127.0.0.1:${HEALTH_PORT}"
 echo "Oyun sunucusu adresi:  wss://${DOMAIN}"
-echo "Oyunu bu sunucuya geçirmek için Supabase SQL düzenleyicisinde çalıştır (ya da Claude'a adresi söyle):"
+echo "Oyunu bu sunucuya geçirmek için veritabanında çalıştır (ya da Claude'a adresi söyle):"
 echo "  update app_config set value = '{\"url\": \"wss://${DOMAIN}\"}' where key = 'game_server';"

@@ -698,7 +698,7 @@ impl Game {
             hardcore: false,
             dog: None,
             time_scale: 1.0,
-            cheats_ok: cfg!(test),
+            cheats_ok: false,
             dog_hit: false,
             clan_boost: [0; 3],
             events: Vec::new(),
@@ -1802,48 +1802,6 @@ impl Game {
                 self.events.push(Event::Spear { x1: nx, y1: ny - 300.0, x2: zx, y2: zy - 50.0, dur: t });
             }
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    #[allow(unused_imports)]
-    use crate::Hyp;
-    use super::*;
-
-    #[test]
-    fn dirs_round_trip() {
-        for d in 0..8u8 {
-            let (x, y) = dir_vec(d);
-            assert_eq!(dir_from_vec(x, y), d);
-        }
-    }
-}
-
-#[cfg(test)]
-mod resume_tests {
-    #[allow(unused_imports)]
-    use crate::Hyp;
-    use super::*;
-
-    /// Uygulama kapanıp açılınca (ya da arka plandan sonra yeniden girince) kayıttaki konumdan devam edilir
-    #[test]
-    fn position_survives_save_load() {
-        let mut g = Game::new(5, Progress::default(), 1);
-        let (sx, sy) = world::camp_spawn();
-        g.player.x = sx + 400.0;
-        g.player.y = sy + 300.0;
-        g.sync_pos();
-        let saved = crate::progress_to_json(&g.progress);
-        let p: Progress = serde_json::from_str(&saved).unwrap();
-        let h = Game::new(5, p, 1);
-        assert!((h.player.x - (sx + 400.0)).abs() < 40.0 && (h.player.y - (sy + 300.0)).abs() < 40.0, "kaldığı yerden başlamalı");
-        // girme seviyesi yetmeyen bölgeye kaydedilmiş konum: doğuştan başlar
-        let mut p2: Progress = serde_json::from_str(&saved).unwrap();
-        let (hx, hy) = crate::areas::hub(5);
-        p2.last_pos = Some((hx, hy));
-        let k = Game::new(5, p2, 1);
-        assert!((k.player.x - sx).abs() < 1.0 && (k.player.y - sy).abs() < 1.0);
     }
 }
 

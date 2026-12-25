@@ -40,7 +40,7 @@ def translatable(s: str) -> bool:
     # hile/test komutları ve biçim kalıpları (oyuncuya gösterilmez)
     if re.match(r"^(spawn|item|tp|vehicle|points|level|gold|gem|dog|shot failed)\b", s.strip()) or s.strip() in ("dd.MM HH:mm", "dd.MM.yyyy HH:mm") or s.startswith("bot {0},"):
         return False
-    if s.startswith(("HTTP/1.1", "\"liga\"")) or "zenvex_server" in s or "SB_SERVICE_KEY" in s:
+    if s.startswith(("HTTP/1.1", "\"liga\"")) or "zenvex_server" in s or "API_KEY" in s:
         return False
     core = re.sub(r"\{\d+\}", "", s).strip()
     letters = re.findall(r"[A-Za-zÇĞİÖŞÜçğıöşü]", core)

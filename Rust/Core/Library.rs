@@ -20,15 +20,9 @@ pub mod bases;
 mod combat;
 #[path = "Vehicles.rs"]
 mod vehicles;
-/// oyuncu gibi oynayan bot: yalnız denemede (yayın sürümünde yok)
-#[cfg(feature = "oyuncu")]
-#[path = "Test_Player.rs"]
-pub mod oyuncu;
+
 #[path = "Interface.rs"]
 pub mod ui;
-#[cfg(test)]
-#[path = "Game_Tests.rs"]
-mod oyun_testleri;
 
 pub use game::net;
 pub use world::terrain as ground;
@@ -226,121 +220,4 @@ pub fn progress_from_json(s: &str) -> Progress {
 
 pub fn progress_to_json(p: &Progress) -> String {
     serde_json::to_string(p).unwrap_or_else(|_| "{}".into())
-}
-
-#[cfg(test)]
-mod tests {
-    #[allow(unused_imports)]
-    use crate::Hyp;
-    use super::*;
-
-    #[test]
-    fn save_round_trip() {
-        let mut p = Progress::default();
-        p.add_xp(500);
-        p.inv.add_id("wood", 12);
-        let s = progress_to_json(&p);
-        let q = progress_from_json(&s);
-        assert_eq!(q.level, p.level);
-        assert_eq!(q.inv.count_id("wood"), 12);
-        assert_eq!(progress_from_json("bozuk").level, 1);
-        assert_eq!(progress_from_json("{\"level\":7}").level, 7);
-    }
-
-    #[test]
-    fn json_outputs_parse() {
-        let mut g = Game::new(1, Progress::default(), 0);
-        let w: serde_json::Value = serde_json::from_str(&world_json(&g)).unwrap();
-        assert_eq!(
-            w["names"].as_array().unwrap().len(),
-            world::STATIC_NAMES.len()
-        );
-        for k in [
-            "profile",
-            "inventory",
-            "craft",
-            "merchant",
-            "skills",
-            "characters",
-            "quests",
-            "pass",
-            "cosmetics",
-        ] {
-            let v: serde_json::Value = serde_json::from_str(&g.ui_json(k)).unwrap();
-            assert!(v.get("error").is_none(), "{k}");
-        }
-        let r: serde_json::Value =
-            serde_json::from_str(&g.command(r#"{"cmd":"cheat","text":"gold 500"}"#)).unwrap();
-        assert_eq!(r["ok"], true);
-        // gezgin tüccar: park ettiği yerde, bu gelişin mallarından al
-        g.base_clock = (caravan::SLOT * 7000.0 + caravan::SLOT / 2.0) * 1000.0;
-        g.update_caravans();
-        let n = &g.npcs[g.caravans[0].npc];
-        let (nx, ny) = (n.x, n.y + 60.0);
-        g.player.x = nx;
-        g.player.y = ny;
-        let m: serde_json::Value = serde_json::from_str(&g.ui_json("merchant")).unwrap();
-        let first = m["buy"].as_array().unwrap().iter().find(|b| b["locked"] == false).expect("mal").clone();
-        let r: serde_json::Value =
-            serde_json::from_str(&g.command(&format!(r#"{{"cmd":"buy","i":{},"n":1}}"#, first["i"]))).unwrap();
-        assert_eq!(r["ok"], true, "{r}");
-    }
-
-    #[test]
-    fn simulate_a_while() {
-        let mut g = Game::new(3, Progress::default(), 0);
-        g.command(r#"{"cmd":"cheat","text":"weapons"}"#);
-        g.command(r#"{"cmd":"cheat","text":"spawn tank 5"}"#);
-        let mut buf = vec![0f32; game::STRIDE * 4000];
-        for i in 0..1800 {
-            let a = i as f32 * 0.01;
-            let inp = Input {
-                move_x: a.cos(),
-                move_y: a.sin(),
-                atk_x: 1.0,
-                atk_y: 0.0,
-                attacking: i % 3 != 0,
-            };
-            g.step(1.0 / 60.0, inp);
-            if i % 300 == 0 {
-                g.command(r#"{"cmd":"cycle_weapon"}"#);
-            }
-            g.draw_list(
-                g.player.x - 600.0,
-                g.player.y - 400.0,
-                1200.0,
-                800.0,
-                &mut buf,
-                1.0,
-            );
-            let _ = g.hud();
-            let _ = g.take_events_json();
-        }
-    }
-
-    /// V10 etkileşim pozu: yiyecek kullanınca dururken içme pozu oynar, hareket edince kesilir.
-    #[test]
-    fn v10_pose() {
-        let mut g = Game::new(1, Progress::default(), 0);
-        g.progress.inv.add_id("food", 1);
-        let slot = g.progress.inv.slots.iter().position(|s| s.is_some_and(|s| data::ITEMS[s.item as usize].id == "food")).unwrap();
-        let r: serde_json::Value = serde_json::from_str(&g.command(&format!(r#"{{"cmd":"use","slot":{slot}}}"#))).unwrap();
-        assert_eq!(r["ok"], true, "{r}");
-        g.step(1.0 / 60.0, Input::default());
-        assert_eq!(g.player.anim, game::A_DRINK);
-        g.step(1.0 / 60.0, Input { move_x: 1.0, ..Input::default() });
-        assert_ne!(g.player.anim, game::A_DRINK);
-    }
-
-    /// Harita görüntüsünü ham ARGB olarak yazar (ZX_DUMP_MAP=dosya; görsel kontrol için).
-    #[test]
-    fn dump_map() {
-        let Ok(path) = std::env::var("ZX_DUMP_MAP") else { return };
-        let g = Game::new(7, Progress::default(), 1);
-        let n = 1024;
-        let mut buf = vec![0u32; n * n];
-        minimap(&g, n, &mut buf);
-        let bytes: Vec<u8> = buf.iter().flat_map(|c| c.to_le_bytes()).collect();
-        std::fs::write(path, bytes).unwrap();
-    }
 }

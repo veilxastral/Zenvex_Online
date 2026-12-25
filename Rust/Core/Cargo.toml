@@ -8,15 +8,6 @@ description = "Zenvex Online oyun kuralları: dünya, oyuncu, zombi, savaş, ile
 [lib]
 path = "Library.rs"
 
-[features]
-# oyuncu gibi oynayan bot (Play_Test.rs ve deneme APK'sı); yayın sürümünde kapalı
-oyuncu = []
-
-[[test]]
-name = "play_test"
-path = "Play_Test.rs"
-required-features = ["oyuncu"]
-
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

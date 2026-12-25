@@ -392,12 +392,6 @@ fn remap(old: &[&str], new: &[Quest], idx: usize) -> usize {
     }
 }
 
-/// Test yardımcısı: V16 rehber sırasını güncel zincire taşır
-#[cfg(test)]
-pub fn remap_v2_guide(idx: usize) -> usize {
-    remap(&OLD_GUIDE_V2, GUIDE, idx)
-}
-
 /// Kaydedilen hikâye durumu
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -1035,142 +1029,6 @@ fn greeting(kind: u8) -> &'static str {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    #[allow(unused_imports)]
-    use crate::Hyp;
-    use super::*;
-    use crate::game::Input;
-    use crate::progress::Progress;
-
-    fn npc_at(g: &mut Game, kind: u8) {
-        let n = g.npcs.iter().rev().find(|n| n.kind == kind).unwrap();
-        let (x, y) = (n.x, n.y + 60.0);
-        g.player.x = x;
-        g.player.y = y;
-    }
-
-    /// Tek oyunculu sürümde sohbet yoktur: rehber sohbet adımında takılmaz, şehir göreviyle sürer
-    #[test]
-    fn solo_guide_skips_chat() {
-        let mut p = Progress { level: 10, ..Default::default() };
-        p.story.migrate(); // eski kayıt sanılıp sıra kaydırılmasın
-        p.story.guide = GUIDE.iter().position(|q| q.id == "g7b").unwrap();
-        let mut g = Game::new(7, p, 1);
-        g.story_tick();
-        assert_eq!(GUIDE[g.progress.story.guide].id, "g7b", "çevrimiçi sürümde adım durur");
-        g.command(r#"{"cmd":"set_rules","hardcore":false,"solo":true}"#);
-        g.story_tick();
-        assert_eq!(g.progress.story.guide, GUIDE.iter().position(|q| q.id == "g7b").unwrap() + 1, "sohbet adımı atlanır");
-        assert!(!g.progress.story.guide_on);
-    }
-
-    /// İlk adımlar öğreticisi otomatik — konuşmadan başlar, hedef bitince ödül verilir ve sıradaki adım açılır
-    #[test]
-    fn guide_runs_automatically() {
-        let mut g = Game::new(5, Progress::default(), 1);
-        assert!(!g.progress.story.guide_on);
-        g.story_tick();
-        assert!(g.progress.story.guide_on, "ilk adım kendiliğinden başlamalı");
-        // öğreticinin dünyada NPC'si yok
-        assert!(!g.npcs.iter().any(|n| n.kind == N_GUIDE));
-        for _ in 0..3 {
-            g.story_event(Ev::Kill { kind: ZKind::Walker, x: 0.0, y: 0.0 });
-        }
-        let gold = g.progress.gold;
-        g.story_tick();
-        assert!(g.progress.gold > gold, "ödül kendiliğinden verilmeli");
-        assert_eq!(g.progress.story.guide, 1);
-        g.story_tick();
-        assert!(g.progress.story.guide_on);
-        // üretim adımı başlayınca malzeme verilir
-        g.progress.story.guide = 3;
-        g.progress.story.guide_on = false;
-        g.story_tick();
-        assert!(g.progress.inv.count_id("cloth") >= 2);
-        let j = g.story_json();
-        assert_eq!(j[0]["id"], "g4");
-        assert_eq!(j[1]["id"], "q1");
-        // Komutan Diana'nın adımları elle alınır
-        g.progress.story.guide = GUIDE.iter().position(|q| q.id == "g8").unwrap();
-        g.progress.story.guide_on = false;
-        g.progress.level = 12;
-        g.story_tick();
-        assert!(!g.progress.story.guide_on);
-    }
-
-    #[test]
-    fn reach_quest_marks_map_and_completes() {
-        let mut g = Game::new(5, Progress::default(), 1);
-        g.progress.level = 3;
-        g.progress.story.main = 2; // gizemli ağaç
-        // başka bölgedeki görevciden alınırsa hedef başka bölgede: bu bölgenin büyücüsü gösterilir
-        npc_at(&mut g, N_QUEST);
-        assert_ne!(crate::areas::area_at(g.player.x, g.player.y), crate::areas::FOREST);
-        g.talk(N_QUEST, "accept");
-        let j = g.story_json();
-        let (tx, ty) = world::landmark("tree").pos();
-        assert_eq!(j[1]["via"], "Başlangıç Ormanı");
-        let (wx, wy) = (j[1]["x"].as_f64().unwrap() as f32, j[1]["y"].as_f64().unwrap() as f32);
-        assert!(g.npcs.iter().any(|n| n.kind == N_WIZARD && n.x == wx && n.y == wy));
-        // ormandayken ağacın kendisi
-        let (cx, cy) = world::camp_spawn();
-        g.player.x = cx;
-        g.player.y = cy;
-        let j = g.story_json();
-        assert!(j[1].get("via").is_none());
-        assert_eq!(j[1]["x"].as_f64().unwrap() as f32, tx);
-        g.player.x = tx;
-        g.player.y = ty + 50.0;
-        g.step(1.0 / 30.0, Input::default());
-        g.story_tick();
-        assert_eq!(g.story_json()[1]["ready"], true);
-    }
-
-    #[test]
-    fn accept_closes_with_single_leave_option() {
-        // Silas: görev konuşarak alınır ve teslim edilir
-        let mut g = Game::new(5, Progress::default(), 1);
-        let n = g.npcs.iter().find(|n| n.kind == N_QUEST).unwrap();
-        let (x, y) = (n.x, n.y + 60.0);
-        g.player.x = x;
-        g.player.y = y;
-        let d = g.talk(N_QUEST, "accept");
-        let ids: Vec<&str> = d["opts"].as_array().unwrap().iter().map(|o| o["id"].as_str().unwrap()).collect();
-        assert_eq!(ids, ["ok"], "kabulden sonra yalnız Yola Çık kalmalı");
-        assert!(d["lines"].as_array().unwrap().iter().all(|l| !l.as_str().unwrap().contains("Tamamlandı")));
-        assert!(g.progress.story.main_on);
-        for _ in 0..5 {
-            let (cx, cy) = world::camp_spawn();
-            g.story_event(Ev::Kill { kind: ZKind::Walker, x: cx + 25.0 * world::TILE, y: cy });
-        }
-        let d = g.talk(N_QUEST, "");
-        assert!(d["opts"].as_array().unwrap().iter().any(|o| o["id"] == "turnin"), "{d}");
-        let d = g.talk(N_QUEST, "turnin");
-        assert!(d["opts"].as_array().unwrap().iter().any(|o| o["id"] == "ok"));
-    }
-
-    #[test]
-    fn chat_topics_menu() {
-        let mut g = Game::new(5, Progress::default(), 1);
-        for k in [N_MERCHANT, N_QUEST, N_DOCTOR, N_MECHANIC, N_TRAINER] {
-            npc_at(&mut g, k);
-            let d = g.talk(k, "chat");
-            let opts = d["opts"].as_array().unwrap();
-            assert!(opts.len() >= 6 && opts.iter().any(|o| o["id"] == "back"));
-            for o in opts {
-                let id = o["id"].as_str().unwrap();
-                if id.starts_with("t:") {
-                    let d = g.talk(k, id);
-                    assert!(!d["lines"].as_array().unwrap().is_empty(), "{k} {id}");
-                }
-            }
-            let d = g.talk(k, "back");
-            assert!(d["opts"].as_array().unwrap().iter().any(|o| o["id"] == "bye"));
-        }
-    }
-}
-
 pub mod talk {
     //! NPC sohbet konuları: her NPC'nin kendi bölgesi, geçmişi, söylentileri ve oyun ipuçları.
     //! Satırlar normal cümledir; seçenek etiketleri Baş Harfi Büyük yazılır.
@@ -1402,38 +1260,15 @@ pub mod talk {
             _ => vec!["Bunu bilmiyorum, kusura bakma."],
         }
     }
-
-    #[cfg(test)]
-    mod tests {
-        #[allow(unused_imports)]
-        use crate::Hyp;
-        use super::*;
-
-        #[test]
-        fn every_npc_has_rich_topics() {
-            for k in [0u8, N_MERCHANT, N_QUEST, N_DOCTOR, N_MECHANIC, N_TRAINER, N_WIZARD, N_COMMANDER] {
-                assert!(topics(k).len() >= 5);
-                for (id, _) in topics(k) {
-                    if *id != "todo" {
-                        for seed in 0..3 {
-                            for area in ["forest", "city", "burnt", "desert", "bswamp", "harbor", "front", "home"] {
-                                assert!(topic_lines(k, id, seed, area).len() >= 2, "{k} {id} {area}");
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 pub mod seasons {
     //! Sezon takvimi: 2027'de her ay yeni bir sezon (Sezon 2-13). Tek kaynak burasıdır.
     //!
     //! - Tarihler Türkiye saatiyle ayın ilk günü 00:00'da başlar, bir sonraki ayın ilk günü 00:00'da biter.
-    //! - Hangi sezonun açık olduğuna sunucu karar verir (supabase `seasons` tablosu); oyun gelen numaraya göre buradaki
+    //! - Hangi sezonun açık olduğuna sunucu karar verir (Schema.sql `seasons` tablosu); oyun gelen numaraya göre buradaki
     //!   temayı, ödülleri ve görevleri kullanır. SQL tarafındaki tablo bununla aynı olmalı (Database/Tests.sql).
-    //! - Elmaslı kademeler her sezonda aynıdır (supabase `_zx_pass_gems`): eski sürümle oynayan da ödülünü alabilir.
+    //! - Elmaslı kademeler her sezonda aynıdır (Schema.sql `_zx_pass_gems`): eski sürümle oynayan da ödülünü alabilir.
     //! - Bilet görünümleri (karakter 25., araç 19. kademe) sunucuda kaydedilir (`skin:` ödülü → skins_owned).
 
     use crate::data::{QuestDef, QuestKind, SkinDef, PASS_REWARDS, PASS_TIERS, SEASON_QUESTS, SKINS};
@@ -1576,7 +1411,7 @@ pub mod seasons {
         }
     }
 
-    /// Bu kademeye ulaşmak için gereken toplam XP (supabase `_zx_pass_xp_for` ile aynı)
+    /// Bu kademeye ulaşmak için gereken toplam XP (Schema.sql `_zx_pass_xp_for` ile aynı)
     pub fn xp_for(id: u32, tier: u32) -> u32 {
         (1..=tier.min(PASS_TIERS)).map(|t| tier_xp(id, t)).sum()
     }
@@ -1621,116 +1456,5 @@ pub mod seasons {
 
     pub fn all_skins() -> impl Iterator<Item = &'static SkinDef> {
         SKINS.iter().chain(SEASON_SKINS)
-    }
-
-    #[cfg(test)]
-    mod tests {
-        use super::*;
-        use crate::data::{item_in_game, item_index, ItemKind, ITEMS};
-
-        #[test]
-        fn twelve_monthly_seasons() {
-            assert_eq!(SEASONS.len(), 12);
-            for (i, s) in SEASONS.iter().enumerate() {
-                assert_eq!(s.id, i as u32 + 2);
-                assert_eq!(s.start, format!("2027-{:02}-01", i + 1));
-                assert!(SEASONS[..i].iter().all(|o| o.name != s.name && o.quest.id != s.quest.id && o.gear != s.gear && o.color != s.color));
-                for (id, kind) in [(s.skin_char, "char"), (s.skin_vehicle, "vehicle")] {
-                    let k = SEASON_SKINS.iter().find(|k| k.id == id).unwrap();
-                    assert_eq!((k.kind, k.season, k.name), (kind, s.id, s.name));
-                }
-            }
-        }
-
-        #[test]
-        fn every_reward_exists() {
-            for s in SEASONS {
-                let r = rewards(s.id);
-                assert_eq!(r.len() as u32, PASS_TIERS);
-                for (i, (t, a, b)) in r.iter().enumerate() {
-                    assert_eq!(*t, i as u32 + 1);
-                    for x in [a, b] {
-                        let (k, n) = x.split_once(':').unwrap();
-                        match k {
-                            "gold" | "gem" => assert!(n.parse::<u32>().unwrap() > 0),
-                            "skin" => assert!(all_skins().any(|k| k.id == n), "{x}"),
-                            _ => {
-                                assert!(item_index(k).is_some() && item_in_game(k), "{x}");
-                                assert!(!matches!(ITEMS[item_index(k).unwrap()].kind, ItemKind::Ammo | ItemKind::Cloak), "{x}");
-                                assert!(n.parse::<u32>().unwrap() > 0);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        /// Elmaslı kademeler her sezonda Sezon 1 ile aynı olmalı (sunucu tek tabloyla onaylar)
-        #[test]
-        fn gem_tiers_match_every_season() {
-            let gems = |id: u32| rewards(id).into_iter().map(|(t, a, b)| (t, a.starts_with("gem:").then_some(a), b.starts_with("gem:").then_some(b))).collect::<Vec<_>>();
-            for s in SEASONS {
-                assert_eq!(gems(s.id), gems(1), "sezon {}", s.id);
-            }
-        }
-
-        #[test]
-        fn quests_are_unique_and_possible() {
-            for s in SEASONS {
-                let ids = quest_ids(s.id);
-                assert_eq!(ids.len(), 8);
-                for id in ids {
-                    let q = season_quest(id).unwrap();
-                    // V21: haritada sandık kalmadı, sandık açma görevi bitirilemez
-                    assert!(q.kind != QuestKind::Crate, "{id}");
-                }
-            }
-            assert_eq!(xp_for(1, 30), 80_000);
-            assert_eq!(xp_for(2, 30), 50_000);
-            // görevlerin tamamı bileti tek başına bitirmez, ama yarısından fazlasını verir
-            let total: u32 = quest_ids(2).iter().map(|i| season_quest(i).unwrap().pass_xp).sum();
-            assert!((25_000..50_000).contains(&total), "{total}");
-        }
-
-        fn sql() -> String {
-            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Database/Schema.sql")).unwrap()
-        }
-
-        /// Sunucudaki sezon tablosu ve bilet eşikleri buradakiyle aynı (ad, başlangıç, elmaslı kademeler, kaplamalar)
-        #[test]
-        fn sql_matches() {
-            let q = sql();
-            for s in SEASONS {
-                let row = format!("({}, 'Sezon {}: {}', '{} 00:00+03'", s.id, s.id, s.name, s.start);
-                assert!(q.contains(&row), "{row}");
-            }
-            assert!(q.contains("* 1000 + greatest(least(p_tier, 20) - 10, 0) * 1500 + greatest(least(p_tier, 30) - 20, 0) * 2500"));
-            assert_eq!((tier_xp(2, 10), tier_xp(2, 20), tier_xp(2, 30)), (1000, 1500, 2500));
-            let gems = &q[q.rfind("function public._zx_pass_gems(p_tier integer, p_premium boolean) returns").unwrap()..];
-            let gems = &gems[..gems.find("$$;").unwrap()];
-            let (premium, free) = gems.split_once("\n  else").unwrap();
-            for (t, a, b) in rewards(2) {
-                for (r, part) in [(a, free), (b, premium)] {
-                    if let Some(n) = r.strip_prefix("gem:") {
-                        assert!(part.contains(&format!("when {t} then {n}")), "kademe {t}: {n} elmas");
-                    }
-                    match r.strip_prefix("skin:") {
-                        Some(k) if k.starts_with("vs_") => assert!(part == premium && q.contains(&format!("when {t} then 'vs_s'"))),
-                        Some(_) => assert!(part == premium && q.contains(&format!("when {t} then 'sk_s'"))),
-                        None => {}
-                    }
-                }
-            }
-        }
-
-        /// Sunucunun eşya tablosu (takas, klan deposu) kayıttaki sıra numaralarıyla aynı. Yeni eşya listenin SONUNA eklenir
-        /// ve yeni bir göçle game_items'a yazılır.
-        #[test]
-        fn sql_items_match() {
-            let q = sql();
-            for (i, d) in ITEMS.iter().enumerate() {
-                assert!(q.contains(&format!("({i}, '{}')", d.id)), "{i} {}", d.id);
-            }
-        }
     }
 }

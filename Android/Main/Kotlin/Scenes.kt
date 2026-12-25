@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.zenvex.online.game.FxTex
 import com.zenvex.online.game.GameSession
-import com.zenvex.online.game.Model3D
+import com.zenvex.online.game.Figures
 import com.zenvex.online.game.Settings
 import kotlin.math.PI
 import kotlin.math.abs
@@ -119,30 +119,21 @@ fun LiveScene(
     }
     // ilk kez çizilirken katmanlar karelere bölünür: ekran kartı sürücüsü her çizim türünü ilk görüşünde derler,
     // hepsi tek karede istenince yavaş cihazda ana iş parçacığı saniyelerce bekliyordu ("yanıt vermiyor")
-    val whole = still != null || Model3D.sync || androidx.compose.ui.platform.LocalInspectionMode.current
+    val whole = still != null
     if (!whole && warm.intValue < WARM_DONE) LaunchedEffect(Unit) {
         while (warm.intValue < WARM_DONE) { repeat(2) { androidx.compose.runtime.withFrameNanos { } }; warm.intValue++ }
     }
     // oyunun kendi zombileri (yan görünüm yürüme kareleri; sola, kamp ateşine doğru yürürler)
     // arka planda çözülür: açılışta 7 türün 56 karesi ana iş parçacığını kilitliyordu (yavaş cihazda "yanıt vermiyor")
     fun loadZombies() = SCENE_ZOMBIES.map { (id, _) -> (0 until 8).mapNotNull { runCatching { SpriteCache.get(ctx, "z/$id/walk_0_$it") }.getOrNull() } }
-    val zombies by androidx.compose.runtime.produceState(if (Model3D.sync || androidx.compose.ui.platform.LocalInspectionMode.current) loadZombies() else emptyList()) {
+    val zombies by androidx.compose.runtime.produceState(emptyList<List<ImageBitmap>>()) {
         if (value.isEmpty()) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { loadZombies() }
     }
-    // oyunun kendi arabası (Hellhound, 3B model; hazır olunca belirir)
-    var car by remember { mutableStateOf<SceneCar?>(null) }
-    LaunchedEffect(Unit) {
-        if (!Model3D.sync) quiet { Model3D.init(ctx) }
-        repeat(120) {
-            val f = Model3D.vehicle("scene_car", "hellhound", "", 112f, 0f, 0f, 0f, 0f, 70f, 3)
-            if (f != null) { car = SceneCar(f.bmp.asImageBitmap(), f.ax, f.ay, f.pxPerM); return@LaunchedEffect }
-            kotlinx.coroutines.delay(120)
-        }
-    }
+    // oyunun kendi arabası (çizim sayfası açılınca belirir)
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
             val t = still ?: ts.floatValue
-            drawScene(world, kind, t, fx, zombies, car, if (fx >= 1) shaders else null, if (whole) WARM_DONE else warm.intValue)
+            drawScene(world, kind, t, fx, zombies, Figures.vehicle("scene_car", "hellhound", "", 112f, 0f), if (fx >= 1) shaders else null, if (whole) WARM_DONE else warm.intValue)
             if (dim > 0f) drawRect(Color.Black.copy(alpha = dim))
         }
         content()
@@ -161,9 +152,6 @@ private const val STRIDE_PER_HEIGHT = 0.46f
 
 /** sahnedeki zombi türleri (atlas önekleri) ve boy çarpanı */
 private val SCENE_ZOMBIES = listOf("walker" to 1f, "runner" to 1.02f, "tank" to 1.22f, "dark" to 1f, "dog" to 0.62f, "walker" to 1f, "runner" to 1.02f)
-
-/** 3B arabanın sahne karesi: görsel + ayak çapası + kare ölçeği (metre başına piksel) */
-private class SceneCar(val img: ImageBitmap, val ax: Float, val ay: Float, val pxPerM: Float)
 
 private class World(val stars: List<FloatArray>, val skylines: List<Skyline>, val fires: List<FloatArray>, val embers: List<FloatArray>, val walkers: List<FloatArray>, val clouds: List<FloatArray>) {
     /** ekran boyutuna göre bir kez pişirilen durağan katmanlar (binalar, sokak); her karede yalnız canlı ışıklar çizilir */
@@ -515,7 +503,7 @@ private fun DrawScope.drawLight(l: FloatArray, offX: Float, t: Float, k: SceneKi
     }
 }
 
-private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombies: List<List<ImageBitmap>> = emptyList(), car: SceneCar? = null, sh: SceneShaders? = null, stage: Int = WARM_DONE) {
+private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombies: List<List<ImageBitmap>> = emptyList(), car: Figures.Frame? = null, sh: SceneShaders? = null, stage: Int = WARM_DONE) {
     val W = size.width; val H = size.height
     if (W < 16f || H < 16f) return
     val bk = w.baked?.takeIf { it.w == W.toInt() && it.h == H.toInt() } ?: bakeWorld(w, k, W, H).also { w.baked = it }
@@ -758,7 +746,7 @@ private fun DrawScope.drawZombie(x: Float, y: Float, hgt: Float, ph: Float, col:
     drawLine(col, Offset(x + lean * 0.6f, bodyTop + hgt * 0.20f), Offset(x + hgt * 0.27f, bodyTop + hgt * 0.30f - sw * 0.4f), hgt * 0.05f)
 }
 
-private fun DrawScope.drawForeground(k: SceneKind, t: Float, W: Float, H: Float, groundTop: Float, fx: Int, car: SceneCar? = null, sh: SceneShaders? = null) {
+private fun DrawScope.drawForeground(k: SceneKind, t: Float, W: Float, H: Float, groundTop: Float, fx: Int, car: Figures.Frame? = null, sh: SceneShaders? = null) {
     val dark = Color(0xFF07050A)
     val fx0 = W * 0.30f; val fy0 = H * 0.93f
     val flick = 0.82f + 0.18f * sin(t * 13f) * sin(t * 7.3f)
@@ -781,29 +769,20 @@ private fun DrawScope.drawForeground(k: SceneKind, t: Float, W: Float, H: Float,
     }
     drawRect(dark, Offset(W * 0.74f, H * 0.95f), Size(W * 0.26f, H * 0.05f))
     // oyunun arabası (Hellhound): sokağın ortasında, gün batımı tonunda, kamp ateşinin ışığı yanına vurur
-    val cx = W * 0.07f; val cyy = groundTop + H * 0.12f
+    val cyy = groundTop + H * 0.12f
     if (car != null) {
         val wid = W * 0.21f
-        val k2 = wid / car.img.width.coerceAtLeast(1)
-        val hgt = car.img.height * k2
+        val k2 = wid / car.width.coerceAtLeast(1f)
+        val hgt = car.top * k2
         val fx1 = W * 0.46f
         drawOval(rg(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent), Offset(fx1, cyy), wid * 0.55f), Offset(fx1 - wid * 0.55f, cyy - H * 0.025f), Size(wid * 1.1f, H * 0.06f))
-        drawImage(car.img, IntOffset.Zero, IntSize(car.img.width, car.img.height),
-            IntOffset((fx1 - car.ax * k2).toInt(), (cyy - car.ay * k2).toInt()), IntSize(wid.toInt(), hgt.toInt()),
-            colorFilter = ColorFilter.tint(mix(c(k.fog), Color(0xFF9A8E9E), 0.6f), BlendMode.Modulate), filterQuality = FilterQuality.Medium)
+        drawContext.canvas.nativeCanvas.let { car.draw(it, fx1, cyy, k2, duskPaint) }
         // farlar: sönük, titrek; ıslak asfaltta uzun yansıma
         val fl = 0.5f + 0.5f * sin(t * 3.1f) * sin(t * 1.7f)
         val hl = Offset(fx1 + wid * 0.44f, cyy - hgt * 0.32f)
         drawCircle(rg(listOf(Color(0xFFFFE6B0).copy(alpha = 0.22f + 0.08f * fl), Color.Transparent), hl, H * 0.08f), H * 0.08f, hl, blendMode = BlendMode.Plus)
         drawOval(rg(listOf(Color(0xFFFFE6B0).copy(alpha = 0.10f + 0.04f * fl), Color.Transparent), Offset(hl.x + W * 0.03f, cyy + H * 0.01f), W * 0.07f),
             Offset(hl.x - W * 0.04f, cyy - H * 0.005f), Size(W * 0.14f, H * 0.03f), blendMode = BlendMode.Plus)
-    } else {
-        val wreck = Path().apply {
-            moveTo(cx, cyy); lineTo(cx, cyy - H * 0.06f); lineTo(cx + W * 0.025f, cyy - H * 0.10f); lineTo(cx + W * 0.085f, cyy - H * 0.11f)
-            lineTo(cx + W * 0.115f, cyy - H * 0.07f); lineTo(cx + W * 0.16f, cyy - H * 0.06f); lineTo(cx + W * 0.16f, cyy); close()
-        }
-        drawPath(wreck, dark)
-        drawCircle(dark, H * 0.035f, Offset(cx + W * 0.035f, cyy)); drawCircle(dark, H * 0.035f, Offset(cx + W * 0.125f, cyy))
     }
     // kamp ateşi: geniş ışık havuzu
     drawCircle(rg(listOf(c(k.fire, 0.50f * flick), c(k.fire, 0.14f), Color.Transparent), Offset(fx0, fy0 - H * 0.03f), H * 0.5f), H * 0.5f, Offset(fx0, fy0 - H * 0.03f), blendMode = BlendMode.Plus)
@@ -978,7 +957,7 @@ class SceneShaders private constructor() {
         fun create(): SceneShaders? {
             if (failed || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
             // yazılım çizicili emülatörde gölgelendirici derlemesi ekranı 5 sn'den uzun kilitler; belleği az cihazda da sade sahne
-            if (Build.HARDWARE in EMULATORS || com.zenvex.online.game.Model3D.lowRam) { failed = true; return null }
+            if (Build.HARDWARE in EMULATORS) { failed = true; return null }
             (shared as? SceneShaders)?.let { return it }
             return runCatching { SceneShaders() }.onFailure { failed = true }.getOrNull()?.also { shared = it }
         }
@@ -1161,123 +1140,40 @@ half4 main(float2 fc) {
     }
 }
 
-/** Kuşanılmış silahın 3B modeli (lobi vitrini; yoksa yumruk) */
-fun equippedWeaponModel(): String = runCatching {
-    val w = GameSession.ui("inventory").optJSONObject("eq")?.optJSONObject("weapon")?.optString("id").orEmpty()
-    Model3D.itemModel(w)
-}.getOrDefault("")
+
+private val figurePaint = android.graphics.Paint()
+/** gün batımında duran araba */
+private val duskPaint = android.graphics.Paint().apply { colorFilter = android.graphics.LightingColorFilter(0xFF8E7F96.toInt(), 0) }
+/** kilitli kahraman: karanlık siluet */
+private val lockedPaint = android.graphics.Paint().apply { colorFilter = android.graphics.LightingColorFilter(0xFF1F1F26.toInt(), 0) }
 
 /**
- * Vitrin karakteri (3B): boşta animasyonu, yön değişince yumuşak döner, yerde yumuşak gölge. Kare arka planda çizilir;
- * ilk kare hazır olana dek hiçbir şey çizilmez (bir iki kare). [actor]: önbellekte aynı vitrinin son karesi için kimlik.
- * Modeller yüklenmemişse false döner (çağıran piksel görsele düşer).
+ * Vitrin karakteri: nefes alır, elinde kuşandığı silah, yerde yumuşak gölge. [dir] 0 ise yakın çizim; döndürülünce
+ * oyundaki 8 yönlü kareler. [actor]: aynı vitrinin karesi için kimlik.
  */
 @Composable
-fun Hero3DView(actor: String, ch: Int, dir: Int, t: Float, unlocked: Boolean, weapon: String = "", modifier: Modifier = Modifier.fillMaxSize(),
-               wings: String = ""): Boolean {
-    if (!Model3D.ready) return false
-    // yön: 8 basamaklı seçimi en kısa yoldan sarılmamış açıya çevir (döner, ters dönmez); hafif yarı profil
-    val unwrapped = remember { floatArrayOf(dir * 45f) }
-    val lastDir = remember { intArrayOf(dir) }
-    if (lastDir[0] != dir) {
-        val d = ((dir - lastDir[0]) % 8 + 12) % 8 - 4
-        unwrapped[0] += d * 45f
-        lastDir[0] = dir
-    }
-    val yaw by animateFloatAsState(unwrapped[0] + 22f, tween(320), label = "yaw")
-    val dark = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToScale(0.12f, 0.12f, 0.15f, 1f) }) }
-    val density = LocalDensity.current
-    BoxWithConstraints(modifier) {
-        val hPx = with(density) { maxHeight.toPx() }
-        // boyu kutunun ~%86'sı (Vex 1,98 m en uzun)
-        val pxPerM = (hPx * 0.86f / 2.0f).coerceAtLeast(30f)
-        // boşta döngüsü 6,25 sn; vitrinde 30 basamak (önbellekte az yer)
-        val tq = ((t % 6.25f) / 6.25f * 30f).toInt() * (6.25f / 30f)
-        val fr = Model3D.actor(actor, Model3D.CHARS.getOrElse(ch) { "kael" }, weapon, 0, tq, yaw, pxPerM, 3, wings = wings)
-        val img = remember(fr) { fr?.bmp?.asImageBitmap() }
-        Canvas(Modifier.fillMaxSize()) {
-            val foot = size.height * 0.95f
-            drawOval(Brush.radialGradient(listOf(Color(0x8C000000), Color(0x00000000)), Offset(size.width / 2, foot), size.width * 0.24f),
-                Offset(size.width / 2 - size.width * 0.24f, foot - size.height * 0.035f), Size(size.width * 0.48f, size.height * 0.07f))
-            if (fr != null && img != null) {
-                val k = pxPerM / fr.pxPerM
-                val dw = img.width * k; val dh = img.height * k
-                drawImage(img, IntOffset.Zero, IntSize(img.width, img.height),
-                    IntOffset((size.width / 2 - fr.ax * k).toInt(), (foot - fr.ay * k).toInt()), IntSize(dw.toInt(), dh.toInt()),
-                    filterQuality = FilterQuality.Medium, colorFilter = if (unlocked) null else dark)
-            }
-        }
-    }
-    return true
-}
-
-/**
- * 3B model portreleri (V18): profil resimleri, sol üst oyuncu portresi ve konuşma paneli artık eski 2B görsellerden değil,
- * oyundaki 3B modellerden gelir. Önde duran modelin baş-omuz kadrajı bir kez kesilip saklanır.
- */
-object Portrait3D {
-    private val cache = HashMap<String, Bitmap>()
-
-    /** [key]: Model3D.CHARS ya da NPC modeli ("npc_marco"); model henüz çizilmediyse null (çağıran tekrar dener) */
-    @Synchronized fun bitmap(key: String): Bitmap? {
-        cache[key]?.let { return it }
-        if (!Model3D.ready || key.isEmpty()) return null
-        val fr = Model3D.actor("portrait_$key", key, "", 0, 0f, 0f, 300f, 3) ?: return null
-        val src = fr.bmp
-        // gerçek siluet sınırları (kare kenarlarında boşluk olabilir)
-        val w = src.width; val h = src.height
-        val px = IntArray(w * h); src.getPixels(px, 0, w, 0, 0, w, h)
-        var minX = w; var maxX = 0; var minY = h; var maxY = 0
-        for (y in 0 until h) for (x in 0 until w) if ((px[y * w + x] ushr 24) > 24) {
-            if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y
-        }
-        if (maxY <= minY) return null
-        val bodyH = (maxY - minY).toFloat(); val bodyW = (maxX - minX).toFloat()
-        // baş ve omuzlar: gövde boyunun ~%30'u (geniş omuzlu modellerde omuz genişliğine göre)
-        val side = maxOf(bodyH * 0.30f, bodyW * 0.62f).coerceAtMost(minOf(w, h).toFloat())
-        val cx = fr.ax.coerceIn(side / 2, w - side / 2)
-        val x0 = (cx - side / 2).toInt().coerceIn(0, (w - side).toInt().coerceAtLeast(0))
-        val y0 = (minY - side * 0.05f).toInt().coerceIn(0, (h - side).toInt().coerceAtLeast(0))
-        val out = Bitmap.createBitmap(src, x0, y0, side.toInt().coerceAtMost(w - x0), side.toInt().coerceAtMost(h - y0))
-        cache[key] = out
-        return out
+fun HeroView(actor: String, ch: Int, dir: Int, t: Float, unlocked: Boolean, weapon: String = "", modifier: Modifier = Modifier.fillMaxSize(), wings: String = "") {
+    val hero = Figures.HEROES.getOrElse(ch) { "kael" }
+    Canvas(modifier) {
+        val foot = size.height * 0.95f
+        drawOval(Brush.radialGradient(listOf(Color(0x8C000000), Color(0x00000000)), Offset(size.width / 2, foot), size.width * 0.24f),
+            Offset(size.width / 2 - size.width * 0.24f, foot - size.height * 0.035f), Size(size.width * 0.48f, size.height * 0.07f))
+        val fr = (if (dir == 0) Figures.showcase(actor, hero, weapon, t, wings) else Figures.hero("$actor/turn", hero, weapon, 0, t, dir * 45f, wings)) ?: return@Canvas
+        // en uzun kahraman (Vex, 1,98 m) kutunun %86'sı; pikseller tam kat büyür, yoksa kenarlar dişlenir
+        val k = (size.height * 0.86f / 2f / fr.density).let { if (it >= 1f) kotlin.math.floor(it * 2f) / 2f else it }
+        drawContext.canvas.nativeCanvas.let { fr.draw(it, size.width / 2, foot, k, if (unlocked) figurePaint else lockedPaint) }
     }
 }
 
-/** Portre bitmap'i hazır olana dek (model yüklenip bir kare çizilene kadar) yoklar; hazır olunca yeniler. */
+/** Kahraman portresi; çizim listesi açılana dek yoklar */
 @Composable
-fun rememberPortrait(key: String): ImageBitmap? {
-    val img by produceState<ImageBitmap?>(Portrait3D.bitmap(key)?.asImageBitmap(), key) {
+fun rememberPortrait(hero: String): ImageBitmap? {
+    val img by produceState<ImageBitmap?>(null, hero) {
         var n = 0
         while (value == null && n++ < 100) {
-            Portrait3D.bitmap(key)?.let { value = it.asImageBitmap(); return@produceState }
-            delay(150)
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Figures.portrait(hero) }?.asImageBitmap()
+            if (value == null) delay(150)
         }
     }
     return img
-}
-
-/** Konuşma paneli NPC'si: konuşma animasyonuyla (3B); model hazır değilse false (çağıran eski görsele düşer). */
-@Composable
-fun Npc3DView(kind: Int, t: Float, modifier: Modifier = Modifier.fillMaxSize()): Boolean {
-    if (!Model3D.ready) return false
-    val name = Model3D.NPCS.getOrElse(kind) { "npc_soldier" }
-    val density = LocalDensity.current
-    BoxWithConstraints(modifier) {
-        val hPx = with(density) { maxHeight.toPx() }
-        val pxPerM = (hPx * 0.93f / 1.95f).coerceAtLeast(40f)
-        val tq = ((t % 3f) / 3f * 24f).toInt() * (3f / 24f)
-        val fr = Model3D.actor("dialog_npc", name, "", Model3D.A_TALK, tq, 0f, pxPerM, 3)
-        val img = remember(fr) { fr?.bmp?.asImageBitmap() }
-        Canvas(Modifier.fillMaxSize()) {
-            if (fr != null && img != null) {
-                val k = pxPerM / fr.pxPerM
-                val foot = size.height * 0.98f
-                drawImage(img, IntOffset.Zero, IntSize(img.width, img.height),
-                    IntOffset((size.width / 2 - fr.ax * k).toInt(), (foot - fr.ay * k).toInt()),
-                    IntSize((img.width * k).toInt(), (img.height * k).toInt()), filterQuality = FilterQuality.Medium)
-            }
-        }
-    }
-    return true
 }

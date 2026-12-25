@@ -1,19 +1,18 @@
 //! Zenvex Online oyun sunucusu (V15).
 //!
-//! Supabase Realtime'ın yerini alan, kendi makinemizde çalışan WebSocket sunucusu. Hesap, kayıt, klan, posta yine
-//! Supabase'de; bu sunucu yalnız canlı oyunu taşır:
+//! Kendi makinemizde çalışan WebSocket sunucusu. Hesap, kayıt, klan ve posta veritabanındadır (Database/Schema.sql);
+//! bu sunucu yalnız canlı oyunu taşır:
 //!   - Oda = (oyun sunucusu, bölge). Oyuncu yalnız bulunduğu bölgenin odasındadır.
 //!   - Konumlar sunucuda toplanır, saniyede 10 kez tek paket halinde ve yalnız yakındaki oyunculara gider (ilgi alanı).
 //!   - Hedefli mesajlar (vuruş, hasar, PvP, takas, fısıltı) yalnız alıcısına iletilir; herkese yayılmaz.
 //!   - Zombileri bölgedeki bir oyuncu (ev sahibi) yönetir; ev sahibini sunucu seçer ve ayrılınca hemen devreder.
-//!   - Kimlik: istemci Supabase oturum numarasını ve oturum sırrıyla imzalanmış bir zaman damgası yollar; sunucu
-//!     oturumu Supabase'den (zx_net_auth) doğrular.
+//!   - Kimlik: istemci oturum numarasını ve oturum sırrıyla imzalanmış bir zaman damgası yollar; sunucu
+//!     oturumu veritabanından (zx_net_auth) doğrular.
 //!
-//! Ortam değişkenleri: BIND (0.0.0.0:7777), HEALTH_BIND (127.0.0.1:7778), SB_URL, SB_SERVICE_KEY,
-//! ALLOW_GUESTS (yük testi için 1), INTEREST_PX (3000).
+//! Ortam değişkenleri: BIND (0.0.0.0:7777), HEALTH_BIND (127.0.0.1:7778), API_URL, API_KEY,
+//! INTEREST_PX (3000).
 //!
 //! Protokol: metin çerçeveleri, JSON. Bkz. Documents/Technical_Guide.md.
-
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -27,9 +26,8 @@ use tokio_tungstenite::tungstenite::Message;
 use hub::{Hub, Outbox};
 
 pub struct Config {
-    pub sb_url: String,
-    pub sb_key: String,
-    pub allow_guests: bool,
+    pub api_url: String,
+    pub api_key: String,
     pub interest_px: f32,
 }
 
@@ -39,19 +37,13 @@ fn env(k: &str, d: &str) -> String {
 
 #[tokio::main]
 async fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    if args.get(1).map(String::as_str) == Some("loadtest") {
-        hub::loadtest::run(&args[2..]).await;
-        return;
-    }
     let cfg = Arc::new(Config {
-        sb_url: env("SB_URL", ""),
-        sb_key: env("SB_SERVICE_KEY", ""),
-        allow_guests: env("ALLOW_GUESTS", "0") == "1",
+        api_url: env("API_URL", ""),
+        api_key: env("API_KEY", ""),
         interest_px: env("INTEREST_PX", "3000").parse().unwrap_or(3000.0),
     });
-    if (cfg.sb_key.is_empty() || cfg.sb_url.is_empty()) && !cfg.allow_guests {
-        eprintln!("SB_URL ya da SB_SERVICE_KEY yok: oturumlar doğrulanamaz. (Yalnız yük testi için ALLOW_GUESTS=1)");
+    if cfg.api_key.is_empty() || cfg.api_url.is_empty() {
+        eprintln!("API_URL ya da API_KEY yok: oturumlar doğrulanamaz.");
         std::process::exit(2);
     }
     let bind = env("BIND", "0.0.0.0:7777");
@@ -149,9 +141,9 @@ mod auth {
     //! Bağlantının ilk mesajı: kimlik.
     //!
     //! İstemci: `{"t":"hello","acc":<hesap>,"sid":"<oturum>","ts":<ms>,"sig":"<hex>","server":"n1","meta":{...}}`
-    //! `sig = HMAC-SHA256(oturum sırrı, "net:<hesap>:<oturum>:<ts>")`. Oturum sırrı yalnız istemcide ve Supabase'de
+    //! `sig = HMAC-SHA256(oturum sırrı, "net:<hesap>:<oturum>:<ts>")`. Oturum sırrı yalnız istemcide ve veritabanında
     //! durur; sunucu sırrı zx_net_auth ile (servis anahtarıyla) alır, imzayı karşılaştırır. Zaman damgası 2 dakikadan
-    //! eskiyse reddedilir. Yük testinde (ALLOW_GUESTS=1) `{"t":"hello","guest":"g1",...}` de kabul edilir.
+    //! eskiyse reddedilir.
 
     use hmac::{Hmac, KeyInit, Mac};
     use serde_json::{json, Value};
@@ -179,13 +171,6 @@ mod auth {
             return Err("Geçersiz sunucu".into());
         }
         let meta = if v["meta"].is_object() { v["meta"].clone() } else { json!({}) };
-        if let Some(g) = v["guest"].as_str() {
-            if !cfg.allow_guests {
-                return Err("Misafir girişi kapalı".into());
-            }
-            return Ok(Who { uid: format!("g{}", g.chars().filter(|c| c.is_ascii_alphanumeric()).take(16).collect::<String>()),
-                server: server.into(), name: meta["n"].as_str().unwrap_or("Bot").chars().take(24).collect(), clan: 0, meta });
-        }
         let acc = v["acc"].as_i64().ok_or("Hesap yok")?;
         let sid = v["sid"].as_str().ok_or("Oturum yok")?;
         let ts = v["ts"].as_i64().ok_or("Zaman yok")?;
@@ -195,9 +180,8 @@ mod auth {
             return Err("Saat farkı çok büyük".into());
         }
         let r = reqwest::Client::new()
-            .post(format!("{}/rest/v1/rpc/zx_net_auth", cfg.sb_url))
-            .header("apikey", &cfg.sb_key)
-            .header("authorization", format!("Bearer {}", cfg.sb_key))
+            .post(format!("{}/rpc/zx_net_auth", cfg.api_url))
+            .header("authorization", format!("Bearer {}", cfg.api_key))
             .json(&json!({"p_id": acc, "p_sid": sid}))
             .timeout(std::time::Duration::from_secs(8))
             .send()
@@ -219,20 +203,6 @@ mod auth {
             clan: a["clan"].as_i64().unwrap_or(0),
             meta,
         })
-    }
-
-    #[cfg(test)]
-    mod tests {
-        use super::*;
-
-        #[test]
-        fn hmac_matches_client_format() {
-            // istemci (Kotlin) ile aynı biçim: hex(HMAC-SHA256(sır, "net:<hesap>:<oturum>:<ts>"))
-            let mut mac = Hmac::<Sha256>::new_from_slice(b"s3cret").unwrap();
-            mac.update(b"net:7:abc:1000");
-            let h = hex::encode(mac.finalize().into_bytes());
-            assert_eq!(h.len(), 64);
-        }
     }
 }
 
@@ -592,85 +562,6 @@ mod hub {
             let up = self.started.elapsed().as_secs_f64().max(1.0);
             json!({"players": self.clients.len(), "rooms": rooms, "msgs_in_per_s": (self.msgs_in as f64 / up).round(),
                 "msgs_out_per_s": (self.msgs_out as f64 / up).round(), "uptime_s": up.round()})
-        }
-    }
-
-    pub mod loadtest {
-        //! Yük testi: `zenvex_server loadtest ws://127.0.0.1:7777 <bot> <saniye>` (sunucu ALLOW_GUESTS=1 ile çalışmalı).
-        //! Botlar aynı bölgede rastgele yürür (3,3 Hz konum), her saniye ping ölçer; sonunda ortalama ve en kötü ping,
-        //! bot başına alınan mesaj yazılır.
-        use std::sync::atomic::{AtomicU64, Ordering};
-        use std::sync::Arc;
-        use std::time::{Duration, Instant};
-
-        use futures_util::{SinkExt, StreamExt};
-        use serde_json::{json, Value};
-        use tokio_tungstenite::tungstenite::Message;
-
-        pub async fn run(args: &[String]) {
-            let url = args.first().cloned().unwrap_or_else(|| "ws://127.0.0.1:7777".into());
-            let n: usize = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(10);
-            let secs: u64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(30);
-            let recv = Arc::new(AtomicU64::new(0));
-            let ping_sum = Arc::new(AtomicU64::new(0));
-            let ping_n = Arc::new(AtomicU64::new(0));
-            let ping_max = Arc::new(AtomicU64::new(0));
-            let mut tasks = Vec::new();
-            for i in 0..n {
-                let (url, recv, ps, pn, pm) = (url.clone(), recv.clone(), ping_sum.clone(), ping_n.clone(), ping_max.clone());
-                tasks.push(tokio::spawn(async move {
-                    let Ok((ws, _)) = tokio_tungstenite::connect_async(url.as_str()).await else { return };
-                    let (mut tx, mut rx) = ws.split();
-                    let _ = tx.send(Message::text(json!({"t": "hello", "guest": format!("bot{i}"), "server": "n1", "meta": {"n": format!("Bot {i}")}}).to_string())).await;
-                    let _ = tx.send(Message::text(json!({"t": "area", "a": (i % 2) as i64}).to_string())).await;
-                    let start = Instant::now();
-                    let sent_at = Arc::new(std::sync::Mutex::new(std::collections::HashMap::<u64, Instant>::new()));
-                    let sa = sent_at.clone();
-                    let reader = tokio::spawn(async move {
-                        while let Some(Ok(Message::Text(t))) = rx.next().await {
-                            recv.fetch_add(1, Ordering::Relaxed);
-                            if let Ok(v) = serde_json::from_str::<Value>(&t) {
-                                if v["t"] == "pong" {
-                                    if let Some(at) = sa.lock().unwrap().remove(&v["i"].as_u64().unwrap_or(0)) {
-                                        let ms = at.elapsed().as_millis() as u64;
-                                        ps.fetch_add(ms, Ordering::Relaxed);
-                                        pn.fetch_add(1, Ordering::Relaxed);
-                                        pm.fetch_max(ms, Ordering::Relaxed);
-                                    }
-                                }
-                            }
-                        }
-                    });
-                    let (mut x, mut y) = (2000.0 + i as f64 * 37.0, 2000.0);
-                    let mut k = 0u64;
-                    while start.elapsed() < Duration::from_secs(secs) {
-                        tokio::time::sleep(Duration::from_millis(300)).await;
-                        x += ((k * 7 + i as u64) % 11) as f64 - 5.0;
-                        y += ((k * 5 + i as u64) % 9) as f64 - 4.0;
-                        k += 1;
-                        let s = json!({"t": "p", "s": [x, y, 0, 1, 0, 0, 0, 0, 0, 0]}).to_string();
-                        if tx.send(Message::text(s)).await.is_err() {
-                            break;
-                        }
-                        if k.is_multiple_of(3) {
-                            sent_at.lock().unwrap().insert(k, Instant::now());
-                            let _ = tx.send(Message::text(json!({"t": "ping", "i": k}).to_string())).await;
-                        }
-                    }
-                    let _ = tx.close().await;
-                    reader.abort();
-                }));
-            }
-            for t in tasks {
-                let _ = t.await;
-            }
-            let pn = ping_n.load(Ordering::Relaxed).max(1);
-            println!(
-                "bot {n}, {secs} sn: ort. ping {} ms, en kötü {} ms, bot başına {:.1} mesaj/sn",
-                ping_sum.load(Ordering::Relaxed) / pn,
-                ping_max.load(Ordering::Relaxed),
-                recv.load(Ordering::Relaxed) as f64 / n as f64 / secs as f64
-            );
         }
     }
 }

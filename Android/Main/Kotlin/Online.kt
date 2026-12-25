@@ -13,7 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.zenvex.online.net.Supa
+import com.zenvex.online.net.Backend
 import com.zenvex.online.ui.Toaster
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -22,8 +22,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Çevrimiçi dünya: Supabase Realtime, "ev sahibi" modeli. İki kanal: sunucu kanalı (`zx-<sunucu>`: presence, sohbet,
- * fısıltı, takas) ve bulunulan bölgenin kanalı (`zx-<sunucu>-a<bölge>`: konum, zombi, vuruş, PvP).
+ * Çevrimiçi dünya: kendi oyun sunucumuz (Rust/Server), "ev sahibi" modeli. Tek bağlantı; konum, zombi, vuruş ve PvP yalnız
+ * bulunulan bölgenin odasına gider.
  *  presence  isim / klan (kim bağlı)
  *  p         konum + görünüm (hareket ederken 3,3 Hz, dururken 2 sn'de bir; yalnız aynı bölge)
  *  z         ev sahibinin zombi anlık görüntüsü (2,5 Hz)
@@ -70,19 +70,10 @@ object Online {
     @Volatile var onChat: ((ChatLine) -> Unit)? = null
 
     private val main = Handler(Looper.getMainLooper())
-    private var channel: com.zenvex.online.net.Link? = null
-    /** kendi oyun sunucumuz kullanılıyorsa (Account.gameServer dolu ve oturum açık): tek bağlantı, oda = bölge */
-    private var gameNet: com.zenvex.online.net.GameNet? = null
+    /** oyun sunucusu bağlantısı (Account.gameServer dolu ve oturum açıkken); oda = bölge */
+    private var channel: com.zenvex.online.net.GameNet? = null
     /** oyun sunucusunun bu bölge için seçtiği ev sahibi */
     @Volatile private var hostUid = ""
-    /**
-     * Bölge kanalı (`zx-<sunucu>-a<bölge>`): konum, zombi ve vuruş yalnız aynı bölgedekilere gider. Ana kanal sohbet,
-     * kimlik (presence), takas ve fısıltı için. Supabase her yayını alıcı sayısı kadar sayar; bölgelere bölmek ve
-     * seyrek göndermek (duran oyuncu 2 sn'de bir) mesaj sayısını ~10 kat düşürür.
-     */
-    private var areaCh: com.zenvex.online.net.Link? = null
-    /** konum / zombi / vuruş bağlantısı: oyun sunucusu ya da Supabase bölge kanalı */
-    private val areaLink: com.zenvex.online.net.Link? get() = gameNet ?: areaCh
     private var areaIdx = -1
     private var areaList: List<com.zenvex.online.ui.MapArea>? = null
     private val lastSent = FloatArray(Native.REMOTE_STRIDE)
@@ -139,7 +130,7 @@ object Online {
         val me = if (Account.loggedIn) "a${Account.id.value}" else guestId()
         if (channel != null && sid == serverId && me == uid) { trackMe(); return }
         stop()
-        if (!Supa.configured) { status.value = "Çevrimdışı (sunucu ayarlanmadı)"; return }
+        if (!Backend.configured) { status.value = "Çevrimdışı (sunucu ayarlanmadı)"; return }
         serverId = sid
         uid = me
         chat.clear()
@@ -152,19 +143,10 @@ object Online {
                 }
             }
         }
-        if (Supa.preview != null) { status.value = "Çevrimiçi"; online.value = true; return }   // hazır yanıtlar: canlı kanala bağlanma
         val onStatus = { s: String -> main.post { status.value = s; online.value = s == "Çevrimiçi" }; Unit }
         val gs = Account.gameServer
-        channel = if (gs.isNotEmpty() && Account.loggedIn && Session.sid.isNotEmpty()) {
-            com.zenvex.online.net.GameNet(gs, { Session.netHello(sid, myMeta()) }, ::onBroadcast, ::onPresence, onStatus) { h -> hostUid = h }
-                .also { gameNet = it; it.open() }
-        } else Supa.Channel(
-            topic = "realtime:zx-$sid",
-            presenceKey = uid,
-            onBroadcast = ::onBroadcast,
-            onPresence = ::onPresence,
-            onStatus = onStatus,
-        ).also { it.open() }
+        if (gs.isEmpty() || !Account.loggedIn || Session.sid.isEmpty()) { status.value = "Çevrimdışı (sunucu ayarlanmadı)"; return }
+        channel = com.zenvex.online.net.GameNet(gs, { Session.netHello(sid, myMeta()) }, ::onBroadcast, ::onPresence, onStatus) { h -> hostUid = h }.also { it.open() }
         trackMe()
     }
 
@@ -178,10 +160,7 @@ object Online {
     fun stop() {
         channel?.close()
         channel = null
-        gameNet = null
         hostUid = ""
-        areaCh?.close()
-        areaCh = null
         areaIdx = -1
         synchronized(remotes) { remotes.clear() }
         online.value = false
@@ -193,22 +172,14 @@ object Online {
     }
 
     /** Uygulama öne geldi: kopmuş kanal hemen yeniden bağlansın */
-    fun onForeground() { channel?.reconnectNow(); areaCh?.reconnectNow() }
+    fun onForeground() { channel?.reconnectNow() }
 
     private fun switchArea(a: Int) {
-        areaCh?.close()
         areaIdx = a
-        // isim/klan (ana kanaldaki presence) kalır; konumu bilinmeyenler yeni bölgeden yayın gelene dek çizilmez
+        // isim/klan kalır; konumu bilinmeyenler yeni bölgeden yayın gelene dek çizilmez
         synchronized(remotes) { remotes.values.forEach { it.ts = 0L; it.vx = 0f; it.vy = 0f } }
         pendingSnap = null
-        gameNet?.let { hostUid = ""; it.area(a); areaCh = null; return }
-        areaCh = if (a < 0 || channel == null) null else Supa.Channel(
-            topic = "realtime:zx-$serverId-a$a",
-            presenceKey = uid,
-            onBroadcast = ::onBroadcast,
-            onPresence = { _, _, _ -> },
-            onStatus = { },
-        ).also { it.open() }
+        channel?.let { hostUid = ""; it.area(a) }
     }
 
     fun setIdentity(playerName: String, playerTag: String) { name = playerName; tag = playerTag; trackMe() }
@@ -380,7 +351,7 @@ object Online {
             // hareket ediyorsan 3,3 kez/sn, duruyorsan 2 sn'de bir (yalnız bölge kanalına)
             var moved = false
             for (i in local.indices) if (kotlin.math.abs(local[i] - lastSent[i]) > (if (i < 2) 4f else 0.01f)) { moved = true; break }
-            val ac = areaLink
+            val ac = channel
             if (ac != null && ac.joined && ((moved && now - lastSentAt >= 300) || now - lastSentAt >= 2000)) {
                 lastSentAt = now
                 System.arraycopy(local, 0, lastSent, 0, local.size)
@@ -390,7 +361,7 @@ object Online {
             }
             elect(h)
         }
-        val c = areaLink
+        val c = channel
         if (c == null) return
         when (mode) {
             1 -> {
@@ -422,7 +393,7 @@ object Online {
         val newMode = when {
             channel == null || active.isEmpty() -> 0
             // oyun sunucusu ev sahibini kendisi seçer
-            gameNet != null -> if (hostUid == uid) 1 else if (hostUid.isNotEmpty()) 2 else 0
+            channel != null -> if (hostUid == uid) 1 else if (hostUid.isNotEmpty()) 2 else 0
             active.all { uid < it } -> 1
             else -> 2
         }
@@ -444,7 +415,7 @@ object Online {
 
     /** Oyun olaylarından ağ ile ilgili olanlar (GameView çağırır). */
     fun onEvent(e: JSONObject) {
-        val c = areaLink ?: return
+        val c = channel ?: return
         when (e.optString("t")) {
             "zhit" -> if (mode == 2) c.send("hit", JSONObject().put("u", uid).put("id", e.optLong("id")).put("dmg", e.optDouble("dmg"))
                 .put("kx", e.optDouble("kx")).put("ky", e.optDouble("ky")).put("st", e.optBoolean("stun")))
@@ -524,13 +495,13 @@ object Online {
     /** Yerel vuruş uzak oyuncuya (Rust "pvp" olayı, k = uzak oyuncu sırası). */
     fun sendPvp(k: Int, v: Float, crit: Boolean) {
         val to = lastIds.getOrNull(k) ?: return
-        areaLink?.send("pvp", JSONObject().put("to", to).put("u", uid).put("n", name).put("v", v.toDouble()).put("c", crit))
+        channel?.send("pvp", JSONObject().put("to", to).put("u", uid).put("n", name).put("v", v.toDouble()).put("c", crit))
     }
 
     /** Yerel oyuncu öldü: son 8 sn içinde bir oyuncu vurduysa öldürme ona yazılır. */
     fun onLocalDeath() {
         if (lastPvpFrom.isEmpty() || SystemClock.elapsedRealtime() - lastPvpAt > 8000) return
-        areaLink?.send("pvpk", JSONObject().put("to", lastPvpFrom).put("u", uid).put("n", name))
+        channel?.send("pvpk", JSONObject().put("to", lastPvpFrom).put("u", uid).put("n", name))
         system("$lastPvpName seni öldürdü")
         lastPvpFrom = ""
     }
@@ -691,7 +662,7 @@ object Trade {
     fun open(otherUid: String, done: (Long) -> Unit) {
         val other = accountOf(otherUid)
         if (other < 0) { Toaster.show("Bu oyuncuyla takas yapılamaz", false); return }
-        Supa.rpc("zx_trade_open", Account.authJson().put("p_sid", Session.sid).put("p_other", other)) { r ->
+        Backend.rpc("zx_trade_open", Account.authJson().put("p_sid", Session.sid).put("p_other", other)) { r ->
             r.onSuccess { done(it.trim().toLongOrNull() ?: 0L) }.onFailure { Toaster.show(it.message ?: "Takas açılamadı", false); done(0L) }
         }
     }
@@ -735,12 +706,12 @@ object Trade {
             Toaster.show(e.message ?: "Takas onaylanamadı", false)
             done(false)
         }
-        Supa.rpc("zx_trade_ready", JSONObject(base.toString()).put("p_expect", wire(theirs))) { r ->
+        Backend.rpc("zx_trade_ready", JSONObject(base.toString()).put("p_expect", wire(theirs))) { r ->
             r.onSuccess { done(true); poll(tid) }
                 .onFailure { e ->
                     // eski sunucu (p_expect yok): aynı teklifle bir kez daha, beklentisiz
                     if ((e.message ?: "").contains("p_expect") || (e.message ?: "").contains("PGRST202"))
-                        Supa.rpc("zx_trade_ready", base) { r2 -> r2.onSuccess { done(true); poll(tid) }.onFailure { fail(it) } }
+                        Backend.rpc("zx_trade_ready", base) { r2 -> r2.onSuccess { done(true); poll(tid) }.onFailure { fail(it) } }
                     else fail(e)
                 }
         }
@@ -750,7 +721,7 @@ object Trade {
     private fun poll(tid: Long) {
         main.postDelayed({
             if (Session.state.value == Session.State.Off) return@postDelayed
-            Supa.rpc("zx_trade_claim", Account.authJson().put("p_trade", tid)) { r ->
+            Backend.rpc("zx_trade_claim", Account.authJson().put("p_trade", tid)) { r ->
                 r.onSuccess { body ->
                     val o = runCatching { JSONObject(body) }.getOrNull() ?: return@onSuccess
                     if (o.optString("state") == "open") { if (Online.trade.value?.tid == tid) poll(tid); return@onSuccess }
@@ -762,13 +733,13 @@ object Trade {
 
     fun cancel(tid: Long) {
         if (tid <= 0) return
-        Supa.rpc("zx_trade_cancel", Account.authJson().put("p_trade", tid)) { claimPending(tid) }
+        Backend.rpc("zx_trade_cancel", Account.authJson().put("p_trade", tid)) { claimPending(tid) }
     }
 
     /** Nabızda bildirilen ya da iptal sonrası alınmamış takas sonucu. */
     fun claimPending(tid: Long) {
         if (tid <= 0 || !claiming.add(tid)) return
-        Supa.rpc("zx_trade_claim", Account.authJson().put("p_trade", tid)) { r ->
+        Backend.rpc("zx_trade_claim", Account.authJson().put("p_trade", tid)) { r ->
             claiming.remove(tid)
             r.onSuccess { body -> runCatching { JSONObject(body) }.getOrNull()?.let { if (it.optString("state") != "open") apply(tid, it) } }
         }
@@ -808,7 +779,7 @@ object Events {
 
     fun onSessionStart() {
         base = null; pending = 0
-        Supa.rpc("zx_expired_items", Account.authJson()) { r ->
+        Backend.rpc("zx_expired_items", Account.authJson()) { r ->
             r.onSuccess { body ->
                 val arr = runCatching { JSONArray(body) }.getOrNull() ?: return@onSuccess
                 for (i in 0 until arr.length()) {
@@ -867,7 +838,7 @@ object Events {
         pending += points(current.optString("kind"), ev, b)
         if (pending <= 0) return
         val send = pending
-        Supa.rpc("zx_event_score", Account.authJson().put("p_sid", Session.sid).put("p_points", send)) { r ->
+        Backend.rpc("zx_event_score", Account.authJson().put("p_sid", Session.sid).put("p_points", send)) { r ->
             r.onSuccess { pending -= send }
         }
     }
@@ -888,9 +859,9 @@ object Bases {
     }
 
     fun refresh() {
-        if (busy || (Mode.online && !Supa.configured)) return
+        if (busy || (Mode.online && !Backend.configured)) return
         busy = true
-        Supa.rpc("zx_bases", JSONObject().put("p_server", GameSession.server.value.id)) { r ->
+        Backend.rpc("zx_bases", JSONObject().put("p_server", GameSession.server.value.id)) { r ->
             busy = false
             r.onSuccess { apply(it) }
         }
@@ -950,11 +921,11 @@ object Depot {
             Toaster.show(Session.friendly(e.message ?: "Depoya bırakılamadı"), false)
             done(false)
         }
-        Supa.rpc("zx_clan_deposit2", args) { res ->
+        Backend.rpc("zx_clan_deposit2", args) { res ->
             res.onSuccess { ok() }.onFailure { e ->
                 // sunucu henüz güncellenmediyse eski yol
                 if ((e.message ?: "").contains("PGRST202") || (e.message ?: "").contains("zx_clan_deposit2"))
-                    Supa.rpc("zx_clan_deposit", Account.authJson().put("p_item", item).put("p_n", n)) { r2 -> r2.onSuccess { ok() }.onFailure { fail(it) } }
+                    Backend.rpc("zx_clan_deposit", Account.authJson().put("p_item", item).put("p_n", n)) { r2 -> r2.onSuccess { ok() }.onFailure { fail(it) } }
                 else fail(e)
             }
         }
@@ -976,17 +947,17 @@ object Support {
     fun send(ctx: Context, topic: String, body: String, photos: List<Uri>, progress: (Int, Int) -> Unit, done: (String?) -> Unit) {
         val app = ctx.applicationContext
         val main = android.os.Handler(android.os.Looper.getMainLooper())
-        Supa.bg {
+        Backend.bg {
             val err = runCatching {
                 val dev = Guard.deviceId(app)
-                val open = JSONObject(Supa.rpcSync("zx_support_open", Account.authJson().put("p_device", dev).put("p_topic", topic)
+                val open = JSONObject(Backend.rpcSync("zx_support_open", Account.authJson().put("p_device", dev).put("p_topic", topic)
                     .put("p_body", body).put("p_photos", photos.size.coerceAtMost(MAX_PHOTOS))))
                 val ticket = open.getLong("ticket")
                 photos.take(MAX_PHOTOS).forEachIndexed { i, uri ->
                     val (bytes, ext) = prepare(app, uri)
                     if (bytes.size > MAX_BYTES) throw IllegalStateException("${i + 1}. fotoğraf 10 MB'den büyük")
                     val auth = Account.authJson()
-                    Supa.fnSync("zx-support", JSONObject().put("op", "photo").put("id", auth.optLong("p_id")).put("key", auth.optString("p_key"))
+                    Backend.fnSync("zx-support", JSONObject().put("op", "photo").put("id", auth.optLong("p_id")).put("key", auth.optString("p_key"))
                         .put("ticket", ticket).put("idx", i).put("ext", ext).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)))
                     main.post { progress(i + 1, photos.size) }
                 }
@@ -1018,22 +989,22 @@ object Support {
 
     // ---------------------------------------------------------------- yönetici
     fun adminList(open: Boolean, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_admin_support", Account.authJson().put("p_open", open), done)
+        Backend.rpc("zx_admin_support", Account.authJson().put("p_open", open), done)
 
     fun adminReply(ticket: Long, text: String, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_admin_support_reply", Account.authJson().put("p_ticket", ticket).put("p_reply", text), done)
+        Backend.rpc("zx_admin_support_reply", Account.authJson().put("p_ticket", ticket).put("p_reply", text), done)
 
     /** Talebin fotoğraflarına 1 saatlik imzalı bağlantılar */
     fun adminPhotos(ticket: Long, done: (Result<List<String>>) -> Unit) {
         val auth = Account.authJson()
-        Supa.fn("zx-support", JSONObject().put("op", "sign").put("id", auth.optLong("p_id")).put("key", auth.optString("p_key")).put("ticket", ticket)) { r ->
+        Backend.fn("zx-support", JSONObject().put("op", "sign").put("id", auth.optLong("p_id")).put("key", auth.optString("p_key")).put("ticket", ticket)) { r ->
             done(r.mapCatching { s -> JSONObject(s).optJSONArray("urls").let { a -> if (a == null) emptyList() else List(a.length()) { a.getString(it) } } })
         }
     }
 
     fun adminReports(open: Boolean, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_admin_reports", Account.authJson().put("p_open", open), done)
+        Backend.rpc("zx_admin_reports", Account.authJson().put("p_open", open), done)
 
     fun adminReportDone(report: Long, action: String, done: (Result<String>) -> Unit) =
-        Supa.rpc("zx_admin_report_done", Account.authJson().put("p_report", report).put("p_action", action), done)
+        Backend.rpc("zx_admin_report_done", Account.authJson().put("p_report", report).put("p_action", action), done)
 }

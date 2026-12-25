@@ -49,28 +49,18 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT < 30) @Suppress("DEPRECATION") window.decorView.setOnSystemUiVisibilityChangeListener { v ->
             if (v and android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION == 0) window.decorView.postDelayed(::hideBarsAfterKeyboard, 600)
         }
-        // otomatik gösterim yalnız hata ayıklama sürümünde (yayın sürümünde çevrimdışı oynamaya kapı açmasın);
-        // GameSession.init'ten önce: gösterim komutları (hile) yalnız bu bayrakla açılır
-        com.zenvex.online.ui.Demo.on = BuildConfig.DEBUG && intent?.getBooleanExtra("demo", false) == true
-        if (com.zenvex.online.ui.Demo.on) com.zenvex.online.ui.Demo.prepare(this)
         com.zenvex.online.game.Integrity.check(this)
         Settings.load(this)
         com.zenvex.online.game.Thermal.init(this)
         com.zenvex.online.game.Legal.init(this)
         Account.init(this)
-        if (com.zenvex.online.ui.Demo.on) com.zenvex.online.ui.Demo.login()
         if (Account.loggedIn) quiet { com.zenvex.online.game.Notifier.schedule(this) }
         GameSession.init(this)
-        // 3B karakter/silah/araç modelleri arka planda yüklenir (oyuna girene dek hazır)
-        com.zenvex.online.game.Model3D.init(this)
+        com.zenvex.online.game.Figures.init(this)
         Audio.init(this)
-        if (com.zenvex.online.ui.Demo.on) intent?.getStringExtra("lang")?.let { com.zenvex.online.game.I18n.load(this, it) }
 
         setContent {
-            // Kısayol (yalnız hata ayıklama sürümü): adb shell am start -n com.zenvex.online/.MainActivity --es screen Lobby
-            val start = intent?.getStringExtra("screen")?.takeIf { BuildConfig.DEBUG }
-                ?.let { n -> Screen.entries.firstOrNull { it.name == n && it != Screen.Game } } ?: Screen.Splash
-            var screen by remember { mutableStateOf(start) }
+            var screen by remember { mutableStateOf(Screen.Splash) }
             var settingsFrom by remember { mutableStateOf(Screen.Lobby) }
             var epoch by remember { mutableIntStateOf(0) }
             val go: (Screen) -> Unit = {
@@ -100,16 +90,16 @@ class MainActivity : ComponentActivity() {
                 ToastHost()
             }
         }
-        com.zenvex.online.game.Deneme.basla(this) // yalnız deneme derlemesinde iş yapar
     }
 
-    /** Sistem belleği azalınca: görünmeyen yaratık sayfaları ve 3B kare önbelleği boşaltılır (1 GB cihazlarda öldürülmeyelim) */
+    /** Sistem belleği azalınca: görünmeyen yaratık sayfaları ve çizim sayfaları boşaltılır (1 GB cihazlarda öldürülmeyelim) */
     @Suppress("DEPRECATION")
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
-            quiet { com.zenvex.online.game.Atlas.get(this).trim(if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) 0L else 10_000L) }
-            com.zenvex.online.game.Model3D.dropCache()
+            val idle = if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) 0L else 10_000L
+            quiet { com.zenvex.online.game.Atlas.get(this).trim(idle) }
+            com.zenvex.online.game.Figures.trim(idle)
             com.zenvex.online.ui.SpriteCache.clear()
         }
     }
@@ -156,7 +146,6 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.zenvex.online.game.Frames.resume()
-        if (com.zenvex.online.game.Mode.online) com.zenvex.online.game.Store.attach(this)
         com.zenvex.online.game.Notifier.foreground = true
         Audio.resumeMusic()
     }

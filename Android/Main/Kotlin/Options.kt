@@ -99,7 +99,6 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
                         Choice("Bitki Yoğunluğu", listOf("Düşük", "Orta", "Yüksek"), s.vegetation) { custom(s.copy(vegetation = it)) }
                     }
                     Col {
-                        Choice("3B Karakter Kalitesi", listOf("Düşük", "Orta", "Yüksek"), s.model3d) { custom(s.copy(model3d = it)) }
                         Choice("Efekt Kalitesi", listOf("Düşük", "Orta", "Yüksek", "Ultra"), s.fx) { custom(s.copy(fx = it)) }
                         Toggle("Rüzgâr Animasyonu", s.wind) { custom(s.copy(wind = it)) }
                         Toggle("Gölgeler", s.shadows) { custom(s.copy(shadows = it)) }
@@ -332,7 +331,7 @@ fun PxSlider(value: Float, color: Color = Px.Clan, onPick: (Float) -> Unit) {
     }
 }
 
-/** Zenvex hesabı: ID, anahtar, isim, Google bağlantısı, başka hesaba giriş; iki sütun. */
+/** Zenvex hesabı: ID, anahtar, isim, başka hesaba giriş; iki sütun. */
 @Composable
 private fun ColumnScope.AccountSettings(inGame: Boolean, onReset: () -> Unit) {
     val ctx = LocalContext.current
@@ -370,14 +369,6 @@ private fun ColumnScope.AccountSettings(inGame: Boolean, onReset: () -> Unit) {
                 }
             }
             PT("ID ve anahtarı bir yere not et: telefon değişirse bunlarla girersin.", 11.sp, Px.Sub, maxLines = 3)
-            if (Account.profile.value.optBoolean("google")) {
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon("check", 20.dp, Px.Name)
-                    Spacer(Modifier.width(6.dp))
-                    PT("Google Hesabına Bağlı: Bu Telefonda Ya Da Yenisinde Google İle Girebilirsin", 12.sp, Px.Name, maxLines = 3)
-                }
-            }
         }
         Col {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -394,12 +385,6 @@ private fun ColumnScope.AccountSettings(inGame: Boolean, onReset: () -> Unit) {
                     if (!confirmKey) { confirmKey = true; return@PxButton }
                     confirmKey = false
                     Account.changeKey { e -> if (e != null) Toaster.show(e, false) else { showKey = true; Toaster.show("Yeni Anahtar Oluşturuldu, Not Et!") } }
-                }
-                if (!Account.profile.value.optBoolean("google")) PxButton("Google'a Bağla", Modifier.weight(1f), height = 34.dp, size = 12.sp) {
-                    val act = ctx as? android.app.Activity ?: return@PxButton
-                    com.zenvex.online.net.GoogleSignIn.start(act, link = true) { e ->
-                        when { e == null -> { Toaster.show("Hesabın Google'a Bağlandı"); Account.refresh() }; e.isNotEmpty() -> Toaster.show(e, false) }
-                    }
                 }
             }
             Spacer(Modifier.height(6.dp))

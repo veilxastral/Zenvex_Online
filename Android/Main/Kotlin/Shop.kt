@@ -131,7 +131,7 @@ private fun ProductCard(modifier: Modifier, accent: Color, t: Float, ribbon: Str
         Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center, content = content)
             PxButton(price, Modifier.fillMaxWidth(), if (priceEnabled) Px.Green else Px.Dark, size = 16.sp, height = 38.dp,
-                enabled = priceEnabled && Store.busy.value == null) { onBuy() }
+                enabled = priceEnabled) { onBuy() }
         }
         if (ribbon != null) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).clip(RoundedCornerShape(3.dp))
             .background(Brush.horizontalGradient(listOf(Color(0xFFD02A20), Color(0xFFFF7A2A)))).padding(horizontal = 6.dp, vertical = 2.dp)) {
@@ -175,7 +175,7 @@ private fun Featured(s: JSONObject, products: Map<String, JSONObject>, now: Long
     for (o in offers) {
         val p = products[o.optString("id")] ?: continue
         val left = o.optLong("ends") - now
-        ProductCard(Modifier.fillMaxWidth().height(220.dp), GOLD, t, ribbon = "SÜRELİ", price = Store.price(p.optString("id"), p.optDouble("price")),
+        ProductCard(Modifier.fillMaxWidth().height(220.dp), GOLD, t, ribbon = "SÜRELİ", price = Store.price(p.optDouble("price")),
             onBuy = { Store.buy(p.optString("id")) }) {
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(130.dp), contentAlignment = Alignment.Center) {
@@ -205,7 +205,7 @@ private fun GemsTab(products: Map<String, JSONObject>, t: Float) {
                 val id = p.optString("id")
                 val bonus = p.optJSONObject("meta")?.optInt("bonus") ?: 0
                 ProductCard(Modifier.weight(1f).height(200.dp), GEM, t + i, ribbon = if (p.optBoolean("first")) "İLK ALIM 2×" else if (bonus > 0) "+%$bonus" else null,
-                    price = Store.price(id, p.optDouble("price")), onBuy = { Store.buy(id) }) {
+                    price = Store.price(p.optDouble("price")), onBuy = { Store.buy(id) }) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         val tier = gems.indexOf(p)
                         if (UiArt.has(LocalContext.current, "gems_${tier + 1}")) ArtImage("gems_${tier + 1}", Modifier.size(84.dp))
@@ -219,7 +219,7 @@ private fun GemsTab(products: Map<String, JSONObject>, t: Float) {
         }
         Spacer(Modifier.height(8.dp))
     }
-    PT("Ödeme Google Play ile yapılır; fiyatlara vergiler dahildir, içerik postana gelir. Tüm ürünler tek seferliktir, otomatik yenilenmez.", 12.sp, Px.Sub, maxLines = 2)
+    PT("Fiyatlara vergiler dahildir, içerik postana gelir. Tüm ürünler tek seferliktir, otomatik yenilenmez.", 12.sp, Px.Sub, maxLines = 2)
 }
 
 @Composable
@@ -232,7 +232,7 @@ private fun PacksTab(s: JSONObject, products: Map<String, JSONObject>, now: Long
         val o = offers[id]
         val need = m.optInt("level")
         val state = when { o != null -> "Kalan: ${fmtLeftMs(o.optLong("ends") - now)}"; lv < need -> "Seviye $need'de açılır (${m.optInt("hours")} saat)"; else -> "Süresi doldu ya da alındı" }
-        ProductCard(Modifier.fillMaxWidth().height(170.dp), if (o != null) GOLD else Color(0xFF6A6A70), t, price = Store.price(id, p.optDouble("price")),
+        ProductCard(Modifier.fillMaxWidth().height(170.dp), if (o != null) GOLD else Color(0xFF6A6A70), t, price = Store.price(p.optDouble("price")),
             priceEnabled = o != null, onBuy = { Store.buy(id) }) {
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -258,7 +258,7 @@ private fun CardsTab(s: JSONObject, products: Map<String, JSONObject>, now: Long
             val days = m.optInt("days")
             val total = p.optInt("gems") + m.optInt("daily_gems") * days
             ProductCard(Modifier.weight(1f).height(268.dp), if (id == "card_month") GOLD else Color(0xFFDCE4EE), t,
-                ribbon = "TOPLAM ${fmtL(total.toLong())} ELMAS", price = Store.price(id, p.optDouble("price")), onBuy = { Store.buy(id) }) {
+                ribbon = "TOPLAM ${fmtL(total.toLong())} ELMAS", price = Store.price(p.optDouble("price")), onBuy = { Store.buy(id) }) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (UiArt.has(LocalContext.current, id)) ArtImage(id, Modifier.size(90.dp)) else Icon("calendar", 60.dp, GOLD)
                     PT(p.optString("title"), 20.sp, Color.White)
@@ -282,7 +282,7 @@ private fun PassTab(s: JSONObject, products: Map<String, JSONObject>, t: Float) 
     val normal = pass.optBoolean("normal"); val elite = pass.optBoolean("elite")
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         products["pass_vip"]?.let { p ->
-            ProductCard(Modifier.weight(1f).height(280.dp), VIP, t, price = if (normal || elite) "Sende" else Store.price("pass_vip", p.optDouble("price")),
+            ProductCard(Modifier.weight(1f).height(280.dp), VIP, t, price = if (normal || elite) "Sende" else Store.price(p.optDouble("price")),
                 priceEnabled = !normal && !elite, onBuy = { Store.buy("pass_vip") }) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (UiArt.has(LocalContext.current, "ticket_vip")) ArtImage("ticket_vip", Modifier.size(90.dp)) else Icon("pass", 60.dp, VIP)
@@ -294,7 +294,7 @@ private fun PassTab(s: JSONObject, products: Map<String, JSONObject>, t: Float) 
         val upgrade = normal && !elite
         val pid = if (upgrade) "pass_upgrade" else "pass_premium"
         products[pid]?.let { p ->
-            ProductCard(Modifier.weight(1f).height(280.dp), GOLD, t + 1, ribbon = "EN İYİ", price = if (elite) "Sende" else Store.price(pid, p.optDouble("price")),
+            ProductCard(Modifier.weight(1f).height(280.dp), GOLD, t + 1, ribbon = "EN İYİ", price = if (elite) "Sende" else Store.price(p.optDouble("price")),
                 priceEnabled = !elite, onBuy = { Store.buy(pid) }) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (UiArt.has(LocalContext.current, "ticket_premium")) ArtImage("ticket_premium", Modifier.size(90.dp)) else Icon("crown", 60.dp, GOLD)
@@ -436,15 +436,15 @@ private fun PassHeader(p: JSONObject, season: String, accent: Color, ends: Long,
             Icon("gem", 20.dp, GEM); Spacer(Modifier.width(4.dp)); PT(fmt(p.optInt("gems")), 17.sp, GEM)
         }
         val normal = p.optBoolean("normal"); val elite = p.optBoolean("elite")
-        // V15: biletler gerçek parayla Mağaza'dan (Google Play); fiyat Play'in yerel fiyatı
+        // V15: biletler gerçek parayla Mağaza'dan
         if (!Mode.online) {
             // bilet gerçek parayla satılır: mağaza açılana dek premium yol yalnız gösterilir
             PT("Premium Yol Çevrimiçi Sürümle Açılacak", 11.sp, Px.Sub, Modifier.width(150.dp), maxLines = 2, align = TextAlign.Center)
             return@Row
         }
-        TicketCard("VIP Bilet", "Tüm Premium Ödüller", com.zenvex.online.game.Store.price("pass_vip", 99.99), normal || elite, false) { buy() }
+        TicketCard("VIP Bilet", "Tüm Premium Ödüller", com.zenvex.online.game.Store.price(99.99), normal || elite, false) { buy() }
         Spacer(Modifier.width(8.dp))
-        TicketCard("Premium Bilet", "Premium + 10.000 XP", com.zenvex.online.game.Store.price(if (normal) "pass_upgrade" else "pass_premium", if (normal) 99.99 else 199.99),
+        TicketCard("Premium Bilet", "Premium + 10.000 XP", com.zenvex.online.game.Store.price(if (normal) 99.99 else 199.99),
             elite, true) { buy() }
     }
 }
@@ -513,7 +513,7 @@ private fun XpBar(k: Float, label: String, modifier: Modifier) {
 }
 
 /**
- * Bilet kartı (sıradan buton değil): altın/mavi kabartmalı plaka, kayan parlama, taç simgesi, Google Play fiyatı.
+ * Bilet kartı (sıradan buton değil): altın/mavi kabartmalı plaka, kayan parlama, taç simgesi, fiyat.
  * Sahipse yeşil "Açık" mührü.
  */
 @Composable

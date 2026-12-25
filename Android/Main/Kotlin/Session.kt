@@ -6,7 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.compose.runtime.mutableStateOf
-import com.zenvex.online.net.Supa
+import com.zenvex.online.net.Backend
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
@@ -77,13 +77,6 @@ object GameSession {
     /** Zemin dokuları hazır olana dek bekler (arka plan iş parçacığında çağrılır) */
     fun awaitTextures() { quiet { textures?.join(15_000) } }
 
-    /** Ekran görüntüsü testleri (JVM, layoutlib): dosya/hesap olmadan yeni bir oyun açar. */
-    internal fun initPreview(ctx: Context, save: String = "") {
-        appCtx = ctx.applicationContext ?: ctx
-        if (groundPx == null) loadGroundTextures()
-        open(save)
-    }
-
     fun prefs(): android.content.SharedPreferences = appCtx.getSharedPreferences("account", Context.MODE_PRIVATE)
 
     private fun bakFile(id: String) = File(appCtx.filesDir, "save_$id.json.bak")
@@ -105,8 +98,8 @@ object GameSession {
             regionPx?.let { Native.setRegionTextures(handle, regionArea, groundSize, it) }
             Native.command(handle, JSONObject().put("cmd", "set_rules").put("hardcore", server.value.hardcore).put("solo", !Mode.online).toString())
             if (Account.name.value.isNotEmpty()) Native.command(handle, JSONObject().put("cmd", "set_name").put("name", Account.name.value).toString())
-            // hile komutları yalnız sunucunun yönetici dediği hesapta (ve hata ayıklama gösteriminde) açılır
-            Native.command(handle, JSONObject().put("cmd", "set_admin").put("on", Account.admin.value || com.zenvex.online.ui.Demo.on).toString())
+            // hile komutları yalnız sunucunun yönetici dediği hesapta açılır
+            Native.command(handle, JSONObject().put("cmd", "set_admin").put("on", Account.admin.value).toString())
         }
         quiet { Skins.refresh() }
     }
@@ -230,8 +223,8 @@ object GameSession {
 
     /** Bu sunucudaki ilerlemeyi siler: önce sunucuda, sonra cihazda. */
     fun resetSave() {
-        if (Account.loggedIn) com.zenvex.online.net.Supa.bg {
-            quiet { com.zenvex.online.net.Supa.rpcSync("zx_char_reset", Account.authJson().put("p_server", server.value.id)) }
+        if (Account.loggedIn) com.zenvex.online.net.Backend.bg {
+            quiet { com.zenvex.online.net.Backend.rpcSync("zx_char_reset", Account.authJson().put("p_server", server.value.id)) }
         }
         synchronized(lock) { Native.command(handle, """{"cmd":"reset_progress"}""") }
         save()
@@ -341,8 +334,8 @@ object Session {
         val my = sid
         if (my.isEmpty() || state.value == State.Off) return
         if (SystemClock.elapsedRealtime() - bgSince > BG_LIMIT_MS) { markLost(true); kick("Uzun süre uzaktaydın, bağlantı koptu. Tekrar gir; başlangıç ormanında doğarsın."); return }
-        Supa.bg {
-            val r = runCatching { Supa.rpcSync("zx_heartbeat", Account.authJson().put("p_sid", my).put("p_game_time", simTime)) }
+        Backend.bg {
+            val r = runCatching { Backend.rpcSync("zx_heartbeat", Account.authJson().put("p_sid", my).put("p_game_time", simTime)) }
             main.post { onBeat(my, r) }
         }
     }
@@ -357,10 +350,10 @@ object Session {
         if (!Legal.noticeSeen.value || Legal.termsNeeded.value) { done(null, "Önce bilgilendirme metnini ve Kullanım Şartları'nı onayla"); return }
         state.value = State.Starting
         kicked.value = null
-        Supa.bg {
+        Backend.bg {
             val r = runCatching {
                 val dev = if (Mode.online) Guard.report(ctx) else JSONObject()
-                JSONObject(Supa.rpcSync("zx_session_start", Account.authJson().put("p_server", server).put("p_device", dev)))
+                JSONObject(Backend.rpcSync("zx_session_start", Account.authJson().put("p_server", server).put("p_device", dev)))
             }
             main.post {
                 r.onSuccess { o ->
@@ -397,7 +390,7 @@ object Session {
                 try { Thread.sleep(15_000) } catch (_: InterruptedException) { break }
                 if (sid != my) break
                 val r = runCatching {
-                    Supa.rpcSync("zx_heartbeat", Account.authJson().put("p_sid", my).put("p_game_time", simTime))
+                    Backend.rpcSync("zx_heartbeat", Account.authJson().put("p_sid", my).put("p_game_time", simTime))
                 }
                 main.post { onBeat(my, r) }
             }
@@ -451,12 +444,12 @@ object Session {
         sid = ""; secret = ""
         beatThread?.interrupt(); beatThread = null
         state.value = State.Off
-        if (send && my.isNotEmpty()) Supa.bg { quiet { Supa.rpcSync("zx_session_end", Account.authJson().put("p_sid", my)) } }
+        if (send && my.isNotEmpty()) Backend.bg { quiet { Backend.rpcSync("zx_session_end", Account.authJson().put("p_sid", my)) } }
     }
 
     /**
      * Oyun sunucusu (Rust/Server) kimlik mesajı: oturum numarası ve oturum sırrıyla imzalanmış zaman damgası.
-     * Sır cihazdan çıkmaz; sunucu aynı sırrı Supabase'den (zx_net_auth) alıp imzayı karşılaştırır.
+     * Sır cihazdan çıkmaz; sunucu aynı sırrı veritabanından (zx_net_auth) alıp imzayı karşılaştırır.
      */
     fun netHello(server: String, meta: JSONObject?): JSONObject? {
         val my = sid; val sec = secret
@@ -490,8 +483,8 @@ object Session {
     fun save(level: Int, data: String, kills: Int, xp: Long, rollback: (String, String) -> Unit, done: ((Boolean) -> Unit)? = null) {
         if (state.value == State.Off || sid.isEmpty()) { done?.invoke(false); return }
         val args = signedSave(level, data, kills, xp)
-        Supa.bg {
-            val r = runCatching { JSONObject(Supa.rpcSync("zx_save3", args)) }
+        Backend.bg {
+            val r = runCatching { JSONObject(Backend.rpcSync("zx_save3", args)) }
             val ok = r.getOrNull()?.optBoolean("ok", true) == true
             if (done != null) main.post { done(ok) }
             r.onSuccess { o ->
@@ -532,7 +525,6 @@ object Native {
     const val NEAR_BENCH = 24; const val IN_VEHICLE = 25; const val FUEL = 26; const val VEHICLE_HP = 27
     const val BOSS_HP = 28; const val BOSS_MAX = 29; const val POISON = 30; const val ZONE = 31
     const val SPEED_T = 32; const val POWER_T = 33; const val HEAL_T = 34; const val POT_CD0 = 35
-    const val FOOD_T = 38; const val ENERGY_T = 39
     /** PvP bölgesi (üs çevresi, Askerî Bölge, Donmuş Liman) */
     const val PVP = 40
     /** Alet kademesi: 0 yok, 1 taş, 2 demir (balta, kazma) */
@@ -564,16 +556,6 @@ object Native {
     external fun localState(h: Long, out: FloatArray)
     external fun netSnapshot(h: Long, out: FloatArray): Int
     external fun netApply(h: Long, data: FloatArray, count: Int)
-
-    // ---- 3B çizici (Rust/Models): yalnız Model3D iş parçacığından
-    /** Model yükler (.zxm baytları + doku ARGB); 1 = başarılı */
-    external fun r3dLoad(name: String, zxm: ByteArray, tw: Int, th: Int, argb: IntArray): Int
-    /** Modelin normal haritası (isteğe bağlı, r3dLoad'dan sonra) */
-    external fun r3dNormal(name: String, tw: Int, th: Int, argb: IntArray): Int
-    /** Karakter karesi. p: [anim, t, period, yaw, pitch, scale, ssaa (çarpan 1-3), flags]; info: [w, h, ax, ay, nokta…]; dönüş piksel sayısı, eksi = dizi küçük */
-    external fun r3dActor(ch: String, weapon: String, p: FloatArray, out: IntArray, info: FloatArray): Int
-    /** Araç karesi. p: [yaw, pitch, scale, wheel, bounce, tilt, rider_t, ssaa (1-3)] */
-    external fun r3dVehicle(name: String, rider: String, p: FloatArray, out: IntArray, info: FloatArray): Int
 }
 
 /**
@@ -588,7 +570,7 @@ object Mode {
 
 /**
  * Çevrimdışı oyunun "sunucusu": çevrimiçi sürümde veritabanının yanıtladığı `zx_*` sorularını telefonda yanıtlar. İstemci
- * kodu iki biçimde de aynıdır ([com.zenvex.online.net.Supa.rpcSync] isteği buraya yollar). Kurallar Database/Schema.sql
+ * kodu iki biçimde de aynıdır ([com.zenvex.online.net.Backend.rpcSync] isteği buraya yollar). Kurallar Database/Schema.sql
  * içindeki asıllarıyla aynıdır; tek oyuncuda anlamı değişenler (üs sahipliği, etkinlik sırası) Documents/Technical_Guide.md'te yazılıdır.
  *
  * Durum `yerel.json` dosyasında durur; oyuncunun ilerlemesi (seviye, çanta, altın…) oyun kaydındadır, burada tekrarlanmaz.
@@ -736,7 +718,7 @@ object LocalServer {
             .put("level", level).put("kills", save.optLong("kills")).put("tags", JSONArray())
             .put("title", titles(now).objs().firstOrNull { it.optString("kind") == kind } ?: JSONObject.NULL)
             .put("titles", titles(now)).put("frames", frames())
-            .put("hours", (save.optDouble("play_time", 0.0) / 3600).toLong()).put("unread", unread(now)).put("google", false)
+            .put("hours", (save.optDouble("play_time", 0.0) / 3600).toLong()).put("unread", unread(now))
             .put("stats", JSONObject().put("titan", save.at("kills_by", 7)).put("soldiers", ev.optLong("soldier_kills"))
                 .put("bases", ev.optLong("base_caps")).put("dog", ev.optLong("dog_kills")).put("crafted", save.optLong("crafted")))
     }

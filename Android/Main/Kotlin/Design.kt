@@ -108,7 +108,6 @@ object Px {
     val Panel = Color(0xF02B2B26)
     val PanelDark = Color(0xF0201F1C)
     val Row = Color(0xFF34342E)
-    val RowHi = Color(0xFF3E3E36)
     val Edge = Color(0xFF15140F)
     val Text = Color(0xFFE8E4D4)
     val Sub = Color(0xFFA8A48E)
@@ -368,45 +367,19 @@ object WorldMapImage {
     }
 }
 
-/** Lobi arka planı: yavaşça kayan piksel dünya haritası. */
-@Composable
-fun MapBackground(t: Float, modifier: Modifier = Modifier.fillMaxSize(), dim: Float = 0.25f, content: @Composable BoxScope.() -> Unit = {}) {
-    val img = remember { WorldMapImage.get() }
-    Box(modifier.background(Color(0xFF3A5A2A))) {
-        if (img != null) Canvas(Modifier.fillMaxSize()) {
-            // ekranı kaplayacak ölçek + yavaş gezinme
-            val k = maxOf(size.width / img.width, size.height / img.height) * 1.55f
-            val dw = img.width * k; val dh = img.height * k
-            val ox = (size.width - dw) * (0.5f + 0.42f * sin(t * 0.021f))
-            val oy = (size.height - dh) * (0.5f + 0.42f * sin(t * 0.017f + 1.3f))
-            drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(ox.toInt(), oy.toInt()), IntSize(dw.toInt(), dh.toInt()),
-                filterQuality = FilterQuality.None)
-            drawRect(Color.Black.copy(alpha = dim))
-        }
-        content()
-    }
-}
 
 // =========================================================================== tema
 object Pal {
     val Bg = Color(0xFF070B14)
     val Panel = Color(0xE6101826)
-    val PanelHi = Color(0xF0182436)
-    val Line = Color(0x33FFFFFF)
     val Text = Color(0xFFEEF2F6)
     val Sub = Color(0xFF9AA8BA)
     val Gold = Color(0xFFFFC93C)
-    val GoldDeep = Color(0xFFD28A12)
-    val Gem = Color(0xFF5AD8FF)
     val Red = Color(0xFFFF4D4D)
-    val RedDeep = Color(0xFF9A1C24)
     val Green = Color(0xFF5BE38A)
-    val GreenDeep = Color(0xFF1E8A4A)
     val Blue = Color(0xFF4D9BFF)
-    val BlueDeep = Color(0xFF1E4C9A)
     val Purple = Color(0xFFB277FF)
     val Orange = Color(0xFFFF9A3C)
-    val Toxic = Color(0xFF9DFF4A)
     val Common = Color(0xFFD8DEE6)
     val Rare = Color(0xFF5AA8FF)
     val Epic = Color(0xFFC070FF)
@@ -415,8 +388,6 @@ object Pal {
     fun rarity(r: Int) = when (r) { 1 -> Rare; 2 -> Epic; 3 -> Legendary; 4 -> Seasonal; else -> Common }
 }
 
-val Body = FontFamily(Font(R.font.outfit_regular, FontWeight.Normal), Font(R.font.outfit_bold, FontWeight.Bold))
-val Display = FontFamily(Font(R.font.display_bold, FontWeight.Bold))
 
 @Composable
 fun T(
@@ -493,11 +464,6 @@ fun GButton(
     }
 }
 
-/** İkon butonu (piksel kare) */
-@Composable
-fun RoundIcon(icon: String, modifier: Modifier = Modifier, size: Dp = 44.dp, tint: Color = Pal.Text, badge: Int = 0, ring: Color = Color.White.copy(alpha = 0.2f), onClick: () -> Unit) {
-    PxIcon(icon, modifier, size, badge, tint, onClick = onClick)
-}
 
 // =========================================================================== küçük parçalar
 @Composable
@@ -518,13 +484,6 @@ fun Chip(icon: String, value: String, color: Color, modifier: Modifier = Modifie
     }
 }
 
-@Composable
-fun Bar(value: Float, color: Color, modifier: Modifier = Modifier, height: Dp = 10.dp, label: String? = null, back: Color = Color(0xCC060A12)) {
-    Box(modifier, contentAlignment = Alignment.Center) {
-        PxBar(value, color, Modifier.fillMaxWidth(), height)
-        if (label != null) PT(label, (height.value * 0.7f).sp, Color.White)
-    }
-}
 
 fun Color.lighten(k: Float) = Color((red * k).coerceAtMost(1f), (green * k).coerceAtMost(1f), (blue * k).coerceAtMost(1f), alpha)
 
@@ -602,20 +561,6 @@ fun ScreenFrame(title: String, icon: String, onBack: () -> Unit, right: @Composa
     PxFrame(if (I18n.turkish) title.lowercase(java.util.Locale.forLanguageTag("tr-TR")).titleTr() else I18n.t(title), icon, onBack, right, bg, content)
 }
 
-/** Yavaş yükselen parıltı/kor parçacıkları (arka plan canlılığı). */
-@Composable
-fun AmbientParticles(modifier: Modifier, color: Color, count: Int) {
-    val t = rememberTime()
-    val seeds = remember { List(count) { floatArrayOf(Math.random().toFloat(), Math.random().toFloat(), 0.4f + Math.random().toFloat(), Math.random().toFloat()) } }
-    Canvas(modifier) {
-        for (s in seeds) {
-            val y = ((s[1] - t * 0.03f * s[2]) % 1f + 1f) % 1f
-            val x = s[0] + kotlin.math.sin(t * 0.5f * s[2] + s[3] * 6f) * 0.02f
-            val a = kotlin.math.sin(y * Math.PI.toFloat()).coerceAtLeast(0f)
-            drawCircle(color.copy(alpha = color.alpha * a), (1.5f + s[2] * 2.5f) * density, Offset(x * size.width, y * size.height))
-        }
-    }
-}
 
 /** Saniye cinsinden sürekli artan zaman (animasyonlar için). */
 @Composable
@@ -683,10 +628,6 @@ fun ToastPlate(text: String, accent: Color, icon: String) {
     }
 }
 
-@Composable
-fun Divider(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Pal.Line, Color.Transparent))))
-}
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
@@ -697,13 +638,6 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** İnce çerçeveli halka (avatar çerçevesi). */
-@Composable
-fun FrameRing(color: Color, modifier: Modifier) {
-    Canvas(modifier) {
-        drawCircle(Brush.sweepGradient(listOf(color, color.copy(alpha = 0.3f), color)), style = Stroke(3.dp.toPx()))
-    }
-}
 
 /**
  * Arayüz görselleri (Interface): amblem, sahne arka planları (lobi, bakım, üretim), HUD tuşları, metal çerçeve.
@@ -750,17 +684,6 @@ fun ArtImage(name: String, modifier: Modifier, silhouette: Boolean = false) {
     }
 }
 
-/**
- * Oyun logosu: "Zenvex Online". Interface/logo_wordmark varsa o görsel, yoksa yazıyla.
- * [height]: logonun yüksekliği.
- */
-@Composable
-fun GameLogo(height: Dp, modifier: Modifier = Modifier) {
-    val ctx = LocalContext.current
-    val art = remember { UiArt.image(ctx, "logo_wordmark") }
-    if (art != null) { ArtImage("logo_wordmark", modifier.height(height).aspectRatio(art.width.toFloat() / art.height)); return }
-    PT("Zenvex Online", (height.value * 0.5f).sp, Px.Orange, modifier, outline = true)
-}
 
 /**
  * Sahne arka planı: ekranı kaplar, yavaşça kayar ve hafif yakınlaşır (Ken Burns); [dim] kadar karartılır.
@@ -1397,21 +1320,6 @@ object SkillGlyphs {
         drawLine(dark, Offset(c.x, c.y - 0.7f * r), Offset(c.x, c.y + 0.7f * r), r * 0.1f)
     }
 
-    /** Anahtar düğüm çerçevesi: dikenli sekizgen. */
-    fun DrawScope.keystoneFrame(c: Offset, r: Float, fill: Color, edge: Color, width: Float, spin: Float) {
-        rotate(spin, c) {
-            val pp = Path()
-            for (i in 0 until 16) {
-                val a = i * PI.toFloat() / 8 + PI.toFloat() / 16
-                val rr = if (i % 2 == 0) r * 1.18f else r * 0.98f
-                val x = c.x + cos(a) * rr; val y = c.y + sin(a) * rr
-                if (i == 0) pp.moveTo(x, y) else pp.lineTo(x, y)
-            }
-            pp.close()
-            drawPath(pp, fill)
-            drawPath(pp, edge, style = Stroke(width))
-        }
-    }
 
     private fun Color.lighten(f: Float) = Color(red + (1f - red) * f, green + (1f - green) * f, blue + (1f - blue) * f, alpha)
     private fun Color.darken(f: Float) = Color(red * (1f - f), green * (1f - f), blue * (1f - f), alpha)

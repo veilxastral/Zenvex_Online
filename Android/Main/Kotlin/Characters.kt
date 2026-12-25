@@ -69,7 +69,7 @@ import com.zenvex.online.game.Account
 import com.zenvex.online.game.GameSession
 import com.zenvex.online.game.Mode
 import com.zenvex.online.game.Session
-import com.zenvex.online.net.Supa
+import com.zenvex.online.net.Backend
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -93,7 +93,7 @@ object CharPull {
         busy = true
         GameSession.save(cloud = true) { ok ->
             if (!ok) { busy = false; Toaster.show(if (com.zenvex.online.game.Mode.online) "Sunucuya ulaşılamadı" else "Kayıt yazılamadı, yeniden dene", false); return@save }
-            Supa.rpc("zx_char_pull", Account.authJson().put("p_sid", Session.sid).put("p_count", count)) { r ->
+            Backend.rpc("zx_char_pull", Account.authJson().put("p_sid", Session.sid).put("p_count", count)) { r ->
                 r.onSuccess { s ->
                     val o = JSONObject(s)
                     val res = o.optJSONArray("results") ?: JSONArray()
@@ -319,20 +319,18 @@ private fun CardReveal(results: List<Int>, gems: Int, data: JSONObject, close: (
 /** [pick]: seçilebilir mi (yalnız NPC görselleri; eski kahraman/asker/köpek/zombi resimleri sunucudaki sıra numaraları bozulmasın diye listede kalır) */
 data class AvatarDef(val key: String, val name: String, val crop: Float, val pick: Boolean = true,
                      /** yüz merkezi (görsel pikseli) ve kare kırpma kenarı: hepsi aynı oranda baş + omuz gösterir */
-                     val fx: Float = -1f, val fy: Float = -1f, val side: Float = 42f,
-                     /** 3B model portresi (Model3D adı); doluysa eski görsel yerine bu kullanılır */
-                     val model: String = "")
+                     val fx: Float = -1f, val fy: Float = -1f, val side: Float = 42f)
 
 val AVATARS = listOf(
     AvatarDef("l/kaan/0_0", "Savaşçı", 0.42f, false),
-    AvatarDef("npc/merchant", "Tüccar", 0.4f, fx = 51f, fy = 29f, model = "npc_marco"), AvatarDef("npc/quest", "Görevci", 0.4f, fx = 24f, fy = 21f, model = "npc_silas"),
-    AvatarDef("npc/doctor", "Doktor", 0.4f, fx = 37f, fy = 16f, model = "npc_elena"),
-    AvatarDef("npc/mechanic", "Tamirci", 0.4f, fx = 29f, fy = 18f, model = "npc_viktor"), AvatarDef("npc/trainer", "Eğitmen", 0.4f, fx = 37f, fy = 16f, model = "npc_jack"),
+    AvatarDef("npc/merchant", "Tüccar", 0.4f, fx = 51f, fy = 29f), AvatarDef("npc/quest", "Görevci", 0.4f, fx = 24f, fy = 21f),
+    AvatarDef("npc/doctor", "Doktor", 0.4f, fx = 37f, fy = 16f),
+    AvatarDef("npc/mechanic", "Tamirci", 0.4f, fx = 29f, fy = 18f), AvatarDef("npc/trainer", "Eğitmen", 0.4f, fx = 37f, fy = 16f),
     AvatarDef("npc/soldier", "Muhafız", 0.4f, false),
     AvatarDef("p/dog0/idle_0_0", "Yavru Köpek", 1f, false), AvatarDef("p/dog5/idle_0_0", "Kurt Köpeği", 1f, false), AvatarDef("p/dog10/idle_0_0", "Alfa", 1f, false),
     AvatarDef("z/walker/idle_0_0", "Aylak", 0.5f, false), AvatarDef("z/runner/idle_0_0", "Koşucu", 0.5f, false), AvatarDef("z/toxic/idle_0_0", "Zehirli", 0.5f, false),
     AvatarDef("z/dark/idle_0_0", "Karanlık", 0.5f, false), AvatarDef("z/dog/idle_0_0", "Kuduz", 1f, false), AvatarDef("z/titan/idle_0_0", "Titan", 0.45f, false),
-    AvatarDef("npc/wizard", "Büyücü Aldric", 0.4f, fx = 30f, fy = 20f, model = "npc_aldric"),
+    AvatarDef("npc/wizard", "Büyücü Aldric", 0.4f, fx = 30f, fy = 20f),
 )
 
 // =========================================================================== cihazdan fotoğraf
@@ -371,7 +369,7 @@ object PhotoCache {
             scheduled = false
             val ids = queue.take(50); queue.removeAll(ids.toSet())
             if (ids.isEmpty()) return@postDelayed
-            com.zenvex.online.net.Supa.rpc("zx_photos", org.json.JSONObject().put("p_ids", org.json.JSONArray(ids))) { r ->
+            com.zenvex.online.net.Backend.rpc("zx_photos", org.json.JSONObject().put("p_ids", org.json.JSONArray(ids))) { r ->
                 r.onSuccess { s ->
                     val o = runCatching { org.json.JSONObject(s) }.getOrNull() ?: return@onSuccess
                     for (i in ids) byId[i] = o.optString(i.toString())
@@ -455,10 +453,10 @@ fun ProfileAvatar(avatar: Int, frame: String, size: Dp, modifier: Modifier = Mod
     // V21: resim seçilmediyse (varsayılan) oyundaki karakterin portresi: oyunda sol üstte görünenle lobi aynı olur (eskiden Tüccar çıkıyordu)
     val heroIdx = remember(avatar) { runCatching { GameSession.ui("profile").optInt("character") }.getOrDefault(0) }
     val def = AVATARS.getOrNull(avatar)?.takeIf { it.pick }
-        ?: AvatarDef("hero", "Karakter", 0.4f, model = com.zenvex.online.game.Model3D.CHARS.getOrElse(heroIdx) { "kael" })
+        ?: AvatarDef("hero", "Karakter", 0.4f)
     val img = remember(def.key) { SpriteCache.get(ctx, def.key) }
     val pic = remember(ph) { PhotoCache.get(ph) }
-    val port = if (def.model.isNotEmpty() && pic == null) rememberPortrait(def.model) else null
+    val port = if (def.key == "hero" && pic == null) rememberPortrait(com.zenvex.online.game.Figures.HEROES.getOrElse(heroIdx) { "kael" }) else null
     val t = rememberTime()
     // çizilmiş çerçeve görseli (Interface/frame_<id>.png) varsa o; yoksa kodla
     val art = remember(frame) { UiArt.image(ctx, "frame_" + frame.ifEmpty { "iron" }) }

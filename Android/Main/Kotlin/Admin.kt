@@ -86,8 +86,7 @@ fun AdminPlayerFile(target: Long, close: () -> Unit) {
                 PT("${d.optString("name")} · ID ${fmtId(d.optLong("id"))}", 18.sp, Px.Name)
                 val online = sec?.optBoolean("online") == true
                 PT((if (online) "● Çevrimiçi (${sec?.optString("server")}) · " else "○ Çevrimdışı · ") +
-                    "Sv ${d.optInt("level")} · ${fmt(d.optInt("kills"))} Öldürme · Klan: ${d.optJSONObject("clan")?.optString("name") ?: "—"}" +
-                    (if (d.optBoolean("google")) " · Google" else ""), 12.sp, if (online) Px.Name else Px.Sub)
+                    "Sv ${d.optInt("level")} · ${fmt(d.optInt("kills"))} Öldürme · Klan: ${d.optJSONObject("clan")?.optString("name") ?: "—"}", 12.sp, if (online) Px.Name else Px.Sub)
                 if (d.optBoolean("deleted")) PT("HESAP SİLİNDİ · ${d.optString("deleted_reason")}", 12.sp, Color(0xFFFF6A5A))
                 else if (d.optBoolean("delete_req")) PT("Oyuncu Hesabının Silinmesini İstedi", 12.sp, Px.Orange)
                 if (!d.isNull("banned_until")) PT("YASAKLI: ${d.optString("banned_until").take(16)} · ${d.optString("ban_reason")}", 12.sp, Color(0xFFFF6A5A))
@@ -329,7 +328,7 @@ private fun AdminAccountTab(target: Long, d: JSONObject, res: (Result<String>) -
         return
     }
     PT("Hesabı Sil", 15.sp, Px.Clan)
-    PT("Oyuncu bir daha giriş yapamaz, klandan çıkar ve Google bağı kalkar. Kayıtlar silinmez; gerekirse geri getirilebilir.", 12.sp, Px.Sub, maxLines = 3)
+    PT("Oyuncu bir daha giriş yapamaz, klandan çıkar. Kayıtlar silinmez; gerekirse geri getirilebilir.", 12.sp, Px.Sub, maxLines = 3)
     Spacer(Modifier.height(6.dp))
     Field(reason, { reason = it.take(120) }, "Silme Nedeni", Modifier.fillMaxWidth())
     Spacer(Modifier.height(6.dp))
