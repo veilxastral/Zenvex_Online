@@ -312,11 +312,13 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_setClock<'l>(
     _c: JClass<'l>,
     h: jlong,
     utc: jdouble,
+    x: jfloat,
+    y: jfloat,
     out: JFloatArray<'l>,
 ) -> jint {
     call(env, |env| {
         let Some(g) = game(h) else { return 0 };
-        let changed = g.set_clock(utc);
+        let changed = g.set_clock(utc, x, y);
         let _ = out.set_region(env, 0, &g.sky.record());
         changed as jint
     })

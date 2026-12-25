@@ -547,7 +547,7 @@ object Native {
     /** V13 bulunulan bölgenin zemin dokuları (ana, ikinci, yol, boşluk) */
     external fun setRegionTextures(h: Long, area: Int, size: Int, pixels: IntArray)
     /** Gerçek saati verir, gökyüzünü [out]'a yazar ([Nature] sırası); zemin yeniden boyanmalıysa 1 döner */
-    external fun setClock(h: Long, utc: Double, out: FloatArray): Int
+    external fun setClock(h: Long, utc: Double, x: Float, y: Float, out: FloatArray): Int
     /** Gölün derinlik resmi (saydamlık kanalında) ve dünya kutusu; böyle bir göl yoksa 0 */
     external fun lake(h: Long, index: Int, w: Int, hh: Int, depth: IntArray, bounds: FloatArray): Int
     external fun renderChunk(h: Long, x0: Float, y0: Float, size: Int, out: IntArray): Int

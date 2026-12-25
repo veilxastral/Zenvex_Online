@@ -111,12 +111,24 @@ def emulator_ac():
         if p.poll() is not None:
             break
         if sh("getprop", "sys.boot_completed").strip() == "1":
-            time.sleep(10)
+            otur()
             sh("input", "keyevent", "82")
             return
         time.sleep(3)
     print(open("/tmp/phone.log").read()[-3000:])
     sys.exit(f"emülatör açılmadı: {paket}")
+
+
+def otur():
+    """dil değişince Android 10-13 sistem hizmetini bir kez daha başlatıyor: 30 sn aynı kalana kadar beklenir"""
+    son, ayni = "", 0
+    for _ in range(60):
+        time.sleep(5)
+        pid = sh("pidof", "system_server").strip() or (re.search(r"\n\S+\s+(\d+).*system_server", sh("ps")) or ["", ""])[1]
+        ayni = ayni + 1 if pid and pid == son and sh("getprop", "sys.boot_completed").strip() == "1" else 0
+        son = pid
+        if ayni >= 6:
+            return
 
 
 def ag(acik):
@@ -150,7 +162,7 @@ def publish(klasor, dal):
 # ------------------------------------------------------------------ yayın APK'sı
 class Oyun:
     """Oyunda deneme kapısı yoktur: dokunuşlar yatay ekranın oranlarıyla yapılır, ekranın geldiği renkten anlaşılır."""
-    OYNA, CAN = (0.93, 0.66), (0.12, 0.069)
+    OYNA, CAN = (0.95, 0.83), (0.12, 0.069)
 
     def __init__(self):
         m = re.search(r"(\d+)x(\d+)", sh("wm", "size"))
@@ -194,9 +206,13 @@ class Oyun:
             hata.append(f"{ad}: oyun kapandı")
 
     def ac(self):
-        baslaticiyi_kapat()
-        yaz(sh("am", "start", "-W", "-n", ACT).strip().replace("\n", " · "))
-        time.sleep(15)
+        for _ in range(3):
+            baslaticiyi_kapat()
+            yaz(sh("am", "start", "-W", "-n", ACT).strip().replace("\n", " · "))
+            time.sleep(15)
+            if self.surec():
+                return
+            yaz("sistem hizmeti yeniden başladı, oyun bir kez daha açılıyor"); otur()
 
     def isim(self):
         """ilk açılış: ad sorulur"""
@@ -211,7 +227,7 @@ class Oyun:
         self.bekle("lobi", self.lobide)
 
     def gir(self):
-        self.bekle("lobi", self.lobide); self.dok(0.85, 0.632); time.sleep(15)
+        self.bekle("lobi", self.lobide); self.dok(0.82, 0.84); time.sleep(15)
         self.bekle("oyun", self.oyunda, bas=(0.5, 0.81)); time.sleep(4)
 
     def yuru(self, i):
@@ -290,7 +306,7 @@ def play(apk, abi=""):
     for k in range(5):
         o.dok(0.81, 0.083); time.sleep(2.5); o.dok(0.502, 0.756); time.sleep(1)
         o.bekle(f"lobiye dönüş {k + 1}", o.lobide, 60)
-        o.dok(0.85, 0.632); time.sleep(2)
+        o.dok(0.82, 0.84); time.sleep(2)
         o.bekle(f"oyuna giriş {k + 1}", o.oyunda, 60); time.sleep(2)
         if o.surec() != ilk:
             hata.append(f"lobi-oyun gidiş gelişinde kapandı: {k + 1}"); break
@@ -421,7 +437,10 @@ def nature(apk):
         sh("date", "-u", time.strftime("%m%d%H%M%Y.%S", time.gmtime(saat_bul(mevsim, vakit, hava, simdi)))); time.sleep(7)
 
     kur(1, "öğle", "açık")
-    o.ac(); o.isim(); o.gir()
+    o.ac(); o.isim()
+    for i, v, h in ((1, "öğle", "açık"), (2, "akşam", "açık"), (3, "gece", "açık"), (0, "öğle", "yağmur"), (3, "öğle", "kar")):
+        kur(i, v, h); o.an(f"lobi_{MEVSIM[i]}_{v}")
+    o.gir()
     for i, m in enumerate(MEVSIM):
         kur(i, "öğle", "açık"); o.an(f"kamp_{m}")
     kur(3, "gece", "açık"); o.an("kamp_kış_gece")

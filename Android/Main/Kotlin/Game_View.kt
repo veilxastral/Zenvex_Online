@@ -42,6 +42,15 @@ interface GameUi {
     fun onLevelUp(level: Int)
 }
 
+/** Dünya lobide ve oyunda aynı yüzeydir; olaylar yalnız oyun ekranı açıkken bir yere gider */
+class GameEvents : GameUi {
+    @Volatile var target: GameUi? = null
+    override fun onDeath() { target?.onDeath() }
+    override fun onOpen(panel: String) { target?.onOpen(panel) }
+    override fun onToast(msg: String) { target?.onToast(msg) }
+    override fun onLevelUp(level: Int) { target?.onLevelUp(level) }
+}
+
 private const val CLAN_COLOR = 0xFFF6E05A.toInt()
 /** Rust ZKind sırası */
 private const val Z_TANK = 5
@@ -104,6 +113,10 @@ object HudLayout {
     @Volatile var tutDiana = false
 }
 
+/** kamp ateşinin yeri (World.rs CAMP) */
+private const val STAGE_X = 180f * 64f
+private const val STAGE_Y = 300f * 64f
+
 /** ekrandaki 2B parçacık üst sınırı (toz, kıvılcım, duman, parça) */
 private const val MAX_PARTICLES = 1600
 
@@ -112,6 +125,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     @Volatile var paused = false
     /** tam ekran pencere oyunu örtüyor: dünya işler, sahne çizilmez (20 Hz) */
     @Volatile var covered = false
+    /** lobi: kampın canlı görüntüsü. Dünya ilerlemez, gösterge çizilmez, kahraman ateşin başında durur; kapanınca kamera oyuncuya süzülür */
+    @Volatile var stage = false
     @Volatile var localName: String = ""
     @Volatile var localClan: String = ""
     @Volatile var serverTitle: String = ""
@@ -567,6 +582,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     // ------------------------------------------------------------------ güncelleme
+    /** görünen dünya yüksekliği (metre) ve lobiden çıkılan an */
+    private var visibleM = 0f
+    private var staged = -9f
+
     private fun update(dt: Float) {
         val s = Settings.current
         inputArr[0] = moveStick.vx; inputArr[1] = moveStick.vy
@@ -581,7 +600,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         synchronized(GameSession.lock) {
             val h = GameSession.handle
             // çevrimiçi oyun: oturum yoksa ya da bağlantı koptuysa dünya durur (otomatik gösterim hariç)
-            if (!paused && !Session.blocked) {
+            if (!paused && !stage && !Session.blocked) {
                 val sdt = if (hitStop > 0f) { hitStop -= dt; dt * 0.12f } else dt
                 Native.step(h, sdt, inputArr)
                 Session.simTime += sdt
@@ -597,13 +616,18 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     Native.command(h, "{\"cmd\":\"ride\",\"on\":false,\"x\":${hud[Native.PX]},\"y\":${hud[Native.PY]}}")
                 } else Native.command(h, "{\"cmd\":\"ride\",\"on\":true,\"x\":${pos[0]},\"y\":${pos[1]}}")
             }
-            // kamera
-            val px = hud[Native.PX]; val py = hud[Native.PY]
-            val k = 1f - kotlin.math.exp(-8f * dt)
+            // kamera: lobide ateşe yakın durur ve hafifçe salınır, oyuna girince oyuncuya süzülüp açılır
+            val px = if (stage) STAGE_X + 150f + sin(time * 0.11f) * 26f else hud[Native.PX]
+            val py = if (stage) STAGE_Y - 10f + sin(time * 0.083f + 1f) * 14f else hud[Native.PY] - 40f
+            val far = abs(px - camX) > 1500 || abs(py - camY) > 1500
+            if (far) { camX = px; camY = py }
+            val pace = if (stage) 3f else min(8f, 2.2f + (time - staged) * 5f)
+            val k = 1f - kotlin.math.exp(-pace * dt)
             camX += (px - camX) * k
-            camY += (py - 40f - camY) * k
-            if (abs(px - camX) > 1500 || abs(py - camY) > 1500) { camX = px; camY = py - 40f }
-            val visibleM = when (s.zoom) { 0 -> 10.5f; 1 -> 13f; else -> 16.5f }
+            camY += (py - camY) * k
+            if (stage) staged = time
+            val wide = if (stage) 8.4f else when (s.zoom) { 0 -> 10.5f; 1 -> 13f; else -> 16.5f }
+            visibleM = if (visibleM == 0f || far && stage) wide else visibleM + (wide - visibleM) * k
             scale = sh / (visibleM * 62.5f)
             viewW = sw / scale; viewH = sh / scale
             viewArr[0] = camX - viewW / 2; viewArr[1] = camY - viewH / 2
@@ -688,6 +712,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         synchronized(chatLines) { chatLines.replaceAll { it.first to it.second - dt }; chatLines.removeAll { it.second <= 0 } }
         for (b in buttons) b.flash = max(0f, b.flash - dt * 3)
 
+        if (stage) return
         if (hud[Native.DEAD] > 0.5f && !deadNotified) { deadNotified = true; Online.onLocalDeath(); ui.onDeath() }
         // PvP / klan savaşı: saniyede bir düşman bayrakları ve üs savunucusu kontrolü Rust'a
         pvpSyncT -= dt
@@ -1100,9 +1125,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         crowdPrev = crowdNow; crowdNow = 0; platesNow = 0
         nearNpc = -1; nearNpcD = Float.MAX_VALUE
         npcBoxes.clear(); benchBoxes.clear(); synchronized(playerBoxes) { playerBoxes.clear() }
-        val px = hud[Native.PX]; val py = hud[Native.PY]
+        val px = if (stage) STAGE_X else hud[Native.PX]; val py = if (stage) STAGE_Y + 34f else hud[Native.PY]
+        var seated = false
         for (i in 0 until drawN) {
             val o = i * Native.STRIDE
+            if (stage && !seated && drawBuf[o + 3] > STAGE_Y + 34f) { seated = true; drawStage(c) }
             when (drawBuf[o].toInt()) {
                 Native.D_STATIC -> drawStatic(c, o, px, py)
                 Native.D_HUMAN -> drawHuman(c, o)
@@ -1128,9 +1155,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         nature.drawAir(c)
         drawLighting(c)
         if (nature.drawVeil(c, dt)) { whiteFlash = 0.55f; Audio.play("thunder", 0.4f) }
-        drawPlates(c)
-        drawFloaters(c)
+        if (!stage) { drawPlates(c); drawFloaters(c) }
         c.restore()
+        if (stage) return
         drawHud(c)
         drawBaseHud(c)
         drawControls(c)
@@ -1173,7 +1200,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var groundArea = -2
 
     private fun drawGround(c: Painter) {
-        val ai = com.zenvex.online.ui.areaIndexAt(areas, hud[Native.PX], hud[Native.PY])
+        val ai = if (stage) com.zenvex.online.ui.areaIndexAt(areas, STAGE_X, STAGE_Y) else com.zenvex.online.ui.areaIndexAt(areas, hud[Native.PX], hud[Native.PY])
         if (ai != groundArea && ai >= 0) {
             groundArea = ai
             GameSession.setRegion(ai, areas[ai].id)
@@ -1185,8 +1212,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val y0 = floor((camY - viewH / 2) / CH).toInt() - 0
         val x1 = floor((camX + viewW / 2) / CH).toInt()
         val y1 = floor((camY + viewH / 2) / CH).toInt()
-        if (nature.begin(c, time, frameDt, camX, camY, scale, sw, sh)) { clearChunks(); RegionMap.repaint() }
-        nature.foot(hud[Native.PX], hud[Native.PY], frameDt)
+        if (nature.begin(c, time, frameDt, camX, camY, scale, sw, sh, if (stage) STAGE_X else hud[Native.PX], if (stage) STAGE_Y else hud[Native.PY])) { clearChunks(); RegionMap.repaint() }
+        if (!stage) nature.foot(hud[Native.PX], hud[Native.PY], frameDt)
         if (nature.drawWater(c)) { reflectHero(c); for (i in 0 until drawN) {
             // kıyıdaki ağaç, kaya ve yapıların sudaki aksi; karaya taşan kısmı zemin örter
             val o = i * Native.STRIDE
@@ -1384,12 +1411,19 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         return keyBuf.toString()
     }
 
+    /** Lobide kahraman: elindeki silah ve görünümüyle ateşin başında */
+    private fun drawStage(c: Painter) {
+        val x = STAGE_X + 74f; val y = STAGE_Y + 34f
+        drawHero(c, hud[Native.CHARACTER].toInt().coerceIn(0, 3), x, y, wx(x), wy(y), 0, 0, time, 0f, -1f, hud[Native.WEAPON].toInt())
+    }
+
     private fun drawHuman(c: Painter, o: Int) {
+        if (stage && drawBuf[o + 11] == -1f) return
         val ch = drawBuf[o + 1].toInt()
         val x = drawBuf[o + 2]; val y = drawBuf[o + 3]
         val dir = drawBuf[o + 4].toInt()
         val animI = drawBuf[o + 5].toInt()
-        val t = drawBuf[o + 6]
+        val t = if (stage) time + o * 0.013f else drawBuf[o + 6]
         val flash = drawBuf[o + 7]
         val who = drawBuf[o + 11]
         val sx = wx(x)
@@ -3040,7 +3074,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         fun glow(x: Float, y: Float, rad: Float, col: Int, k: Float) = spot(wx(x), wy(y), rad * scale, col, k)
         // oyuncu feneri
-        glow(hud[Native.PX], hud[Native.PY] - 50, 430f, 0xFFFFE8C0.toInt(), 0.62f * night)
+        if (!stage) glow(hud[Native.PX], hud[Native.PY] - 50, 430f, 0xFFFFE8C0.toInt(), 0.62f * night)
         // alev kıpırdar
         for (ls in lightSources) {
             val flame = ls[3] == 2f
@@ -3939,6 +3973,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     // ------------------------------------------------------------------ dokunma
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (stage) return false
         val s = Settings.current
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {

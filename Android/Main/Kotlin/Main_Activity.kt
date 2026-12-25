@@ -68,6 +68,7 @@ class MainActivity : ComponentActivity() {
                 if (it == Screen.Lobby) epoch++
                 screen = it
             }
+            val world = remember { com.zenvex.online.ui.LiveWorld() }
             LaunchedEffect(screen) { Audio.music(if (screen == Screen.Game) "game" else "lobby") }
             BackHandler(enabled = screen == Screen.Settings) { go(settingsFrom) }
             Box(Modifier.fillMaxSize().background(Pal.Bg)) {
@@ -75,14 +76,15 @@ class MainActivity : ComponentActivity() {
                     GameSession.resetSave()
                     Toaster.show(if (com.zenvex.online.game.Mode.online) "Bu sunucudaki ilerleme silindi." else "İlerleme silindi, baştan başlıyorsun.", false); go(Screen.Lobby)
                 }
+                com.zenvex.online.ui.WorldHost(world, screen)
                 AnimatedContent(screen, transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(200)) }, label = "screen") { s ->
                     when (s) {
                         // ilk açılış: önce dil (cihaz dili seçili gelir), sonra doğrudan lobi ve giriş
                         Screen.Splash -> SplashScreen { screen = Screen.Lobby }
-                        Screen.Lobby -> LobbyScreen(go, epoch)
+                        Screen.Lobby -> LobbyScreen(go, epoch, world)
                         Screen.Settings -> SettingsScreen(back = { go(settingsFrom) }, onReset = reset)
-                        Screen.Loading -> LoadingScreen(back = { go(Screen.Lobby) }) { screen = Screen.Game }
-                        Screen.Game -> GameScreen(toLobby = { go(Screen.Lobby) })
+                        Screen.Loading -> LoadingScreen(world, back = { go(Screen.Lobby) }) { screen = Screen.Game }
+                        Screen.Game -> GameScreen(world) { go(Screen.Lobby) }
                     }
                 }
                 com.zenvex.online.ui.GateHost()

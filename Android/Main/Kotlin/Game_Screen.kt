@@ -134,15 +134,15 @@ internal enum class Overlay {
  * Envanter, üretim, tüccar, görevler, sezon, yetenekler, posta ve klan buradan açılır.
  */
 @Composable
-fun GameScreen(toLobby: () -> Unit) {
-    val ctx = LocalContext.current
+fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
+    val view = world.view ?: return
     var overlay by remember { mutableStateOf(Overlay.None) }
     var npcKind by remember { mutableIntStateOf(1) }
     // dokunulan oyuncu (Online uid, ad)
     var picked by remember { mutableStateOf("" to "") }
-    val view = remember {
-        lateinit var v: GameView
-        v = GameView(ctx, object : GameUi {
+    remember {
+        val v = view
+        world.events.target = object : GameUi {
             override fun onDeath() { v.post { overlay = Overlay.Dead } }
             override fun onOpen(panel: String) {
                 v.post {
@@ -162,7 +162,7 @@ fun GameScreen(toLobby: () -> Unit) {
             }
             override fun onToast(msg: String) { v.post { Toaster.show(msg) } }
             override fun onLevelUp(level: Int) { v.post { Online.system("Seviye $level oldun!"); Account.claimLevelGems(); Account.refresh() } }
-        })
+        }
         v.localName = Account.name.value.ifEmpty { GameSession.ui("profile").optString("name") }
         v.localClan = Account.clan.value?.name ?: ""
         v.serverTitle = GameSession.server.value.title
@@ -204,6 +204,8 @@ fun GameScreen(toLobby: () -> Unit) {
                 else (if (l.tag == "Fısıltı") "[${I18n.t("Fısıltı")}] " else "") + "${l.name}: ${l.text}") }
         onDispose {
             Online.onChat = null
+            world.events.target = null
+            view.paused = false; view.covered = false
             if (Online.trade.value != null) Online.cancelTrade()
             GameSession.save(cloud = true)
             Online.stop()
@@ -254,7 +256,6 @@ fun GameScreen(toLobby: () -> Unit) {
         GameSession.cmd("clan_boost", "dmg" to (b?.optInt("dmg") ?: 0), "xp" to (b?.optInt("xp") ?: 0), "speed" to (b?.optInt("speed") ?: 0))
     }
     Box(Modifier.fillMaxSize()) {
-        AndroidView({ view }, Modifier.fillMaxSize())
         if (overlay == Overlay.None && !view.building.value) Hud { overlay = it }
         // tam ekran pencerelerin arkası düz (oyun görünmez); ayarlardan şeffaf yapılabilir
         // her pencerenin altında dokunuşu yutan katman: pencere dışına dokunmak alttaki oyun tuşlarına geçmez
@@ -307,13 +308,6 @@ fun GameScreen(toLobby: () -> Unit) {
             Overlay.Chars -> CharactersScreen(close)
             Overlay.Dead -> DeadDialog({ overlay = Overlay.None }, toLobby)
             Overlay.None -> {}
-        }
-        // dünyanın ilk karesi gelene dek örtü: tuşlar siyah ekranın üstünde görünmez (en çok 6 sn)
-        LaunchedEffect(Unit) { delay(6000); view.drawn.value = true }
-        AnimatedVisibility(!view.drawn.value, enter = fadeIn(tween(0)), exit = fadeOut(tween(250))) {
-            Box(Modifier.fillMaxSize().background(Pal.Bg).clickable(remember { MutableInteractionSource() }, null) {}, contentAlignment = Alignment.Center) {
-                PT("Dünya Yükleniyor…", 15.sp, Px.Sub)
-            }
         }
         // bağlantı koptu: dünya durdu, yeniden bağlanılıyor
         if (com.zenvex.online.game.Session.state.value == com.zenvex.online.game.Session.State.Lost) ConnectionLost()
@@ -721,7 +715,7 @@ val TIPS = listOf(
 )
 
 @Composable
-fun LoadingScreen(back: () -> Unit = {}, done: () -> Unit) {
+fun LoadingScreen(world: LiveWorld, back: () -> Unit = {}, done: () -> Unit) {
     val ctx = LocalContext.current
     val t = rememberTime()
     var p by remember { mutableStateOf(0f) }
@@ -738,7 +732,8 @@ fun LoadingScreen(back: () -> Unit = {}, done: () -> Unit) {
             }
         }
         if (data == null) return@LaunchedEffect
-        GameSession.openFromServer(data)
+        // çevrimdışı kayıt zaten açık; dünya lobide çizilirken yeniden kurulmaz
+        if (Mode.online) GameSession.openFromServer(data)
         // bağlantı kopmuşsa oyuncu kaldığı yerde değil başlangıç ormanında (kamp) doğar
         if (com.zenvex.online.game.Session.takeLost(ctx)) GameSession.cmd("to_camp")
         p = 0.15f
@@ -750,11 +745,11 @@ fun LoadingScreen(back: () -> Unit = {}, done: () -> Unit) {
         }
         Online.start(Account.name.value.ifEmpty { GameSession.ui("profile").optString("name") }, GameSession.ui("profile").optString("tag_name"))
         com.zenvex.online.game.Events.onSessionStart()
-        delay(200)
+        while (world.view == null) delay(30)
         done()
     }
-    LiveScene(SceneKind.LOBBY, dim = 0.1f) {
-        CodeLogo(100.dp, Modifier.align(Alignment.TopCenter).padding(top = 24.dp))
+    // kampın canlı görüntüsü arkada kalır, oyuna kesintisiz geçilir
+    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(0.5f to Color.Transparent, 1f to Color(0xE6090807)))) {
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             PT(GameSession.server.value.title, 26.sp, Px.Clan, outline = true)
             Spacer(Modifier.height(10.dp))

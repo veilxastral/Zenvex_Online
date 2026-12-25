@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,7 +88,7 @@ fun fmtId(id: Long): String = if (id < 0) "—" else id.toString().padStart(7, '
  * Envanter, üretim, görevler vb. oyunun içinde.
  */
 @Composable
-fun LobbyScreen(go: (Screen) -> Unit, epoch: Int) {
+fun LobbyScreen(go: (Screen) -> Unit, epoch: Int, world: LiveWorld) {
     var tick by remember { mutableIntStateOf(0) }
     val prof = remember(epoch, tick) { GameSession.ui("profile") }
     // oyun tamamen çevrimiçi: hesapsız oynanmaz (misafir yok)
@@ -98,57 +99,70 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int) {
     val kicked = com.zenvex.online.game.Session.kicked.value
     LaunchedEffect(kicked) { if (kicked != null) { Toaster.show(kicked, false); com.zenvex.online.game.Session.kicked.value = null } }
 
-    // sahne: kodla çizilen canlı yıkık şehir (gün batımı, yangınlar, kor yağmuru, uzakta sürünen zombi silüetleri, kamp ateşi)
-    LiveScene(SceneKind.LOBBY) {
-        // ---- sol: büyük logo + slogan
-        Column(Modifier.align(Alignment.TopStart).padding(start = 54.dp, top = 70.dp), horizontalAlignment = Alignment.Start) {
-            // tek satır "Zenvex Online" eski iki satırlıdan geniş: oyuncu kartına değmesin
-            CodeLogo(118.dp)
-        }
-        // ---- sol üst: profil (fotoğraf, ad, ID, etiketler) → dokununca profil düzenleme
+    // tam ekran bölümler lobiden de açılır; geri tuşu en üsttekini kapatır
+    var panel by remember { mutableStateOf("") }
+    val shut: () -> Unit = { panel = ""; tick++ }
+    androidx.compose.runtime.SideEffect { world.view?.covered = panel.isNotEmpty() }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { world.view?.covered = false } }
+    androidx.activity.compose.BackHandler(panel.isNotEmpty() || dialog.isNotEmpty() && dialog != "welcome") { if (panel.isNotEmpty()) shut() else dialog = "" }
+    val goal = remember(epoch, tick) { nextGoal() }
+
+    Box(Modifier.fillMaxSize()) {
+        // kampın canlı görüntüsü arkadadır (WorldHost); üst ve alt kenar okunurluk için kararır
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0xA6090807), 0.24f to Color.Transparent, 0.56f to Color.Transparent, 1f to Color(0xD9090807))))
+        CodeLogo(58.dp, Modifier.align(Alignment.TopCenter).padding(top = 12.dp).enter(0f, -1f, 0))
+        // ---- sol üst: profil → dokununca düzenleme
         val pp = if (Account.loggedIn) Account.profile.value else JSONObject().put("name", prof.optString("name")).put("level", prof.optInt("level", 1))
-        ProfileBadge(pp, !Account.loggedIn, Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 12.dp)) {
+        ProfileBadge(pp, !Account.loggedIn, Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 12.dp).enter(-1f, 0f, 0)) {
             dialog = if (Account.loggedIn) "profile" else "welcome"
         }
-        // ---- sağ üst: kısayollar
-        Row(Modifier.align(Alignment.TopEnd).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // ---- sağ üst: para ve ikincil işler
+        Row(Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 12.dp).enter(1f, 0f, 0), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Purse("coin", prof.optLong("gold"), Pal.Gold); Purse("gem", prof.optLong("gems"), Color(0xFF7FD8FF))
             if (Mode.online) PxIcon("trophy", size = 48.dp, tint = Px.Clan) { dialog = "top" }
+            PxIcon("mail", size = 48.dp) { panel = "mail" }
             PxIcon("info", size = 48.dp) { dialog = "news" }
-            PxIcon("gear", size = 48.dp, color = Px.Blue) { go(Screen.Settings) }
+            PxIcon("gear", size = 48.dp) { go(Screen.Settings) }
         }
-        // ---- sağ: oyuncu kartı + OYNA
-        PxPanel(Modifier.align(Alignment.CenterEnd).padding(end = 20.dp, top = 36.dp).width(340.dp), pad = 12.dp) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                LevelBadge(prof.optInt("level", 1), size = 34.dp)
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Account.clan.value?.let { PT(it.name, 14.sp, Px.Clan) }
-                    PT(Account.name.value.ifEmpty { prof.optString("name") }, 20.sp, Px.Name)
-                }
-                Icon("coin", 22.dp, Pal.Gold)
-                PT(" " + fmt(prof.optInt("gold")), 15.sp, Px.Clan)
-            }
-            Spacer(Modifier.height(6.dp))
-            PxBar(prof.optInt("xp") / prof.optInt("xp_next", 1).toFloat().coerceAtLeast(1f), Color(0xFFE8C840), Modifier.fillMaxWidth(), 12.dp)
-            PT("${fmt(prof.optInt("xp"))} / ${fmt(prof.optInt("xp_next"))} XP", 12.sp, Px.Sub)
-            Spacer(Modifier.height(8.dp))
-            if (Mode.online) Row(Modifier.fillMaxWidth().background(Px.Row).padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        // ---- sol alt: oyuncunun en sık açtıkları
+        Row(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Dock("btn_chars", "profile", "Kahraman", 1) { panel = "hero" }
+            Dock("btn_bag", "bag", "Çanta", 2) { panel = "bag" }
+            Dock("btn_quests", "quest", "Görevler", 3) { panel = "quests" }
+            Dock("btn_skills", "magic", "Yetenekler", 4, badge = prof.optInt("points")) { panel = "skills" }
+            Dock("btn_pass", "crate", "Sezon", 5) { panel = "pass" }
+        }
+        // ---- sağ alt: sıradaki hedef ve OYNA
+        Column(Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 16.dp).width(290.dp).enter(1f, 0f, 2), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (Mode.online) {
                 val n = Account.online[GameSession.server.value.id] ?: 0
-                Box(Modifier.size(10.dp).clip(CircleShape).background(if (Account.status.value == "Çevrimiçi") Px.Name else Px.Sub))
-                Spacer(Modifier.width(8.dp))
-                PT(GameSession.server.value.title, 16.sp, modifier = Modifier.weight(1f))
-                PT(if (n > 0) "$n çevrimiçi" else "", 13.sp, Px.Name)
+                PT(GameSession.server.value.title, 13.sp, Px.Name)
+                if (n > 0) PT("$n çevrimiçi", 12.sp, Px.Sub)
             }
-            if (Mode.online) Spacer(Modifier.height(10.dp))
-            PxButton("OYNA", Modifier.fillMaxWidth(), Px.Green, icon = "play", size = 32.sp, height = 64.dp) { if (Account.loggedIn) go(Screen.Loading) else dialog = "welcome" }
+            goal?.let { (title, sub) ->
+                PT(title, 17.sp, Px.Orange, outline = true, align = TextAlign.Center)
+                if (sub.isNotEmpty()) PT(sub, 13.sp, Px.Text, align = TextAlign.Center, maxLines = 2)
+                Spacer(Modifier.height(6.dp))
+            }
+            PlayButton { if (Account.loggedIn) go(Screen.Loading) else dialog = "welcome" }
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                PxBar(prof.optInt("xp") / prof.optInt("xp_next", 1).toFloat().coerceAtLeast(1f), Color(0xFFE8C840), Modifier.weight(1f), 9.dp)
+                // sürüm: 7 dokunuş yönetici panelini açar
+                PT(appVersion(), 11.sp, Px.Sub, Modifier.padding(start = 8.dp).clickable(remember { MutableInteractionSource() }, null) {
+                    if (Mode.online) devTaps++
+                    if (devTaps >= 7) { devTaps = 0; dialog = "dev" } else if (devTaps >= 4) Toaster.show("Yönetici paneline ${7 - devTaps} dokunuş")
+                })
+            }
         }
-        // ---- sağ alt: sürüm (7 dokunuş → geliştirici menüsü)
-        PT(appVersion(), 13.sp, Px.Sub, Modifier.align(Alignment.BottomEnd).padding(10.dp)
-            .clickable(remember { MutableInteractionSource() }, null) {
-                if (Mode.online) devTaps++
-                if (devTaps >= 7) { devTaps = 0; dialog = "dev" } else if (devTaps >= 4) Toaster.show("Yönetici paneline ${7 - devTaps} dokunuş")
-            })
 
+        if (panel.isNotEmpty()) {
+            Box(Modifier.fillMaxSize().background(Color(0xFF15140F)).clickable(remember { MutableInteractionSource() }, null) {})
+            when (panel) {
+                "hero" -> CharactersScreen(shut); "bag" -> InventoryScreen(shut); "quests" -> QuestsScreen(shut)
+                "skills" -> TreeScreen(shut); "pass" -> PassScreen(shut); "mail" -> MailScreen(shut)
+            }
+        }
         when (dialog) {
             "welcome" -> if (Mode.online) AccountDialog(first = true) { dialog = if (Account.loggedIn) "" else "welcome"; tick++ }
                 else NameDialog { dialog = ""; tick++ }
@@ -161,6 +175,94 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int) {
     }
 }
 
+
+/** Lobideki hedef: etkin ana görevin adı ve yapılacak iş */
+private fun nextGoal(): Pair<String, String>? {
+    val list = GameSession.ui("quests").optJSONArray("story").objs()
+    val q = list.firstOrNull { it.optBoolean("on") } ?: list.firstOrNull() ?: return null
+    val n = if (q.optInt("goal") > 1) " (${q.optInt("n")}/${q.optInt("goal")})" else ""
+    return q.optString("title") to (q.optString("hint").take(90) + n)
+}
+
+/** Lobi parçaları kenarlarından süzülerek gelir; [order] sırayla başlatır */
+@Composable
+private fun Modifier.enter(fromX: Float, fromY: Float, order: Int): Modifier {
+    if (!com.zenvex.online.ui.Motion.on) return this
+    val k = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60L * order); k.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 260f)) }
+    return graphicsLayer { val d = (1f - k.value) * 56.dp.toPx(); translationX = d * fromX; translationY = d * fromY; alpha = k.value.coerceIn(0f, 1f) }
+}
+
+@Composable
+private fun Purse(icon: String, amount: Long, tint: Color) {
+    Row(Modifier.height(34.dp).background(Color(0xB3100F0D), RoundedCornerShape(17.dp)).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, 20.dp, tint); PT(" " + com.zenvex.online.game.I18n.num(amount), 15.sp)
+    }
+}
+
+/** Alt sıradaki düğme: simge ve altında adı; basınca anında küçülür */
+@Composable
+private fun Dock(art: String, icon: String, label: String, order: Int, badge: Int = 0, onClick: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val down by src.collectIsPressedAsState()
+    val k by androidx.compose.animation.core.animateFloatAsState(if (down) 0.93f else 1f, androidx.compose.animation.core.spring(0.8f, 1200f), label = "dock")
+    val drawn = UiArt.has(LocalContext.current, art)
+    Box(Modifier.enter(0f, 1f, order).graphicsLayer { scaleX = k; scaleY = k }.clickable(src, null) {
+        com.zenvex.online.game.Audio.play("click", 0.6f, bus = com.zenvex.online.game.Audio.Bus.Ui); onClick() }) {
+        Column(Modifier.width(76.dp).background(Color(0xCC1B1916), RoundedCornerShape(6.dp)).border(1.dp, Color(0x40FFE2B0), RoundedCornerShape(6.dp)).padding(vertical = 7.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            if (drawn) ArtImage(art, Modifier.size(34.dp)) else Icon(icon, 34.dp, Color(0xFFE8D8B8))
+            Spacer(Modifier.height(3.dp))
+            PT(label, 12.sp, fit = true)
+        }
+        if (badge > 0) Box(Modifier.align(Alignment.TopEnd).size(20.dp).background(Px.Red, CircleShape), contentAlignment = Alignment.Center) { PT("$badge", 11.sp, Color.White) }
+    }
+}
+
+/** OYNA: ekranın tek parlak işi; üstünden yavaşça ışık geçer */
+@Composable
+private fun PlayButton(onClick: () -> Unit) {
+    val t = rememberTime()
+    Box {
+        PxButton("OYNA", Modifier.fillMaxWidth(), Px.Green, icon = "play", size = 32.sp, height = 70.dp, onClick = onClick)
+        Canvas(Modifier.matchParentSize()) {
+            val p = (t * 0.28f) % 1f * 2.2f - 0.6f
+            drawRect(Brush.linearGradient(listOf(Color.Transparent, Color(0x33FFFFFF), Color.Transparent), Offset(size.width * p, 0f), Offset(size.width * (p + 0.22f), size.height)))
+        }
+    }
+}
+
+/**
+ * Lobi ile oyunun paylaştığı dünya görüntüsü. Uygulama açıkken bir kez kurulur: OYNA'ya basınca yeniden yüklenmez, kamera ateşin başından
+ * oyuncuya süzülür.
+ */
+class LiveWorld {
+    var view by mutableStateOf<com.zenvex.online.game.GameView?>(null)
+    val events = com.zenvex.online.game.GameEvents()
+}
+
+@Composable
+fun WorldHost(world: LiveWorld, screen: Screen) {
+    val ctx = LocalContext.current
+    LaunchedEffect(screen == Screen.Splash) {
+        if (screen == Screen.Splash || world.view != null) return@LaunchedEffect
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            GameSession.awaitTextures()
+            for (g in listOf("world", "npcs")) quiet { com.zenvex.online.game.Atlas.get(ctx).preload(g) }
+        }
+        world.view = com.zenvex.online.game.GameView(ctx, world.events).apply { stage = true }
+    }
+    val v = world.view
+    if (v != null) {
+        androidx.compose.runtime.SideEffect {
+            v.stage = screen != Screen.Game
+            if (screen == Screen.Settings) v.covered = true else if (screen != Screen.Lobby) v.covered = false
+        }
+        androidx.compose.ui.viewinterop.AndroidView({ v }, Modifier.fillMaxSize())
+    }
+    androidx.compose.animation.AnimatedVisibility(v == null || !v.drawn.value, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(0)),
+        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(700))) { Box(Modifier.fillMaxSize().background(Pal.Bg)) }
+}
 
 @Composable
 internal fun HeroSprite(sel: Int, dir: Int, t: Float, unlocked: Boolean, actor: String = "lobby", weapon: String = "") {

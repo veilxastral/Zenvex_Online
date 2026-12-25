@@ -32,14 +32,14 @@ class Nature {
     private fun wx(x: Float) = (x - camX) * scale + sw / 2f
     private fun wy(y: Float) = (y - camY) * scale + sh / 2f
 
-    /** Karenin başı: saati günceller; zemin yeniden boyanmalıysa `true` döner */
-    fun begin(c: Painter, now: Float, dt: Float, camX: Float, camY: Float, scale: Float, sw: Int, sh: Int): Boolean {
+    /** Karenin başı: saati ve [atX], [atY] noktasının bölgesindeki havayı günceller; zemin yeniden boyanmalıysa `true` döner */
+    fun begin(c: Painter, now: Float, dt: Float, camX: Float, camY: Float, scale: Float, sw: Int, sh: Int, atX: Float, atY: Float): Boolean {
         time = now
         this.camX = camX; this.camY = camY; this.scale = scale; this.sw = sw; this.sh = sh
         var repaint = false
         if (polled < 0f || abs(now - polled) > 0.25f) {
             polled = now
-            repaint = synchronized(GameSession.lock) { Native.setClock(GameSession.handle, System.currentTimeMillis() / 1000.0, sky) } != 0
+            repaint = synchronized(GameSession.lock) { Native.setClock(GameSession.handle, System.currentTimeMillis() / 1000.0, atX, atY, sky) } != 0
             val rain = if (weather == RAIN || weather == STORM) strength else 0f
             val shore = lakes?.maxOfOrNull { l -> 1f - (max(0f, max(abs(camX - l.cx) - (l.x1 - l.x0) / 2, abs(camY - l.cy) - (l.y1 - l.y0) / 2)) / 500f) } ?: 0f
             Ambience.set(rain, max(0f, wind - 0.25f) * 1.3f, if (snow <= 0f && rain < 0.2f && season != WINTER) 1f - sun else 0f, if (snow > 0.6f) 0f else shore.coerceIn(0f, 1f))
@@ -434,7 +434,7 @@ object Ambience {
             val v = now[i] + (want - now[i]) * 0.12f
             if (abs(v - now[i]) < 0.0008f && v > 0.004f) continue
             now[i] = v
-            runCatching {
+            quiet {
                 if (v > 0.004f) { t.setVolume(v); if (t.playState != android.media.AudioTrack.PLAYSTATE_PLAYING) t.play() }
                 else if (t.playState == android.media.AudioTrack.PLAYSTATE_PLAYING) t.pause()
             }
@@ -442,10 +442,10 @@ object Ambience {
     }
 
     /** Oyun ekranı kapandı ya da arka plana gitti */
-    fun stop() { for (i in 0 until COUNT) { now[i] = 0f; synchronized(tracks) { tracks[i] }?.let { t -> runCatching { t.pause() } } } }
+    fun stop() { for (i in 0 until COUNT) { now[i] = 0f; synchronized(tracks) { tracks[i] }?.let { t -> quiet { t.pause() } } } }
 
     private fun make() {
-        for (i in 0 until COUNT) runCatching {
+        for (i in 0 until COUNT) quiet {
             val pcm = sound(i)
             val t = android.media.AudioTrack.Builder()
                 .setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_GAME).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
