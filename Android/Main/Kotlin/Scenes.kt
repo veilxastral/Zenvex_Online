@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.zenvex.online.game.FxTex
 import com.zenvex.online.game.GameSession
 import com.zenvex.online.game.Model3D
 import com.zenvex.online.game.Settings
@@ -499,7 +500,7 @@ private fun DrawScope.drawLight(l: FloatArray, offX: Float, t: Float, k: SceneKi
             drawRect(Brush.verticalGradient(listOf(Color(0xFFFFE6A0).copy(alpha = fk), c(k.fire, 0.95f), Color(0xFF8A1A08)), y, y + h), Offset(x, y), Size(w, h))
             val ctr = Offset(x + w / 2f, y + h * 0.4f)
             drawCircle(rg(listOf(c(k.fire, 0.42f * fk), Color.Transparent), ctr, w * 3.2f), w * 3.2f, ctr, blendMode = BlendMode.Plus)
-            if (depth == 2) flame(x + w / 2f, y + h * 0.35f, w * 0.42f, h * (1.1f + 0.4f * sin(t * 6f + ph)), sin(t * 4f + ph) * w * 0.3f, k.fire)
+            if (depth == 2) flame(x + w / 2f, y + h * 0.35f, w * 0.42f, h * (1.1f + 0.4f * sin(t * 6f + ph)), sin(t * 4f + ph) * w * 0.3f, k.fire, t * 5f + ph)
         }
         L_TV -> {
             val v = (((t * 5f + ph).toInt() * 7919) % 100) / 100f
@@ -699,7 +700,7 @@ private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombi
     drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.45f), Color.Transparent), 0f, H * 0.2f), size = Size(W, H * 0.2f))
 }
 
-/** yedek (gölgelendiricisiz) çatı yangını: ısı hâlesi, yumuşak duman daireleri, yol çizimi alev dilleri */
+/** yedek (gölgelendiricisiz) çatı yangını: ısı hâlesi, yumuşak duman daireleri, piksel alev dilleri */
 private fun DrawScope.drawFire(k: SceneKind, f: FloatArray, t: Float, W: Float, H: Float, y0: Float, offX: Float, fx: Int) {
     val x = f[0] * W + offX
     val s = f[2] * H * 0.08f
@@ -718,19 +719,30 @@ private fun DrawScope.drawFire(k: SceneKind, f: FloatArray, t: Float, W: Float, 
         val ph = t * (2.4f + i * 0.5f) + f[3] + i * 1.7f
         val fw = s * (0.34f - i * 0.04f); val fh = s * (1.0f + 0.35f * sin(ph) + 0.15f * i)
         val dx = (i - 2) * s * 0.28f + sin(ph * 0.7f) * s * 0.10f
-        flame(x + dx, y, fw, fh, sin(ph * 1.3f) * fw * 0.7f, k.fire)
+        flame(x + dx, y, fw, fh, sin(ph * 1.3f) * fw * 0.7f, k.fire, ph * 2.2f)
     }
     drawCircle(Color(0xFFFFE8A0).copy(alpha = 0.7f), s * 0.18f, Offset(x, y - s * 0.12f), blendMode = BlendMode.Plus)
 }
 
-private fun DrawScope.flame(x: Float, y: Float, w: Float, h: Float, sway: Float, color: Long) {
-    val p = Path().apply {
-        moveTo(x - w, y)
-        cubicTo(x - w * 1.1f, y - h * 0.45f, x - w * 0.2f + sway * 0.4f, y - h * 0.7f, x + sway, y - h)
-        cubicTo(x + w * 0.3f + sway * 0.5f, y - h * 0.62f, x + w * 1.1f, y - h * 0.4f, x + w, y)
-        close()
+private val flamePaint = android.graphics.Paint().apply { isFilterBitmap = false; xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.ADD) }
+private val flameSpace = android.graphics.RectF()
+
+/** Piksel alev dili: oyundaki yangınla aynı doku ([FxTex.flames]), üç ısı katmanı üst üste. [ph] kareyi ve yönü seçer. */
+private fun DrawScope.flame(x: Float, y: Float, w: Float, h: Float, sway: Float, color: Long, ph: Float) {
+    val step = (ph * 1.7f).toInt() and 0x7FFF
+    drawIntoCanvas { cv ->
+        val n = cv.nativeCanvas
+        n.save()
+        n.translate(x, y); n.skew(-sway / h, 0f)
+        if ((step / 6) and 1 == 1) n.scale(-1f, 1f)
+        for (k in 0..2) {
+            val fw = w * (1.75f - k * 0.5f); val fh = h * (1.12f - k * 0.3f)
+            flamePaint.colorFilter = android.graphics.PorterDuffColorFilter(when (k) { 0 -> color.toInt(); 1 -> 0xFFB87A24.toInt(); else -> 0xFF8A7850.toInt() }, android.graphics.PorterDuff.Mode.MULTIPLY)
+            flameSpace.set(-fw, -fh, fw, 0f)
+            n.drawBitmap(FxTex.flames[(step + k * 2) % 6], null, flameSpace, flamePaint)
+        }
+        n.restore()
     }
-    drawPath(p, Brush.verticalGradient(listOf(Color(0xFFFFF0B0).copy(alpha = 0.95f), c(color, 0.85f), c(color, 0f)), y - h, y), blendMode = BlendMode.Plus)
 }
 
 private fun DrawScope.drawZombie(x: Float, y: Float, hgt: Float, ph: Float, col: Color) {
@@ -827,7 +839,7 @@ private fun DrawScope.drawForeground(k: SceneKind, t: Float, W: Float, H: Float,
         for (i in 0 until tongues) {
             val ph = t * (3.0f + i * 0.7f) + i * 2.3f
             val fw = H * (0.030f - abs(i - tongues / 2) * 0.003f); val fh = H * (0.15f + 0.04f * sin(ph) - abs(i - tongues / 2) * 0.012f)
-            flame(fx0 + (i - tongues / 2) * W * 0.012f + sin(ph * 0.6f) * W * 0.004f, fy0, fw, fh, sin(ph * 1.2f) * fw * 0.8f, k.fire)
+            flame(fx0 + (i - tongues / 2) * W * 0.012f + sin(ph * 0.6f) * W * 0.004f, fy0, fw, fh, sin(ph * 1.2f) * fw * 0.8f, k.fire, ph * 2f)
         }
     }
     drawCircle(Color(0xFFFFE8A0).copy(alpha = 0.5f * flick), H * 0.012f, Offset(fx0, fy0 - H * 0.012f), blendMode = BlendMode.Plus)

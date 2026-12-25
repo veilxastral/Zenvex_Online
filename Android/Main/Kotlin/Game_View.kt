@@ -4066,7 +4066,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val a = 0.65f + 0.35f * sin(time * 4f)
             chevron(c, ex, ey, ang, 11 * d, gold, a)
             val label = if (dist <= 60) "${tgt.label} · $dist m" else "$dist m"
-            pill(c, label, ex - kotlin.math.cos(ang) * 24 * d, ey - kotlin.math.sin(ang) * 18 * d + 4 * d, 0xFFFFF0C0.toInt(), 0.75f)
+            // yazı okun dış yanında durur: oyuncunun adıyla üst üste binmez
+            val half = text.apply { typeface = fontBold; textSize = 12 * d }.measureText(I18n.t(label)) / 2 + 8 * d
+            pill(c, label, ex + kotlin.math.cos(ang) * (half + 10 * d), ey + kotlin.math.sin(ang) * 20 * d, 0xFFFFF0C0.toInt(), 0.75f)
         }
     }
 
