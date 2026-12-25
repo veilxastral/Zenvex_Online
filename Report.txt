@@ -1,0 +1,3 @@
+sayfa boyu 16384 · google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys
+KONTROL günlük 8716 KB · yerel çökme 1
+KONTROL 12-25 00:17:18.728 F/libc    ( 1338): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 1387 (BG Thread #0), pid 1338 (.apps.wellbeing)
