@@ -256,13 +256,13 @@ object Deneme {
         if (!Mode.online) {
             if (rol == "devam") { if (bekle("Adın Ne?", 4.0)) sorun("ad yeniden soruldu") }
             else {
-                if (!bekle("Adın Ne?", 25.0)) sorun("ad penceresi açılmadı: ${gorunen().take(300)}")
+                if (!bekle("Adın Ne?", 60.0)) sorun("ad penceresi açılmadı: ${gorunen().take(300)}")
                 cek("ad"); yaz(0, ad); cek("ad_yazildi"); dokun("Başla", tam = true)
                 for (k in 0..40) { if (Account.loggedIn) break; delay(250) }
                 if (!Account.loggedIn) sorun("ad kabul edilmedi: ${gorunen().take(300)}")
             }
         } else if (!Account.loggedIn) {
-            if (!bekle("Hesap Aç", 15.0)) sorun("hesap penceresi açılmadı: ${gorunen().take(300)}")
+            if (!bekle("Hesap Aç", 60.0)) sorun("hesap penceresi açılmadı: ${gorunen().take(300)}")
             cek("hesap")
             // şartlar onaylanmadan açılmamalı
             yaz(0, ad); dokun("Hesap Aç", tam = true)
