@@ -255,9 +255,12 @@ def release(apk, abi=""):
                 dok(*bas)   # ağır emülatörde kart geç gelir: gelene kadar aynı yere basılır
             time.sleep(3)
 
+    surecler = set()
+
     def an(ad):
         n = cek("release_" + ad)
         pid = sh("pidof", PKT).strip() or (re.search(rf"\n\S+\s+(\d+).*{PKT}\s", "\n" + sh("ps") + "\n") or ["", ""])[1]
+        surecler.update(pid.split())
         yaz(f"[{ad}] süreç {pid or 'YOK'} · görüntü {n // 1024} KB")
         if not pid:
             hata.append(f"{ad}: oyun kapandı")
@@ -290,16 +293,27 @@ def release(apk, abi=""):
     sh("am", "start", "-W", "-n", ACT); time.sleep(20)
     bekle("yeniden açılış: ad sorulmaz, lobi gelir", 0.93, 0.66, yesil); an("06_reopen")
     dok(0.85, 0.632); bekle("yeniden oyun", 0.12, 0.069, kirmizi); time.sleep(5); an("07_play_again")
+    for k in range(4):
+        sh("am", "force-stop", PKT); time.sleep(2)
+        sh("am", "start", "-W", "-n", ACT); time.sleep(12)
+        bekle(f"tekrar lobi {k}", 0.93, 0.66, yesil); dok(0.85, 0.632); bekle(f"tekrar oyun {k}", 0.12, 0.069, kirmizi)
+        for _ in range(8):
+            dok(0.86, 0.78); time.sleep(1)
+        an(f"08_again_{k}")
     kayit = adb("logcat", "-d", "-v", "time", *gunluk("main", "system", "crash"), t=120)
+    for x in adb("logcat", "-d", "-v", "time", *gunluk("events"), t=120).splitlines():
+        if PKT in x and re.search("am_kill|am_proc_died|am_crash|am_low|killinfo", x): yaz("OLAY " + x[:200])
+    for x in kayit.splitlines():
+        if "Fatal signal" in x: yaz("HERKES " + x[:230])
     if len(kayit) < 2000:
         hata.append("sistem günlüğü okunamadı")   # boş günlük "temiz" sayılmasın
-    satirlar = kayit.splitlines()
+    # yalnız oyunun kendi süreçleri: emülatördeki başka uygulamaların hataları karışmasın
+    bizim = set(re.findall(rf"Start proc (\d+):{PKT}", kayit)) | surecler
+    satirlar = [x for x in kayit.splitlines() if (m := re.search(r"\(\s*(\d+)\):", x)) and (m[1] in bizim or PKT in x or "/DEBUG" in x)]
     for i, s in enumerate(satirlar):
-        if "FATAL EXCEPTION" in s or "Fatal signal" in s:
-            yaz("çökme:\n" + "\n".join(x[:260] for x in satirlar[i:i + 75]))
-    for s in satirlar:
-        if "FATAL EXCEPTION" in s or "Fatal signal" in s or (PKT in s and "ANR in" in s) or "UnsatisfiedLinkError" in s:
+        if "FATAL EXCEPTION" in s or "Fatal signal" in s or "ANR in" in s or "UnsatisfiedLinkError" in s:
             hata.append(s.strip()[:260])
+            yaz("çökme:\n" + "\n".join(x[:240] for x in satirlar[i:i + 90]))
 
 
 # ------------------------------------------------------------------ bütün ekranlar (Demo)

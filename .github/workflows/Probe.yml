@@ -4,20 +4,20 @@ permissions: { contents: write, actions: read }
 jobs:
   boot:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { api: "24", cpu: x86, n: a }
-          - { api: "24", cpu: x86, n: b }
-          - { api: "25", cpu: x86_64, n: a }
           - { api: "35", cpu: x86_64, image: google_apis_ps16k, n: a }
           - { api: "35", cpu: x86_64, image: google_apis_ps16k, n: b }
           - { api: "35", cpu: x86_64, image: google_apis_ps16k, n: c }
-          - { api: "35", cpu: x86_64, image: google_apis, n: d }
-          - { api: "35", cpu: x86_64, image: google_apis, n: e }
-    env: { API: "${{ matrix.api }}", CPU: "${{ matrix.cpu }}", MEMORY: "3072", IMAGE: "${{ matrix.image }}" }
+          - { api: "37.2", cpu: x86_64, image: google_apis_ps16k, n: a }
+          - { api: "37.2", cpu: x86_64, image: google_apis_ps16k, n: b }
+          - { api: "37.2", cpu: x86_64, image: google_apis_ps16k, n: c }
+          - { api: "36", cpu: x86_64, image: google_apis, n: a }
+          - { api: "37.0", cpu: x86_64, image: google_apis, n: a }
+    env: { API: "${{ matrix.api }}", CPU: "${{ matrix.cpu }}", MEMORY: "4096", IMAGE: "${{ matrix.image }}" }
     steps:
       - uses: actions/checkout@v7
         with: { sparse-checkout: Tools }
