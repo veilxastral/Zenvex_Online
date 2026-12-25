@@ -1,0 +1,131 @@
+emulator-5554 Android 17 (API 37) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 7220 · WaitTime: 7257 · Complete
+[01_open] süreç 3446 · görüntü 897 KB
+[lobi] geldi, renk (110, 140, 58)
+[02_lobby] süreç 3446 · görüntü 1998 KB
+[03_controls] süreç 3446 · görüntü 101 KB
+[oyun] geldi, renk (199, 71, 60)
+[04_play] süreç 3446 · görüntü 3263 KB
+[dönüş] GELMEDİ, renk (34, 32, 32)
+[05_return] süreç 6837 · görüntü 2007 KB
+[yeniden açılış: ad sorulmaz, lobi gelir] geldi, renk (110, 140, 58)
+[06_reopen] süreç 8111 · görüntü 1988 KB
+[yeniden oyun] geldi, renk (200, 73, 61)
+[07_play_again] süreç 8111 · görüntü 3278 KB
+[tekrar lobi 0] geldi, renk (110, 140, 58)
+[tekrar oyun 0] geldi, renk (200, 73, 61)
+[08_again_0] süreç 8745 · görüntü 3278 KB
+[tekrar lobi 1] geldi, renk (110, 140, 58)
+[tekrar oyun 1] geldi, renk (200, 73, 61)
+[08_again_1] süreç 9365 · görüntü 3277 KB
+[tekrar lobi 2] geldi, renk (110, 140, 58)
+[tekrar oyun 2] geldi, renk (200, 73, 61)
+[08_again_2] süreç 9981 · görüntü 3275 KB
+[tekrar lobi 3] geldi, renk (110, 140, 58)
+[tekrar oyun 3] geldi, renk (200, 73, 61)
+[08_again_3] süreç 10599 · görüntü 3278 KB
+OLAY 12-25 00:09:54.797 I/am_crash(  644): [644,0,com.zenvex.online,548945476,Native crash,Segmentation fault,unknown,0,0]
+OLAY 12-25 00:09:54.921 I/am_proc_died(  644): [0,3446,com.zenvex.online,900,18]
+OLAY 12-25 00:12:31.136 I/am_kill (  644): [0,6837,com.zenvex.online,0,stop com.zenvex.online due to from pid 8027,424660]
+OLAY 12-25 00:13:34.810 I/am_kill (  644): [0,8111,com.zenvex.online,0,stop com.zenvex.online due to from pid 8721,500064]
+OLAY 12-25 00:14:32.174 I/am_kill (  644): [0,8745,com.zenvex.online,0,stop com.zenvex.online due to from pid 9341,458620]
+OLAY 12-25 00:15:30.098 I/am_kill (  644): [0,9365,com.zenvex.online,0,stop com.zenvex.online due to from pid 9954,458792]
+OLAY 12-25 00:16:28.937 I/am_kill (  644): [0,9981,com.zenvex.online,0,stop com.zenvex.online due to from pid 10585,458464]
+HERKES 12-25 00:09:53.347 F/libc    ( 3446): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x4 in tid 3503 (RenderThread), pid 3446 (m.zenvex.online)
+çökme:
+12-25 00:09:53.347 F/libc    ( 3446): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x4 in tid 3503 (RenderThread), pid 3446 (m.zenvex.online)
+12-25 00:09:54.786 F/DEBUG   ( 6774): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-25 00:09:54.786 F/DEBUG   ( 6774): Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:17/CE4A.260930.018/17096306:userdebug/dev-keys'
+12-25 00:09:54.786 F/DEBUG   ( 6774): Kernel Release: '6.12.81-android16-6-g4f69fc7b210c-ab16167562'
+12-25 00:09:54.786 F/DEBUG   ( 6774): Revision: '0'
+12-25 00:09:54.786 F/DEBUG   ( 6774): ABI: 'x86_64'
+12-25 00:09:54.786 F/DEBUG   ( 6774): Timestamp: 2026-12-25 00:09:54.093419900+0000
+12-25 00:09:54.786 F/DEBUG   ( 6774): Process uptime: 181s
+12-25 00:09:54.786 F/DEBUG   ( 6774): Page size: 16384 bytes
+12-25 00:09:54.786 F/DEBUG   ( 6774): Executable: /system/bin/app_process64
+12-25 00:09:54.786 F/DEBUG   ( 6774): Cmdline: com.zenvex.online
+12-25 00:09:54.786 F/DEBUG   ( 6774): pid: 3446, ppid: 433, tid: 3503, name: RenderThread  >>> com.zenvex.online <<<
+12-25 00:09:54.786 F/DEBUG   ( 6774): uid: 10234
+12-25 00:09:54.786 F/DEBUG   ( 6774): signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000004 (write)
+12-25 00:09:54.786 F/DEBUG   ( 6774): Cause: null pointer dereference
+12-25 00:09:54.786 F/DEBUG   ( 6774): 
+12-25 00:09:54.786 F/DEBUG   ( 6774):     rax 0000000000000001  rbx 0000717dce9cdb58  rcx 0000000000000000  rdx 0000000000000001
+12-25 00:09:54.786 F/DEBUG   ( 6774):     r8  0000000000000001  r9  0000000000000004  r10 0000717e81c41ef0  r11 0000000000000000
+12-25 00:09:54.786 F/DEBUG   ( 6774):     r12 0000717dce9cdb58  r13 0000717e01c77210  r14 0000717f61ca27b0  r15 0000717f61ca27c0
+12-25 00:09:54.786 F/DEBUG   ( 6774):     rdi 0000717f61ca27b0  rsi 0000717f61ca27b0
+12-25 00:09:54.786 F/DEBUG   ( 6774):     rbp 0000717dce9cdb20  rsp 0000717dce9cdb20  rip 00007180ad6f1ea3  err 0000000000000006
+12-25 00:09:54.786 F/DEBUG   ( 6774): 
+12-25 00:09:54.786 F/DEBUG   ( 6774): 19 total frames
+12-25 00:09:54.786 F/DEBUG   ( 6774): backtrace:
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #00 pc 000000000001dea3  /system/lib64/libutils.so (android::RefBase::incStrongRequireStrong(void const*) const+19) (BuildId: 75a0f88f763e4efaec8c508e22f1f49f)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #01 pc 0000000000053360  /system/lib64/libui.so (android::GraphicBuffer::from(ANativeWindowBuffer*)+32) (BuildId: abad99c159a287189a3d0e7c7891cec1)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #02 pc 000000000012dfe9  /system/lib64/libgui.so (android::Surface::hook_cancelBuffer(ANativeWindow*, ANativeWindowBuffer*, int)+105) (BuildId: eedfaad1a01d8cf14fbcaf6b7e2e1e6a)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #03 pc 000000000003a3e1  /vendor/lib64/egl/libEGL_emulation.so (egl_window_surface_t::~egl_window_surface_t()+97) (BuildId: f62171774141dbb77a8d8d88e9f347c5)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #04 pc 000000000003a41d  /vendor/lib64/egl/libEGL_emulation.so (egl_window_surface_t::~egl_window_surface_t()+13) (BuildId: f62171774141dbb77a8d8d88e9f347c5)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #05 pc 000000000003c34b  /vendor/lib64/egl/libEGL_emulation.so (eglDestroySurface+395) (BuildId: f62171774141dbb77a8d8d88e9f347c5)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #06 pc 0000000000020669  /system/lib64/libEGL.so (android::eglDestroySurfaceImpl(void*, void*)+57) (BuildId: 1c146b0fdc65cb583a2eead541cae354)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #07 pc 00000000003694af  /system/lib64/libhwui.so (android::uirenderer::renderthread::EglManager::destroySurface(void*)+95) (BuildId: 53ec521689d8bb8e4d99d19af1f8ddc0)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #08 pc 00000000003659f8  /system/lib64/libhwui.so (android::uirenderer::skiapipeline::SkiaOpenGLPipeline::setSurface(ANativeWindow*, android::uirenderer::renderthread::SwapBehavior)+120) (BuildId:
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #09 pc 00000000002f6a94  /system/lib64/libhwui.so (android::uirenderer::renderthread::CanvasContext::setupPipelineSurface()+68) (BuildId: 53ec521689d8bb8e4d99d19af1f8ddc0)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #10 pc 00000000002f65c2  /system/lib64/libhwui.so (android::uirenderer::renderthread::CanvasContext::setSurface(ANativeWindow*, bool)+210) (BuildId: 53ec521689d8bb8e4d99d19af1f8ddc0)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #11 pc 00000000002f811d  /system/lib64/libhwui.so (android::uirenderer::renderthread::CanvasContext::draw(bool)+1949) (BuildId: 53ec521689d8bb8e4d99d19af1f8ddc0)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #12 pc 00000000002fb88d  /system/lib64/libhwui.so (std::__1::__function::__func<android::uirenderer::renderthread::DrawFrameTask::postAndWait()::$_0, void ()>::operator()() (.__uniq.26404141278935
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #13 pc 00000000003081be  /system/lib64/libhwui.so (android::uirenderer::WorkQueue::process()+638) (BuildId: 53ec521689d8bb8e4d99d19af1f8ddc0)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #14 pc 0000000000370fdb  /system/lib64/libhwui.so (android::uirenderer::renderthread::RenderThread::threadLoop()+459) (BuildId: 53ec521689d8bb8e4d99d19af1f8ddc0)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #15 pc 0000000000019221  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+225) (BuildId: 75a0f88f763e4efaec8c508e22f1f49f)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #16 pc 000000000001ab8f  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+15) (BuildId: 75a0f88f763e4efaec8c508e22f1f49f)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #17 pc 00000000000937df  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*) (.__uniq.67847048707805468364044055584648682506)+63) (BuildId: a22f4ef369369f1114fac7c57b71e9af)
+12-25 00:09:54.786 F/DEBUG   ( 6774):       #18 pc 000000000008574d  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+45) (BuildId: a22f4ef369369f1114fac7c57b71e9af)
+12-25 00:09:54.786 F/DEBUG   ( 6774): 
+12-25 00:09:54.786 F/DEBUG   ( 6774): Note: To display stack pointer information, use the pbtombstone tool:
+12-25 00:09:54.786 F/DEBUG   ( 6774):         pbtombstone --display-sp tombstone_XX.pb
+12-25 00:09:54.805 W/ActivityTaskManager(  644):   Force finishing activity com.zenvex.online/.MainActivity
+12-25 00:09:54.806 V/WindowManagerShell( 1078): Transition requested (#24): android.os.BinderProxy@793fefe TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 effectiveUid=10234 seqId=0 displayId=0 isRunning=true
+12-25 00:09:54.815 V/WindowManager(  644): Sent Transition (#24) createdAt=12-25 00:09:54.805 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 effectiveUid=10234 seqId=0 displayId=0 isRunning=true 
+12-25 00:09:54.921 I/ActivityManager(  644): Process com.zenvex.online (pid 3446) has died: cch CRE 
+12-25 00:09:54.940 E/WindowOrganizerController(  644): Attempting to externally change a non-organized container: Task{7f5994c #11 type=standard A=10234:com.zenvex.online}={handlePackageUpdate:false,} playercount=2 taskorg=android.window.IT
+12-25 00:09:56.419 I/adbd    (  509): adbd service requested 'shell,v2,raw:am start -n com.zenvex.online/.MainActivity'
+12-25 00:09:56.447 V/ActivityTaskManager(  644): TaskLaunchParamsModifier: phase=2 task=Task{fb4a6be #12 type=standard A=10234:com.zenvex.online} activity=ActivityRecord{119265657 u0 com.zenvex.online/.MainActivity t-1} display-from-task=0 
+12-25 00:09:56.447 I/ActivityTaskManager(  644): START u0 {flg=0x10000000 xflg=0x5 cmp=com.zenvex.online/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (com.android.shell) (BAL_ALLOW_SHELL_UID) result code=0
+12-25 00:09:56.456 V/WindowManagerShell( 1078): Transition requested (#25): android.os.BinderProxy@4d3b7f1 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 effectiveUid=10234 seqId=0 displayId=0 isRunning=true 
+12-25 00:09:56.487 D/DifferentDisplayCheck(  644): Focus gained for Task Task{fb4a6be #12 type=standard A=10234:com.zenvex.online} on display 0
+12-25 00:09:56.494 I/ActivityManager(  644): Start proc 6837:com.zenvex.online/u0a234 for next-top-activity {com.zenvex.online/com.zenvex.online.MainActivity}
+12-25 00:09:56.504 D/TopTaskTracker( 3075): handleTaskMovedToFront: TaskInfo{userId=0 taskId=12 effectiveUid=10234 seqId=0 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.zenvex.online/.MainActivity } baseActivity=Comp
+12-25 00:09:56.562 I/libprocessgroup( 6837): Created cgroup /sys/fs/cgroup/apps/uid_10234/pid_6837
+12-25 00:09:56.578 I/Zygote  ( 6837): Process 6837 created for com.zenvex.online
+12-25 00:09:56.578 I/m.zenvex.online( 6837): Using generational CollectorTypeCMC GC.
+12-25 00:09:56.578 W/m.zenvex.online( 6837): Unexpected CPU variant for x86: x86_64.
+12-25 00:09:56.578 W/m.zenvex.online( 6837): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-25 00:09:56.594 D/WindowManager(  644): setClientSurface Surface(name=VRI-Splash Screen com.zenvex.online#180)/@0xec7020f for 4accf96 Splash Screen com.zenvex.online
+12-25 00:09:56.598 D/nativeloader( 6837): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-25 00:09:56.861 V/WindowManager(  644): Sent Transition (#25) createdAt=12-25 00:09:56.437 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 effectiveUid=10234 seqId=0 displayId=0 isRunning=true b
+12-25 00:09:56.861 V/WindowManager(  644):         {WCT{RemoteToken{8ea07a Task{fb4a6be #12 type=standard A=10234:com.zenvex.online}}} m=OPEN f=MOVE_TO_TOP|FLAG_CHANGED_INTERACTIVE leash=Surface(name=Task=12#175)/@0x3f6a29c sb=Rect(0, 0 - 1
+12-25 00:09:56.889 D/TopTaskTracker( 3075): handleTaskMovedToFront: TaskInfo{userId=0 taskId=12 effectiveUid=10234 seqId=0 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.zenvex.online/.MainActivity } baseActivity=Comp
+12-25 00:09:56.911 D/CompatChangeReporter( 6837): Compat change id reported: 333566037; UID 10234; state: ENABLED
+12-25 00:09:56.912 D/ApplicationLoaders( 6837): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-25 00:09:56.912 D/ApplicationLoaders( 6837): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-25 00:09:56.921 D/nativeloader( 6837): Configuring clns-9 for other apk /data/app/~~CcOn5VxXO-RE2BukPuTTyQ==/com.zenvex.online-dABS9CA-9Zt2QjnvqLCDng==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~CcOn5VxXO-
+12-25 00:09:56.923 D/ActivityThread( 6837): Set OS env TMPDIR to /data/user/0/com.zenvex.online/cache
+12-25 00:09:56.927 V/GraphicsEnvironment( 6837): Currently set values for:
+12-25 00:09:56.927 V/GraphicsEnvironment( 6837):   angle_gl_driver_selection_pkgs=[]
+12-25 00:09:56.927 V/GraphicsEnvironment( 6837):   angle_gl_driver_selection_values=[]
+12-25 00:09:56.927 V/GraphicsEnvironment( 6837): com.zenvex.online is not listed in per-application setting
+12-25 00:09:56.927 V/GraphicsEnvironment( 6837): No special selections for ANGLE, returning default driver choice
+12-25 00:09:56.928 V/GraphicsEnvironment( 6837): Neither updatable production driver nor prerelease driver is supported.
+12-25 00:09:56.932 D/CompatChangeReporter( 6837): Compat change id reported: 407952621; UID 10234; state: ENABLED
+12-25 00:09:56.933 D/CompatChangeReporter( 6837): Compat change id reported: 419020719; UID 10234; state: ENABLED
+12-25 00:09:56.938 D/WM-WrkMgrInitializer( 6837): Initializing WorkManager with default configuration.
+12-25 00:09:56.945 D/WM-Schedulers( 6837): Created SystemJobScheduler and enabled SystemJobService
+12-25 00:09:56.948 D/WM-ForceStopRunnable( 6837): The default process name was not specified.
+12-25 00:09:56.951 D/WM-ForceStopRunnable( 6837): Performing cleanup operations.
+12-25 00:09:57.058 I/DisplayManager( 6837): Choreographer implicitly registered for the refresh rate.
+12-25 00:09:57.072 I/ProtoLog( 6837): ProtoLog ready to log to logcat
+12-25 00:09:57.072 D/m.zenvex.online( 6837): Initializing ProtoLog
+12-25 00:09:57.077 D/ProtoLog( 6837): Initializing ProtoLog DataSource
+12-25 00:09:57.115 I/ProtoLogConfigListener( 6837): Connected and registered client with 1 groups to ProtoLogConfigurationService (viewerConfig=null)
+SONUÇ: HATA
+dönüş gelmedi
+12-25 00:09:53.347 F/libc    ( 3446): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x4 in tid 3503 (RenderThread), pid 3446 (m.zenvex.online)
