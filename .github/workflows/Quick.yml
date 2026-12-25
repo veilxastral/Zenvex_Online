@@ -1,59 +1,25 @@
 name: Quick
-on: { push: { branches: [Probe_Lint] } }
-permissions: { contents: read, actions: read }
-env:
-  JAVA: "25"
-  GRADLE: "9.9.4"
-  SDK: ndk;30.0.16248370 platforms;android-37.2 build-tools;37.0.0
+on: { push: { branches: [Probe_Collect] } }
+permissions: { contents: write, actions: read }
 jobs:
-  build:
+  collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env: { ZX_OYUNCU: "1", RUST_ANDROID_TARGETS: "x86_64,x86" }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: "${{ env.JAVA }}" }
-      - uses: dtolnay/rust-toolchain@stable
-        with: { targets: "x86_64-linux-android,i686-linux-android" }
-      - uses: Swatinem/rust-cache@v2
-        with: { workspaces: Rust }
-      - name: Android derleme araçları
+        with: { sparse-checkout: .github }
+      - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK > /dev/null
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
-      - run: cargo install cargo-ndk --locked
-      - uses: gradle/actions/setup-gradle@v6
-        with: { gradle-version: "${{ env.GRADLE }}" }
-      # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
-      - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
-      - name: APK
-        working-directory: Android
-        env: { RUST_ANDROID_TARGETS: "x86_64,x86" }
-        run: gradle assembleRelease --console=plain && mkdir -p ../Package && cp build/outputs/apk/release/*.apk ../Package/
-      - uses: actions/upload-artifact@v7
-        with: { name: apk, path: Package/ }
-
-  after:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { api: "24", cpu: x86, image: google_apis, n: t1 }
-          - { api: "24", cpu: x86, image: google_apis, n: t2 }
-          - { api: "24", cpu: x86, image: google_apis, n: t3 }
-          - { api: "25", cpu: x86_64, image: google_apis, n: t1 }
-          - { api: "26", cpu: x86, image: google_apis, n: t1 }
-          - { api: "26", cpu: x86, image: google_apis, n: t2 }
-          - { api: "27", cpu: x86, image: google_apis, n: t1 }
-          - { api: "27", cpu: x86, image: google_apis, n: t2 }
-    env: { API: "${{ matrix.api }}", CPU: "${{ matrix.cpu }}", MEMORY: "4096", IMAGE: "${{ matrix.image }}" }
-    steps:
-      - uses: actions/checkout@v7
-        with: { sparse-checkout: Tools }
-      - uses: actions/download-artifact@v8
-        with: { name: apk, path: Package }
-      - run: python3 Tools/Loop.py "$(ls Package/*.apk | head -1)" 12
+          mkdir -p Results
+          gh run download 51710086573 -R veilxastral/Zenvex_Online -p 'shots-Android_*' -D All
+          python3 -m pip install -q pillow
+          python3 - <<'PY'
+          import glob, os
+          from PIL import Image
+          for f in glob.glob("All/**/*.png", recursive=True):
+              i = Image.open(f).convert("RGB"); i.thumbnail((1200, 1200))
+              g = "Results/" + "/".join(f.split("/")[1:]).replace("shots-", "")[:-4] + ".jpg"
+              os.makedirs(os.path.dirname(g), exist_ok=True); i.save(g, quality=82)
+          PY
+          find Results -name '*.jpg' | wc -l; du -sh Results
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git checkout --orphan Probe_Shots; git rm -rqf --cached . ; git add -f --sparse Results; git commit -qm Shots; git push -qf origin Probe_Shots
