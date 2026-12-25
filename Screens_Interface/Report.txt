@@ -1,0 +1,3 @@
+com.zenvex.online.ui.OfflineShotsTest: 1 test, 0 kaldı, 0 hata, 9.04 sn
+com.zenvex.online.ui.UiArtShotsTest: 1 test, 0 kaldı, 0 hata, 8.481 sn
+com.zenvex.online.ui.UiShotsTest: 6 test, 0 kaldı, 0 hata, 2.672 sn
