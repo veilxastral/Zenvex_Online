@@ -102,6 +102,8 @@ jobs:
         with: { workspaces: Rust, shared-key: screens }
       - uses: gradle/actions/setup-gradle@v6
         with: { gradle-version: "${{ env.GRADLE }}" }
+      # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
+      - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
       - name: Oyun çekirdeği (bilgisayar için) ve örnek veriler
         working-directory: Rust
         run: |
@@ -148,6 +150,8 @@ jobs:
         with: { distribution: temurin, java-version: "${{ env.JAVA }}" }
       - uses: gradle/actions/setup-gradle@v6
         with: { gradle-version: "${{ env.GRADLE }}" }
+      # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
+      - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
       - run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
           cd Android && gradle lintDebug -x cargoBuild --console=plain || { cat build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/*.txt; exit 1; }
@@ -171,6 +175,8 @@ jobs:
       - run: cargo install cargo-ndk --locked
       - uses: gradle/actions/setup-gradle@v6
         with: { gradle-version: "${{ env.GRADLE }}" }
+      # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
+      - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
       # STORE_KEYSTORE_B64 gizli değeri varsa yayın sürümü mağaza anahtarıyla imzalanır
       - name: Mağaza anahtarı
         env: { STORE_KEYSTORE_B64: "${{ secrets.STORE_KEYSTORE_B64 }}" }
@@ -237,6 +243,8 @@ jobs:
       - run: cargo install cargo-ndk --locked
       - uses: gradle/actions/setup-gradle@v6
         with: { gradle-version: "${{ env.GRADLE }}" }
+      # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
+      - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
       - name: Oyun sunucusu
         working-directory: Rust
         run: cargo build --release -p zenvex_server
