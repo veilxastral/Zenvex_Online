@@ -129,8 +129,10 @@ jobs:
                   for x in list(c.findall("failure")) + list(c.findall("error")):
                       out.append(f"  KALDI {c.get('name')}: {(x.text or '')[:1500]}")
           open(D + "/Report.txt", "w").write("\n".join(out)); print("\n".join(out))
-          for a, b in (("Android/src/test/snapshots/images", "Pages"), ("Android/build/game-shots", "Game"), ("Android/build/promo", "Series")):
-              if os.path.isdir(a): shutil.copytree(a, f"{D}/{b}", dirs_exist_ok=True)
+          for a, b in (("Android/**/snapshots/images", "Pages"), ("Android/build/game-shots", "Game"), ("Android/build/promo", "Series")):
+              for k in glob.glob(a, recursive=True): shutil.copytree(k, f"{D}/{b}", dirs_exist_ok=True)
+          n = len(glob.glob(D + "/**/*.*", recursive=True)) - 1; print(n, "görüntü")
+          if n < 1 and "${{ matrix.part }}" != "Rules": raise SystemExit("görüntü toplanamadı: " + str(glob.glob("Android/**/*.png", recursive=True)[-5:]))
           PY
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
