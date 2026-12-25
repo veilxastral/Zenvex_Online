@@ -293,6 +293,17 @@ def release(apk, abi=""):
     sh("am", "start", "-W", "-n", ACT); time.sleep(20)
     bekle("yeniden açılış: ad sorulmaz, lobi gelir", 0.93, 0.66, yesil); an("06_reopen")
     dok(0.85, 0.632); bekle("yeniden oyun", 0.12, 0.069, kirmizi); time.sleep(5); an("07_play_again")
+    # lobi ile oyun arasında gidiş geliş: çizim yüzeyi her seferinde silinip yeniden açılır, kapanma en çok burada olur
+    surec = lambda: sh("pidof", PKT).strip() or (re.search(rf"\n\S+\s+(\d+).*{PKT}\s", "\n" + sh("ps") + "\n") or ["", ""])[1]
+    ilk = surec()
+    for k in range(5):
+        dok(0.81, 0.083); time.sleep(2.5); dok(0.502, 0.756); time.sleep(1)
+        bekle(f"lobiye dönüş {k + 1}", 0.93, 0.66, yesil, 60)
+        dok(0.85, 0.632); time.sleep(2)
+        bekle(f"oyuna giriş {k + 1}", 0.12, 0.069, kirmizi, 60); time.sleep(2)
+        if surec() != ilk:
+            hata.append(f"lobi-oyun gidiş gelişinde kapandı: {k + 1}"); break
+    an("08_after_trips")
     kayit = adb("logcat", "-d", "-v", "time", *gunluk("main", "system", "crash"), t=120)
     if len(kayit) < 2000:
         hata.append("sistem günlüğü okunamadı")   # boş günlük "temiz" sayılmasın
