@@ -1,0 +1,78 @@
+name: Quick
+on: { push: { branches: [Probe_Lint] } }
+permissions: { contents: read, actions: read }
+env:
+  JAVA: "25"
+  GRADLE: "9.9.4"
+  SDK: ndk;30.0.16248370 platforms;android-37.2 build-tools;37.0.0
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { ZX_OYUNCU: "1", RUST_ANDROID_TARGETS: "x86_64,x86" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "${{ env.JAVA }}" }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "x86_64-linux-android,i686-linux-android" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: Rust }
+      - name: Android derleme araçları
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+      - run: cargo install cargo-ndk --locked
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: "${{ env.GRADLE }}" }
+      # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
+      - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
+      - name: APK
+        working-directory: Android
+        env: { RUST_ANDROID_TARGETS: "x86_64,x86" }
+        run: gradle assembleRelease --console=plain && mkdir -p ../Package && cp build/outputs/apk/release/*.apk ../Package/
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: Package/ }
+
+  before:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: "24", cpu: x86, image: google_apis, n: o1 }
+          - { api: "37.0", cpu: x86_64, image: google_apis, n: o1 }
+    env: { API: "${{ matrix.api }}", CPU: "${{ matrix.cpu }}", MEMORY: "4096", IMAGE: "${{ matrix.image }}" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: Tools }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh run download 51696251699 -R veilxastral/Zenvex_Online -n apk -D Package
+      - run: python3 Tools/Loop.py "$(ls Package/*.apk | head -1)" 12
+
+  after:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: "24", cpu: x86, image: google_apis, n: n1 }
+          - { api: "24", cpu: x86, image: google_apis, n: n2 }
+          - { api: "25", cpu: x86_64, image: google_apis, n: n1 }
+          - { api: "26", cpu: x86, image: google_apis, n: n1 }
+          - { api: "28", cpu: x86_64, image: google_apis, n: n1 }
+          - { api: "34", cpu: x86_64, image: google_apis, n: n1 }
+          - { api: "35", cpu: x86_64, image: google_apis, n: n1 }
+          - { api: "37.0", cpu: x86_64, image: google_apis, n: n1 }
+          - { api: "37.0", cpu: x86_64, image: google_apis, n: n2 }
+          - { api: "37.2", cpu: x86_64, image: google_apis_ps16k, n: n1 }
+    env: { API: "${{ matrix.api }}", CPU: "${{ matrix.cpu }}", MEMORY: "4096", IMAGE: "${{ matrix.image }}" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: Tools }
+      - uses: actions/download-artifact@v8
+        with: { name: apk, path: Package }
+      - run: python3 Tools/Loop.py "$(ls Package/*.apk | head -1)" 12
