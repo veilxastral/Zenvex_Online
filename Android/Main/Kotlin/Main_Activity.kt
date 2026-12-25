@@ -111,6 +111,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        com.zenvex.online.game.Frames.pause()
         com.zenvex.online.game.Notifier.foreground = false
         GameSession.save(cloud = true)
         GameSession.flush()
@@ -144,6 +145,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        com.zenvex.online.game.Frames.resume()
         if (com.zenvex.online.game.Mode.online) com.zenvex.online.game.Store.attach(this)
         com.zenvex.online.game.Notifier.foreground = true
         Audio.resumeMusic()

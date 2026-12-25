@@ -74,13 +74,26 @@ private val AREA_FADE = floatArrayOf(0f, 0.7f, 1.4f, 2.2f, 3.2f, 4.5f, 6f)
 /** Bu kadar seviye altındaki yaratıktan XP gelmez (Rust: progress::XP_LEVEL_GAP ile aynı) */
 const val XP_LEVEL_GAP = 10
 
+/** duyuru afişinin ekranda kalma süresi (sn) */
+private const val BANNER_DUR = 2.6f
+
+/**
+ * Oyun karesinin çizim izni. Ana ekrana dönülünce sistem yüzeyi geri alır; o anda süren bir kare Android 17'de uygulamayı
+ * kapatıyordu. [pause] yeni kareyi durdurur ve süren karenin bitmesini bekler.
+ */
+object Frames {
+    private val lock = Any()
+    @Volatile var active = true; private set
+
+    fun pause() { active = false; synchronized(lock) {} }
+    fun resume() { active = true }
+    fun draw(block: () -> Unit) = synchronized(lock) { if (active) block() }
+}
+
 /**
  * Ekranın üst ortası tek düzen: bölge adı → bağlamsal panel (boss çubuğu, üs kartı ya da etkinlik afişi; aynı anda yalnız
  * biri) → duyuru afişi. Compose tarafı (etkinlik afişi) burayı okur; boss/üs varken afiş gizlenir.
  */
-/** duyuru afişinin ekranda kalma süresi (sn) */
-private const val BANNER_DUR = 2.6f
-
 object HudLayout {
     /** boss çubuğu ya da üs kartı üst ortada (etkinlik afişi gösterilmez) */
     @Volatile var topBusy = false
@@ -428,7 +441,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     override fun surfaceDestroyed(h: SurfaceHolder) {
         running = false
-        thread?.join(600)
+        thread?.join(3000)   // süren kare bitmeden yüzey geri verilmez
         thread = null
         GameSession.save()
     }
@@ -493,16 +506,16 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             fpsAcc += dt; fpsN++
             if (fpsAcc >= 0.5f) { fps = fpsN / fpsAcc; fpsAcc = 0f; fpsN = 0 }
             try {
-                update(dt)
+                if (Frames.active || Mode.online) update(dt)   // tek kişilik oyun arka planda ilerlemez
                 val guncel = SystemClock.elapsedRealtimeNanos()
                 // atlas: kullanım saati; 5 sn'de bir 45 sn'dir görünmeyen yaratık sayfaları boşaltılır
                 atlas.tick(SystemClock.uptimeMillis())
                 Thermal.poll(SystemClock.uptimeMillis())
                 trimT += dt
                 if (trimT > 5f) { trimT = 0f; atlas.trim(45_000L) }
-                val c = if (covered) null else try { lockCanvas() } catch (_: Exception) { null }
-                if (c != null) {
-                    try { render(c, dt) } finally { unlockCanvas(c) }
+                if (!covered) Frames.draw {
+                    val c = try { lockCanvas() } catch (_: Exception) { null }
+                    if (c != null) try { render(c, dt) } finally { unlockCanvas(c) }
                 }
                 Deneme.kare(guncel - now, SystemClock.elapsedRealtimeNanos() - guncel)
             } catch (e: Exception) {
