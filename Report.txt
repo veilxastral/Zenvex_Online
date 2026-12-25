@@ -1,0 +1,35 @@
+emulator-5554 Android 16 (API 36) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 3001 · WaitTime: 3003 · Complete
+[01_open] süreç 3098 · görüntü 905 KB
+[lobi] geldi, renk (110, 140, 58)
+[02_lobby] süreç 3098 · görüntü 2027 KB
+[03_controls] süreç 3098 · görüntü 1599 KB
+[oyun] geldi, renk (201, 73, 62)
+[04_play] süreç 3098 · görüntü 3689 KB
+[dönüş] geldi, renk (202, 74, 63)
+[05_return] süreç 3098 · görüntü 3715 KB
+[yeniden açılış: ad sorulmaz, lobi gelir] geldi, renk (110, 140, 58)
+[06_reopen] süreç 4697 · görüntü 1980 KB
+[yeniden oyun] geldi, renk (202, 74, 63)
+[07_play_again] süreç 4697 · görüntü 3519 KB
+[tekrar lobi 0] geldi, renk (110, 140, 58)
+[tekrar oyun 0] geldi, renk (202, 74, 63)
+[08_again_0] süreç 4987 · görüntü 3718 KB
+[tekrar lobi 1] geldi, renk (110, 140, 58)
+[tekrar oyun 1] geldi, renk (202, 74, 63)
+[08_again_1] süreç 5311 · görüntü 3717 KB
+[tekrar lobi 2] geldi, renk (110, 140, 58)
+[tekrar oyun 2] geldi, renk (202, 74, 63)
+[08_again_2] süreç 5691 · görüntü 3717 KB
+[tekrar lobi 3] geldi, renk (110, 140, 58)
+[tekrar oyun 3] geldi, renk (202, 74, 63)
+[08_again_3] süreç 6016 · görüntü 3719 KB
+OLAY 12-25 00:09:17.400 I/am_kill (  584): [0,3098,com.zenvex.online,0,stop com.zenvex.online due to from pid 4682,436692]
+OLAY 12-25 00:10:12.490 I/am_kill (  584): [0,4697,com.zenvex.online,0,stop com.zenvex.online due to from pid 4974,439884]
+OLAY 12-25 00:11:00.445 I/am_kill (  584): [0,4987,com.zenvex.online,0,stop com.zenvex.online due to from pid 5299,436176]
+OLAY 12-25 00:11:47.834 I/am_kill (  584): [0,5311,com.zenvex.online,0,stop com.zenvex.online due to from pid 5677,435164]
+OLAY 12-25 00:12:37.863 I/am_kill (  584): [0,5691,com.zenvex.online,0,stop com.zenvex.online due to from pid 6001,435156]
+SONUÇ: temiz
