@@ -88,6 +88,16 @@ object Frames {
     fun pause() { active = false; synchronized(lock) {} }
     fun resume() { active = true }
     fun draw(block: () -> Unit) = synchronized(lock) { if (active) block() }
+
+    /**
+     * Sistemin çizim iş parçacığı elindeki kareyi bitirene dek bekler. Tuvali geri vermek karenin bittiği anlamına gelmez: kare
+     * arkada çizilirken yüzey silinirse uygulama kapanabiliyor. Boş bir yüzeye tuval açmak aynı sıraya girer ve sıranın boşalmasını bekler.
+     */
+    fun finish() = quiet {
+        val texture = android.graphics.SurfaceTexture(0)
+        val surface = android.view.Surface(texture)
+        try { surface.lockHardwareCanvas() } finally { surface.release(); texture.release() }
+    }
 }
 
 /**
@@ -444,6 +454,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     override fun surfaceDestroyed(h: SurfaceHolder) {
         running = false
         thread?.join(3000)   // süren kare bitmeden yüzey geri verilmez
+        Frames.finish()
         thread = null
         GameSession.save()
     }
