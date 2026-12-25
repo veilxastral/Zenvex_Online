@@ -273,8 +273,8 @@ jobs:
           - { name: Android_12_Large_X64, api: "32", cpu: x86_64, memory: "4096" }
           - { name: Android_13_X64, api: "33", cpu: x86_64, memory: "4096" }
           - { name: Android_14_X64, api: "34", cpu: x86_64, memory: "4096" }
-          # 16 KB bellek sayfalı görüntüler
-          - { name: Android_15_X64, api: "35", cpu: x86_64, memory: "4096", image: google_apis_ps16k }
+          # Android 15'in 16 KB'lık görüntüsünde Google'ın kendi uygulamaları da çöküyor; 16 KB denemesi Android 17'de
+          - { name: Android_15_X64, api: "35", cpu: x86_64, memory: "4096" }
           - { name: Android_16_X64, api: "36", cpu: x86_64, memory: "4096" }
           - { name: Android_17_X64, api: "37.2", cpu: x86_64, memory: "4096", image: google_apis_ps16k }
     env:

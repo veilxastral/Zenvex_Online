@@ -527,7 +527,8 @@ object Deneme {
         val can0 = GameSession.hud()[Native.HP]
         nisan = true
         var enAz = can0; val t1 = SystemClock.elapsedRealtime(); var oldum = false
-        while (SystemClock.elapsedRealtime() - t1 < 25_000) {
+        // iki emülatör aynı anda hazır olmaz: 25 sn, hasar gelmediyse öteki de ateşe başlayana dek 75 sn
+        while (SystemClock.elapsedRealtime() - t1 < (if (enAz < can0) 25_000 else 75_000)) {
             delay(250); enAz = minOf(enAz, GameSession.hud()[Native.HP])
             if (SystemClock.elapsedRealtime() - t1 in 5_000..5_400) cek("oyuncu_savasi")
             if (GameSession.hud()[Native.DEAD] > 0.5f) { oldum = true; break }
