@@ -1,6 +1,7 @@
 package com.zenvex.online
 
 import com.zenvex.online.game.quiet
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -44,6 +45,10 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         hideBars()
+        // Android 7-10: klavye kapanınca sistem çubukları kendiliğinden gizlenmiyor, oyunun üstünde kalıyordu
+        if (Build.VERSION.SDK_INT < 30) @Suppress("DEPRECATION") window.decorView.setOnSystemUiVisibilityChangeListener { v ->
+            if (v and android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION == 0) window.decorView.postDelayed(::hideBarsAfterKeyboard, 600)
+        }
         // otomatik gösterim yalnız hata ayıklama sürümünde (yayın sürümünde çevrimdışı oynamaya kapı açmasın);
         // GameSession.init'ten önce: gösterim komutları (hile) yalnız bu bayrakla açılır
         com.zenvex.online.ui.Demo.on = BuildConfig.DEBUG && intent?.getBooleanExtra("demo", false) == true
@@ -122,6 +127,11 @@ class MainActivity : ComponentActivity() {
     private fun hideBars() = WindowInsetsControllerCompat(window, window.decorView).run {
         systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         hide(WindowInsetsCompat.Type.systemBars())
+    }
+
+    private fun hideBarsAfterKeyboard() {
+        val open = androidx.core.view.ViewCompat.getRootWindowInsets(window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        if (open) window.decorView.postDelayed(::hideBarsAfterKeyboard, 600) else hideBars()
     }
 
     /** Ana ekrandan, bildirimden ya da izin penceresinden dönünce sistem çubukları oyunun üstünde kalmasın */

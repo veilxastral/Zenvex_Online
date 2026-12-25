@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -347,6 +348,13 @@ fun GameScreen(toLobby: () -> Unit) {
             Overlay.Chars -> CharactersScreen(close)
             Overlay.Dead -> DeadDialog({ overlay = Overlay.None }, toLobby)
             Overlay.None -> {}
+        }
+        // dünyanın ilk karesi gelene dek örtü: tuşlar siyah ekranın üstünde görünmez (en çok 6 sn)
+        LaunchedEffect(Unit) { delay(6000); view.drawn.value = true }
+        AnimatedVisibility(!view.drawn.value, enter = fadeIn(tween(0)), exit = fadeOut(tween(250))) {
+            Box(Modifier.fillMaxSize().background(Pal.Bg).clickable(remember { MutableInteractionSource() }, null) {}, contentAlignment = Alignment.Center) {
+                PT("Dünya Yükleniyor…", 15.sp, Px.Sub)
+            }
         }
         // bağlantı koptu: dünya durdu, yeniden bağlanılıyor
         if (com.zenvex.online.game.Session.state.value == com.zenvex.online.game.Session.State.Lost && !Demo.on) ConnectionLost()

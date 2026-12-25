@@ -414,6 +414,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     // ------------------------------------------------------------------ döngü
     private var thread: Thread? = null
     @Volatile private var running = false
+    /** ilk kare ekranda: o ana kadar oyun ekranı yükleme örtüsünü tutar (siyah ekran görünmesin) */
+    val drawn = androidx.compose.runtime.mutableStateOf(false)
 
     override fun surfaceCreated(h: SurfaceHolder) {
         running = true
@@ -515,7 +517,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 if (trimT > 5f) { trimT = 0f; atlas.trim(45_000L) }
                 if (!covered) Frames.draw {
                     val c = try { lockCanvas() } catch (_: Exception) { null }
-                    if (c != null) try { render(c, dt) } finally { unlockCanvas(c) }
+                    if (c != null) {
+                        try { render(c, dt) } finally { unlockCanvas(c) }
+                        if (!drawn.value) post { drawn.value = true }
+                    }
                 }
                 Deneme.kare(guncel - now, SystemClock.elapsedRealtimeNanos() - guncel)
             } catch (e: Exception) {
