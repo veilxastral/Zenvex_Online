@@ -4,12 +4,13 @@
   python3 Tools/Emulator.py play <apk> [abi]          ilk açılıştan oyuna, arka plan, kapatıp açma, gidiş geliş
   python3 Tools/Emulator.py tour <apk>                lobi ve oyun içindeki bütün pencereler, dünyada dövüş
   python3 Tools/Emulator.py nature <apk>              emülatörün saatini değiştirip dört mevsimi, geceyi, havayı ve gölü görüntüler
+  python3 Tools/Emulator.py story <apk>               her patronun ve hikâye sahnesinin olduğu yerde oyuna girer, dövüşür, görüntüler
   python3 Tools/Emulator.py publish <klasör> <dal>    görüntüleri ayrı bir dala koyar (telefondan bakılabilsin)
 
 API ortam değişkeni emülatörü de kurar: API=24 CPU=x86 IMAGE=google_apis MEMORY=2048 LOCALE=tr-TR
 Çıktı: Results klasörü; özet Results/Report.txt.
 """
-import math, os, re, struct, subprocess, sys, tempfile, time
+import json, math, os, re, struct, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as E
 from pathlib import Path
 
@@ -519,9 +520,55 @@ def nature(apk):
     kur(1, "öğle", "açık"); o.balik(); o.olc(); o.gunluk_bak()
 
 
+def story(apk):
+    """Emülatörün kök yetkisiyle kayıt dosyası ileri alınır: her patronun ve hikâye sahnesinin olduğu yerde oyuna girilir."""
+    ag(False)
+    if not hazirla(apk):
+        return
+    adb("root"); time.sleep(5); adb("wait-for-device")
+    kaynak = (Path(__file__).parent.parent / "Rust/Core")
+    metin = (kaynak / "Story.rs").read_text(encoding="utf-8")
+    sira = re.findall(r'^    q!\("(\w+)"', metin[metin.index("pub const MAIN"):metin.index("/// Perdeler")], re.M)
+    yerler = {m[0]: (float(m[1]), float(m[2])) for m in re.findall(r'Landmark \{ id: "(\w+)".*?tx: ([\d.]+), ty: ([\d.]+)', (kaynak / "World.rs").read_text(encoding="utf-8"))}
+    kare = float(re.search(r"pub const TILE: f32 = ([\d.]+)", (kaynak / "World.rs").read_text(encoding="utf-8"))[1])
+    dosya = f"/data/data/{PKT}/files/save_yerel.json"
+    o = Oyun(); o.sahne_goruldu = True
+    o.ac(); o.isim(); o.gir(); time.sleep(5)
+    sh("input", "keyevent", "3"); time.sleep(6)   # ana ekrana dönüş kaydı yazdırır
+    kayit = json.loads(sh("cat", dosya))
+    sahip = sh("stat", "-c", "%u:%g", dosya).strip()
+
+    def bolum(ad, gorev, yer, seviye, dx=4.5, dy=3.0):
+        k = json.loads(json.dumps(kayit))
+        k["level"], k["last_pos"] = seviye, [(yerler[yer][0] + dx) * kare, (yerler[yer][1] + dy) * kare]
+        k["story"].update(guide=99, guide_on=False, main=sira.index(gorev), main_on=True, main_n=0, main_v=2)
+        k["eq"]["weapon"] = "w_katana"
+        sh("am", "force-stop", PKT); time.sleep(2)
+        Path("/tmp/kayit.json").write_text(json.dumps(k, ensure_ascii=False), encoding="utf-8")
+        adb("push", "/tmp/kayit.json", dosya); sh("rm", "-f", dosya + ".bak"); sh("chown", sahip, dosya)
+        o.ac(); o.bekle("lobi", o.lobide); o.dok(0.82, 0.84)
+
+    for ad, gorev, yer, seviye in (("Fısıldayan", "a_whisper", "hollow", 14), ("Sirenci", "b_siren", "square", 20), ("Kor_Ana", "c_ember", "kiln", 25), ("Kum_Akrebi", "d_scorpion", "wreck", 31),
+                                   ("Bataklık_Devi", "e_giant", "sink", 36), ("Demir_Titan", "f_iron", "hangar", 42), ("Varga", "h_varga", "ship", 50)):
+        bolum(ad, gorev, yer, seviye)
+        for i in range(4):
+            time.sleep(4); o.an(f"{ad}_giriş_{i + 1}")
+        o.bekle(f"{ad} dövüşü", o.oyunda, bas=(0.5, 0.45))
+        x, y = o.W * 0.86, o.H * 0.78
+        for i in range(8):
+            for a, b in ((-0.05, 0), (-0.04, -0.06), (0, -0.09)):
+                sh("input", "swipe", *(str(int(v)) for v in (x, y, x + o.W * a, y + o.H * b, 500)))
+            o.an(f"{ad}_dövüş_{i + 1}")
+    for ad, gorev, yer, seviye in (("Arşiv", "b_archive", "archive", 15), ("İtiraf", "e_find", "mire", 32), ("Gemi", "h_ship", "ship", 45)):
+        bolum(ad, gorev, yer, seviye, 0, 2.0)
+        for i in range(6):
+            time.sleep(4); o.an(f"{ad}_sahne_{i + 1}")
+    o.gunluk_bak()
+
+
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "tour", "nature", "publish"):
+    if is_ not in ("play", "tour", "nature", "story", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))

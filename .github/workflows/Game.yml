@@ -121,6 +121,7 @@ jobs:
           - { name: Android_17_X64, api: "37.2", cpu: x86_64, memory: "4096", image: google_apis_ps16k }
           # bütün pencereler ve dünya
           - { name: Tour_Turkish, mode: tour, api: "34", cpu: x86_64, memory: "4096" }
+          - { name: Story, mode: story, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Nature, mode: nature, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Tour_English, mode: tour, api: "24", cpu: x86, memory: "2048", locale: en-US }
           - { name: Tour_Arabic, mode: tour, api: "35", cpu: x86_64, memory: "4096", locale: ar-SA }
@@ -132,7 +133,7 @@ jobs:
       LOCALE: ${{ matrix.locale || 'tr-TR' }}
     steps:
       - uses: actions/checkout@v7
-        with: { sparse-checkout: Tools }
+        with: { sparse-checkout: "Tools\nRust/Core" }
       - uses: actions/download-artifact@v8
         with: { name: apk, path: Package }
       - name: Oyna
