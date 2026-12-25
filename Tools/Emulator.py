@@ -110,12 +110,24 @@ def emulator_ac():
         if p.poll() is not None:
             break
         if sh("getprop", "sys.boot_completed").strip() == "1":
-            time.sleep(10)
+            otur()
             sh("input", "keyevent", "82")
             return
         time.sleep(3)
     print(open("/tmp/phone.log").read()[-3000:])
     sys.exit(f"emülatör açılmadı: {paket}")
+
+
+def otur():
+    """dil değişince Android 10-13 sistem hizmetini bir kez daha başlatıyor: 30 sn aynı kalana kadar beklenir"""
+    son, ayni = "", 0
+    for _ in range(60):
+        time.sleep(5)
+        pid = sh("pidof", "system_server").strip() or (re.search(r"\n\S+\s+(\d+).*system_server", sh("ps")) or ["", ""])[1]
+        ayni = ayni + 1 if pid and pid == son and sh("getprop", "sys.boot_completed").strip() == "1" else 0
+        son = pid
+        if ayni >= 6:
+            return
 
 
 def ag(acik):
@@ -193,9 +205,13 @@ class Oyun:
             hata.append(f"{ad}: oyun kapandı")
 
     def ac(self):
-        baslaticiyi_kapat()
-        yaz(sh("am", "start", "-W", "-n", ACT).strip().replace("\n", " · "))
-        time.sleep(15)
+        for _ in range(3):
+            baslaticiyi_kapat()
+            yaz(sh("am", "start", "-W", "-n", ACT).strip().replace("\n", " · "))
+            time.sleep(15)
+            if self.surec():
+                return
+            yaz("sistem hizmeti yeniden başladı, oyun bir kez daha açılıyor"); otur()
 
     def isim(self):
         """ilk açılış: ad sorulur"""
