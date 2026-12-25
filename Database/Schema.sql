@@ -7,8 +7,18 @@
 -- Zenvex Online şeması.
 -- Hesap = Zenvex ID + hesap anahtarı (ayrı bir kimlik hizmeti kullanılmaz).
 -- Tablolara doğrudan erişim kapalıdır (RLS açık, politika yok); istemci yalnızca zx_* RPC'lerini çağırır.
--- zenvex-online projesine kuruldu (18.10.2026). Yeni projeye: SQL Editor → bu dosyanın tamamı → Run.
 
+-- istemcinin rolleri ve ek şemalar (tek başına kurulsun diye)
+do $$ declare r text; begin
+  foreach r in array array['anon', 'authenticated', 'service_role'] loop
+    if not exists (select 1 from pg_roles where rolname = r) then execute 'create role ' || r; end if;
+  end loop;
+end $$;
+create schema if not exists extensions;
+grant usage on schema extensions to anon, authenticated, service_role;
+create schema if not exists storage;
+create table if not exists storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+create table if not exists storage.objects (id uuid, bucket_id text, name text, owner uuid, created_at timestamptz);
 create extension if not exists pgcrypto with schema extensions;
 
 create table public.clans (

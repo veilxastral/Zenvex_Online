@@ -9,6 +9,253 @@
 **Nasıl gönderilir:** dosya adını tablodaki gibi ver, hepsini tek tek ya da toplu gönder. Yeşil (yeşil eşyada mor) zemini ben temizler, boyutlandırır, yerine
 koyarım. En az 1024×1024. Her istem olduğu gibi kopyalanabilir.
 
+## Önce bunlar: büyük yenilemenin çizimleri (25 Aralık 2026)
+
+3D modeller oyundan çıktı. Kahramanlar, silahlar, kanatlar ve araçlar şu an onlardan çevrilmiş **geçici** 2D piksel kareler. Aşağıdaki sıra, oyunda en çok
+görünenden başlar. Hepsinde ortak kural: **aynı kahramanın bütün kareleri aynı boyda, aynı renklerde, ayakları aynı çizgide.** Boy: 1024 piksellik görselde karakter
+yaklaşık 850 piksel; ben oyunun ölçüsüne (yaklaşık 105 piksel) indirir, zemini temizler, yerine koyarım. Batı yönlerini ben aynalarım, çizmen gerekmez.
+
+### A. Kahramanlar (en önemli)
+
+Her kahraman için önce **1 numaralı görseli** yap; o beğenilince öbürlerini "same character as the reference image" diyerek ona bakarak ürettir.
+
+**Kael, Gölge Gezgin**
+
+1. Beş yön (`Figure_Kael_Directions`)
+```
+character sheet of an agile hooded outcast swordsman, deep black hood hiding the face, dark brown leather vest with studded belts, long torn black cape, grey steel bracers and knee guards, bare muscular upper arms, tall leather boots. The same character standing relaxed with empty hands, five views in one row with equal spacing: front, front three-quarter facing right, right side, back three-quarter facing right, back. Same height, feet on the same line. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+**Lyra, Engerek Silahşor**
+
+1. Beş yön (`Figure_Lyra_Directions`)
+```
+character sheet of a slim fast female gunslinger, short messy black hair, glowing cyan respirator mask, olive green tactical jumpsuit, ammo pouches on both thighs, fingerless gloves, light combat boots. The same character standing relaxed with empty hands, five views in one row with equal spacing: front, front three-quarter facing right, right side, back three-quarter facing right, back. Same height, feet on the same line. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+**Vex, Demir Dev**
+
+1. Beş yön (`Figure_Vex_Directions`)
+```
+character sheet of a huge armored giant, oversized rusted grey steel plates with round pauldrons, small smooth steel helmet, two short exhaust pipes on the back, burnt orange apron and yellow-black hazard stripes, thick legs. The same character standing relaxed with empty hands, five views in one row with equal spacing: front, front three-quarter facing right, right side, back three-quarter facing right, back. Same height, feet on the same line. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+**Morvath, Veba Simyacısı**
+
+1. Beş yön (`Figure_Morvath_Directions`)
+```
+character sheet of a thin plague alchemist, bird-like brass beak mask with teal glass lenses, dark hood, long tattered coat covered in small glowing vials, two breathing tanks on the back, bone charms on the belt. The same character standing relaxed with empty hands, five views in one row with equal spacing: front, front three-quarter facing right, right side, back three-quarter facing right, back. Same height, feet on the same line. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+2. Hareketler: her biri ayrı görsel, 1 numaralı görsel referans verilerek. Her satır için istemdeki `POSE` yerine tablodakini yaz; önce sağ yan yön, sonra ön ve arka.
+```
+same character as the reference image, identical outfit, colors and proportions. POSE. Frames in one row with equal spacing, right side view, feet on the same line. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+
+| Dosya adı | `POSE` | Kare |
+|---|---|---|
+| `Figure_Kael_Walk` | walk cycle, empty hands | 8 |
+| `Figure_Kael_Run` | fast run cycle, leaning forward | 8 |
+| `Figure_Kael_Slash` | one-handed sword slash: wind-up, strike, follow-through, the sword itself is NOT drawn, hand closed around an invisible handle | 6 |
+| `Figure_Kael_Heavy` | two-handed overhead hammer smash: lift, swing, impact, the hammer is NOT drawn | 6 |
+| `Figure_Kael_Aim` | aiming a rifle forward with both hands, the rifle is NOT drawn: aim, recoil, reload | 3 |
+| `Figure_Kael_Roll` | dodge roll: dive, tuck, roll, stand up | 6 |
+| `Figure_Kael_Hurt` | hit reaction and falling dead on the back | 6 |
+| `Figure_Kael_Fish` | casting a fishing rod, waiting, pulling hard, holding up a fish, the rod is NOT drawn | 6 |
+
+Silahlar ele kodla oturtulduğu için karelerde **silah çizilmez**; tek bir silah çizimi dört kahramanın da eline gelir.
+
+### B. Ağaçların dört mevsimi
+
+Her ağaç için dört görsel, gövde ve dallar **birebir aynı** kalmalı, yalnız yaprak değişmeli (yoksa mevsim geçerken ağaç zıplar).
+
+`Tree_Oak`
+```
+a wide old oak tree with a thick gnarled trunk, four versions side by side with exactly the same trunk and branches: 1 spring with small pink-white blossoms and fresh light green leaves, 2 summer with dense deep green leaves, 3 autumn with thin orange, red and yellow leaves, 4 winter bare with snow on the branches. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Tree_Pine`
+```
+a tall dark pine tree, four versions side by side with exactly the same trunk and branches: 1 spring with small pink-white blossoms and fresh light green leaves, 2 summer with dense deep green leaves, 3 autumn with thin orange, red and yellow leaves, 4 winter bare with snow on the branches. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Tree_Birch`
+```
+a slender birch tree with a white peeling trunk, four versions side by side with exactly the same trunk and branches: 1 spring with small pink-white blossoms and fresh light green leaves, 2 summer with dense deep green leaves, 3 autumn with thin orange, red and yellow leaves, 4 winter bare with snow on the branches. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Tree_Willow`
+```
+a weeping willow leaning over water with long hanging branches, four versions side by side with exactly the same trunk and branches: 1 spring with small pink-white blossoms and fresh light green leaves, 2 summer with dense deep green leaves, 3 autumn with thin orange, red and yellow leaves, 4 winter bare with snow on the branches. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+
+### C. Ayna Gölü
+
+`Lake_Pier`
+```
+an old wooden fishing pier with rope-wrapped posts, a hanging lantern and a bucket of fish. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Lake_Boat`
+```
+a small worn wooden rowing boat with two oars, seen from five directions in one row. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Lake_Cabin`
+```
+a tiny fisherman cabin on stilts with a smoking chimney, nets and dried fish hanging outside, warm light in the window. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Lake_Plants`
+```
+a set of eight separate shore plants: reeds, cattails, lily pads with a white flower, wet mossy stones, driftwood. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Figure_Nadya`
+```
+an elderly cheerful fisherwoman with a yellow raincoat, wool hat, grey braid, holding a fishing rod, standing, front three-quarter view. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Fish_Forest` (sekiz su için aynı istem, türler değişir)
+```
+six different fish icons in a grid, each a separate side view facing right: a common silver carp, a green pike, a golden perch, a spotted trout, a fat brown catfish, a glowing pale blue moon carp with a crescent mark. high quality detailed pixel art game icons, crisp edges, dark outline, no text, flat solid #FF00FF magenta background
+```
+
+### D. Patronlar
+
+Her biri için önce tek duruş; beğenilince saldırı ve ölüm kareleri.
+
+`Boss_Whisperer`
+```
+a tall thin forest creature made of twisted roots and a deer skull, glowing amber eyes, moss and mushrooms on its shoulders, full body, menacing idle pose, front three-quarter view, twice the size of a human. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Boss_Siren`
+```
+a bloated female city zombie fused with broken loudspeakers and cables, screaming, red emergency light on her chest, full body, menacing idle pose, front three-quarter view, twice the size of a human. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Boss_Ember_Mother`
+```
+a burnt giant woman of cracked charcoal skin with glowing lava veins, burning hair, ash falling from her, full body, menacing idle pose, front three-quarter view, twice the size of a human. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Boss_Sand_Scorpion`
+```
+a truck-sized armored scorpion with rusted car parts grown into its shell, sand pouring off, full body, menacing idle pose, front three-quarter view, twice the size of a human. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Boss_Bog_Giant`
+```
+a hunched mud giant with tree trunks for arms, dripping green toxic water, tiny frogs on its back, full body, menacing idle pose, front three-quarter view, twice the size of a human. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Boss_Iron_Titan`
+```
+a four-legged military walker machine, riveted olive steel, four glowing reactors on its back, twin cannons, full body, menacing idle pose, front three-quarter view, twice the size of a human. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`Boss_Heart`
+```
+a general in a torn uniform fused with a huge pulsing root heart, icy crystals and roots growing from his body, full body, menacing idle pose, front three-quarter view, twice the size of a human. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+
+### E. Kamp binaları
+
+Her bina üç aşamada büyür: iskele, yarım, bitmiş.
+
+```
+BUILDING, three construction stages side by side at the same size: wooden scaffold, half built, finished with warm light inside, built from scrap wood, tarps and metal sheets. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
+```
+`BUILDING` yerine sırayla: a camp kitchen with a big pot, a river dock, a workshop with a forge, a field clinic tent with a white cross, a dog kennel, a radio tower, a small glass greenhouse, a tree house.
+
+### F. Videolar
+
+Beşi de 16:9, 1920×1080, 24 ya da 30 kare. İçinde yazı ve konuşma olmasın. Araç tek seferde 5-10 saniye üretiyorsa sahneleri ayrı ayrı üret; birleştirmeyi, küçültmeyi ve
+altyazıyı ben yaparım. Her istemin sonuna bunu ekle:
+
+```
+cinematic painted animation in the style of premium dark survival game trailers, consistent characters, volumetric light, film grain, slow deliberate camera, no text, no subtitles, no logos, no watermark
+```
+**Video 1: Açılış (45 sn)**
+
+1. sahne
+```
+Aerial shot over a dying grey forest at dusk, thin glowing amber roots spread under the soil like veins and the trees turn green one by one.
+```
+2. sahne
+```
+Inside a clean underground laboratory, a grey-bearded scientist in a white coat watches a glowing root heart beating inside a glass tank, hopeful smile.
+```
+3. sahne
+```
+A general in a dark uniform steps into the lab, red alarm lights turn on, the root heart turns from amber to blood red, the glass cracks.
+```
+4. sahne
+```
+A city street at night, people look up, glowing red roots break through the asphalt, power goes out block by block.
+```
+5. sahne
+```
+Morning mist in a quiet ruined forest, an old man with a lantern stops in front of a huge untouched tree, a human hand moves between its roots.
+```
+**Video 2: Yangının gerçeği (30 sn)**
+
+1. sahne
+```
+Flashback, desaturated colors: military trucks line up at the edge of a green forest at night, soldiers with flamethrowers wait in silence.
+```
+2. sahne
+```
+A female officer with short dark hair and a red armband lowers her weapon and shakes her head, her commander turns away from her.
+```
+3. sahne
+```
+The forest burns, birds fly out of the smoke, the old man with the lantern runs carrying a small girl.
+```
+4. sahne
+```
+The girl, now a grown doctor, looks at a burnt toy in her hand, ash falls like snow.
+```
+**Video 3: Son, İyileştir (40 sn)**
+
+1. sahne
+```
+Inside a frozen icebreaker ship, a hand touches the red root heart, amber light spreads from the fingers.
+```
+2. sahne
+```
+The ice on the harbor melts, roots grow over rusted cranes and bloom with white flowers.
+```
+3. sahne
+```
+Zombies in the ruined city stop walking, close their eyes and slowly turn into small trees.
+```
+4. sahne
+```
+The survivors' camp at sunrise in spring, children and dogs run between tents and glowing trees.
+```
+**Video 4: Son, Sustur (40 sn)**
+
+1. sahne
+```
+Inside a frozen icebreaker ship, the red root heart slows down, turns grey and stops.
+```
+2. sahne
+```
+Across the world glowing roots go dark one after another, zombies fall like puppets with cut strings, silence.
+```
+3. sahne
+```
+Snow falls on the quiet city, people open doors and step out for the first time.
+```
+4. sahne
+```
+The survivors' camp in winter night, one campfire, the old man looks at the huge tree, its first leaf falls.
+```
+**Video 5: Tanıtım (30 sn)**
+
+1. sahne
+```
+Four heroes stand back to back in a ruined street at night: a hooded swordsman, a masked gunslinger woman, an armored giant, a plague doctor, a horde surrounds them.
+```
+2. sahne
+```
+A calm moonlit lake, a man pulls a glowing fish out of the water, leaves fall around him.
+```
+3. sahne
+```
+A giant titan rises behind a burning city, the four heroes run towards it.
+```
+4. sahne
+```
+The camp grows through four seasons in one continuous time-lapse shot.
+```
+
+---
+
 ## 1. En zayıf: küçük çizilmiş 42 eşya simgesi
 
 Bunların aslı 23-41 piksel. Kodla büyütülüp keskinleştirildi, yine de 128-192 piksellik silah ve zırh simgelerinin yanında ayrıntısız kalıyor.

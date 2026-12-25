@@ -14,6 +14,7 @@ offline and ships in ten languages. Get the APK from Releases.*
 
 | Belge | İçerik |
 |---|---|
+| [Oyun planı](Documents/Game_Plan.md) | büyük yenileme: hikâye, oynanış, doğa, arayüz, performans, yapım sırası |
 | [Oyun rehberi](Documents/Game_Guide.md) | dünya, ilerleme, sezonlar, bütün eşyalar |
 | [Teknik rehber](Documents/Technical_Guide.md) | yapı, derleme, sürüm, sunucuya geçiş, hukuk |
 | [Çizim listesi](Documents/Art_List.md) | yenilenebilecek çizimler, dosya adları ve istemleri |
