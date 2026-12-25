@@ -401,7 +401,7 @@ mod tests {
     #[test]
     fn every_named_scene_exists() {
         let has = |n: &str| scripts().iter().any(|s| s.name == n);
-        for b in crate::boss::BOSSES {
+        for b in &crate::boss::BOSSES[..crate::boss::LORDS] {
             assert!(has(&format!("{}_giriş", b.id)) && has(&format!("{}_bitiş", b.id)), "{}", b.id);
         }
         for (name, _) in ALBUM {

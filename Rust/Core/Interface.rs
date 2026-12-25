@@ -14,8 +14,13 @@ const NEAR: f32 = 150.0;
 /// NPC ile işlem mesafesi: ekranda NPC'ye 300 px'ten dokununca konuşma açılır (GameView); açılan pencerede yapılan iş de
 /// o mesafeden yapılabilmeli (eskiden satın alma ve onarım geri çevriliyordu)
 pub(crate) const TALK_NEAR: f32 = 320.0;
-pub const DOCTOR_PRICE: u32 = 20;
-pub const MECHANIC_PRICE: u32 = 30;
+/// Hizmet bedelleri seviyeyle büyür (1. seviyede 12 ve 18, 50. seviyede 110 ve 165 altın)
+pub fn doctor_price(level: u32) -> u32 {
+    10 + 2 * level
+}
+pub fn mechanic_price(level: u32) -> u32 {
+    15 + 3 * level
+}
 
 pub(crate) fn item_json(id: &str) -> Value {
     match data::item_index(id) {
@@ -62,7 +67,7 @@ impl Game {
         self.near_caravan().is_some()
     }
 
-    /// Kamp doktoru: 20 altına canı doldurur, zehri temizler.
+    /// Kamp doktoru: canı doldurur, zehri temizler.
     pub(crate) fn npc_doctor(&mut self) -> Result<String, String> {
         if !self.near_npc(3) {
             return Err("Doktor sahra hastanesinde".into());
@@ -72,16 +77,17 @@ impl Game {
             return Err("Sağlığın yerinde".into());
         }
         let free = self.progress.camp.doctor_free();
-        if !free && self.progress.gold < DOCTOR_PRICE {
-            return Err(format!("{DOCTOR_PRICE} altın gerekli"));
+        let price = if free { 0 } else { doctor_price(self.progress.level) };
+        if self.progress.gold < price {
+            return Err(format!("{price} altın gerekli"));
         }
-        self.progress.gold -= if free { 0 } else { DOCTOR_PRICE };
+        self.progress.gold -= price;
         self.player.hp = max;
         self.player.poison_t = 0.0;
-        Ok(if free { "Doktor yaralarını sardı".into() } else { format!("Doktor yaralarını sardı (-{DOCTOR_PRICE} altın)") })
+        Ok(if free { "Doktor yaralarını sardı".into() } else { format!("Doktor yaralarını sardı (-{price} altın)") })
     }
 
-    /// Kamp tamircisi: 12 m içindeki araçları onarır ve yakıtı 100'e tamamlar (30 altın).
+    /// Kamp tamircisi: 12 m içindeki araçları onarır ve yakıtı 100'e tamamlar.
     /// Viktor'a araç parçalarını ver: parçalar düşülür; üretim süresi ve teslim (posta) sunucuda (zx_vehicle_order)
     fn vehicle_order(&mut self, k: usize) -> Result<String, String> {
         let (_, name, parts, mins) = *data::VEHICLE_BUILDS.get(k).ok_or("Araç yok")?;
@@ -168,10 +174,11 @@ impl Game {
         if near.is_empty() {
             return Err("Yakında tamir edilecek araç yok".into());
         }
-        if self.progress.gold < MECHANIC_PRICE {
-            return Err(format!("{MECHANIC_PRICE} altın gerekli"));
+        let price = mechanic_price(self.progress.level);
+        if self.progress.gold < price {
+            return Err(format!("{price} altın gerekli"));
         }
-        self.progress.gold -= MECHANIC_PRICE;
+        self.progress.gold -= price;
         for i in near.iter().copied() {
             let v = &mut self.vehicles[i];
             v.hp = data::VEHICLES[v.kind].hp;
@@ -191,7 +198,7 @@ impl Game {
             }
             v.wrecked = false;
         }
-        Ok(format!("{} araç onarıldı (-{MECHANIC_PRICE} altın)", near.len()))
+        Ok(format!("{} araç onarıldı (-{price} altın)", near.len()))
     }
 
     /// Kamp NPC'leri tüccarın çevresinde ~6 m içinde durur.
@@ -207,7 +214,7 @@ impl Game {
             .max(1.0) as u32
     }
 
-    fn sell_price(&self, item: usize) -> u32 {
+    pub(crate) fn sell_price(&self, item: usize) -> u32 {
         // V12.2: satış değerin %35'i (eşya satmak ana altın kaynağıydı)
         ((ITEMS[item].value as f32) * (0.35 + self.progress.trade_bonus())).floor() as u32
     }
@@ -457,8 +464,8 @@ impl Game {
                     json!({ "title": q.title, "goal": q.goal, "progress": prog.min(q.goal), "gold": q.gold, "xp": q.xp, "pass_xp": q.pass_xp,
                             "index": g.quests.main + 1, "total": data::MAIN_QUESTS.len() })
                 });
-                json!({ "main": main, "daily": quest_list(&g.quests.daily, data::DAILY_POOL), "weekly": quest_list(&g.quests.weekly, data::WEEKLY_POOL),
-                        "season": season_quest_list(&g.quests.season), "story": self.story_json() })
+                json!({ "main": main, "daily": quest_list(g.level, &g.quests.daily, data::DAILY_POOL), "weekly": quest_list(g.level, &g.quests.weekly, data::WEEKLY_POOL),
+                        "season": season_quest_list(g.level, &g.quests.season), "story": self.story_json() })
             }
             "pass" => {
                 let tier = g.pass_tier();
@@ -477,8 +484,8 @@ impl Game {
                         "tier": tier, "xp": g.pass.xp.saturating_sub(seasons::xp_for(sid, tier)), "xp_total": g.pass.xp,
                         "xp_per_tier": seasons::tier_xp(sid, tier + 1), "tiers": data::PASS_TIERS, "normal": g.pass.normal, "elite": g.pass.elite,
                         "gems": g.gems, "rewards": rewards,
-                        "daily": quest_list(&g.quests.daily, data::DAILY_POOL), "weekly": quest_list(&g.quests.weekly, data::WEEKLY_POOL),
-                        "season": season_quest_list(&g.quests.season) })
+                        "daily": quest_list(g.level, &g.quests.daily, data::DAILY_POOL), "weekly": quest_list(g.level, &g.quests.weekly, data::WEEKLY_POOL),
+                        "season": season_quest_list(g.level, &g.quests.season) })
             }
             "cosmetics" => {
                 let list: Vec<Value> = COSMETICS
@@ -1274,15 +1281,14 @@ impl Game {
         ((base as f32) * k).floor().max(1.0) as u32
     }
 
-    /// Onarım bedeli: değerinin dörtte biri × eksik can oranı (en az 1 altın).
-    /// Yarısıyken 25. seviyeden sonra onarım, satıştan kazanılanın hepsini götürüyor, oyuncu her seviyede yoksullaşıp
-    /// kırık silahla kalıyordu (94 saatlik denemede satış +47.379, onarım -48.474 altın).
+    /// Onarım bedeli: değerinin %45'i × eksik can oranı (en az 1 altın). Bir saatlik av satışının beşte birini geçmez
+    /// (Combat.rs an_hour_of_play_pays_its_way).
     pub(crate) fn repair_cost(item: usize, dur: u16) -> u32 {
         let missing = crate::inventory::DUR_FULL.saturating_sub(dur) as f32 / crate::inventory::DUR_FULL as f32;
         if missing <= 0.0 {
             return 0;
         }
-        ((ITEMS[item].value as f32) * 0.25 * missing).ceil().max(1.0) as u32
+        ((ITEMS[item].value as f32) * 0.45 * missing).ceil().max(1.0) as u32
     }
 
     /// Atölye kurulduysa onarım ucuzlar
@@ -1822,19 +1828,19 @@ fn reward_json(r: &str) -> Value {
 }
 
 /// Görev listesi görünümü (günlük / haftalık / sezon).
-fn season_quest_list(list: &[(String, u32, bool)]) -> Vec<Value> {
-    list.iter().filter_map(|(id, prog, done)| seasons::season_quest(id).map(|q| quest_json(q, *prog, *done))).collect()
+fn season_quest_list(level: u32, list: &[(String, u32, bool)]) -> Vec<Value> {
+    list.iter().filter_map(|(id, prog, done)| seasons::season_quest(id).map(|q| quest_json(level, q, *prog, *done))).collect()
 }
 
-fn quest_json(q: &data::QuestDef, prog: u32, done: bool) -> Value {
-    json!({ "id": q.id, "title": q.title, "goal": q.goal, "progress": prog.min(q.goal), "done": done, "gold": q.gold, "xp": q.xp, "pass_xp": q.pass_xp })
+fn quest_json(level: u32, q: &data::QuestDef, prog: u32, done: bool) -> Value {
+    json!({ "id": q.id, "title": q.title, "goal": q.goal, "progress": prog.min(q.goal), "done": done, "gold": progress::quest_gold(level, q.gold), "xp": q.xp, "pass_xp": q.pass_xp })
 }
 
-fn quest_list(list: &[(String, u32, bool)], pool: &[data::QuestDef]) -> Vec<Value> {
+fn quest_list(level: u32, list: &[(String, u32, bool)], pool: &[data::QuestDef]) -> Vec<Value> {
     list.iter()
         .filter_map(|(id, prog, done)| {
             let q = pool.iter().find(|q| q.id == id)?;
-            Some(quest_json(q, *prog, *done))
+            Some(quest_json(level, q, *prog, *done))
         })
         .collect()
 }

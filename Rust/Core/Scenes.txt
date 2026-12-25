@@ -316,7 +316,7 @@ sahne giant_giriş
 0.2  karart 0 0.8
 0.8  söz Büyücü Aldric 2.6 O benim ilk denemem. Ona dikkatli davran.
 3.0  kişi patron patron:giant sink 0 0 0
-3.0  kamera sink 0 -0.6 8 2.6
+3.0  kamera sink 0 -1.2 9 2.6
 3.0  sars 13
 3.2  ses boss 0.9 0.6
 3.6  söz Bataklık Devi 2.4 …soğuk…
@@ -448,7 +448,7 @@ sahne varga_giriş
 0.8  sars 12
 0.8  efekt shockwave ship 0 0 420
 1.0  kişi patron patron:varga ship 0 0 0
-1.0  kamera ship 0 -0.6 7.5 3
+1.0  kamera ship 0 -1.5 9 3
 2.0  söz General Varga 3.0 Ormanı yaktım, büyüdü. Şehri kapattım, yürüdü.
 5.4  söz General Varga 2.6 Bu kez onun içinden konuşuyorum: DİZ ÇÖK.
 8.4  karart 1 0.4

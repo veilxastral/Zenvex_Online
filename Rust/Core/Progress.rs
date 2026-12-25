@@ -27,6 +27,12 @@ pub fn xp_level_factor(player: u32, creature: u32, boss: bool) -> f32 {
     }
 }
 
+/// Günlük, haftalık ve sezon görevinin altını seviyeyle büyür: 1. seviyede 0,63, 50. seviyede 2,1 kat.
+/// Kamp, köpek ve onarım giderleri de öyle büyüdüğü için görev her seviyede kazancın üçte biri kadar kalır
+pub fn quest_gold(level: u32, base: u32) -> u32 {
+    (base as f32 * (0.6 + 0.03 * level.min(50) as f32) / 10.0).round() as u32 * 10
+}
+
 /// Seviye için gereken XP. İlk 8 seviye hızlı (öğretici), sonra dikleşir (V12.2: eskiden 40. seviye ~120 öldürmeydi,
 /// şimdi ~1.000): 50·l^1,6 × (1 + ((l − 8) / 7)^1,5). Sv 10 ≈ 2,1 bin, Sv 20 ≈ 19,6 bin, Sv 30 ≈ 76 bin, Sv 49 ≈ 386 bin.
 pub fn xp_to_next(level: u32) -> u32 {
@@ -1062,7 +1068,7 @@ impl Progress {
                 if *prog >= q.goal {
                     *claimed = true;
                     left -= 1;
-                    gold = gold.saturating_add(q.gold);
+                    gold = gold.saturating_add(quest_gold(level, q.gold));
                     pass_xp += q.pass_xp;
                     done.push(q.title.to_string());
                     bonus_xp += q.xp;

@@ -1271,14 +1271,15 @@ private fun DeepScreen(close: () -> Unit) {
         if (!r.ok || !quiet) Toaster.show(r.msg, r.ok)
         if (r.ok) close() else tick++
     }
-    if (run == null) { DeepDoor(d, close) { act("enter", it, true) }; return }
+    if (run == null) { DeepDoor(d, close, { act("raid", quiet = true) }) { act("enter", it, true) }; return }
+    val raid = run.optBoolean("raid")
     val offer = run.optJSONArray("offer").objs()
     val gifts = run.optJSONArray("gifts").objs()
     Dim {
         PxPanel(Modifier.width(620.dp), pad = 14.dp) {
             if (offer.isNotEmpty()) {
                 PT("Kök Sana Bir Şey Veriyor", 24.sp, Px.Clan, Modifier.align(Alignment.CenterHorizontally), outline = true, fit = true)
-                PT("Birini seç, kat bitene kadar seninle kalır.", 13.sp, Px.Sub, Modifier.align(Alignment.CenterHorizontally))
+                PT(if (raid) "Birini seç, Titan düşene kadar seninle kalır." else "Birini seç, kat bitene kadar seninle kalır.", 13.sp, Px.Sub, Modifier.align(Alignment.CenterHorizontally))
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     offer.forEachIndexed { i, g ->
@@ -1292,19 +1293,20 @@ private fun DeepScreen(close: () -> Unit) {
                 }
             } else {
                 val won = run.optBoolean("won"); val floor = run.optInt("floor")
-                PT(if (won) "$floor. Kat Temizlendi" else "Kök Seni Geri Verdi", 28.sp, if (won) Px.Name else Px.Hard, Modifier.align(Alignment.CenterHorizontally), outline = true, fit = true)
-                val s = run.optInt("time")
-                PT("Süre ${s / 60}:${(s % 60).toString().padStart(2, '0')} · En derin kat ${d.optInt("best")}", 13.sp, Px.Sub, Modifier.align(Alignment.CenterHorizontally))
+                PT(if (won && raid) "Kadim Titan Sustu" else if (won) "$floor. Kat Temizlendi" else "Kök Seni Geri Verdi", 28.sp, if (won) Px.Name else Px.Hard, Modifier.align(Alignment.CenterHorizontally), outline = true, fit = true)
+                val s = run.optInt("time"); val minute = s / 60; val second = (s % 60).toString().padStart(2, '0')
+                PT(if (raid) "Süre $minute:$second · Zafer ${d.optJSONObject("raid")?.optInt("wins") ?: 0}" else "Süre $minute:$second · En derin kat ${d.optInt("best")}", 13.sp, Px.Sub, Modifier.align(Alignment.CenterHorizontally))
                 Spacer(Modifier.height(10.dp))
                 val gain = run.optJSONArray("gain")
-                if ((gain?.length() ?: 0) == 0) PT("Bir odayı bile geçemedin. Kural ve armağanlara göre silahını değiştirmeyi dene.", 13.sp, Px.Text, maxLines = 2)
+                if ((gain?.length() ?: 0) == 0) PT(if (raid) "Titan ayakta kaldı. İstediğin kadar yeniden deneyebilirsin, haftanın ödülü seni bekler." else "Bir odayı bile geçemedin. Kural ve armağanlara göre silahını değiştirmeyi dene.", 13.sp, Px.Text, maxLines = 2)
                 for (k in 0 until (gain?.length() ?: 0)) PT(gain!!.getString(k), 16.sp, Px.Clan, Modifier.align(Alignment.CenterHorizontally))
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (won) {
                         PxButton("Yukarı Çık", Modifier.weight(1f), Px.Dark, icon = "exit") { act("leave") }
-                        PxButton("${floor + 1}. Kata İn", Modifier.weight(1.3f), Px.Green, icon = "play") { act("next", quiet = true) }
-                    } else PxButton("Ağacın Dibinde Uyan", Modifier.fillMaxWidth(), Px.Green, icon = "respawn") { GameSession.cmd("respawn"); close() }
+                        if (!raid) PxButton("${floor + 1}. Kata İn", Modifier.weight(1.3f), Px.Green, icon = "play") { act("next", quiet = true) }
+                    } else if (!run.optBoolean("dead")) PxButton("Yukarı Çık", Modifier.fillMaxWidth(), Px.Green, icon = "exit") { act("leave") }
+                    else PxButton("Ağacın Dibinde Uyan", Modifier.fillMaxWidth(), Px.Green, icon = "respawn") { GameSession.cmd("respawn"); close() }
                 }
             }
             if (gifts.isNotEmpty()) {
@@ -1320,7 +1322,7 @@ private fun DeepScreen(close: () -> Unit) {
 
 /** İniş kapısı: haftanın kuralları ve kat seçimi */
 @Composable
-private fun DeepDoor(d: JSONObject, close: () -> Unit, enter: (Int) -> Unit) {
+private fun DeepDoor(d: JSONObject, close: () -> Unit, raid: () -> Unit, enter: (Int) -> Unit) {
     val best = d.optInt("best")
     var floor by remember { mutableIntStateOf(best + 1) }
     PxDialog("Derin Kök", close, 700.dp) {
@@ -1351,6 +1353,22 @@ private fun DeepDoor(d: JSONObject, close: () -> Unit, enter: (Int) -> Unit) {
                 PT("En derin $best · Bu hafta ${d.optInt("week_best")}", 12.sp, Px.Sub)
                 Spacer(Modifier.height(8.dp))
                 PxButton("İn", Modifier.fillMaxWidth(), Px.Green, icon = "play", height = 52.dp, size = 18.sp) { enter(floor) }
+            }
+        }
+        // hikâye bitince: haftalık Titan Baskını
+        d.optJSONObject("raid")?.let { r ->
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth().pxPanel(Px.PanelDark).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    PT("Titan Baskını", 15.sp, Px.Clan)
+                    PT(when {
+                        !r.optBoolean("open") -> "Hikâyeyi bitirince açılır."
+                        r.optBoolean("done") -> "Bu haftanın ödülünü aldın. Yeniden inersen 300 altın kazanırsın."
+                        else -> "Kamptaki bütün kahramanlar seninle iner. Haftada bir büyük ödül verir."
+                    }, 12.sp, Px.Text, maxLines = 2)
+                }
+                Spacer(Modifier.width(10.dp))
+                PxButton("Baskına Git", Modifier.width(170.dp), Px.Orange, icon = "play", height = 48.dp, enabled = r.optBoolean("open")) { raid() }
             }
         }
         if (d.optInt("runs") >= d.optInt("full")) PT("Bugün ${d.optInt("full")} kattan sonra kazanç yarıya iner.", 12.sp, Px.Sub)

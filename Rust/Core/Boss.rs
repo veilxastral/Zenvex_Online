@@ -122,7 +122,20 @@ pub const BOSSES: &[Boss] = &[
         ],
         loot: &[("titan_shard", 4), ("ice_shard", 6), ("medkit", 5)],
     },
+    // Titan Baskını'nın patronu: haritada uyanmaz, Derin Kök'ten inilir (gövdesi Titan'ın kendi çizimi)
+    Boss {
+        id: "elder", name: "Kadim Titan", body: "", level: 50, hp: 2.2, speed: 1.8, keep: 3.0, place: "", color: 0xFFE0A0FF, scale: 1.0,
+        moves: [
+            &[Burst(4.0), Lane(3, 13.0, 1.8, 0.5), Rain(5, 1.7, 3.6, After::Toxic), Call("wolf", 3)],
+            &[Ring(3.0, 6.6), Charge(11.0, 2.6), Rain(7, 1.7, 4.2, After::Fire), Shell, Lane(5, 13.0, 1.6, 0.42)],
+            &[Ring(2.8, 5.2), Ring(4.8, 9.0), Hide(2.8), Rain(9, 1.7, 4.8, After::Ice), Burst(4.6), Charge(12.0, 2.8)],
+        ],
+        loot: &[],
+    },
 ];
+
+/// Dünyada bir yeri olan patronlar; sondaki baskın patronu sayılmaz
+pub const LORDS: usize = 7;
 
 pub fn boss_index(id: &str) -> Option<usize> {
     BOSSES.iter().position(|b| b.id == id)
@@ -183,7 +196,7 @@ impl Game {
             return;
         }
         let (px, py) = (self.player.x, self.player.y);
-        let Some(i) = BOSSES.iter().position(|b| {
+        let Some(i) = BOSSES[..LORDS].iter().position(|b| {
             let (x, y) = world::landmark(b.place).pos();
             (px - x).hyp(py - y) < m(WAKE)
         }) else {
@@ -207,7 +220,8 @@ impl Game {
 
     pub(crate) fn spawn_boss_at(&mut self, i: usize, x: f32, y: f32, level: u32) {
         let b = &BOSSES[i];
-        let Some(s) = data::SPECIES.iter().position(|s| s.id == b.body) else { return };
+        // gövdesi yazılmayan patron Titan'ın çizimini taşır
+        let body = data::SPECIES.iter().position(|s| s.id == b.body);
         // geldiği yeri açar: ağaç ve kayalar devrilir
         for st in self.world.statics.iter_mut().filter(|st| !st.broken && matches!(st.kind, Kind::Tree | Kind::Rock)) {
             if (st.x - x).hyp(st.y - y) < m(9.0) {
@@ -216,8 +230,8 @@ impl Game {
             }
         }
         self.zombies.retain(|z| z.boss || (z.x - x).hyp(z.y - y) > m(12.0));
-        let mut z = self.make_zombie(ZKind::Tank, level, x, y);
-        z.species = s as u8 + 1;
+        let mut z = self.make_zombie(if body.is_some() { ZKind::Tank } else { ZKind::Titan }, level, x, y);
+        z.species = body.map_or(0, |s| s as u8 + 1);
         z.lord = i as u8 + 1;
         z.boss = true;
         let walker = &ZOMBIES[ZKind::Walker as usize];
@@ -453,7 +467,7 @@ mod tests {
 
     #[test]
     fn every_boss_is_complete() {
-        for b in BOSSES {
+        for b in &BOSSES[..LORDS] {
             assert!(data::SPECIES.iter().any(|s| s.id == b.body), "{}: gövde yok", b.id);
             assert!(world::LANDMARKS.iter().any(|l| l.id == b.place), "{}: yer yok", b.id);
             for &(id, _) in b.loot {
@@ -477,7 +491,7 @@ mod tests {
             }).count()
         };
         let mut bad = Vec::new();
-        for (i, b) in BOSSES.iter().enumerate() {
+        for (i, b) in BOSSES[..LORDS].iter().enumerate() {
             let mut g = Game::new(7, crate::Progress::default(), 1);
             g.spawn_boss(i);
             let l = world::landmark(b.place);
@@ -499,7 +513,7 @@ mod tests {
     /// Patron her aşamada bütün hareketlerini oynar; ölünce görev olayı ve ganimet gelir
     #[test]
     fn every_boss_can_be_fought_to_the_end() {
-        for i in 0..BOSSES.len() {
+        for i in 0..LORDS {
             let mut g = Game::new(11, crate::Progress::default(), 1);
             let (x, y) = world::landmark(BOSSES[i].place).pos();
             (g.player.x, g.player.y) = (x + m(3.0), y);

@@ -682,15 +682,18 @@ impl Game {
             }
             return;
         }
+        let weak = self.raid_weak();
         let z = &mut self.zombies[i];
         if z.state == ZState::Dead {
             return;
         }
+        let weak = if z.lord > 0 { weak } else { 1.0 };
         // yerin altındaki patrona vurulmaz
         if z.hidden > 0.0 {
             return;
         }
         // destekçinin kalkanı hasarın üçte ikisini tutar; ağır vuruş kalkanı kırar
+        let dmg = dmg * weak;
         let dmg = if z.guard_t > 0.0 && by_player {
             if stun {
                 z.guard_t = 0.0;
@@ -2249,6 +2252,58 @@ mod tests {
         let (light, heavy) = (strike(false), strike(true));
         assert!(light > 0.0, "{light}");
         assert!(heavy > light * 1.6, "{light} {heavy}");
+    }
+
+    /// Bir saatlik av (220 ölü, 10 sandık): çantaya giren her şey tüccara satılırsa kazanılan altın ve aynı saatin onarım bedeli
+    fn hour(level: u32, at: (f32, f32), gear: [&str; 5]) -> (u32, u32) {
+        let mut p = Progress { level, ..Default::default() };
+        [p.eq.weapon, p.eq.helmet, p.eq.jacket, p.eq.pants, p.eq.boots] = gear.map(String::from);
+        let mut g = Game::new(11, p, 1);
+        let (x, y) = (at.0 * crate::world::TILE, at.1 * crate::world::TILE);
+        let zone = g.world.zone(x, y);
+        g.drops.clear();
+        let (power, rate) = (g.weapon().damage * 1.6, g.weapon().pierce.max(1) as f32);
+        let mut swings = 0.0;
+        for k in 0..220u32 {
+            let spawns = zone.spawns();
+            let total: u32 = spawns.iter().map(|s| s.1).sum();
+            let mut r = k * 7919 % total;
+            let kind = spawns.iter().find(|s| if r < s.1 { true } else { r -= s.1; false }).unwrap().0;
+            let z = g.make_zombie(kind, level, x, y);
+            swings += (z.hp / power).ceil() / rate.min(1.5);
+            g.kill_rewards(z);
+        }
+        for _ in 0..10 {
+            g.crate_loot(x, y, zone, false);
+        }
+        let sale: u32 = g.drops.iter().map(|d| g.sell_price(d.item as usize) * d.count).sum();
+        let worn = |hits: f32, id: &str| Game::repair_cost(crate::data::item_index(id).unwrap(), 1000u16.saturating_sub(hits as u16));
+        // zırha bu saatte ortalama 180 darbe gelir
+        let repair = worn(swings, gear[0]) + gear[1..].iter().map(|id| worn(180.0, id)).sum::<u32>();
+        (sale, repair)
+    }
+
+    #[test]
+    fn an_hour_of_play_pays_its_way() {
+        let rows = [
+            (6, (170.0, 250.0), ["w_bat", "helm_basic", "jacket_basic", "pants_basic", "boots_basic"]),
+            (18, (200.0, 70.0), ["w_handaxe", "helm_police", "jacket_police", "pants_police", "boots_police"]),
+            (32, (280.0, 460.0), ["w_katana", "helm_military", "jacket_military", "pants_military", "boots_military"]),
+            (47, (490.0, 490.0), ["w_katana", "helm_titan", "jacket_titan", "pants_titan", "boots_titan"]),
+        ];
+        // plandaki saatlik kazanç; günde bir buçuk saat oynayanın günlük, haftalık ve sezon görevleri de içinde
+        let aim = [1900.0, 4000.0, 5300.0, 8000.0];
+        let quests = |level: u32| (3 * crate::progress::quest_gold(level, 140)) as f32 / 1.5
+            + crate::data::WEEKLY_POOL.iter().map(|q| crate::progress::quest_gold(level, q.gold)).sum::<u32>() as f32 / 10.5
+            + (7 * crate::progress::quest_gold(level, 3000)) as f32 / 45.0;
+        let out: Vec<_> = rows.iter().zip(aim).map(|((level, at, gear), aim)| {
+            let (sale, repair) = hour(*level, *at, *gear);
+            (*level, sale, repair, quests(*level) as u32, (sale as f32 + quests(*level)) / aim, repair as f32 / sale as f32)
+        }).collect();
+        for r in &out {
+            assert!((0.75..1.25).contains(&r.4), "kazanç hedeften uzak: {out:?}");
+            assert!(r.5 < 0.25, "onarım satışı yutuyor: {out:?}");
+        }
     }
 
     #[test]

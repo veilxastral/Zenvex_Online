@@ -1183,10 +1183,10 @@ impl Game {
                         opts.push(("camp".into(), "Kampı Büyüt".into()));
                         opts.push(("dailies".into(), "Günlük Görevler".into()));
                     }
-                    N_DOCTOR => opts.push(("heal".into(), if self.progress.camp.doctor_free() { "Tedavi Ol".into() } else { format!("Tedavi Ol ({} Altın)", crate::ui::DOCTOR_PRICE) })),
+                    N_DOCTOR => opts.push(("heal".into(), if self.progress.camp.doctor_free() { "Tedavi Ol".into() } else { format!("Tedavi Ol ({} Altın)", crate::ui::doctor_price(self.progress.level)) })),
                     N_MECHANIC => {
                         opts.push(("garage".into(), "Araç Üret".into()));
-                        opts.push(("repair".into(), format!("Aracımı Onar ({} Altın)", crate::ui::MECHANIC_PRICE)));
+                        opts.push(("repair".into(), format!("Aracımı Onar ({} Altın)", crate::ui::mechanic_price(self.progress.level))));
                     }
                     N_TRAINER => opts.push(("dog".into(), if self.progress.dog_owned { "Köpeğimi Geliştir".into() } else { "Köpek Sahiplen".into() })),
                     N_WIZARD => {

@@ -563,7 +563,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         var fpsN = 0
         while (running) {
             val now = SystemClock.elapsedRealtimeNanos()
-            val dt = ((now - last) / 1e9f).coerceIn(0f, 0.05f)
+            // çok yavaş cihazda oyun ağır çekime düşmesin: kare gecikse de dünya gerçek süreyle ilerler
+            val dt = ((now - last) / 1e9f).coerceIn(0f, 0.25f)
             last = now
             time += dt
             fpsAcc += dt; fpsN++
@@ -629,7 +630,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 }
                 inputArr[5] = if (atkStick.active && inputArr[4] == 0f && !angler.active) 1f else 0f
                 charge = if (inputArr[5] > 0f) min(1f, charge + sdt / 0.4f) else 0f
-                Native.step(h, sdt, inputArr)
+                val parts = kotlin.math.ceil(sdt / 0.05f).toInt().coerceAtLeast(1)
+                repeat(parts) { Native.step(h, sdt / parts, inputArr) }
                 Session.simTime += sdt
             }
             Native.hud(h, hud)
@@ -1529,7 +1531,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             stroke.color = alphaC(if (full) 0xFFFFE04A.toInt() else Color.WHITE, 0.3f + 0.55f * charge); stroke.strokeWidth = (if (full) 3.4f else 2f) * scale
             c.drawOval(sx - r, sy - r * 0.5f, sx + r, sy + r * 0.5f, stroke)
         }
-        if (who == -1f && hud[Native.DEAD] < 0.5f) {
+        if (who == -1f && hud[Native.DEAD] < 0.5f && !cinema.on) {
             val tier = AuraFx.tierOf(hud[Native.LEVEL].toInt(), hud[Native.CHAR_LEVEL].toInt())
             if (tier >= 0) drawAura(c, sx, sy, tier)
         }

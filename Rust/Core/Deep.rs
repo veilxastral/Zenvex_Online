@@ -77,6 +77,9 @@ const GIFTS: [(&str, &str); 13] = [
     ("Hasat", "Her ölü canının %2'sini geri verir"),
     ("Kök Kalbi", "Azami can +%15"),
 ];
+/// Titan Baskını: süre sınırı ve kahramanların yardım aralığı (sn)
+const RAID_TIME: f32 = 480.0;
+const AID_EVERY: f32 = 13.0;
 const BREATH: u8 = 4;
 /// "Kıt Şifa" kuralı
 pub(crate) const SCARCE: u8 = 4;
@@ -90,6 +93,9 @@ pub struct Deep {
     pub week_best: u32,
     pub day: u32,
     pub day_runs: u32,
+    /// Titan Baskını'nın ödülünün alındığı son hafta ve toplam zafer
+    pub raid_week: i64,
+    pub raids: u32,
     /// süren inişin armağanları ve kuralları: yalnız çalışırken durur
     #[serde(skip)]
     pub gifts: Vec<u8>,
@@ -107,6 +113,12 @@ pub struct Run {
     wait: f32,
     offer: Vec<u8>,
     time: f32,
+    /// Titan Baskını: tek arena; kamptaki öbür kahramanlar sırayla yardım eder
+    raid: bool,
+    aid: f32,
+    helper: usize,
+    /// Kael'in açtığı yara: bu süre boyunca Titan üçte bir fazla hasar alır
+    weak: f32,
     back: (f32, f32),
     /// bitti: kazanıldı mı, kazanç satırları
     end: Option<(bool, Vec<String>)>,
@@ -214,6 +226,7 @@ impl Game {
     pub(crate) fn deep_command(&mut self, act: &str, n: u32) -> Result<String, String> {
         match act {
             "enter" => self.deep_enter(n),
+            "raid" => self.raid_enter(),
             "gift" => self.deep_gift(n as u8),
             "next" => {
                 let floor = self.deep.as_ref().map_or(1, |r| r.floor + u32::from(matches!(r.end, Some((true, _)))));
@@ -244,10 +257,77 @@ impl Game {
         d.gifts.clear();
         d.rules = week_rules(week).to_vec();
         let back = (self.player.x, self.player.y);
-        self.deep = Some(Run { floor, room: 0, cave: 0, layout: 0, wave: 0, wait: 0.0, offer: Vec::new(), time: 0.0, back, end: None });
+        self.deep = Some(Run { floor, room: 0, cave: 0, layout: 0, wave: 0, wait: 0.0, offer: Vec::new(), time: 0.0, raid: false, aid: 0.0, helper: 0, weak: 0.0, back, end: None });
         self.player.hp = self.progress.max_hp();
         self.deep_room();
         Ok(format!("Derin Kök, {floor}. kat"))
+    }
+
+    /// Hikâye bitince açılır; her hafta ilk zafer ödül verir, sonrası yalnız deneme
+    fn raid_open(&self) -> bool {
+        self.progress.story.main >= crate::story::MAIN.len()
+    }
+
+    fn raid_enter(&mut self) -> Result<String, String> {
+        if !self.raid_open() {
+            return Err("Titan Baskını hikâye bitince açılır".into());
+        }
+        self.deep_enter(1)?;
+        self.progress.deep.rules.clear();
+        let me = self.progress.character.min(3);
+        if let Some(run) = self.deep.as_mut() {
+            (run.raid, run.room, run.layout, run.aid, run.helper) = (true, ROOMS - 1, 0, AID_EVERY, me);
+        }
+        self.zombies.clear();
+        self.deep_offer();
+        self.raise_camp();
+        Ok("Titan Baskını".into())
+    }
+
+    /// Kamptaki kahramanlar (sen dışında) sırayla el uzatır; herkesin yardımı kendi huyudur
+    fn raid_aid(&mut self, dt: f32) {
+        let me = self.progress.character.min(3);
+        let max_hp = self.progress.max_hp();
+        let Some(run) = self.deep.as_mut().filter(|r| r.raid && r.room == ROOMS) else { return };
+        run.weak = (run.weak - dt).max(0.0);
+        run.aid -= dt;
+        if run.aid > 0.0 {
+            return;
+        }
+        run.aid = AID_EVERY;
+        let Some(i) = (1..4).map(|k| (run.helper + k) % 4).find(|&i| i != me && self.progress.unlocked[i]) else { return };
+        run.helper = i;
+        let Some(zi) = self.zombies.iter().position(|z| z.lord > 0 && z.state != ZState::Dead && z.hidden <= 0.0) else { return };
+        let (zx, zy, full) = (self.zombies[zi].x, self.zombies[zi].y, self.zombies[zi].max_hp);
+        let (px, py) = (self.player.x, self.player.y);
+        match i {
+            0 => {
+                run.weak = 6.0;
+                self.events.push(Event::Slam { x: zx, y: zy, r: m(2.6) });
+                self.msg("Kael gölgeden vurdu: Titan'ın zırhı 6 saniye açık!");
+            }
+            1 => {
+                self.events.push(Event::Slam { x: zx, y: zy, r: m(3.4) });
+                self.msg("Lyra ok yağdırdı!");
+                self.hurt_zombie(zi, full * 0.025, true, 0.0, 0.0, false, false);
+            }
+            2 => {
+                (self.player.shield, self.player.shield_t) = (max_hp * 0.35, 8.0);
+                self.events.push(Event::Sound { name: "shield", volume: 0.9, pitch: 1.0 });
+                self.msg("Vex önüne geçti: 8 saniye kalkanın var.");
+            }
+            _ => {
+                self.player.hp = (self.player.hp + max_hp * 0.25).min(max_hp);
+                self.player.poison_t = 0.0;
+                self.events.push(Event::Slip { x: px, y: py });
+                self.msg("Morvath yaralarını kapattı.");
+            }
+        }
+    }
+
+    /// Titan'ın açık yarası: vuruşlar üçte bir artar
+    pub(crate) fn raid_weak(&self) -> f32 {
+        if self.deep.as_ref().is_some_and(|r| r.weak > 0.0) { 1.35 } else { 1.0 }
     }
 
     pub(crate) fn deep_leave(&mut self) {
@@ -287,7 +367,7 @@ impl Game {
         self.player.dir = 2;
         self.events.push(Event::Sound { name: "teleport", volume: 0.8, pitch: 0.8 });
         let Some(run) = &self.deep else { return };
-        let title = if run.room == ROOMS { format!("{}. Kat · Patron", run.floor) } else { format!("{}. Kat · Oda {}/{ROOMS}", run.floor, run.room + 1) };
+        let title = if run.raid { "Titan Baskını".to_string() } else if run.room == ROOMS { format!("{}. Kat · Patron", run.floor) } else { format!("{}. Kat · Oda {}/{ROOMS}", run.floor, run.room + 1) };
         self.events.push(Event::ZoneEnter { name: format!("{title} · {}", CAVES[cave].name), lo: self.deep_level(), hi: self.deep_level(), safe: false });
     }
 
@@ -310,7 +390,7 @@ impl Game {
     }
 
     fn deep_level(&self) -> u32 {
-        self.deep.as_ref().map_or(1, |r| 10 + r.floor * 2)
+        self.deep.as_ref().map_or(1, |r| if r.raid { self.progress.level.clamp(46, 60) } else { 10 + r.floor * 2 })
     }
 
     /// Duvarın dışına itilen (ya da itilmek üzere olan) içeride kalır
@@ -390,11 +470,18 @@ impl Game {
             return;
         }
         run.time += dt;
-        let cave = run.cave;
+        let (cave, late) = (run.cave, run.raid && run.time > RAID_TIME);
+        if late {
+            self.msg("Kökler kapanıyor, Titan yeniden uykuya daldı.");
+            self.deep_finish(false);
+            return;
+        }
+        self.raid_aid(dt);
         Self::deep_hold(cave, &mut self.player.x, &mut self.player.y);
         for z in &mut self.zombies {
             Self::deep_hold(cave, &mut z.x, &mut z.y);
         }
+        let Some(run) = self.deep.as_mut() else { return };
         if !run.offer.is_empty() || self.zombies.iter().any(|z| z.state != ZState::Dead) {
             return;
         }
@@ -403,7 +490,7 @@ impl Game {
             return;
         }
         run.wait = 1.2;
-        let (room, wave, floor) = (run.room, run.wave, run.floor);
+        let (room, wave, floor, raid) = (run.room, run.wave, run.floor, run.raid);
         run.wave += 1;
         if room == ROOMS {
             if wave > 0 {
@@ -412,8 +499,12 @@ impl Game {
             }
             let (x, y) = centre(cave);
             let level = self.deep_level();
+            if raid {
+                self.spawn_boss_at(crate::boss::LORDS, x + 4.0 * TILE, y, level);
+                return;
+            }
             let hard = 1.05f32.powi(floor.saturating_sub(20) as i32) * if self.deep_rule(5) { 1.3 } else { 1.0 };
-            self.spawn_boss_at((week_of(self.utc) + floor as i64).rem_euclid(BOSSES.len() as i64) as usize, x + 4.0 * TILE, y, level);
+            self.spawn_boss_at((week_of(self.utc) + floor as i64).rem_euclid(crate::boss::LORDS as i64) as usize, x + 4.0 * TILE, y, level);
             if let Some(z) = self.zombies.last_mut() {
                 // iniş kısa olsun diye patronun canı dünyadakinin yarısıdır
                 z.hp *= 0.5 * hard;
@@ -422,19 +513,57 @@ impl Game {
         } else if wave < if floor >= 10 { 3 } else { 2 } {
             self.deep_wave();
         } else {
-            let mut offer = Vec::new();
-            while offer.len() < 3 {
-                let g = self.rng.below(GIFTS.len() as u32) as u8;
-                if !offer.contains(&g) {
-                    offer.push(g);
-                }
-            }
             self.player.stamina = self.progress.max_stamina();
             self.deep_sweep();
-            if let Some(run) = self.deep.as_mut() {
-                run.offer = offer;
+            self.deep_offer();
+        }
+    }
+
+    fn deep_offer(&mut self) {
+        let mut offer = Vec::new();
+        while offer.len() < 3 {
+            let g = self.rng.below(GIFTS.len() as u32) as u8;
+            if !offer.contains(&g) {
+                offer.push(g);
             }
-            self.events.push(Event::Sound { name: "spirit", volume: 0.7, pitch: 1.0 });
+        }
+        if let Some(run) = self.deep.as_mut() {
+            run.offer = offer;
+        }
+        self.events.push(Event::Sound { name: "spirit", volume: 0.7, pitch: 1.0 });
+    }
+
+    /// Haftanın ilk zaferi kampı doyurur; sonrakiler yalnız altın verir
+    fn raid_finish(&mut self, won: bool) {
+        let mut lines = Vec::new();
+        if won {
+            let week = week_of(self.utc);
+            let first = self.progress.deep.raid_week != week;
+            self.progress.deep.raid_week = week;
+            self.progress.deep.raids += 1;
+            let gold = if first { 1500 } else { 300 };
+            self.earn_gold(gold);
+            lines.push(format!("+{gold} altın"));
+            if first {
+                let (x, y) = (self.player.x, self.player.y);
+                let xp = (15 + self.progress.level * 3) * 40;
+                self.give_xp(x, y, xp);
+                self.progress.gems += 40;
+                self.progress.inv.add_id("titan_shard", 6);
+                self.progress.pass.xp += 800;
+                lines.extend([format!("+{xp} XP"), "+40 elmas".into(), "+6 Titan Parçası".into()]);
+                for i in (0..4).filter(|&i| self.progress.unlocked[i]).collect::<Vec<_>>() {
+                    self.hero_gain(i, 2);
+                }
+                lines.push("Bütün kahramanlar +2 gelişim".into());
+            }
+            if !self.progress.cosmetics.iter().any(|c| c == "tag_raid") {
+                self.progress.cosmetics.push("tag_raid".into());
+                lines.push(format!("Unvan: {}", data::COSMETICS.iter().find(|c| c.id == "tag_raid").map_or("", |c| c.name)));
+            }
+        }
+        if let Some(run) = self.deep.as_mut() {
+            run.end = Some((won, lines));
         }
     }
 
@@ -455,6 +584,10 @@ impl Game {
     fn deep_finish(&mut self, won: bool) {
         if won {
             self.deep_sweep();
+        }
+        if self.deep.as_ref().is_some_and(|r| r.raid) {
+            self.raid_finish(won);
+            return;
         }
         let level = self.deep_level();
         let day = self.day_index;
@@ -519,10 +652,11 @@ impl Game {
             "rules": week_rules(week).iter().map(|&r| json!({ "name": RULES[r as usize].0, "text": RULES[r as usize].1 })).collect::<Vec<_>>(),
             "days": (WEEK - (self.utc as i64 + 3 * 86_400).rem_euclid(WEEK)) / 86_400 + 1,
             "full": FULL_PAY, "runs": if d.day == self.day_index { d.day_runs } else { 0 },
-            "boss": (1..=d.best + 1).map(|f| BOSSES[(week + f as i64).rem_euclid(BOSSES.len() as i64) as usize].name).collect::<Vec<_>>(),
+            "boss": (1..=d.best + 1).map(|f| BOSSES[(week + f as i64).rem_euclid(crate::boss::LORDS as i64) as usize].name).collect::<Vec<_>>(),
         });
+        v["raid"] = json!({ "open": self.raid_open(), "done": d.raid_week == week, "wins": d.raids });
         if let Some(r) = &self.deep {
-            v["run"] = json!({ "floor": r.floor, "room": r.room, "time": r.time as u32,
+            v["run"] = json!({ "raid": r.raid, "dead": self.player.dead, "floor": r.floor, "room": r.room, "time": r.time as u32,
                 "offer": r.offer.iter().map(|&g| name(g)).collect::<Vec<_>>(), "gifts": d.gifts.iter().map(|&g| name(g)).collect::<Vec<_>>(),
                 "won": matches!(r.end, Some((true, _))), "gain": r.end.as_ref().map(|e| e.1.clone()).unwrap_or_default() });
         }
@@ -577,6 +711,43 @@ mod tests {
         g.respawn(false);
         assert!(g.deep.is_none());
         assert_ne!(areas::area_exact(g.player.x, g.player.y), Some(DEEP));
+    }
+
+    #[test]
+    fn the_raid_opens_after_the_story_and_pays_once_a_week() {
+        let mut p = Progress::default();
+        p.level = 50;
+        p.unlocked = [true; 4];
+        p.scenes.push("titan".into());
+        let mut g = Game::new(9, p, 1);
+        g.utc = 1_800_000_000.0;
+        assert!(g.deep_command("raid", 0).is_err());
+        g.progress.story.main = crate::story::MAIN.len();
+        for (round, shards) in [(1, 6), (2, 6)] {
+            g.deep_command("raid", 0).unwrap();
+            assert_eq!(g.deep_state(), 2.0);
+            g.deep_command("gift", 0).unwrap();
+            let (mut aided, mut seen) = (false, false);
+            for _ in 0..30 * 200 {
+                g.step(1.0 / 30.0, Input::default());
+                g.player.hp = g.progress.max_hp();
+                aided |= g.raid_weak() > 1.0 || g.player.shield > 0.0;
+                if let Some(i) = g.zombies.iter().position(|z| z.lord > 0 && z.state != ZState::Dead) {
+                    seen = true;
+                    if aided {
+                        g.zombies[i].hidden = 0.0;
+                        g.hurt_zombie(i, 1e6, false, 0.0, 0.0, true, true);
+                    }
+                }
+                if g.deep_state() == 3.0 {
+                    break;
+                }
+            }
+            assert!(aided && seen, "{aided} {seen}");
+            assert_eq!((g.deep_state(), g.progress.deep.raids), (3.0, round));
+            assert_eq!(g.progress.inv.count_id("titan_shard"), shards);
+            g.deep_command("leave", 0).unwrap();
+        }
     }
 
     #[test]

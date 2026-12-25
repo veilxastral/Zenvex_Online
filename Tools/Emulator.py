@@ -274,7 +274,7 @@ class Oyun:
         a = math.radians(aci); hal = r + 58 * d
         return self.W - r * 1.55 - 24 * d - math.cos(a) * hal, self.H - r * 1.55 * 0.92 - math.sin(a) * hal
 
-    def balik(self, atis=14):
+    def balik(self, atis=5):
         """Kıyıda olta: atar, şamandıra batınca çeker, yorar, çıkarır; sonra balıkçılık penceresine bakar"""
         d = self.birim(); r = 62 * d
         ax, ay = self.W - r * 1.55 - 24 * d, self.H - r * 1.55 * 0.92
@@ -301,7 +301,7 @@ class Oyun:
             bas(ax, ay, ax - r * 0.7, ay, 900); time.sleep(1)
             if i == 0:
                 self.an("olta_suda")
-            for _ in range(16):
+            for _ in range(60):
                 if sari():
                     bas(ax, ay, ax, ay, 80); break
             else:
@@ -485,6 +485,13 @@ HAVA = ({"açık": 45, "bulut": 15, "yağmur": 30, "sis": 10}, {"açık": 75, "b
 GUNDUZ = (1320, 1560, 1320, 1080)
 
 
+def donat(k):
+    """kayıttaki oyuncu, o yere gerçekten gelen biri kadar güçlü olsun: takım, yetenek, kahraman"""
+    k["char_cards"] = [226, 60, 30, 1]
+    k["tree"] = [*range(28, 43), *range(55, 70)]   # bıçak ve dayanıklılık dallarının ana yolu
+    k["eq"].update(weapon="w_katana", helmet="helm_titan", jacket="jacket_titan", pants="pants_titan", boots="boots_titan")
+
+
 def deep(apk):
     """Derin Kök: ağacın dibinden inilir, odalar dövüşülür, armağan seçilir; çıkınca kahraman ekranına bakılır"""
     ag(False)
@@ -494,10 +501,9 @@ def deep(apk):
     o = Oyun(); o.sahne_goruldu = True
     o.ac(); o.isim(); o.gir(); time.sleep(5)
     k = o.kaydi_al()
-    k["level"], k["last_pos"], k["char_cards"] = 40, [232.0 * 64, 264.5 * 64], [226, 60, 30, 1]
-    k["tree"] = [*range(28, 43), *range(55, 70)]   # bıçak ve dayanıklılık dallarının ana yolu
+    k["level"], k["last_pos"] = 40, [232.0 * 64, 264.5 * 64]
+    donat(k)
     k["story"].update(guide=99, guide_on=False, main=99, main_on=False, main_v=2)
-    k["eq"].update(weapon="w_katana", jacket="jacket_military", pants="pants_military", boots="boots_military")
     k["heroes"] = {"tale": [2, 0, 0, 0], "n": [0, 0, 0, 0], "hunt": [0, 0, 0, 0]}
     o.kayitla_ac(k); time.sleep(15); o.bekle("ağacın dibi", o.oyunda, bas=(0.5, 0.45)); o.an("ağacın_dibi")
     g = Gezgin(o.W, o.H)
@@ -529,6 +535,21 @@ def deep(apk):
     yaz(f"Derin Kök: {armagan} armağan seçildi")
     if not armagan:
         hata.append("Derin Kök'te hiçbir oda bitmedi")
+    # Titan Baskını: hikâyesi bitmiş oyuncuya açıktır
+    o.kayitla_ac(k); time.sleep(15); o.bekle("ağacın dibi", o.oyunda, bas=(0.5, 0.45))
+    tus = o.cember_tusu(28)
+    sh("input", "tap", *(str(int(v)) for v in tus)); time.sleep(3)
+    if bas("Baskına Git"):
+        o.an("baskın_armağan")
+        ad = g.dugmeler()
+        if len(ad) == 3:
+            sh("input", "tap", str(ad[0][1]), str(ad[0][2])); time.sleep(3)
+        for tur in range(8):
+            for a, b in ((0.05, 0), (0.05, -0.03), (0.05, 0.03)):
+                sh("input", "swipe", *(str(int(v)) for v in (x, y, x + o.W * a, y + o.H * b, 900)))
+            o.an(f"baskın_{tur + 1}")
+    else:
+        hata.append("Titan Baskını açılmadı")
     # kahraman ekranı: güç ve hikâye
     sh("am", "force-stop", PKT); time.sleep(2); o.ac(); o.bekle("lobi", o.lobide)
     bas("Kahraman"); o.an("kahraman_güç"); bas("Hikâye"); o.an("kahraman_hikâye")
@@ -619,15 +640,15 @@ def story(apk):
     def bolum(ad, gorev, yer, seviye, dx=4.5, dy=3.0):
         k = json.loads(json.dumps(kayit))
         k["level"], k["last_pos"] = seviye, [(yerler[yer][0] + dx) * kare, (yerler[yer][1] + dy) * kare]
+        donat(k)
         k["story"].update(guide=99, guide_on=False, main=sira.index(gorev), main_on=True, main_n=0, main_v=2)
-        k["eq"]["weapon"] = "w_katana"
         o.kayitla_ac(k)
 
-    for ad, gorev, yer, seviye in (("Fısıldayan", "a_whisper", "hollow", 14), ("Sirenci", "b_siren", "square", 20), ("Kor_Ana", "c_ember", "kiln", 25), ("Kum_Akrebi", "d_scorpion", "wreck", 31),
-                                   ("Bataklık_Devi", "e_giant", "sink", 36), ("Demir_Titan", "f_iron", "hangar", 42), ("Varga", "h_varga", "ship", 50)):
+    for ad, gorev, yer, seviye in (("Fısıldayan", "a_whisper", "hollow", 50), ("Sirenci", "b_siren", "square", 50), ("Kor_Ana", "c_ember", "kiln", 50), ("Kum_Akrebi", "d_scorpion", "wreck", 50),
+                                   ("Bataklık_Devi", "e_giant", "sink", 50), ("Demir_Titan", "f_iron", "hangar", 50), ("Varga", "h_varga", "ship", 50)):
         bolum(ad, gorev, yer, seviye)
-        for i in range(4):
-            time.sleep(4); o.an(f"{ad}_giriş_{i + 1}")
+        for i in range(3):
+            time.sleep(3); o.an(f"{ad}_giriş_{i + 1}")
         o.bekle(f"{ad} dövüşü", o.oyunda, bas=(0.5, 0.45))
         x, y = o.W * 0.86, o.H * 0.78
         for i in range(8):
