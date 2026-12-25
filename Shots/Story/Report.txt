@@ -1,0 +1,145 @@
+Android 11 (API 30) işlemci x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2250 · WaitTime: 2251 · Complete
+[lobi] geldi
+[lobi] geldi
+[oyun] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2451 · WaitTime: 2453 · Complete
+[lobi] geldi
+[Fısıldayan_giriş_1] süreç 8652 · görüntü 25 KB
+[Fısıldayan_giriş_2] süreç 8652 · görüntü 2540 KB
+[Fısıldayan_giriş_3] süreç 8652 · görüntü 3095 KB
+[Fısıldayan_giriş_4] süreç 8652 · görüntü 1668 KB
+[Fısıldayan dövüşü] GELMEDİ
+[Fısıldayan_dövüş_1] süreç 8652 · görüntü 1666 KB
+[Fısıldayan_dövüş_2] süreç 8652 · görüntü 1668 KB
+[Fısıldayan_dövüş_3] süreç 8652 · görüntü 1665 KB
+[Fısıldayan_dövüş_4] süreç 8652 · görüntü 1665 KB
+[Fısıldayan_dövüş_5] süreç 8652 · görüntü 1663 KB
+[Fısıldayan_dövüş_6] süreç 8652 · görüntü 1668 KB
+[Fısıldayan_dövüş_7] süreç 8652 · görüntü 1669 KB
+[Fısıldayan_dövüş_8] süreç 8652 · görüntü 1667 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2279 · WaitTime: 2287 · Complete
+[lobi] geldi
+[Sirenci_giriş_1] süreç 9808 · görüntü 2602 KB
+[Sirenci_giriş_2] süreç 9808 · görüntü 1830 KB
+[Sirenci_giriş_3] süreç 9808 · görüntü 2784 KB
+[Sirenci_giriş_4] süreç 9808 · görüntü 1558 KB
+[Sirenci dövüşü] GELMEDİ
+[Sirenci_dövüş_1] süreç 9808 · görüntü 1639 KB
+[Sirenci_dövüş_2] süreç 9808 · görüntü 1651 KB
+[Sirenci_dövüş_3] süreç 9808 · görüntü 1664 KB
+[Sirenci_dövüş_4] süreç 9808 · görüntü 1662 KB
+[Sirenci_dövüş_5] süreç 9808 · görüntü 1662 KB
+[Sirenci_dövüş_6] süreç 9808 · görüntü 1673 KB
+[Sirenci_dövüş_7] süreç 9808 · görüntü 1650 KB
+[Sirenci_dövüş_8] süreç 9808 · görüntü 1648 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2380 · WaitTime: 2388 · Complete
+[lobi] geldi
+[Kor_Ana_giriş_1] süreç 10978 · görüntü 3176 KB
+[Kor_Ana_giriş_2] süreç 10978 · görüntü 2854 KB
+[Kor_Ana_giriş_3] süreç 10978 · görüntü 3768 KB
+[Kor_Ana_giriş_4] süreç 10978 · görüntü 2098 KB
+[Kor_Ana dövüşü] GELMEDİ
+[Kor_Ana_dövüş_1] süreç 10978 · görüntü 2317 KB
+[Kor_Ana_dövüş_2] süreç 10978 · görüntü 2325 KB
+[Kor_Ana_dövüş_3] süreç 10978 · görüntü 2321 KB
+[Kor_Ana_dövüş_4] süreç 10978 · görüntü 2325 KB
+[Kor_Ana_dövüş_5] süreç 10978 · görüntü 2322 KB
+[Kor_Ana_dövüş_6] süreç 10978 · görüntü 2315 KB
+[Kor_Ana_dövüş_7] süreç 10978 · görüntü 2325 KB
+[Kor_Ana_dövüş_8] süreç 10978 · görüntü 2320 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2556 · WaitTime: 2559 · Complete
+[lobi] geldi
+[Kum_Akrebi_giriş_1] süreç 12116 · görüntü 2435 KB
+[Kum_Akrebi_giriş_2] süreç 12116 · görüntü 1809 KB
+[Kum_Akrebi_giriş_3] süreç 12116 · görüntü 2955 KB
+[Kum_Akrebi_giriş_4] süreç 12116 · görüntü 1613 KB
+[Kum_Akrebi dövüşü] GELMEDİ
+[Kum_Akrebi_dövüş_1] süreç 12116 · görüntü 1618 KB
+[Kum_Akrebi_dövüş_2] süreç 12116 · görüntü 1613 KB
+[Kum_Akrebi_dövüş_3] süreç 12116 · görüntü 1616 KB
+[Kum_Akrebi_dövüş_4] süreç 12116 · görüntü 1610 KB
+[Kum_Akrebi_dövüş_5] süreç 12116 · görüntü 1615 KB
+[Kum_Akrebi_dövüş_6] süreç 12116 · görüntü 1611 KB
+[Kum_Akrebi_dövüş_7] süreç 12116 · görüntü 1615 KB
+[Kum_Akrebi_dövüş_8] süreç 12116 · görüntü 1617 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2355 · WaitTime: 2361 · Complete
+[lobi] geldi
+[Bataklık_Devi_giriş_1] süreç 13212 · görüntü 2754 KB
+[Bataklık_Devi_giriş_2] süreç 13212 · görüntü 1847 KB
+[Bataklık_Devi_giriş_3] süreç 13212 · görüntü 3291 KB
+[Bataklık_Devi_giriş_4] süreç 13212 · görüntü 1881 KB
+[Bataklık_Devi dövüşü] GELMEDİ
+[Bataklık_Devi_dövüş_1] süreç 13212 · görüntü 1868 KB
+[Bataklık_Devi_dövüş_2] süreç 13212 · görüntü 1869 KB
+[Bataklık_Devi_dövüş_3] süreç 13212 · görüntü 1867 KB
+[Bataklık_Devi_dövüş_4] süreç 13212 · görüntü 1868 KB
+[Bataklık_Devi_dövüş_5] süreç 13212 · görüntü 1870 KB
+[Bataklık_Devi_dövüş_6] süreç 13212 · görüntü 1868 KB
+[Bataklık_Devi_dövüş_7] süreç 13212 · görüntü 1870 KB
+[Bataklık_Devi_dövüş_8] süreç 13212 · görüntü 1872 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2640 · WaitTime: 2643 · Complete
+[lobi] geldi
+[Demir_Titan_giriş_1] süreç 14305 · görüntü 4048 KB
+[Demir_Titan_giriş_2] süreç 14305 · görüntü 3016 KB
+[Demir_Titan_giriş_3] süreç 14305 · görüntü 4619 KB
+[Demir_Titan_giriş_4] süreç 14305 · görüntü 2694 KB
+[Demir_Titan dövüşü] GELMEDİ
+[Demir_Titan_dövüş_1] süreç 14305 · görüntü 2441 KB
+[Demir_Titan_dövüş_2] süreç 14305 · görüntü 2442 KB
+[Demir_Titan_dövüş_3] süreç 14305 · görüntü 2438 KB
+[Demir_Titan_dövüş_4] süreç 14305 · görüntü 2419 KB
+[Demir_Titan_dövüş_5] süreç 14305 · görüntü 2415 KB
+[Demir_Titan_dövüş_6] süreç 14305 · görüntü 2398 KB
+[Demir_Titan_dövüş_7] süreç 14305 · görüntü 2403 KB
+[Demir_Titan_dövüş_8] süreç 14305 · görüntü 2403 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2569 · WaitTime: 2570 · Complete
+[lobi] geldi
+[Varga_giriş_1] süreç 15413 · görüntü 2870 KB
+[Varga_giriş_2] süreç 15413 · görüntü 2070 KB
+[Varga_giriş_3] süreç 15413 · görüntü 2742 KB
+[Varga_giriş_4] süreç 15413 · görüntü 1711 KB
+[Varga dövüşü] GELMEDİ
+[Varga_dövüş_1] süreç 15413 · görüntü 1738 KB
+[Varga_dövüş_2] süreç 15413 · görüntü 1741 KB
+[Varga_dövüş_3] süreç 15413 · görüntü 1737 KB
+[Varga_dövüş_4] süreç 15413 · görüntü 1745 KB
+[Varga_dövüş_5] süreç 15413 · görüntü 1739 KB
+[Varga_dövüş_6] süreç 15413 · görüntü 1731 KB
+[Varga_dövüş_7] süreç 15413 · görüntü 1732 KB
+[Varga_dövüş_8] süreç 15413 · görüntü 1752 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2040 · WaitTime: 2050 · Complete
+[lobi] geldi
+[Arşiv_sahne_1] süreç 16500 · görüntü 2176 KB
+[Arşiv_sahne_2] süreç 16500 · görüntü 1186 KB
+[Arşiv_sahne_3] süreç 16500 · görüntü 960 KB
+[Arşiv_sahne_4] süreç 16500 · görüntü 976 KB
+[Arşiv_sahne_5] süreç 16500 · görüntü 2293 KB
+[Arşiv_sahne_6] süreç 16500 · görüntü 2381 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2115 · WaitTime: 2117 · Complete
+[lobi] geldi
+[İtiraf_sahne_1] süreç 16904 · görüntü 2882 KB
+[İtiraf_sahne_2] süreç 16904 · görüntü 2061 KB
+[İtiraf_sahne_3] süreç 16904 · görüntü 1987 KB
+[İtiraf_sahne_4] süreç 16904 · görüntü 1722 KB
+[İtiraf_sahne_5] süreç 16904 · görüntü 1708 KB
+[İtiraf_sahne_6] süreç 16904 · görüntü 3071 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2327 · WaitTime: 2332 · Complete
+[lobi] geldi
+[Gemi_sahne_1] süreç 17301 · görüntü 3186 KB
+[Gemi_sahne_2] süreç 17301 · görüntü 2953 KB
+[Gemi_sahne_3] süreç 17301 · görüntü 2271 KB
+[Gemi_sahne_4] süreç 17301 · görüntü 2288 KB
+[Gemi_sahne_5] süreç 17301 · görüntü 3292 KB
+[Gemi_sahne_6] süreç 17301 · görüntü 3291 KB
+SONUÇ: HATA
+Fısıldayan dövüşü gelmedi
+Sirenci dövüşü gelmedi
+Kor_Ana dövüşü gelmedi
+Kum_Akrebi dövüşü gelmedi
+Bataklık_Devi dövüşü gelmedi
+Demir_Titan dövüşü gelmedi
+Varga dövüşü gelmedi
