@@ -1,0 +1,2 @@
+sayfa boyu 16384 · google/sdk_gphone16k_x86_64/emu64xa16k:17/CE4A.260930.018/17096306:userdebug/dev-keys
+KONTROL günlük 19234 KB · yerel çökme 0
