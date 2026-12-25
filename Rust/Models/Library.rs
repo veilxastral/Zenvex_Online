@@ -787,6 +787,10 @@ pub mod service {
         /// karakter başına sırt noktası (dinlenme pozu): kanatların takıldığı yer
         backs: HashMap<String, V3>,
         light: Option<Light>,
+        /// yalnız dökme aracı: çizilecek parçalar (1 gövde, 2 silah, 4 kanat; 0 hepsi)
+        pub parts: u8,
+        /// silah yön ve yukarı vektörleri (px/m), sırt noktası, önde mi
+        pub extra: [f32; 8],
     }
 
     /// Kanat çırpma frekansı (Hz): animasyon döngüsüyle aynı turda kapanır (önbellekteki kare döngüsü dikişsiz)
@@ -937,7 +941,26 @@ pub mod service {
                 }
             }
             let s = Settings { yaw: r.yaw, pitch: r.pitch, scale: r.scale, ssaa: r.ssaa, outline_px: 1 };
+            if self.parts != 0 {
+                let p = self.parts;
+                items.retain(|i| (i.id == 1 && p & 1 != 0) || ((i.id == 2 || i.id == 3) && p & 2 != 0) || (i.id == 4 && p & 4 != 0));
+            }
             let img = render(&items, &s, self.light.as_ref().unwrap());
+            {
+                let q = |p: V3| crate::project_point(&s, &img, p);
+                if let Some(xf) = out.weapon {
+                    let o = q(xf.apply(V3::ZERO));
+                    let d = q(xf.apply(v3(1.0, 0.0, 0.0)));
+                    let u = q(xf.apply(v3(0.0, 0.0, 1.0)));
+                    let m = q(xf.apply(v3(0.3, 0.0, 0.0)));
+                    let c = q(out.world[SPINE].apply(sk.head[SPINE] + v3(0.0, 0.0, 0.15)));
+                    self.extra[0] = d.0 - o.0; self.extra[1] = d.1 - o.1; self.extra[2] = u.0 - o.0; self.extra[3] = u.1 - o.1;
+                    self.extra[6] = m.2 - c.2; self.extra[7] = 1.0;
+                } else { self.extra = [0.0; 8]; }
+                let bk = back_of(m);
+                let b = q(out.world[SPINE].apply(bk));
+                self.extra[4] = b.0; self.extra[5] = b.1;
+            }
             let pp = |p: V3| {
                 let q = crate::project_point(&s, &img, p);
                 [q.0, q.1]

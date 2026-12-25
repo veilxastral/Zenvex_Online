@@ -18,3 +18,7 @@ serde_json = "1"
 
 [dev-dependencies]
 image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+
+[[example]]
+name = "bake"
+path = "Bake.rs"
