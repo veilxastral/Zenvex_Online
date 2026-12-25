@@ -104,14 +104,52 @@ a set of eight separate shore plants: reeds, cattails, lily pads with a white fl
 ```
 an elderly cheerful fisherwoman with a yellow raincoat, wool hat, grey braid, holding a fishing rod, standing, front three-quarter view. high quality detailed pixel art game sprite, top-down three-quarter view tilted 22 degrees, crisp hard pixel edges, thin dark outline, rich hue-shifted shading, light from the top-left, dark post-apocalyptic survival mood, no text, no watermark, no shadow on the ground, flat solid #00FF00 green background
 ```
-`Fish_Forest` (sekiz su için aynı istem, türler değişir)
+**Balıklar (48 tür, sekiz görsel):** her görselde altı balık, 2 satır × 3 sütun, sırası istemdeki gibi. Şu an oyunda kodla çizilen geçici balıklar duruyor.
+
+`Fish_Mirror_Lake` (Ayna Gölü)
 ```
-six different fish icons in a grid, each a separate side view facing right: a common silver carp, a green pike, a golden perch, a spotted trout, a fat brown catfish, a glowing pale blue moon carp with a crescent mark. high quality detailed pixel art game icons, crisp edges, dark outline, no text, flat solid #FF00FF magenta background
+six different fish icons in a 3 by 2 grid, each a separate full side view facing right, in this order: a common silver carp with grey-blue scales; a slim olive rudd with bright red fins; a dark broad-headed night catfish with long whiskers; a golden trout with brown spots; a long icy pale-blue pike with frost on its back; a glowing pale lavender moon carp with a crescent mark. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
+```
+`Fish_Park_Pond` (Park Göleti)
+```
+six different fish icons in a 3 by 2 grid, each a separate full side view facing right, in this order: a flat grey concrete-textured goby; a white ornamental koi with orange patches; a grey-blue canal mullet; a tiny neon blue tetra with a hot pink stripe; a sleek dark blue garfish with a harpoon snout; a black subway eel with yellow hazard stripes. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
+```
+`Fish_Ash_Lake` (Kül Gölü)
+```
+six different fish icons in a 3 by 2 grid, each a separate full side view facing right, in this order: an ash-grey bass; a coal-black stubby fish; a dark fish with a glowing orange ember belly; a smoky grey stingray; a dark red moray eel with glowing lava cracks; a flaming red-orange phoenix trout with feather-like fins. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
+```
+`Fish_Oasis` (Vaha)
+```
+six different fish icons in a 3 by 2 grid, each a separate full side view facing right, in this order: a flat sandy sole; a pale tilapia with golden fins; a shiny copper-scaled fish; a spiny brown scorpionfish; a pink shimmering sea bream; a large radiant golden sun fish with a crown-like dorsal fin. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
+```
+`Fish_Black_Water` (Kara Su)
+```
+six different fish icons in a 3 by 2 grid, each a separate full side view facing right, in this order: a small brown mudskipper with big eyes on top; a mossy green carp; a green frog-faced fish; a pale grey blade-shaped ribbon fish; a purple spiny fish with toxic green spikes; a huge dark green swamp dragon fish with red eyes. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
+```
+`Fish_Ice_Cove` (Buz Koyu)
+```
+six different fish icons in a 3 by 2 grid, each a separate full side view facing right, in this order: a tiny frosted silver anchovy; a grey-green polar cod with a chin barbel; a white snow flounder; a dark violet anglerfish with a glowing yellow lantern; a powerful deep-blue tuna with snow markings; an armored teal sturgeon glowing with violet aurora light. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
+```
+`Fish_Crater_Lake` (Krater Gölü)
+```
+six different fish icons in a 3 by 2 grid, each a separate full side view facing right, in this order: an army-green fish with a helmet-shaped head; a slim brass-colored garfish like a bullet casing; a muddy brown trench catfish; a steel-grey torpedo-shaped bass with red tail; a dark blue catfish crackling with yellow lightning; a camouflaged green pike with a red eye like a laser sight. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
+```
+`Fish_Camp_Pond` (Kamp Göleti)
+```
+six different fish icons in a 3 by 2 grid, each a separate full side view facing right, in this order: a tan garden carp; a round orange goldfish; a green perch with pink lily-colored fins; a blue cichlid with a small glowing yellow forehead light; an autumn-leaf orange and green trout; a mysterious teal fish with glowing cyan root patterns and magenta fins. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
+```
+`Rods` (beş olta)
+```
+five separate fishing rods in a row, each lying diagonally: a simple tree branch with a string, a reed rod with cloth grip, a modern black fiber rod with a reel, a polished master rod with brass rings, a mystical rod made of glowing teal roots. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
+```
+`Baits` (sekiz yem)
+```
+eight separate fishing bait icons in a 4 by 2 grid, in this order: a piece of bread, a yellow corn kernel, a wriggling earthworm, a green grasshopper, a shiny metal spoon lure, a chunk of raw meat, a glowing firefly, a pinch of glowing teal dust. high quality detailed pixel art game icons, crisp edges, dark outline, light from the top-left, no text, flat solid #FF00FF magenta background
 ```
 
 ### D. Patronlar
 
-Her biri için önce tek duruş; beğenilince saldırı ve ölüm kareleri.
+Yedi patronun da dövüşü oyunda hazır; şimdilik bölgelerinin büyütülmüş yaratıklarının gövdesini kullanıyorlar. Her biri için önce tek duruş; beğenilince yürüme, saldırı ve ölüm kareleri.
 
 `Boss_Whisperer`
 ```
