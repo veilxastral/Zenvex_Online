@@ -31,7 +31,7 @@ const fn ch(title: &'static str, hint: &'static str, goal: Goal, count: u32) -> 
     Chapter { title, hint, goal, count }
 }
 
-/// Bölüm bitince oynayan sahnenin adı: "<kahraman>_<bölüm>" (Scenes.txt)
+/// Bölüm bitince oynayan sahnenin adı kahramanın kimliği ve bölüm numarasıdır (Scenes.txt)
 pub const TALES: [[Chapter; 5]; 4] = [
     [
         ch("Unutulan Adımlar", "Kael ile 15 kez takla at", Goal::Roll, 15),
