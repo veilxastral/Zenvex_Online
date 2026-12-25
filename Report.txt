@@ -1,0 +1,28 @@
+emulator-5554 Android 17 (API 37) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 3388 · WaitTime: 3412 · Complete
+[01_open] süreç 3381 · görüntü 916 KB
+[lobi] geldi, renk (110, 140, 58)
+[02_lobby] süreç 3381 · görüntü 2019 KB
+[03_controls] süreç 3381 · görüntü 1598 KB
+[oyun] geldi, renk (200, 72, 61)
+[04_play] süreç 3381 · görüntü 3758 KB
+[dönüş] geldi, renk (202, 75, 63)
+[05_return] süreç 3381 · görüntü 3777 KB
+[yeniden açılış: ad sorulmaz, lobi gelir] geldi, renk (110, 140, 58)
+[06_reopen] süreç 5490 · görüntü 1996 KB
+[yeniden oyun] geldi, renk (202, 75, 63)
+[07_play_again] süreç 5490 · görüntü 3574 KB
+oyundan ana ekran 0: 5490 -> 5490 -> 5490
+oyundan ana ekran 1: 5490 -> 5490 -> 5490
+oyundan ana ekran 2: 5490 -> 5490 -> 5490
+oyundan ana ekran 3: 5490 -> 5490 -> 5490
+oyundan ana ekran 4: 5490 -> 5490 -> 5490
+oyundan ana ekran 5: 5490 -> 5490 -> 5490
+lobiden ana ekran 0: 6039 -> 6039 -> 6039
+lobiden ana ekran 1: 6039 -> 6039 -> 6039
+lobiden ana ekran 2: 6039 -> 6039 -> 6039
+lobiden ana ekran 3: 6039 -> 6039 -> 6039
+SONUÇ: temiz
