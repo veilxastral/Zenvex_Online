@@ -93,12 +93,12 @@ object Frames {
      * Yüzey bırakılmadan önce sistemin çizim iş parçacığını bitirir. Tuvali geri vermek karenin bittiği anlamına gelmez: kare arkada
      * çizilirken yüzey silinirse uygulama kapanabiliyor. Boş bir yüzeye tuval açmak aynı sıraya girer ve sıranın boşalmasını bekler.
      *
-     * Android 7'de yüzeye bağlı çizici kendiliğinden kapanmıyor; yüzey sonradan bellekten silinirken uygulamayı kapatıyordu. Orada
+     * Android 7-8'de yüzeye bağlı çizici kendiliğinden kapanmıyor; yüzey sonradan bellekten silinirken uygulamayı kapatıyordu. Orada
      * çizici burada açıkça kapatılır (kapatma da sıranın boşalmasını bekler).
      */
     fun finish(used: android.view.Surface) {
         try {
-            if (Build.VERSION.SDK_INT < 26) {
+            if (Build.VERSION.SDK_INT < 28) {
                 val field = android.view.Surface::class.java.getDeclaredField("mHwuiContext").apply { isAccessible = true }
                 val drawer = field.get(used) ?: return
                 drawer.javaClass.getDeclaredMethod("destroy").apply { isAccessible = true }.invoke(drawer)

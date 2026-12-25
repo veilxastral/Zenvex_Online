@@ -34,7 +34,7 @@ for _ in range(5):
 bekle(lobi, "lobi"); dok(.85, .632); time.sleep(15); bekle(oyun, "oyun", bas=(.5, .81)); time.sleep(5)
 k0 = 0
 for k in range(int(sys.argv[2])):
-    p = pid()
+    yaz(f'tur {k} {time.strftime("%H:%M:%S")}'); p = pid()
     dok(.81, .083); time.sleep(2.5)
     if k == 0: E.cek("menu")
     dok(.502, .756); time.sleep(1)
