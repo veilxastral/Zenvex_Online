@@ -2238,6 +2238,7 @@ pub mod pet {
 mod tests {
     use crate::data::ZKind;
     use crate::game::*;
+    use crate::Hyp;
     use crate::Progress;
 
     fn arena() -> Game {
@@ -2262,6 +2263,35 @@ mod tests {
             (g.zombies[0].x, g.zombies[0].y) = (x + 70.0, y);
         }
         hp - g.zombies[0].hp
+    }
+
+    /// Yumruğuyla yeni gelen oyuncu, kampın hemen dışında ilk görevini (3 zombi) ölmeden bitirebilir
+    #[test]
+    fn a_newcomer_survives_the_first_hunt() {
+        let (mut out, mut died) = (Vec::new(), 0);
+        for seed in 0..16u64 {
+            let mut g = Game::new(seed, crate::Progress::default(), 1);
+            let a = seed as f32 * std::f32::consts::TAU / 16.0;
+            let (cx, cy) = crate::world::CAMP;
+            let far = crate::world::CAMP_R + 5.0 * crate::world::TILE;
+            (g.player.x, g.player.y) = (cx + a.cos() * far, cy + a.sin() * far);
+            let (mut t, start) = (0.0, g.progress.kills);
+            while t < 240.0 && !g.player.dead && g.progress.kills - start < 3 {
+                let (px, py) = (g.player.x, g.player.y);
+                let near = g.zombies.iter().filter(|z| z.state != ZState::Dead)
+                    .map(|z| (z.x - px, z.y - py)).min_by(|a, b| a.0.hyp(a.1).total_cmp(&b.0.hyp(b.1)));
+                let (dx, dy) = near.unwrap_or((a.cos(), a.sin()));
+                let d = dx.hyp(dy).max(1.0);
+                let go = if d > 70.0 { (dx / d, dy / d) } else { (0.0, 0.0) };
+                let ready = d < 110.0 && g.player.stamina > 12.0;
+                g.step(1.0 / 30.0, crate::game::Input { move_x: go.0, move_y: go.1, atk_x: dx / d, atk_y: dy / d, attacking: ready, ..Default::default() });
+                t += 1.0 / 30.0;
+            }
+            died += g.player.dead as u32;
+            out.push((t as i32, g.progress.kills - start, g.player.hp as i32));
+        }
+        println!("SV yeni oyuncu: {died}/16 öldü {out:?}");
+        assert!(died <= 2, "yeni oyuncu ilk görevde ölüyor: {died}/16 {out:?}");
     }
 
     #[test]

@@ -241,7 +241,8 @@ class Angler(private val say: (Painter, String, Float, Float, Float, Int) -> Uni
     /** Ekran göstergesi: ne yapılacağı, gerilim, kalan yol, balığın kaçtığı yön ya da tutulanın adı */
     fun drawHud(c: Painter, sw: Float, sh: Float, d: Float) {
         if (!active) return
-        val cx = sw / 2; val y = sh - 78f * d
+        // ceplerin üstünde durur: Compose katmanı bu çizimin önündedir
+        val cx = sw / 2; val y = sh - 92f * d
         val hint = when (phase) {
             READY -> if (now[4] > 0.25f) "Bırak, uçsun" else "Sağ çubuğu geri çek"
             WAIT -> "Şamandıra batınca dokun"
@@ -249,7 +250,7 @@ class Angler(private val say: (Painter, String, Float, Float, Float, Int) -> Uni
             FIGHT -> if (now[6] > 0.82f) "Bırak, misina kopacak!" else if (now[6] < 0.22f) "Basılı tut, sar" else "Yeşilde tut"
             else -> ""
         }
-        if (hint.isNotEmpty()) say(c, hint, cx, y + 40f * d, 15f * d, if (phase == BITE || phase == FIGHT && now[6] > 0.82f) 0xFFFFD84A.toInt() else 0xFFF2E8CC.toInt())
+        if (hint.isNotEmpty()) say(c, hint, cx, if (phase == FIGHT) y - 30f * d else y + 8f * d, 15f * d, if (phase == BITE || phase == FIGHT && now[6] > 0.82f) 0xFFFFD84A.toInt() else 0xFFF2E8CC.toInt())
         if (phase == FIGHT) {
             val w = min(320f * d, sw * 0.36f); val h = 15f * d; val l = cx - w / 2
             fill.color = 0xB0101418.toInt(); c.drawRoundRect(l - 5 * d, y - 22 * d, l + w + 5 * d, y + h + 5 * d, 7 * d, 7 * d, fill)

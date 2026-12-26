@@ -10,7 +10,8 @@ offline and ships in ten languages. Get the APK from Releases.*
 
 | | |
 |---|---|
-| ![Lobi](Documents/Pictures/Lobby.jpg) | ![Oyun](Documents/Pictures/Game.jpg) |
+| ![Lobi](Documents/Pictures/Lobby.jpg) | ![Göl](Documents/Pictures/Game.jpg) |
+| ![Patron](Documents/Pictures/Boss.jpg) | ![Kış](Documents/Pictures/Winter.jpg) |
 
 | Belge | İçerik |
 |---|---|

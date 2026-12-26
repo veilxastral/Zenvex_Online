@@ -3961,7 +3961,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         btnWeapon.visible = false
         btnAbility.visible = !inVehicleNow() && !angler.active
         if (angler.active) { btnInteract.visible = false; btnTrade.visible = false; btnRide.visible = false; btnVehicle.visible = false }
-        if (btnFish.visible) roundBtn(c, btnFish, if (angler.active) "exit" else "fish", if (angler.active) "Topla" else "Balık Tut", 0xFF1E7A9A.toInt(), false)
+        if (btnFish.visible) roundBtn(c, btnFish, "fish", if (angler.active) "Topla" else "Balık Tut", 0xFF1E7A9A.toInt(), false)
         if (btnAbility.visible) roundBtn(c, btnAbility, "roll", if (cd > 0) "${cd.roundToInt()}" else null, 0xFF5A3A8A.toInt(), cd > 0)
         if (btnReload.visible) drawReloadBtn(c)
         if (btnVehicle.visible) roundBtn(c, btnVehicle, if (hud[Native.IN_VEHICLE] > 0) "exit" else "car", if (hud[Native.IN_VEHICLE] > 0) "Araçtan İn" else "Araca Bin", 0xFF2E8A5A.toInt(), false)

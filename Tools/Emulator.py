@@ -542,6 +542,8 @@ def tour(apk):
     sh("am", "force-stop", PKT); time.sleep(2); oyun.ac(); oyun.gir()
     for tur in range(12):
         oyun.kos(tur); oyun.an(f"dunya_{tur:02d}")
+        if not oyun.oyunda():   # öldüyse yeniden doğar, kalan görüntüler ölüm penceresi olmasın
+            oyun.dok(0.5, 0.555); time.sleep(4)
     oyun.olc()
     oyun.gunluk_bak()
 

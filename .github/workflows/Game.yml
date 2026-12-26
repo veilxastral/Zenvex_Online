@@ -190,7 +190,10 @@ jobs:
           İlk kurulumda "Bilinmeyen kaynaklardan yüklemeye izin ver" demen gerekebilir.
 
           **Baştan yenilendi:** yedi perdelik hikâye, dört mevsim, gece ve gündüz, göllerde 48 tür balık, büyüyen kamp,
-          dört kahramanın hikâyesi, Derin Kök ve haftalık Titan Baskını. 0.7.21'deki kaydın yeni sürümde de açılır.
+          dört kahramanın hikâyesi, Derin Kök ve haftalık Titan Baskını. 0.7.21 ve sonrasındaki kaydın yeni sürümde de açılır.
+
+          **Son düzeltmeler:** patron dövüşünde tek can çubuğu ve üst üste binmeyen yazılar, tehlikede uyarı görünümü, balık tutarken
+          okunan yönerge, doğal zemin kenarları.
 
           **0.6.16 ya da daha eskisi yüklüyse önce onu sil:** imza anahtarı değişti, eski sürümün üstüne kurulmaz.
           Bundan sonraki sürümler silmeden güncellenir.
