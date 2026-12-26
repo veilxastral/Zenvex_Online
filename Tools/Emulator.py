@@ -614,7 +614,7 @@ def deep(apk):
         hata.append("Titan Baskını açılmadı")
     # kahraman ekranı: güç ve hikâye
     sh("am", "force-stop", PKT); time.sleep(2); o.ac(); o.bekle("lobi", o.lobide)
-    bas("Kahraman"); o.an("kahraman_güç"); bas("Hikâye"); o.an("kahraman_hikâye")
+    bas("Kahraman"); o.an("kahraman_güç"); bas("Hikâye"); o.an("kahraman_hikâye"); bas("Görünüm"); o.an("kahraman_görünüm")
     o.gunluk_bak()
 
 
