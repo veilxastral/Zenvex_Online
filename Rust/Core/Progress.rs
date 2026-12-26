@@ -2050,7 +2050,7 @@ pub(crate) mod training {
             self.train = 2;
             self.train_t = 0.0;
             self.events.push(Event::Bomb { x: bx, y: by, dur: BOMB_FALL });
-            self.msg("Üs senin! Dikkat… Hava saldırısı!");
+            self.warn("Üs senin! Dikkat… Hava saldırısı!");
         }
 
         fn end_training(&mut self) {
@@ -2077,7 +2077,7 @@ pub(crate) mod training {
                     let s = &mut self.progress.story;
                     s.guide_on = false;
                     s.guide_n = 0;
-                    self.msg("Eğitim yarıda kaldı. Komutan Diana'dan yeniden alabilirsin.");
+                    self.warn("Eğitim yarıda kaldı. Komutan Diana'dan yeniden alabilirsin.");
                 }
                 return;
             }
@@ -2093,7 +2093,7 @@ pub(crate) mod training {
                 let (x, y) = self.teleport(cx, cy);
                 self.events.push(Event::Teleport { x, y });
                 self.player.hp = self.progress.max_hp();
-                self.msg("Bomba üssü yerle bir etti. Şehirde uyandın; Komutan Diana'ya rapor ver.");
+                self.warn("Bomba üssü yerle bir etti. Şehirde uyandın; Komutan Diana'ya rapor ver.");
                 self.story_event(crate::story::Ev::Train);
                 self.queue_scene("bomba");
             }

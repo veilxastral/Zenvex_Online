@@ -477,7 +477,7 @@ impl Game {
         run.time += dt;
         let (cave, late) = (run.cave, run.raid && run.time > RAID_TIME);
         if late {
-            self.msg("Kökler kapanıyor, Titan yeniden uykuya daldı.");
+            self.warn("Kökler kapanıyor, Titan yeniden uykuya daldı.");
             self.deep_finish(false);
             return;
         }

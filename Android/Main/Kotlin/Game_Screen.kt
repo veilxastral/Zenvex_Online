@@ -188,7 +188,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
                     }
                 }
             }
-            override fun onToast(msg: String) { v.post { Toaster.show(msg) } }
+            override fun onToast(msg: String, warn: Boolean) { v.post { if (warn) Toaster.warn(msg) else Toaster.show(msg) } }
             override fun onLevelUp(level: Int) { v.post { Online.system("Seviye $level oldun!"); Account.claimLevelGems(); Account.refresh() } }
         }
         v.localName = Account.name.value.ifEmpty { GameSession.ui("profile").optString("name") }
@@ -531,7 +531,7 @@ fun fmtMoney(n: Long): String = I18n.money(n)
  */
 @Composable
 private fun CurrencyPill(gold: Long, gems: Long, shop: (() -> Unit)?) {
-    Row(Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xD0141310)).border(1.dp, Color(0x55FFD34A), RoundedCornerShape(14.dp))
+    Row(Modifier.onGloballyPositioned { r -> com.zenvex.online.game.HudLayout.pillLeft = r.boundsInRoot().left }.height(28.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xD0141310)).border(1.dp, Color(0x55FFD34A), RoundedCornerShape(14.dp))
         .clickable(enabled = shop != null) { shop?.invoke() }.padding(start = 5.dp, end = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon("coin", 18.dp, Px.Clan)
         PT(fmtMoney(gold), 13.sp, Px.Clan, Modifier.padding(start = 3.dp, end = 8.dp), maxLines = 1)

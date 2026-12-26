@@ -847,14 +847,14 @@ impl Game {
             if self.capture_blocked {
                 if st.note_t <= 0.0 {
                     st.note_t = 6.0;
-                    self.events.push(Event::Msg { text: "Savunucular halkada! Önce onları temizle".into() });
+                    self.warn("Savunucular halkada! Önce onları temizle");
                 }
                 return;
             }
             if self.my_clan <= 0 {
                 if st.note_t <= 0.0 {
                     st.note_t = 10.0;
-                    self.events.push(Event::Msg { text: "Üssü ele geçirmek için bir klanda olmalısın".into() });
+                    self.warn("Üssü ele geçirmek için bir klanda olmalısın");
                 }
                 return;
             }
@@ -868,7 +868,7 @@ impl Game {
                 let done = self.progress.quest_event(data::QuestKind::BaseCap, 1);
                 self.quests_done(done);
                 self.events.push(Event::BaseCapture { id: i as u32 });
-                self.events.push(Event::Msg { text: "Üs ele geçiriliyor… Karargâha bildirildi".into() });
+                self.msg("Üs ele geçiriliyor… Karargâha bildirildi");
             }
         } else if !st.cap_sent {
             st.capture_t = (st.capture_t - dt * 0.5).max(0.0);

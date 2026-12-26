@@ -283,7 +283,7 @@ impl Game {
     pub fn wear_eq(&mut self, key: &str, amount: u16) {
         if self.progress.eq.wear(key, amount) {
             let name = self.progress.eq.get(key).and_then(|id| crate::data::item_index(id)).map_or("Eşya", |i| crate::data::ITEMS[i].name);
-            self.msg(format!("{name} kırıldı! Tezgâhta ya da Tamirci Viktor'da onar"));
+            self.warn(format!("{name} kırıldı! Tezgâhta ya da Tamirci Viktor'da onar"));
         }
     }
 
@@ -913,7 +913,7 @@ impl Game {
         } else if self.time - self.xp_warn_t > 60.0 {
             self.xp_warn_t = self.time;
             let min = self.progress.level.saturating_sub(crate::progress::XP_LEVEL_GAP).max(1);
-            self.msg(format!("XP kazanmak için seviyene uygun zombi avla (Sv {min}+)."));
+            self.warn(format!("XP kazanmak için seviyene uygun zombi avla (Sv {min}+)."));
         }
         self.progress.pass.xp += if z.boss { 500 } else { 5 + z.level / 3 };
         self.quests_done(done);
@@ -1710,7 +1710,7 @@ pub(crate) mod zombies {
                             }
                             if !z.enraged && z.hp < z.max_hp * 0.3 {
                                 z.enraged = true;
-                                self.msg("Titan öfkelendi!");
+                                self.warn("Titan öfkelendi!");
                             }
                         }
                     }
@@ -1864,7 +1864,7 @@ pub(crate) mod zombies {
                     let a = k as f32 * TAU / 4.0;
                     self.spawn_zombie_at(ZKind::Walker, 40, x + a.cos() * 160.0, y + a.sin() * 160.0);
                 }
-                self.msg("Titan yardım çağırdı!");
+                self.warn("Titan yardım çağırdı!");
             }
             if player_damage > 0.0 {
                 self.damage_player(player_damage);
@@ -2175,7 +2175,7 @@ pub mod pet {
             if d.hp <= 0.0 {
                 d.dead_t = 30.0;
                 d.hp = 0.0;
-                self.msg("Köpeğin bayıldı, 30 sn sonra döner");
+                self.warn("Köpeğin bayıldı, 30 sn sonra döner");
             }
         }
 

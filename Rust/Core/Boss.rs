@@ -258,7 +258,7 @@ impl Game {
             if !self.deep_on() && (self.player.dead || (self.player.x - hx).hyp(self.player.y - hy) > m(LEASH)) {
                 self.marks.clear();
                 self.zombies.remove(zi);
-                self.msg(format!("{} geri çekildi. Dönersen baştan başlar.", b.name));
+                self.warn(format!("{} geri çekildi. Dönersen baştan başlar.", b.name));
                 return;
             }
             let phase = if z.hp > z.max_hp * 0.66 { 0 } else if z.hp > z.max_hp * 0.33 { 1 } else { 2 };
@@ -269,7 +269,7 @@ impl Game {
                 z.enraged = phase == 2;
                 self.events.push(Event::Quake { v: 10.0 });
                 self.events.push(Event::Sound { name: "boss", volume: 0.8, pitch: 1.0 + 0.1 * phase as f32 });
-                self.msg(if phase == 2 { format!("{} öfkelendi!", b.name) } else { format!("{} yöntemini değiştirdi!", b.name) });
+                self.warn(if phase == 2 { format!("{} öfkelendi!", b.name) } else { format!("{} yöntemini değiştirdi!", b.name) });
             }
             z.hidden = (z.hidden - dt).max(0.0);
             z.alpha = if z.hidden > 0.0 { 0.0 } else { (z.alpha + dt * 5.0).min(1.0) };
@@ -514,8 +514,17 @@ mod tests {
         assert!(bad.is_empty(), "{bad:#?}");
     }
 
-    /// Seviyesine uygun donanımla dövüşen oyuncu; [`reads`] yerdeki işaretleri görüp çıkar. Yetenek ve ilaç yok: (saniye, patronun kalan canı)
-    fn duel(i: usize, seed: u64, reads: bool) -> (f32, f32) {
+    /// Oyuncunun ustalığı: yere hiç bakmaz · işaretlerden çıkar · üstelik yanan yerde durmaz ve çantasındaki ilacı kullanır
+    #[derive(Clone, Copy, PartialEq)]
+    enum Skill {
+        Blind,
+        Reads,
+        Ready,
+    }
+
+    /// Seviyesine uygun donanımla dövüş: (saniye, patronun kalan canı; yenildiyse 0)
+    fn duel(i: usize, seed: u64, skill: Skill) -> (f32, f32) {
+        let reads = skill != Skill::Blind;
         let b = &BOSSES[i];
         let level = b.level + 3;
         let gear = match level {
@@ -532,9 +541,14 @@ mod tests {
         (g.player.x, g.player.y) = (x + m(4.0), y);
         g.player.hp = g.progress.max_hp();
         g.spawn_boss_at(i, x, y, b.level);
+        if skill == Skill::Ready {
+            for (id, n) in [("medkit", 8), ("potion_heal", 2)] {
+                g.progress.inv.add(data::item_index(id).unwrap(), n);
+            }
+        }
         let (mut t, mut left) = (0.0, 1.0);
         while t < 400.0 {
-            let Some(z) = g.zombies.iter().find(|z| z.lord > 0 && z.state != ZState::Dead) else { return (t, left) };
+            let Some(z) = g.zombies.iter().find(|z| z.lord > 0 && z.state != ZState::Dead) else { return (t, 0.0) };
             left = z.hp / z.max_hp;
             if g.player.dead {
                 return (t, left);
@@ -544,6 +558,21 @@ mod tests {
             let d = dx.hyp(dy).max(1.0);
             let (mut flee, mut late) = (false, false);
             let mut go = if d > 100.0 { (dx / d, dy / d) } else { (0.0, 0.0) };
+            if skill == Skill::Ready {
+                if let Some(a) = g.areas.iter().find(|a| matches!(a.kind, AreaKind::Fire | AreaKind::ToxicPuddle | AreaKind::Ice) && (px - a.x).hyp(py - a.y) < a.r + 10.0) {
+                    let (ox, oy) = (px - a.x, py - a.y);
+                    let l = ox.hyp(oy).max(1.0);
+                    go = (ox / l, oy / l);
+                }
+                for (id, below) in [("potion_heal", 0.8), ("medkit", 0.6)] {
+                    if g.player.hp < g.progress.max_hp() * below && g.item_cd(id).is_some_and(|c| c.0 <= 0.0) {
+                        let item = data::item_index(id).unwrap() as u16;
+                        if let Some(s) = g.progress.inv.slots.iter().position(|s| s.is_some_and(|s| s.item as usize == item as usize)) {
+                            let _ = g.use_slot(s);
+                        }
+                    }
+                }
+            }
             // oyuncu işareti çeyrek saniye sonra fark eder
             if let Some(k) = g.marks.iter().filter(|k| reads && k.t > 0.25 && k.covers(px, py)).min_by(|a, b| (a.wait - a.t).total_cmp(&(b.wait - b.t))) {
                 (flee, late) = (true, k.wait - k.t < 0.3);
@@ -575,11 +604,27 @@ mod tests {
     fn bosses_reward_reading_the_ground() {
         for (i, b) in BOSSES[..LORDS].iter().enumerate() {
             // altı dövüşün ortalaması: kaç saniye ayakta, patrona ne kaldı
-            let mean = |reads| (0..6).map(|k| duel(i, k, reads)).fold((0.0, 0.0), |a, r| (a.0 + r.0 / 6.0, a.1 + r.1 / 6.0));
-            let (blind, sharp) = (mean(false), mean(true));
+            let mean = |skill| (0..6).map(|k| duel(i, k, skill)).fold((0.0, 0.0), |a, r| (a.0 + r.0 / 6.0, a.1 + r.1 / 6.0));
+            let (blind, sharp) = (mean(Skill::Blind), mean(Skill::Reads));
             assert!(sharp.0 > blind.0 * 1.15, "{}: yeri okumak işe yaramıyor {blind:?} {sharp:?}", b.id);
             assert!(sharp.0 > 24.0 && sharp.1 < 0.7, "{}: ilaçsız, yeteneksiz bile bu kadar çabuk bitmemeli {sharp:?}", b.id);
         }
+    }
+
+    /// Seviyesine uygun donanımlı, çantasında ilacı olan ve yere bakan oyuncu her patronu yenebilir
+    #[test]
+    fn a_prepared_player_beats_every_boss() {
+        let mut weak = Vec::new();
+        for (i, b) in BOSSES[..LORDS].iter().enumerate() {
+            let runs: Vec<(f32, f32)> = (0..12).map(|k| duel(i, k, Skill::Ready)).collect();
+            let won = runs.iter().filter(|r| r.1 <= 0.0).count();
+            let line = format!("SV {} {won}/12 {:?}", b.id, runs.iter().map(|r| (r.0 as i32, (r.1 * 100.0) as i32)).collect::<Vec<_>>());
+            println!("{line}");
+            if won < 9 {
+                weak.push(line);
+            }
+        }
+        assert!(weak.is_empty(), "{weak:#?}");
     }
 
     /// Patron her aşamada bütün hareketlerini oynar; ölünce görev olayı ve ganimet gelir

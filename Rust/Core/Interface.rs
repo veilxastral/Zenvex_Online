@@ -1966,7 +1966,7 @@ pub mod benches {
             }
             self.temp_benches.retain(|b| b.2 > 0.0);
             if self.temp_benches.len() < before {
-                self.msg("Kurduğun tezgâhın süresi doldu");
+                self.warn("Kurduğun tezgâhın süresi doldu");
             }
         }
 

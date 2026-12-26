@@ -234,7 +234,12 @@ pub enum Event {
     #[serde(rename = "exit")]
     ExitVehicle,
     #[serde(rename = "msg")]
-    Msg { text: String },
+    Msg {
+        text: String,
+        /// uyarı görünümü (iyi haber değil)
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        warn: bool,
+    },
     #[serde(rename = "lastbreath")]
     LastBreath,
     #[serde(rename = "step")]
@@ -904,7 +909,12 @@ impl Game {
     }
 
     pub fn msg(&mut self, t: impl Into<String>) {
-        self.events.push(Event::Msg { text: t.into() });
+        self.events.push(Event::Msg { text: t.into(), warn: false });
+    }
+
+    /// Tehlike, kayıp ya da yapılamayan iş: bildirim uyarı renginde çıkar
+    pub fn warn(&mut self, t: impl Into<String>) {
+        self.events.push(Event::Msg { text: t.into(), warn: true });
     }
 
     /// Ölünce doğma: kişisel üs seçildiyse orada, yoksa öldüğü bölgenin giriş karakolunda (V12; bölgeler ayrı harita).
@@ -1298,7 +1308,7 @@ impl Game {
             if beyond != here && self.player.locked_t <= 0.0 {
                 self.player.locked_t = 4.0;
                 let name = crate::areas::AREAS[beyond].name;
-                self.msg(format!("Bölge sınırı: {name} başka bir harita. Bölgeler arası Büyücü Aldric ışınlar."));
+                self.warn(format!("Bölge sınırı: {name} başka bir harita. Bölgeler arası Büyücü Aldric ışınlar."));
             }
             self.player.x = x;
             self.player.y = y;
@@ -1518,7 +1528,7 @@ impl Game {
                 }
             }
             self.progress.gold /= 2;
-            self.msg("Hardcore: çantan ölüm yerine düştü, altının yarısı gitti");
+            self.warn("Hardcore: çantan ölüm yerine düştü, altının yarısı gitti");
         }
     }
 

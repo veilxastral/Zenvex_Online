@@ -586,13 +586,16 @@ fun rememberTime(): Float {
 object Toaster {
     var message by mutableStateOf<String?>(null)
     var good by mutableStateOf(true)
+    /** tehlike ya da kayıp: başarı işareti yerine uyarı */
+    var alert by mutableStateOf(false)
     var serial by mutableStateOf(0)
-    fun show(m: String, ok: Boolean = true) { if (m.isBlank()) return; message = m; good = ok; serial++ }
+    fun show(m: String, ok: Boolean = true) { if (m.isBlank()) return; message = m; good = ok; alert = false; serial++ }
+    fun warn(m: String) { show(m); if (m.isNotBlank()) alert = true }
 }
 
 /**
  * Bildirim: piksel demir plaka, solda renkli şerit + simge karesi; yukarıdan kayarak gelir, 2,2 sn sonra çekilir.
- * Yeşil başarı, kırmızı hata; altın/ödül içeren mesajlar altın şeritle.
+ * Yeşil başarı, kırmızı hata, turuncu üçgen uyarı; altın/ödül içeren mesajlar altın şeritle.
  */
 @Composable
 fun BoxScope.ToastHost() {
@@ -604,9 +607,9 @@ fun BoxScope.ToastHost() {
         if (msg != null) { shown = msg; visible = true; delay(2200); visible = false; delay(250); Toaster.message = null }
     }
     val text = shown ?: return
-    val reward = Toaster.good && (text.contains("altın") || text.contains("XP") || text.contains("kazandın") || text.contains("eklendi"))
-    val accent = when { !Toaster.good -> Color(0xFFE0483C); reward -> Px.Clan; else -> Px.Name }
-    val icon = when { !Toaster.good -> "close"; reward -> "coin"; else -> "check" }
+    val reward = Toaster.good && !Toaster.alert && (text.contains("altın") || text.contains("XP") || text.contains("kazandın") || text.contains("eklendi"))
+    val accent = when { !Toaster.good -> Color(0xFFE0483C); Toaster.alert -> Px.Orange; reward -> Px.Clan; else -> Px.Name }
+    val icon = when { !Toaster.good -> "close"; Toaster.alert -> "alert"; reward -> "coin"; else -> "check" }
     // alt orta, cep/çanta sırasının üstünde: üst orta bölge adı, etkinlik ve duyuru afişlerine ayrıldı (üst üste binmez)
     androidx.compose.animation.AnimatedVisibility(
         visible, Modifier.align(Alignment.BottomCenter).padding(bottom = 124.dp),
@@ -1043,6 +1046,10 @@ fun DrawScope.drawIcon(name: String, c: Color) {
             drawRoundRect(c, p(0.24f, 0.3f), Size(w * 0.52f, w * 0.58f), CornerRadius(w * 0.06f))
             drawLine(c, p(0.16f, 0.24f), p(0.84f, 0.24f), w * 0.09f, StrokeCap.Round)
             drawLine(c, p(0.4f, 0.14f), p(0.6f, 0.14f), w * 0.09f, StrokeCap.Round)
+        }
+        "alert" -> {
+            drawPath(path(0.5f, 0.1f, 0.94f, 0.88f, 0.06f, 0.88f), c)
+            drawLine(Color(0xFF1E1D19), p(0.5f, 0.38f), p(0.5f, 0.6f), w * 0.1f, StrokeCap.Round); drawCircle(Color(0xFF1E1D19), w * 0.06f, p(0.5f, 0.75f))
         }
         "info" -> { drawCircle(c, w * 0.42f, style = thin); drawLine(c, p(0.5f, 0.45f), p(0.5f, 0.72f), w * 0.1f, StrokeCap.Round); drawCircle(c, w * 0.06f, p(0.5f, 0.3f)) }
         "respawn" -> {

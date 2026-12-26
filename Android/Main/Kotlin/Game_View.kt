@@ -38,7 +38,7 @@ import org.json.JSONObject
 interface GameUi {
     fun onDeath()
     fun onOpen(panel: String)
-    fun onToast(msg: String)
+    fun onToast(msg: String, warn: Boolean = false)
     fun onLevelUp(level: Int)
 }
 
@@ -47,7 +47,7 @@ class GameEvents : GameUi {
     @Volatile var target: GameUi? = null
     override fun onDeath() { target?.onDeath() }
     override fun onOpen(panel: String) { target?.onOpen(panel) }
-    override fun onToast(msg: String) { target?.onToast(msg) }
+    override fun onToast(msg: String, warn: Boolean) { target?.onToast(msg, warn) }
     override fun onLevelUp(level: Int) { target?.onLevelUp(level) }
 }
 
@@ -100,6 +100,8 @@ object HudLayout {
     /** alt orta cepler satırı ve çanta tuşunun ekran dikdörtgenleri (l, t, r, b; Compose yazar, kontrol rehberi okur) */
     @Volatile var pocketRow = FloatArray(4)
     @Volatile var bagBtn = FloatArray(4)
+    /** altın ve elmas kapsülünün sol kenarı (Compose yazar): patron çubuğu oraya varmadan biter */
+    @Volatile var pillLeft = 0f
     /** Ayarlar'dan rehberi yeniden göster */
     @Volatile var guideReplay = false
     /** kontrol rehberi: GameView istenip istenmediğini ve denetim konumlarını yazar (mx,my,r, ax,ay,r, takla, radar) */
@@ -400,7 +402,18 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     )
     private class Light(val x: Float, val y: Float, val r: Float, val color: Int, var life: Float, val max: Float)
     private class Tracer(val x1: Float, val y1: Float, val x2: Float, val y2: Float, val color: Int, var life: Float, val width: Float)
-    private val floaters = ArrayList<Floater>()
+    /** Uçan yazılar: az önce çıkanla aynı yere düşen, onun üstüne yerleşir; birbirini örtmezler */
+    private val floaters = object : ArrayList<Floater>() {
+        override fun add(element: Floater): Boolean {
+            repeat(6) {
+                val hit = any { it.max - it.life < 0.7f && abs(it.y - element.y) < (it.size + element.size) * 0.55f &&
+                    abs(it.x - element.x) < (it.text.length * it.size + element.text.length * element.size) * 0.3f }
+                if (!hit) return super.add(element)
+                element.y -= 26f
+            }
+            return super.add(element)
+        }
+    }
     /** Yeni parçacıklar efekt yoğunluğuna göre seyreltilir (düşük kalitede gerçekten az parçacık) */
     private class PList : ArrayList<Particle>(1024) {
         override fun add(element: Particle): Boolean {
@@ -536,7 +549,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     private var trimT = 0f
     private var xpTxt = ""; private var xpTxtLv = -1; private var xpTxtV = -1; private var xpTxtN = -1
-    private var posTxt = ""; private var posTxtX = Int.MIN_VALUE; private var posTxtY = Int.MIN_VALUE
 
     private var screen: Screen? = null
     private var painter: Painter? = null
@@ -800,13 +812,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             "splash" -> { splash(8, 44f); Audio.play("splash", 0.7f, 1.1f) }
             "nibble" -> { angler.ring(x, y, 20f); Audio.play("splash", 0.2f, 1.9f); vibrate(10, 40) }
             "bite" -> { splash(12, 52f); Audio.play("splash", 1f, 1.35f); vibrate(90, 230) }
-            "early" -> { angler.ring(x, y, 30f); ui.onToast("Balık ürktü, acele etme") }
-            "miss" -> ui.onToast("Kaçtı! Batınca hemen dokun")
+            "early" -> { angler.ring(x, y, 30f); ui.onToast("Balık ürktü, acele etme", true) }
+            "miss" -> ui.onToast("Kaçtı! Batınca hemen dokun", true)
             "hook" -> { splash(10, 60f); shake(3f, 0.1f); vibrate(40, 160) }
             "perfect" -> { splash(16, 70f); shake(4f, 0.14f); vibrate(60, 220); floaters += Floater(x, y - 40, "KUSURSUZ", 0xFFFFE04A.toInt(), 22f); Audio.play("pickup", 0.8f, 1.3f) }
             "strain" -> { Audio.play("reel", 0.5f, 1.7f); vibrate(30, 150) }
-            "snap" -> { Audio.play("empty", 0.9f, 1.4f); shake(5f, 0.15f); vibrate(80, 200); ui.onToast("Misina koptu! Kırmızıda bırak") }
-            "lost" -> ui.onToast("Balık kurtuldu! Misinayı boş bırakma")
+            "snap" -> { Audio.play("empty", 0.9f, 1.4f); shake(5f, 0.15f); vibrate(80, 200); ui.onToast("Misina koptu! Kırmızıda bırak", true) }
+            "lost" -> ui.onToast("Balık kurtuldu! Misinayı boş bırakma", true)
             "fish" -> { splash(18, 80f); Audio.play("splash", 1f, 0.9f); Audio.play("quest", 0.8f); vibrate(70, 200); if (Settings.current.particles) fx("levelup", x, y - 60, 180f) }
             "boot", "letter", "chest" -> { splash(12, 60f); Audio.play(if (k == "chest") "coin" else "pickup", 0.9f) }
         }
@@ -880,7 +892,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     floaters += Floater(x, y - 150, "ASKER DÜŞTÜ", 0xFFFFB070.toInt(), 16f)
                 }
                 "immune" -> floaters += Floater(x, y, "KORUMALI", 0xFFFFE070.toInt(), 16f)
-                "heli" -> { Audio.play("drone", 0.7f, 0.55f); ui.onToast("Helikopter Takviye Getiriyor!") }
+                "heli" -> { Audio.play("drone", 0.7f, 0.55f); ui.onToast("Helikopter Takviye Getiriyor!", true) }
                 "basecap" -> Bases.capture(e.getInt("id"))
                 "roll" -> {
                     fx("dust", x, y, 120f)
@@ -910,7 +922,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     flashes += Light(x, y - 50, 300f, 0xFF7AF4FF.toInt(), 0.35f, 0.35f)
                 }
                 "fish" -> fishEvent(e.optString("k"), x, y)
-                "dodge" -> floaters += Floater(x, y, "KAÇTI", 0xFFB8F0FF.toInt(), 20f)
+                "dodge" -> if (floaters.none { it.text == "KAÇTI" && it.max - it.life < 0.6f }) floaters += Floater(x, y - 40f, "KAÇTI", 0xFFB8F0FF.toInt(), 20f)
                 "potion" -> {
                     val k = e.optInt("kind")
                     val px = hud[Native.PX]; val py = hud[Native.PY]
@@ -937,13 +949,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     if (hud[Native.ZONE].toInt() == ZONE_HARBOR) fx("frost", x, y + 30, 80f)
                     val crit = e.optBoolean("crit")
                     val side = (Math.random().toFloat() - 0.5f)
-                    if (s.damageNumbers) floaters += Floater(x + side * 26f, y, e.getInt("v").toString(),
+                    if (s.damageNumbers && e.getInt("v") > 0) floaters += Floater(x + side * 26f, y, e.getInt("v").toString(),
                         if (crit) 0xFFFFD040.toInt() else Color.WHITE, if (crit) 31f else 22f, if (crit) 1.35f else 1.05f, if (crit) 1.35f else 1.05f, side * 120f, crit)
                     if (crit) feel(MEDIUM, x, y)
                     burst(x, y + 60, 6, 0xFF7A1A14.toInt(), 160f, 4f)
                 }
                 "pdmg" -> {
-                    floaters += Floater(x, y, "-" + e.getInt("v"), 0xFFFF5050.toInt(), 24f)
+                    floaters += Floater(x, y - 40f, "-" + e.getInt("v"), 0xFFFF5050.toInt(), 24f)
                     vignetteRed = 0.6f
                     val now = android.os.SystemClock.uptimeMillis()
                     if (now - lastHurtFx > 180) { lastHurtFx = now; shake(7f, 0.18f); vibrate(40, 160); Audio.play("hurt", 0.8f) }
@@ -956,7 +968,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     Audio.play("pickup", 0.7f)
                     fx("sparkle", x, y - 30, 80f)
                 }
-                "invfull" -> ui.onToast("Çanta dolu!")
+                "invfull" -> ui.onToast("Çanta dolu!", true)
                 "lvl" -> {
                     weaponFx.levelUp(hud[Native.PX], hud[Native.PY], 62.5f)
                     setBanner("SEVİYE ${e.getInt("level")}", "+5 Can · +1 Yumruk Hasarı", 0xFFFFD34A.toInt())
@@ -1054,7 +1066,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     kickX = (kickX - sin(a) * kb).coerceIn(-14f, 14f); kickY = (kickY - cos(a) * kb).coerceIn(-14f, 14f)
                 }
                 "reload" -> Audio.play("reload", 0.8f)
-                "noammo" -> { Audio.play("empty", 0.8f); ui.onToast("Mermi yok!") }
+                "noammo" -> { Audio.play("empty", 0.8f); ui.onToast("Mermi yok!", true) }
                 "explode" -> {
                     val r = e.getDouble("r").toFloat()
                     // V16: tek tarif — ışık · ateş topu/halka/kıvılcım/enkaz · yanık leke ve duman sütunu (eski 4 sprite + 2 parçacık patlaması kalktı)
@@ -1119,7 +1131,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     setBanner(e.getString("name"), if (e.optBoolean("safe")) "Güvenli bölge" else "Seviye $lo–$hi",
                         if (e.optBoolean("safe")) 0xFF7FE0A0.toInt() else 0xFFFFE9A8.toInt())
                 }
-                "locked" -> ui.onToast("Şehir kapısı kilitli: Seviye 10 gerekli")
+                "locked" -> ui.onToast("Şehir kapısı kilitli: Seviye 10 gerekli", true)
                 "bomb" -> {
                     bombs += Bomb(x, y, e.optDouble("dur", 2.4).toFloat())
                     Audio.play("rocket", 0.8f, 0.6f)  // ıslık gibi alçak tonlu roket sesi
@@ -1155,7 +1167,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 "car_hit" -> { Audio.play("car_hit", near(x, y)); shake(5f, 0.15f); vibrate(40, 150) }
                 "enter" -> { Audio.play("engine", 0.8f); fx("dust", hud[Native.PX], hud[Native.PY] - 10, 150f) }
                 "exit" -> { Audio.play("click", 0.6f); fx("dust", hud[Native.PX], hud[Native.PY] - 10, 130f) }
-                "msg" -> ui.onToast(e.getString("text"))
+                "msg" -> ui.onToast(e.getString("text"), e.optBoolean("warn"))
                 "step" -> if (Math.random() < 0.5) Audio.play("step" + (0..1).random(), 0.25f, 0.9f + Math.random().toFloat() * 0.2f)
             }
         }
@@ -3282,8 +3294,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val myLevel = hud[Native.LEVEL].toInt()
         var named = 0
         for (p in plates) {
-            // boss'un canı üstteki panelde: aynı bar bir de başının üstünde (panelle çakışarak) çizilmez
-            if (p.boss && hud[Native.BOSS_HP] >= 0 && p.y < 110 * d) continue
+            // patronun adı ve canı üstteki panelde: başının üstünde ikinci kez çizilmez
+            if (p.boss && hud[Native.BOSS_HP] >= 0) continue
             if (p.lvl > 0) { drawCreaturePlate(c, p, myLevel); continue }
             val ts = if (p.boss) 15 * d else if (p.small) 9.5f * d else 11.5f * d
             val y = p.y - (if (p.hp >= 0) 10 * d else 2 * d)
@@ -3561,9 +3573,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         // boss barı (üst orta bağlamsal panel)
         if (bossOn) {
-            val w = sw * 0.42f
-            drawText(c, lordName.getOrElse(hud[Native.BOSS_ID].toInt() - 1) { "TİTAN" }, sw / 2f, 64 * d, 16 * d, 0xFFFF6A50.toInt(), true, fontDisplay)
-            hudBar(c, sw / 2f - w / 2, 70 * d, w, 12 * d, hud[Native.BOSS_HP] / hud[Native.BOSS_MAX], 0xFFD02A20.toInt(),
+            // solda durum yazısı, sağda altın kapsülü: ikisine de değmeden, sığarsa ortada
+            val right = (if (HudLayout.pillLeft > 0f) HudLayout.pillLeft * touchK else sw * 0.72f) - 10 * d
+            val half = minOf(sw * 0.21f, right - sw / 2f, sw / 2f - 170 * d)
+            val x0 = if (half >= 100 * d) sw / 2f - half else 170 * d
+            val w = if (half >= 100 * d) half * 2 else (right - x0).coerceAtLeast(80 * d)
+            drawText(c, lordName.getOrElse(hud[Native.BOSS_ID].toInt() - 1) { "TİTAN" }, x0 + w / 2, 64 * d, 16 * d, 0xFFFF6A50.toInt(), true, fontDisplay)
+            hudBar(c, x0, 70 * d, w, 12 * d, hud[Native.BOSS_HP] / hud[Native.BOSS_MAX], 0xFFD02A20.toInt(),
                 "${hud[Native.BOSS_HP].roundToInt()}", 0f)
         }
         // ---- sağ üst: radar (altın ve elmas Compose şeridinde: GameScreen.CurrencyBar)
@@ -3578,7 +3594,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             hudBar(c, vx - 50 * d, vy, 100 * d, 8 * d, hud[Native.VEHICLE_HP], 0xFF60D0FF.toInt(), null, 0f)
             drawText(c, "Yakıt %${hud[Native.FUEL].roundToInt()}", vx, vy + 22 * d, 12 * d, 0xFFFFC870.toInt(), true)
         }
-        // ---- alt: XP şeridi + koordinat
+        // ---- alt: XP şeridi
         val xpv = hud[Native.XP]; val xpn = max(1f, hud[Native.XPNEXT])
         fill.color = 0xB0101010.toInt(); c.drawRect(0f, sh - 5 * d, sw.toFloat(), sh.toFloat(), fill)
         fill.color = 0xFFE8C840.toInt(); c.drawRect(0f, sh - 5 * d, sw * (xpv / xpn).coerceIn(0f, 1f), sh.toFloat(), fill)
@@ -3589,9 +3605,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             xpTxt = "Sv. $lv  $xi/$xn  %${"%.2f".format(xpv / xpn * 100)}"
         }
         drawText(c, xpTxt, 8 * d, sh - 8 * d, 11 * d, 0xFFFFF2B0.toInt())
-        val tx = (hud[Native.PX] / tile).toInt(); val ty = (hud[Native.PY] / tile).toInt()
-        if (tx != posTxtX || ty != posTxtY) { posTxtX = tx; posTxtY = ty; posTxt = "X: $tx  Y: $ty" }
-        drawText(c, posTxt, 8 * d, sh - 22 * d, 12 * d, 0xC0FFFFFF.toInt())
         // ---- sohbet satırları
         synchronized(chatLines) {
             var y = sh - stickR * 3.4f
@@ -4191,12 +4204,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 }
                 // tezgâha dokunma: üretim (yakındaysa)
                 benchBoxes.firstOrNull { x in it[0]..it[2] && y in (it[1] - 40 * density)..it[3] }?.let { b ->
-                    if (b[4] < 150f) ui.onOpen("craft_bench") else ui.onToast("Tezgâha Yaklaş")
+                    if (b[4] < 150f) ui.onOpen("craft_bench") else ui.onToast("Tezgâha Yaklaş", true)
                     return true
                 }
                 // NPC'ye dokunma: konuşma (yakındaysa)
                 npcBoxes.firstOrNull { x in it[1]..it[3] && y in it[2]..it[4] }?.let { b ->
-                    if (b[5] < 300f) ui.onOpen("npc:${b[0].toInt() - 4}") else ui.onToast("Konuşmak İçin Yaklaş")
+                    if (b[5] < 300f) ui.onOpen("npc:${b[0].toInt() - 4}") else ui.onToast("Konuşmak İçin Yaklaş", true)
                     return true
                 }
                 for (b in buttons) {
@@ -4274,9 +4287,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (buildSlot < 0) return false
         when {
             buildYes.contains(x, y) -> {
-                if (!buildOk) { ui.onToast(buildWhy.ifEmpty { "Buraya kurulamaz" }); return true }
+                if (!buildOk) { ui.onToast(buildWhy.ifEmpty { "Buraya kurulamaz" }, true); return true }
                 val r = GameSession.cmd("place_bench", "slot" to buildSlot, "x" to buildX, "y" to buildY)
-                ui.onToast(r.msg)
+                ui.onToast(r.msg, !r.ok)
                 if (r.ok) { buildSlot = -1; Audio.play("craft"); fx("dust", buildX, buildY, 140f); shake(2f, 0.1f) }
             }
             buildNo.contains(x, y) -> { buildSlot = -1; Audio.play("click", 0.7f, bus = Audio.Bus.Ui) }
@@ -4350,10 +4363,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         vibrate(15, 90)
         when (b.id) {
             // bekleme süresi tuşun üstünde gösterilir; ayrıca bildirim çıkmaz
-            "ability" -> { val r = GameSession.cmd("ability"); if (!r.ok && r.msg.isNotEmpty() && !r.msg.startsWith("Bekleme")) ui.onToast(r.msg) }
-            "weapon" -> { val r = GameSession.cmd("cycle_weapon"); if (r.msg.isNotEmpty()) ui.onToast(r.msg) }
+            "ability" -> { val r = GameSession.cmd("ability"); if (!r.ok && r.msg.isNotEmpty() && !r.msg.startsWith("Bekleme")) ui.onToast(r.msg, true) }
+            "weapon" -> { val r = GameSession.cmd("cycle_weapon"); if (r.msg.isNotEmpty()) ui.onToast(r.msg, !r.ok) }
             "reload" -> GameSession.cmd("reload")
-            "fish" -> { val r = GameSession.cmdNoSave("fish", "do" to if (angler.active) "stop" else "start"); if (r.msg.isNotEmpty()) ui.onToast(r.msg) }
+            "fish" -> { val r = GameSession.cmdNoSave("fish", "do" to if (angler.active) "stop" else "start"); if (r.msg.isNotEmpty()) ui.onToast(r.msg, !r.ok) }
             "vehicle" -> {
                 val wasIn = hud[Native.IN_VEHICLE] > 0.5f
                 val r = GameSession.cmd("vehicle")
@@ -4364,7 +4377,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     vibrate(25, 120); shake(3f, 0.12f)
                     Audio.play(if (wasIn) "crate" else "engine", 0.7f, if (wasIn) 1.3f else 1.15f)
                 }
-                if (r.msg.isNotEmpty()) ui.onToast(r.msg)
+                if (r.msg.isNotEmpty()) ui.onToast(r.msg, !r.ok)
             }
             "interact" -> when {
                 nearNpc >= 5 -> ui.onOpen("npc:${nearNpc - 4}")

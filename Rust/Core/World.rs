@@ -3006,7 +3006,25 @@ pub mod terrain {
                     t[v * ts + u]
                 };
                 let mut c = sample(m);
-                if m2 != m && edge < 0.16 {
+                if m2 != m && !coarse {
+                    // tam ölçekte kenar çizgi gibi durmaz: 3 piksellik tutamlar iki yana dağılarak seyrelir
+                    let (a, b, wa) = if m < m2 { (m, m2, acc[0].1) } else { (m2, m, acc[1].1) };
+                    let r = 2.0 * wa / (acc[0].1 + acc[1].1).max(1e-3) - 1.0;
+                    let fade = ((1.0 - r.abs()) / 0.35).min(1.0);
+                    let built = |v: u8| matches!(v, ground::ASPHALT | ground::SIDEWALK | ground::CONCRETE);
+                    let reach = if built(a) || built(b) { 1.1 } else { 2.6 };
+                    let (qx, qy) = ((wx / 3.0).floor() * 3.0, (wy / 3.0).floor() * 3.0);
+                    let n = value_noise(seed ^ 0x7A1, qx / 34.0, qy / 34.0) * 0.38
+                        + value_noise(seed ^ 0x7A2, qx / 13.0, qy / 13.0) * 0.34
+                        + value_noise(seed ^ 0x7A3, qx / 5.0, qy / 5.0) * 0.28
+                        - 0.5;
+                    let s = r + fade * reach * n;
+                    let k = (0.5 + s / 0.12).clamp(0.0, 1.0);
+                    let (over, under) = (sample(a), sample(b));
+                    let dark = (1.0 - (s + 0.14).abs() / 0.14).max(0.0) * (1.0 - k);
+                    c = shade(mix(under, over, k), 1.0 - 0.2 * dark);
+                    m = if k > 0.5 { a } else { b };
+                } else if m2 != m && edge < 0.16 {
                     // yumuşak geçiş + kenarda hafif gölge (çim üstte, toprak altta hissi)
                     let k = 1.0 - edge / 0.16;
                     c = mix(c, sample(m2), 0.5 * k);
@@ -3366,7 +3384,7 @@ pub mod areas {
                 self.titan_dead = self.progress.titan_killed == slot;
                 self.zombies.retain(|z| !z.boss || z.lord > 0);
                 if !first {
-                    self.msg(format!("TİTAN {} bölgesinde uyandı! 15 dakika orada kalacak.", AREAS[a].name));
+                    self.warn(format!("TİTAN {} bölgesinde uyandı! 15 dakika orada kalacak.", AREAS[a].name));
                 }
             }
             let (_, _, bx, by) = self.titan;
