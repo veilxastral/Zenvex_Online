@@ -1,0 +1,27 @@
+name: Quick
+on: { push: { branches: [Probe_Quick] } }
+concurrency: { group: quick, cancel-in-progress: true }
+jobs:
+  kotlin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "25" }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: "9.9.4", cache-read-only: false }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
+      - run: cd Android && gradle compileReleaseKotlin -x cargoBuild --console=plain
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy, targets: aarch64-linux-android }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: Rust }
+      - run: cd Rust && cargo clippy --locked --message-format short -p zenvex_render -p zenvex_jni -- -D warnings
+      - run: cd Rust && cargo clippy --locked --message-format short --target aarch64-linux-android -p zenvex_render -- -D warnings
+      - run: cd Rust && cargo test --locked --release -p zenvex_core
