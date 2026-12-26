@@ -1,0 +1,37 @@
+Android 14 (API 34) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2913 · WaitTime: 2918 · Complete
+[lobi] geldi
+[lobi] 11 düğme: Deneme Sv 1 | Posta | Yenilikler | Ayarlar | Kahraman | Çanta | Görevler | Yetenekler | Sezon | Kamp | Beta 0.8.84
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2838 · WaitTime: 2841 · Complete
+[lobi] geldi
+[sahne_1] süreç 7773 · görüntü 1435 KB
+[sahne_2] süreç 7773 · görüntü 1455 KB
+[sahne_3] süreç 7773 · görüntü 1527 KB
+[sahne_4] süreç 7773 · görüntü 1790 KB
+[oyun] geldi
+[oyun] 12 düğme: (121,115) | Görevler | Yetenekler | Posta | Menü | 50 0 | 1 | 2 | 3 | 4 | Çanta | (1617,980)
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2896 · WaitTime: 2905 · Complete
+[lobi] geldi
+[oyun] geldi
+[dunya_00] süreç 8510 · görüntü 3079 KB
+[dunya_01] süreç 8510 · görüntü 3085 KB
+[dunya_02] süreç 8510 · görüntü 3398 KB
+[dunya_03] süreç 8510 · görüntü 1939 KB
+[dunya_04] süreç 8510 · görüntü 1928 KB
+[dunya_05] süreç 8510 · görüntü 1901 KB
+[dunya_06] süreç 8510 · görüntü 1878 KB
+[dunya_07] süreç 8510 · görüntü 1859 KB
+[dunya_08] süreç 8510 · görüntü 1875 KB
+[dunya_09] süreç 8510 · görüntü 1841 KB
+[dunya_10] süreç 8510 · görüntü 1823 KB
+[dunya_11] süreç 8510 · görüntü 1799 KB
+işlemci: çekirdek başına %57
+kare: Total frames rendered: 0
+kare: 50th percentile: 4950ms
+kare: 90th percentile: 4950ms
+kare: 99th percentile: 4950ms
+bellek: Native Heap   226696 · Dalvik Heap    46261 · TOTAL   298497 · Native Heap:   226608 · Graphics:        0 · TOTAL PSS:   298497
+SONUÇ: temiz

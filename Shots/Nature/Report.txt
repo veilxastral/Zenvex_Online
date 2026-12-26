@@ -1,0 +1,58 @@
+Android 11 (API 30) işlemci x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2111 · WaitTime: 2114 · Complete
+[lobi] geldi
+[lobi_Yaz_öğle] süreç 8445 · görüntü 1592 KB
+[lobi_Sonbahar_akşam] süreç 8445 · görüntü 1587 KB
+[lobi_Kış_gece] süreç 8445 · görüntü 1876 KB
+[lobi_İlkbahar_öğle] süreç 8445 · görüntü 1571 KB
+[lobi_Kış_öğle] süreç 8445 · görüntü 1979 KB
+[lobi] geldi
+[sahne_1] süreç 8445 · görüntü 1478 KB
+[sahne_2] süreç 8445 · görüntü 1618 KB
+[sahne_3] süreç 8445 · görüntü 1792 KB
+[sahne_4] süreç 8445 · görüntü 1791 KB
+[oyun] geldi
+[kamp_İlkbahar] süreç 8445 · görüntü 2742 KB
+[kamp_Yaz] süreç 8445 · görüntü 2719 KB
+[kamp_Sonbahar] süreç 8445 · görüntü 2774 KB
+[kamp_Kış] süreç 8445 · görüntü 3072 KB
+[kamp_kış_gece] süreç 8445 · görüntü 2854 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2156 · WaitTime: 2158 · Complete
+[lobi] geldi
+[göl] geldi
+[kıyı_0] süreç 9354 · görüntü 2769 KB
+[kıyı_1] süreç 9354 · görüntü 2816 KB
+[kıyı_2] süreç 9354 · görüntü 2817 KB
+[göl_İlkbahar] süreç 9354 · görüntü 2962 KB
+[göl_İlkbahar_gece] süreç 9354 · görüntü 2708 KB
+[göl_Yaz] süreç 9354 · görüntü 2817 KB
+[göl_Yaz_gece] süreç 9354 · görüntü 2588 KB
+[göl_Sonbahar] süreç 9354 · görüntü 2908 KB
+[göl_Sonbahar_gece] süreç 9354 · görüntü 2649 KB
+[göl_Kış] süreç 9354 · görüntü 2561 KB
+[göl_Kış_gece] süreç 9354 · görüntü 2570 KB
+[göl_Yaz_akşam_açık] süreç 9354 · görüntü 2771 KB
+[göl_İlkbahar_öğle_yağmur] süreç 9354 · görüntü 2817 KB
+[göl_Yaz_gece_fırtına] süreç 9354 · görüntü 2404 KB
+[göl_Sonbahar_öğle_sis] süreç 9354 · görüntü 3049 KB
+[göl_Kış_öğle_kar] süreç 9354 · görüntü 2589 KB
+[göl_Kış_öğle_tipi] süreç 9354 · görüntü 2725 KB
+[olta_hazır] süreç 9354 · görüntü 2823 KB
+[olta_suda] süreç 9354 · görüntü 2718 KB
+balık: hiç ısırık yakalanamadı
+işlemci: çekirdek başına %63
+kare: Total frames rendered: 0
+kare: 50th percentile: 4950ms
+kare: 90th percentile: 4950ms
+kare: 99th percentile: 4950ms
+bellek: Native Heap   278952 · Dalvik Heap    36534 · TOTAL   340073 · Native Heap:   278868 · Graphics:        0 · TOTAL PSS:   340073
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1878 · WaitTime: 1879 · Complete
+[lobi] geldi
+[kamp_bitmiş] süreç 10895 · görüntü 2617 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2119 · WaitTime: 2122 · Complete
+[lobi] geldi
+[lobi_kamp_bitmiş] süreç 11277 · görüntü 1515 KB
+SONUÇ: temiz
