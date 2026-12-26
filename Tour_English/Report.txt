@@ -1,0 +1,37 @@
+Android 7.0 (API 24) işlemci x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 3103 · TotalTime: 3103 · WaitTime: 3133 · Complete
+[lobi] geldi
+[lobi] 11 düğme: Deneme Lv 1 | Mail | What's New | Settings | Hero | Bag | Quests | Skills | Season | Camp | Beta 0.8.29
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1722 · TotalTime: 1722 · WaitTime: 1725 · Complete
+[lobi] geldi
+[sahne_1] süreç 5377 · görüntü 1811 KB
+[sahne_2] süreç 5377 · görüntü 1793 KB
+[sahne_3] süreç 5377 · görüntü 1320 KB
+[sahne_4] süreç 5377 · görüntü 2085 KB
+[oyun] geldi
+[oyun] 12 düğme: (121,115) | Quests | Skills | Mail | Menu | 50 0 | 1 | 2 | 3 | 4 | Bag | (1617,980)
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1848 · TotalTime: 1848 · WaitTime: 1856 · Complete
+[lobi] geldi
+[oyun] geldi
+[dunya_00] süreç 6163 · görüntü 2960 KB
+[dunya_01] süreç 6163 · görüntü 2971 KB
+[dunya_02] süreç 6163 · görüntü 3187 KB
+[dunya_03] süreç 6163 · görüntü 3177 KB
+[dunya_04] süreç 6163 · görüntü 1800 KB
+[dunya_05] süreç 6163 · görüntü 2947 KB
+[dunya_06] süreç 6163 · görüntü 2971 KB
+[dunya_07] süreç 6163 · görüntü 2974 KB
+[dunya_08] süreç 6163 · görüntü 2905 KB
+[dunya_09] süreç 6163 · görüntü 2933 KB
+[dunya_10] süreç 6163 · görüntü 3289 KB
+[dunya_11] süreç 6163 · görüntü 3224 KB
+işlemci: çekirdek başına %14
+kare: Total frames rendered: 2
+kare: 50th percentile: 150ms
+kare: 90th percentile: 150ms
+kare: 99th percentile: 150ms
+bellek: Native Heap    38576 · Dalvik Heap   197521 · TOTAL   260859 · Native Heap:    38520 · Graphics:        0 · TOTAL:   260859
+SONUÇ: temiz

@@ -1,0 +1,44 @@
+Android 11 (API 30) işlemci x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2213 · WaitTime: 2214 · Complete
+[lobi] geldi
+[lobi] geldi
+[oyun] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1145 · WaitTime: 1147 · Complete
+[lobi] geldi
+[ağacın dibi] geldi
+[ağacın_dibi] süreç 8723 · görüntü 3045 KB
+[kapı] süreç 8723 · görüntü 844 KB
+[kat_00] süreç 8723 · görüntü 2516 KB
+[kat_02] süreç 8723 · görüntü 1125 KB
+[armağan_1] süreç 8723 · görüntü 1125 KB
+[oda_2] süreç 8723 · görüntü 2014 KB
+[kat_04] süreç 8723 · görüntü 2004 KB
+[armağan_2] süreç 8723 · görüntü 802 KB
+[oda_3] süreç 8723 · görüntü 2733 KB
+[kat_06] süreç 8723 · görüntü 2714 KB
+[armağan_3] süreç 8723 · görüntü 1208 KB
+[oda_4] süreç 8723 · görüntü 1939 KB
+[kat_08] süreç 8723 · görüntü 907 KB
+[kat_sonu] süreç 8723 · görüntü 906 KB
+Derin Kök: 3 armağan seçildi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2240 · WaitTime: 2244 · Complete
+[lobi] geldi
+[ağacın dibi] geldi
+[baskın_armağan] süreç 10292 · görüntü 834 KB
+[baskın_1] süreç 10292 · görüntü 2543 KB
+[baskın_2] süreç 10292 · görüntü 2606 KB
+[baskın_3] süreç 10292 · görüntü 2593 KB
+[baskın_4] süreç 10292 · görüntü 2541 KB
+[baskın_5] süreç 10292 · görüntü 2629 KB
+[baskın_6] süreç 10292 · görüntü 2588 KB
+[baskın_7] süreç 10292 · görüntü 2610 KB
+[baskın_8] süreç 10292 · görüntü 2520 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2205 · WaitTime: 2208 · Complete
+[lobi] geldi
+[kahraman_güç] süreç 11210 · görüntü 360 KB
+[kahraman_hikâye] süreç 11210 · görüntü 347 KB
+[kahraman_görünüm] süreç 11210 · görüntü 410 KB
+SONUÇ: temiz

@@ -1,0 +1,19 @@
+yayındaki sürüm: Zenvex_Online_0.8.28.apk
+Android 13 (API 33) işlemci x86_64
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2705 · WaitTime: 2735 · Complete
+[lobi] geldi
+[eski_lobi] süreç 8666 · görüntü 2157 KB
+[eski oyun] geldi
+[eski_oyun] süreç 8666 · görüntü 2914 KB
+üstüne kurulum: Performing Streamed Install
+Success
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2798 · WaitTime: 2806 · Complete
+[yeni lobi: ad yeniden sorulmaz] geldi
+[yeni_lobi] süreç 9752 · görüntü 2175 KB
+[lobi] geldi
+[oyun] geldi
+[yeni_oyun] süreç 9752 · görüntü 2909 KB
+SONUÇ: temiz

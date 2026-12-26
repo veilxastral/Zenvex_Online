@@ -1,0 +1,61 @@
+Android 11 (API 30) işlemci x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 3000 · WaitTime: 3002 · Complete
+[lobi] geldi
+[lobi] geldi
+[oyun] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2597 · WaitTime: 2605 · Complete
+[lobi] geldi
+[Fısıldayan_giriş_1] süreç 8823 · görüntü 1924 KB
+[Fısıldayan_giriş_2] süreç 8823 · görüntü 3211 KB
+[Fısıldayan dövüşü] geldi
+[Fısıldayan_dövüş_1] süreç 8823 · görüntü 3150 KB
+[Fısıldayan_dövüş_2] süreç 8823 · görüntü 3069 KB
+[Fısıldayan_dövüş_3] süreç 8823 · görüntü 3167 KB
+[Fısıldayan_dövüş_4] süreç 8823 · görüntü 3213 KB
+[Fısıldayan_dövüş_5] süreç 8823 · görüntü 3167 KB
+[Fısıldayan_dövüş_6] süreç 8823 · görüntü 3131 KB
+[Fısıldayan_dövüş_7] süreç 8823 · görüntü 3147 KB
+[Fısıldayan_dövüş_8] süreç 8823 · görüntü 3192 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2466 · WaitTime: 2468 · Complete
+[lobi] geldi
+[Sirenci_giriş_1] süreç 9844 · görüntü 2225 KB
+[Sirenci_giriş_2] süreç 9844 · görüntü 2799 KB
+[Sirenci dövüşü] geldi
+[Sirenci_dövüş_1] süreç 9844 · görüntü 2799 KB
+[Sirenci_dövüş_2] süreç 9844 · görüntü 2829 KB
+[Sirenci_dövüş_3] süreç 9844 · görüntü 2761 KB
+[Sirenci_dövüş_4] süreç 9844 · görüntü 2780 KB
+[Sirenci_dövüş_5] süreç 9844 · görüntü 1312 KB
+[Sirenci_dövüş_6] süreç 9844 · görüntü 1314 KB
+[Sirenci_dövüş_7] süreç 9844 · görüntü 1311 KB
+[Sirenci_dövüş_8] süreç 9844 · görüntü 1314 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2591 · WaitTime: 2593 · Complete
+[lobi] geldi
+[Kor_Ana_giriş_1] süreç 10937 · görüntü 2052 KB
+[Kor_Ana_giriş_2] süreç 10937 · görüntü 3564 KB
+[Kor_Ana dövüşü] geldi
+[Kor_Ana_dövüş_1] süreç 10937 · görüntü 3622 KB
+[Kor_Ana_dövüş_2] süreç 10937 · görüntü 2054 KB
+[Kor_Ana_dövüş_3] süreç 10937 · görüntü 2042 KB
+[Kor_Ana_dövüş_4] süreç 10937 · görüntü 2052 KB
+[Kor_Ana_dövüş_5] süreç 10937 · görüntü 2049 KB
+[Kor_Ana_dövüş_6] süreç 10937 · görüntü 2063 KB
+[Kor_Ana_dövüş_7] süreç 10937 · görüntü 2050 KB
+[Kor_Ana_dövüş_8] süreç 10937 · görüntü 2054 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2687 · WaitTime: 2691 · Complete
+[lobi] geldi
+[Kum_Akrebi_giriş_1] süreç 11846 · görüntü 2051 KB
+[Kum_Akrebi_giriş_2] süreç 11846 · görüntü 2552 KB
+[Kum_Akrebi dövüşü] geldi
+[Kum_Akrebi_dövüş_1] süreç 11846 · görüntü 2607 KB
+[Kum_Akrebi_dövüş_2] süreç 11846 · görüntü 1308 KB
+[Kum_Akrebi_dövüş_3] süreç 11846 · görüntü 1302 KB
+[Kum_Akrebi_dövüş_4] süreç 11846 · görüntü 1294 KB
+[Kum_Akrebi_dövüş_5] süreç 11846 · görüntü 1298 KB
+[Kum_Akrebi_dövüş_6] süreç 11846 · görüntü 1294 KB
+[Kum_Akrebi_dövüş_7] süreç 11846 · görüntü 1296 KB
+[Kum_Akrebi_dövüş_8] süreç 11846 · görüntü 1295 KB
+SONUÇ: temiz
