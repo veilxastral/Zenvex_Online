@@ -117,16 +117,44 @@ import org.json.JSONObject
 /** Arkasında oyunun her zaman görüneceği katmanlar (yan menü, NPC konuşması, sohbet, ölüm ekranı) */
 private val SEE_THROUGH = setOf(Overlay.None, Overlay.Menu, Overlay.Npc, Overlay.Chat, Overlay.Dead, Overlay.Player, Overlay.Deep)
 
+/** Birbirine yakın pencereler tek yerde durur: birinden ötekine soldaki raftan, oyuna dönmeden geçilir */
+private val SHELVES = listOf(
+    listOf(Overlay.Bag, Overlay.Craft, Overlay.Skills, Overlay.Chars),
+    listOf(Overlay.Quests, Overlay.Pass, Overlay.Event, Overlay.Mail),
+    listOf(Overlay.Camp, Overlay.Fishing),
+)
+
+@Composable
+private fun Shelf(all: List<Overlay>, now: Overlay, go: (Overlay) -> Unit) {
+    Column(Modifier.width(66.dp).fillMaxHeight().background(Color(0xFF14130F)).padding(start = 8.dp, top = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (o in all) {
+            val (name, icon) = when (o) {
+                Overlay.Bag -> "Çanta" to "bag"; Overlay.Craft -> "Üretim" to "craft"; Overlay.Skills -> "Yetenekler" to "magic"; Overlay.Chars -> "Kahraman" to "profile"
+                Overlay.Quests -> "Görevler" to "quest"; Overlay.Pass -> "Sezon" to "crown"; Overlay.Event -> "Etkinlik" to "calendar"; Overlay.Mail -> "Posta" to "mail"
+                Overlay.Camp -> "Kamp" to "flame"; else -> "Balık" to "pin"
+            }
+            val on = o == now
+            Column(Modifier.fillMaxWidth().weight(1f, fill = false).height(64.dp).pxPanel(if (on) Px.Dark else Px.PanelDark)
+                .then(if (on) Modifier.border(2.dp, Px.Clan, RoundedCornerShape(3.dp)) else Modifier)
+                .semantics { role = Role.Tab }.clickable { if (!on) { Audio.play("click", bus = Audio.Bus.Ui); go(o) } },
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Icon(icon, 26.dp, if (on) Px.Clan else Px.Text)
+                PT(name, 11.sp, if (on) Px.Text else Px.Sub, fit = true)
+            }
+        }
+    }
+}
+
 /** Oyunu tamamen örten (opak, tam ekran) pencereler */
 private val FULL_OVERLAYS = setOf(
     Overlay.Settings, Overlay.Bag, Overlay.Craft, Overlay.CraftBench, Overlay.Merchant, Overlay.Map, Overlay.Quests, Overlay.Pass,
-    Overlay.Crate, Overlay.Event, Overlay.Skills, Overlay.Me, Overlay.Mail, Overlay.Clan, Overlay.Top, Overlay.Cheat, Overlay.Garage,
+    Overlay.Event, Overlay.Skills, Overlay.Me, Overlay.Mail, Overlay.Clan, Overlay.Top, Overlay.Cheat, Overlay.Garage,
     Overlay.PlayerProfile, Overlay.WizardMap, Overlay.Shop, Overlay.Chars, Overlay.Fishing, Overlay.Camp,
 )
 
 internal enum class Overlay {
     None, Menu, Settings, Bag, Craft, Merchant, Chat, Map, Dead, Trade,
-    Quests, Pass, Crate, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing, Camp, Deep,
+    Quests, Pass, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing, Camp, Deep,
 }
 
 /**
@@ -269,7 +297,10 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Box(Modifier.fillMaxSize().then(if (solid) Modifier.background(Color(0xFF15140F)) else Modifier)
                 .clickable(remember { MutableInteractionSource() }, null) {})
         }
-        when (overlay) {
+        val shelf = SHELVES.firstOrNull { overlay in it }
+        Row(Modifier.fillMaxSize()) {
+        if (shelf != null) Shelf(shelf, overlay) { Motion.sibling(); overlay = it }
+        Box(Modifier.weight(1f).fillMaxHeight()) { when (overlay) {
             Overlay.Menu -> SideMenu(close, { overlay = it }) { GameSession.save(cloud = true); toLobby() }
             Overlay.Settings -> SettingsScreen(back = { overlay = Overlay.Menu; view.post { view.requestLayout() } }, inGame = true)
             Overlay.Bag -> InventoryScreen(close, inGame = true, onBuild = { s -> overlay = Overlay.None; view.startBuild(s) }) { overlay = Overlay.Craft }
@@ -278,8 +309,6 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.Merchant -> MerchantScreen(close) { overlay = Overlay.Shop }
             Overlay.Quests -> QuestsScreen(close, inGame = true)
             Overlay.Pass -> PassScreen(close)
-            // Elmas Sandığı henüz kapalı: hiçbir yoldan açılmaz (ekran kodda duruyor; açılınca bu satır CrateScreen(close) olur)
-            Overlay.Crate -> LaunchedEffect(Unit) { Toaster.show("Koleksiyon Eşyaları Çok Yakında Geliyor"); close() }
             Overlay.Event -> EventDialog(close)
             Overlay.Skills -> TreeScreen(close)
             Overlay.Dog -> DogDialog(close)
@@ -315,6 +344,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.Chars -> CharactersScreen(close, watch = close)
             Overlay.Dead -> DeadDialog({ overlay = Overlay.None }, toLobby)
             Overlay.None -> {}
+        } }
         }
         // bağlantı koptu: dünya durdu, yeniden bağlanılıyor
         if (com.zenvex.online.game.Session.state.value == com.zenvex.online.game.Session.State.Lost) ConnectionLost()
@@ -331,21 +361,6 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
                 }
             }
         }
-    }
-}
-
-/** Battle Pass tuşu: altın taç, nabız gibi parlayan halka; alınmamış ödül varsa rozet. */
-@Composable
-private fun PassButton(onClick: () -> Unit) {
-    val t = rememberTime()
-    val p = remember { GameSession.ui("pass") }
-    val ready = p.optJSONArray("rewards").objs().count { it.optBoolean("reached") && !it.optBoolean("free_claimed") }
-    Box(contentAlignment = Alignment.Center) {
-        Box(Modifier.size(54.dp).border(2.dp, Px.Clan.copy(alpha = 0.35f + 0.35f * kotlin.math.sin(t * 3f)), CircleShape))
-        // V8 piksel tuş (taç); alınabilir ödül sayısı köşede
-        ArtImage("btn_pass", Modifier.size(50.dp).clickable(remember { MutableInteractionSource() }, null) { com.zenvex.online.game.Audio.play("click", 0.6f, bus = com.zenvex.online.game.Audio.Bus.Ui); onClick() })
-        if (ready > 0) Box(Modifier.align(Alignment.TopEnd).size(18.dp).background(Px.Red, CircleShape).border(1.dp, Color.Black, CircleShape),
-            contentAlignment = Alignment.Center) { PT("$ready", 10.sp, Color.White) }
     }
 }
 
@@ -368,6 +383,7 @@ private fun ConnectionLost() {
 internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
     var inv by remember { mutableStateOf(JSONObject()) }
     var points by remember { mutableIntStateOf(0) }
+    var prize by remember { mutableIntStateOf(0) }
     var gold by remember { mutableLongStateOf(0L) }
     var gems by remember { mutableLongStateOf(0L) }
     var story by remember { mutableStateOf(JSONArray()) }
@@ -389,7 +405,8 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
                 gold = prof.optLong("gold"); gems = prof.optLong("gems")
             }
             val rq = GameSession.uiRaw("quests")
-            if (rq != lastQuests) { lastQuests = rq; story = runCatching { JSONObject(rq) }.getOrDefault(JSONObject()).optJSONArray("story") ?: JSONArray() }
+            if (rq != lastQuests) { lastQuests = rq; story = runCatching { JSONObject(rq) }.getOrDefault(JSONObject()).optJSONArray("story") ?: JSONArray()
+                prize = GameSession.ui("pass").optJSONArray("rewards").objs().count { it.optBoolean("reached") && !it.optBoolean("free_claimed") } }
             delay(400)
         }
     }
@@ -401,15 +418,12 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
         .clickable(remember { MutableInteractionSource() }, null) { open(Overlay.Me) })
     // sol üst (portre/barların altı): harita, görevler, sezon, yetenekler
     Row(Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 84.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PassButton { open(Overlay.Pass) }
-        PxIcon("quest", size = 46.dp) { open(Overlay.Quests) }
+        // rozet: sezon biletinde alınmayı bekleyen ödül
+        PxIcon("quest", size = 46.dp, badge = prize) { open(if (prize > 0) Overlay.Pass else Overlay.Quests) }
         Box {
             PxIcon("magic", size = 46.dp, badge = points, tint = Px.Clan, art = "btn_skills") { open(Overlay.Skills) }
             if (gstep == "g6e") { TutPulse(Modifier.matchParentSize()); TutTap("Yetenekler", above = false) }
         }
-        PxIcon("profile", size = 46.dp, tint = Color(0xFFB277FF), art = "btn_chars") { open(Overlay.Chars) }
-        // Elmas Sandığı kaplamaları henüz hazır değil: tuş yalnız haber verir (ekran kodda duruyor)
-        if (Mode.online) PxIcon("crate", size = 46.dp, color = Color(0xCC1A2A44), art = "btn_crate") { Toaster.show("Koleksiyon Eşyaları Çok Yakında Geliyor") }
     }
     // etkinlik afişi: üst orta, bölge adının altında; 10. seviyeden önce yok, boss çubuğu ya da üs kartı varken gizli
     val evOn = level >= com.zenvex.online.game.Events.MIN_LEVEL && !com.zenvex.online.game.HudLayout.topBusy &&
@@ -583,7 +597,6 @@ internal fun SideMenu(close: () -> Unit, open: (Overlay) -> Unit, toLobby: () ->
             val items = listOf(
                 Triple("Devam Et", "play", Overlay.None), Triple("Klan", "people", Overlay.Clan),
                 Triple("Profil", "profile", Overlay.Me), Triple("Sıralama", "trophy", Overlay.Top),
-                // Elmas Sandığı henüz kapalı (HUD tuşu da "çok yakında" der): menüden de açılmaz; yerine Görevler
                 Triple("Sezon Bileti", "crown", Overlay.Pass), Triple("Görevler", "quest", Overlay.Quests),
                 Triple("Kahramanlar", "profile", Overlay.Chars), Triple("Mağaza", "crate", Overlay.Shop),
                 Triple("Ayarlar", "gear", Overlay.Settings),

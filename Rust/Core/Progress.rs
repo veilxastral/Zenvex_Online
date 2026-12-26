@@ -335,7 +335,7 @@ pub struct Progress {
     pub costume: [String; 4],
     /// silah kimliği → kaplama kimliği
     pub skins: Vec<(String, String)>,
-    /// Elmas Sandığı kaplamaları: giyili karakter ve araç kaplaması (sahiplik `cosmetics` içinde, sunucuyla eşitlenir)
+    /// Giyili karakter ve araç kaplaması (sahiplik `cosmetics` içinde, sunucuyla eşitlenir)
     pub skin_char: String,
     pub skin_vehicle: String,
     /// sırttaki kanat (kozmetik kimliği; boş = yok)

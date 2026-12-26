@@ -832,6 +832,9 @@ object Motion {
         awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.changedToDownIgnoreConsumed() }?.let { touch = it.position } }
     }
 
+    /** Aynı raftaki pencereye geçiş: yer değişmediği için yalnız kısa bir belirme */
+    fun sibling() { touch = Offset.Unspecified }
+
     /** Açan tuştan çıkıp yerine oturma: [from] başlangıç büyüklüğü */
     private fun Modifier.growFrom(k: Float, from: Float): Modifier = composed {
         val start = remember { touch }
@@ -841,7 +844,7 @@ object Motion {
                 val at = c.positionInRoot()
                 origin = TransformOrigin((start.x - at.x) / c.size.width.coerceAtLeast(1), (start.y - at.y) / c.size.height.coerceAtLeast(1))
             }
-        }.graphicsLayer { val s = from + (1f - from) * k; scaleX = s; scaleY = s; transformOrigin = origin; alpha = (k * 2.2f).coerceIn(0f, 1f) }
+        }.graphicsLayer { val low = if (start.isSpecified) from else 0.98f; val s = low + (1f - low) * k; scaleX = s; scaleY = s; transformOrigin = origin; alpha = (k * 2.2f).coerceIn(0f, 1f) }
     }
 
     /** Tam ekran bölüm: onu açan tuştan büyüyerek gelir */

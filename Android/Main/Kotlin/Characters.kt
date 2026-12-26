@@ -83,17 +83,19 @@ fun CharactersScreen(close: () -> Unit, watch: (() -> Unit)? = null) {
     var tab by remember { mutableIntStateOf(0) }
     val c = chars.getOrNull(sel) ?: return
     val t = rememberTime()
+    // Görünüm sekmesinde dokunulan kaplama önce üstünde denenir
+    var trying by remember(tick) { mutableStateOf(com.zenvex.online.game.Skins.char) }
     ScreenFrame("Kahramanlar", "profile", close, bg = if (UiArt.has(LocalContext.current, "char_bg")) "char_bg" else null) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.width(92.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 chars.forEachIndexed { i, h -> HeroTile(h, i, i == sel, t, Modifier.weight(1f).fillMaxWidth()) { sel = i } }
             }
-            HeroStage(c, sel, t, Modifier.weight(1f).fillMaxHeight()) { tick++ }
+            HeroStage(c, sel, t, trying, Modifier.weight(1f).fillMaxHeight()) { tick++ }
             Column(Modifier.weight(1.35f).fillMaxHeight()) {
-                PxTabs(listOf("Güç", "Hikâye"), tab, Modifier.fillMaxWidth()) { tab = it }
+                PxTabs(listOf("Güç", "Hikâye", "Görünüm"), tab, Modifier.fillMaxWidth()) { tab = it; trying = com.zenvex.online.game.Skins.char }
                 Spacer(Modifier.height(6.dp))
                 Column(Modifier.weight(1f).fillMaxWidth().pxPanel().padding(10.dp).verticalScroll(rememberScrollState())) {
-                    if (tab == 0) HeroPower(c, sel) { tick++ } else HeroTale(c, watch)
+                    when (tab) { 0 -> HeroPower(c, sel) { tick++ }; 1 -> HeroTale(c, watch); else -> HeroLooks(tick, trying, t, { trying = it }) { tick++ } }
                 }
             }
         }
@@ -117,7 +119,7 @@ private fun HeroTile(c: JSONObject, index: Int, selected: Boolean, t: Float, mod
 
 /** Seçili kahramanın büyük duruşu: ad, seviye çubuğu ve seçme düğmesi */
 @Composable
-private fun HeroStage(c: JSONObject, i: Int, t: Float, modifier: Modifier, changed: () -> Unit) {
+private fun HeroStage(c: JSONObject, i: Int, t: Float, skin: String, modifier: Modifier, changed: () -> Unit) {
     val col = RARITY_COL[i]
     val locked = !c.optBoolean("unlocked")
     val level = c.optInt("level"); val into = c.optInt("into"); val per = c.optInt("per_level", 25)
@@ -132,7 +134,7 @@ private fun HeroStage(c: JSONObject, i: Int, t: Float, modifier: Modifier, chang
             }
             val art = "char_${c.optString("id")}_card"
             if (UiArt.has(LocalContext.current, art)) ArtImage(art, Modifier.fillMaxSize(), silhouette = locked)
-            else HeroSprite(i, 0, t, !locked, actor = "stage$i")
+            else HeroSprite(i, 0, t, !locked, actor = "stage$i", skin = skin)
         }
         if (locked) PT("${c.optInt("join")}. Seviyede Kampa Katılır", 14.sp, Px.Orange, maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.Center)
         else {
@@ -208,6 +210,46 @@ private fun HeroPower(c: JSONObject, i: Int, changed: () -> Unit) {
             PT(perks!!.getString(k), 13.sp, if (on) Px.Text else Px.Sub, Modifier.weight(1f), maxLines = 2)
             if (on) Icon("check", 16.dp, Px.Name) else Icon("lock", 14.dp, Px.Sub)
         }
+    }
+}
+
+/**
+ * Kaplamalar: yalnız görünüştür, güç vermez. Karaktere dokununca üstünde denenir; sahip olunan giyilir, olmayanın fiyatı açık yazar.
+ * Sezon kaplamaları yalnız biletten çıkar.
+ */
+@Composable
+private fun HeroLooks(tick: Int, trying: String, t: Float, tryOn: (String) -> Unit, changed: () -> Unit) {
+    val data = remember(tick) { GameSession.ui("skins") }
+    val all = data.optJSONArray("skins").objs()
+    var ask by remember { mutableStateOf("") }
+    for ((kind, title) in listOf("char" to "Kahraman Kaplaması", "vehicle" to "Araç Boyası")) {
+        PT(title, 15.sp, Px.Clan)
+        Spacer(Modifier.height(4.dp))
+        for (s in all.filter { it.optString("kind") == kind }) {
+            val id = s.optString("id"); val owned = s.optBoolean("owned"); val on = s.optBoolean("equipped"); val price = s.optInt("price")
+            Row(Modifier.fillMaxWidth().padding(bottom = 5.dp).pxPanel(if (trying == id) Px.Dark else Px.PanelDark)
+                .clickable { if (kind == "char") tryOn(id) }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                SkinPreview(id, Modifier.size(52.dp), t, small = true)
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    PT(s.optString("name"), 14.sp, RARITY_COL[s.optInt("rarity").coerceIn(0, 3)], fit = true)
+                    PT(s.optString("desc"), 11.sp, Px.Sub, maxLines = 2)
+                }
+                Spacer(Modifier.width(6.dp))
+                val act = Modifier.width(92.dp)
+                fun done(r: GameSession.Reply) { ask = ""; Toaster.show(r.msg, r.ok); changed() }
+                when {
+                    on -> PxButton("Çıkar", act, color = Px.Dark, size = 13.sp, height = 44.dp) { done(com.zenvex.online.game.Skins.equip("", kind)) }
+                    owned -> PxButton("Giy", act, color = Px.Green, size = 13.sp, height = 44.dp) { done(com.zenvex.online.game.Skins.equip(id, kind)) }
+                    price > 0 -> PxButton(if (ask == id) "Onayla" else "$price Elmas", act, color = if (ask == id) Px.Green else Px.Blue, size = 13.sp, height = 44.dp) {
+                        if (kind == "char") tryOn(id)
+                        if (ask != id) ask = id else done(com.zenvex.online.game.Skins.buy(id))
+                    }
+                    else -> PT("Sezon Bileti", 11.sp, Px.Orange, act, maxLines = 2)
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
     }
 }
 

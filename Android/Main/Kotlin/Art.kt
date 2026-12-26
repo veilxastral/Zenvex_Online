@@ -574,8 +574,8 @@ private val ITEM_STANDIN = mapOf(
 )
 
 /**
- * Elmas Sandığı kaplamaları: karakter ve araç renk/ışık dönüşümü (renk matrisi) + efsanevilerde parçacık izi.
- * Sahiplik sunucuda tutulur (zx_skins); oturum başında eşitlenir. Sandık zarı sunucuda atılır (zx_crate_open).
+ * Kaplamalar: karakter ve araç renk/ışık dönüşümü (renk matrisi) + efsanevilerde parçacık izi.
+ * Sahiplik sunucuda tutulur (zx_skins); oturum başında eşitlenir.
  */
 object Skins {
     /** giyili kaplamalar (GameView her karede okur) */
@@ -583,7 +583,6 @@ object Skins {
     @Volatile var vehicle = ""
     /** sırttaki kanat (kozmetik kimliği = çizim adı) */
     @Volatile var wings = ""
-    @Volatile var pity = 50
 
     /** Kaplamanın renk ayarı: kanal çarpanları, griye çekme, kanal kaydırmaları (0-1) */
     fun tone(id: String): FloatArray? = when (id) {
@@ -638,35 +637,14 @@ object Skins {
     fun sync() = Backend.rpc("zx_skins", Account.authJson()) { r ->
         r.onSuccess { body ->
             val o = runCatching { JSONObject(body) }.getOrNull() ?: return@onSuccess
-            pity = o.optInt("pity", 50)
             GameSession.cmdNoSave("skins_sync", "owned" to (o.optJSONArray("owned") ?: JSONArray()))
             refresh()
         }
     }
 
-    fun equip(id: String, kind: String): GameSession.Reply {
-        val r = GameSession.cmd("skin_equip", "id" to id, "kind" to kind)
-        refresh(); Online.retrack()
-        return r
-    }
+    fun equip(id: String, kind: String): GameSession.Reply = GameSession.cmd("skin_equip", "id" to id, "kind" to kind).also { refresh(); Online.retrack() }
+    fun buy(id: String): GameSession.Reply = GameSession.cmd("skin_buy", "id" to id).also { refresh(); Online.retrack() }
 
-    /** Sandık aç: önce son durum kaydedilir, zar sunucuda atılır, sonuç yerelde uygulanıp hemen kaydedilir. */
-    fun open(n: Int, price: Int, gems: Int, done: (List<String>?) -> Unit) {
-        if (gems < price) { Toaster.show("$price Elmas Gerekli", false); done(null); return }
-        GameSession.save(cloud = true) { ok ->
-            if (!ok) { Toaster.show("Sunucuya Ulaşılamadı", false); done(null); return@save }
-            Backend.rpc("zx_crate_open", Account.authJson().put("p_sid", Session.sid).put("p_n", n)) { r ->
-                r.onSuccess { body ->
-                    val o = JSONObject(body)
-                    val arr = o.optJSONArray("rewards") ?: JSONArray()
-                    pity = o.optInt("pity", pity)
-                    GameSession.cmdNoSave("crate_apply", "cost" to o.optInt("cost"), "rewards" to arr)
-                    GameSession.save(cloud = true)
-                    done(List(arr.length()) { arr.optString(it) })
-                }.onFailure { Toaster.show(it.message ?: "Hata", false); done(null) }
-            }
-        }
-    }
 }
 
 /**

@@ -292,21 +292,23 @@ malzeme ister, üç aşamada görünerek yapılır ve kampa 1-2 kişi döner. Ka
 
 **İki para:** *Altın* oyunla kazanılır. *Elmas* bilet, başarı ve (satış açılırsa) parayla gelir; yalnız kozmetik ve kolaylık alır. Klan alışverişi için **Klan Mührü** vardır, takas edilmez.
 
-**Hedef akış (saatte, altın)**
+**Akış (saatte, altın; `Rust/Core/Combat.rs` içindeki sınama her derlemede ölçer, %25'ten çok sapınca derleme durur)**
 
-| Seviye | Kazanç | Gider hedefi | Net |
+| Seviye | Kazanç | Kaçınılmaz gider | Kalan nereye gider |
 |---|---|---|---|
-| 1-10 | 1.500 | 900 | birikir, ilk alımlar kolay |
-| 11-25 | 3.000 | 2.400 | hafif birikir |
-| 26-40 | 5.000 | 4.600 | denk |
-| 41-50 | 8.000 | 7.800 | denk; büyük hedefler |
+| 6 | 1.900 | onarım, tedavi | ilk olta, köpek, silah |
+| 18 | 4.000 | onarım, tedavi, yakıt | kamp 3-5, araç |
+| 32 | 5.300 | onarım, yakıt, ışınlanma | kamp 6-8, usta oltası |
+| 47 | 8.000 | hepsi | kamp 9-10, Titan donanımı |
 
-- **Kazanç:** görev %35, satış %30, sandık ve patron %20, balık %10, etkinlik %5.
-- **Gider:** onarım %25, kamp %25, üretim ücreti %15, pazar kesintisi %10, araç ve yakıt %10, klan üssü bakımı %10, ışınlanma %5.
+- **Kazanç:** görev (ödül seviyeyle büyür), ganimet satışı, sandık ve patron, balık, etkinlik, haftalık Titan Baskını.
+- **Gider:** onarım (satış gelirinin en çok dörtte biri), kamp, tedavi, araç ve yakıt, ışınlanma; çevrimiçi olunca pazar kesintisi ve klan üssü bakımı.
 - **Kural:** oyuncudan oyuncuya geçen her altının %5'i yok olur. Haftada bir toplam altın ölçülür; aynı seviyede ortalama birikim %8'den çok artarsa pazar kesintisi %5 → %8 olur, eşya fiyatına dokunulmaz.
 - **Emek korunur:** aynı işten kazanç, günde ilk 3 saat tam, sonra %50'ye iner (görev ve hikâye hariç). Neden: botla ya da 12 saat oynayarak ekonomiyi bozmak kârsız olur; Bölüm 15'teki ısı hedefine de yardım eder.
 
 **Pazar (çevrimiçi):** oyuncular eşyayı ilanla satar. Fiyat, son 7 günün ortancasının %50-%200'ü arasında olur. Hikâye, bilet ve etkinlik eşyası satılmaz. Yüz yüze takas kalır.
+
+**Kaplamalar:** Kahramanlar ekranının Görünüm sekmesinde açık fiyatla elmasa alınır (300 ya da 600), önce üstünde denenir. Rastgele sandık çıkarıldı.
 
 **Satış ilkesi (açılırsa):** güç satılmaz, rastgele kutu yoktur, fiyat açık yazılır. Aylık bilet, görünüm, kamp dekoru ve isim değiştirme satılır.
 
@@ -407,7 +409,7 @@ Kat arttıkça zorlaşır, sıralama katla yapılır. Odalar elle yapılmış 40
 | Takvim | bu hafta ne var | Posta | ödülü al |
 | Ayarlar | cihazına uydur | Mağaza | görünüm al |
 
-28 pencere 16'ya iner. Boş, yükleniyor, hata ve bağlantı yok durumları her ekranda ayrıca çizilir.
+**Raf:** yakın pencereler solda tek rafta durur, oyuna dönmeden birinden ötekine geçilir: *Çanta · Üretim · Yetenekler · Kahraman*, *Görevler · Sezon · Etkinlik · Posta*, *Kamp · Balık*. Göstergede bu yüzden yalnız görev, yetenek, çanta, posta ve menü tuşu kalır. Boş, yükleniyor, hata ve bağlantı yok durumları her ekranda ayrıca çizilir.
 
 ---
 
@@ -578,7 +580,7 @@ Yenileme `Work` dalında yapılır; `main` her an oynanabilir kalır. Her adım 
 | 7 | **Kamp ve ekonomi:** 10 kademe, yeni kazanç ve gider, komut → olay sınırı | hedef akış tablosu tutar |
 | 8 | **Perde 3-5** ve üç patron, kahraman hikâyeleri | |
 | 9 | **Perde 6-7, final, Usta, Derin Kök, Titan baskını** | hikâye baştan sona oynanır |
-| 10 | Bütün ekranların yenisi, 10 dil, erişilebilirlik | 28 pencere 16'ya indi |
+| 10 | Bütün ekranların yenisi, 10 dil, erişilebilirlik | 28 pencere üç rafta toplandı, rahatlık ayarları her ekranda çalışır |
 | 11 | Sunucu programı, takım, klan, pazar, üs savaşı (kendi makinende denenmeden önce GitHub'da) | 200 yapay bağlantı, 0 kayıp |
 | 12 | VPS'e geçiş, kapalı deneme, mağaza hazırlığı | senin onayınla |
 

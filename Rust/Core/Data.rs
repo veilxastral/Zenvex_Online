@@ -142,7 +142,7 @@ pub const ITEMS: &[ItemDef] = &[
           "Sezon 1'e özel. Can %20'nin altına düşünce 3 sn hasar almazsın, +%20 hız, +%25 hasar (60 sn bekleme)."),
     // para (48-49)
     item!("coin", "Altın", Currency, Common, 9999, 1, "Tüccarda, köpek eğitmeninde, büyücüde ve karakter kartlarında harcanır."),
-    item!("gem", "Elmas", Currency, Epic, 9999, 0, "Yetenek ağacında ve Elmas Sandığı'nda harcanır; Mağaza'dan alınır."),
+    item!("gem", "Elmas", Currency, Epic, 9999, 0, "Yetenek ağacında ve kaplamalarda harcanır."),
     // V4 iksirler (50-52) — kayıtlar dizin sakladığı için yeni eşyalar hep sona eklenir
     item!("potion_heal", "Can İksiri", Consumable, Rare, 10, 40, "10 saniye boyunca her saniye 5 can verir. Yeniden kullanmak için 30 saniye bekle."),
     item!("potion_speed", "Hız İksiri", Consumable, Rare, 10, 75, "30 saniye boyunca %25 hızlandırır. Yeniden kullanmak için 60 saniye bekle."),
@@ -1589,15 +1589,14 @@ pub const SEASON_QUESTS: &[QuestDef] = &[
     QuestDef { id: "s_level", title: "Seviye 30'a Ulaş", kind: QuestKind::Level, goal: 30, gold: 3000, xp: 0, pass_xp: 4000 },
 ];
 
-/// Elmas Sandığı kaplamaları (kind: "char" karakter, "vehicle" araç; rarity 2 destansı, 3 efsanevi).
-/// Schema.sql zx_crate_open ile aynı liste.
+/// Kaplamalar (kind: "char" karakter, "vehicle" araç; rarity 2 destansı, 3 efsanevi): yalnız görünüş, güç vermez.
 pub struct SkinDef {
     pub id: &'static str,
     pub name: &'static str,
     pub kind: &'static str,
     pub rarity: u8,
     pub desc: &'static str,
-    /// 0: Elmas Sandığı; değilse yalnız o sezonun biletinden çıkar
+    /// 0: Kahramanlar ekranından elmasla alınır; değilse yalnız o sezonun biletinden çıkar
     pub season: u32,
 }
 
@@ -1618,9 +1617,10 @@ pub fn skin(id: &str) -> Option<&'static SkinDef> {
     crate::seasons::all_skins().find(|s| s.id == id)
 }
 
-/// Elmas Sandığı fiyatı (1 ve 10 açılış)
-pub const CRATE_PRICE: u32 = 120;
-pub const CRATE_PRICE10: u32 = 1080;
+/// Kaplamanın açık fiyatı (elmas). Rastgele kutu yok: oyuncu ne aldığını görür.
+pub fn skin_price(s: &SkinDef) -> u32 {
+    if s.season > 0 { 0 } else if s.rarity >= 3 { 600 } else { 300 }
+}
 
 pub struct Cosmetic {
     pub id: &'static str,
@@ -1651,30 +1651,30 @@ pub const COSMETICS: &[Cosmetic] = &[
     },
     Cosmetic {
         id: "tag_survivor",
-        name: "[Hayatta Kalan]",
+        name: "Hayatta Kalan",
         kind: "tag",
     },
     Cosmetic {
         id: "tag_hunter",
-        name: "[Avcı]",
+        name: "Avcı",
         kind: "tag",
     },
     Cosmetic {
         id: "tag_legend",
-        name: "[Sezon 1 Efsanesi]",
+        name: "Sezon 1 Efsanesi",
         kind: "tag",
     },
-    Cosmetic { id: "tag_master", name: "[Usta]", kind: "tag" },
-    Cosmetic { id: "tag_elder", name: "[Kampın Büyüğü]", kind: "tag" },
-    Cosmetic { id: "tag_ancient", name: "[Kök Kadar Eski]", kind: "tag" },
-    Cosmetic { id: "tag_eternal", name: "[Uyumayan]", kind: "tag" },
-    Cosmetic { id: "tag_root", name: "[Kök Yolcusu]", kind: "tag" },
-    Cosmetic { id: "tag_deep", name: "[Derinin Dili]", kind: "tag" },
-    Cosmetic { id: "tag_raid", name: "[Titan Susturan]", kind: "tag" },
-    Cosmetic { id: "tag_kael", name: "[Yirmi Dokuzuncu]", kind: "tag" },
-    Cosmetic { id: "tag_lyra", name: "[Üç Taş]", kind: "tag" },
-    Cosmetic { id: "tag_vex", name: "[Nöbetçi]", kind: "tag" },
-    Cosmetic { id: "tag_morvath", name: "[Dördüncü Damla]", kind: "tag" },
+    Cosmetic { id: "tag_master", name: "Usta", kind: "tag" },
+    Cosmetic { id: "tag_elder", name: "Kampın Büyüğü", kind: "tag" },
+    Cosmetic { id: "tag_ancient", name: "Kök Kadar Eski", kind: "tag" },
+    Cosmetic { id: "tag_eternal", name: "Uyumayan", kind: "tag" },
+    Cosmetic { id: "tag_root", name: "Kök Yolcusu", kind: "tag" },
+    Cosmetic { id: "tag_deep", name: "Derinin Dili", kind: "tag" },
+    Cosmetic { id: "tag_raid", name: "Titan Susturan", kind: "tag" },
+    Cosmetic { id: "tag_kael", name: "Yirmi Dokuzuncu", kind: "tag" },
+    Cosmetic { id: "tag_lyra", name: "Üç Taş", kind: "tag" },
+    Cosmetic { id: "tag_vex", name: "Nöbetçi", kind: "tag" },
+    Cosmetic { id: "tag_morvath", name: "Dördüncü Damla", kind: "tag" },
     Cosmetic {
         id: "kaan_night",
         name: "Kaan: Gece Avcısı",

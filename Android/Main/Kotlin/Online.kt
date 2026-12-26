@@ -115,7 +115,7 @@ object Online {
     /** Görünen oyuncuların seçili unvanı ("Canavar Avcısı #1") ve sırası (isim etiketinin üstünde, ilk 3 efektli) */
     @Volatile var lastTitles: Array<Pair<String, Int>> = emptyArray()
         private set
-    /** görünen oyuncuların karakter kaplaması (Elmas Sandığı) */
+    /** görünen oyuncuların karakter kaplaması */
     @Volatile var lastSkins: Array<String> = emptyArray()
         private set
     @Volatile var lastIds: Array<String> = emptyArray()

@@ -504,9 +504,9 @@ impl Game {
                 let list: Vec<Value> = seasons::all_skins()
                     // sezon görünümü: yalnız sahip olunan ya da şu anki sezonun biletinde olan listelenir
                     .filter(|s| s.season == 0 || s.season == g.pass.season || g.cosmetics.iter().any(|c| c == s.id))
-                    .map(|s| json!({ "id": s.id, "name": s.name, "season": s.season, "kind": s.kind, "rarity": s.rarity, "desc": s.desc,
+                    .map(|s| json!({ "id": s.id, "name": s.name, "season": s.season, "kind": s.kind, "rarity": s.rarity, "desc": s.desc, "price": data::skin_price(s),
                     "owned": g.cosmetics.iter().any(|c| c == s.id), "equipped": g.skin_char == s.id || g.skin_vehicle == s.id })).collect();
-                json!({ "skins": list, "gems": g.gems, "price": data::CRATE_PRICE, "price10": data::CRATE_PRICE10 })
+                json!({ "skins": list, "gems": g.gems })
             }
             k if k == "chests" || k.starts_with("chest:") => self.chests_json(k).unwrap_or(Value::Null),
             "areas" => self.areas_json(),
@@ -738,7 +738,7 @@ impl Game {
                     Ok(format!("{} gelişti", CHARACTERS[i].name))
                 }
             }
-            // Elmas Sandığı: sunucunun attığı zar sonucu uygulanır (elmas düşer, ödüller verilir)
+            // sunucunun verdiği ödül uygulanır (elmas düşer, ödüller verilir)
             "crate_apply" => {
                 let cost = v["cost"].as_u64().unwrap_or(0) as u32;
                 if self.progress.gems < cost {
@@ -776,6 +776,22 @@ impl Game {
                     p.skin_vehicle.clear();
                 }
                 Ok(String::new())
+            }
+            "skin_buy" => {
+                let id = v["id"].as_str().unwrap_or("");
+                let p = &mut self.progress;
+                let Some(s) = data::skin(id).filter(|s| s.season == 0) else { return reply(false, "Bu kaplama satılmaz") };
+                let price = data::skin_price(s);
+                if p.cosmetics.iter().any(|c| c == id) {
+                    return reply(false, "Bu kaplama zaten senin");
+                }
+                if p.gems < price {
+                    return reply(false, "Yetersiz elmas");
+                }
+                p.gems -= price;
+                p.cosmetics.push(id.to_string());
+                if s.kind == "vehicle" { p.skin_vehicle = id.to_string() } else { p.skin_char = id.to_string() }
+                Ok(format!("{} Giyildi", s.name))
             }
             "skin_equip" => {
                 let id = v["id"].as_str().unwrap_or("");

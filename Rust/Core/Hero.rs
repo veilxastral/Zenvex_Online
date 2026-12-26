@@ -226,6 +226,19 @@ mod tests {
     use super::*;
 
     #[test]
+    fn looks_have_one_open_price() {
+        let mut g = Game::new(5, Progress::default(), 1);
+        g.progress.gems = 700;
+        let buy = |g: &mut Game, id: &str| g.command(&format!(r#"{{"cmd":"skin_buy","id":"{id}"}}"#));
+        assert!(!buy(&mut g, "sk_s02").contains("\"ok\":true"), "sezon kaplaması satılmaz");
+        assert!(buy(&mut g, "sk_gold").contains("\"ok\":true"));
+        assert_eq!((g.progress.gems, g.progress.skin_char.as_str()), (100, "sk_gold"));
+        assert!(!buy(&mut g, "sk_gold").contains("\"ok\":true"), "aynısı iki kez alınmaz");
+        assert!(!buy(&mut g, "vs_neon").contains("\"ok\":true"), "elmas yetmez");
+        assert_eq!(g.progress.gems, 100);
+    }
+
+    #[test]
     fn heroes_join_grow_and_finish_their_tales() {
         let mut g = Game::new(5, Progress::default(), 1);
         g.progress.level = 26;

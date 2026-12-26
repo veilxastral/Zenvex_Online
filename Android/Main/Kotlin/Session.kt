@@ -686,7 +686,7 @@ object LocalServer {
 
             "zx_pass_state" -> { tick(now); passState(now).toString() }
             "zx_pass_claim" -> passClaim(a.optInt("p_tier"), a.optBoolean("p_premium"), now).toString()
-            "zx_skins" -> JSONObject().put("owned", arr("skins")).put("pity", 50).toString()
+            "zx_skins" -> JSONObject().put("owned", arr("skins")).toString()
             "zx_level_gems" -> levelGems().toString()
 
             "zx_event_current" -> { tick(now); eventCurrent(now).toString() }
@@ -718,7 +718,10 @@ object LocalServer {
         return out
     }
 
-    private fun titles(now: Long) = JSONArray(arr("titles").objs().filter { it.optLong("until") > now })
+    /** Süreli etkinlik unvanları ve hikâyede, Derin Kök'te kazanılan kalıcı unvanlar */
+    private fun titles(now: Long) = JSONArray(arr("titles").objs().filter { it.optLong("until") > now } +
+        GameSession.ui("cosmetics").optJSONArray("items").objs().filter { it.optString("kind") == "tag" && it.optBoolean("owned") }
+            .map { JSONObject().put("kind", it.optString("id")).put("rank", 4).put("name", it.optString("name")) })
 
     private fun profile(now: Long): JSONObject {
         val ev = save.optJSONObject("ev") ?: JSONObject()
@@ -1055,7 +1058,6 @@ object OfflineText {
             "Üs almak için önce askerleri temizle, sonra bayrak halkasında on saniye dur. Dördüncü sevkiyattan sonra devlet üssü geri alır.",
         "Cephe Hattı'nda klanların gece boyu çatıştığı söyleniyor." to "Cephe Hattı'ndan gece boyu silah sesleri geldiği söyleniyor.",
         // eşya ve bölge açıklamaları
-        "Yetenek ağacında ve Elmas Sandığı'nda harcanır; Mağaza'dan alınır." to "Yetenek ağacında harcanır. Seviye atlayınca, sezon biletinden ve etkinliklerden kazanılır.",
         "Devlet ve klan üslerinin kapıştığı savaş alanı. Zombi yok: üsleri askerler (botlar) korur. Klanınla üs ele geçir." to
             "Devlet üslerinin sıralandığı savaş alanı. Zombi yok: üsleri askerler korur. Üs ele geçir, sevkiyatını al.",
         // harita ve üs kartı

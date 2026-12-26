@@ -1153,7 +1153,8 @@ private val lockedPaint = android.graphics.Paint().apply { colorFilter = android
  * oyundaki 8 yönlü kareler. [actor]: aynı vitrinin karesi için kimlik.
  */
 @Composable
-fun HeroView(actor: String, ch: Int, dir: Int, t: Float, unlocked: Boolean, weapon: String = "", modifier: Modifier = Modifier.fillMaxSize(), wings: String = "") {
+fun HeroView(actor: String, ch: Int, dir: Int, t: Float, unlocked: Boolean, weapon: String = "", modifier: Modifier = Modifier.fillMaxSize(), wings: String = "", skin: String = "") {
+    val coat = remember(skin) { com.zenvex.online.game.Skins.matrix(skin)?.let { m -> android.graphics.Paint().apply { colorFilter = android.graphics.ColorMatrixColorFilter(m) } } ?: figurePaint }
     val hero = Figures.HEROES.getOrElse(ch) { "kael" }
     // çizim sayfası arka planda açılır; duran vitrin (t sabit) açılana dek yeniden sorar
     val shown = remember(hero, weapon) { BooleanArray(1) }
@@ -1168,7 +1169,7 @@ fun HeroView(actor: String, ch: Int, dir: Int, t: Float, unlocked: Boolean, weap
         shown[0] = true
         // en uzun kahraman (Vex, 1,98 m) kutunun %86'sı; pikseller tam kat büyür, yoksa kenarlar dişlenir
         val k = (size.height * 0.86f / 2f / fr.density).let { if (it >= 1f) kotlin.math.floor(it * 2f) / 2f else it }
-        drawContext.canvas.nativeCanvas.let { fr.draw(it, size.width / 2, foot, k, if (unlocked) figurePaint else lockedPaint) }
+        drawContext.canvas.nativeCanvas.let { fr.draw(it, size.width / 2, foot, k, if (unlocked) coat else lockedPaint) }
     }
 }
 
