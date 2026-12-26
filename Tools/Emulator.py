@@ -5,12 +5,13 @@
   python3 Tools/Emulator.py tour <apk>                lobi ve oyun içindeki bütün pencereler, dünyada dövüş
   python3 Tools/Emulator.py nature <apk>              emülatörün saatini değiştirip dört mevsimi, geceyi, havayı ve gölü görüntüler
   python3 Tools/Emulator.py story <apk>               her patronun ve hikâye sahnesinin olduğu yerde oyuna girer, dövüşür, görüntüler
+  python3 Tools/Emulator.py update <apk>              yayındaki sürümü kurup oynar, üstüne yenisini kurar: kayıt açılmalı
   python3 Tools/Emulator.py publish <klasör> <dal>    görüntüleri ayrı bir dala koyar (telefondan bakılabilsin)
 
 API ortam değişkeni emülatörü de kurar: API=24 CPU=x86 IMAGE=google_apis MEMORY=2048 LOCALE=tr-TR
 Çıktı: Results klasörü; özet Results/Report.txt.
 """
-import json, math, os, re, struct, subprocess, sys, tempfile, time
+import json, math, os, re, struct, subprocess, sys, tempfile, time, urllib.request
 import xml.etree.ElementTree as E
 from pathlib import Path
 
@@ -401,6 +402,32 @@ def play(apk, abi=""):
     o.an("08_after_trips"); o.olc(); o.gunluk_bak()
 
 
+def update(apk):
+    """yayındaki sürüm kurulup oynanır, sonra yeni APK silmeden üstüne kurulur: ad, altın ve seviye yerinde kalmalı"""
+    sayfa = "https://api.github.com/repos/veilxastral/Zenvex_Online/releases/tags/latest"
+    with urllib.request.urlopen(sayfa, timeout=60) as r:
+        eski = next(a["browser_download_url"] for a in json.load(r)["assets"] if a["name"].startswith("Zenvex_Online_"))
+    urllib.request.urlretrieve(eski, "/tmp/Eski.apk"); yaz("yayındaki sürüm: " + eski.rsplit("/", 1)[1])
+    ag(False)
+    if not hazirla("/tmp/Eski.apk"):
+        return
+    o = Oyun(); o.sahne_goruldu = True
+    yeni_yer = o.OYNA
+    if "_0.7." in eski:   # 0.8 öncesinde OYNA başka yerdeydi
+        o.OYNA = (0.93, 0.66)
+    o.ac(); o.isim(); o.an("eski_lobi"); o.dok(*((0.85, 0.632) if o.OYNA != yeni_yer else (0.82, 0.84))); time.sleep(15)
+    o.bekle("eski oyun", o.oyunda, bas=(0.5, 0.81))
+    for i in range(6):
+        o.yuru(i)
+    o.an("eski_oyun"); sh("input", "keyevent", "3"); time.sleep(8); sh("am", "force-stop", PKT)
+    r = adb("install", "-r", "-g", str(apk), t=150); yaz("üstüne kurulum: " + r.strip()[-120:])
+    if "Success" not in r:
+        hata.append("yayındaki sürümün üstüne kurulmadı: " + r[-200:]); return
+    o.OYNA = yeni_yer
+    o.ac(); o.bekle("yeni lobi: ad yeniden sorulmaz", o.lobide); o.an("yeni_lobi")
+    o.gir(); o.an("yeni_oyun"); o.gunluk_bak()
+
+
 # ------------------------------------------------------------------ pencere turu
 class Gezgin:
     """Ekrandaki düğmeleri erişilebilirlik ağacından okur, her birine bir kez dokunur, açılanı görüntüler, geri döner."""
@@ -670,7 +697,7 @@ def story(apk, son=False):
 
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "tour", "nature", "story", "story_end", "deep", "publish"):
+    if is_ not in ("play", "tour", "nature", "story", "story_end", "deep", "update", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))
