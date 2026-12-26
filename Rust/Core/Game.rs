@@ -568,6 +568,8 @@ pub struct Game {
     pub pending_scene: Option<(String, f32)>,
     pub marks: Vec<crate::boss::Mark>,
     pub deep: Option<crate::deep::Run>,
+    /// kalabalıkta sıradaki yaratığın hamlesine kalan süre
+    pub(crate) swing_t: f32,
     /// arayüzde pencere açık: sahne bekler
     pub busy: bool,
     pub boss_t: f32,
@@ -770,6 +772,7 @@ impl Game {
             pending_scene: None,
             marks: Vec::new(),
             deep: None,
+            swing_t: 0.0,
             busy: false,
             sky: crate::nature::sky(day_index as f64 * 86_400.0, crate::areas::FOREST),
             boss_t: 5.0,
@@ -1603,7 +1606,7 @@ impl Game {
             }
         }
         let armor = self.progress.armor();
-        let amount = if self.hardcore { amount * 1.5 } else { amount };
+        let amount = if self.hardcore { amount * 1.5 } else { amount } * self.deep_mercy();
         let mut dmg = amount * 100.0 / (100.0 + armor) * (1.0 - self.progress.damage_resist());
         let p = &mut self.player;
         p.combat_t = 0.0;

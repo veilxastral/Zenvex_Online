@@ -263,6 +263,13 @@ keskin nişancı kafaya, roket gruba iyidir. Rakamla değil durumla seçilir.
 **Animasyon ölçüsü:** her saldırının hazırlık, vuruş ve toparlanma karesi ayrı okunur; hiçbir şey ışınlanarak yer değiştirmez. Kapı, sandık, ateş, bayrak, tabela, NPC,
 köpek, düğme, pencere: ekranda duran her nesnenin en az bir bekleme hareketi vardır.
 
+**Adil zorluk (her derlemede sınanır):**
+
+- Kalabalıkta yaratıklar sırayla vurur (yarım saniye arayla), bekleyenler çevrende döner. Patronun yanındakiler daha da seyrek vurur.
+- Patronun yerdeki işareti, büyüklüğüne göre koşarak çıkabileceğin kadar bekler; geç kalan takla atar.
+- Derleme sınaması iki oyuncu oynatır: yere bakmayan 15-28, işaretleri okuyan 26-57 saniye dayanır (ilaç ve yetenek olmadan). Arası kapanırsa derleme durur.
+- Derin Kök'ün ilk katında darbeler hafiftir, ellinci kata dek dünyadaki ağırlığına çıkar; her odadan sonra canın üçte biri dolar.
+
 ---
 
 ## 8. Gelişim
@@ -578,7 +585,7 @@ Yenileme `Work` dalında yapılır; `main` her an oynanabilir kalır. Her adım 
 | 5 | **Vuruş hissi ve savaş:** ağır vuruş, takla zamanı, düşman destekçileri | **bitti**: tek kademe sistemi |
 | 6 | **Sahne sistemi, Giriş ve Perde 1-2** | **bitti**: açılıştan Sirenci'ye kesintisiz |
 | 7 | **Kamp ve ekonomi:** 10 kademe, yeni kazanç ve gider, komut → olay sınırı | **bitti**: hedef akış tablosu tutar |
-| 8 | **Perde 3-5** ve üç patron, kahraman hikâyeleri | |
+| 8 | **Perde 3-5** ve üç patron, kahraman hikâyeleri | **bitti** |
 | 9 | **Perde 6-7, final, Usta, Derin Kök, Titan baskını** | **bitti**: hikâye baştan sona oynanır |
 | 10 | Bütün ekranların yenisi, 10 dil, erişilebilirlik | **bitti**: 28 pencere üç rafta toplandı, rahatlık ayarları her ekranda çalışır |
 | 11 | Sunucu programı, takım, klan, pazar, üs savaşı (kendi makinende denenmeden önce GitHub'da) | 200 yapay bağlantı, 0 kayıp |

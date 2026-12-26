@@ -622,7 +622,12 @@ def nature(apk):
     sh("am", "force-stop", PKT); time.sleep(2); o.ac(); o.bekle("lobi", o.lobide); o.an("lobi_kamp_bitmiş"); o.gunluk_bak()
 
 
-def story(apk):
+def story_end(apk):
+    """Son üç patron ve üç ara sahne"""
+    story(apk, son=True)
+
+
+def story(apk, son=False):
     """Emülatörün kök yetkisiyle kayıt dosyası ileri alınır: her patronun ve hikâye sahnesinin olduğu yerde oyuna girilir."""
     ag(False)
     if not hazirla(apk):
@@ -644,8 +649,9 @@ def story(apk):
         k["story"].update(guide=99, guide_on=False, main=sira.index(gorev), main_on=True, main_n=0, main_v=2)
         o.kayitla_ac(k)
 
-    for ad, gorev, yer, seviye in (("Fısıldayan", "a_whisper", "hollow", 50), ("Sirenci", "b_siren", "square", 50), ("Kor_Ana", "c_ember", "kiln", 50), ("Kum_Akrebi", "d_scorpion", "wreck", 50),
-                                   ("Bataklık_Devi", "e_giant", "sink", 50), ("Demir_Titan", "f_iron", "hangar", 50), ("Varga", "h_varga", "ship", 50)):
+    patronlar = (("Fısıldayan", "a_whisper", "hollow", 50), ("Sirenci", "b_siren", "square", 50), ("Kor_Ana", "c_ember", "kiln", 50), ("Kum_Akrebi", "d_scorpion", "wreck", 50),
+                 ("Bataklık_Devi", "e_giant", "sink", 50), ("Demir_Titan", "f_iron", "hangar", 50), ("Varga", "h_varga", "ship", 50))
+    for ad, gorev, yer, seviye in patronlar[4:] if son else patronlar[:4]:
         bolum(ad, gorev, yer, seviye)
         for i in range(3):
             time.sleep(3); o.an(f"{ad}_giriş_{i + 1}")
@@ -655,7 +661,7 @@ def story(apk):
             for a, b in ((-0.05, 0), (-0.04, -0.06), (0, -0.09)):
                 sh("input", "swipe", *(str(int(v)) for v in (x, y, x + o.W * a, y + o.H * b, 500)))
             o.an(f"{ad}_dövüş_{i + 1}")
-    for ad, gorev, yer, seviye in (("Arşiv", "b_archive", "archive", 15), ("İtiraf", "e_find", "mire", 32), ("Gemi", "h_ship", "ship", 45)):
+    for ad, gorev, yer, seviye in (("Arşiv", "b_archive", "archive", 15), ("İtiraf", "e_find", "mire", 32), ("Gemi", "h_ship", "ship", 45)) if son else ():
         bolum(ad, gorev, yer, seviye, 0, 2.0)
         for i in range(6):
             time.sleep(4); o.an(f"{ad}_sahne_{i + 1}")
@@ -664,7 +670,7 @@ def story(apk):
 
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "tour", "nature", "story", "deep", "publish"):
+    if is_ not in ("play", "tour", "nature", "story", "story_end", "deep", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))

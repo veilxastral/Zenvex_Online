@@ -66,7 +66,7 @@ jobs:
       - name: Derle ve imzala
         working-directory: Android
         env:
-          VERSION_NAME: 0.7.${{ github.run_number }}
+          VERSION_NAME: 0.8.${{ github.run_number }}
           KEYSTORE_FILE: ${{ runner.temp }}/Zenvex_Online.p12
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -122,6 +122,7 @@ jobs:
           # bütün pencereler ve dünya
           - { name: Tour_Turkish, mode: tour, api: "34", cpu: x86_64, memory: "4096" }
           - { name: Story, mode: story, api: "30", cpu: x86_64, memory: "4096" }
+          - { name: Story_End, mode: story_end, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Deep, mode: deep, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Nature, mode: nature, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Tour_English, mode: tour, api: "24", cpu: x86, memory: "2048", locale: en-US }
@@ -170,7 +171,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      VERSION: 0.7.${{ github.run_number }}
+      VERSION: 0.8.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -185,6 +186,9 @@ jobs:
           cat > /tmp/notes.md <<EOF
           Telefonuna kurmak için aşağıdaki **Zenvex_Online_$VERSION.apk** dosyasına dokun.
           İlk kurulumda "Bilinmeyen kaynaklardan yüklemeye izin ver" demen gerekebilir.
+
+          **Baştan yenilendi:** yedi perdelik hikâye, dört mevsim, gece ve gündüz, göllerde 48 tür balık, büyüyen kamp,
+          dört kahramanın hikâyesi, Derin Kök ve haftalık Titan Baskını. 0.7.21'deki kaydın yeni sürümde de açılır.
 
           **0.6.16 ya da daha eskisi yüklüyse önce onu sil:** imza anahtarı değişti, eski sürümün üstüne kurulmaz.
           Bundan sonraki sürümler silmeden güncellenir.

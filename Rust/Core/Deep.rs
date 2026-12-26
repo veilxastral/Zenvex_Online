@@ -390,7 +390,12 @@ impl Game {
     }
 
     fn deep_level(&self) -> u32 {
-        self.deep.as_ref().map_or(1, |r| if r.raid { self.progress.level.clamp(46, 60) } else { 10 + r.floor * 2 })
+        self.deep.as_ref().map_or(1, |r| if r.raid { self.progress.level.clamp(46, 60) } else { 11 + r.floor * 3 / 2 })
+    }
+
+    /// Derin Kök kapalı ve kalabalıktır: ilk katlarda darbeler hafif iner, ellinci kata dek dünyadaki ağırlığına çıkar
+    pub(crate) fn deep_mercy(&self) -> f32 {
+        self.deep.as_ref().map_or(1.0, |r| if r.raid { 1.0 } else { (0.36 + r.floor as f32 * 0.012).min(1.0) })
     }
 
     /// Duvarın dışına itilen (ya da itilmek üzere olan) içeride kalır
@@ -409,7 +414,7 @@ impl Game {
         let (floor, room, cave) = (run.floor, run.room, run.cave);
         let (cx, cy) = centre(cave);
         let crowd = self.deep_rule(0);
-        let n = ((5 + floor / 3).min(10) + room as u32) as f32 * if crowd { 1.4 } else { 1.0 };
+        let n = ((4 + floor / 6).min(9) + room as u32) as f32 * if crowd { 1.4 } else { 1.0 };
         // 50. seviyeden sonra ölüler katla güçlenir
         let grow = 1.05f32.powi(floor.saturating_sub(20) as i32) * if crowd { 0.75 } else { 1.0 };
         let kin: Vec<(u8, bool)> = data::SPECIES.iter().enumerate().filter(|(_, s)| s.area == CAVES[cave].area).map(|(i, s)| (i as u8 + 1, data::aid(s).is_some())).collect();
@@ -513,7 +518,10 @@ impl Game {
         } else if wave < if floor >= 10 { 3 } else { 2 } {
             self.deep_wave();
         } else {
+            // oda arasında soluklanır: enerji dolar, canın üçte biri geri gelir
             self.player.stamina = self.progress.max_stamina();
+            let full = self.progress.max_hp();
+            self.player.hp = (self.player.hp + full * 0.35).min(full);
             self.deep_sweep();
             self.deep_offer();
         }
@@ -748,6 +756,52 @@ mod tests {
             assert_eq!(g.progress.inv.count_id("titan_shard"), shards);
             g.deep_command("leave", 0).unwrap();
         }
+    }
+
+    /// En yakına vuran oyuncu; [`moves`] ise vururken geri çekilip çember çizer. Takla, yetenek, ilaç yok: (geçtiği oda, saniye, kalan can)
+    fn brawl(moves: bool, seed: u64, week: f64, level: u32, floor: u32, gear: [&str; 5], tree: Vec<u16>) -> (usize, f32, f32) {
+        let mut p = Progress { level, tree, ..Default::default() };
+        p.scenes.push("titan".into());
+        [p.eq.weapon, p.eq.helmet, p.eq.jacket, p.eq.pants, p.eq.boots] = gear.map(String::from);
+        p.deep.best = floor - 1;
+        let mut g = Game::new(seed, p, 1);
+        g.utc = 1_800_000_000.0 + week * 604_800.0;
+        g.player.hp = g.progress.max_hp();
+        g.deep_command("enter", floor).unwrap();
+        let (mut rooms, mut t) = (0, 0.0);
+        while t < 420.0 && g.deep_state() < 3.0 {
+            if g.deep_state() == 2.0 {
+                rooms += 1;
+                g.deep_command("gift", 0).unwrap();
+            }
+            let (px, py) = (g.player.x, g.player.y);
+            let near = g.zombies.iter().filter(|z| z.state != ZState::Dead && z.hidden <= 0.0)
+                .map(|z| (z.x - px, z.y - py)).min_by(|a, b| a.0.hyp(a.1).total_cmp(&b.0.hyp(b.1)));
+            let i = near.map_or(Input::default(), |(x, y)| {
+                let d = x.hyp(y).max(1.0);
+                let (cx, cy) = centre(g.deep.as_ref().map_or(0, |r| r.cave));
+                let (hx, hy) = ((cx - px) / 400.0, (cy - py) / 400.0);
+                let (mx, my) = if d > 120.0 { (x / d, y / d) } else if moves { (-x / d * 0.7 - y / d * 0.7 + hx, -y / d * 0.7 + x / d * 0.7 + hy) } else { (0.0, 0.0) };
+                let l = mx.hyp(my).max(1.0);
+                Input { move_x: mx / l, move_y: my / l, atk_x: x / d, atk_y: y / d, attacking: d < 150.0, ..Default::default() }
+            });
+            g.step(1.0 / 30.0, i);
+            t += 1.0 / 30.0;
+        }
+        (rooms, t, g.player.hp / g.progress.max_hp())
+    }
+
+    #[test]
+    fn the_first_floors_forgive_and_deeper_ones_ask_for_skill() {
+        let police = ["w_handaxe", "helm_police", "jacket_police", "pants_police", "boots_police"];
+        let titan = ["w_katana", "helm_titan", "jacket_titan", "pants_titan", "boots_titan"];
+        let tree: Vec<u16> = (28..43).chain(55..70).collect();
+        // takla, yetenek ve ilaç kullanmayan oyuncunun sekiz inişte geçtiği oda sayısı ve ayakta kaldığı süre
+        let sum = |level: u32, floor: u32, gear: [&str; 5], tree: &[u16]| (0..8).map(|k| brawl(true, k, k as f64, level, floor, gear, tree.to_vec())).fold((0, 0.0), |a, r| (a.0 + r.0, a.1 + r.1));
+        let (young, first, tenth) = (sum(20, 1, police, &[]), sum(40, 1, titan, &tree), sum(40, 10, titan, &tree));
+        assert!(young.1 > 8.0 * 18.0, "yeni gelen çok çabuk düşüyor: {young:?}");
+        assert!(first.0 >= 16, "ilk kat çok sert: {first:?}");
+        assert!(tenth.0 < 12 && tenth.1 > 8.0 * 18.0, "onuncu kat: {tenth:?}");
     }
 
     #[test]

@@ -1357,7 +1357,7 @@ private fun DeepDoor(d: JSONObject, close: () -> Unit, raid: () -> Unit, enter: 
                     PxButton("−", Modifier.width(56.dp), Px.Dark, height = 52.dp, size = 22.sp, enabled = floor > 1) { floor-- }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         PT("$floor", 40.sp, Px.Name, outline = true, raw = true)
-                        PT("Kat · Sv ${10 + floor * 2}", 12.sp, Px.Sub)
+                        PT("Kat · Sv ${11 + floor * 3 / 2}", 12.sp, Px.Sub)
                     }
                     PxButton("+", Modifier.width(56.dp), Px.Dark, height = 52.dp, size = 22.sp, enabled = floor <= best) { floor++ }
                 }

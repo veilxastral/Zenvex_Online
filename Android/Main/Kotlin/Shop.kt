@@ -318,8 +318,10 @@ fun PassScreen(back: () -> Unit) {
     var tick by remember { mutableIntStateOf(0) }
     var now by remember { mutableLongStateOf(Pass.now()) }
     LaunchedEffect(Unit) { while (true) { now = Pass.now(); kotlinx.coroutines.delay(1000) } }
+    // lobiden de açılır: oyuna girmeden de sezonun adı ve bitişi gelsin
+    LaunchedEffect(Unit) { if (Pass.ends == 0L) Pass.sync() }
     var shop by remember { mutableStateOf(false) }
-    val p = remember(tick) { GameSession.ui("pass") }
+    val p = remember(tick, Pass.ends) { GameSession.ui("pass") }
     PassView(p, Pass.name, Pass.ends, now, back, changed = { tick++ },
         buy = { shop = true },
         claim = { tier, premium, server -> Pass.claim(tier, premium, server) { tick++ } })

@@ -60,7 +60,7 @@ pub struct Boss {
 
 pub const BOSSES: &[Boss] = &[
     Boss {
-        id: "whisperer", name: "Fısıldayan", body: "shroom", level: 9, hp: 0.85, speed: 2.0, keep: 1.6, place: "hollow", color: 0xFF9AE060, scale: 1.9,
+        id: "whisperer", name: "Fısıldayan", body: "shroom", level: 9, hp: 0.6, speed: 2.0, keep: 1.6, place: "hollow", color: 0xFF9AE060, scale: 1.9,
         moves: [
             &[Lane(1, 9.0, 1.3, 0.0), Rain(3, 1.4, 2.5, After::Nothing), Hide(1.8)],
             &[Hide(1.8), Lane(3, 9.0, 1.2, 0.45), Call("wolf", 2), Rain(4, 1.4, 3.0, After::Toxic)],
@@ -87,7 +87,7 @@ pub const BOSSES: &[Boss] = &[
         loot: &[("scorched_resin", 5), ("charcoal", 6), ("potion_power", 2)],
     },
     Boss {
-        id: "scorpion", name: "Kum Akrebi", body: "scorpion", level: 27, hp: 1.05, speed: 2.8, keep: 1.8, place: "wreck", color: 0xFFFFC860, scale: 2.4,
+        id: "scorpion", name: "Kum Akrebi", body: "scorpion", level: 27, hp: 0.7, speed: 2.8, keep: 1.8, place: "wreck", color: 0xFFFFC860, scale: 2.4,
         moves: [
             &[Charge(9.0, 2.0), Lane(1, 7.0, 1.2, 0.0), Hide(2.2)],
             &[Hide(2.2), Rain(4, 1.3, 3.0, After::Toxic), Charge(10.0, 2.0), Lane(3, 8.0, 1.1, 0.5)],
@@ -96,7 +96,7 @@ pub const BOSSES: &[Boss] = &[
         loot: &[("scorpion_venom", 4), ("gear", 5), ("potion_speed", 2)],
     },
     Boss {
-        id: "giant", name: "Bataklık Devi", body: "boggiant", level: 32, hp: 1.2, speed: 1.6, keep: 2.2, place: "sink", color: 0xFF7AC060, scale: 1.7,
+        id: "giant", name: "Bataklık Devi", body: "boggiant", level: 32, hp: 0.7, speed: 1.6, keep: 2.2, place: "sink", color: 0xFF7AC060, scale: 1.7,
         moves: [
             &[Burst(3.6), Lane(1, 9.0, 2.2, 0.0), Rain(3, 1.8, 2.6, After::Toxic)],
             &[Lane(2, 10.0, 2.0, 0.7), Shell, Rain(5, 1.8, 3.4, After::Toxic), Call("bloater", 2)],
@@ -105,7 +105,7 @@ pub const BOSSES: &[Boss] = &[
         loot: &[("toxic", 5), ("swamp_moss", 8), ("medkit", 3)],
     },
     Boss {
-        id: "iron", name: "Demir Titan", body: "riot", level: 38, hp: 1.3, speed: 1.5, keep: 4.0, place: "hangar", color: 0xFFFF6A3A, scale: 2.4,
+        id: "iron", name: "Demir Titan", body: "riot", level: 38, hp: 0.85, speed: 1.5, keep: 4.0, place: "hangar", color: 0xFFFF6A3A, scale: 2.4,
         moves: [
             &[Lane(1, 14.0, 1.4, 0.0), Rain(4, 1.6, 3.2, After::Nothing), Shell, Burst(3.8)],
             &[Lane(3, 14.0, 1.3, 0.35), Rain(6, 1.6, 4.0, After::Fire), Charge(10.0, 2.6), Shell],
@@ -114,7 +114,7 @@ pub const BOSSES: &[Boss] = &[
         loot: &[("electronics", 8), ("scrap", 12), ("titan_shard", 1)],
     },
     Boss {
-        id: "varga", name: "General Varga", body: "dockbrute", level: 46, hp: 1.6, speed: 2.4, keep: 2.0, place: "ship", color: 0xFF7AD0FF, scale: 1.9,
+        id: "varga", name: "General Varga", body: "dockbrute", level: 46, hp: 1.0, speed: 2.4, keep: 2.0, place: "ship", color: 0xFF7AD0FF, scale: 1.9,
         moves: [
             &[Lane(1, 12.0, 1.6, 0.0), Charge(9.0, 2.0), Rain(4, 1.6, 3.0, After::Ice), Call("sailor", 2)],
             &[Ring(2.8, 6.0), Lane(3, 12.0, 1.5, 0.45), Shell, Hide(2.4), Rain(6, 1.7, 3.6, After::Ice)],
@@ -235,7 +235,7 @@ impl Game {
         z.lord = i as u8 + 1;
         z.boss = true;
         let walker = &ZOMBIES[ZKind::Walker as usize];
-        z.hp = (walker.hp + walker.hp_lv * level as f32) * 46.0 * b.hp;
+        z.hp = (walker.hp + walker.hp_lv * level as f32) * 11.0 * b.hp;
         z.max_hp = z.hp;
         z.state = ZState::Chase;
         z.special_cd = 2.0;
@@ -293,7 +293,7 @@ impl Game {
                     z.anim = Z_ATTACK;
                     z.anim_t = 0.0;
                     z.timer = busy;
-                    z.special_cd = busy + [1.7, 1.3, 0.9][phase as usize];
+                    z.special_cd = busy + [2.0, 1.6, 1.2][phase as usize];
                 } else if d > m(b.keep) {
                     self.move_zombie(&mut z, dx / d, dy / d, dt, b.speed);
                     if z.anim != Z_WALK {
@@ -312,11 +312,12 @@ impl Game {
     /// Hareketi başlatır; patronun meşgul kalacağı süre döner
     fn cast(&mut self, z: &mut Zombie, b: &Boss, mv: Move) -> f32 {
         let walker = &ZOMBIES[ZKind::Walker as usize];
-        let hit = (walker.dmg + walker.dmg_lv * z.level as f32) * crate::combat::zombies::ZOMBIE_DMG_MULT;
+        let hit = (walker.dmg + walker.dmg_lv * z.level as f32) * crate::combat::zombies::ZOMBIE_DMG_MULT * 0.55;
         let (px, py) = (self.player.x, self.player.y);
         let to = (py - z.y).atan2(px - z.x);
-        // aşama ilerledikçe işaret kısalır ama okunur kalır
-        let wait = |s: f32| (s * [1.0, 0.9, 0.8][z.phase as usize]).max(0.6);
+        // işaretin süresi büyüklüğünden çıkar: gören oyuncu koşarak (saniyede 3 m) çıkabilir, geç kalan takla atar.
+        // [out] ortasından dışına kaç metre; aşama ilerledikçe kısalır ama okunur kalır
+        let wait = |out: f32| ((0.45 + out * 0.3) * [1.15, 1.05, 0.95][z.phase as usize]).max(0.75);
         let mark = |shape: Shape, x: f32, y: f32| Mark {
             shape, x, y, a: to, r: 0.0, len: 0.0, t: 0.0, wait: 1.0, dmg: hit * 1.5, after: After::Nothing, act: None, color: b.color,
         };
@@ -326,7 +327,7 @@ impl Game {
                     // ilki oyuncunun üstüne, ötekiler çevresine
                     let (a, q) = (self.rng.range(0.0, std::f32::consts::TAU), if k == 0 { 0.0 } else { self.rng.range(0.4, 1.0) * spread });
                     self.marks.push(Mark {
-                        r: m(r), t: -(k as f32) * 0.22, wait: wait(1.0), after,
+                        r: m(r), t: -(k as f32) * 0.22, wait: wait(r), after,
                         ..mark(Shape::Circle, px + a.cos() * m(q), py + a.sin() * m(q))
                     });
                 }
@@ -335,29 +336,32 @@ impl Game {
             Lane(n, len, w, fan) => {
                 for k in 0..n {
                     let a = to + (k as f32 - (n - 1) as f32 / 2.0) * fan;
-                    self.marks.push(Mark { a, r: m(w) / 2.0, len: m(len), wait: wait(0.95), dmg: hit * 1.8, ..mark(Shape::Lane, z.x, z.y) });
+                    self.marks.push(Mark { a, r: m(w) / 2.0, len: m(len), wait: wait(w * 0.5 + 0.3), dmg: hit * 1.8, ..mark(Shape::Lane, z.x, z.y) });
                 }
-                wait(0.95) + 0.3
+                wait(w * 0.5 + 0.3) + 0.3
             }
             Charge(len, w) => {
-                self.marks.push(Mark { r: m(w) / 2.0, len: m(len), wait: wait(0.9), dmg: hit * 2.0, act: Some((z.id, true)), ..mark(Shape::Lane, z.x, z.y) });
-                wait(0.9) + 0.6
+                self.marks.push(Mark { r: m(w) / 2.0, len: m(len), wait: wait(w * 0.5 + 0.4), dmg: hit * 2.0, act: Some((z.id, true)), ..mark(Shape::Lane, z.x, z.y) });
+                wait(w * 0.5 + 0.4) + 0.6
             }
             Ring(inner, outer) => {
-                self.marks.push(Mark { r: m(outer), len: m(inner), wait: wait(1.2), dmg: hit * 1.7, ..mark(Shape::Ring, z.x, z.y) });
-                wait(1.2) + 0.3
+                self.marks.push(Mark { r: m(outer), len: m(inner), wait: wait((outer - inner) * 0.6), dmg: hit * 1.7, ..mark(Shape::Ring, z.x, z.y) });
+                wait((outer - inner) * 0.6) + 0.3
             }
             Burst(r) => {
-                self.marks.push(Mark { r: m(r), wait: wait(1.0), dmg: hit * 2.0, ..mark(Shape::Circle, z.x, z.y) });
-                wait(1.0) + 0.3
+                self.marks.push(Mark { r: m(r), wait: wait(r), dmg: hit * 2.0, ..mark(Shape::Circle, z.x, z.y) });
+                wait(r) + 0.3
             }
             Call(id, n) => {
                 let here = self.zombies.iter().filter(|o| o.lord == 0 && o.state != ZState::Dead && (o.x - z.x).hyp(o.y - z.y) < m(14.0)).count();
-                if let Some(s) = data::SPECIES.iter().position(|s| s.id == id).filter(|_| here < 8) {
+                if let Some(s) = data::SPECIES.iter().position(|s| s.id == id).filter(|_| here < 5) {
                     for k in 0..n {
                         let a = to + 1.6 + k as f32 * 2.1;
                         let (x, y) = (z.x + a.cos() * m(3.0), z.y + a.sin() * m(3.0));
-                        let mut c = self.make_species(s as u8 + 1, z.level.saturating_sub(3).max(1), x, y);
+                        let mut c = self.make_species(s as u8 + 1, (z.level / 2).max(1), x, y);
+                        // çağrılanlar kalabalık yapar, asıl tehlike patrondur
+                        c.hp *= 0.5;
+                        c.max_hp = c.hp;
                         c.state = ZState::Chase;
                         self.zombies.push(c);
                     }
@@ -366,7 +370,7 @@ impl Game {
                 0.9
             }
             Hide(r) => {
-                let w = wait(1.3);
+                let w = wait(r + 0.6);
                 z.hidden = w;
                 self.events.push(Event::Teleport { x: z.x, y: z.y });
                 self.marks.push(Mark { r: m(r), wait: w, dmg: hit * 2.0, act: Some((z.id, false)), ..mark(Shape::Circle, px, py) });
@@ -405,7 +409,7 @@ impl Game {
                 After::Ice => Some((AreaKind::Ice, 5.0)),
             };
             if let Some((kind, life)) = kind {
-                self.areas.push(Area { kind, x: a.x, y: a.y, r: a.r, life, max_life: life, dps: a.dmg * 0.18, hit_done: false });
+                self.areas.push(Area { kind, x: a.x, y: a.y, r: a.r, life, max_life: life, dps: a.dmg * 0.12, hit_done: false });
             }
             if let Some((id, charge)) = a.act {
                 if let Some(z) = self.zombies.iter_mut().find(|z| z.id == id) {
@@ -508,6 +512,74 @@ mod tests {
             }
         }
         assert!(bad.is_empty(), "{bad:#?}");
+    }
+
+    /// Seviyesine uygun donanımla dövüşen oyuncu; [`reads`] yerdeki işaretleri görüp çıkar. Yetenek ve ilaç yok: (saniye, patronun kalan canı)
+    fn duel(i: usize, seed: u64, reads: bool) -> (f32, f32) {
+        let b = &BOSSES[i];
+        let level = b.level + 3;
+        let gear = match level {
+            0..=14 => ["w_bat", "helm_basic", "jacket_basic", "pants_basic", "boots_basic"],
+            15..=26 => ["w_handaxe", "helm_police", "jacket_police", "pants_police", "boots_police"],
+            27..=39 => ["w_katana", "helm_military", "jacket_military", "pants_military", "boots_military"],
+            _ => ["w_katana", "helm_titan", "jacket_titan", "pants_titan", "boots_titan"],
+        };
+        let own = (level as usize / 2).min(15) as u16;
+        let mut p = crate::Progress { level, tree: (28..28 + own).chain(55..55 + own).collect(), ..Default::default() };
+        [p.eq.weapon, p.eq.helmet, p.eq.jacket, p.eq.pants, p.eq.boots] = gear.map(String::from);
+        let mut g = Game::new(seed, p, 1);
+        let (x, y) = world::landmark(b.place).pos();
+        (g.player.x, g.player.y) = (x + m(4.0), y);
+        g.player.hp = g.progress.max_hp();
+        g.spawn_boss_at(i, x, y, b.level);
+        let (mut t, mut left) = (0.0, 1.0);
+        while t < 400.0 {
+            let Some(z) = g.zombies.iter().find(|z| z.lord > 0 && z.state != ZState::Dead) else { return (t, left) };
+            left = z.hp / z.max_hp;
+            if g.player.dead {
+                return (t, left);
+            }
+            let (px, py) = (g.player.x, g.player.y);
+            let (dx, dy) = (z.x - px, z.y - py);
+            let d = dx.hyp(dy).max(1.0);
+            let (mut flee, mut late) = (false, false);
+            let mut go = if d > 100.0 { (dx / d, dy / d) } else { (0.0, 0.0) };
+            // oyuncu işareti çeyrek saniye sonra fark eder
+            if let Some(k) = g.marks.iter().filter(|k| reads && k.t > 0.25 && k.covers(px, py)).min_by(|a, b| (a.wait - a.t).total_cmp(&(b.wait - b.t))) {
+                (flee, late) = (true, k.wait - k.t < 0.3);
+                go = match k.shape {
+                    Shape::Lane => {
+                        let side = ((py - k.y) * k.a.cos() - (px - k.x) * k.a.sin()).signum();
+                        (-k.a.sin() * side, k.a.cos() * side)
+                    }
+                    Shape::Ring => (-dx / d, -dy / d),
+                    Shape::Circle => {
+                        let (ox, oy) = (px - k.x, py - k.y);
+                        let l = ox.hyp(oy);
+                        if l > 1.0 { (ox / l, oy / l) } else { (-dx / d, -dy / d) }
+                    }
+                };
+            }
+            g.step(1.0 / 30.0, crate::game::Input { move_x: go.0, move_y: go.1, atk_x: dx / d, atk_y: dy / d, attacking: d < 160.0 && !flee, ..Default::default() });
+            g.pending_scene = None;
+            // koşarak yetişemezse takla atar
+            if late {
+                let _ = g.start_roll();
+            }
+            t += 1.0 / 30.0;
+        }
+        (t, left)
+    }
+
+    #[test]
+    fn bosses_reward_reading_the_ground() {
+        for (i, b) in BOSSES[..LORDS].iter().enumerate() {
+            // altı dövüşün ortalaması: kaç saniye ayakta, patrona ne kaldı
+            let mean = |reads| (0..6).map(|k| duel(i, k, reads)).fold((0.0, 0.0), |a, r| (a.0 + r.0 / 6.0, a.1 + r.1 / 6.0));
+            let (blind, sharp) = (mean(false), mean(true));
+            assert!(sharp.0 > blind.0 * 1.15, "{}: yeri okumak işe yaramıyor {blind:?} {sharp:?}", b.id);
+            assert!(sharp.0 > 24.0 && sharp.1 < 0.7, "{}: ilaçsız, yeteneksiz bile bu kadar çabuk bitmemeli {sharp:?}", b.id);
+        }
     }
 
     /// Patron her aşamada bütün hareketlerini oynar; ölünce görev olayı ve ganimet gelir

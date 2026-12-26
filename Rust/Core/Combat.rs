@@ -1059,6 +1059,8 @@ pub(crate) mod zombies {
     pub const ZOMBIE_PACE: f32 = 0.8;
     pub const ZOMBIE_HP_MULT: f32 = 1.45;
     pub const ZOMBIE_DMG_MULT: f32 = 1.2;
+    /// Oyuncuya art arda başlayan iki hamlenin arası (saniye)
+    pub const SWING_GAP: f32 = 0.5;
 
     /// Uzak yaratık seyreltmesi bu sayının üstünde başlar (olağan oyunda bölge başına ~14 yaratık: davranış birebir aynı)
     const ZLOD_MIN: usize = 300;
@@ -1368,6 +1370,9 @@ pub(crate) mod zombies {
                 }
                 return;
             }
+            self.swing_t = (self.swing_t - dt).max(0.0);
+            // patron dövüşünde sahne patronundur: yanındakiler daha seyrek vurur
+            let gap = if self.zombies.iter().any(|z| z.lord > 0) { SWING_GAP * 2.4 } else { SWING_GAP };
             let (lpx, lpy, lpdead) = (self.player.x, self.player.y, self.player.dead || self.player.invis);
             let l_in_vehicle = self.player.vehicle.is_some() || self.passenger;
             let lp_safe = self.world.zone(lpx, lpy).safe();
@@ -1665,7 +1670,19 @@ pub(crate) mod zombies {
                             z.anim_t = 0.0;
                             z.hit_done = false;
                             z.dir = dir_from_vec(dx, dy);
+                        } else if dist < reach && z.attack_cd <= 0.0 && !in_vehicle && ti == -1 && !z.boss && self.swing_t > 0.0 {
+                            // sırasını bekleyen oyuncunun çevresinde döner: kuşatmada vuruşlar üst üste binmez, kaçacak an kalır
+                            let side = if z.id % 2 == 0 { 0.35 } else { -0.35 };
+                            self.move_zombie(&mut z, -dy / dist.max(1.0) * side, dx / dist.max(1.0) * side, dt, def.chase * sp_speed);
+                            z.dir = dir_from_vec(dx, dy);
+                            if z.anim != Z_WALK {
+                                z.anim = Z_WALK;
+                                z.anim_t = 0.0;
+                            }
                         } else if dist < reach && z.attack_cd <= 0.0 && !in_vehicle {
+                            if ti == -1 {
+                                self.swing_t = gap;
+                            }
                             z.state = ZState::Attack;
                             z.anim = Z_ATTACK;
                             z.anim_t = 0.0;
