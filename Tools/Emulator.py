@@ -229,6 +229,12 @@ class Oyun:
                 return
             yaz("sistem hizmeti yeniden başladı, oyun bir kez daha açılıyor"); otur()
 
+    def ad_soruluyor(self):
+        """ekran okunamadıysa sorulduğu varsayılır"""
+        sh("rm", "-f", "/sdcard/ui.xml"); sh("uiautomator", "dump", "/sdcard/ui.xml", t=40)
+        x = sh("cat", "/sdcard/ui.xml")
+        return "<node" not in x or "EditText" in x
+
     def isim(self):
         """ilk açılış: ad sorulur"""
         time.sleep(40)
@@ -237,7 +243,8 @@ class Oyun:
                 baslaticiyi_kapat(); time.sleep(3)
             self.dok(0.42, 0.6); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
             sh("input", "keyevent", "66"); time.sleep(8)
-            if self.lobide():
+            # yavaş emülatörde lobi geç gelir: ad penceresi kapandıysa bir daha yazılmaz, yoksa başka pencere açılır
+            if self.lobide() or not self.ad_soruluyor():
                 break
         self.bekle("lobi", self.lobide)
 
@@ -702,7 +709,7 @@ def story(apk, son=False):
     kare = float(re.search(r"pub const TILE: f32 = ([\d.]+)", (kaynak / "World.rs").read_text(encoding="utf-8"))[1])
     o = Oyun(); o.sahne_goruldu = True
     o.ac(); o.isim(); o.gir(); time.sleep(5)
-    kayit = o.kaydi_al()
+    kayit = o.kaydi_al(); g = Gezgin(o.W, o.H)
 
     def bolum(ad, gorev, yer, seviye, dx=4.5, dy=3.0):
         k = json.loads(json.dumps(kayit))
@@ -715,11 +722,16 @@ def story(apk, son=False):
                  ("Bataklık_Devi", "e_giant", "sink", 50), ("Demir_Titan", "f_iron", "hangar", 50), ("Varga", "h_varga", "ship", 50))
     for ad, gorev, yer, seviye in patronlar[4:] if son else patronlar[:4]:
         bolum(ad, gorev, yer, seviye)
-        for i in range(3):
+        for i in range(2):
             time.sleep(3); o.an(f"{ad}_giriş_{i + 1}")
-        o.bekle(f"{ad} dövüşü", o.oyunda, bas=(0.5, 0.45))
+        # yavaş emülatörde bot dövüş görülmeden ölebilir: ölüm penceresi de dövüşün geldiğini gösterir
+        o.bekle(f"{ad} dövüşü", lambda: o.oyunda() or any("Yeniden Doğ" in d[0] for d in g.dugmeler()), bas=(0.5, 0.45))
         x, y = o.W * 0.86, o.H * 0.78
         for i in range(8):
+            # olduğu yerde durmaz: patronun çevresinde döner
+            p, q = o.W * 0.12, o.H * 0.76
+            ux, uy = ((0.08, 0), (0, 0.16), (-0.08, 0), (0, -0.16))[i % 4]
+            sh("input", "swipe", *(str(int(v)) for v in (p, q, p + o.W * ux, q + o.H * uy, 900)))
             for a, b in ((-0.05, 0), (-0.04, -0.06), (0, -0.09)):
                 sh("input", "swipe", *(str(int(v)) for v in (x, y, x + o.W * a, y + o.H * b, 500)))
             o.an(f"{ad}_dövüş_{i + 1}")

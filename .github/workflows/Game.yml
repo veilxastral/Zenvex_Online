@@ -162,7 +162,7 @@ jobs:
         run: |
           # telefonda hızlı açılsın: küçük JPG
           sudo apt-get install -y -q imagemagick > /dev/null
-          find Shots -name '*.png' | xargs -P 4 -I{} sh -c 'convert "$1" -resize 1200x -quality 82 "${1%.png}.jpg" && rm "$1"' _ {}
+          find Shots -name '*.png' | xargs -P 4 -I{} sh -c 'convert "$1" -resize 1200x -quality 82 "${1%.png}.jpg" || echo "bozuk görüntü atlandı: $1"; rm -f "$1"' _ {}
           python3 Tools/Emulator.py publish Shots Shots
 
   publish:
