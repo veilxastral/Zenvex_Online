@@ -1,0 +1,15 @@
+name: Rust
+on: { push: { branches: [Probe_Rust] } }
+concurrency: { group: rust, cancel-in-progress: true }
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: Rust }
+      - run: cd Rust && cargo test --locked --release -p zenvex_core -- --show-output
+      - run: cd Rust && cargo clippy --locked --message-format short -p zenvex_core -- -D warnings
