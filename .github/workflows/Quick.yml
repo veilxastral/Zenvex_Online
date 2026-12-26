@@ -1,11 +1,10 @@
 # Oyunun tamamı: çekirdek ve sunucu denetimi, imzalı release APK, Android 7-17 emülatörlerinde o APK'nın kendisiyle oynama.
 # main dalında hepsi geçerse APK yayın sayfasına konur. Görüntüler ve özetler "Shots" dalında.
-name: Game
+name: Quick
 
 on:
   push:
-    branches: [main, Work]
-    paths-ignore: ["Documents/**", "**/*.md"]
+    branches: [Probe_Lake]
   workflow_dispatch:
 
 permissions:
@@ -22,27 +21,6 @@ env:
 
 jobs:
   # Rust çekirdeği, köprü ve oyun sunucusu sıfır uyarıyla derlenir; veritabanı şeması boş bir PostgreSQL'e kurulur
-  core:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:18
-        env: { POSTGRES_PASSWORD: zenvex }
-        ports: ["5432:5432"]
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-        with: { components: clippy }
-      - uses: Swatinem/rust-cache@v2
-        with: { workspaces: Rust }
-      - run: cargo clippy --locked --workspace -- -D warnings
-        working-directory: Rust
-      - run: psql -q -v ON_ERROR_STOP=1 -f Database/Schema.sql
-        env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: zenvex }
-
-  # Telefona inecek APK: küçültülmüş, Zenvex_Online.p12 ile imzalı (V2 + V3), dört işlemci türü
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -103,32 +81,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Android_7_X86, api: "24", cpu: x86, memory: "2048" }
-          - { name: Android_7_1_X64, api: "25", cpu: x86_64, memory: "2048" }
-          - { name: Android_8_X86, api: "26", cpu: x86, memory: "2048" }
-          - { name: Android_8_1_X86, api: "27", cpu: x86, memory: "2048" }
-          - { name: Android_9_X64, api: "28", cpu: x86_64, memory: "3072" }
-          - { name: Android_10_X86, api: "29", cpu: x86, memory: "3072" }
-          - { name: Android_11_Arm_32, api: "30", cpu: x86_64, memory: "4096", abi: armeabi-v7a }
-          - { name: Android_11_Arm_64, api: "30", cpu: x86_64, memory: "4096", abi: arm64-v8a }
-          - { name: Android_12_X64, api: "31", cpu: x86_64, memory: "4096" }
-          - { name: Android_12_Large_X64, api: "32", cpu: x86_64, memory: "4096" }
-          - { name: Android_13_X64, api: "33", cpu: x86_64, memory: "4096" }
-          - { name: Android_14_X64, api: "34", cpu: x86_64, memory: "4096" }
           # Android 15'in 16 KB'lık görüntüsünde Google'ın kendi uygulamaları da çöküyor; 16 KB denemesi Android 17'de
-          - { name: Android_15_X64, api: "35", cpu: x86_64, memory: "4096" }
-          - { name: Android_16_X64, api: "36", cpu: x86_64, memory: "4096" }
-          - { name: Android_17_X64, api: "37.2", cpu: x86_64, memory: "4096", image: google_apis_ps16k }
           # bütün pencereler ve dünya
-          - { name: Tour_Turkish, mode: tour, api: "34", cpu: x86_64, memory: "4096" }
-          - { name: Story, mode: story, api: "30", cpu: x86_64, memory: "4096" }
-          - { name: Story_End, mode: story_end, api: "30", cpu: x86_64, memory: "4096" }
-          - { name: Deep, mode: deep, api: "30", cpu: x86_64, memory: "4096" }
-          - { name: Nature, mode: nature, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Long, mode: long, api: "29", cpu: x86, memory: "4096" }
-          - { name: Update, mode: update, api: "33", cpu: x86_64, memory: "4096" }
-          - { name: Tour_English, mode: tour, api: "24", cpu: x86, memory: "2048", locale: en-US }
-          - { name: Tour_Arabic, mode: tour, api: "35", cpu: x86_64, memory: "4096", locale: ar-SA }
     env:
       API: ${{ matrix.api }}
       CPU: ${{ matrix.cpu }}
@@ -163,40 +118,5 @@ jobs:
           # telefonda hızlı açılsın: küçük JPG
           sudo apt-get install -y -q imagemagick > /dev/null
           find Shots -name '*.png' | xargs -P 4 -I{} sh -c 'convert "$1" -resize 1200x -quality 82 "${1%.png}.jpg" && rm "$1"' _ {}
-          python3 Tools/Emulator.py publish Shots Shots
+          git config --global user.name ci; git config --global user.email ci@users.noreply.github.com; mkdir -p /tmp/o && cp -r Shots /tmp/o/ && cd /tmp/o && git init -q -b Probe_New3 && git add -A && git commit -qm Shots && git push -qf "https://x-access-token:$GITHUB_TOKEN@github.com/veilxastral/Zenvex_Online" Probe_New3
 
-  publish:
-    needs: [core, apk, play]
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      VERSION: 0.8.${{ github.run_number }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with: { name: apk, path: Package }
-      - name: Yayın sayfası
-        run: |
-          git tag -f latest && git push -f origin latest
-          # son çevrimiçi sürüm (0.5.20) sayfada kalır: çevrimiçi hesabı olanlar onunla girebilir
-          gh release view latest --json assets --jq '.assets[].name' | grep -v '^ZenvexOnline-0\.5\.20-beta\.apk$' | while read -r n; do
-            gh release delete-asset latest "$n" --yes
-          done || true
-          cat > /tmp/notes.md <<EOF
-          Telefonuna kurmak için aşağıdaki **Zenvex_Online_$VERSION.apk** dosyasına dokun.
-          İlk kurulumda "Bilinmeyen kaynaklardan yüklemeye izin ver" demen gerekebilir.
-
-          **Baştan yenilendi:** yedi perdelik hikâye, dört mevsim, gece ve gündüz, göllerde 48 tür balık, büyüyen kamp,
-          dört kahramanın hikâyesi, Derin Kök ve haftalık Titan Baskını. 0.7.21'deki kaydın yeni sürümde de açılır.
-
-          **0.6.16 ya da daha eskisi yüklüyse önce onu sil:** imza anahtarı değişti, eski sürümün üstüne kurulmaz.
-          Bundan sonraki sürümler silmeden güncellenir.
-
-          Android 7-17, 32 ve 64 bit, telefon ve emülatör. Bu sürüm **internetsiz** oynanır.
-          **ZenvexOnline-0.5.20** son çevrimiçi sürümdür; o da eski anahtarla imzalıdır.
-          EOF
-          gh release edit latest --title "Zenvex Online $VERSION" --notes-file /tmp/notes.md --prerelease=false --latest
-          gh release upload latest Package/*.apk --clobber
