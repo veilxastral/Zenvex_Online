@@ -570,17 +570,17 @@ Yenileme `Work` dalında yapılır; `main` her an oynanabilir kalır. Her adım 
 
 | # | Adım | Bitti sayılması için |
 |---|---|---|
-| 0 | Temizlik: bulut, 3D, deneme kodu çıktı; .p12 imza | **bitti** (bu sürüm) |
-| 1 | **Yeni çizici:** zemin, varlık, gölge, ışık, parçacık, efektler | aynı oyun, daha az işlemci; eski çizici silinir |
-| 2 | **Yaşayan doğa:** gün, gece, ay, mevsim, hava, su, yaprak, kar | 4 mevsim × 8 bölge görüntüsü; bütçe içinde |
-| 3 | **Arayüz iskeleti:** pencere yığını, yazı, renk, yay; kamp lobisi, oyun içi gösterge | OYNA'ya 1, çantaya 1 dokunuş; geri tuşu her yerde |
-| 4 | **Ayna Gölü ve balıkçılık** | 48 tür, 5 olta, albüm |
-| 5 | **Vuruş hissi ve savaş:** ağır vuruş, takla zamanı, düşman destekçileri | tek kademe sistemi |
-| 6 | **Sahne sistemi, Giriş ve Perde 1-2** | açılıştan Sirenci'ye kesintisiz |
-| 7 | **Kamp ve ekonomi:** 10 kademe, yeni kazanç ve gider, komut → olay sınırı | hedef akış tablosu tutar |
+| 0 | Temizlik: bulut, 3D, deneme kodu çıktı; .p12 imza | **bitti** |
+| 1 | **Yeni çizici:** zemin, varlık, gölge, ışık, parçacık, efektler | **bitti**: aynı oyun, daha az işlemci; eski çizici silinir |
+| 2 | **Yaşayan doğa:** gün, gece, ay, mevsim, hava, su, yaprak, kar | **bitti**: 4 mevsim × 8 bölge görüntüsü; bütçe içinde |
+| 3 | **Arayüz iskeleti:** pencere yığını, yazı, renk, yay; kamp lobisi, oyun içi gösterge | **bitti**: OYNA'ya 1, çantaya 1 dokunuş; geri tuşu her yerde |
+| 4 | **Ayna Gölü ve balıkçılık** | **bitti**: 48 tür, 5 olta, albüm |
+| 5 | **Vuruş hissi ve savaş:** ağır vuruş, takla zamanı, düşman destekçileri | **bitti**: tek kademe sistemi |
+| 6 | **Sahne sistemi, Giriş ve Perde 1-2** | **bitti**: açılıştan Sirenci'ye kesintisiz |
+| 7 | **Kamp ve ekonomi:** 10 kademe, yeni kazanç ve gider, komut → olay sınırı | **bitti**: hedef akış tablosu tutar |
 | 8 | **Perde 3-5** ve üç patron, kahraman hikâyeleri | |
-| 9 | **Perde 6-7, final, Usta, Derin Kök, Titan baskını** | hikâye baştan sona oynanır |
-| 10 | Bütün ekranların yenisi, 10 dil, erişilebilirlik | 28 pencere üç rafta toplandı, rahatlık ayarları her ekranda çalışır |
+| 9 | **Perde 6-7, final, Usta, Derin Kök, Titan baskını** | **bitti**: hikâye baştan sona oynanır |
+| 10 | Bütün ekranların yenisi, 10 dil, erişilebilirlik | **bitti**: 28 pencere üç rafta toplandı, rahatlık ayarları her ekranda çalışır |
 | 11 | Sunucu programı, takım, klan, pazar, üs savaşı (kendi makinende denenmeden önce GitHub'da) | 200 yapay bağlantı, 0 kayıp |
 | 12 | VPS'e geçiş, kapalı deneme, mağaza hazırlığı | senin onayınla |
 

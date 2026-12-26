@@ -1,13 +1,25 @@
 # Oyun rehberi
 
 Telefonda iki joystickle oynanan, üstten bakışlı bir zombi hayatta kalma oyunu. Zombi avla, kaynak topla, silah ve araç üret, köpek
-sahiplen, devlet üslerini ele geçir. Oyun şimdilik tamamen internetsizdir; sunucu bağlanınca hesap, klan, takas ve sohbet açılır.
+sahiplen, göl kıyısında balık tut, kampını büyüt, hikâyeyi sonuna kadar oyna. Oyun şimdilik tamamen internetsizdir; sunucu bağlanınca hesap, klan, takas ve sohbet açılır.
 
 ## Dünya
 
 Sekiz bölge vardır: üs, orman, şehir, yanık bölge, çöl, bataklık, liman ve cephe hattı. Bölgeler arasında yalnız Büyücü Aldric'in kapılarıyla
 geçilir. Şehrin kapısı 10. seviyede açılır. Kampta görevci Yaşlı Silas, doktor Elena, tamirci Viktor ve köpek eğitmeni Jack bekler;
 tüccar Marco kamyonetiyle dolaşır. Her 15 dakikada bir rastgele bir bölgeye Titan gelir.
+
+Doğa gerçek saate bağlıdır: gece, gündüz, ay, yağmur, fırtına, sis, kar ve dört mevsim. Mevsim her pazartesi değişir; ağaçlar,
+zemin, göl ve balıklar ona uyar.
+
+## Hikâye, kamp ve sonrası
+
+- **Hikâye:** yedi perde, yedi patron, iki son. Biten sahneler Hikâye Defteri'nden yeniden izlenir. Kael, Lyra, Vex ve Morvath'ın
+  kendi beşer bölümü vardır.
+- **Kamp:** on kademe; her kademe yeni yapı ve kolaylık açar.
+- **Balıkçılık:** 8 su, 48 tür, 5 olta; albüm ve yemekler.
+- **Derin Kök:** kat kat inen, her inişte değişen zindan. Hikâye bitince **Titan Baskını** da açılır, ilk zafer ödülü her hafta yenilenir.
+- **Kaplamalar:** Kahraman ekranı > Görünüm. Fiyat açıktır, yalnız görünüştür.
 
 ## İlerleme
 
