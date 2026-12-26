@@ -1,0 +1,21 @@
+Android 10 (API 29) işlemci x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2135 · WaitTime: 2136 · Complete
+[lobi] geldi
+[lobi] geldi
+[oyun] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2936 · WaitTime: 2521 · Complete
+[lobi] geldi
+[oyun] geldi
+uzun oyun: 97 tur, bellek MB: [280, 309, 320, 306, 314, 296, 304, 333, 335, 336, 332, 333, 357, 347, 355, 335, 335, 329, 336, 342, 329, 335, 347, 339]
+bellek ortası 341 MB, sonu 336 MB
+[uzun_son] süreç 8823 · görüntü 3475 KB
+işlemci: çekirdek başına %69
+kare: Total frames rendered: 5
+kare: 50th percentile: 117ms
+kare: 90th percentile: 150ms
+kare: 99th percentile: 150ms
+bellek: Native Heap   284367 · Dalvik Heap    32155 · TOTAL   346616 · Native Heap:   284308 · Graphics:        0 · TOTAL:   346616
+SONUÇ: temiz
