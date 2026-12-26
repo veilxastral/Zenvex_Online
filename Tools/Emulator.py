@@ -5,6 +5,7 @@
   python3 Tools/Emulator.py tour <apk>                lobi ve oyun içindeki bütün pencereler, dünyada dövüş
   python3 Tools/Emulator.py nature <apk>              emülatörün saatini değiştirip dört mevsimi, geceyi, havayı ve gölü görüntüler
   python3 Tools/Emulator.py story <apk>               her patronun ve hikâye sahnesinin olduğu yerde oyuna girer, dövüşür, görüntüler
+  python3 Tools/Emulator.py long <apk>                yarım saat aralıksız oynar; bellek büyüyorsa ya da oyun kapanıyorsa durur
   python3 Tools/Emulator.py update <apk>              yayındaki sürümü kurup oynar, üstüne yenisini kurar: kayıt açılmalı
   python3 Tools/Emulator.py publish <klasör> <dal>    görüntüleri ayrı bir dala koyar (telefondan bakılabilsin)
 
@@ -402,6 +403,40 @@ def play(apk, abi=""):
     o.an("08_after_trips"); o.olc(); o.gunluk_bak()
 
 
+def long(apk):
+    """yarım saat aralıksız oyun: koşar, dövüşür, pencere açar; bellek ısındıktan sonra büyümemeli"""
+    ag(False)
+    if not hazirla(apk):
+        return
+    adb("root"); time.sleep(5); adb("wait-for-device")
+    o = Oyun(); o.sahne_goruldu = True
+    o.ac(); o.isim(); o.gir(); time.sleep(5)
+    k = o.kaydi_al(); k["level"], k["last_pos"] = 50, [200.0 * 64, 270.0 * 64]; donat(k)
+    k["story"].update(guide=99, guide_on=False)
+    o.kayitla_ac(k); time.sleep(15); o.bekle("oyun", o.oyunda, bas=(0.5, 0.45))
+    ilk, son, bellek, tur = o.surec(), time.time() + 30 * 60, [], 0
+    while time.time() < son:
+        o.kos(tur); o.yuru(tur); tur += 1
+        if tur % 3 == 0:   # ölmüşse yeniden doğar; yaşıyorsa boş yere dokunur
+            o.dok(0.5, 0.555); time.sleep(1)
+        if tur % 5 == 0:   # görevler penceresi ve geri
+            o.dok(0.04, 0.26); time.sleep(3); sh("input", "keyevent", "4"); time.sleep(1)
+        if tur % 4 == 0:
+            m = re.search(r"TOTAL(?: PSS)?:?\s+(\d+)", sh("dumpsys", "meminfo", PKT))
+            if m:
+                bellek.append(int(m[1]) // 1024)
+        if o.surec() != ilk:
+            hata.append(f"uzun oyunda kapandı: {tur}. tur"); break
+    yaz(f"uzun oyun: {tur} tur, bellek MB: {bellek}")
+    n = len(bellek) // 3
+    if n >= 3:
+        orta, uc = sum(bellek[n:2 * n]) / n, sum(bellek[-n:]) / n
+        yaz(f"bellek ortası {orta:.0f} MB, sonu {uc:.0f} MB")
+        if uc > orta + 60:
+            hata.append(f"bellek büyüyor: {orta:.0f} → {uc:.0f} MB")
+    o.an("uzun_son"); o.olc(); o.gunluk_bak()
+
+
 def update(apk):
     """yayındaki sürüm kurulup oynanır, sonra yeni APK silmeden üstüne kurulur: ad, altın ve seviye yerinde kalmalı"""
     sayfa = "https://api.github.com/repos/veilxastral/Zenvex_Online/releases/tags/latest"
@@ -697,7 +732,7 @@ def story(apk, son=False):
 
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "tour", "nature", "story", "story_end", "deep", "update", "publish"):
+    if is_ not in ("play", "tour", "nature", "story", "story_end", "deep", "long", "update", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))
