@@ -549,16 +549,15 @@ Isı, harcanan işin toplamıdır. Bu yüzden hedef şu bütçelere çevrildi; b
 Bütün kurallar Rust'tadır ve **komut → olay** ile konuşur: ekran "şu eşyayı sat" der, kural "satıldı, +120 altın" ya da "olmaz, çünkü" der. Ekran hiçbir sonucu kendi hesaplamaz. Bugün bu komutları telefondaki
 kural katmanı, VPS gelince sunucudaki **aynı kod** yanıtlar. Böylece çevrimiçiye geçerken oyun yeniden yazılmaz.
 
-| Yeni parça | İçeriği | Yerine geçtiği |
+| Parça | İçeriği | Durum |
 |---|---|---|
-| `Rust/Rules` | dünya, savaş, eşya, görev, kamp, balık, takvim, ekonomi | `Rust/Core` (11 dosya, 17 bin satır; konu konu bölünür) |
-| `Rust/Render` | çizici, ışık, su, parçacık, sahne oynatıcı | `Game_View.kt`, `Effects.kt`, `Scenes.kt` (7 bin satır Kotlin) |
-| `Rust/Bridge` | Kotlin köprüsü | aynı |
-| `Rust/Server` | oturum, bölge odaları, veritabanı, pazar, klan | bugünkü sunucu ve veritabanı işlevleri |
-| `Android/Main/Kotlin` | yüzey, dokunuş, ses, bildirim, Compose ekranları | 20 dosya, 23 bin satır → hedef 10 bin |
-| `Content/` | görev, balık, sahne, eşya, sezon metinleri (veri dosyası) | koda gömülü listeler |
+| `Rust/Core` | dünya, savaş, patron, eşya, görev, kamp, balık, takvim, ekonomi | konu konu 17 dosya, 22 bin satır |
+| `Rust/Render` | ekran kartı çizicisi | bitti |
+| `Rust/Bridge` | Kotlin köprüsü | bitti |
+| `Rust/Server` | bağlantı, bölge odaları, durum yayını | ilk hâli var; oturum, veritabanı, pazar ve klan 11. adımda |
+| `Android/Main/Kotlin` | yüzey, dokunuş, ses, bildirim, Compose ekranları, sahne ve efekt çizimi | 24 dosya, 26 bin satır |
 
-Dosya sınırı 1.000 satır. Her dosyanın tek konusu olur. Adlandırma kuralı `Xxxx_Xxxx` sürer.
+Dosyalar olabildiğince az ve her biri tek konuludur; adları `Xxxx_Xxxx` biçimindedir. En büyüğü `Game_View.kt` (4.500 satır): çizim işi Rust'a geçtikçe küçülür. Bu bir iç düzen işidir, oyunda görünen bir eksik değildir.
 
 ### Sunucu (VPS, sonra)
 
