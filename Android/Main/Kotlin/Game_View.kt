@@ -1381,7 +1381,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (sx + w < 0 || sx - w > sw || sy - h > sh || sy + h * 0.3f < 0) return
         var paint: Ink = if (sp.k != 1f) pixelPaint else bmpPaint  // V6 piksel kamp nesneleri keskin çizilir
         // ağaç / bina arkasında kalan oyuncuyu göstermek için saydamlaştır
-        if (Settings.current.treeFade && (kind == 0 || kind == 4 || kind == 11) && py < y - 10) {
+        val lordNear = time - lordSeen < 0.5f
+        if (Settings.current.treeFade && (kind == 0 || kind == 4 || kind == 11) && (py < y - 10 || lordNear && lordY < y - 10)) {
             // görsel ölçüsü kaynak pikselinde: dünya birimine sp.k ile
             val sw0 = sp.w * sp.k
             val l = x - sp.ax * sp.k; val r = l + sw0
@@ -1391,7 +1392,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val ext = if (veh) 110f else 0f
             // ağaç tacının kenarı boştur; bina kenarı doludur, oyuncu kenarda da tamamen gizlenir
             val edge = sw0 * (if (kind == 4) 0.03f else 0.12f)
-            if (px > l + edge - ext && px < r - edge + ext && py > t + 20 - ext * 0.5f && py < y + ext * 0.3f) {
+            fun hides(x0: Float, y0: Float) = x0 > l + edge - ext && x0 < r - edge + ext && y0 > t + 20 - ext * 0.5f && y0 < y + ext * 0.3f
+            if (py < y - 10 && hides(px, py) || lordNear && lordY < y - 10 && hides(lordX, lordY)) {
                 alphaPaint.alpha = if (veh) 48 else 115; paint = alphaPaint
             }
         }
@@ -2245,6 +2247,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     private var drawingLord = false
 
+    /** patronun son yeri: önündeki ağaç da saydamlaşır, hamlesi gizli kalmaz */
+    private var lordX = 0f; private var lordY = 0f; private var lordSeen = -9f
+
     private fun drawZombie(c: Painter, o: Int) {
         val code = drawBuf[o + 1].toInt()
         val kind = code % 8
@@ -2267,6 +2272,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val sx = wx(x); val sy = wy(y)
         if (sx < -400 || sx > sw + 400 || sy < -200 || sy > sh + 700) return
         if (lord > 0 && !drawingLord) {
+            lordX = x; lordY = y; lordSeen = time
             // patron, ödünç gövdesiyle ayağından büyütülür
             val k = lordScale.getOrElse(lord - 1) { 1.6f }
             drawTexRing(c, sx, sy, 62f * k * scale, lordColor.getOrElse(lord - 1) { -1 }, 0.5f + 0.15f * sin(time * 3f))
