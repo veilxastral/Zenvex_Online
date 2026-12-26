@@ -45,7 +45,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Arapça telefonda da sayılar her yerde aynı rakamlarla yazılır
         val format = java.util.Locale.Category.FORMAT
-        runCatching { java.util.Locale.setDefault(format, java.util.Locale.Builder().setLocale(java.util.Locale.getDefault(format)).setUnicodeLocaleKeyword("nu", "latn").build()) }
+        try {
+            java.util.Locale.setDefault(format, java.util.Locale.Builder().setLocale(java.util.Locale.getDefault(format)).setUnicodeLocaleKeyword("nu", "latn").build())
+        } catch (_: java.util.IllformedLocaleException) {}
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         hideBars()
