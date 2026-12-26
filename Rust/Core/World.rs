@@ -794,8 +794,9 @@ impl World {
             ("quest_board", 2.6, -0.2, 0.6, 0.2),
             ("med_station", -2.6, -0.1, 0.4, 0.25),
             ("kennel", -5.6, 1.9, 0.55, 0.4),
-            ("fuel_pump", 5.8, 1.9, 0.3, 0.3),
-            ("charger", 4.0, 1.7, 0.35, 0.25),
+            // yakıt ve şarj tezgâhın sağında: ateşin üstüne ve önüne binmez
+            ("fuel_pump", 9.8, -0.5, 0.3, 0.3),
+            ("charger", 11.0, -0.2, 0.35, 0.25),
             ("mailbox", 1.2, 2.6, 0.12, 0.12),
         ] {
             self.push(name, Kind::Prop, mx + ox * u, my + oy * u, Shape::Rect(w * u, h * u), 0.0, 0.0);

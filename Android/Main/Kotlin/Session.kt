@@ -720,7 +720,7 @@ object LocalServer {
 
     /** Süreli etkinlik unvanları ve hikâyede, Derin Kök'te kazanılan kalıcı unvanlar */
     private fun titles(now: Long) = JSONArray(arr("titles").objs().filter { it.optLong("until") > now } +
-        GameSession.ui("cosmetics").optJSONArray("items").objs().filter { it.optString("kind") == "tag" && it.optBoolean("owned") }
+        (GameSession.ui("cosmetics").optJSONArray("items") ?: JSONArray()).objs().filter { it.optString("kind") == "tag" && it.optBoolean("owned") }
             .map { JSONObject().put("kind", it.optString("id")).put("rank", 4).put("name", it.optString("name")) })
 
     private fun profile(now: Long): JSONObject {

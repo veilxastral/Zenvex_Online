@@ -1430,12 +1430,17 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         // ışık kaynakları
         if (kind == 7 || kind == 8) {
-            if (kind == 8) nature.fire(x, y)
+            if (kind == 8) {
+                nature.fire(x, y)
+                // alev kıpırdar: çizimdeki durağan ateşin üstünde canlı bir katman
+                drawFxSprite(c, "fire", x, y - 15f, 44f, time + phase, alpha = 170)
+            }
             val night = 1f - hud[Native.LIGHT]
             if (night > 0.05f) {
                 val ly = if (kind == 7) y - sp.ay + 22 else y - 25
                 val lx = if (kind == 7) x - sp.ax + sp.w * 0.5f else x
-                lightSources += floatArrayOf(lx, ly, if (kind == 7) 420f else 330f, if (kind == 7) 1f else 2f)
+                lightSources += floatArrayOf(lx, ly, if (kind == 7) 420f else 380f, if (kind == 7) 1f else 2f)
+                if (kind == 8) lightSources += floatArrayOf(lx, ly, 170f, 2f)
             }
             // kamp ateşi: seyrek, küçük piksel kıvılcımlar (kare, titreşen, sarıdan kora döner); eskiden iri sarı daireler çıkıyordu
             if (kind == 8 && Settings.current.particles && Math.random() < 0.09) {
