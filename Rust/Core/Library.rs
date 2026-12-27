@@ -18,6 +18,8 @@ pub mod camp;
 pub mod hero;
 #[path = "Deep.rs"]
 pub mod deep;
+#[path = "Opening.rs"]
+pub mod opening;
 #[path = "Boss.rs"]
 pub mod boss;
 #[path = "Scene.rs"]

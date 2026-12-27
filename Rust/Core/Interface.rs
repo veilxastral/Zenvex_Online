@@ -534,11 +534,15 @@ impl Game {
         let res: Result<String, String> = match cmd {
             "fish" => self.fishing_command(&v),
             "camp" => self.camp_command(v["do"].as_str().unwrap_or("")),
+            "opening" => self.opening_command(v["do"].as_str().unwrap_or("")),
             "deep" => self.deep_command(v["do"].as_str().unwrap_or(""), v["n"].as_u64().unwrap_or(0) as u32),
             // oyuna ilk giriş, atlama, albümden izleme
             "scene" => {
                 match v["do"].as_str().unwrap_or("") {
-                    "enter" if self.progress.level == 1 && self.progress.story.main == 0 => {
+                    "enter" if self.opening_due() => {
+                        let _ = self.opening_command("start");
+                    }
+                    "enter" if self.opening.is_none() && self.progress.level == 1 && self.progress.story.main == 0 => {
                         self.play_scene("uyanış", false);
                     }
                     "skip" => self.skip_scene(),

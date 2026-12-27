@@ -119,6 +119,7 @@ impl Game {
             }
         }
         list.extend(self.deep_blocks());
+        list.extend(self.opening_blocks());
         self.world.set_camp(&list);
         // oyuncu yeni yapının içinde kalmasın
         let (mut x, mut y) = (self.player.x, self.player.y);

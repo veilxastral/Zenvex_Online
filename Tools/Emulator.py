@@ -169,7 +169,7 @@ def publish(klasor, dal):
 # ------------------------------------------------------------------ yayın APK'sı
 class Oyun:
     """Oyunda deneme kapısı yoktur: dokunuşlar yatay ekranın oranlarıyla yapılır, ekranın geldiği renkten anlaşılır."""
-    OYNA, CAN = (0.95, 0.83), (0.12, 0.069)
+    OYNA, CAN, TAKLA = (0.95, 0.83), (0.12, 0.087), (0.885, 0.5)
 
     def __init__(self):
         m = re.search(r"(\d+)x(\d+)", sh("wm", "size"))
@@ -236,17 +236,47 @@ class Oyun:
         x = sh("cat", "/sdcard/ui.xml")
         return "<node" not in x or "EditText" in x
 
-    def isim(self):
-        """ilk açılış: ad sorulur"""
+    def isim_eski(self):
+        """0.8.31 ve öncesi: ad lobide sorulur"""
         time.sleep(40)
         for _ in range(5):
             if "Application Not Responding" in sh("dumpsys", "window", "windows"):
                 baslaticiyi_kapat(); time.sleep(3)
             self.dok(0.42, 0.6); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
             sh("input", "keyevent", "66"); time.sleep(8)
-            # yavaş emülatörde lobi geç gelir: ad penceresi kapandıysa bir daha yazılmaz, yoksa başka pencere açılır
             if self.lobide() or not self.ad_soruluyor():
                 break
+        self.bekle("lobi", self.lobide)
+
+    # sahnede ekranın altı ve üstü kapkara banttır
+    def sahnede(self):
+        r = self.bak(); return all(r(x, y) == (0, 0, 0) for x in (0.3, 0.5, 0.7) for y in (0.02, 0.98))
+
+    def basili(self, x, y, ms=2600, dx=0.0, dy=0.0):
+        sh("input", "swipe", *(str(int(v)) for v in (self.W * x, self.H * y, self.W * (x + dx), self.H * (y + dy), ms)))
+
+    def ad_ver(self):
+        """açılışın sonundaki soru: ad yazılır, bugüne uyanılır"""
+        self.an("ad_sorusu"); self.dok(0.42, 0.6); time.sleep(3); sh("input", "text", "Deneme"); time.sleep(3)
+        self.an("ad_yazildi"); sh("input", "keyevent", "66"); time.sleep(6)
+
+    def isim(self):
+        """ilk açılış: açılış gecesi geçilir, ad verilir, sonra lobiye dönülür"""
+        time.sleep(25); son = time.time() + 260
+        while time.time() < son:
+            if "Application Not Responding" in sh("dumpsys", "window", "windows"):
+                baslaticiyi_kapat(); time.sleep(3)
+            self.basili(0.5, 0.45); time.sleep(1); self.dok(0.94, 0.065); time.sleep(4)
+            x = self.ad_soruluyor()
+            if x:
+                break
+        else:
+            hata.append("ad sorulmadı")
+        self.ad_ver(); self.sahne_goruldu = True
+        self.bekle("bugüne uyanış", self.oyunda, bas=(0.5, 0.81)); time.sleep(3)
+        for _ in range(4):
+            self.dok(0.81, 0.083); time.sleep(3); self.dok(0.502, 0.756); time.sleep(6)
+            if self.lobide(): break
         self.bekle("lobi", self.lobide)
 
     def gir(self):
@@ -411,6 +441,38 @@ def play(apk, abi=""):
     o.an("08_after_trips"); o.olc(); o.gunluk_bak()
 
 
+def opening(apk):
+    """ilk açılış baştan sona, hiçbir sahne geçilmeden ve gerçek dokunuşlarla oynanır"""
+    ag(False)
+    if not hazirla(apk):
+        return
+    o = Oyun(); adb("logcat", "-b", "all", "-c"); baslaticiyi_kapat()
+    sh("am", "start", "-n", ACT)
+    for k in range(26):
+        o.an(f"a{k:02d}_acilis"); time.sleep(1.6)
+    sag, i, son = (0.12, 0.76), 0, time.time() + 540
+    while time.time() < son:
+        if o.sahnede():
+            o.an(f"c{i:02d}_sahne"); time.sleep(1.5); i += 1; continue
+        if i % 4 == 0 and o.ad_soruluyor():
+            break
+        o.basili(*sag, 2400, dx=0.08); o.an(f"b{i:02d}_oyun")
+        if o.sahnede():
+            continue
+        for a in ((0.05, 0.0), (0.05, -0.05), (0.05, 0.05)):
+            o.basili(0.86, 0.78, 900, *a)
+        o.dok(*o.TAKLA)
+        if not o.sahnede():
+            o.basili(0.86, 0.78, 1000)
+        i += 1
+    else:
+        hata.append("açılış gecesi bitmedi")
+    o.ad_ver()
+    for k in range(9):
+        o.an(f"d{k}_uyanis"); time.sleep(3)
+    o.bekle("bugün", o.oyunda, bas=(0.5, 0.45)); o.an("e_bugun"); o.gunluk_bak()
+
+
 def long(apk):
     """yarım saat aralıksız oyun: koşar, dövüşür, pencere açar; bellek ısındıktan sonra büyümemeli"""
     ag(False)
@@ -455,10 +517,11 @@ def update(apk):
     if not hazirla("/tmp/Eski.apk"):
         return
     o = Oyun(); o.sahne_goruldu = True
-    yeni_yer = o.OYNA
+    yeni_yer, yeni_can = o.OYNA, o.CAN
+    o.CAN = (0.12, 0.069)
     if "_0.7." in eski:   # 0.8 öncesinde OYNA başka yerdeydi
         o.OYNA = (0.93, 0.66)
-    o.ac(); o.isim(); o.an("eski_lobi"); o.dok(*((0.85, 0.632) if o.OYNA != yeni_yer else (0.82, 0.84))); time.sleep(15)
+    o.ac(); o.isim_eski(); o.an("eski_lobi"); o.dok(*((0.85, 0.632) if o.OYNA != yeni_yer else (0.82, 0.84))); time.sleep(15)
     o.bekle("eski oyun", o.oyunda, bas=(0.5, 0.81))
     for i in range(6):
         o.yuru(i)
@@ -466,7 +529,7 @@ def update(apk):
     r = adb("install", "-r", "-g", str(apk), t=150); yaz("üstüne kurulum: " + r.strip()[-120:])
     if "Success" not in r:
         hata.append("yayındaki sürümün üstüne kurulmadı: " + r[-200:]); return
-    o.OYNA = yeni_yer
+    o.OYNA, o.CAN = yeni_yer, yeni_can
     o.ac(); o.bekle("yeni lobi: ad yeniden sorulmaz", o.lobide); o.an("yeni_lobi")
     o.gir(); o.an("yeni_oyun"); o.gunluk_bak()
 

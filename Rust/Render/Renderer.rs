@@ -246,6 +246,26 @@ void main() {
   float t = clock.x * (1.0 - clock.y);
   vec3 c; float k;
   vec3 white = vec3(0.93, 0.98, 1.0);
+  if (vShape.y > 2.5) {
+    // alev: yükselen iki gürültü katmanı, tepeye doğru incelip dillere ayrılır; dört renk basamağı
+    t = clock.x;
+    float up = 1.0 - vPlace.y; float x = vPlace.x * 2.0 - 1.0;
+    float a = texture2D(noise, vec2(p.x * 2.6 + vShape.x, p.y * 1.5 + t * 0.42)).r;
+    float b = texture2D(noise, vec2(p.x * 6.2 - vShape.x, p.y * 3.4 + t * 0.80)).g;
+    float d = texture2D(noise, vec2(p.x * 13.0 + 0.3, p.y * 6.4 + t * 1.30)).b;
+    x += (a - 0.5) * 0.9 * up;
+    float wide = mix(1.0, 0.34, up);
+    // taban yuvarlaktır: kenara doğru yerden kalkar
+    float foot = smoothstep(0.0, 0.10, up - 0.16 * x * x - 0.05 * b);
+    float heat = (1.0 - abs(x) / wide) * 0.80 + (a * 0.46 + b * 0.34 + d * 0.20 - 0.5) * 2.9 + 0.30 - up * 0.92;
+    heat = floor(heat * 7.0) / 7.0;
+    c = mix(vec3(0.34, 0.04, 0.02), vec3(0.62, 0.15, 0.03), smoothstep(0.0, 0.26, heat));
+    c = mix(c, vec3(0.70, 0.34, 0.06), smoothstep(0.24, 0.56, heat));
+    c = mix(c, vec3(0.74, 0.58, 0.26), smoothstep(0.66, 1.00, heat));
+    k = smoothstep(-0.02, 0.14, heat) * foot * smoothstep(0.0, 0.05, 1.0 - abs(vPlace.x * 2.0 - 1.0)) * vColor.a;
+    gl_FragColor = vec4(c * k, k * mix(0.55, 0.85, smoothstep(0.0, 0.5, heat)));
+    return;
+  }
   if (vShape.y < 0.5) {
     // perde: üç hızda inen teller; aşağı indikçe hızlanır, ayrışır ve ağarır
     float fall = vPlace.y;
@@ -1151,7 +1171,7 @@ impl Renderer {
         );
     }
 
-    /// dört köşe (sol üst, sağ üst, sağ alt, sol alt), dünya ölçüsünde boyu (en, boy), sırası, türü (0 perde, 1 akan, 2 havuz), saydamlık
+    /// dört köşe (sol üst, sağ üst, sağ alt, sol alt), dünya ölçüsünde boyu (en, boy), sırası, türü (0 perde, 1 akan, 2 havuz, 3 alev), saydamlık
     fn fall(&mut self, r: &mut Reader) {
         let (top, low) = (r.four(), r.four());
         let (w, h, order, kind, alpha) = (r.real(), r.real(), r.real(), r.real(), r.real());

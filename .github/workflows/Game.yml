@@ -121,6 +121,7 @@ jobs:
           - { name: Android_17_X64, api: "37.2", cpu: x86_64, memory: "4096", image: google_apis_ps16k }
           # bütün pencereler ve dünya
           - { name: Tour_Turkish, mode: tour, api: "34", cpu: x86_64, memory: "4096" }
+          - { name: Opening, mode: opening, api: "34", cpu: x86_64, memory: "4096" }
           - { name: Story, mode: story, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Story_End, mode: story_end, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Deep, mode: deep, api: "30", cpu: x86_64, memory: "4096" }

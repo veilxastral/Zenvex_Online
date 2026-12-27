@@ -33,7 +33,7 @@ SKIP = {
     "Material", "Consumable", "Ammo", "Weapon", "Helmet", "Jacket", "Boots", "Bag", "Cloak", "Ring", "Necklace",
     "Pants", "Chest", "Currency", "Tool",
     # sahne çizelgesinin komutları ve sınama yazıları
-    "%.2f kg", "ateş", "ağaç", "göl", "kişi", "söz", "yürü", "ışık", "eksik sözcük", "sahne adı yok", "sözün süresi yok", "zaman geri gidiyor",
+    "%.2f kg", "ateş", "ağaç", "göl", "kişi", "söz", "yürü", "ışık", "eksik sözcük", "sahne adı yok", "sözün süresi yok", "zaman geri gidiyor", "başlık", "başlık boş", "kapı", "çocuk", "Gölü", "Şelale", "Eaquel Studios", "Presents",
 }
 
 
@@ -334,6 +334,9 @@ def main():
     extra = {x.strip() for x in SERVER_TEXTS.split("\n") if x.strip() and not x.startswith("#")}
     # oyun içi sahnelerin konuşmaları: "saniye söz kişi süre metin" (kişi "-" ya da "?" ise anlatıcıdır)
     for line in open(os.path.join(ROOT, "Rust/Core/Scenes.txt"), encoding="utf-8"):
+        head = re.match(r"[\d.]+\s+başlık\s+[\d.]+\s+(.+)", line)
+        if head and head[1].strip() != "ZENVEX ONLINE":
+            extra.add(head[1].strip())
         said = re.match(r"[\d.]+\s+söz\s+(.+?)\s+[\d.]+\s+(.+)", line)
         if said:
             extra.update(t.strip() for t in said.groups() if len(t.strip()) > 1)

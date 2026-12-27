@@ -151,6 +151,8 @@ pub const STATIC_NAMES: &[&str] = &[
     "waterfall",
     // yeni çizim takımından gelen nesneler
     "wreck2", "radar_dish", "cone_pile", "frozen_boat", "toxic_puddle", "reeds0", "reeds1", "tent_tarp",
+    // canlı alev: çizimi yoktur, gölgelendiriciyle yanar (phase = eni)
+    "blaze",
 ];
 pub fn sprite(name: &str) -> u16 {
     STATIC_NAMES.iter().position(|n| *n == name).unwrap_or(0) as u16
@@ -542,7 +544,7 @@ pub fn zone_at_tile(tx: usize, ty: usize) -> Zone {
     if area == crate::areas::HOME {
         return Zone::Home;
     }
-    if area == crate::areas::DEEP {
+    if area == crate::areas::DEEP || area == crate::areas::PAST {
         return Zone::Deep;
     }
     if tx < OLD_TILES && (WALL_Y..=WALL_Y + 1).contains(&ty) {
@@ -996,6 +998,7 @@ impl World {
                         let (cx, cy) = ((HOME_X0 + HOME_X1) as f32 / 2.0, (HOME_Y0 + HOME_Y1) as f32 / 2.0);
                         if (fx - cx).abs() < 9.0 && (fy - cy).abs() < 9.0 { ground::BASE_DIRT } else { ground::GRASS }
                     }
+                    Zone::Deep if fx < crate::areas::SQUARES[crate::areas::DEEP].0 => crate::opening::ground_at(fx, fy),
                     Zone::Deep => crate::deep::ground_at(fx, fy),
                     Zone::Wall => ground::CONCRETE,
                     Zone::SafeCity => ground::CONCRETE,
@@ -1104,6 +1107,7 @@ impl World {
         w.place_posts();
         w.place_home();
         crate::deep::place(&mut w);
+        crate::opening::place(&mut w);
         w.place_bases();
         // V11 (sona eklenir: önceki nesnelerin sıra numaraları değişmez)
         w.place_border();
@@ -2307,6 +2311,9 @@ impl World {
         let busy_base = |x: f32, y: f32| base_defs().iter().any(|b| (x / t - b.tx).abs() < BASE_HALF + 4.0 && (y / t - b.ty).abs() < BASE_HALF + 4.5);
         for (ai, a) in AREAS.iter().enumerate() {
             let id = a.id;
+            if ai == areas::PAST {
+                continue;
+            }
             let (hx, hy) = areas::hub(ai);
             let near_hub = |x: f32, y: f32| (x - hx).hyp(y - hy) < 14.0 * t;
             // V19: sınır parçaları (b_<bölge>_*) kalktı; bölgenin kenarı yalnız bulut denizidir (istemci çizer)
@@ -2846,7 +2853,7 @@ pub mod terrain {
     }
 
     /// V13 bölge küçük harita renkleri (dokuların ortalaması): [ana, ikinci, yol, boşluk]
-    pub const AREA_COL: [[u32; 4]; 9] = [
+    pub const AREA_COL: [[u32; 4]; 10] = [
         [0xFF587441, 0xFF3A3A1C, 0xFF6B4E35, 0xFF0A1A12],
         [0xFF3D4344, 0xFF808177, 0xFF555758, 0xFF151719],
         [0xFF2E2E30, 0xFF3B372F, 0xFF6D6A62, 0xFF131211],
@@ -2856,6 +2863,7 @@ pub mod terrain {
         [0xFF3E3424, 0xFF5B4E2B, 0xFF5A4A39, 0xFF212323],
         [0xFF417339, 0xFF417339, 0xFF7B7E53, 0xFF0A1A12],
         [0xFF373822, 0xFF0E3232, 0xFF4A4330, 0xFF0B0C0E],
+        [0xFF2E2E30, 0xFF3B372F, 0xFF6D6A62, 0xFF131211],
     ];
 
     #[inline]
@@ -3146,6 +3154,8 @@ pub mod areas {
     pub const HOME: usize = 7;
     /// Gizemli Ağacın altı: haritada yoktur, yalnız Derin Kök inişiyle girilir
     pub const DEEP: usize = 8;
+    /// Açılışın gecesi (opening.rs): haritada yoktur
+    pub const PAST: usize = 9;
     /// Titan'ın uyanabildiği bölgeler (başlangıç ormanı, cephe ve kişisel üs hariç)
     pub const TITAN_AREAS: &[usize] = &[1, 2, 3, 4, 5];
     /// Titan dilimi (sn)
@@ -3153,7 +3163,7 @@ pub mod areas {
 
     /// V15 kare bölgeler (karo): (x0, y0, kenar). Eski dünyanın içeriği bu karelerin içinde kalır; dışı boşluktur.
     /// Cephe Hattı eski doğu/güney şeridin yerine kuzeydoğuda tek bir karedir (üsler ızgarada, bkz. Bases.rs).
-    pub const SQUARES: [(f32, f32, f32); 9] = [
+    pub const SQUARES: [(f32, f32, f32); 10] = [
         (66.0, 152.0, 208.0),  // Başlangıç Ormanı (kamp güneyde)
         (130.0, 0.0, 152.0),   // Yıkık Şehir (güney kenarı şehir suru)
         (370.0, 60.0, 210.0),  // Yanık Orman
@@ -3164,6 +3174,7 @@ pub mod areas {
         // Kişisel Üs (çevre duvarı kenarın bir karo içinde kalsın)
         (world::HOME_X0 as f32 - 2.0, world::HOME_Y0 as f32 - 2.0, (world::HOME_X1 - world::HOME_X0) as f32 + 5.0),
         (780.0, 400.0, 60.0),
+        (660.0, 400.0, 72.0),
     ];
 
     const fn sq(i: usize) -> (f32, f32, f32, f32) {
@@ -3198,6 +3209,7 @@ pub mod areas {
             desc: "Yalnız senin görebildiğin, duvarla çevrili güvenli üs. Sandıklarını burada kurarsın." },
         Area { id: "deep", name: "Derin Kök", rects: &[sq(8)], level: 12, rec: (12, 60), cost: 0, zones: &[Zone::Deep],
             desc: "Gizemli Ağacın altındaki kök yolları." },
+        Area { id: "past", name: "O Gece", rects: &[sq(9)], level: 1, rec: (1, 1), cost: 0, zones: &[Zone::Deep], desc: "" },
     ];
 
     /// Nokta tam olarak hangi bölgenin karesinde (boşluktaysa None)
@@ -3311,7 +3323,7 @@ pub mod areas {
             let list: Vec<Value> = AREAS
                 .iter()
                 .enumerate()
-                .filter(|(i, _)| *i != DEEP)
+                .filter(|(i, _)| *i < DEEP)
                 .map(|(i, a)| {
                     let (hx, hy) = hub(i);
                     // V13: önce bölgenin kendi yaratıkları (temel türün seviye aralığıyla)

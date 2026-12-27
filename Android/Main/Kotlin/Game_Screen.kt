@@ -119,7 +119,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
 
 /** Arkasında oyunun her zaman görüneceği katmanlar (yan menü, NPC konuşması, sohbet, ölüm ekranı) */
-private val SEE_THROUGH = setOf(Overlay.None, Overlay.Layout, Overlay.Menu, Overlay.Npc, Overlay.Chat, Overlay.Dead, Overlay.Player, Overlay.Deep)
+private val SEE_THROUGH = setOf(Overlay.None, Overlay.Name, Overlay.Layout, Overlay.Menu, Overlay.Npc, Overlay.Chat, Overlay.Dead, Overlay.Player, Overlay.Deep)
 
 /** Birbirine yakın pencereler tek yerde durur: birinden ötekine soldaki raftan, oyuna dönmeden geçilir */
 private val SHELVES = listOf(
@@ -158,7 +158,7 @@ private val FULL_OVERLAYS = setOf(
 
 internal enum class Overlay {
     None, Menu, Settings, Bag, Craft, Merchant, Chat, Map, Dead, Trade,
-    Quests, Pass, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing, Camp, Deep, Layout,
+    Quests, Pass, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing, Camp, Deep, Layout, Name,
 }
 
 /**
@@ -186,6 +186,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
                     }
                     if (panel.startsWith("npc:")) { npcKind = panel.substring(4).toIntOrNull() ?: 1; overlay = Overlay.Npc; return@post }
                     overlay = when (panel) {
+                        "name" -> Overlay.Name
                         "bag" -> Overlay.Bag; "craft" -> Overlay.Craft; "craft_bench" -> Overlay.CraftBench; "merchant" -> Overlay.Merchant
                         "chat" -> Overlay.Chat; "map" -> Overlay.Map; "trade" -> Overlay.Trade
                         "quests" -> Overlay.Quests; "dog" -> Overlay.Dog; "fishing" -> Overlay.Fishing; "deep" -> Overlay.Deep; else -> Overlay.Menu
@@ -249,7 +250,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
         }
     }
     BackHandler {
-        overlay = when (overlay) { Overlay.None -> Overlay.Menu; Overlay.Dead, Overlay.Deep -> if (overlay == Overlay.Deep && GameSession.ui("deep").optJSONObject("run") == null) Overlay.None else overlay; Overlay.Settings -> Overlay.Menu; else -> Overlay.None }
+        overlay = when (overlay) { Overlay.None -> if (view.opening.intValue > 0) Overlay.None else Overlay.Menu; Overlay.Name -> Overlay.Name; Overlay.Dead, Overlay.Deep -> if (overlay == Overlay.Deep && GameSession.ui("deep").optJSONObject("run") == null) Overlay.None else overlay; Overlay.Settings -> Overlay.Menu; else -> Overlay.None }
     }
     val close = { overlay = Overlay.None }
     // yönetici işlemleri: 30 sn'de bir kuyruk okunur ve uygulanır (eşya silme, altın, atma, mesaj)
@@ -292,7 +293,9 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
         GameSession.cmd("clan_boost", "dmg" to (b?.optInt("dmg") ?: 0), "xp" to (b?.optInt("xp") ?: 0), "speed" to (b?.optInt("speed") ?: 0))
     }
     Box(Modifier.fillMaxSize()) {
-        if ((overlay == Overlay.None || overlay == Overlay.Layout) && !view.building.value && !view.cinematic.value) Hud { overlay = it }
+        if ((overlay == Overlay.None || overlay == Overlay.Layout) && !view.building.value && !view.cinematic.value && view.opening.intValue == 0) Hud { overlay = it }
+        if (view.opening.intValue in 1..8 && !view.cinematic.value && overlay == Overlay.None) PT("Açılışı Geç", 13.sp, Color(0xB3FFFFFF),
+            Modifier.align(Alignment.TopEnd).clickable { GameSession.cmdNoSave("opening", "do" to "skip") }.padding(horizontal = 22.dp, vertical = 16.dp))
         // tam ekran pencerelerin arkası düz (oyun görünmez); ayarlardan şeffaf yapılabilir
         // her pencerenin altında dokunuşu yutan katman: pencere dışına dokunmak alttaki oyun tuşlarına geçmez
         // (sohbet hariç: sohbet açıkken oyun oynanmaya devam eder, ama oyun tuşları pencere açmaz)
@@ -348,6 +351,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.Chars -> CharactersScreen(close, watch = close)
             Overlay.Dead -> DeadDialog({ overlay = Overlay.None }, toLobby)
             Overlay.Layout -> LayoutEditor(close)
+            Overlay.Name -> NamePrompt { close(); GameSession.cmd("opening", "do" to "name") }
             Overlay.None -> {}
         } }
         }
@@ -769,28 +773,73 @@ private val CRAFT_TAB_ICONS = listOf("tab_heal", "tab_potion", "tab_weapon", "ta
 fun JSONArray?.objs(): List<JSONObject> = if (this == null) emptyList() else List(length()) { optJSONObject(it) ?: JSONObject() }
 
 // =========================================================================== açılış
+/** Yepyeni bir oyuncu mu: lobi yerine doğrudan açılış gecesine girer */
+val openingDue get() = !Mode.online && GameSession.hud()[com.zenvex.online.game.Native.OPENING] < 0f
+
+/** Stüdyo kartı: yazı yerinde belirir, altına altın çizgi uzanır, közler yükselir. Arkasında oyun hazırlanır. */
 @Composable
 fun SplashScreen(done: () -> Unit) {
     val ctx = LocalContext.current
-    val t = rememberTime()
-    var progress by remember { mutableStateOf(0f) }
+    val age = rememberTime()
     LaunchedEffect(Unit) {
-        // lobi görsellerini ve eşya simgelerini önceden çöz
+        val from = System.nanoTime()
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { quiet { SpriteCache.get(ctx, "i/wood") } }
-        progress = 0.5f
         // kahraman çizimlerinin listesi açılınca lobi boş görünmez
         repeat(100) { if (!com.zenvex.online.game.Figures.ready) delay(20) }
-        progress = 1f
-        delay(400)
+        delay((CARD * 1000).toLong() - (System.nanoTime() - from) / 1_000_000)
         done()
     }
-    LiveScene(SceneKind.LOBBY, dim = 0.12f) {
-        Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-            CodeLogo(120.dp)
+    val seen = minOf(age / 0.7f, (CARD - age) / 0.5f).coerceIn(0f, 1f)
+    val still = com.zenvex.online.game.Settings.current.reduceMotion
+    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+        if (!still) androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            // közler: alttan yükselir, salınır, söner
+            for (i in 0 until 46) {
+                val seed = (i * 0.6180339f) % 1f; val life = 3.2f + seed * 2.4f
+                val k = ((age + 6f + i * 0.41f) % life) / life
+                val x = size.width * ((i * 0.7548776f) % 1f) + kotlin.math.sin(age * 1.4f + i) * 14f * density
+                val y = size.height * (1.04f - k * (0.55f + seed * 0.4f))
+                val a = seen * (1f - k) * minOf(1f, k * 6f)
+                drawCircle(Color(0xFFFF7A2A), (5f + 5f * seed) * density, androidx.compose.ui.geometry.Offset(x, y), a * 0.10f)
+                drawCircle(Color(0xFFFFC070), (1f + 1.1f * seed) * density, androidx.compose.ui.geometry.Offset(x, y), a * 0.9f)
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            PT("Eaquel Studios", 44.sp, Color(0xFFFFE2A8).copy(alpha = seen), raw = true)
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.width(300.dp * androidx.compose.animation.core.FastOutSlowInEasing.transform(((age - 0.35f) / 0.9f).coerceIn(0f, 1f))).height(2.dp).background(Color(0xFFC98A3A).copy(alpha = seen)))
+            Spacer(Modifier.height(12.dp))
+            PT("Presents", 18.sp, Color.White.copy(alpha = 0.78f * minOf(seen, ((age - 0.9f) / 0.6f).coerceIn(0f, 1f))), raw = true)
+        }
+    }
+}
+private const val CARD = 3.4f
+
+/** Açılışın sonunda Kök adını sorar; ad verilince bugünün dünyasına uyanılır */
+@Composable
+private fun NamePrompt(done: () -> Unit) {
+    var nick by remember { mutableStateOf("") }
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val seen = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { seen.animateTo(1f, androidx.compose.animation.core.tween(900)) }
+    fun go() {
+        if (nick.trim().length < 3) return
+        focus.clearFocus(); keyboard?.hide()
+        done()
+        Account.rename(nick) { e -> if (e != null) Toaster.show(e, false) }
+    }
+    Box(Modifier.fillMaxSize().imePadding().background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0x66000000), Color(0xE6000000)))).alpha(seen.value), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            PT("O hâlde bana adını söyle.", 26.sp, Color(0xFF9AF0CC), outline = true, align = TextAlign.Center, maxLines = 2)
+            Spacer(Modifier.height(6.dp))
+            PT("Unutma diye değil. Unutmayayım diye.", 15.sp, Color(0xCCFFFFFF), align = TextAlign.Center, maxLines = 2)
             Spacer(Modifier.height(18.dp))
-            PxBar(progress, Px.Green, Modifier.width(320.dp), 14.dp)
-            Spacer(Modifier.height(8.dp))
-            PT("Dünya hazırlanıyor… %${(progress * 100).toInt()}", 15.sp, Px.Sub)
+            Row(Modifier.width(430.dp), verticalAlignment = Alignment.CenterVertically) {
+                Field(nick, { if (it.length <= 16) nick = it }, "İsim (3-16)", Modifier.weight(1f)) { go() }
+                Spacer(Modifier.width(10.dp))
+                PxButton("Adım Bu", Modifier.width(140.dp), Px.Green, size = 17.sp, height = 46.dp, enabled = nick.trim().length >= 3) { go() }
+            }
         }
     }
 }
@@ -827,8 +876,14 @@ fun LoadingScreen(world: LiveWorld, back: () -> Unit = {}, done: () -> Unit) {
     var err by remember { mutableStateOf<String?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
     val tip = remember { TIPS.random() }
+    // açılış gecesine stüdyo kartının karanlığından girilir: çubuk ve ipucu gösterilmez
+    val dark = remember { openingDue }
     LaunchedEffect(attempt) {
         err = null; p = 0f
+        // çevrimdışı ilk açılış: adını gecenin sonunda söyleyecek
+        if (!Mode.online && !Account.loggedIn) kotlinx.coroutines.suspendCancellableCoroutine<Unit> { c ->
+            Account.register("Nöbetçi") { e -> if (e != null) err = e; if (c.isActive) c.resumeWith(Result.success(Unit)) }
+        }
         // 1) sunucu oturumu: kayıt sunucudan gelir; bağlantı / bakım / yasak varsa oyuna girilmez
         val data = kotlinx.coroutines.suspendCancellableCoroutine<String?> { c ->
             com.zenvex.online.game.Session.start(ctx, GameSession.server.value.id) { d, e ->
@@ -853,6 +908,7 @@ fun LoadingScreen(world: LiveWorld, back: () -> Unit = {}, done: () -> Unit) {
         while (world.view == null) delay(30)
         done()
     }
+    if (dark && err == null) { Box(Modifier.fillMaxSize().background(Color.Black)); return }
     // kampın canlı görüntüsü arkada kalır, oyuna kesintisiz geçilir
     Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(0.5f to Color.Transparent, 1f to Color(0xE6090807)))) {
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {

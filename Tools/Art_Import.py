@@ -151,7 +151,12 @@ def table():
 
 def prompt(s):
     r, c, cells = s["rows"], s["columns"], s["cells"]
-    if len(cells) == 1:
+    if "five times" in s["view"]:
+        angle, turns = s["view"].split(", the same subject five times in one row, ")
+        feet, turns = turns.split(": ")
+        head = (f"One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, "
+                f"{feet}, wide empty gaps, nothing touches. The subject: {cells[0][2]}. The five views from left to right: {turns}. Camera: {angle}.")
+    elif len(cells) == 1:
         head = f"One picture with one drawing: {cells[0][2]}. View: {s['view']}."
     else:
         shape = f"{r} row{'s' * (r > 1)} and {c} column{'s' * (c > 1)}"

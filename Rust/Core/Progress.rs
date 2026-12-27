@@ -400,6 +400,8 @@ pub struct Progress {
     pub fish: crate::fishing::FishBook,
     /// görülen oyun içi sahneler (scene::ALBUM adları)
     pub scenes: Vec<String>,
+    /// açılış gecesi oynandı ya da geçildi
+    pub opened: bool,
     pub camp: crate::camp::Camp,
     pub heroes: crate::hero::Heroes,
     pub deep: crate::deep::Deep,
@@ -587,6 +589,7 @@ impl Default for Progress {
             caravan_bought: Vec::new(),
             fish: Default::default(),
             scenes: Vec::new(),
+            opened: false,
             camp: Default::default(),
             heroes: Default::default(),
             deep: Default::default(),
@@ -836,7 +839,7 @@ impl Progress {
     /// Yumruk: silahsız kalana yeter, silahın yerini tutmaz; yakın dövüş düğümleri ve Savaşçı onu gerçek bir yola çevirir
     pub fn fist_damage(&self) -> f32 {
         let b = self.bonus();
-        (8.5 + 0.6 * (self.level - 1) as f32 + b.melee_flat) * (1.0 + b.fist_pct)
+        (8.5 + 0.385 * (self.level - 1) as f32 + b.melee_flat) * (1.0 + b.fist_pct)
     }
     pub fn crit_chance(&self) -> f32 {
         0.05 + self.bonus().crit

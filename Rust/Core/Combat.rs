@@ -807,6 +807,11 @@ impl Game {
             self.boss_down(&z);
             return;
         }
+        // açılış gecesinde ne ganimet ne tecrübe var
+        if self.opening_on() {
+            self.events.push(Event::Kill { x: z.x, y: z.y, z: z.kind as u8 });
+            return;
+        }
         let def = &ZOMBIES[z.kind as usize];
         let kh = self.progress.bonus().kill_heal;
         if kh > 0.0 && !self.player.dead {

@@ -1,6 +1,6 @@
 # Görsel istemleri
 
-**116 istem, 535 çizim.** Hepsi aynı elden çıkmış gibi dursun diye her istem aynı stil satırını taşır.
+**146 istem, 581 çizim.** Hepsi aynı elden çıkmış gibi dursun diye her istem aynı stil satırını taşır.
 
 ## Nasıl yapılır
 
@@ -11,6 +11,8 @@
 
 Ben gelen her çizimi keser, zeminini siler, aynı piksel ızgarasına ve aynı kenar çizgisine indirir, oyuna koyarım. Böylece biri iri, biri ince
 pikselli kalmaz. Yazı çıkarsa ya da çizim sayısı eksikse o sayfayı yeniden ürettir.
+
+**Sırada ne var:** 1-71 geldi ve oyunda. Şimdi 72 ve sonrası. Acelesi olan 117-121 (açılış gecesi ve Kök Kapısı), sonra 122-128 (karakterlerin beş yönü).
 
 **Neden yeniden:** ölçtüm, haritadaki çizimlerde bir pikselin boyu 0,2 ile 4 arasında değişiyor; yani en iri pikselli çizim en incesinden neredeyse 20 kat kaba.
 
@@ -27,6 +29,10 @@ pikselli kalmaz. Yazı çıkarsa ya da çizim sayısı eksikse o sayfayı yenide
 9. **Patronlar:** 98-104
 10. **Kahramanlar:** 105-109
 11. **Araçlar ve kanatlar:** 110-116
+12. **Açılış ve Kök Kapısı:** 117-121
+13. **Karakterler, beş yön:** 122-128
+14. **Yollar ve köprüler:** 129-134
+15. **Bölge simgeleri:** 135-146
 
 ## Arayüz simgeleri
 
@@ -851,25 +857,25 @@ One picture with one drawing: a general in a torn uniform fused with a huge puls
 ### 105. Kael, Gölge Gezgin (`Figure_Kael_Directions`)
 
 ```
-One picture with one drawing: an agile hooded outcast swordsman, deep black hood hiding the face, dark brown leather vest with studded belts, long torn black cape, grey steel bracers and knee guards, bare muscular upper arms, tall leather boots, standing relaxed with empty hands. View: full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: an agile hooded outcast swordsman, deep black hood hiding the face, dark brown leather vest with studded belts, long torn black cape, grey steel bracers and knee guards, bare muscular upper arms, tall leather boots, standing relaxed with empty hands. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
 ### 106. Lyra, Engerek Silahşor (`Figure_Lyra_Directions`)
 
 ```
-One picture with one drawing: a slim fast female gunslinger, short messy black hair, glowing cyan respirator mask, olive green tactical jumpsuit, ammo pouches on both thighs, fingerless gloves, light combat boots, standing relaxed with empty hands. View: full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: a slim fast female gunslinger, short messy black hair, glowing cyan respirator mask, olive green tactical jumpsuit, ammo pouches on both thighs, fingerless gloves, light combat boots, standing relaxed with empty hands. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
 ### 107. Vex, Demir Dev (`Figure_Vex_Directions`)
 
 ```
-One picture with one drawing: a huge armored giant, oversized rusted grey steel plates with round pauldrons, small smooth steel helmet, two short exhaust pipes on the back, burnt orange apron and yellow-black hazard stripes, thick legs, standing relaxed with empty hands. View: full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: a huge armored giant, oversized rusted grey steel plates with round pauldrons, small smooth steel helmet, two short exhaust pipes on the back, burnt orange apron and yellow-black hazard stripes, thick legs, standing relaxed with empty hands. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
 ### 108. Morvath, Veba Simyacısı (`Figure_Morvath_Directions`)
 
 ```
-One picture with one drawing: a thin plague alchemist, bird-like brass beak mask with teal glass lenses, dark hood, long tattered coat covered in small glowing vials, two breathing tanks on the back, bone charms on the belt, standing relaxed with empty hands. View: full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: a thin plague alchemist, bird-like brass beak mask with teal glass lenses, dark hood, long tattered coat covered in small glowing vials, two breathing tanks on the back, bone charms on the belt, standing relaxed with empty hands. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
 ### 109. Balıkçı Nadya (`Figure_Nadya`)
@@ -885,37 +891,37 @@ Araçlar ve kanatlar da 3D modelden çevrilme.
 ### 110. Bisiklet (`Vehicle_Bike`)
 
 ```
-One picture with one drawing: a rusty bicycle. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, wheels on the same line, wide empty gaps, nothing touches. The subject: a rusty bicycle. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
 ### 111. Motosiklet (`Vehicle_Motorcycle`)
 
 ```
-One picture with one drawing: a scrap-built off-road motorcycle. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, wheels on the same line, wide empty gaps, nothing touches. The subject: a scrap-built off-road motorcycle. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
 ### 112. Araba (`Vehicle_Car`)
 
 ```
-One picture with one drawing: an armored old sedan with welded plates. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, wheels on the same line, wide empty gaps, nothing touches. The subject: an armored old sedan with welded plates. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
 ### 113. Arazi aracı (`Vehicle_Jeep`)
 
 ```
-One picture with one drawing: an armored off-road vehicle with a roof rack. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, wheels on the same line, wide empty gaps, nothing touches. The subject: an armored off-road vehicle with a roof rack. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
 ### 114. Askerî kamyon (`Vehicle_Truck`)
 
 ```
-One picture with one drawing: an olive military cargo truck. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, wheels on the same line, wide empty gaps, nothing touches. The subject: an olive military cargo truck. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
 ### 115. Helikopter (`Vehicle_Helicopter`)
 
 ```
-One picture with one drawing: an olive military transport helicopter without rotor blades. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, wheels on the same line, wide empty gaps, nothing touches. The subject: an olive military transport helicopter without rotor blades. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
 ### 116. Kanatlar (`Wings`)
@@ -924,6 +930,220 @@ One picture with one drawing: an olive military transport helicopter without rot
 
 ```
 One picture with exactly 4 separate drawings in 2 rows and 2 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) violet energy wings with steel edges; 2) burnt black feathers with ember tips; 3) dark red dragon wings; 4) broken stone wings with lava cracks. View of every drawing: pair of wings spread open seen from behind, no body. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #00FF00 green everywhere.
+```
+
+## Açılış ve Kök Kapısı
+
+Oyunun ilk beş dakikasında görünenler. Önce bunlar gelirse açılış senin çizimlerinle yayınlanır.
+
+### 117. Kök Kapısı (`Root_Gate`)
+
+Uyuyan kapı, Açık kapı
+
+```
+One picture with exactly 2 separate drawings in 1 row and 2 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) a huge natural arch grown from thick twisted tree roots, moss and small mushrooms on it, the inside of the arch is empty and dark, a few dim jade-green runes carved in the bark; 2) exactly the same root arch, now awake: the runes and the cracks between the roots glow bright jade green, tiny glowing seeds float around the edge, the inside of the arch is empty and dark. View of every drawing: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 118. Kilitli kamp kapısı (`Night_Door`)
+
+Kilitli, Çatlak, Kırık
+
+```
+One picture with exactly 3 separate drawings in 1 row and 3 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) a heavy wooden double gate of a refugee camp, barred from outside with nailed planks and an iron chain; 2) exactly the same gate, two planks broken, long cracks, chain bent; 3) exactly the same gate smashed open, one wing hanging from its hinge, broken planks on the ground. View of every drawing: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 119. Nöbetçi (açılıştaki sen) (`Figure_Guard`)
+
+```
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: a young camp guard of the old days, dark green uniform coat with soot stains, rolled sleeves, short messy hair, leather gloves, empty hands, brave tired face. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 120. Elena, yedi yaşında (`Figure_Elena_Child`)
+
+```
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: a seven year old girl, red-brown hair in two braids, a white nightgown under an oversized khaki coat, muddy boots, holding a small cloth rabbit, child proportions. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 121. Mira, Elena'nın annesi (`Figure_Mira`)
+
+```
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: a woman in her thirties with the same red-brown hair tied back, a nurse apron over a dark dress, a red cross armband, soot on her face, determined. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+## Karakterler, beş yön
+
+Sekiz yönün beşi çizilir, öbür üçünü ben aynalarım. Yan yana beş duruş olduğu için yatay ve en büyük boy seç.
+
+### 122. Doktor Elena, beş yön (`Figure_Elena_Directions`)
+
+```
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: a calm woman doctor in her late thirties, red-brown hair in a bun, long white coat over a green field shirt, stethoscope, medical bag. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 123. Yaşlı Silas, beş yön (`Figure_Silas_Directions`)
+
+```
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: an old bearded man with a wooden walking stick, grey hooded cloak, lantern on the belt. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 124. Büyücü Aldric, beş yön (`Figure_Aldric_Directions`)
+
+```
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: an old wizard with a long white beard, deep purple hooded robe with small gold root patterns, a gnarled staff with a jade seed. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 125. Komutan Diana, beş yön (`Figure_Diana_Directions`)
+
+```
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: a strong woman commander, dark blue armored vest, short black hair, scar on the cheek, rifle on the back. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 126. Tamirci Viktor, beş yön (`Figure_Viktor_Directions`)
+
+```
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: a big mechanic with a brown beard, orange work overalls stained with oil, tool belt, a wrench in one hand. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 127. Köpekçi Jack, beş yön (`Figure_Jack_Directions`)
+
+```
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: a thin smiling man with a wide hat, brown vest, dog leashes and a whistle around his neck. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 128. Gezgin Tüccar Marco, beş yön (`Figure_Marco_Directions`)
+
+```
+One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, same size, feet on the same line, wide empty gaps, nothing touches. The subject: a round cheerful merchant with a curled moustache, a green travel coat, a huge backpack full of goods. The five views from left to right: front, front three-quarter facing right, right side, back three-quarter facing right, back. Camera: full body, seen from above at a three-quarter angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+## Yollar ve köprüler
+
+Parçalar uç uca eklenir: iki ucun da düz kesilmiş olması önemli.
+
+### 129. Taş köprü (`Bridge_Stone`)
+
+Yatay, Dikey
+
+```
+One picture with exactly 2 separate drawings in 1 row and 2 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) an old mossy stone bridge deck with low stone railings on both long sides, running from left to right; 2) the same old mossy stone bridge deck with low stone railings on both long sides, running from top to bottom. View of every drawing: seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 130. Tahta köprü (`Bridge_Wood`)
+
+Yatay, Dikey
+
+```
+One picture with exactly 2 separate drawings in 1 row and 2 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) a wooden plank bridge with rope railings and round posts, running from left to right; 2) the same wooden plank bridge with rope railings and round posts, running from top to bottom. View of every drawing: seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 131. Bataklık yolu (`Boardwalk`)
+
+Yatay, Dikey, Köşe, Kırık
+
+```
+One picture with exactly 4 separate drawings in 2 rows and 2 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) a narrow swamp boardwalk of wet planks on short stakes, running from left to right; 2) the same swamp boardwalk, running from top to bottom; 3) the same swamp boardwalk turning a right angle, one flat end at the left and one flat end at the bottom; 4) the same swamp boardwalk running from left to right with missing and broken planks in the middle. View of every drawing: seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 132. Siper (`Trench`)
+
+Yatay, Dikey, Köşe, Uç
+
+```
+One picture with exactly 4 separate drawings in 2 rows and 2 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) a military trench with sandbag edges and wooden wall boards, dark muddy floor, running from left to right; 2) the same trench running from top to bottom; 3) the same trench turning a right angle, one flat end at the left and one flat end at the bottom; 4) the same trench ending on the right with a small wooden ladder and sandbags, flat end at the left. View of every drawing: seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 133. Kaldırım kenarı (`Curb`)
+
+Yatay, Dikey, Köşe, Kırık
+
+```
+One picture with exactly 4 separate drawings in 2 rows and 2 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) a grey concrete sidewalk curb with cracks and small weeds, running from left to right; 2) the same curb running from top to bottom; 3) the same curb turning a rounded right angle; 4) the same curb running from left to right, broken in the middle with rubble. View of every drawing: seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 134. Yıkık demiryolu köprüsü (`Bridge_Rail`)
+
+```
+One picture with one drawing: a long rusty steel railway bridge running from left to right, the rails bent, the middle section partly collapsed, a freight wagon hanging at the broken edge. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+## Bölge simgeleri
+
+Her bölgede uzaktan görünen, yolu bulduran büyük yapılar.
+
+### 135. Mağara ağzı (`Cave_Mouth`)
+
+```
+One picture with one drawing: the entrance of a dark cave in a mossy grey rock face, wooden mine beams around the opening, an old lantern, the inside is black. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 136. Yangın gözetleme kulesi (`Fire_Tower`)
+
+```
+One picture with one drawing: a very tall wooden fire lookout tower with crossed legs, a stair, a small cabin with glass windows and a red signal lamp on top. View: building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 137. Dev söğüt (`Willow_Giant`)
+
+```
+One picture with one drawing: an enormous ancient weeping willow, trunk as wide as a house with a small dark hollow, long hanging branches, jade glow deep inside the hollow. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 138. Metro girişi (`Metro_Entrance`)
+
+```
+One picture with one drawing: a ruined city metro entrance with a wide stair going down into darkness, cracked tiles, a broken sign with a plain round symbol and no letters, one flickering lamp. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 139. Radyo kulesi (`Radio_Tower`)
+
+```
+One picture with one drawing: a tall red and white steel radio tower with guy cables, dishes, a small concrete hut at its foot and a warning light on top. View: building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 140. Tünel ağzı (`Tunnel_Mouth`)
+
+```
+One picture with one drawing: the concrete mouth of a road tunnel in a hillside, two lanes, half blocked by wrecked cars and warning barriers, the inside is black. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 141. Motel (`Motel`)
+
+```
+One picture with one drawing: an abandoned roadside desert motel, one floor, a row of doors, a faded turquoise wall, a tall broken neon sign with no letters, sand piled against the walls. View: building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 142. Yanmış ev (`House_Burnt`)
+
+1, 2
+
+```
+One picture with exactly 2 separate drawings in 1 row and 2 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) a burnt down wooden family house, half of the roof collapsed, black beams, orange embers between the planks; 2) a burnt out stone village house without a roof, black window holes, ash heaps, one wall fallen. View of every drawing: building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 143. Rüzgâr türbini (`Wind_Turbine`)
+
+Gövde, Kanatlar
+
+```
+One picture with exactly 2 separate drawings in 1 row and 2 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) a tall old white wind turbine tower with rust stains and a small door, WITHOUT any blades, only the round hub on top; 2) only the three long white rusty blades of a wind turbine joined at a round hub, front view, perfectly symmetric, nothing else. View of every drawing: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 144. Cadının kazanı (`Witch_Cauldron`)
+
+```
+One picture with one drawing: a huge black iron cauldron over a fire of roots, thick glowing green brew bubbling, bones, herbs and candles around it. View: map object seen from above at a three-quarter angle, front and top both visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 145. Deniz feneri (`Lighthouse`)
+
+```
+One picture with one drawing: a tall stone lighthouse covered with ice and icicles, faded red stripes, a glass lamp room on top, a small keeper hut at its foot. View: building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 146. Liman vinci (`Harbor_Crane`)
+
+```
+One picture with one drawing: a giant rusty yellow harbor gantry crane with a hanging container, snow on its beams. View: building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
 ## Kahraman hareketleri

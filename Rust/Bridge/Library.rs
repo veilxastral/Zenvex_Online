@@ -236,7 +236,7 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_saveJson<'l>(
         let s = game(h)
             .map(|g| {
                 g.sync_pos();
-                zenvex_core::progress_to_json(&g.progress)
+                zenvex_core::progress_to_json(g.saved())
             })
             .unwrap_or_default();
         jstr(env, &s)

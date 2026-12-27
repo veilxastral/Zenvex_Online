@@ -187,6 +187,20 @@ class Nature {
     private val swarm = Swarm()
     private val corners = FloatArray(8)
 
+    /** Canlı alev: tabanı ([x], [y]), eni [wide] (dünya pikseli); kıvılcımı ve dumanı rüzgârla savrulur */
+    fun blaze(c: Painter, x: Float, y: Float, wide: Float) {
+        val h = wide * 1.28f; val l = wx(x - wide / 2); val r = wx(x + wide / 2); val t = wy(y - h); val b = wy(y)
+        if (r < -80 || l > sw + 80 || b < -80 || t > sh + 80) return
+        corners[0] = l; corners[1] = t; corners[2] = r; corners[3] = t; corners[4] = r; corners[5] = b; corners[6] = l; corners[7] = b
+        c.fall(corners, wide, h, (x * 0.013f + y * 0.007f) % 7f, 3f, 0.96f)
+        if (!Settings.current.particles) return
+        val q = Settings.current.fxScale.coerceIn(0.4f, 1.4f)
+        c.save(); c.translate(wx(x), wy(y)); c.scale(scale, scale)
+        c.swarm(swarm.at(0f, -h * 0.4f, wide * 0.5f, h * 0.3f).burst(20f, -90f, -20f, 8f + wind * 26f, 1.9f, 14f).size(1.4f, 0.5f).color(0xFFB840, 0xFF400D, 1f).of((wide * 0.16f * q).toInt(), time % 3000f, add = true))
+        c.swarm(swarm.at(0f, -h * 0.8f, wide * 0.4f, h * 0.2f).burst(26f, -60f, -6f, 14f + wind * 30f, 3.8f, 8f).size(16f, 60f).color(0x292121, 0x1A1A1F, 0.30f).of((9 * q).toInt(), time % 3000f, soft = true))
+        c.restore()
+    }
+
     /** Kayalığın ([sp], ayağı [x], [y]) üstünden üç basamakta dökülen su, havuz, serpinti, buhar ve güneşte gökkuşağı; kışın donar */
     fun cascade(c: Painter, sp: Sprite, x: Float, y: Float) {
         val k = sp.k; val left = x - sp.ax * k; val top = y - sp.ay * k
@@ -412,6 +426,8 @@ class Nature {
     /** Son geçiş ([Painter.compose]): güneş ve göğün rengi, parıltı, huzme, sisin ışığı, renk ayarı. [rush]: hız izi (ekran oranı) */
     fun look(rushX: Float, rushY: Float): FloatArray {
         val s = Settings.current; val f = finish; val u = if (mood == null) sun else 0.2f; val g = sky[8]
+        // sahneler oyundan bir kademe yukarıda çizilir
+        val film = mood != null
         fun mix(a: Float, b: Float, k: Float) = a + (b - a) * k
         val turn = if (hour in 5f..21f) (hour - 13f) / 8f else 0.45f
         sunX = (turn * 1.05f - 0.18f).coerceIn(-0.86f, 0.86f); sunY = kotlin.math.sqrt(1f - sunX * sunX)
@@ -419,11 +435,11 @@ class Nature {
         f[4] = mix(0.94f, 1.02f, u) + 0.06f * g; f[5] = mix(1f, 1.03f, u); f[6] = mix(1.12f, 1.04f, u); f[7] = 0.10f + 0.75f * sky[9] + 0.25f * snow
         f[8] = mix(1f, 0.99f, u); f[9] = mix(0.97f, 0.95f, u); f[10] = mix(0.95f, 0.88f, u); f[11] = 0f
         val calm = if (s.reduceFlash) 0.5f else 1f
-        f[12] = if (s.fx >= 1) mix(0.72f, 0.42f, u) * calm else 0f
+        f[12] = if (s.fx >= 1 || film) mix(0.72f, 0.42f, u) * calm else 0f
         // huzme: ormanda ve bataklıkta sabah, akşam ve sisten sonra belirgin
         f[13] = if (s.fx >= 2 && mood == null && rays) (0.10f + 0.20f * g) * u * (if (weather == CLEAR || weather == FOG) 1f else 1f - strength) else 0f
         f[14] = if (weather == FOG) 0.5f * strength else 0.12f
-        f[15] = 0.20f + 0.10f * (1f - u)
+        f[15] = if (film) 0.38f else 0.20f + 0.10f * (1f - u)
         f[16] = rushX; f[17] = rushY; f[18] = 1.05f; f[19] = sw.toFloat() / sh
         f[20] = mix(0.88f, 0.95f, u) + 0.05f * g; f[21] = mix(0.94f, 0.985f, u); f[22] = mix(1.09f, 1.05f, u) - 0.04f * g; f[23] = time % 3000f
         f[24] = 1.03f + 0.04f * g; f[25] = 1.01f; f[26] = mix(0.98f, 0.95f, u) - 0.05f * g; f[27] = (camX * 0.0009f + camY * 0.0004f) % 64f

@@ -1,5 +1,5 @@
 {
- "intro": "# Görsel istemleri\n\n**{sheets} istem, {cells} çizim.** Hepsi aynı elden çıkmış gibi dursun diye her istem aynı stil satırını taşır.\n\n## Nasıl yapılır\n\n1. [Örnek resmi](Pictures/Style_Reference.png) indir. Oyunun kendi çizimlerinden; piksel boyu, renk ve kenar kalınlığı oradan alınır.\n2. Görsel aracında **her istemle birlikte bu resmi de ekle**. Aynı piksel boyunu tutturan şey bu.\n3. İstemi kutunun sağındaki düğmeyle kopyala. En büyük boyu seç, kare olsun (yan yana dizilenlerde yatay olabilir).\n4. Çıkan resmi sayfanın adıyla (örneğin `Icons_Main`) buraya gönder. Bir sayfada birden çok çizim var; ben ayırırım.\n\nBen gelen her çizimi keser, zeminini siler, aynı piksel ızgarasına ve aynı kenar çizgisine indirir, oyuna koyarım. Böylece biri iri, biri ince\npikselli kalmaz. Yazı çıkarsa ya da çizim sayısı eksikse o sayfayı yeniden ürettir.\n\n**Neden yeniden:** ölçtüm, haritadaki çizimlerde bir pikselin boyu 0,2 ile 4 arasında değişiyor; yani en iri pikselli çizim en incesinden neredeyse 20 kat kaba.",
+ "intro": "# Görsel istemleri\n\n**{sheets} istem, {cells} çizim.** Hepsi aynı elden çıkmış gibi dursun diye her istem aynı stil satırını taşır.\n\n## Nasıl yapılır\n\n1. [Örnek resmi](Pictures/Style_Reference.png) indir. Oyunun kendi çizimlerinden; piksel boyu, renk ve kenar kalınlığı oradan alınır.\n2. Görsel aracında **her istemle birlikte bu resmi de ekle**. Aynı piksel boyunu tutturan şey bu.\n3. İstemi kutunun sağındaki düğmeyle kopyala. En büyük boyu seç, kare olsun (yan yana dizilenlerde yatay olabilir).\n4. Çıkan resmi sayfanın adıyla (örneğin `Icons_Main`) buraya gönder. Bir sayfada birden çok çizim var; ben ayırırım.\n\nBen gelen her çizimi keser, zeminini siler, aynı piksel ızgarasına ve aynı kenar çizgisine indirir, oyuna koyarım. Böylece biri iri, biri ince\npikselli kalmaz. Yazı çıkarsa ya da çizim sayısı eksikse o sayfayı yeniden ürettir.\n\n**Sırada ne var:** 1-71 geldi ve oyunda. Şimdi 72 ve sonrası. Acelesi olan 117-121 (açılış gecesi ve Kök Kapısı), sonra 122-128 (karakterlerin beş yönü).\n\n**Neden yeniden:** ölçtüm, haritadaki çizimlerde bir pikselin boyu 0,2 ile 4 arasında değişiyor; yani en iri pikselli çizim en incesinden neredeyse 20 kat kaba.",
  "parts": [
   {
    "title": "Arayüz simgeleri",
@@ -3966,6 +3966,560 @@
        "new/Wings_Titan",
        "Titan",
        "broken stone wings with lava cracks"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Açılış ve Kök Kapısı",
+   "about": "Oyunun ilk beş dakikasında görünenler. Önce bunlar gelirse açılış senin çizimlerinle yayınlanır.",
+   "sheets": [
+    {
+     "name": "Root_Gate",
+     "title": "Kök Kapısı",
+     "rows": 1,
+     "columns": 2,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "new/Root_Gate_Asleep",
+       "Uyuyan kapı",
+       "a huge natural arch grown from thick twisted tree roots, moss and small mushrooms on it, the inside of the arch is empty and dark, a few dim jade-green runes carved in the bark"
+      ],
+      [
+       "new/Root_Gate_Awake",
+       "Açık kapı",
+       "exactly the same root arch, now awake: the runes and the cracks between the roots glow bright jade green, tiny glowing seeds float around the edge, the inside of the arch is empty and dark"
+      ]
+     ]
+    },
+    {
+     "name": "Night_Door",
+     "title": "Kilitli kamp kapısı",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "new/Night_Door_Shut",
+       "Kilitli",
+       "a heavy wooden double gate of a refugee camp, barred from outside with nailed planks and an iron chain"
+      ],
+      [
+       "new/Night_Door_Cracked",
+       "Çatlak",
+       "exactly the same gate, two planks broken, long cracks, chain bent"
+      ],
+      [
+       "new/Night_Door_Open",
+       "Kırık",
+       "exactly the same gate smashed open, one wing hanging from its hinge, broken planks on the ground"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Guard",
+     "title": "Nöbetçi (açılıştaki sen)",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Guard",
+       "Nöbetçi",
+       "a young camp guard of the old days, dark green uniform coat with soot stains, rolled sleeves, short messy hair, leather gloves, empty hands, brave tired face"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Elena_Child",
+     "title": "Elena, yedi yaşında",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Elena_Child",
+       "Küçük Elena",
+       "a seven year old girl, red-brown hair in two braids, a white nightgown under an oversized khaki coat, muddy boots, holding a small cloth rabbit, child proportions"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Mira",
+     "title": "Mira, Elena'nın annesi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Mira",
+       "Mira",
+       "a woman in her thirties with the same red-brown hair tied back, a nurse apron over a dark dress, a red cross armband, soot on her face, determined"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Karakterler, beş yön",
+   "about": "Sekiz yönün beşi çizilir, öbür üçünü ben aynalarım. Yan yana beş duruş olduğu için yatay ve en büyük boy seç.",
+   "sheets": [
+    {
+     "name": "Figure_Elena_Directions",
+     "title": "Doktor Elena, beş yön",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Elena_Directions",
+       "Doktor Elena",
+       "a calm woman doctor in her late thirties, red-brown hair in a bun, long white coat over a green field shirt, stethoscope, medical bag"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Silas_Directions",
+     "title": "Yaşlı Silas, beş yön",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Silas_Directions",
+       "Yaşlı Silas",
+       "an old bearded man with a wooden walking stick, grey hooded cloak, lantern on the belt"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Aldric_Directions",
+     "title": "Büyücü Aldric, beş yön",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Aldric_Directions",
+       "Büyücü Aldric",
+       "an old wizard with a long white beard, deep purple hooded robe with small gold root patterns, a gnarled staff with a jade seed"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Diana_Directions",
+     "title": "Komutan Diana, beş yön",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Diana_Directions",
+       "Komutan Diana",
+       "a strong woman commander, dark blue armored vest, short black hair, scar on the cheek, rifle on the back"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Viktor_Directions",
+     "title": "Tamirci Viktor, beş yön",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Viktor_Directions",
+       "Tamirci Viktor",
+       "a big mechanic with a brown beard, orange work overalls stained with oil, tool belt, a wrench in one hand"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Jack_Directions",
+     "title": "Köpekçi Jack, beş yön",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Jack_Directions",
+       "Köpekçi Jack",
+       "a thin smiling man with a wide hat, brown vest, dog leashes and a whistle around his neck"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Marco_Directions",
+     "title": "Gezgin Tüccar Marco, beş yön",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Marco_Directions",
+       "Gezgin Tüccar Marco",
+       "a round cheerful merchant with a curled moustache, a green travel coat, a huge backpack full of goods"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Yollar ve köprüler",
+   "about": "Parçalar uç uca eklenir: iki ucun da düz kesilmiş olması önemli.",
+   "sheets": [
+    {
+     "name": "Bridge_Stone",
+     "title": "Taş köprü",
+     "rows": 1,
+     "columns": 2,
+     "back": "magenta",
+     "view": "seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends",
+     "cells": [
+      [
+       "new/Bridge_Stone_Across",
+       "Yatay",
+       "an old mossy stone bridge deck with low stone railings on both long sides, running from left to right"
+      ],
+      [
+       "new/Bridge_Stone_Along",
+       "Dikey",
+       "the same old mossy stone bridge deck with low stone railings on both long sides, running from top to bottom"
+      ]
+     ]
+    },
+    {
+     "name": "Bridge_Wood",
+     "title": "Tahta köprü",
+     "rows": 1,
+     "columns": 2,
+     "back": "magenta",
+     "view": "seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends",
+     "cells": [
+      [
+       "new/Bridge_Wood_Across",
+       "Yatay",
+       "a wooden plank bridge with rope railings and round posts, running from left to right"
+      ],
+      [
+       "new/Bridge_Wood_Along",
+       "Dikey",
+       "the same wooden plank bridge with rope railings and round posts, running from top to bottom"
+      ]
+     ]
+    },
+    {
+     "name": "Boardwalk",
+     "title": "Bataklık yolu",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends",
+     "cells": [
+      [
+       "new/Boardwalk_Across",
+       "Yatay",
+       "a narrow swamp boardwalk of wet planks on short stakes, running from left to right"
+      ],
+      [
+       "new/Boardwalk_Along",
+       "Dikey",
+       "the same swamp boardwalk, running from top to bottom"
+      ],
+      [
+       "new/Boardwalk_Corner",
+       "Köşe",
+       "the same swamp boardwalk turning a right angle, one flat end at the left and one flat end at the bottom"
+      ],
+      [
+       "new/Boardwalk_Broken",
+       "Kırık",
+       "the same swamp boardwalk running from left to right with missing and broken planks in the middle"
+      ]
+     ]
+    },
+    {
+     "name": "Trench",
+     "title": "Siper",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends",
+     "cells": [
+      [
+       "new/Trench_Across",
+       "Yatay",
+       "a military trench with sandbag edges and wooden wall boards, dark muddy floor, running from left to right"
+      ],
+      [
+       "new/Trench_Along",
+       "Dikey",
+       "the same trench running from top to bottom"
+      ],
+      [
+       "new/Trench_Corner",
+       "Köşe",
+       "the same trench turning a right angle, one flat end at the left and one flat end at the bottom"
+      ],
+      [
+       "new/Trench_End",
+       "Uç",
+       "the same trench ending on the right with a small wooden ladder and sandbags, flat end at the left"
+      ]
+     ]
+    },
+    {
+     "name": "Curb",
+     "title": "Kaldırım kenarı",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends",
+     "cells": [
+      [
+       "new/Curb_Across",
+       "Yatay",
+       "a grey concrete sidewalk curb with cracks and small weeds, running from left to right"
+      ],
+      [
+       "new/Curb_Along",
+       "Dikey",
+       "the same curb running from top to bottom"
+      ],
+      [
+       "new/Curb_Corner",
+       "Köşe",
+       "the same curb turning a rounded right angle"
+      ],
+      [
+       "new/Curb_Broken",
+       "Kırık",
+       "the same curb running from left to right, broken in the middle with rubble"
+      ]
+     ]
+    },
+    {
+     "name": "Bridge_Rail",
+     "title": "Yıkık demiryolu köprüsü",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "new/Bridge_Rail",
+       "Demiryolu köprüsü",
+       "a long rusty steel railway bridge running from left to right, the rails bent, the middle section partly collapsed, a freight wagon hanging at the broken edge"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bölge simgeleri",
+   "about": "Her bölgede uzaktan görünen, yolu bulduran büyük yapılar.",
+   "sheets": [
+    {
+     "name": "Cave_Mouth",
+     "title": "Mağara ağzı",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "new/Cave_Mouth",
+       "Mağara ağzı",
+       "the entrance of a dark cave in a mossy grey rock face, wooden mine beams around the opening, an old lantern, the inside is black"
+      ]
+     ]
+    },
+    {
+     "name": "Fire_Tower",
+     "title": "Yangın gözetleme kulesi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground",
+     "cells": [
+      [
+       "new/Fire_Tower",
+       "Yangın kulesi",
+       "a very tall wooden fire lookout tower with crossed legs, a stair, a small cabin with glass windows and a red signal lamp on top"
+      ]
+     ]
+    },
+    {
+     "name": "Willow_Giant",
+     "title": "Dev söğüt",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "new/Willow_Giant",
+       "Dev söğüt",
+       "an enormous ancient weeping willow, trunk as wide as a house with a small dark hollow, long hanging branches, jade glow deep inside the hollow"
+      ]
+     ]
+    },
+    {
+     "name": "Metro_Entrance",
+     "title": "Metro girişi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "new/Metro_Entrance",
+       "Metro girişi",
+       "a ruined city metro entrance with a wide stair going down into darkness, cracked tiles, a broken sign with a plain round symbol and no letters, one flickering lamp"
+      ]
+     ]
+    },
+    {
+     "name": "Radio_Tower",
+     "title": "Radyo kulesi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground",
+     "cells": [
+      [
+       "new/Radio_Tower",
+       "Radyo kulesi",
+       "a tall red and white steel radio tower with guy cables, dishes, a small concrete hut at its foot and a warning light on top"
+      ]
+     ]
+    },
+    {
+     "name": "Tunnel_Mouth",
+     "title": "Tünel ağzı",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "new/Tunnel_Mouth",
+       "Tünel ağzı",
+       "the concrete mouth of a road tunnel in a hillside, two lanes, half blocked by wrecked cars and warning barriers, the inside is black"
+      ]
+     ]
+    },
+    {
+     "name": "Motel",
+     "title": "Motel",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground",
+     "cells": [
+      [
+       "new/Motel",
+       "Motel",
+       "an abandoned roadside desert motel, one floor, a row of doors, a faded turquoise wall, a tall broken neon sign with no letters, sand piled against the walls"
+      ]
+     ]
+    },
+    {
+     "name": "House_Burnt",
+     "title": "Yanmış ev",
+     "rows": 1,
+     "columns": 2,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground",
+     "cells": [
+      [
+       "new/House_Burnt_1",
+       "1",
+       "a burnt down wooden family house, half of the roof collapsed, black beams, orange embers between the planks"
+      ],
+      [
+       "new/House_Burnt_2",
+       "2",
+       "a burnt out stone village house without a roof, black window holes, ash heaps, one wall fallen"
+      ]
+     ]
+    },
+    {
+     "name": "Wind_Turbine",
+     "title": "Rüzgâr türbini",
+     "rows": 1,
+     "columns": 2,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "new/Wind_Turbine_Tower",
+       "Gövde",
+       "a tall old white wind turbine tower with rust stains and a small door, WITHOUT any blades, only the round hub on top"
+      ],
+      [
+       "new/Wind_Turbine_Blades",
+       "Kanatlar",
+       "only the three long white rusty blades of a wind turbine joined at a round hub, front view, perfectly symmetric, nothing else"
+      ]
+     ]
+    },
+    {
+     "name": "Witch_Cauldron",
+     "title": "Cadının kazanı",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "new/Witch_Cauldron",
+       "Cadı kazanı",
+       "a huge black iron cauldron over a fire of roots, thick glowing green brew bubbling, bones, herbs and candles around it"
+      ]
+     ]
+    },
+    {
+     "name": "Lighthouse",
+     "title": "Deniz feneri",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground",
+     "cells": [
+      [
+       "new/Lighthouse",
+       "Deniz feneri",
+       "a tall stone lighthouse covered with ice and icicles, faded red stripes, a glass lamp room on top, a small keeper hut at its foot"
+      ]
+     ]
+    },
+    {
+     "name": "Harbor_Crane",
+     "title": "Liman vinci",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground",
+     "cells": [
+      [
+       "new/Harbor_Crane",
+       "Liman vinci",
+       "a giant rusty yellow harbor gantry crane with a hanging container, snow on its beams"
       ]
      ]
     }

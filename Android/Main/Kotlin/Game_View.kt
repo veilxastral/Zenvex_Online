@@ -136,6 +136,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     @Volatile var serverTitle: String = ""
 
     // ------------------------------------------------------------------ dünya tabloları
+    private val blazeIndex: Int
     private val staticNames: Array<String>
     private val staticSprites: Array<Sprite?>
     private val scenery: Scenery
@@ -194,6 +195,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         } }
         scenery = Scenery(staticNames)
         fallIndex = staticNames.indexOf("waterfall")
+        blazeIndex = staticNames.indexOf("blaze")
         staticBroad = BooleanArray(n.length()) { i -> val s = staticNames[i]; s.startsWith("oak") || s.startsWith("birch") }
         staticGlow = BooleanArray(n.length()) { atlas.glows("s/" + staticNames[it]) }
         val flat = setOf("helipad", "toxic_puddle", "front_crater", "front_trench", "d_front_0", "d_front_6", "d_home_0", "d_forest_0", "train_target", "portal", "waterfall")
@@ -700,9 +702,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (stage) staged = time
             val wide = if (stage) 8.4f else when (s.zoom) { 0 -> 10.5f; 1 -> 13f; else -> 16.5f }
             visibleM = if (visibleM == 0f || far && stage) wide else visibleM + (wide - visibleM) * k
+            if (hud[Native.OPENING] > 0f && !stage) visibleM = 11.5f
             if (cinema.on && !stage) { camX = cinema.x; camY = cinema.y; visibleM = cinema.width; staged = time }
             nature.mood = if (stage) null else cinema.light
             if (cinematic.value != (cinema.on && !stage)) post { cinematic.value = cinema.on && !stage }
+            val act = if (stage) 0 else hud[Native.OPENING].toInt()
+            if (opening.value != act) post { opening.value = act }
             scale = sh / (visibleM * 62.5f)
             viewW = sw / scale; viewH = sh / scale
             viewArr[0] = camX - viewW / 2; viewArr[1] = camY - viewH / 2
@@ -928,6 +933,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     burst(x, y, 10, 0xFF9A8A70.toInt(), 160f, 4f)
                     Audio.play("swing", 0.6f, 0.8f); vibrate(20, 80)
                 }
+                "title" -> cinema.title(e.optString("text"), e.optDouble("time").toFloat())
+                "name" -> ui.onOpen("name")
                 "say" -> cinema.say(e.optString("who"), e.optString("text"), e.optDouble("time").toFloat())
                 "sound" -> Audio.play(e.optString("name"), e.optDouble("volume").toFloat(), e.optDouble("pitch").toFloat())
                 "effect" -> if (e.optString("name") == "glow") {
@@ -1289,8 +1296,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (!stage && !cinema.on) { drawPlates(c); drawFloaters(c) }
         c.restore()
         if (stage) return
-        cinema.draw(c, sw.toFloat(), sh.toFloat(), density, fontBold) { s, x, y, size, color -> drawText(c, s, x, y, size, color, true) }
+        cinema.draw(c, sw.toFloat(), sh.toFloat(), density, fontBold, fontDisplay) { s, x, y, size, color, big -> drawText(c, s, x, y, size, color, false, if (big) fontDisplay else fontBold, tr = false) }
         if (cinema.on) return
+        if (hud[Native.OPENING] > 0f) { drawOpening(c); return }
         drawHud(c)
         drawBaseHud(c)
         drawControls(c)
@@ -1421,6 +1429,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     private fun drawStatic(c: Painter, o: Int, px: Float, py: Float) {
         val si = drawBuf[o + 1].toInt()
+        if (si == blazeIndex) { drawBlaze(c, drawBuf[o + 2], drawBuf[o + 3], drawBuf[o + 6]); return }
         val sp = staticSprites.getOrNull(si) ?: return
         val x = drawBuf[o + 2] + drawBuf[o + 7]
         val y = drawBuf[o + 3]
@@ -1505,6 +1514,15 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
+    /** Yanan yer: alev, çevresine vuran kızıl ışık ve havada titreyen kıvılcım */
+    private fun drawBlaze(c: Painter, x: Float, y: Float, wide: Float) {
+        nature.blaze(c, x, y, wide)
+        nature.fire(x, y)
+        val live = 0.52f + 0.07f * sin(time * 8f + x) * sin(time * 5.1f + y)
+        lightSources += floatArrayOf(x, y - wide * 0.4f, wide * 5.2f, Scenery.FLAME.toFloat(), live)
+        lightSources += floatArrayOf(x, y - wide * 0.4f, wide * 1.9f, Scenery.FLAME.toFloat(), live * 0.6f)
+    }
+
     private val lightSources = ArrayList<FloatArray>()
     /** son bölge girişinin adı (karakollarda yerin kendi adı) ve hangi bölge için geldiği */
     private var zoneLabel = ""
@@ -1581,7 +1599,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val sx = wx(x)
         var sy = wy(y)
         if (sx < -300 || sx > sw + 300 || sy < -200 || sy > sh + 500) return
-        if (ch >= 4 && drawNpc6(c, ch, x, y, sx, if (who <= -3f) sy - 235f * scale else sy, dir, t)) return
+        if (ch >= 4 && drawNpc6(c, ch, x, y, sx, if (who <= -3f) sy - 235f * scale else sy, dir, t, if (drawBuf[o + 9] > 0f) drawBuf[o + 9] else 1f, animI == 1)) return
         // aura karakterin altında, zeminde
         if (who == -1f && !stage && inputArr[5] > 0f && !inVehicleNow()) {
             // ağır vuruş doluyor: ayak dibinde kapanan halka, dolunca parlar
@@ -1869,7 +1887,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * Piksel NPC: tek görsel, çalışma anında ızgara (mesh) ile canlandırılır — göğüs nefesle genişler ve kalkar,
      * üst gövde hafifçe salınır; ek animasyon karesi yok (APK'ya yük yok). Görseller sağa bakar; oyuncu soldaysa aynalanır.
      */
-    private fun drawNpc6(c: Painter, ch: Int, x: Float, y: Float, sx: Float, sy: Float, dir: Int, t: Float): Boolean {
+    private fun drawNpc6(c: Painter, ch: Int, x: Float, y: Float, sx: Float, sy: Float, dir: Int, t: Float, size: Float = 1f, walking: Boolean = false): Boolean {
         val name = npc6Names.getOrNull(ch - 4) ?: return false
         val key = "npc/$name"
         // V13 Gezgin Tüccar Marco: 5 yönlü bekleme animasyonu (batı yanı doğunun aynası)
@@ -1888,9 +1906,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         } else {
             val sp = atlas[key] ?: return false
             val bmp = npc6Bmp.getOrPut(key) { atlas.extract(key) } ?: return false
-            val k = sp.k * scale
+            val k = sp.k * scale * size
             w = sp.w * k; val h = sp.h * k
-            val left = sx - sp.ax * k; top = sy - sp.ay * k
+            // yürüyen kişi adım attıkça yükselip alçalır ve gittiği yana eğilir
+            val pace = if (walking) t * (8.5f / size.coerceAtLeast(0.7f)) else 0f
+            val hop = if (walking) abs(sin(pace)) * h * 0.045f else 0f
+            val lean = if (walking) w * (0.05f + 0.045f * sin(pace)) else 0f
+            val left = sx - sp.ax * k; top = sy - sp.ay * k - hop
             val flip = dir in 5..7
             val ph = ch * 1.7f
             val breath = sin(t * 2.1f + ph)
@@ -1901,7 +1923,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 val up = ((0.62f - v) / 0.62f).coerceIn(0f, 1f)
                 for (q in 0..meshW) {
                     val u = q.toFloat() / meshW
-                    var vx = left + u * w + (u - 0.5f) * w * 0.014f * breath * up + sway * w * 0.012f * (1 - v) * (1 - v)
+                    var vx = left + u * w + (u - 0.5f) * w * 0.014f * breath * up + sway * w * 0.012f * (1 - v) * (1 - v) + (if (flip) -1f else 1f) * (if (dir == 0 || dir == 4) 0f else -lean) * (1 - v)
                     val vy = top + v * h - h * 0.006f * (breath + 1f) * up
                     if (flip) vx = 2 * sx - vx
                     meshVerts[i++] = vx; meshVerts[i++] = vy
@@ -1910,6 +1932,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             castShadow(c, sx, sy, w * 0.6f) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, p) }
             c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, pixelPaint)
         }
+        if (size < 1f || cinema.on) return true
         // büyücü: çevresinde yükselen mavi-mor kıvılcımlar
         if (ch == 11 && Settings.current.particles && Math.random() < 0.25)
             particles += Particle(x + ((Math.random() - 0.5) * 70).toFloat(), y - 20f, 10f, 0f, 0f, 90f, 1.1f, 1.1f,
@@ -3607,8 +3630,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     // ------------------------------------------------------------------ HUD
 
-    private fun drawHud(c: Painter) {
-        val d = density
+    private fun hurtVeil(c: Painter) {
         val hp = hud[Native.HP]; val maxHp = max(1f, hud[Native.MAXHP])
         // kırmızı vinyet (hasar / düşük can)
         val low = ((0.3f - hp / maxHp) / 0.3f).coerceIn(0f, 1f) * (0.5f + 0.5f * sin(time * 5f))
@@ -3619,6 +3641,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             fill.alpha = 255; fill.gradient = radial(sw / 2f, sh / 2f, max(sw, sh) * 0.7f, g3, pos3c)
             c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill); fill.gradient = null
         }
+    }
+
+    private fun drawHud(c: Painter) {
+        val d = density
+        val hp = hud[Native.HP]; val maxHp = max(1f, hud[Native.MAXHP])
+        hurtVeil(c)
         // ---- sol üst: portre, çevresinde tecrübe halkası, yanında can
         val px0 = 16 * d; val py0 = 14 * d
         val pr = 30 * d
@@ -3984,38 +4012,77 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         )
     }
 
+    // ------------------------------------------------------------------ açılış gecesi
+    private var openAct = 0
+    private var openT = 0f
+    /** Yalnız öğrenilen kadar gösterge: önce yürüme çubuğu, dövüşte saldırı, alevde yuvarlanma. Ne yapılacağı denetimin üstünde kısa bir satırla yazar */
+    private fun drawOpening(c: Painter) {
+        HudLayout.tutMsg = ""; HudLayout.guideWanted = false
+        val act = hud[Native.OPENING].toInt() - 1
+        if (act != openAct) { openAct = act; openT = 0f } else openT += frameDt
+        hurtVeil(c)
+        if (act >= 8) return
+        for (b in buttons) b.visible = false
+        btnAbility.visible = act in 3..6
+        val s = Settings.current; val op = s.joystickOpacity
+        if (s !== placed) layoutControls(sw, sh)
+        drawStick(c, moveStick, op)
+        if (act in 2..6) drawStick(c, atkStick, op)
+        val cd = hud[Native.ABILITY_CD]
+        if (btnAbility.visible) roundBtn(c, btnAbility, "roll", if (cd > 0) "${cd.roundToInt()}" else null, cd > 0)
+        val moving = hypot(moveStick.vx, moveStick.vy) > 0.3f
+        val b = btnAbility.r
+        when {
+            act == 1 && !moving -> openHint(c, moveStick.homeX, moveStick.homeY, moveStick.r, "Parmağını sürükle, koş")
+            act == 2 && !atkStick.active -> openHint(c, atkStick.homeX, atkStick.homeY, atkStick.r, "Zombiye doğru çevir, vur")
+            act == 3 -> openHint(c, b.centerX(), b.centerY(), b.width() / 2, "Alevin içinden yuvarlan")
+            act == 5 && charge < 1f -> openHint(c, atkStick.homeX, atkStick.homeY, atkStick.r, "Basılı tut, dolunca bırak")
+            act == 5 -> openHint(c, atkStick.homeX, atkStick.homeY, atkStick.r, "Şimdi bırak!")
+            act == 7 && !moving -> openHint(c, moveStick.homeX, moveStick.homeY, moveStick.r, "Işığa doğru yürü")
+        }
+    }
+
+    private fun openHint(c: Painter, x: Float, y: Float, r: Float, s: String) {
+        if (openT < 0.5f) return
+        hintRing(c, x, y, r)
+        val w = text.apply { typeface = fontBold; textSize = 14 * density }.measureText(I18n.t(s)) / 2 + 12 * density
+        val a = ((openT - 0.5f) * 3f).coerceIn(0f, 1f)
+        drawText(c, s, x.coerceIn(w, sw - w), y - r * 1.35f - 6 * density, 14 * density, alphaC(0xFFFFE9B8.toInt(), a), true)
+    }
+
     // ------------------------------------------------------------------ kontroller
+    private fun drawStick(c: Painter, st: Stick, op: Float) {
+        val isAtk = st === atkStick
+        fill.alpha = 255; fill.gradient = radial(st.cx, st.cy, st.r, alphaC(0xFF000000.toInt(), 0.1f * op), alphaC(0xFF000000.toInt(), 0.35f * op))
+        c.drawCircle(st.cx, st.cy, st.r, fill); fill.gradient = null
+        stroke.color = alphaC(if (isAtk) 0xFFFF7A5A.toInt() else 0xFFFFFFFF.toInt(), 0.55f * op); stroke.strokeWidth = 2.5f * density
+        c.drawCircle(st.cx, st.cy, st.r, stroke)
+        val kr = st.r * 0.45f
+        fill.gradient = radial(st.x - kr * 0.3f, st.y - kr * 0.3f, kr * 1.4f,
+            alphaC(if (isAtk) 0xFFFF9A7A.toInt() else 0xFFF4F6F8.toInt(), 0.95f * op), alphaC(if (isAtk) 0xFFB03A28.toInt() else 0xFF8A96A4.toInt(), 0.9f * op))
+        c.drawCircle(st.x, st.y, kr, fill); fill.gradient = null
+        if (isAtk) {
+            plate(c, "round_attack", st.x, st.y, kr * 1.15f, (255 * op.coerceAtLeast(0.6f)).toInt())
+            sign(c, "attack", st.x, st.y, kr * 0.62f, (255 * op.coerceAtLeast(0.6f)).toInt())
+        }
+        if (isAtk && st.active) {
+            // nişan çizgisi
+            val l = hypot(st.vx, st.vy)
+            if (l > 0.1f) {
+                val px = wx(hud[Native.PX]); val py = wy(hud[Native.PY] - 60)
+                stroke.color = 0x60FFFFFF; stroke.strokeWidth = 2 * density
+                stroke.dash = floatArrayOf(10 * density, 8 * density); stroke.dashShift = time * 40
+                c.drawLine(px, py, px + st.vx / l * 160 * density, py + st.vy / l * 160 * density, stroke)
+                stroke.dash = null
+            }
+        }
+    }
+
     private fun drawControls(c: Painter) {
         val s = Settings.current
         if (s !== placed) layoutControls(sw, sh)
-        val op = s.joystickOpacity
-        for (st in listOf(moveStick, atkStick)) {
-            val isAtk = st === atkStick
-            if (isAtk && inVehicleNow()) continue // araçta saldırı yok
-            fill.alpha = 255; fill.gradient = radial(st.cx, st.cy, st.r, alphaC(0xFF000000.toInt(), 0.1f * op), alphaC(0xFF000000.toInt(), 0.35f * op))
-            c.drawCircle(st.cx, st.cy, st.r, fill); fill.gradient = null
-            stroke.color = alphaC(if (isAtk) 0xFFFF7A5A.toInt() else 0xFFFFFFFF.toInt(), 0.55f * op); stroke.strokeWidth = 2.5f * density
-            c.drawCircle(st.cx, st.cy, st.r, stroke)
-            val kr = st.r * 0.45f
-            fill.gradient = radial(st.x - kr * 0.3f, st.y - kr * 0.3f, kr * 1.4f,
-                alphaC(if (isAtk) 0xFFFF9A7A.toInt() else 0xFFF4F6F8.toInt(), 0.95f * op), alphaC(if (isAtk) 0xFFB03A28.toInt() else 0xFF8A96A4.toInt(), 0.9f * op))
-            c.drawCircle(st.x, st.y, kr, fill); fill.gradient = null
-            if (isAtk) {
-                plate(c, "round_attack", st.x, st.y, kr * 1.15f, (255 * op.coerceAtLeast(0.6f)).toInt())
-                sign(c, "attack", st.x, st.y, kr * 0.62f, (255 * op.coerceAtLeast(0.6f)).toInt())
-            }
-            if (isAtk && st.active) {
-                // nişan çizgisi
-                val l = hypot(st.vx, st.vy)
-                if (l > 0.1f) {
-                    val px = wx(hud[Native.PX]); val py = wy(hud[Native.PY] - 60)
-                    stroke.color = 0x60FFFFFF; stroke.strokeWidth = 2 * density
-                    stroke.dash = floatArrayOf(10 * density, 8 * density); stroke.dashShift = time * 40
-                    c.drawLine(px, py, px + st.vx / l * 160 * density, py + st.vy / l * 160 * density, stroke)
-                    stroke.dash = null
-                }
-            }
-        }
+        drawStick(c, moveStick, s.joystickOpacity)
+        if (!inVehicleNow()) drawStick(c, atkStick, s.joystickOpacity) // araçta saldırı yok
         // hızlı tuşlar
         btnVehicle.visible = hud[Native.NEAR_VEHICLE] > 0 || hud[Native.IN_VEHICLE] > 0
         btnInteract.visible = !inVehicleNow() && (hud[Native.NEAR_MERCHANT] > 0 || hud[Native.NEAR_BENCH] > 0 || nearNpc >= 5 || nearChest >= 0 || hud[Native.DEEP] == 0.5f)
@@ -4212,6 +4279,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     val building = androidx.compose.runtime.mutableStateOf(false)
     /** oyun içi sahne oynuyor (üstteki göstergeler gizlenir) */
     val cinematic = androidx.compose.runtime.mutableStateOf(false)
+    /** açılış gecesinin perdesi (1-9), yoksa 0: göstergeler oyuncu öğrendikçe tek tek gelir */
+    val opening = androidx.compose.runtime.mutableIntStateOf(0)
     private val cinema = Cinema()
     private var buildX = 0f
     private var buildY = 0f

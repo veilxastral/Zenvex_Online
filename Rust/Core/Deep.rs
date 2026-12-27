@@ -131,7 +131,7 @@ impl Run {
 }
 
 /// Mağaranın ortası (dünya pikseli)
-fn centre(cave: usize) -> (f32, f32) {
+pub(crate) fn centre(cave: usize) -> (f32, f32) {
     let (x0, y0, side) = areas::SQUARES[DEEP];
     let q = side / 4.0;
     ((x0 + q + (cave % 2) as f32 * 2.0 * q) * TILE, (y0 + q + (cave / 2) as f32 * 2.0 * q) * TILE)

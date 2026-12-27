@@ -117,6 +117,12 @@ pub enum Event {
     /// sahne: konuşma satırı, ses, efekt, sarsıntı, bitiş
     #[serde(rename = "say")]
     Say { who: &'static str, text: &'static str, time: f32 },
+    /// perdenin ortasında büyük yazı
+    #[serde(rename = "title")]
+    Title { text: &'static str, time: f32 },
+    /// açılışın sonunda ad sorulur
+    #[serde(rename = "name")]
+    Name,
     #[serde(rename = "sound")]
     Sound { name: &'static str, volume: f32, pitch: f32 },
     #[serde(rename = "effect")]
@@ -567,6 +573,8 @@ pub struct Game {
     pub scene: Option<crate::scene::Playing>,
     /// sırada bekleyen sahne ve kalan süre: pencere açıkken arayüz bekletir
     pub pending_scene: Option<(String, f32)>,
+    /// açılış gecesi sürüyor
+    pub opening: Option<crate::opening::Opening>,
     pub marks: Vec<crate::boss::Mark>,
     pub deep: Option<crate::deep::Run>,
     /// kalabalıkta sıradaki yaratığın hamlesine kalan süre
@@ -712,7 +720,7 @@ impl Game {
         // V12.2: gezgin tüccar Marco — kişisel üs dışındaki her bölgede bir kamyonet; tüccar NPC'si park edince görünür
         let mut caravans = Vec::new();
         for i in 0..crate::areas::AREAS.len() {
-            if i == crate::areas::HOME || i == crate::areas::DEEP {
+            if i == crate::areas::HOME || i >= crate::areas::DEEP {
                 continue;
             }
             caravans.push(crate::caravan::Caravan::build(&world, i, npcs.len()));
@@ -720,7 +728,7 @@ impl Game {
         }
         // V12: her bölgenin giriş karakolunda bir büyücü (bölgeler arası tek yol)
         for (i, a) in crate::areas::AREAS.iter().enumerate() {
-            if matches!(a.id, "forest" | "front" | "home" | "deep") {
+            if matches!(a.id, "forest" | "front" | "home" | "deep" | "past") {
                 continue;
             }
             let (hx, hy) = crate::areas::hub(i);
@@ -770,6 +778,7 @@ impl Game {
             fishing: Default::default(),
             scene: None,
             pending_scene: None,
+            opening: None,
             marks: Vec::new(),
             deep: None,
             swing_t: 0.0,
@@ -825,7 +834,7 @@ impl Game {
             return;
         }
         // V15: eski kayıttaki konum kare bölgelerin dışında kaldıysa (boşluk) giriş noktasında başlar
-        let Some(area) = crate::areas::area_exact(x, y).filter(|&a| a != crate::areas::DEEP) else { return };
+        let Some(area) = crate::areas::area_exact(x, y).filter(|&a| a < crate::areas::DEEP) else { return };
         if area != crate::areas::HOME && self.progress.level < crate::areas::AREAS[area].level {
             return;
         }
@@ -982,9 +991,12 @@ impl Game {
         if !self.player.dead && !crate::world::ZONES_ALL[self.player.zone as usize].safe() {
             self.progress.ev.danger_secs += dt as f64;
         }
+        let was = self.player.x;
         self.tick_timers(dt);
         self.update_meal(dt);
-        self.story_tick();
+        if self.opening.is_none() {
+            self.story_tick();
+        }
         if self.passenger {
             // yolcu: konumu ağ katmanı verir
             self.player.anim_t += dt;
@@ -993,6 +1005,7 @@ impl Game {
         } else {
             self.update_player(dt, input);
         }
+        self.update_opening(dt, was);
         self.update_zone();
         self.update_dog(dt);
         self.update_zombies(dt);
@@ -1022,6 +1035,9 @@ impl Game {
         let zi = world::ZONES_ALL.iter().position(|q| *q == z).unwrap_or(0) as u8;
         if zi != self.player.zone {
             self.player.zone = zi;
+            if self.opening_on() {
+                return;
+            }
             let (lo, hi) = z.level_range();
             // karakollarda genel "Karakol" yerine yerin adı (Cephe Karargâhı, Kül Karakolu…)
             let name = if z == world::Zone::Outpost {
@@ -1357,7 +1373,7 @@ impl Game {
         }
         // ağaca ve kayaya yumruk saniyede iki kez (alet elde olmanın anlamı olsun; zombiye tempo aynı)
         p.punch_wood_t = (p.punch_wood_t - dt).max(0.0);
-        let speed = if p.punch_wood_t > 0.0 { 0.6 } else { 1.0 };
+        let speed = if p.punch_wood_t > 0.0 { 0.6 } else { 0.86 };
         p.anim_t += dt * (speed - 1.0);
         let half_t = p.anim_t % HALF;
         let mut swing = false;
@@ -1437,6 +1453,7 @@ impl Game {
         let (x, y) = (self.player.x + fx * reach * 0.6, self.player.y + fy * reach * 0.6);
         self.events.push(Event::Heavy { x, y });
         self.melee_hit(dmg * 2.5, reach * 1.25, arc + 0.45, 1.0);
+        self.opening_heavy();
         true
     }
 
@@ -1948,7 +1965,7 @@ pub(crate) mod draw {
     use crate::world::{Kind, Shape, STATIC_NAMES};
 
     /// HUD dizisinin uzunluğu (Kotlin Native.HUD_SIZE)
-    pub const HUD_N: usize = 45;
+    pub const HUD_N: usize = 46;
 
     /// Ekipman kodları (Kotlin ile ortak): 0 yok, 1 basit, 2 polis, 3 askerî, 4 titan
     pub const EQ_CLOAK: f32 = 32.0;
@@ -2296,6 +2313,9 @@ pub(crate) mod draw {
                     ],
                 ));
             }
+            if let Some(e) = self.opening_child() {
+                self.draw_tmp.push(e);
+            }
             if let Some(e) = self.dog_draw() {
                 self.draw_tmp.push(e);
             }
@@ -2401,6 +2421,7 @@ pub(crate) mod draw {
                 g.tool_tier("t_pick_"),
                 lord as f32,
                 self.deep_state(),
+                self.opening_state(),
             ]
         }
 

@@ -389,6 +389,8 @@ object I18n {
         private set
     /** Türkçe dışındaki dillerde "Her Kelime Büyük" dönüşümü yapılmaz (çeviriler doğru yazımla gelir) */
     val turkish get() = lang == "tr"
+    /** sağdan sola yazılan dil */
+    val rtl get() = lang == "ar"
 
     private class Tpl(val re: Regex, val out: String, val anchor: String, val weight: Int)
 

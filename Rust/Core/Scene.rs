@@ -23,12 +23,16 @@ enum Anchor {
     Lake,
     Player,
     Landmark(&'static str),
+    /// açılış gecesi: kapının önü, uyanılan yer
+    Door,
+    Start,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Body {
     Hero,
     Npc(u8),
+    Child,
     Zombie(ZKind),
     /// bölge patronu (boss::BOSSES sırası)
     Boss(u8),
@@ -42,6 +46,7 @@ enum Cue {
     Pose(&'static str, u8),
     Leave(&'static str),
     Say(&'static str, f32, &'static str),
+    Title(f32, &'static str),
     Light([f32; 3], f32),
     Fade(f32, f32),
     Sound(&'static str, f32, f32),
@@ -78,6 +83,8 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
                 "ateş" => Anchor::Fire,
                 "göl" => Anchor::Lake,
                 "oyuncu" => Anchor::Player,
+                "kapı" => Anchor::Door,
+                "gece" => Anchor::Start,
                 "ağaç" => Anchor::Landmark("tree"),
                 _ if crate::world::LANDMARKS.iter().any(|l| l.id == s) => Anchor::Landmark(s),
                 _ => return Err(bad(&format!("bilinmeyen yer: {s}"))),
@@ -89,6 +96,7 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
                 let name = word()?;
                 let body = match word()? {
                     "hero" => Body::Hero,
+                    "çocuk" => Body::Child,
                     "titan" => Body::Zombie(ZKind::Titan),
                     "zombi" => Body::Zombie(ZKind::Walker),
                     k if k.starts_with("patron:") => {
@@ -109,6 +117,10 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
                 },
             ),
             "git" => Cue::Leave(word()?),
+            "başlık" => Cue::Title(
+                num(word()?)?,
+                line.split_once("başlık ").and_then(|r| r.1.trim_start().split_once(' ')).map(|r| r.1.trim()).ok_or_else(|| bad("başlık boş"))?,
+            ),
             "söz" => {
                 // ad birden çok sözcük olabilir: süreye kadar olan her şey addır
                 let rest = line.split_once("söz ").map(|r| r.1.trim_start()).unwrap_or("");
@@ -201,6 +213,8 @@ impl Game {
             Anchor::Lake => (LAKES[0].x * TILE, LAKES[0].y * TILE),
             Anchor::Player => (self.player.x, self.player.y),
             Anchor::Landmark(id) => landmark(id).pos(),
+            Anchor::Door => crate::opening::door(),
+            Anchor::Start => crate::opening::start(),
         };
         (x + m(s.dx), y + m(s.dy))
     }
@@ -304,6 +318,7 @@ impl Game {
                 }
                 Cue::Leave(name) => s.actors.retain(|a| a.name != *name),
                 Cue::Say(who, time, text) => self.events.push(Event::Say { who, text, time: *time }),
+                Cue::Title(time, text) => self.events.push(Event::Title { text, time: *time }),
                 Cue::Light(c, time) => s.light.go(*c, *time),
                 Cue::Fade(v, time) => s.fade.go([*v], *time),
                 Cue::Sound(name, volume, pitch) => self.events.push(Event::Sound { name, volume: *volume, pitch: *pitch }),
@@ -337,6 +352,7 @@ impl Game {
                 let [x, y] = a.at.now();
                 let rec = match a.body {
                     Body::Hero => [D_HUMAN, self.progress.character as f32, x, y, a.dir as f32, a.anim as f32, a.anim_t, 0.0, -1.0, 0.0, 0.0, -1.0],
+                    Body::Child => crate::opening::child_record(x, y, a.dir, a.anim == A_WALK, a.anim_t),
                     Body::Npc(k) => [D_HUMAN, 4.0 + k as f32, x, y, a.dir as f32, a.anim as f32, a.anim_t, 0.0, -1.0, 0.0, 0.0, -2.0],
                     Body::Boss(i) => {
                         let body = crate::boss::BOSSES[i as usize].body;
@@ -362,6 +378,8 @@ impl Game {
 
 /// Albümdeki sahneler (ad, başlık)
 pub const ALBUM: &[(&str, &str)] = &[
+    ("o_gece", "O Gece"),
+    ("kapı", "Kapı"),
     ("uyanış", "Uyanış"),
     ("fısıltı", "Ağacın Sesi"),
     ("titan", "İlk Titan"),

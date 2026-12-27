@@ -89,8 +89,8 @@ class MainActivity : ComponentActivity() {
                 com.zenvex.online.ui.WorldHost(world, screen)
                 AnimatedContent(screen, transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(200)) }, label = "screen") { s ->
                     when (s) {
-                        // ilk açılış: önce dil (cihaz dili seçili gelir), sonra doğrudan lobi ve giriş
-                        Screen.Splash -> SplashScreen { screen = Screen.Lobby }
+                        // ilk açılış: stüdyo kartından doğrudan açılış gecesine; sonraki girişlerde lobi
+                        Screen.Splash -> SplashScreen { screen = if (com.zenvex.online.ui.openingDue) Screen.Loading else Screen.Lobby }
                         Screen.Lobby -> LobbyScreen(go, epoch, world)
                         Screen.Settings -> SettingsScreen(back = { go(settingsFrom) }, onReset = reset)
                         Screen.Loading -> LoadingScreen(world, back = { go(Screen.Lobby) }) { screen = Screen.Game }

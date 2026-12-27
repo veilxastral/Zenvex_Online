@@ -109,6 +109,11 @@ fn chances(area: usize, season: usize) -> &'static [(Weather, u32)] {
 
 /// Bölgenin gökyüzü; [utc] 1970'ten beri saniye
 pub fn sky(utc: f64, area: usize) -> Sky {
+    if area == crate::areas::PAST {
+        // yangın gecesi: gök kızıl, rüzgâr sert
+        return Sky { light: 0.42, moon: 0.0, season: AUTUMN, turn: 0.0, weather: Clear, strength: 0.0, wind: 0.8, snow: 0.0, wet: 0.0, tint: [0.46, 0.37, 0.44], sun: 0.0, glow: 0.0,
+            ..sky(utc, crate::areas::FOREST) };
+    }
     if area == crate::areas::DEEP {
         // yerin altı: hava ve mevsim yok, köklerin kendi soluk ışığı var
         return Sky { light: 0.32, moon: 0.0, season: SUMMER, turn: 0.0, weather: Clear, strength: 0.0, wind: 0.1, snow: 0.0, wet: 0.0, tint: [0.54, 0.62, 0.82], sun: 0.0, glow: 0.0,
