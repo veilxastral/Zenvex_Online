@@ -256,7 +256,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val path = Outline()
 
     // ------------------------------------------------------------------ zemin parçaları
-    // Zemin parçaları arka planda çizilir (zx-ground): parça başına 8 şerit, her şerit oyun kilidini kısa süre tutar; oyun
+    // Zemin parçaları arka planda, zeminin kopyasından çizilir (zx-ground): oyunun kilidini beklemez ve tutmaz; oyun
     // döngüsü yeni parça beklemez (yeni bölgeye girerken eskiden kare başına 4 parça eşzamanlı çizilip takılma yapıyordu).
     // Görünen parçalar önce, sonra görüşün bir parça çevresi ve gidiş yönündeki iki parça önceden hazırlanır.
     private val CH = 256
@@ -293,6 +293,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var groundThread: Thread? = null
     private var groundReady = true
     private var lastCamCX = 0f; private var lastCamCY = 0f
+    private var lastRunX = 0f; private var lastRunY = 0f
 
     /** en sade (yolu, suyu olmayan) zemin parçası: henüz çizilmemiş yerlerin örtüsü */
     @Volatile private var plainKey = Long.MIN_VALUE
@@ -315,30 +316,24 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     private fun chunkKey(cx: Int, cy: Int) = (cx.toLong() shl 32) or (cy.toLong() and 0xffffffffL)
 
-    /** Parçayı şeritler hâlinde çizer; dönem değiştiyse (bölge değişti) yarıda bırakır. null → dokular hazır değil */
-    private fun renderChunkStrips(key: Long, epoch: Int, out: IntArray, strip: IntArray): Bitmap? {
-        val cx = (key shr 32).toInt(); val cy = key.toInt()
-        val rows = strip.size / CH
-        var y = 0
-        while (y < CH) {
-            val ok = synchronized(GameSession.lock) {
-                if (epoch != groundEpoch) 0 else Native.renderRegion(GameSession.handle, cx * CH.toFloat(), cy * CH.toFloat() + y, 1f, CH, rows, strip)
-            }
-            if (ok == 0) return null
-            System.arraycopy(strip, 0, out, y * CH, CH * rows)
-            y += rows
-        }
-        return Bitmap.createBitmap(out, 0, CH, CH, CH, Bitmap.Config.ARGB_8888)
-    }
-
     private fun startGroundWorker() {
         if (groundThread != null) return
         groundThread = Thread({
-            val out = IntArray(CH * CH); val strip = IntArray(CH * 32)
+            val out = IntArray(CH * CH)
+            // zemin kopyadan çizilir: oyun döngüsü kilidi tutarken işçi beklemez, parça çizilirken oyun takılmaz
+            var land = 0L; var from = -1
             while (true) {
-                val key = try { groundQ.takeFirst() } catch (_: InterruptedException) { return@Thread }
+                val key = try { groundQ.takeFirst() } catch (_: InterruptedException) { Native.landFree(land); return@Thread }
                 val epoch = groundEpoch
-                val b = try { renderChunkStrips(key, epoch, out, strip) } catch (_: Throwable) { null }
+                if (epoch != from || land == 0L) {
+                    Native.landFree(land)
+                    land = synchronized(GameSession.lock) { if (GameSession.handle == 0L) 0L else Native.land(GameSession.handle) }
+                    from = epoch
+                }
+                val b = if (land == 0L) null else try {
+                    Native.renderLand(land, (key shr 32).toInt() * CH.toFloat(), key.toInt() * CH.toFloat(), 1f, CH, CH, out)
+                    Bitmap.createBitmap(out, 0, CH, CH, CH, Bitmap.Config.ARGB_8888)
+                } catch (_: Throwable) { null }
                 if (b != null && Settings.current.relief) Relief.of(b, wholeChunk)?.let { reliefs[b] = it }
                 synchronized(chunks) {
                     groundPending -= key
@@ -1444,7 +1439,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val vx = camX - lastCamCX; val vy = camY - lastCamCY
         lastCamCX = camX; lastCamCY = camY
         // koşudan hızlı kayan görüntüde (takla, araç, savrulma) iz kalır; ışınlanmada ve hareketi azaltta kalmaz
-        val step = hypot(vx, vy); val quick = if (frameDt > 0f && step < 90f && !Settings.current.reduceMotion && Settings.current.fx >= 2) ((step / frameDt - 260f) / 240f).coerceIn(0f, 1f) else 0f
+        // kendisi yerinde dururken kayan kamera (sahne, giriş, göl kıyısı) iz bırakmaz
+        val ran = hypot(hud[Native.PX] - lastRunX, hud[Native.PY] - lastRunY); lastRunX = hud[Native.PX]; lastRunY = hud[Native.PY]
+        val step = min(hypot(vx, vy), ran * 1.2f); val quick = if (frameDt > 0f && ran < 90f && !cinema.on && !Settings.current.reduceMotion && Settings.current.fx >= 2) ((step / frameDt - 260f) / 240f).coerceIn(0f, 1f) else 0f
         rushX = vx * scale / sw * 0.9f * quick; rushY = -vy * scale / sh * 0.9f * quick
         for (cy in y0 - 1..y1 + 1) for (cx in x0 - 1..x1 + 1) if (cx < x0 || cx > x1 || cy < y0 || cy > y1) requestChunk(chunkKey(cx, cy), false)
         if (kotlin.math.abs(vx) + kotlin.math.abs(vy) > 0.5f) {
@@ -4524,8 +4521,6 @@ object RegionMap {
     @Volatile private var building = -1
     /** başarısız denemeden sonra bekleme (dokular yüklenirken her karede iş parçacığı açılmasın) */
     @Volatile private var retryAt = 0L
-    /** zemin şeritler hâlinde çizilir: oyun döngüsü kilidi uzun süre tutulmaz */
-    private const val BAND = 48
 
     /** Bölge [ai] için harita yoksa arka planda çizer. Dokular henüz yüklü değilse sonra yeniden denenir. */
     fun ensure(ai: Int, areas: List<MapArea>, statics: Array<Sprite?>) {
@@ -4556,17 +4551,9 @@ object RegionMap {
         val step = maxOf(x1 - x0, y1 - y0) / side
         val w = ((x1 - x0) / step).toInt().coerceAtLeast(1); val h = ((y1 - y0) / step).toInt().coerceAtLeast(1)
         val px = IntArray(w * h)
-        val band = IntArray(w * BAND)
-        var y = 0
-        while (y < h) {
-            val bh = minOf(BAND, h - y)
-            val ok = synchronized(GameSession.lock) {
-                if (GameSession.handle == 0L) 0 else Native.renderRegion(GameSession.handle, x0, y0 + y * step, step, w, bh, band)
-            }
-            if (ok == 0) return null
-            System.arraycopy(band, 0, px, y * w, w * bh)
-            y += bh
-        }
+        val land = synchronized(GameSession.lock) { if (GameSession.handle == 0L) 0L else Native.land(GameSession.handle) }
+        if (land == 0L) return null
+        try { Native.renderLand(land, x0, y0, step, w, h, px) } finally { Native.landFree(land) }
         val ground = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
         // nesneler: oyundaki görselleriyle, y'ye göre sıralı (öndeki arkadakini örter)
         val buf = FloatArray(MAX_STATICS * 4)

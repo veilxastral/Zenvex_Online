@@ -585,3 +585,19 @@ pub fn place(w: &mut World) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Dört köprü de dünyanın son hâlinde yerinde durur ve üstünden yürünür
+    #[test]
+    fn bridges_stand_over_the_water() {
+        let w = World::generate(20_261_017);
+        for &(x, y, hw, hh) in BRIDGES {
+            let name = if hw > hh { "bridge_across" } else { "bridge_along" };
+            assert!(w.statics.iter().any(|s| s.sprite == crate::world::sprite(name) && (s.x - x * TILE).hyp(s.y - y * TILE) < 1.0), "{x} {y}");
+            assert!(w.water(x * TILE, y * TILE) > 0.0, "köprünün altı kuru: {x} {y}");
+        }
+    }
+}

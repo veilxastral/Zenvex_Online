@@ -560,8 +560,10 @@ object Native {
     external fun lake(h: Long, index: Int, w: Int, hh: Int, depth: IntArray, bounds: FloatArray): Int
     external fun renderChunk(h: Long, x0: Float, y0: Float, size: Int, out: IntArray): Int
     external fun minimap(h: Long, n: Int, out: IntArray)
-    /** V15 gerçek harita: bölge zemini küçük ölçekte (0: dokular hazır değil) */
-    external fun renderRegion(h: Long, x0: Float, y0: Float, step: Float, w: Int, hh: Int, out: IntArray): Int
+    /** Zeminin kopyası: oyun kilidiyle alınır (0: dokular hazır değil), kilitsiz çizilir, işi biten [landFree] der */
+    external fun land(h: Long): Long
+    external fun landFree(land: Long)
+    external fun renderLand(land: Long, x0: Float, y0: Float, step: Float, w: Int, hh: Int, out: IntArray)
     /** V15 gerçek harita: dikdörtgendeki sabit nesneler [sprite, x, y, tür] × n */
     external fun regionStatics(h: Long, x0: Float, y0: Float, x1: Float, y1: Float, out: FloatArray): Int
     external fun setRemotes(h: Long, data: FloatArray, count: Int)

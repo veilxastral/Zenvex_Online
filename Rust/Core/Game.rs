@@ -587,7 +587,7 @@ pub struct Game {
     pub titan_dead: bool,
     /// "seviyene uygun zombi avla" uyarısının son gösterildiği an (dakikada en çok bir kez)
     pub xp_warn_t: f32,
-    pub textures: Textures,
+    pub textures: std::sync::Arc<Textures>,
     pub rng: Rng,
     pub scratch: Vec<u32>,
     /// zombi itme ızgarası (her karede yeniden kurulur, bellek yeniden kullanılır): hücre başlangıçları ve sıralı zombi dizinleri
@@ -787,7 +787,7 @@ impl Game {
             busy: false,
             sky: crate::nature::sky(day_index as f64 * 86_400.0, crate::areas::FOREST),
             boss_t: 5.0,
-            textures: Textures::default(),
+            textures: Default::default(),
             rng: Rng::new(seed ^ 0x5EED),
             scratch: Vec::new(),
             zlod_frame: 0,

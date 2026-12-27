@@ -456,7 +456,7 @@ private fun MapLegend(marks: List<MapMark>, open: Boolean, t: Float, modifier: M
     Column(modifier.width(224.dp).metalFrame().padding(horizontal = 14.dp, vertical = 10.dp)) {
         Row(Modifier.fillMaxWidth().clickable { toggle() }, verticalAlignment = Alignment.CenterVertically) {
             Icon("map", 16.dp, Px.Clan); Spacer(Modifier.width(6.dp))
-            PT("Lejant", 14.sp, Px.Clan, Modifier.weight(1f))
+            PT("Haritadaki İşaretler", 14.sp, Px.Clan, Modifier.weight(1f))
             PT(if (open) "▾" else "▸", 14.sp, Px.Sub)
         }
         AnimatedVisibility(open) {

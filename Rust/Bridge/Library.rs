@@ -261,8 +261,9 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_setTextures<'l>(
             return;
         }
         let per = size * size;
-        g.textures.size = size;
-        g.textures.tex = all
+        let tex = std::sync::Arc::make_mut(&mut g.textures);
+        tex.size = size;
+        tex.tex = all
             .chunks(per)
             .filter(|c| c.len() == per)
             .map(|c| c.iter().map(|&p| p as u32).collect())
@@ -293,16 +294,17 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_setRegionTextures<'l>(
             return;
         }
         let base = zenvex_core::world::ground::BASE_COUNT;
-        g.textures.tex.truncate(base);
+        let tex = std::sync::Arc::make_mut(&mut g.textures);
+        tex.tex.truncate(base);
         let per = size * size;
         for c in all.chunks(per).take(4) {
-            g.textures.tex.push(if c.len() == per {
+            tex.tex.push(if c.len() == per {
                 c.iter().map(|&p| p as u32).collect()
             } else {
                 Vec::new()
             });
         }
-        g.textures.area = if area >= 0 { Some(area as usize) } else { None };
+        tex.area = if area >= 0 { Some(area as usize) } else { None };
     })
 }
 
@@ -530,40 +532,44 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_netApply<'l>(
     })
 }
 
-/// V15 gerçek harita: bölgenin zemini oyunun kendi dokularıyla küçük ölçekte (`w`x`hh`, piksel başına `step` dünya pikseli).
-/// Bölge dokuları yüklü değilse 0 döner (çağıran sonra yeniden dener).
+/// Zeminin kopyası ([zenvex_core::ground::Land]): oyun kilidiyle alınır, sonra kilitsiz çizilir. Dokular hazır değilse 0.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_zenvex_online_game_Native_renderRegion<'l>(
+pub extern "system" fn Java_com_zenvex_online_game_Native_land<'l>(env: EnvUnowned<'l>, _c: JClass<'l>, h: jlong) -> jlong {
+    call(env, |_| game(h).and_then(|g| zenvex_core::ground::Land::of(&g.world, &g.textures)).map_or(0, |l| Box::into_raw(Box::new(l)) as jlong))
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_landFree<'l>(env: EnvUnowned<'l>, _c: JClass<'l>, land: jlong) {
+    call(env, |_| {
+        if land != 0 {
+            // SAFETY: tutamaç `land` ile oluşturuldu; onu alan iş parçacığı bir kez bırakır.
+            drop(unsafe { Box::from_raw(land as *mut zenvex_core::ground::Land) });
+        }
+    })
+}
+
+/// Kopyadan zemin çizer: `w`x`hh`, piksel başına `step` dünya pikseli (1: oyun, büyüğü: harita)
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_renderLand<'l>(
     env: EnvUnowned<'l>,
     _c: JClass<'l>,
-    h: jlong,
+    land: jlong,
     x0: jfloat,
     y0: jfloat,
     step: jfloat,
     w: jint,
     hh: jint,
     out: JIntArray<'l>,
-) -> jint {
+) {
     call(env, |env| {
-        let Some(g) = game(h) else { return 0 };
-        if !g.textures.ready() {
-            return 0;
-        }
+        // SAFETY: tutamaç `land` ile oluşturuldu ve yalnız onu alan iş parçacığı kullanır.
+        let Some(land) = (unsafe { (land as *const zenvex_core::ground::Land).as_ref() }) else { return };
         let (w, hh) = (w.max(1) as usize, hh.max(1) as usize);
         let mut buf = vec![0u32; w * hh];
-        zenvex_core::ground::render_scaled(
-            &g.world,
-            &g.textures,
-            x0,
-            y0,
-            step.max(0.1),
-            w,
-            hh,
-            &mut buf,
-        );
-        let ints: Vec<i32> = buf.iter().map(|&p| p as i32).collect();
-        let _ = out.set_region(env, 0, &ints);
-        1
+        land.render(x0, y0, step.max(0.1), w, hh, &mut buf);
+        // SAFETY: u32 ve i32 aynı boyut ve hizalamaya sahip.
+        let ints: &[i32] = unsafe { std::slice::from_raw_parts(buf.as_ptr() as *const i32, buf.len()) };
+        let _ = out.set_region(env, 0, ints);
     })
 }
 

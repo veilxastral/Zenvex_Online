@@ -726,6 +726,26 @@ impl World {
         (x, y)
     }
 
+    /// Yalnız zemin: karolar, bölgeler ve mevsim boyası (nesnesiz)
+    pub fn bare(&self) -> World {
+        World {
+            seed: self.seed,
+            ground: self.ground.clone(),
+            zones: self.zones.clone(),
+            statics: Vec::new(),
+            camp_from: None,
+            grid: Vec::new(),
+            cstart: Vec::new(),
+            citems: Vec::new(),
+            vehicle_spawns: Vec::new(),
+            merchants: Vec::new(),
+            benches: Vec::new(),
+            snipers: Vec::new(),
+            frozen: self.frozen,
+            look: self.look,
+        }
+    }
+
     /// Yakında yanan ateş var mı
     pub fn fire_near(&self, x: f32, y: f32, r: f32) -> bool {
         let mut near = Vec::new();
@@ -740,7 +760,8 @@ impl World {
     fn place_lakes(&mut self) {
         let mut statics = std::mem::take(&mut self.statics);
         let (hx, hy) = self.angler_camp();
-        statics.retain(|s| (s.x - hx).hyp(s.y - hy) > 4.2 * TILE && self.water(s.x, s.y) < -if matches!(s.kind, Kind::Deco) { 14.0 } else { 40.0 });
+        // akarsuyun kıyısını Region.rs kendisi dizer (köprüler suyun üstündedir)
+        statics.retain(|s| (s.x - hx).hyp(s.y - hy) > 4.2 * TILE && self.pool(s.x, s.y) < -if matches!(s.kind, Kind::Deco) { 14.0 } else { 40.0 });
         self.statics = statics;
         let mut rng = Rng::new(self.seed ^ 0x6A4E_0001);
         for (area, l) in LAKES.iter().enumerate() {
@@ -2523,13 +2544,29 @@ pub mod terrain {
     use crate::rng::value_noise;
     use crate::world::{ground, World, Zone, MAP_PX, MAP_TILES, TILE};
 
-    #[derive(Default)]
+    #[derive(Default, Clone)]
     pub struct Textures {
         pub size: usize,
         /// her malzeme için ARGB pikseller (size*size); 14-17 bulunulan bölgenin dokuları (yoksa ortak dokuya düşer)
         pub tex: Vec<Vec<u32>>,
         /// bölge dokularının ait olduğu bölge (areas::AREAS indeksi); dışında kalan yer "boşluk" dokusuyla çizilir
         pub area: Option<usize>,
+    }
+
+    /// Zeminin çizimine yeten kopya: işçi iş parçacığı oyunun kilidini beklemeden çizer
+    pub struct Land {
+        world: World,
+        tex: std::sync::Arc<Textures>,
+    }
+
+    impl Land {
+        /// Dokular hazır değilse boş döner
+        pub fn of(world: &World, tex: &std::sync::Arc<Textures>) -> Option<Land> {
+            tex.ready().then(|| Land { world: world.bare(), tex: tex.clone() })
+        }
+        pub fn render(&self, x0: f32, y0: f32, step: f32, w: usize, h: usize, out: &mut [u32]) {
+            render_scaled(&self.world, &self.tex, x0, y0, step, w, h, out);
+        }
     }
 
     impl Textures {
