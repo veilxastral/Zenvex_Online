@@ -547,7 +547,7 @@ private fun LayoutEditor(close: () -> Unit) {
     val stick = picked == "move" || picked == "attack"
     Box(Modifier.fillMaxSize().background(Color(0x66000000))) {
         for ((id, name) in LAYOUT_PARTS) androidx.compose.runtime.key(id) {
-            val r = HudLayout.parts[id] ?: return@key
+            HudLayout.parts[id]?.let { r ->
             val on = id == picked
             Box(Modifier.offset { androidx.compose.ui.unit.IntOffset(r[0].roundToInt(), r[1].roundToInt()) }
                 .size(with(dn) { (r[2] - r[0]).toDp() }, with(dn) { (r[3] - r[1]).toDp() })
@@ -569,6 +569,7 @@ private fun LayoutEditor(close: () -> Unit) {
                     }
                 }, contentAlignment = Alignment.TopStart) {
                 PT(name, 12.sp, if (on) Px.Clan else Px.Text, Modifier.background(Color(0xCC14130F)).padding(horizontal = 5.dp, vertical = 1.dp))
+            }
             }
         }
         PxPanel(Modifier.align(Alignment.Center).width(300.dp), pad = 12.dp) {
