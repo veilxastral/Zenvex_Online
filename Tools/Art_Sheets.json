@@ -1,0 +1,3907 @@
+{
+ "intro": "# Görsel istemleri\n\n**{sheets} istem, {cells} çizim.** Hepsi aynı elden çıkmış gibi dursun diye her istem aynı stil satırını taşır.\n\n## Nasıl yapılır\n\n1. [Örnek resmi](Pictures/Style_Reference.png) indir. Oyunun kendi çizimlerinden; piksel boyu, renk ve kenar kalınlığı oradan alınır.\n2. Görsel aracında **her istemle birlikte bu resmi de ekle**. Aynı piksel boyunu tutturan şey bu.\n3. İstemi kutunun sağındaki düğmeyle kopyala. En büyük boyu seç, kare olsun (yan yana dizilenlerde yatay olabilir).\n4. Çıkan resmi sayfanın adıyla (örneğin `Icons_Main`) buraya gönder. Bir sayfada birden çok çizim var; ben ayırırım.\n\nBen gelen her çizimi keser, zeminini siler, aynı piksel ızgarasına ve aynı kenar çizgisine indirir, oyuna koyarım. Böylece biri iri, biri ince\npikselli kalmaz. Yazı çıkarsa ya da çizim sayısı eksikse o sayfayı yeniden ürettir.\n\n**Neden yeniden:** ölçtüm, haritadaki çizimlerde bir pikselin boyu 0,2 ile 4 arasında değişiyor; yani en iri pikselli çizim en incesinden neredeyse 20 kat kaba.",
+ "parts": [
+  {
+   "title": "Arayüz simgeleri",
+   "about": "Şu an 24 piksellik küçük simgeler, kodla çizilen düz çizgiler ve parlak büyük resimler yan yana duruyor. Bunlar gelince hepsi tek elden çıkmış olur.",
+   "sheets": [
+    {
+     "name": "Icons_Main",
+     "title": "Ana menü",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size",
+     "cells": [
+      [
+       "ui/Icon_Hero",
+       "Kahraman",
+       "a hooded survivor head and shoulders"
+      ],
+      [
+       "ui/Icon_Bag",
+       "Çanta",
+       "a stuffed brown leather backpack with a bedroll"
+      ],
+      [
+       "ui/Icon_Quest",
+       "Görevler",
+       "an unrolled parchment scroll with a red wax seal"
+      ],
+      [
+       "ui/Icon_Skill",
+       "Yetenekler",
+       "a glowing golden tree with three round buds"
+      ],
+      [
+       "ui/Icon_Pass",
+       "Sezon",
+       "a golden season ticket with a small crown"
+      ],
+      [
+       "ui/Icon_Camp",
+       "Kamp",
+       "a burning campfire in a ring of stones"
+      ],
+      [
+       "ui/Icon_Shop",
+       "Mağaza",
+       "a wooden market stall with a striped red awning"
+      ],
+      [
+       "ui/Icon_Clan",
+       "Klan",
+       "a steel heater shield with a red banner behind it"
+      ],
+      [
+       "ui/Icon_Map",
+       "Harita",
+       "a folded paper map with a red pin"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Top",
+     "title": "Üst çubuk",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size",
+     "cells": [
+      [
+       "ui/Icon_Coin",
+       "Altın",
+       "a thick gold coin with a star stamped on it"
+      ],
+      [
+       "ui/Icon_Gem",
+       "Elmas",
+       "a cut cyan diamond"
+      ],
+      [
+       "ui/Icon_Mail",
+       "Posta",
+       "a closed cream envelope with a red wax seal"
+      ],
+      [
+       "ui/Icon_Info",
+       "Bilgi",
+       "an open old book with a bookmark"
+      ],
+      [
+       "ui/Icon_Settings",
+       "Ayarlar",
+       "a heavy steel cogwheel"
+      ],
+      [
+       "ui/Icon_Chat",
+       "Sohbet",
+       "a cream speech bubble with three dots"
+      ],
+      [
+       "ui/Icon_People",
+       "Arkadaşlar",
+       "two survivors side by side, head and shoulders"
+      ],
+      [
+       "ui/Icon_Trade",
+       "Takas",
+       "two hands exchanging a small sack"
+      ],
+      [
+       "ui/Icon_Trophy",
+       "Sıralama",
+       "a golden trophy cup"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Fight",
+     "title": "Savaş düğmeleri",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size, bright so it stands out on a dark round button",
+     "cells": [
+      [
+       "ui/Icon_Attack",
+       "Kılıç saldırısı",
+       "a steel sword slashing with a white arc"
+      ],
+      [
+       "ui/Icon_Fist",
+       "Yumruk",
+       "a clenched fist in a wrapped glove"
+      ],
+      [
+       "ui/Icon_Shoot",
+       "Ateş et",
+       "a pistol muzzle with a small flash"
+      ],
+      [
+       "ui/Icon_Roll",
+       "Takla",
+       "a rolling hooded figure curled up with a circular motion arrow"
+      ],
+      [
+       "ui/Icon_Swap",
+       "Silah değiştir",
+       "a crossed sword and pistol"
+      ],
+      [
+       "ui/Icon_Hand",
+       "Topla",
+       "an open hand reaching up"
+      ],
+      [
+       "ui/Icon_Fish",
+       "Balık tut",
+       "a fish on a hook"
+      ],
+      [
+       "ui/Icon_Drive",
+       "Araca bin",
+       "a black steering wheel"
+      ],
+      [
+       "ui/Icon_Leave",
+       "Araçtan in",
+       "an open car door"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Work",
+     "title": "İşler",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size",
+     "cells": [
+      [
+       "ui/Icon_Craft",
+       "Üretim",
+       "a hammer crossed with a wrench"
+      ],
+      [
+       "ui/Icon_Repair",
+       "Onarım",
+       "an anvil with orange sparks"
+      ],
+      [
+       "ui/Icon_Crate",
+       "Sandık",
+       "a closed wooden crate with iron bands"
+      ],
+      [
+       "ui/Icon_Gift",
+       "Hediye",
+       "a gift box with a red ribbon"
+      ],
+      [
+       "ui/Icon_Calendar",
+       "Etkinlik",
+       "a wall calendar with a red cross mark"
+      ],
+      [
+       "ui/Icon_Clock",
+       "Süre",
+       "a round brass clock"
+      ],
+      [
+       "ui/Icon_Radio",
+       "Telsiz",
+       "a handheld military radio with an antenna"
+      ],
+      [
+       "ui/Icon_Story",
+       "Hikâye defteri",
+       "a worn leather journal with a strap"
+      ],
+      [
+       "ui/Icon_Wardrobe",
+       "Görünüm",
+       "a dark cloak on a wooden hanger"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_State",
+     "title": "Durumlar",
+     "rows": 3,
+     "columns": 3,
+     "back": "green",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size",
+     "cells": [
+      [
+       "ui/Icon_Heart",
+       "Can",
+       "a deep red heart"
+      ],
+      [
+       "ui/Icon_Stamina",
+       "Dayanıklılık",
+       "a yellow lightning bolt"
+      ],
+      [
+       "ui/Icon_Shield",
+       "Savunma",
+       "a round steel shield"
+      ],
+      [
+       "ui/Icon_Damage",
+       "Hasar",
+       "a red crossed pair of blades"
+      ],
+      [
+       "ui/Icon_Skull",
+       "Öldürme",
+       "a cracked white skull"
+      ],
+      [
+       "ui/Icon_Flame",
+       "Kor",
+       "an orange flame"
+      ],
+      [
+       "ui/Icon_Poison",
+       "Zehir",
+       "a bubbling purple poison drop"
+      ],
+      [
+       "ui/Icon_Level",
+       "Seviye",
+       "a golden five-pointed star"
+      ],
+      [
+       "ui/Icon_Crown",
+       "Unvan",
+       "a golden crown with red stones"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Settings",
+     "title": "Ayar başlıkları",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size",
+     "cells": [
+      [
+       "ui/Icon_Graphics",
+       "Görüntü",
+       "a small painted landscape in a frame"
+      ],
+      [
+       "ui/Icon_Controls",
+       "Kontroller",
+       "a game controller"
+      ],
+      [
+       "ui/Icon_Sound",
+       "Ses",
+       "a loudspeaker with two sound waves"
+      ],
+      [
+       "ui/Icon_Bell",
+       "Bildirimler",
+       "a brass bell"
+      ],
+      [
+       "ui/Icon_Globe",
+       "Dil",
+       "a small globe on a stand"
+      ],
+      [
+       "ui/Icon_Law",
+       "Yasal",
+       "a paper with a stamp and a quill"
+      ],
+      [
+       "ui/Icon_Speed",
+       "Performans",
+       "a round speed gauge with a red needle"
+      ],
+      [
+       "ui/Icon_Comfort",
+       "Rahatlık",
+       "a steaming tin mug"
+      ],
+      [
+       "ui/Icon_Wings",
+       "Kanatlar",
+       "a pair of spread feathered wings"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Sign_1",
+     "title": "Küçük işaretler 1",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "flat interface sign in ivory color #EFE6CF with one darker shade #B9AB8A, thick simple shape, no other colors",
+     "cells": [
+      [
+       "ui/Sign_Back",
+       "Geri",
+       "a thick arrow pointing left"
+      ],
+      [
+       "ui/Sign_Next",
+       "İleri",
+       "a thick arrow pointing right"
+      ],
+      [
+       "ui/Sign_Close",
+       "Kapat",
+       "a thick X cross"
+      ],
+      [
+       "ui/Sign_Check",
+       "Tamam",
+       "a thick check mark"
+      ],
+      [
+       "ui/Sign_Plus",
+       "Artı",
+       "a thick plus"
+      ],
+      [
+       "ui/Sign_Minus",
+       "Eksi",
+       "a thick minus bar"
+      ],
+      [
+       "ui/Sign_Menu",
+       "Menü",
+       "three thick horizontal bars"
+      ],
+      [
+       "ui/Sign_Refresh",
+       "Yenile",
+       "a circular arrow"
+      ],
+      [
+       "ui/Sign_Search",
+       "Ara",
+       "a magnifying glass"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Sign_2",
+     "title": "Küçük işaretler 2",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "flat interface sign in ivory color #EFE6CF with one darker shade #B9AB8A, thick simple shape, no other colors",
+     "cells": [
+      [
+       "ui/Sign_Lock",
+       "Kilit",
+       "a closed padlock"
+      ],
+      [
+       "ui/Sign_Alert",
+       "Uyarı",
+       "a triangle with an exclamation mark"
+      ],
+      [
+       "ui/Sign_Eye",
+       "Göster",
+       "an open eye"
+      ],
+      [
+       "ui/Sign_Trash",
+       "Sil",
+       "a trash can with a lid"
+      ],
+      [
+       "ui/Sign_Play",
+       "Oyna",
+       "a triangle pointing right"
+      ],
+      [
+       "ui/Sign_Exit",
+       "Çık",
+       "a door with an arrow going out"
+      ],
+      [
+       "ui/Sign_Pin",
+       "Yer",
+       "a map pin"
+      ],
+      [
+       "ui/Sign_Edit",
+       "Düzenle",
+       "a pencil"
+      ],
+      [
+       "ui/Sign_Star",
+       "Yıldız",
+       "a five-pointed star"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Bag",
+     "title": "Çanta sekmeleri",
+     "rows": 3,
+     "columns": 3,
+     "back": "green",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size",
+     "cells": [
+      [
+       "ui/Tab_Weapon",
+       "Silah",
+       "a crossed sword and axe"
+      ],
+      [
+       "ui/Tab_Gear",
+       "Zırh",
+       "an olive tactical vest"
+      ],
+      [
+       "ui/Tab_Jewel",
+       "Takı",
+       "a golden ring with an amber stone"
+      ],
+      [
+       "ui/Tab_Heal",
+       "İlk yardım",
+       "a white bandage roll with a red cross"
+      ],
+      [
+       "ui/Tab_Potion",
+       "İksir",
+       "a round flask of purple potion"
+      ],
+      [
+       "ui/Tab_Material",
+       "Malzeme",
+       "two planks and a cogwheel"
+      ],
+      [
+       "ui/Tab_Vehicle",
+       "Araç",
+       "a car tire with a wrench"
+      ],
+      [
+       "ui/Tab_Base",
+       "Üs",
+       "a small stone tower with a flag"
+      ],
+      [
+       "ui/Tab_Fish",
+       "Balık",
+       "a silver fish"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Slot",
+     "title": "Boş ekipman yuvaları",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "dark flat silhouette in one color #4A473F with one lighter edge #6B675B, no other colors, looks like an empty equipment slot",
+     "cells": [
+      [
+       "ui/Slot_Helmet",
+       "Kask",
+       "a helmet"
+      ],
+      [
+       "ui/Slot_Jacket",
+       "Ceket",
+       "a jacket"
+      ],
+      [
+       "ui/Slot_Pants",
+       "Pantolon",
+       "cargo pants"
+      ],
+      [
+       "ui/Slot_Boots",
+       "Bot",
+       "a pair of boots"
+      ],
+      [
+       "ui/Slot_Necklace",
+       "Kolye",
+       "a necklace with a fang"
+      ],
+      [
+       "ui/Slot_Ring",
+       "Yüzük",
+       "a ring"
+      ],
+      [
+       "ui/Slot_Bag",
+       "Çanta",
+       "a backpack"
+      ],
+      [
+       "ui/Slot_Weapon",
+       "Silah",
+       "a sword"
+      ],
+      [
+       "ui/Slot_Vehicle",
+       "Araç",
+       "a motorcycle"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Map",
+     "title": "Harita işaretleri",
+     "rows": 3,
+     "columns": 3,
+     "back": "green",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size, round badge with a dark steel rim, picture inside the badge",
+     "cells": [
+      [
+       "ui/Map_Clan",
+       "Klan üssü",
+       "a white shield on a blue badge"
+      ],
+      [
+       "ui/Map_Government",
+       "Devlet üssü",
+       "a white star on an olive badge"
+      ],
+      [
+       "ui/Map_War",
+       "Savaş",
+       "crossed swords on a red badge"
+      ],
+      [
+       "ui/Map_Unknown",
+       "Bilinmeyen",
+       "a dark cloud on a grey badge"
+      ],
+      [
+       "ui/Map_Quest",
+       "Görev",
+       "a yellow exclamation mark on a brown badge"
+      ],
+      [
+       "ui/Map_Boss",
+       "Patron",
+       "a horned skull on a black and red badge"
+      ],
+      [
+       "ui/Map_Trader",
+       "Tüccar",
+       "a sack of coins on an amber badge"
+      ],
+      [
+       "ui/Map_Lake",
+       "Balık yeri",
+       "a fish on a teal badge"
+      ],
+      [
+       "ui/Map_Home",
+       "Üssün",
+       "a small house on a green badge"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Board",
+     "title": "Sıralama dalları",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size",
+     "cells": [
+      [
+       "ui/Leaderboard_Kills",
+       "Öldürme",
+       "a white skull in a red crosshair"
+      ],
+      [
+       "ui/Leaderboard_Bases",
+       "Fetih",
+       "a stone castle with a blue flag"
+      ],
+      [
+       "ui/Leaderboard_Clan",
+       "Klan",
+       "a red and gold clan shield"
+      ],
+      [
+       "ui/Leaderboard_Crafted",
+       "Üretim",
+       "a hammer on a wooden block"
+      ],
+      [
+       "ui/Leaderboard_Dog",
+       "Köpek",
+       "a brown paw with a gold star"
+      ],
+      [
+       "ui/Leaderboard_Player_Fight",
+       "Düello",
+       "a red dagger with a drop of blood"
+      ],
+      [
+       "ui/Leaderboard_Soldiers",
+       "Asker",
+       "an olive steel helmet"
+      ],
+      [
+       "ui/Leaderboard_Time",
+       "Süre",
+       "a wooden hourglass with blue sand"
+      ],
+      [
+       "ui/Leaderboard_Titan",
+       "Titan",
+       "a horned titan skull"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Season",
+     "title": "Görev ve sezon",
+     "rows": 3,
+     "columns": 3,
+     "back": "green",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size",
+     "cells": [
+      [
+       "ui/Quest_Daily",
+       "Günlük",
+       "a small sun over a scroll"
+      ],
+      [
+       "ui/Quest_Weekly",
+       "Haftalık",
+       "a wall calendar with red marks"
+      ],
+      [
+       "ui/Quest_Season",
+       "Sezonluk",
+       "a crimson banner with a crown"
+      ],
+      [
+       "ui/Medal_1",
+       "Birinci",
+       "a gold medal with a red ribbon"
+      ],
+      [
+       "ui/Medal_2",
+       "İkinci",
+       "a silver medal with a blue ribbon"
+      ],
+      [
+       "ui/Medal_3",
+       "Üçüncü",
+       "a bronze medal with a brown ribbon"
+      ],
+      [
+       "ui/Pass_Lock",
+       "Kilitli ödül",
+       "an old iron padlock"
+      ],
+      [
+       "ui/Pass_Check",
+       "Alınan ödül",
+       "a red wax stamp with a check mark"
+      ],
+      [
+       "ui/Pass_Node",
+       "Kademe",
+       "a round gold node with a red gem"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Skill_1",
+     "title": "Yetenek ağacı 1",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size, red, orange and yellow colors",
+     "cells": [
+      [
+       "ui/Skill_MeleeFlat",
+       "Yakın dövüş gücü",
+       "a clenched armored fist"
+      ],
+      [
+       "ui/Skill_FistPct",
+       "Yumruk hasarı",
+       "two boxing hands with impact lines"
+      ],
+      [
+       "ui/Skill_DmgPct",
+       "Hasar",
+       "two crossed swords"
+      ],
+      [
+       "ui/Skill_Crit",
+       "Kritik şansı",
+       "a jagged yellow lightning strike"
+      ],
+      [
+       "ui/Skill_CritDmg",
+       "Kritik hasarı",
+       "an eight-pointed burst star"
+      ],
+      [
+       "ui/Skill_Stun",
+       "Sersemletme",
+       "three small stars circling a head"
+      ],
+      [
+       "ui/Skill_BladePct",
+       "Bıçaklı silah",
+       "a curved katana blade"
+      ],
+      [
+       "ui/Skill_Reach",
+       "Menzil",
+       "a long spear with a two-headed arrow"
+      ],
+      [
+       "ui/Skill_AtkSpeed",
+       "Saldırı hızı",
+       "a dagger with speed lines"
+      ],
+      [
+       "ui/Skill_HpFlat",
+       "Can",
+       "a big red heart"
+      ],
+      [
+       "ui/Skill_Regen",
+       "Yenilenme",
+       "a green leaf with a plus shape"
+      ],
+      [
+       "ui/Skill_Lifesteal",
+       "Can çalma",
+       "a fang dripping blood"
+      ]
+     ]
+    },
+    {
+     "name": "Icons_Skill_2",
+     "title": "Yetenek ağacı 2",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size, steel blue, teal and green colors",
+     "cells": [
+      [
+       "ui/Skill_LastBreath",
+       "Son nefes",
+       "a heart with a pale halo"
+      ],
+      [
+       "ui/Skill_DmgTaken",
+       "Dayanma",
+       "a heavy steel shield"
+      ],
+      [
+       "ui/Skill_Reflect",
+       "Yansıtma",
+       "a shield with an arrow bouncing off"
+      ],
+      [
+       "ui/Skill_BlastRes",
+       "Patlama direnci",
+       "a round bomb behind a shield"
+      ],
+      [
+       "ui/Skill_Dodge",
+       "Kaçınma",
+       "a pale ghostly running figure"
+      ],
+      [
+       "ui/Skill_Speed",
+       "Hız",
+       "a leather boot with a small wing"
+      ],
+      [
+       "ui/Skill_RollCd",
+       "Takla bekleme",
+       "two circling arrows around a boot"
+      ],
+      [
+       "ui/Skill_Stamina",
+       "Dayanıklılık",
+       "a pair of lungs with wind lines"
+      ],
+      [
+       "ui/Skill_IFrame",
+       "Takla koruması",
+       "an hourglass inside a bubble"
+      ],
+      [
+       "ui/Skill_Core",
+       "Merkez",
+       "a glowing round core"
+      ],
+      [
+       "ui/Skill_Weapon",
+       "Silah dalı",
+       "a rifle crossed with a sword"
+      ],
+      [
+       "ui/Skill_Locked",
+       "Kapalı düğüm",
+       "a dark stone node with a chain"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Eşyalar",
+   "about": "Bugün eşyaların üçte biri iri pikselli, silahlar 3D görünümlü, takılar ise ince çizimli. 113 eşyanın hepsi aynı elden çıksın diye baştan çizilir.",
+   "sheets": [
+    {
+     "name": "Items_Heal",
+     "title": "İlaç ve yiyecek",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/potion_heal",
+       "Can İksiri",
+       "a round corked flask of crimson liquid"
+      ],
+      [
+       "i/potion_speed",
+       "Hız İksiri",
+       "a slim corked vial of cyan liquid"
+      ],
+      [
+       "i/potion_power",
+       "Güç İksiri",
+       "a squat iron-banded bottle of orange liquid"
+      ],
+      [
+       "i/medkit",
+       "İlk Yardım Kiti",
+       "a red metal case with a white cross"
+      ],
+      [
+       "i/bandage",
+       "Bandaj",
+       "a roll of off-white gauze"
+      ],
+      [
+       "i/antidote",
+       "Panzehir",
+       "a small bottle of golden syrup"
+      ],
+      [
+       "i/food",
+       "Konserve",
+       "an opened tin can of beans"
+      ],
+      [
+       "i/energy",
+       "Enerji İçeceği",
+       "a dented blue drink can with a lightning mark"
+      ],
+      [
+       "i/toxic",
+       "Zehirli Tüp",
+       "a glass tube of glowing green liquid"
+      ]
+     ]
+    },
+    {
+     "name": "Items_Material_1",
+     "title": "Malzeme 1",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/wood",
+       "Odun",
+       "three tied logs"
+      ],
+      [
+       "i/stone",
+       "Taş",
+       "a grey rock"
+      ],
+      [
+       "i/scrap",
+       "Hurda",
+       "a rusty metal sheet"
+      ],
+      [
+       "i/cloth",
+       "Kumaş",
+       "folded grey cloth"
+      ],
+      [
+       "i/leather",
+       "Deri",
+       "a rolled brown hide"
+      ],
+      [
+       "i/rope",
+       "Halat",
+       "a coil of rope"
+      ],
+      [
+       "i/nails",
+       "Çivi",
+       "five iron nails"
+      ],
+      [
+       "i/glue",
+       "Yapıştırıcı",
+       "a yellow glue tube"
+      ],
+      [
+       "i/tape",
+       "Bant",
+       "a roll of silver tape"
+      ]
+     ]
+    },
+    {
+     "name": "Items_Material_2",
+     "title": "Malzeme 2",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/plastic",
+       "Plastik",
+       "broken colored plastic pieces"
+      ],
+      [
+       "i/copper",
+       "Bakır Tel",
+       "a coil of copper wire"
+      ],
+      [
+       "i/electronics",
+       "Elektronik",
+       "a small green circuit with chips"
+      ],
+      [
+       "i/circuit_board",
+       "Askerî Devre Kartı",
+       "a large green military circuit board"
+      ],
+      [
+       "i/battery",
+       "Akü",
+       "a car battery"
+      ],
+      [
+       "i/spring",
+       "Yay",
+       "a steel spring"
+      ],
+      [
+       "i/gear",
+       "Dişli",
+       "a rusty cogwheel"
+      ],
+      [
+       "i/fuel",
+       "Yakıt",
+       "a red fuel can"
+      ],
+      [
+       "i/charcoal",
+       "Kömür",
+       "a lump of black coal"
+      ]
+     ]
+    },
+    {
+     "name": "Items_Region",
+     "title": "Bölge malzemeleri",
+     "rows": 3,
+     "columns": 3,
+     "back": "green",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/resin",
+       "Reçine",
+       "a lump of golden resin"
+      ],
+      [
+       "i/scorched_resin",
+       "Yanık Reçine",
+       "dark burnt resin with ember spots"
+      ],
+      [
+       "i/bog_iron",
+       "Bataklık Demiri",
+       "a clump of reddish bog iron ore"
+      ],
+      [
+       "i/swamp_moss",
+       "Bataklık Yosunu",
+       "a tangle of dark olive moss"
+      ],
+      [
+       "i/scorpion_venom",
+       "Akrep Zehri",
+       "a vial of yellow venom with a stinger inside"
+      ],
+      [
+       "i/dried_hide",
+       "Kurutulmuş Deri",
+       "a stretched dried hide"
+      ],
+      [
+       "i/frozen_fish",
+       "Donmuş Balık",
+       "a fish inside an ice block"
+      ],
+      [
+       "i/ice_shard",
+       "Buz Kristali",
+       "a pale blue ice crystal"
+      ],
+      [
+       "i/dark_crystal",
+       "Karanlık Kristal",
+       "a dark violet crystal"
+      ]
+     ]
+    },
+    {
+     "name": "Items_Loot",
+     "title": "Ganimet",
+     "rows": 3,
+     "columns": 3,
+     "back": "green",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/bone",
+       "Kemik",
+       "a cracked bone"
+      ],
+      [
+       "i/tooth",
+       "Diş",
+       "a yellowed zombie tooth"
+      ],
+      [
+       "i/titan_shard",
+       "Titan Parçası",
+       "black rock with glowing lava cracks"
+      ],
+      [
+       "i/gold_watch",
+       "Altın Saat",
+       "a gold pocket watch"
+      ],
+      [
+       "i/rusty_key",
+       "Paslı Anahtar",
+       "an old rusty key"
+      ],
+      [
+       "i/powder_pouch",
+       "Barut Kesesi",
+       "a small tied powder sack"
+      ],
+      [
+       "i/coin",
+       "Altın",
+       "a pile of gold coins"
+      ],
+      [
+       "i/gem",
+       "Elmas",
+       "a cut cyan diamond"
+      ],
+      [
+       "i/char_card",
+       "Kahraman Kartı",
+       "a dark playing card with a hooded figure and a gold rim"
+      ]
+     ]
+    },
+    {
+     "name": "Weapons_Melee",
+     "title": "Yakın dövüş silahları (elde de bu görünür)",
+     "rows": 6,
+     "columns": 1,
+     "back": "magenta",
+     "view": "weapon lying perfectly horizontal, handle on the left, tip or barrel pointing right, pure side view",
+     "cells": [
+      [
+       "i/w_knife",
+       "Bıçak",
+       "a survival knife"
+      ],
+      [
+       "i/w_bat",
+       "Çivili Sopa",
+       "a wooden bat with nails"
+      ],
+      [
+       "i/w_katana",
+       "Katana",
+       "a katana"
+      ],
+      [
+       "i/w_handaxe",
+       "El Baltası",
+       "a hand axe"
+      ],
+      [
+       "i/w_hatchet",
+       "Savaş Baltası",
+       "a heavy two-handed battle axe"
+      ],
+      [
+       "i/w_effigy",
+       "Kadim Balta",
+       "an ancient stone axe with a teal glowing rune"
+      ]
+     ]
+    },
+    {
+     "name": "Weapons_Guns",
+     "title": "Ateşli silahlar (elde de bu görünür)",
+     "rows": 5,
+     "columns": 1,
+     "back": "magenta",
+     "view": "weapon lying perfectly horizontal, handle on the left, tip or barrel pointing right, pure side view",
+     "cells": [
+      [
+       "i/w_glock",
+       "Tabanca",
+       "a worn pistol"
+      ],
+      [
+       "i/w_uzi",
+       "Hafif Makineli",
+       "a compact submachine gun"
+      ],
+      [
+       "i/w_ak47",
+       "Piyade Tüfeği",
+       "an assault rifle with wooden furniture"
+      ],
+      [
+       "i/w_sniper",
+       "Keskin Nişancı",
+       "a long scoped rifle"
+      ],
+      [
+       "i/w_rpg",
+       "Roketatar",
+       "a shoulder rocket launcher with an olive rocket"
+      ]
+     ]
+    },
+    {
+     "name": "Weapons_Event",
+     "title": "Etkinlik silahları (elde de bu görünür)",
+     "rows": 6,
+     "columns": 1,
+     "back": "green",
+     "view": "weapon lying perfectly horizontal, handle on the left, tip or barrel pointing right, pure side view",
+     "cells": [
+      [
+       "i/ev_base_weapon",
+       "Üs Baltası",
+       "a steel axe with blue runes"
+      ],
+      [
+       "i/ev_blood_weapon",
+       "Kanlı Orak",
+       "a dark scythe with a blood red blade"
+      ],
+      [
+       "i/ev_breath_weapon",
+       "Son Nefes Orağı",
+       "a bone scythe with an icy cyan blade"
+      ],
+      [
+       "i/ev_pack_weapon",
+       "Sürü Pençesi",
+       "a black armored glove with three long claws"
+      ],
+      [
+       "i/ev_scrap_weapon",
+       "Hurda Testere",
+       "a rusty chainsaw"
+      ],
+      [
+       "i/ev_titan_weapon",
+       "Titan Çekici",
+       "a war hammer of black rock with lava cracks"
+      ]
+     ]
+    },
+    {
+     "name": "Tools",
+     "title": "Aletler (elde de bu görünür)",
+     "rows": 4,
+     "columns": 1,
+     "back": "magenta",
+     "view": "tool lying perfectly horizontal, handle on the left, tip or barrel pointing right, pure side view",
+     "cells": [
+      [
+       "i/t_axe_stone",
+       "Taş Balta",
+       "a stone axe tied with cord"
+      ],
+      [
+       "i/t_axe_iron",
+       "Demir Balta",
+       "an iron woodcutting axe"
+      ],
+      [
+       "i/t_pick_stone",
+       "Taş Kazma",
+       "a stone pickaxe tied with cord"
+      ],
+      [
+       "i/t_pick_iron",
+       "Demir Kazma",
+       "an iron pickaxe"
+      ]
+     ]
+    },
+    {
+     "name": "Items_Rings",
+     "title": "Yüzükler",
+     "rows": 3,
+     "columns": 3,
+     "back": "green",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/ring_copper",
+       "Bakır Yüzük",
+       "a copper ring with a tiny bone"
+      ],
+      [
+       "i/ring_hunter",
+       "Avcı Yüzüğü",
+       "a bronze ring with a blue carved face"
+      ],
+      [
+       "i/ring_titan",
+       "Titan Yüzüğü",
+       "a black spiked ring with a dark red eye"
+      ],
+      [
+       "i/ev_base_ring",
+       "Üs Yüzüğü",
+       "a steel ring with a blue square stone"
+      ],
+      [
+       "i/ev_blood_ring",
+       "Kanlı Ay Yüzüğü",
+       "a dark ring with a red moon stone held by claws"
+      ],
+      [
+       "i/ev_breath_ring",
+       "Son Nefes Yüzüğü",
+       "a silver skull ring with cyan glow"
+      ],
+      [
+       "i/ev_pack_ring",
+       "Sürü Yüzüğü",
+       "a black ring shaped like a wolf head"
+      ],
+      [
+       "i/ev_scrap_ring",
+       "Hurda Yüzüğü",
+       "a ring made of a rusty nut and bolt"
+      ],
+      [
+       "i/ev_titan_ring",
+       "Titan Ateşi Yüzüğü",
+       "a cracked lava ring with an orange stone"
+      ]
+     ]
+    },
+    {
+     "name": "Items_Necklaces",
+     "title": "Kolyeler",
+     "rows": 3,
+     "columns": 3,
+     "back": "green",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/neck_amulet",
+       "Muska",
+       "a bronze sun amulet with a blue face"
+      ],
+      [
+       "i/neck_bone",
+       "Kemik Kolye",
+       "a large fang on a leather cord"
+      ],
+      [
+       "i/neck_dark",
+       "Karanlık Kolye",
+       "a black bat-wing pendant with a violet stone"
+      ],
+      [
+       "i/ev_base_neck",
+       "Üs Kolyesi",
+       "a steel shield pendant with a blue stone"
+      ],
+      [
+       "i/ev_blood_neck",
+       "Kanlı Ay Kolyesi",
+       "a red teardrop pendant with claws"
+      ],
+      [
+       "i/ev_breath_neck",
+       "Son Nefes Kolyesi",
+       "a small cyan glowing hourglass pendant"
+      ],
+      [
+       "i/ev_pack_neck",
+       "Sürü Kolyesi",
+       "a wolf fang pendant with violet smoke"
+      ],
+      [
+       "i/ev_scrap_neck",
+       "Hurda Kolyesi",
+       "a saw blade pendant with a yellow light"
+      ],
+      [
+       "i/ev_titan_neck",
+       "Titan Ateşi Kolyesi",
+       "a lava stone pendant on black chains"
+      ]
+     ]
+    },
+    {
+     "name": "Armor_Basic",
+     "title": "Basit takım",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/helm_basic",
+       "Kask",
+       "a taped old bicycle helmet"
+      ],
+      [
+       "i/jacket_basic",
+       "Ceket",
+       "a patched canvas vest"
+      ],
+      [
+       "i/pants_basic",
+       "Pantolon",
+       "patched brown trousers"
+      ],
+      [
+       "i/boots_basic",
+       "Bot",
+       "worn taped leather boots"
+      ]
+     ]
+    },
+    {
+     "name": "Armor_Police",
+     "title": "Polis takımı",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/helm_police",
+       "Kask",
+       "a navy riot helmet with a visor"
+      ],
+      [
+       "i/jacket_police",
+       "Ceket",
+       "a navy armored police vest"
+      ],
+      [
+       "i/pants_police",
+       "Pantolon",
+       "navy pants with knee pads"
+      ],
+      [
+       "i/boots_police",
+       "Bot",
+       "navy combat boots"
+      ]
+     ]
+    },
+    {
+     "name": "Armor_Military",
+     "title": "Askerî takım",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/helm_military",
+       "Kask",
+       "a camouflage army helmet"
+      ],
+      [
+       "i/jacket_military",
+       "Ceket",
+       "an olive army jacket"
+      ],
+      [
+       "i/pants_military",
+       "Pantolon",
+       "olive army trousers"
+      ],
+      [
+       "i/boots_military",
+       "Bot",
+       "olive army boots"
+      ]
+     ]
+    },
+    {
+     "name": "Armor_Titan",
+     "title": "Titan takımı",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/helm_titan",
+       "Kask",
+       "a horned black helmet with lava cracks"
+      ],
+      [
+       "i/jacket_titan",
+       "Ceket",
+       "black bone plate armor with lava cracks"
+      ],
+      [
+       "i/pants_titan",
+       "Pantolon",
+       "black plated trousers with fangs"
+      ],
+      [
+       "i/boots_titan",
+       "Bot",
+       "black horned boots with lava cracks"
+      ]
+     ]
+    },
+    {
+     "name": "Items_Vehicle",
+     "title": "Araç parçaları ve sandıklar",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "i/v_engine",
+       "Motor",
+       "a small steel engine"
+      ],
+      [
+       "i/v_wheel",
+       "Tekerlek",
+       "an off-road wheel"
+      ],
+      [
+       "i/v_frame_moto",
+       "Motosiklet Gövdesi",
+       "a rusty motorcycle frame"
+      ],
+      [
+       "i/v_frame_car",
+       "Araba Gövdesi",
+       "a rusty car chassis"
+      ],
+      [
+       "i/veh_moto",
+       "Motosiklet Anahtarı",
+       "a motorcycle key with a leather tag"
+      ],
+      [
+       "i/veh_car",
+       "Araba Anahtarı",
+       "a black car key with a metal tag"
+      ],
+      [
+       "i/chest_wood",
+       "Ahşap Sandık",
+       "a wooden chest"
+      ],
+      [
+       "i/chest_iron",
+       "Demir Sandık",
+       "an iron-banded chest"
+      ],
+      [
+       "i/chest_military",
+       "Askerî Sandık",
+       "a grey military crate"
+      ],
+      [
+       "i/bag_basic",
+       "Basit Çanta",
+       "a brown backpack"
+      ],
+      [
+       "i/bag_police",
+       "Polis Çantası",
+       "a navy backpack"
+      ],
+      [
+       "i/bag_military",
+       "Askerî Çanta",
+       "an olive backpack"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Harita nesneleri",
+   "about": "Ölçtüm: haritadaki 219 çizimin 78'i yanındakinden iri piksellerle duruyor, en kötüsü beş kat. Aşağıdakiler onların yerine geçer. Öbürleri kalıyor.",
+   "sheets": [
+    {
+     "name": "Waterfall_Rocks",
+     "title": "Büyük şelalenin kayalıkları (akan suyu, sisi ve köpüğü ben canlandırıyorum)",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "huge map object seen from the front and slightly above, wide picture",
+     "cells": [
+      [
+       "s/waterfall",
+       "Şelale",
+       "a tall wide cliff of layered mossy grey rock with a broad dry channel in the middle where a waterfall will run, three rock steps inside the channel, ferns and hanging roots on both sides, a half-circle of wet boulders at the bottom, NO water drawn anywhere, the channel is plain dark wet stone"
+      ]
+     ]
+    },
+    {
+     "name": "Map_Camp",
+     "title": "Kamp eşyaları",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "s/campfire",
+       "Kamp ateşi",
+       "a cooking pot on a tripod over a stone fire ring, logs without flames"
+      ],
+      [
+       "s/workbench",
+       "Tezgâh",
+       "a wooden workbench with tools"
+      ],
+      [
+       "s/quest_board",
+       "Görev panosu",
+       "a wooden notice board with papers"
+      ],
+      [
+       "s/med_station",
+       "İlaç masası",
+       "a small wooden table with medicine bottles"
+      ],
+      [
+       "s/bed",
+       "Yatak",
+       "a camp bed with a striped blanket"
+      ],
+      [
+       "s/stove",
+       "Soba",
+       "a black iron stove with firewood"
+      ],
+      [
+       "s/kennel",
+       "Köpek kulübesi",
+       "a wooden dog house with a tin roof"
+      ],
+      [
+       "s/weapon_rack",
+       "Silah askısı",
+       "a wooden rack with rifles"
+      ],
+      [
+       "s/rain_barrel",
+       "Su fıçısı",
+       "a wooden barrel full of water"
+      ]
+     ]
+    },
+    {
+     "name": "Map_Tents",
+     "title": "Çadırlar",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "s/tent_olive",
+       "Zeytin çadır",
+       "an olive canvas tent with a warm lamp inside"
+      ],
+      [
+       "s/tent_patched",
+       "Yamalı çadır",
+       "a patched brown canvas tent"
+      ],
+      [
+       "s/tent_tarp",
+       "Brandalı depo",
+       "crates under a blue tarp shelter"
+      ],
+      [
+       "s/mil_tent",
+       "Asker çadırı",
+       "a small military tent"
+      ]
+     ]
+    },
+    {
+     "name": "Map_Fence",
+     "title": "Üs çiti",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, facing straight to the viewer",
+     "cells": [
+      [
+       "s/base_gate",
+       "Üs kapısı",
+       "a closed double gate of planks and steel with a padlock"
+      ],
+      [
+       "s/fence_wood",
+       "Tahta çit",
+       "a straight section of sharpened plank fence"
+      ],
+      [
+       "s/barricade",
+       "Barikat",
+       "a barricade of planks and tires"
+      ],
+      [
+       "s/stall",
+       "Pazar tezgâhı",
+       "a market stall with crates and a blue cloth roof"
+      ]
+     ]
+    },
+    {
+     "name": "Map_City",
+     "title": "Şehir sokağı",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "s/bus_stop",
+       "Durak",
+       "a broken glass bus stop with a bench"
+      ],
+      [
+       "s/dumpster",
+       "Çöp konteyneri",
+       "an overfilled green dumpster"
+      ],
+      [
+       "s/street_lamp",
+       "Sokak lambası",
+       "a tall bent street lamp"
+      ],
+      [
+       "s/fuel_pump",
+       "Benzin pompası",
+       "an old rusty fuel pump"
+      ]
+     ]
+    },
+    {
+     "name": "Map_Wrecks",
+     "title": "Araç hurdaları",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "s/burnt_car",
+       "Yanmış araba",
+       "a burnt-out black car wreck"
+      ],
+      [
+       "s/desert_wreck",
+       "Kuma gömülü araba",
+       "a rusty car half buried in sand"
+      ],
+      [
+       "s/jeep_wreck",
+       "Cip hurdası",
+       "a destroyed military jeep"
+      ],
+      [
+       "s/jeep_wreck2",
+       "Ters dönmüş cip",
+       "an overturned burnt jeep"
+      ]
+     ]
+    },
+    {
+     "name": "Map_War",
+     "title": "Cephe",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "s/ammo_stack",
+       "Mühimmat",
+       "stacked olive ammunition crates"
+      ],
+      [
+       "s/sandbag_nest",
+       "Kum torbası yuvası",
+       "a round sandbag nest"
+      ],
+      [
+       "s/radar_dish",
+       "Radar",
+       "a small radar dish on a tripod"
+      ],
+      [
+       "s/deer_skeleton",
+       "Geyik iskeleti",
+       "a deer skeleton on burnt ground"
+      ]
+     ]
+    },
+    {
+     "name": "Map_Desert",
+     "title": "Çöl",
+     "rows": 2,
+     "columns": 3,
+     "back": "green",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "s/cactus",
+       "Kaktüs",
+       "a tall cactus with two arms"
+      ],
+      [
+       "s/road_sign",
+       "Eğik tabela",
+       "a bent rusty road sign without letters"
+      ],
+      [
+       "s/cow_skull",
+       "Sığır kafatası",
+       "a bleached cow skull in sand"
+      ],
+      [
+       "s/cone_pile",
+       "Trafik konileri",
+       "three traffic cones half buried in sand"
+      ],
+      [
+       "s/rock_small1",
+       "Küçük taşlar",
+       "a few flat grey stones"
+      ],
+      [
+       "s/gas_can",
+       "Bidon",
+       "a rusty red jerry can"
+      ]
+     ]
+    },
+    {
+     "name": "Map_Harbor",
+     "title": "Donmuş liman",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "s/frozen_boat",
+       "Buzdaki tekne",
+       "a small fishing boat locked in ice"
+      ],
+      [
+       "s/ice_boulder",
+       "Buz kayası",
+       "a big block of blue ice"
+      ],
+      [
+       "s/anchor_snow",
+       "Çapa",
+       "a rusty anchor covered with snow"
+      ],
+      [
+       "s/snow_barrels",
+       "Karlı fıçılar",
+       "three wooden barrels under snow"
+      ]
+     ]
+    },
+    {
+     "name": "Map_Burnt",
+     "title": "Yanık orman",
+     "rows": 2,
+     "columns": 3,
+     "back": "green",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "s/burnt_tree",
+       "Yanık ağaç",
+       "a tall leafless charred tree"
+      ],
+      [
+       "s/burnt_pine",
+       "Yanık çam",
+       "a tall burnt black pine trunk"
+      ],
+      [
+       "s/burnt_stump",
+       "Yanık kütük",
+       "a charred stump"
+      ],
+      [
+       "s/smolder_log",
+       "Tüten kütük",
+       "a smoldering log with ember cracks"
+      ],
+      [
+       "s/ember_rocks",
+       "Kor taşlar",
+       "black stones with glowing cracks"
+      ],
+      [
+       "s/rock_big2",
+       "Lav kayası",
+       "a big black rock with orange lava veins"
+      ]
+     ]
+    },
+    {
+     "name": "Map_Swamp",
+     "title": "Kara bataklık",
+     "rows": 2,
+     "columns": 3,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "s/moss_tree",
+       "Yosunlu ağaç",
+       "a dead twisted tree with hanging moss"
+      ],
+      [
+       "s/reeds",
+       "Sazlar",
+       "a thick clump of swamp reeds"
+      ],
+      [
+       "s/mushroom_log",
+       "Mantarlı kütük",
+       "a rotten log with red mushrooms"
+      ],
+      [
+       "s/toxic_puddle",
+       "Zehirli su",
+       "a round puddle of glowing green slime"
+      ],
+      [
+       "s/rowboat",
+       "Batık kayık",
+       "a half sunken rowboat"
+      ],
+      [
+       "s/mystery_tree",
+       "Gizem ağacı",
+       "a huge ancient tree with hollow trunk and faint teal light inside"
+      ]
+     ]
+    },
+    {
+     "name": "Map_Plants",
+     "title": "Ot ve çiçekler (rüzgârda ben sallandırıyorum)",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "s/grass0",
+       "Ot 1",
+       "a dense tuft of grass"
+      ],
+      [
+       "s/grass1",
+       "Ot 2",
+       "a wide tuft of grass"
+      ],
+      [
+       "s/grass2",
+       "Ot 3",
+       "a low tuft of grass"
+      ],
+      [
+       "s/grass3",
+       "Ot 4",
+       "a sparse dry tuft of grass"
+      ],
+      [
+       "s/reeds0",
+       "Saz 1",
+       "three cattails"
+      ],
+      [
+       "s/reeds1",
+       "Saz 2",
+       "two short cattails"
+      ],
+      [
+       "s/flower_poppy",
+       "Gelincik",
+       "red poppies"
+      ],
+      [
+       "s/flower_daisy",
+       "Papatya",
+       "white daisies"
+      ],
+      [
+       "s/flower_corn",
+       "Peygamber çiçeği",
+       "blue cornflowers"
+      ],
+      [
+       "s/flower_lavender",
+       "Lavanta",
+       "lavender"
+      ],
+      [
+       "s/mushrooms0",
+       "Mantar 1",
+       "a pair of red mushrooms"
+      ],
+      [
+       "s/mushrooms1",
+       "Mantar 2",
+       "a cluster of small red mushrooms"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Binalar",
+   "about": "Her bina tek görsel. En büyükleri şu an 2-3 kat iri pikselli duruyor.",
+   "sheets": [
+    {
+     "name": "Build_Apartment_1",
+     "title": "Tuğla apartman",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/apartment0",
+       "Tuğla apartman",
+       "a ruined four-storey brown brick apartment block with boarded windows"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Apartment_2",
+     "title": "Balkonlu apartman",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/apartment1",
+       "Balkonlu apartman",
+       "a ruined three-storey cream apartment block with balconies"
+      ]
+     ]
+    },
+    {
+     "name": "Build_House_1",
+     "title": "İki katlı ev",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/house0",
+       "İki katlı ev",
+       "a ruined two-storey wooden house with broken roof tiles and ivy"
+      ]
+     ]
+    },
+    {
+     "name": "Build_House_2",
+     "title": "Bacalı ev",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/house1",
+       "Bacalı ev",
+       "a ruined one-storey wooden house with a brick chimney and boarded windows"
+      ]
+     ]
+    },
+    {
+     "name": "Build_House_3",
+     "title": "Çiftlik evi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/house2",
+       "Çiftlik evi",
+       "a ruined wide farmhouse with a broken fence"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Police",
+     "title": "Karakol",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/police",
+       "Karakol",
+       "an abandoned two-storey police station with a blue stripe, no letters"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Shop_1",
+     "title": "Sarı tenteli dükkân",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/shop0",
+       "Sarı tenteli dükkân",
+       "an abandoned corner shop with a torn yellow awning, blank sign"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Shop_2",
+     "title": "Kırmızı tenteli dükkân",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/shop1",
+       "Kırmızı tenteli dükkân",
+       "an abandoned corner shop with a red and white striped awning, blank sign"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Gas_Station",
+     "title": "Benzin istasyonu",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/gas_station",
+       "Benzin istasyonu",
+       "an abandoned gas station with a rusty canopy and two pumps, blank sign"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Hospital",
+     "title": "Hastane",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/l_city_2",
+       "Hastane",
+       "an abandoned hospital entrance with a red cross and a crashed ambulance"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Hangar",
+     "title": "Hangar",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/hangar",
+       "Hangar",
+       "a rusty corrugated metal hangar with an open door"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Bunker",
+     "title": "Sığınak",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/bunker",
+       "Sığınak",
+       "a concrete military bunker with sandbags and a camouflage net"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Watchtower",
+     "title": "Gözetleme kulesi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/watchtower",
+       "Gözetleme kulesi",
+       "a wooden military watchtower with a searchlight and a ladder"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Tower",
+     "title": "Köhne kule",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/tower",
+       "Köhne kule",
+       "a crooked abandoned wooden watchtower with a broken cabin"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Swamp_Shack",
+     "title": "Bataklık kulübesi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/swamp_shack",
+       "Bataklık kulübesi",
+       "a rotten wooden shack on stilts with hanging moss"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Swamp_House",
+     "title": "Fenerli kulübe",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/l_bswamp_1",
+       "Fenerli kulübe",
+       "a tall leaning swamp house on stilts with one warm window"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Containers",
+     "title": "Liman konteynerleri",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/harbor_containers",
+       "Liman konteynerleri",
+       "stacked shipping containers under snow next to a broken pier"
+      ]
+     ]
+    },
+    {
+     "name": "Build_Helipad",
+     "title": "Helikopter pisti",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, whole building inside the picture",
+     "cells": [
+      [
+       "s/helipad",
+       "Helikopter pisti",
+       "a round dark helicopter landing pad with an orange ring and small lamps, lying flat on the ground, a plain white cross mark in the middle"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Büyük menü parçaları",
+   "about": "Pencere, düğme ve yuva çerçeveleri. Hepsi aynı demirden, aynı köşeden.",
+   "sheets": [
+    {
+     "name": "Panel_Buttons",
+     "title": "Düğmeler",
+     "rows": 4,
+     "columns": 1,
+     "back": "magenta",
+     "view": "wide empty game button plate, flat front view, four times wider than tall, identical shape and size, empty center",
+     "cells": [
+      [
+       "ui/Button_Main",
+       "Ana düğme",
+       "olive green painted steel with worn edges"
+      ],
+      [
+       "ui/Button_Plain",
+       "Sade düğme",
+       "dark grey steel"
+      ],
+      [
+       "ui/Button_Red",
+       "Tehlike düğmesi",
+       "dark red painted steel"
+      ],
+      [
+       "ui/Button_Off",
+       "Kapalı düğme",
+       "dull faded grey steel"
+      ]
+     ]
+    },
+    {
+     "name": "Panel_Slots",
+     "title": "Eşya yuvaları",
+     "rows": 2,
+     "columns": 3,
+     "back": "green",
+     "view": "empty square item slot frame, flat front view, dark empty center, identical shape and size, only the rim color changes",
+     "cells": [
+      [
+       "ui/Slot_Common",
+       "Sıradan",
+       "grey steel rim"
+      ],
+      [
+       "ui/Slot_Good",
+       "İyi",
+       "green enamel rim"
+      ],
+      [
+       "ui/Slot_Rare",
+       "Nadir",
+       "blue enamel rim"
+      ],
+      [
+       "ui/Slot_Epic",
+       "Destansı",
+       "violet enamel rim"
+      ],
+      [
+       "ui/Slot_Legend",
+       "Efsane",
+       "golden rim"
+      ],
+      [
+       "ui/Slot_Locked",
+       "Kilitli",
+       "dark rim with a small chain"
+      ]
+     ]
+    },
+    {
+     "name": "Panel_Windows",
+     "title": "Pencereler",
+     "rows": 2,
+     "columns": 1,
+     "back": "magenta",
+     "view": "wide empty game window panel, flat front view, thin dark steel frame with small rivets in the corners, plain dark empty center",
+     "cells": [
+      [
+       "ui/Frame_Panel",
+       "Pencere",
+       "window frame with a slim title strip on top"
+      ],
+      [
+       "ui/Panel_Card",
+       "Kart",
+       "simpler thin card frame without a title strip"
+      ]
+     ]
+    },
+    {
+     "name": "Panel_Round",
+     "title": "Yuvarlak düğme tabanları",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "empty round game button base, flat front view, identical size, empty dark center",
+     "cells": [
+      [
+       "ui/Round_Attack",
+       "Saldırı",
+       "large dark steel ring with a warm orange inner line"
+      ],
+      [
+       "ui/Round_Skill",
+       "Yetenek",
+       "dark steel ring with a teal inner line"
+      ],
+      [
+       "ui/Round_Use",
+       "Kullan",
+       "dark steel ring with a cream inner line"
+      ],
+      [
+       "ui/Round_Off",
+       "Beklemede",
+       "dull grey ring"
+      ]
+     ]
+    },
+    {
+     "name": "Shop_Goods",
+     "title": "Mağaza",
+     "rows": 3,
+     "columns": 3,
+     "back": "green",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size",
+     "cells": [
+      [
+       "ui/Gems_1",
+       "Elmas 1",
+       "three cyan diamonds"
+      ],
+      [
+       "ui/Gems_2",
+       "Elmas 2",
+       "a small heap of cyan diamonds"
+      ],
+      [
+       "ui/Gems_3",
+       "Elmas 3",
+       "a leather sack full of cyan diamonds"
+      ],
+      [
+       "ui/Gems_4",
+       "Elmas 4",
+       "a wooden crate full of cyan diamonds"
+      ],
+      [
+       "ui/Gems_5",
+       "Elmas 5",
+       "an open chest full of cyan diamonds"
+      ],
+      [
+       "ui/Gems_6",
+       "Elmas 6",
+       "a giant pile of cyan diamonds with a golden chest"
+      ],
+      [
+       "ui/Pack_Start",
+       "Başlangıç paketi",
+       "an olive backpack with coins and a medkit"
+      ],
+      [
+       "ui/Pack_Growth",
+       "Gelişim paketi",
+       "an open green military case with coins and diamonds"
+      ],
+      [
+       "ui/Pack_War",
+       "Savaş paketi",
+       "an open black weapon case with a rifle"
+      ]
+     ]
+    },
+    {
+     "name": "Shop_Cards",
+     "title": "Kart ve biletler",
+     "rows": 3,
+     "columns": 3,
+     "back": "green",
+     "view": "colorful interface icon, single bold object, instantly readable at thumbnail size",
+     "cells": [
+      [
+       "ui/Card_Week",
+       "Haftalık kart",
+       "a silver card with a diamond"
+      ],
+      [
+       "ui/Card_Month",
+       "Aylık kart",
+       "a golden card with a diamond"
+      ],
+      [
+       "ui/Ticket_Premium",
+       "Premium bilet",
+       "a red ticket with a crown"
+      ],
+      [
+       "ui/Ticket_Vip",
+       "Vip bilet",
+       "a violet ticket with a wing"
+      ],
+      [
+       "ui/Crate_Closed",
+       "Kasa kapalı",
+       "a closed black chest with red glowing seams"
+      ],
+      [
+       "ui/Crate_Open",
+       "Kasa açık",
+       "the same black chest open with bright light inside"
+      ],
+      [
+       "ui/Gift_Closed",
+       "Hediye kapalı",
+       "a closed black gift box with a red ribbon"
+      ],
+      [
+       "ui/Gift_Open",
+       "Hediye açık",
+       "the same gift box open with sparks"
+      ],
+      [
+       "ui/Icon_Respawn",
+       "Yeniden doğuş",
+       "a red heart inside a circular green arrow"
+      ]
+     ]
+    },
+    {
+     "name": "Clan_Shields",
+     "title": "Klan kalkanları",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "clan emblem, empty shield center, each one richer than the previous",
+     "cells": [
+      [
+       "ui/Clan_1",
+       "Kademe 1",
+       "plain wooden shield"
+      ],
+      [
+       "ui/Clan_2",
+       "Kademe 2",
+       "wooden shield with crossed nails"
+      ],
+      [
+       "ui/Clan_3",
+       "Kademe 3",
+       "dark iron shield with a small skull"
+      ],
+      [
+       "ui/Clan_4",
+       "Kademe 4",
+       "steel shield with two sabers"
+      ],
+      [
+       "ui/Clan_5",
+       "Kademe 5",
+       "steel shield with crossed swords and a red ribbon"
+      ],
+      [
+       "ui/Clan_6",
+       "Kademe 6",
+       "black shield with bat wings and a red stone"
+      ],
+      [
+       "ui/Clan_7",
+       "Kademe 7",
+       "black shield with bat wings, chains and an ember stone"
+      ],
+      [
+       "ui/Clan_8",
+       "Kademe 8",
+       "golden rimmed black shield with wings and a crown"
+      ],
+      [
+       "ui/Clan_9",
+       "Kademe 9",
+       "golden crowned shield with burning wings"
+      ]
+     ]
+    },
+    {
+     "name": "Frames_Profile",
+     "title": "Profil çerçeveleri",
+     "rows": 2,
+     "columns": 3,
+     "back": "green",
+     "view": "square avatar frame, border only, border about 12 percent thick, empty center in the background color, identical size",
+     "cells": [
+      [
+       "ui/Frame_Iron",
+       "Demir",
+       "riveted grey iron"
+      ],
+      [
+       "ui/Frame_Level_10",
+       "10. seviye",
+       "hammered bronze with two small swords on top"
+      ],
+      [
+       "ui/Frame_Level_25",
+       "25. seviye",
+       "silver with blue stones"
+      ],
+      [
+       "ui/Frame_Level_50",
+       "50. seviye",
+       "gold with red stones and small flames"
+      ],
+      [
+       "ui/Frame_Blood",
+       "Kanlı Ay",
+       "dark red thorns with a red moon on top"
+      ],
+      [
+       "ui/Frame_Season_1",
+       "1. sezon",
+       "black steel with violet and cyan stones"
+      ]
+     ]
+    },
+    {
+     "name": "Frames_Season_1",
+     "title": "Sezon çerçeveleri, Ocak-Haziran",
+     "rows": 2,
+     "columns": 3,
+     "back": "magenta",
+     "view": "square avatar frame, border only, border about 12 percent thick, empty center in the background color, identical size",
+     "cells": [
+      [
+       "ui/Frame_Season_2",
+       "Ocak",
+       "cracked blue glacier ice blocks with frozen chains and icicles hanging from the top edge, pale cyan glow"
+      ],
+      [
+       "ui/Frame_Season_3",
+       "Şubat",
+       "grey wolf fur trim and claw-scratched dark iron, a small wolf skull at the top center, snow on the upper edge"
+      ],
+      [
+       "ui/Frame_Season_4",
+       "Mart",
+       "toxic green vines with small thorny flowers wrapped around rusty pipes, dripping acid drops at the bottom"
+      ],
+      [
+       "ui/Frame_Season_5",
+       "Nisan",
+       "charred black wood with glowing orange ember cracks, a phoenix feather crest at the top center"
+      ],
+      [
+       "ui/Frame_Season_6",
+       "Mayıs",
+       "riveted gunmetal plates with bullet dents and brass cartridges along the sides, a small bomb fin crest at the top"
+      ],
+      [
+       "ui/Frame_Season_7",
+       "Haziran",
+       "sun-bleached sandstone with golden scarab at the top center and wind-blown sand along the edges"
+      ]
+     ]
+    },
+    {
+     "name": "Frames_Season_2",
+     "title": "Sezon çerçeveleri, Temmuz-Aralık",
+     "rows": 2,
+     "columns": 3,
+     "back": "green",
+     "view": "square avatar frame, border only, border about 12 percent thick, empty center in the background color, identical size",
+     "cells": [
+      [
+       "ui/Frame_Season_8",
+       "Temmuz",
+       "black asphalt and red hot chrome exhaust pipes, a flaming wheel crest at the top center"
+      ],
+      [
+       "ui/Frame_Season_9",
+       "Ağustos",
+       "massive cracked stone and bronze bands with titan claw marks, a horned titan skull at the top center"
+      ],
+      [
+       "ui/Frame_Season_10",
+       "Eylül",
+       "welded scrap metal, gears and copper wires, a crown made of rusty nails and bolts at the top center"
+      ],
+      [
+       "ui/Frame_Season_11",
+       "Ekim",
+       "dark purple wood with orange glowing pumpkins and a crossed scythe crest at the top center"
+      ],
+      [
+       "ui/Frame_Season_12",
+       "Kasım",
+       "mossy black bog wood with twisted roots, small teal fireflies and hanging swamp grass"
+      ],
+      [
+       "ui/Frame_Season_13",
+       "Aralık",
+       "midnight blue steel with golden stars, a clock face crest at the top center showing no numbers"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ağaçların dört mevsimi",
+   "about": "Dört ağaç aynı gövdeyle yan yana çizilmeli, yoksa mevsim geçerken ağaç zıplar.",
+   "sheets": [
+    {
+     "name": "Tree_Oak",
+     "title": "Meşe",
+     "rows": 1,
+     "columns": 4,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same tree four times with exactly the same trunk and branches, only the leaves change",
+     "cells": [
+      [
+       "s/oak0_spring",
+       "İlkbahar",
+       "a wide old oak tree with a thick trunk in spring, fresh light green leaves and tiny pale blossoms"
+      ],
+      [
+       "s/oak0",
+       "Yaz",
+       "a wide old oak tree with a thick trunk in summer, dense deep green leaves"
+      ],
+      [
+       "s/oak0_autumn",
+       "Sonbahar",
+       "a wide old oak tree with a thick trunk in autumn, thin orange and red leaves"
+      ],
+      [
+       "s/oak0_winter",
+       "Kış",
+       "a wide old oak tree with a thick trunk in winter, bare branches with snow"
+      ]
+     ]
+    },
+    {
+     "name": "Tree_Oak_Leaning",
+     "title": "Eğik meşe",
+     "rows": 1,
+     "columns": 4,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same tree four times with exactly the same trunk and branches, only the leaves change",
+     "cells": [
+      [
+       "s/oak1_spring",
+       "İlkbahar",
+       "a leaning gnarled oak tree in spring, fresh light green leaves and tiny pale blossoms"
+      ],
+      [
+       "s/oak1",
+       "Yaz",
+       "a leaning gnarled oak tree in summer, dense deep green leaves"
+      ],
+      [
+       "s/oak1_autumn",
+       "Sonbahar",
+       "a leaning gnarled oak tree in autumn, thin orange and red leaves"
+      ],
+      [
+       "s/oak1_winter",
+       "Kış",
+       "a leaning gnarled oak tree in winter, bare branches with snow"
+      ]
+     ]
+    },
+    {
+     "name": "Tree_Oak_Young",
+     "title": "Genç meşe",
+     "rows": 1,
+     "columns": 4,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same tree four times with exactly the same trunk and branches, only the leaves change",
+     "cells": [
+      [
+       "s/oak2_spring",
+       "İlkbahar",
+       "a slim young oak tree in spring, fresh light green leaves and tiny pale blossoms"
+      ],
+      [
+       "s/oak2",
+       "Yaz",
+       "a slim young oak tree in summer, dense deep green leaves"
+      ],
+      [
+       "s/oak2_autumn",
+       "Sonbahar",
+       "a slim young oak tree in autumn, thin orange and red leaves"
+      ],
+      [
+       "s/oak2_winter",
+       "Kış",
+       "a slim young oak tree in winter, bare branches with snow"
+      ]
+     ]
+    },
+    {
+     "name": "Tree_Pine",
+     "title": "Çam",
+     "rows": 1,
+     "columns": 4,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same tree four times with exactly the same trunk and branches, only the leaves change",
+     "cells": [
+      [
+       "s/pine2_spring",
+       "İlkbahar",
+       "a dense pine tree, green in every season with snow only in winter in spring, fresh light green leaves and tiny pale blossoms"
+      ],
+      [
+       "s/pine2",
+       "Yaz",
+       "a dense pine tree, green in every season with snow only in winter in summer, dense deep green leaves"
+      ],
+      [
+       "s/pine2_autumn",
+       "Sonbahar",
+       "a dense pine tree, green in every season with snow only in winter in autumn, thin orange and red leaves"
+      ],
+      [
+       "s/pine2_winter",
+       "Kış",
+       "a dense pine tree, green in every season with snow only in winter in winter, bare branches with snow"
+      ]
+     ]
+    },
+    {
+     "name": "Tree_Pine_Old",
+     "title": "Yaşlı çam",
+     "rows": 1,
+     "columns": 4,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same tree four times with exactly the same trunk and branches, only the leaves change",
+     "cells": [
+      [
+       "s/pine1_spring",
+       "İlkbahar",
+       "a tall thin half-dead pine tree, green in every season with snow only in winter in spring, fresh light green leaves and tiny pale blossoms"
+      ],
+      [
+       "s/pine1",
+       "Yaz",
+       "a tall thin half-dead pine tree, green in every season with snow only in winter in summer, dense deep green leaves"
+      ],
+      [
+       "s/pine1_autumn",
+       "Sonbahar",
+       "a tall thin half-dead pine tree, green in every season with snow only in winter in autumn, thin orange and red leaves"
+      ],
+      [
+       "s/pine1_winter",
+       "Kış",
+       "a tall thin half-dead pine tree, green in every season with snow only in winter in winter, bare branches with snow"
+      ]
+     ]
+    },
+    {
+     "name": "Tree_Birch",
+     "title": "Huş",
+     "rows": 1,
+     "columns": 4,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same tree four times with exactly the same trunk and branches, only the leaves change",
+     "cells": [
+      [
+       "s/birch1_spring",
+       "İlkbahar",
+       "a birch tree with two white trunks in spring, fresh light green leaves and tiny pale blossoms"
+      ],
+      [
+       "s/birch1",
+       "Yaz",
+       "a birch tree with two white trunks in summer, dense deep green leaves"
+      ],
+      [
+       "s/birch1_autumn",
+       "Sonbahar",
+       "a birch tree with two white trunks in autumn, thin orange and red leaves"
+      ],
+      [
+       "s/birch1_winter",
+       "Kış",
+       "a birch tree with two white trunks in winter, bare branches with snow"
+      ]
+     ]
+    },
+    {
+     "name": "Tree_Willow",
+     "title": "Söğüt",
+     "rows": 1,
+     "columns": 4,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same tree four times with exactly the same trunk and branches, only the leaves change",
+     "cells": [
+      [
+       "new/Willow_0",
+       "İlkbahar",
+       "a weeping willow with long hanging branches in spring, pale green"
+      ],
+      [
+       "new/Willow_1",
+       "Yaz",
+       "a weeping willow with long hanging branches in summer, deep green"
+      ],
+      [
+       "new/Willow_2",
+       "Sonbahar",
+       "a weeping willow with long hanging branches in autumn, yellow"
+      ],
+      [
+       "new/Willow_3",
+       "Kış",
+       "a weeping willow with long hanging branches in winter, bare with snow"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Göl ve balıklar",
+   "about": "48 balığın hiçbirinin çizimi yok, şu an kodla çizilen geçici şekiller duruyor.",
+   "sheets": [
+    {
+     "name": "Lake_Things",
+     "title": "Göl kıyısı",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
+     "cells": [
+      [
+       "new/Lake_Pier",
+       "İskele",
+       "an old wooden fishing pier with rope-wrapped posts, a hanging lantern and a bucket of fish"
+      ],
+      [
+       "new/Lake_Cabin",
+       "Balıkçı kulübesi",
+       "a tiny fisherman cabin on stilts with a smoking chimney, nets and dried fish hanging outside, warm light in the window"
+      ],
+      [
+       "new/Lake_Boat",
+       "Kayık",
+       "a small worn wooden rowing boat with two oars"
+      ],
+      [
+       "new/Lake_Plants",
+       "Kıyı bitkileri",
+       "reeds, lily pads with a white flower and wet mossy stones"
+      ]
+     ]
+    },
+    {
+     "name": "Rods",
+     "title": "Oltalar",
+     "rows": 5,
+     "columns": 1,
+     "back": "magenta",
+     "view": "fishing rod lying perfectly horizontal, handle on the left, pure side view",
+     "cells": [
+      [
+       "new/Rod_1",
+       "Dal Olta",
+       "a simple tree branch with a string"
+      ],
+      [
+       "new/Rod_2",
+       "Kamış Olta",
+       "a reed rod with a cloth grip"
+      ],
+      [
+       "new/Rod_3",
+       "Fiber Olta",
+       "a black fiber rod with a reel"
+      ],
+      [
+       "new/Rod_4",
+       "Usta Oltası",
+       "a polished wooden rod with brass rings"
+      ],
+      [
+       "new/Rod_5",
+       "Kök Olta",
+       "a rod grown from glowing teal roots"
+      ]
+     ]
+    },
+    {
+     "name": "Baits",
+     "title": "Yemler",
+     "rows": 2,
+     "columns": 4,
+     "back": "magenta",
+     "view": "game inventory icon, single object, slight three-quarter angle",
+     "cells": [
+      [
+       "new/Bait_1",
+       "Ekmek",
+       "a piece of bread"
+      ],
+      [
+       "new/Bait_2",
+       "Solucan",
+       "a wriggling earthworm"
+      ],
+      [
+       "new/Bait_3",
+       "Mısır",
+       "a yellow corn kernel"
+      ],
+      [
+       "new/Bait_4",
+       "Çekirge",
+       "a green grasshopper"
+      ],
+      [
+       "new/Bait_5",
+       "Et",
+       "a chunk of raw meat"
+      ],
+      [
+       "new/Bait_6",
+       "Kaşık",
+       "a shiny metal spoon lure"
+      ],
+      [
+       "new/Bait_7",
+       "Ateşböceği",
+       "a glowing firefly"
+      ],
+      [
+       "new/Bait_8",
+       "Kök Tozu",
+       "a pinch of glowing teal dust"
+      ]
+     ]
+    },
+    {
+     "name": "Fish_Mirror_Lake",
+     "title": "Ayna Gölü balıkları",
+     "rows": 2,
+     "columns": 3,
+     "back": "magenta",
+     "view": "fish icon, full side view facing right",
+     "cells": [
+      [
+       "new/Fish_Mirror_Lake_1",
+       "Balık 1",
+       "a common silver carp with grey-blue scales"
+      ],
+      [
+       "new/Fish_Mirror_Lake_2",
+       "Balık 2",
+       "a slim olive rudd with bright red fins"
+      ],
+      [
+       "new/Fish_Mirror_Lake_3",
+       "Balık 3",
+       "a dark broad-headed night catfish with long whiskers"
+      ],
+      [
+       "new/Fish_Mirror_Lake_4",
+       "Balık 4",
+       "a golden trout with brown spots"
+      ],
+      [
+       "new/Fish_Mirror_Lake_5",
+       "Balık 5",
+       "a long icy pale-blue pike with frost on its back"
+      ],
+      [
+       "new/Fish_Mirror_Lake_6",
+       "Balık 6",
+       "a glowing pale lavender moon carp with a crescent mark"
+      ]
+     ]
+    },
+    {
+     "name": "Fish_Park_Pond",
+     "title": "Park Göleti balıkları",
+     "rows": 2,
+     "columns": 3,
+     "back": "magenta",
+     "view": "fish icon, full side view facing right",
+     "cells": [
+      [
+       "new/Fish_Park_Pond_1",
+       "Balık 1",
+       "a flat grey concrete-textured goby"
+      ],
+      [
+       "new/Fish_Park_Pond_2",
+       "Balık 2",
+       "a white ornamental koi with orange patches"
+      ],
+      [
+       "new/Fish_Park_Pond_3",
+       "Balık 3",
+       "a grey-blue canal mullet"
+      ],
+      [
+       "new/Fish_Park_Pond_4",
+       "Balık 4",
+       "a tiny neon blue tetra with a hot pink stripe"
+      ],
+      [
+       "new/Fish_Park_Pond_5",
+       "Balık 5",
+       "a sleek dark blue garfish with a harpoon snout"
+      ],
+      [
+       "new/Fish_Park_Pond_6",
+       "Balık 6",
+       "a black subway eel with yellow hazard stripes"
+      ]
+     ]
+    },
+    {
+     "name": "Fish_Ash_Lake",
+     "title": "Kül Gölü balıkları",
+     "rows": 2,
+     "columns": 3,
+     "back": "magenta",
+     "view": "fish icon, full side view facing right",
+     "cells": [
+      [
+       "new/Fish_Ash_Lake_1",
+       "Balık 1",
+       "an ash-grey bass"
+      ],
+      [
+       "new/Fish_Ash_Lake_2",
+       "Balık 2",
+       "a coal-black stubby fish"
+      ],
+      [
+       "new/Fish_Ash_Lake_3",
+       "Balık 3",
+       "a dark fish with a glowing orange ember belly"
+      ],
+      [
+       "new/Fish_Ash_Lake_4",
+       "Balık 4",
+       "a smoky grey stingray"
+      ],
+      [
+       "new/Fish_Ash_Lake_5",
+       "Balık 5",
+       "a dark red moray eel with glowing lava cracks"
+      ],
+      [
+       "new/Fish_Ash_Lake_6",
+       "Balık 6",
+       "a flaming red-orange phoenix trout with feather-like fins"
+      ]
+     ]
+    },
+    {
+     "name": "Fish_Oasis",
+     "title": "Vaha balıkları",
+     "rows": 2,
+     "columns": 3,
+     "back": "magenta",
+     "view": "fish icon, full side view facing right",
+     "cells": [
+      [
+       "new/Fish_Oasis_1",
+       "Balık 1",
+       "a flat sandy sole"
+      ],
+      [
+       "new/Fish_Oasis_2",
+       "Balık 2",
+       "a pale tilapia with golden fins"
+      ],
+      [
+       "new/Fish_Oasis_3",
+       "Balık 3",
+       "a shiny copper-scaled fish"
+      ],
+      [
+       "new/Fish_Oasis_4",
+       "Balık 4",
+       "a spiny brown scorpionfish"
+      ],
+      [
+       "new/Fish_Oasis_5",
+       "Balık 5",
+       "a pink shimmering sea bream"
+      ],
+      [
+       "new/Fish_Oasis_6",
+       "Balık 6",
+       "a large radiant golden sun fish with a crown-like dorsal fin"
+      ]
+     ]
+    },
+    {
+     "name": "Fish_Black_Water",
+     "title": "Kara Su balıkları",
+     "rows": 2,
+     "columns": 3,
+     "back": "magenta",
+     "view": "fish icon, full side view facing right",
+     "cells": [
+      [
+       "new/Fish_Black_Water_1",
+       "Balık 1",
+       "a small brown mudskipper with big eyes on top"
+      ],
+      [
+       "new/Fish_Black_Water_2",
+       "Balık 2",
+       "a mossy green carp"
+      ],
+      [
+       "new/Fish_Black_Water_3",
+       "Balık 3",
+       "a green frog-faced fish"
+      ],
+      [
+       "new/Fish_Black_Water_4",
+       "Balık 4",
+       "a pale grey blade-shaped ribbon fish"
+      ],
+      [
+       "new/Fish_Black_Water_5",
+       "Balık 5",
+       "a purple spiny fish with toxic green spikes"
+      ],
+      [
+       "new/Fish_Black_Water_6",
+       "Balık 6",
+       "a huge dark green swamp dragon fish with red eyes"
+      ]
+     ]
+    },
+    {
+     "name": "Fish_Ice_Cove",
+     "title": "Buz Koyu balıkları",
+     "rows": 2,
+     "columns": 3,
+     "back": "magenta",
+     "view": "fish icon, full side view facing right",
+     "cells": [
+      [
+       "new/Fish_Ice_Cove_1",
+       "Balık 1",
+       "a tiny frosted silver anchovy"
+      ],
+      [
+       "new/Fish_Ice_Cove_2",
+       "Balık 2",
+       "a grey-green polar cod with a chin barbel"
+      ],
+      [
+       "new/Fish_Ice_Cove_3",
+       "Balık 3",
+       "a white snow flounder"
+      ],
+      [
+       "new/Fish_Ice_Cove_4",
+       "Balık 4",
+       "a dark violet anglerfish with a glowing yellow lantern"
+      ],
+      [
+       "new/Fish_Ice_Cove_5",
+       "Balık 5",
+       "a powerful deep-blue tuna with snow markings"
+      ],
+      [
+       "new/Fish_Ice_Cove_6",
+       "Balık 6",
+       "an armored teal sturgeon glowing with violet aurora light"
+      ]
+     ]
+    },
+    {
+     "name": "Fish_Crater_Lake",
+     "title": "Krater Gölü balıkları",
+     "rows": 2,
+     "columns": 3,
+     "back": "magenta",
+     "view": "fish icon, full side view facing right",
+     "cells": [
+      [
+       "new/Fish_Crater_Lake_1",
+       "Balık 1",
+       "an army-green fish with a helmet-shaped head"
+      ],
+      [
+       "new/Fish_Crater_Lake_2",
+       "Balık 2",
+       "a slim brass-colored garfish like a bullet casing"
+      ],
+      [
+       "new/Fish_Crater_Lake_3",
+       "Balık 3",
+       "a muddy brown trench catfish"
+      ],
+      [
+       "new/Fish_Crater_Lake_4",
+       "Balık 4",
+       "a steel-grey torpedo-shaped bass with red tail"
+      ],
+      [
+       "new/Fish_Crater_Lake_5",
+       "Balık 5",
+       "a dark blue catfish crackling with yellow lightning"
+      ],
+      [
+       "new/Fish_Crater_Lake_6",
+       "Balık 6",
+       "a camouflaged green pike with a red eye like a laser sight"
+      ]
+     ]
+    },
+    {
+     "name": "Fish_Camp_Pond",
+     "title": "Kamp Göleti balıkları",
+     "rows": 2,
+     "columns": 3,
+     "back": "magenta",
+     "view": "fish icon, full side view facing right",
+     "cells": [
+      [
+       "new/Fish_Camp_Pond_1",
+       "Balık 1",
+       "a tan garden carp"
+      ],
+      [
+       "new/Fish_Camp_Pond_2",
+       "Balık 2",
+       "a round orange goldfish"
+      ],
+      [
+       "new/Fish_Camp_Pond_3",
+       "Balık 3",
+       "a green perch with pink lily-colored fins"
+      ],
+      [
+       "new/Fish_Camp_Pond_4",
+       "Balık 4",
+       "a blue cichlid with a small glowing yellow forehead light"
+      ],
+      [
+       "new/Fish_Camp_Pond_5",
+       "Balık 5",
+       "an autumn-leaf orange and green trout"
+      ],
+      [
+       "new/Fish_Camp_Pond_6",
+       "Balık 6",
+       "a mysterious teal fish with glowing cyan root patterns and magenta fins"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Kamp binaları",
+   "about": "Her bina üç aşamada büyür. Hurda tahta, branda ve sacdan.",
+   "sheets": [
+    {
+     "name": "Camp_Kitchen",
+     "title": "Mutfak",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
+     "cells": [
+      [
+       "new/Camp_Kitchen_1",
+       "1. aşama",
+       "a camp kitchen with a big pot, only a wooden scaffold and foundation"
+      ],
+      [
+       "new/Camp_Kitchen_2",
+       "2. aşama",
+       "a camp kitchen with a big pot, half built"
+      ],
+      [
+       "new/Camp_Kitchen_3",
+       "3. aşama",
+       "a camp kitchen with a big pot, finished with warm light inside"
+      ]
+     ]
+    },
+    {
+     "name": "Camp_Dock",
+     "title": "Rıhtım",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
+     "cells": [
+      [
+       "new/Camp_Dock_1",
+       "1. aşama",
+       "a small river dock, only a wooden scaffold and foundation"
+      ],
+      [
+       "new/Camp_Dock_2",
+       "2. aşama",
+       "a small river dock, half built"
+      ],
+      [
+       "new/Camp_Dock_3",
+       "3. aşama",
+       "a small river dock, finished with warm light inside"
+      ]
+     ]
+    },
+    {
+     "name": "Camp_Workshop",
+     "title": "Atölye",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
+     "cells": [
+      [
+       "new/Camp_Workshop_1",
+       "1. aşama",
+       "a workshop with a forge, only a wooden scaffold and foundation"
+      ],
+      [
+       "new/Camp_Workshop_2",
+       "2. aşama",
+       "a workshop with a forge, half built"
+      ],
+      [
+       "new/Camp_Workshop_3",
+       "3. aşama",
+       "a workshop with a forge, finished with warm light inside"
+      ]
+     ]
+    },
+    {
+     "name": "Camp_Clinic",
+     "title": "Klinik",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
+     "cells": [
+      [
+       "new/Camp_Clinic_1",
+       "1. aşama",
+       "a field clinic tent with a white cross, only a wooden scaffold and foundation"
+      ],
+      [
+       "new/Camp_Clinic_2",
+       "2. aşama",
+       "a field clinic tent with a white cross, half built"
+      ],
+      [
+       "new/Camp_Clinic_3",
+       "3. aşama",
+       "a field clinic tent with a white cross, finished with warm light inside"
+      ]
+     ]
+    },
+    {
+     "name": "Camp_Kennel",
+     "title": "Köpek Evi",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
+     "cells": [
+      [
+       "new/Camp_Kennel_1",
+       "1. aşama",
+       "a large dog kennel, only a wooden scaffold and foundation"
+      ],
+      [
+       "new/Camp_Kennel_2",
+       "2. aşama",
+       "a large dog kennel, half built"
+      ],
+      [
+       "new/Camp_Kennel_3",
+       "3. aşama",
+       "a large dog kennel, finished with warm light inside"
+      ]
+     ]
+    },
+    {
+     "name": "Camp_Radio",
+     "title": "Telsiz Kulesi",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
+     "cells": [
+      [
+       "new/Camp_Radio_1",
+       "1. aşama",
+       "a radio tower, only a wooden scaffold and foundation"
+      ],
+      [
+       "new/Camp_Radio_2",
+       "2. aşama",
+       "a radio tower, half built"
+      ],
+      [
+       "new/Camp_Radio_3",
+       "3. aşama",
+       "a radio tower, finished with warm light inside"
+      ]
+     ]
+    },
+    {
+     "name": "Camp_Greenhouse",
+     "title": "Sera",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
+     "cells": [
+      [
+       "new/Camp_Greenhouse_1",
+       "1. aşama",
+       "a small glass greenhouse, only a wooden scaffold and foundation"
+      ],
+      [
+       "new/Camp_Greenhouse_2",
+       "2. aşama",
+       "a small glass greenhouse, half built"
+      ],
+      [
+       "new/Camp_Greenhouse_3",
+       "3. aşama",
+       "a small glass greenhouse, finished with warm light inside"
+      ]
+     ]
+    },
+    {
+     "name": "Camp_Tree_House",
+     "title": "Ağaç Ev",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
+     "cells": [
+      [
+       "new/Camp_Tree_House_1",
+       "1. aşama",
+       "a tree house on a thick tree, only a wooden scaffold and foundation"
+      ],
+      [
+       "new/Camp_Tree_House_2",
+       "2. aşama",
+       "a tree house on a thick tree, half built"
+      ],
+      [
+       "new/Camp_Tree_House_3",
+       "3. aşama",
+       "a tree house on a thick tree, finished with warm light inside"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Patronlar",
+   "about": "Önce tek duruş. Beğenince \"same character as the reference image\" ile yürüme, saldırı ve ölüm karelerini ürettiririz.",
+   "sheets": [
+    {
+     "name": "Boss_Whisperer",
+     "title": "Fısıldayan",
+     "rows": 1,
+     "columns": 1,
+     "back": "green",
+     "view": "full body, seen from above at a three-quarter angle",
+     "cells": [
+      [
+       "new/Boss_Whisperer",
+       "Fısıldayan",
+       "a tall thin forest creature made of twisted roots and a deer skull, glowing amber eyes, moss and mushrooms on its shoulders"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Siren",
+     "title": "Sirenci",
+     "rows": 1,
+     "columns": 1,
+     "back": "green",
+     "view": "full body, seen from above at a three-quarter angle",
+     "cells": [
+      [
+       "new/Boss_Siren",
+       "Sirenci",
+       "a bloated female city zombie fused with broken loudspeakers and cables, screaming, red emergency light on her chest"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Ember_Mother",
+     "title": "Kor Ana",
+     "rows": 1,
+     "columns": 1,
+     "back": "green",
+     "view": "full body, seen from above at a three-quarter angle",
+     "cells": [
+      [
+       "new/Boss_Ember_Mother",
+       "Kor Ana",
+       "a burnt giant woman of cracked charcoal skin with glowing lava veins, burning hair, ash falling from her"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Sand_Scorpion",
+     "title": "Kum Akrebi",
+     "rows": 1,
+     "columns": 1,
+     "back": "green",
+     "view": "full body, seen from above at a three-quarter angle",
+     "cells": [
+      [
+       "new/Boss_Sand_Scorpion",
+       "Kum Akrebi",
+       "a truck-sized armored scorpion with rusted car parts grown into its shell, sand pouring off"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Bog_Giant",
+     "title": "Bataklık Devi",
+     "rows": 1,
+     "columns": 1,
+     "back": "green",
+     "view": "full body, seen from above at a three-quarter angle",
+     "cells": [
+      [
+       "new/Boss_Bog_Giant",
+       "Bataklık Devi",
+       "a hunched mud giant with tree trunks for arms, dripping green toxic water, tiny frogs on its back"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Iron_Titan",
+     "title": "Demir Titan",
+     "rows": 1,
+     "columns": 1,
+     "back": "green",
+     "view": "full body, seen from above at a three-quarter angle",
+     "cells": [
+      [
+       "new/Boss_Iron_Titan",
+       "Demir Titan",
+       "a four-legged military walker machine, riveted olive steel, four glowing reactors on its back, twin cannons"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Heart",
+     "title": "General Varga",
+     "rows": 1,
+     "columns": 1,
+     "back": "green",
+     "view": "full body, seen from above at a three-quarter angle",
+     "cells": [
+      [
+       "new/Boss_Heart",
+       "General Varga",
+       "a general in a torn uniform fused with a huge pulsing root heart, icy crystals and roots growing from his body"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Kahramanlar",
+   "about": "Şimdiki kareler 3D modelden çevrilmiş geçici kareler. Önce beş yön, beğenince hareketler.",
+   "sheets": [
+    {
+     "name": "Figure_Kael_Directions",
+     "title": "Kael, Gölge Gezgin",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Kael_Directions",
+       "Kael, Gölge Gezgin",
+       "an agile hooded outcast swordsman, deep black hood hiding the face, dark brown leather vest with studded belts, long torn black cape, grey steel bracers and knee guards, bare muscular upper arms, tall leather boots, standing relaxed with empty hands"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Lyra_Directions",
+     "title": "Lyra, Engerek Silahşor",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Lyra_Directions",
+       "Lyra, Engerek Silahşor",
+       "a slim fast female gunslinger, short messy black hair, glowing cyan respirator mask, olive green tactical jumpsuit, ammo pouches on both thighs, fingerless gloves, light combat boots, standing relaxed with empty hands"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Vex_Directions",
+     "title": "Vex, Demir Dev",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Vex_Directions",
+       "Vex, Demir Dev",
+       "a huge armored giant, oversized rusted grey steel plates with round pauldrons, small smooth steel helmet, two short exhaust pipes on the back, burnt orange apron and yellow-black hazard stripes, thick legs, standing relaxed with empty hands"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Morvath_Directions",
+     "title": "Morvath, Veba Simyacısı",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "full body, seen from above at a three-quarter angle, the same subject five times in one row, same size, feet on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Figure_Morvath_Directions",
+       "Morvath, Veba Simyacısı",
+       "a thin plague alchemist, bird-like brass beak mask with teal glass lenses, dark hood, long tattered coat covered in small glowing vials, two breathing tanks on the back, bone charms on the belt, standing relaxed with empty hands"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Nadya",
+     "title": "Balıkçı Nadya",
+     "rows": 1,
+     "columns": 1,
+     "back": "green",
+     "view": "full body, seen from above at a three-quarter angle",
+     "cells": [
+      [
+       "new/Figure_Nadya",
+       "Nadya",
+       "an elderly cheerful fisherwoman with a yellow raincoat, wool hat, grey braid, holding a fishing rod"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Araçlar ve kanatlar",
+   "about": "Araçlar ve kanatlar da 3D modelden çevrilme.",
+   "sheets": [
+    {
+     "name": "Vehicle_Bike",
+     "title": "Bisiklet",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Vehicle_Bike",
+       "Bisiklet",
+       "a rusty bicycle"
+      ]
+     ]
+    },
+    {
+     "name": "Vehicle_Motorcycle",
+     "title": "Motosiklet",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Vehicle_Motorcycle",
+       "Motosiklet",
+       "a scrap-built off-road motorcycle"
+      ]
+     ]
+    },
+    {
+     "name": "Vehicle_Car",
+     "title": "Araba",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Vehicle_Car",
+       "Araba",
+       "an armored old sedan with welded plates"
+      ]
+     ]
+    },
+    {
+     "name": "Vehicle_Jeep",
+     "title": "Arazi aracı",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Vehicle_Jeep",
+       "Arazi aracı",
+       "an armored off-road vehicle with a roof rack"
+      ]
+     ]
+    },
+    {
+     "name": "Vehicle_Truck",
+     "title": "Askerî kamyon",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Vehicle_Truck",
+       "Askerî kamyon",
+       "an olive military cargo truck"
+      ]
+     ]
+    },
+    {
+     "name": "Vehicle_Helicopter",
+     "title": "Helikopter",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same subject five times in one row, same size, wheels on the same line: front, front three-quarter facing right, right side, back three-quarter facing right, back",
+     "cells": [
+      [
+       "new/Vehicle_Helicopter",
+       "Helikopter",
+       "an olive military transport helicopter without rotor blades"
+      ]
+     ]
+    },
+    {
+     "name": "Wings",
+     "title": "Kanatlar",
+     "rows": 2,
+     "columns": 2,
+     "back": "green",
+     "view": "pair of wings spread open seen from behind, no body",
+     "cells": [
+      [
+       "new/Wings_Season",
+       "1. Sezon",
+       "violet energy wings with steel edges"
+      ],
+      [
+       "new/Wings_Ash",
+       "Kor",
+       "burnt black feathers with ember tips"
+      ],
+      [
+       "new/Wings_Dragon",
+       "Ejder",
+       "dark red dragon wings"
+      ],
+      [
+       "new/Wings_Titan",
+       "Titan",
+       "broken stone wings with lava cracks"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "after": "## Kahraman hareketleri\n\nBeş yönü (105-108) beğenince yap. Her satır ayrı görsel: örnek resmin yanına kahramanın beş yönlü görselini de ekle, `POSE` yerine tablodakini yaz.\nÖnce sağ yan, sonra ön ve arka. Öbür kahramanlarda dosya adındaki `Kael` değişir.\n\n```\nThe same character as in the attached character image, identical outfit, colors and proportions. POSE. Frames in one row with equal spacing, right side view, feet on the same line. STYLE No text, no watermark, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.\n```\n\n| Dosya adı | `POSE` | Kare |\n|---|---|---|\n| `Figure_Kael_Walk` | walk cycle, empty hands | 8 |\n| `Figure_Kael_Run` | fast run cycle, leaning forward | 8 |\n| `Figure_Kael_Slash` | one-handed sword slash: wind-up, strike, follow-through, the sword itself is NOT drawn, hand closed around an invisible handle | 6 |\n| `Figure_Kael_Heavy` | two-handed overhead hammer smash: lift, swing, impact, the hammer is NOT drawn | 6 |\n| `Figure_Kael_Aim` | aiming a rifle forward with both hands, the rifle is NOT drawn: aim, recoil, reload | 3 |\n| `Figure_Kael_Roll` | dodge roll: dive, tuck, roll, stand up | 6 |\n| `Figure_Kael_Hurt` | hit reaction and falling dead on the back | 6 |\n| `Figure_Kael_Fish` | casting a fishing rod, waiting, pulling hard, holding up a fish, the rod is NOT drawn | 6 |\n\n## Videolar\n\nBeşi de 16:9, 1920×1080, 24 ya da 30 kare. İçinde yazı ve konuşma olmasın. Araç tek seferde 5-10 saniye üretiyorsa sahneleri ayrı ayrı üret; birleştirmeyi, küçültmeyi ve\naltyazıyı ben yaparım. Her istemin sonuna bunu ekle:\n\n```\ncinematic painted animation in the style of premium dark survival game trailers, consistent characters, volumetric light, film grain, slow deliberate camera, no text, no subtitles, no logos, no watermark\n```\n**Video 1: Açılış (45 sn)**\n\n1. sahne\n```\nAerial shot over a dying grey forest at dusk, thin glowing amber roots spread under the soil like veins and the trees turn green one by one.\n```\n2. sahne\n```\nInside a clean underground laboratory, a grey-bearded scientist in a white coat watches a glowing root heart beating inside a glass tank, hopeful smile.\n```\n3. sahne\n```\nA general in a dark uniform steps into the lab, red alarm lights turn on, the root heart turns from amber to blood red, the glass cracks.\n```\n4. sahne\n```\nA city street at night, people look up, glowing red roots break through the asphalt, power goes out block by block.\n```\n5. sahne\n```\nMorning mist in a quiet ruined forest, an old man with a lantern stops in front of a huge untouched tree, a human hand moves between its roots.\n```\n**Video 2: Yangının gerçeği (30 sn)**\n\n1. sahne\n```\nFlashback, desaturated colors: military trucks line up at the edge of a green forest at night, soldiers with flamethrowers wait in silence.\n```\n2. sahne\n```\nA female officer with short dark hair and a red armband lowers her weapon and shakes her head, her commander turns away from her.\n```\n3. sahne\n```\nThe forest burns, birds fly out of the smoke, the old man with the lantern runs carrying a small girl.\n```\n4. sahne\n```\nThe girl, now a grown doctor, looks at a burnt toy in her hand, ash falls like snow.\n```\n**Video 3: Son, İyileştir (40 sn)**\n\n1. sahne\n```\nInside a frozen icebreaker ship, a hand touches the red root heart, amber light spreads from the fingers.\n```\n2. sahne\n```\nThe ice on the harbor melts, roots grow over rusted cranes and bloom with white flowers.\n```\n3. sahne\n```\nZombies in the ruined city stop walking, close their eyes and slowly turn into small trees.\n```\n4. sahne\n```\nThe survivors' camp at sunrise in spring, children and dogs run between tents and glowing trees.\n```\n**Video 4: Son, Sustur (40 sn)**\n\n1. sahne\n```\nInside a frozen icebreaker ship, the red root heart slows down, turns grey and stops.\n```\n2. sahne\n```\nAcross the world glowing roots go dark one after another, zombies fall like puppets with cut strings, silence.\n```\n3. sahne\n```\nSnow falls on the quiet city, people open doors and step out for the first time.\n```\n4. sahne\n```\nThe survivors' camp in winter night, one campfire, the old man looks at the huge tree, its first leaf falls.\n```\n**Video 5: Tanıtım (30 sn)**\n\n1. sahne\n```\nFour heroes stand back to back in a ruined street at night: a hooded swordsman, a masked gunslinger woman, an armored giant, a plague doctor, a horde surrounds them.\n```\n2. sahne\n```\nA calm moonlit lake, a man pulls a glowing fish out of the water, leaves fall around him.\n```\n3. sahne\n```\nA giant titan rises behind a burning city, the four heroes run towards it.\n```\n4. sahne\n```\nThe camp grows through four seasons in one continuous time-lapse shot.\n```\n"
+}
