@@ -3,6 +3,7 @@
 
   python3 Tools/Emulator.py play <apk> [abi]          ilk açılıştan oyuna, arka plan, kapatıp açma, gidiş geliş
   python3 Tools/Emulator.py tour <apk>                lobi ve oyun içindeki bütün pencereler, dünyada dövüş
+  python3 Tools/Emulator.py maps <apk>                bütün bölgelerin süsleri ve büyük şelale
   python3 Tools/Emulator.py nature <apk>              emülatörün saatini değiştirip dört mevsimi, geceyi, havayı ve gölü görüntüler
   python3 Tools/Emulator.py story <apk>               her patronun ve hikâye sahnesinin olduğu yerde oyuna girer, dövüşür, görüntüler
   python3 Tools/Emulator.py long <apk>                yarım saat aralıksız oynar; bellek büyüyorsa ya da oyun kapanıyorsa durur
@@ -693,6 +694,33 @@ def nature(apk):
     sh("am", "force-stop", PKT); time.sleep(2); o.ac(); o.bekle("lobi", o.lobide); o.an("lobi_kamp_bitmiş"); o.gunluk_bak()
 
 
+def maps(apk):
+    """Bütün bölgelerde ikişer yer ve büyük şelale: süslerin, yapıların ve zeminin birbirine uyumu gözle denetlenir."""
+    ag(False)
+    if not hazirla(apk):
+        return
+    adb("root"); time.sleep(5); adb("wait-for-device")
+    for k in ("auto_time", "auto_time_zone"):
+        sh("settings", "put", "global", k, "0")
+    o = Oyun(); simdi = time.time()
+
+    def kur(mevsim, vakit, hava="açık"):
+        sh("date", "-u", time.strftime("%m%d%H%M%Y.%S", time.gmtime(saat_bul(mevsim, vakit, hava, simdi)))); time.sleep(6)
+
+    kur(1, "öğle"); o.ac(); o.isim(); o.sahne_goruldu = True; o.gir(); time.sleep(4)
+    k = o.kaydi_al(); k["level"] = 60; donat(k); k["story"].update(guide=99, guide_on=False, main=99, main_on=False, main_v=2)
+    # bölgelerin suları Rust/Core/World.rs LAKES sırasıyla (karo)
+    for ad, x, y in (("orman", 223, 286), ("şehir", 231, 137), ("yanık", 431, 230), ("çöl", 292, 523), ("bataklık", 71, 522), ("liman", 541, 539), ("cephe", 716, 284), ("üs", 705.5, 706.5)):
+        for i, (dx, dy) in enumerate(((-13, 9), (17, -11)) if ad != "üs" else ((-6, 4),)):
+            k["last_pos"] = [(x + dx) * 64, (y + dy) * 64]
+            o.kayitla_ac(k); time.sleep(9); o.bekle(ad, o.oyunda, bas=(0.5, 0.45)); o.an(f"{ad}_{i + 1}")
+    k["last_pos"] = [211.5 * 64, 281.5 * 64]
+    o.kayitla_ac(k); time.sleep(9); o.bekle("şelale", o.oyunda, bas=(0.5, 0.45))
+    for m, v in ((1, "öğle"), (1, "gece"), (2, "akşam"), (3, "öğle"), (0, "öğle")):
+        kur(m, v); o.an(f"şelale_{MEVSIM[m]}_{v}")
+    o.olc(); o.gunluk_bak()
+
+
 def story_end(apk):
     """Son üç patron ve üç ara sahne"""
     story(apk, son=True)
@@ -746,7 +774,7 @@ def story(apk, son=False):
 
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "tour", "nature", "story", "story_end", "deep", "long", "update", "publish"):
+    if is_ not in ("play", "tour", "nature", "maps", "story", "story_end", "deep", "long", "update", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))
