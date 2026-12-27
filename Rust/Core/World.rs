@@ -815,7 +815,8 @@ impl World {
     fn resolve_water(&self, x: &mut f32, y: &mut f32) -> bool {
         // köprünün üstünde su engel değildir; yanından suya inilmez
         let wet = |x: f32, y: f32| if self.frozen { -1.0e6 } else { (self.water(x, y) - WADE).min(crate::region::bridge(x, y) + 12.0) };
-        let shut = |x: f32, y: f32| wet(x, y).max(crate::region::rim(self.seed, x, y));
+        // güney kenarının uzun ağaçları yukarı taşar: sınır onların gövdesinden önce gelir, oyuncu yaprakların altında kaybolmaz
+        let shut = |x: f32, y: f32| wet(x, y).max(crate::region::rim(self.seed, x, y)).max(crate::region::rim(self.seed, x, y + 2.6 * TILE));
         let deep = shut(*x, *y);
         if deep <= 0.0 {
             return false;

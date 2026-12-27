@@ -2423,8 +2423,9 @@ mod tests {
         for (level, at, list) in grounds {
             let mut bare = 0.0;
             for w in list {
-                let runs: Vec<_> = (0..4).map(|s| hunt(s, level, w, at)).collect();
-                let (k, h) = runs.iter().fold((0.0, 0.0), |a, r| (a.0 + r.0 / 4.0, a.1 + r.1 / 4.0));
+                // ilk seviyelerde av çabuk ölür, farkı yol belirler: ortalama daha çok koşudan alınır
+                let tries = if level < 10 { 10 } else { 4 };
+                let (k, h) = (0..tries).map(|s| hunt(s, level, w, at)).fold((0.0, 0.0), |a, r| (a.0 + r.0 / tries as f32, a.1 + r.1 / tries as f32));
                 if w.is_empty() {
                     bare = k;
                     continue;
