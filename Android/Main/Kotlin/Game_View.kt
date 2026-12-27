@@ -102,6 +102,8 @@ object HudLayout {
     @Volatile var bagBtn = FloatArray(4)
     /** altın ve elmas kapsülünün sol kenarı (Compose yazar): patron çubuğu oraya varmadan biter */
     @Volatile var pillLeft = 0f
+    /** gösterge parçalarının arayüz pikselindeki kutuları (sol, üst, sağ, alt): yerleşim düzenleyicisi okur */
+    val parts = java.util.concurrent.ConcurrentHashMap<String, FloatArray>()
     /** Ayarlar'dan rehberi yeniden göster */
     @Volatile var guideReplay = false
     /** kontrol rehberi: GameView istenip istenmediğini ve denetim konumlarını yazar (mx,my,r, ax,ay,r, takla, radar) */
@@ -518,14 +520,21 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         synchronized(chunks) { freeSlots += chunks.values; chunks.clear(); freshChunks.clear(); groundPending.clear() }
     }
 
+    private var placed: Settings? = null
+    private fun part(name: String, l: Float, t: Float, r: Float, b: Float) { HudLayout.parts[name] = floatArrayOf(l / touchK, t / touchK, r / touchK, b / touchK) }
+
     private fun layoutControls(w: Int, h: Int) {
         val s = Settings.current
+        placed = s
         stickR = 62 * density * s.joystickSize
         val m = stickR * 1.55f
         val left = if (s.leftHanded) atkStick else moveStick
         val right = if (s.leftHanded) moveStick else atkStick
-        left.homeX = m + 24 * density; left.homeY = h - m * 0.92f
-        right.homeX = w - m - 24 * density; right.homeY = h - m * 0.92f
+        val lp = s.place("move"); val rp = s.place("attack")
+        left.homeX = m + 24 * density + lp.x * w; left.homeY = h - m * 0.92f + lp.y * h
+        right.homeX = w - m - 24 * density + rp.x * w; right.homeY = h - m * 0.92f + rp.y * h
+        part("move", left.homeX - stickR, left.homeY - stickR, left.homeX + stickR, left.homeY + stickR)
+        part("attack", right.homeX - stickR, right.homeY - stickR, right.homeX + stickR, right.homeY + stickR)
         for (st in listOf(left, right)) if (!st.active) { st.cx = st.homeX; st.cy = st.homeY; st.x = st.cx; st.y = st.cy }
         // saldırı joystiğinin çevresinde tek yay: hepsi aynı uzaklıkta, komşular arasında boşluk kalacak açılarla
         // (en sık kullanılan takla en büyük, saldırı tuşunun hemen üstünde)
@@ -552,7 +561,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     private var trimT = 0f
-    private var xpTxt = ""; private var xpTxtLv = -1; private var xpTxtV = -1; private var xpTxtN = -1
 
     private var screen: Screen? = null
     private var painter: Painter? = null
@@ -1443,7 +1451,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 val br = 13 * density
                 fill.color = alphaC(0xE01E1A12.toInt(), a); c.drawCircle(sx, by, br, fill)
                 stroke.color = alphaC(0xFFFFC85A.toInt(), a); stroke.strokeWidth = 2f * density; c.drawCircle(sx, by, br, stroke)
-                drawIcon(c, "craft", sx, by, br * 1.1f, alphaC(0xFFFFE6A8.toInt(), a))
+                sign(c, "craft", sx, by, br * 0.8f, (255 * a).toInt())
                 if (dd < 300f) drawText(c, "Tezgâh · Dokun", sx, by - br - 5 * density, 10.5f * density, alphaC(0xFFFFE6A8.toInt(), a), center = true)
             }
         }
@@ -3544,29 +3552,38 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             fill.alpha = 255; fill.gradient = radial(sw / 2f, sh / 2f, max(sw, sh) * 0.7f, g3, pos3c)
             c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill); fill.gradient = null
         }
-        // ---- sol üst: portre + barlar
+        // ---- sol üst: portre, çevresinde tecrübe halkası, yanında can ve dayanıklılık
         val px0 = 16 * d; val py0 = 14 * d
         val pr = 30 * d
         val ch = hud[Native.CHARACTER].toInt()
         val pcx = px0 + pr; val pcy = py0 + pr
-        fill.alpha = 255; fill.gradient = radial(pcx, pcy, pr, 0xFF2E4A70.toInt(), 0xFF101828.toInt())
+        val sp = Settings.current.place("status")
+        c.save(); c.translate(sp.x * sw, sp.y * sh); c.scale(sp.size, sp.size, px0, py0)
+        fill.alpha = 255; fill.gradient = radial(pcx, pcy, pr, 0xFF2E3A44.toInt(), 0xFF14120E.toInt())
         c.drawCircle(pcx, pcy, pr, fill); fill.gradient = null
         val face = Figures.portraitNow(Figures.HEROES.getOrElse(ch) { "kael" })
         if (face != null) {
             c.drawPicture(face, null, pcx - pr + 2 * d, pcy - pr + 2 * d, pcx + pr - 2 * d, pcy + pr - 2 * d, pr)
         }
-        stroke.color = 0xFFFFD34A.toInt(); stroke.strokeWidth = 2.5f * d
-        c.drawCircle(pcx, pcy, pr, stroke)
+        stroke.color = 0xFF15120D.toInt(); stroke.strokeWidth = 5f * d
+        c.drawCircle(pcx, pcy, pr + 1 * d, stroke)
+        stroke.color = 0xFF5A5446.toInt(); stroke.strokeWidth = 3f * d
+        c.drawCircle(pcx, pcy, pr + 1 * d, stroke)
+        stroke.color = 0xFFFFC94A.toInt()
+        val gone = (hud[Native.XP] / max(1f, hud[Native.XPNEXT])).coerceIn(0f, 1f)
+        c.drawArc(pcx - pr - 1 * d, pcy - pr - 1 * d, pcx + pr + 1 * d, pcy + pr + 1 * d, 90f, 360f * gone, false, stroke)
         // seviye rozeti
-        fill.color = 0xFF101828.toInt(); c.drawCircle(pcx + pr * 0.72f, pcy + pr * 0.72f, 11 * d, fill)
-        stroke.strokeWidth = 1.5f * d; c.drawCircle(pcx + pr * 0.72f, pcy + pr * 0.72f, 11 * d, stroke)
-        drawText(c, hud[Native.LEVEL].toInt().toString(), pcx + pr * 0.72f, pcy + pr * 0.72f + 4.5f * d, 12 * d, 0xFFFFE9A8.toInt(), true)
+        fill.color = 0xFF15120D.toInt(); c.drawCircle(pcx + pr * 0.72f, pcy + pr * 0.72f, 12 * d, fill)
+        stroke.color = 0xFFFFC94A.toInt(); stroke.strokeWidth = 1.5f * d; c.drawCircle(pcx + pr * 0.72f, pcy + pr * 0.72f, 12 * d, stroke)
+        drawText(c, hud[Native.LEVEL].toInt().toString(), pcx + pr * 0.72f, pcy + pr * 0.72f + 4.5f * d, 13 * d, 0xFFFFE9A8.toInt(), true)
         val bx = pcx + pr + 10 * d; val bw = 190 * d
-        hudBar(c, bx, py0 + 6 * d, bw, 14 * d, hp / maxHp, 0xFFE8483C.toInt(), "${hp.roundToInt()} / ${maxHp.roundToInt()}",
+        hudBar(c, bx, py0 + 6 * d, bw, 16 * d, hp / maxHp, 0xFFE8483C.toInt(), "${hp.roundToInt()} / ${maxHp.roundToInt()}",
             hud[Native.SHIELD] / maxHp)
-        hudBar(c, bx, py0 + 25 * d, bw * 0.8f, 8 * d, hud[Native.ST] / max(1f, hud[Native.MAXST]), 0xFFF2C440.toInt(), null, 0f)
-        hudBar(c, bx, py0 + 38 * d, bw * 0.8f, 6 * d, hud[Native.XP] / max(1f, hud[Native.XPNEXT]), 0xFF5AC8FF.toInt(), null, 0f)
-        if (hud[Native.POISON] > 0) drawText(c, "☠ Zehirlendin", bx, py0 + 60 * d, 12 * d, 0xFF9AFF40.toInt())
+        hudBar(c, bx, py0 + 30 * d, bw * 0.8f, 8 * d, hud[Native.ST] / max(1f, hud[Native.MAXST]), 0xFFF2C440.toInt(), null, 0f)
+        if (hud[Native.POISON] > 0) drawText(c, "Zehirlendin", bx, py0 + 56 * d, 13 * d, 0xFF9AFF40.toInt())
+        c.restore()
+        val ox = px0 + sp.x * sw; val oy = py0 + sp.y * sh
+        part("status", ox - 4 * d * sp.size, oy - 4 * d * sp.size, ox + (bx + bw + 4 * d - px0) * sp.size, oy + (pr * 2 + 6 * d) * sp.size)
         // ---- üst orta: bölge, saat
         val zi = hud[Native.ZONE].toInt()
         val zone = if (zi == zoneLabelOf && zoneLabel.isNotEmpty()) zoneLabel else zones.getOrElse(zi) { "" }
@@ -3588,8 +3605,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 "${hud[Native.BOSS_HP].roundToInt()}", 0f)
         }
         // ---- sağ üst: radar (altın ve elmas Compose şeridinde: GameScreen.CurrencyBar)
-        val rr = 64 * d
-        val rcx = sw - 16 * d - rr; val rcy = 16 * d + rr
+        val mp = Settings.current.place("map")
+        val rr = 64 * d * mp.size
+        val rcx = sw - 16 * d - rr + mp.x * sw; val rcy = 16 * d + rr + mp.y * sh
+        part("map", rcx - rr, rcy - rr, rcx + rr, rcy + rr + 18 * d)
         drawRadar(c, rcx, rcy, rr)
         // saat, mevsim ve hava
         drawText(c, nature.clock() + " · " + nature.label(), rcx, rcy + rr + 15 * density, 10.5f * density, 0xFFF2E8CC.toInt(), true, tr = false)
@@ -3599,17 +3618,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             hudBar(c, vx - 50 * d, vy, 100 * d, 8 * d, hud[Native.VEHICLE_HP], 0xFF60D0FF.toInt(), null, 0f)
             drawText(c, "Yakıt %${hud[Native.FUEL].roundToInt()}", vx, vy + 22 * d, 12 * d, 0xFFFFC870.toInt(), true)
         }
-        // ---- alt: XP şeridi
-        val xpv = hud[Native.XP]; val xpn = max(1f, hud[Native.XPNEXT])
-        fill.color = 0xB0101010.toInt(); c.drawRect(0f, sh - 5 * d, sw.toFloat(), sh.toFloat(), fill)
-        fill.color = 0xFFE8C840.toInt(); c.drawRect(0f, sh - 5 * d, sw * (xpv / xpn).coerceIn(0f, 1f), sh.toFloat(), fill)
-        // metinler yalnız değer değişince yeniden kurulur (String.format her karede yavaş ve çöp üretiyordu)
-        val lv = hud[Native.LEVEL].toInt(); val xi = xpv.toInt(); val xn = xpn.toInt()
-        if (lv != xpTxtLv || xi != xpTxtV || xn != xpTxtN) {
-            xpTxtLv = lv; xpTxtV = xi; xpTxtN = xn
-            xpTxt = "Sv. $lv  $xi/$xn  %${"%.2f".format(xpv / xpn * 100)}"
-        }
-        drawText(c, xpTxt, 8 * d, sh - 8 * d, 11 * d, 0xFFFFF2B0.toInt())
         // ---- sohbet satırları
         synchronized(chatLines) {
             var y = sh - stickR * 3.4f
@@ -3917,6 +3925,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     // ------------------------------------------------------------------ kontroller
     private fun drawControls(c: Painter) {
         val s = Settings.current
+        if (s !== placed) layoutControls(sw, sh)
         val op = s.joystickOpacity
         for (st in listOf(moveStick, atkStick)) {
             val isAtk = st === atkStick
@@ -3930,14 +3939,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 alphaC(if (isAtk) 0xFFFF9A7A.toInt() else 0xFFF4F6F8.toInt(), 0.95f * op), alphaC(if (isAtk) 0xFFB03A28.toInt() else 0xFF8A96A4.toInt(), 0.9f * op))
             c.drawCircle(st.x, st.y, kr, fill); fill.gradient = null
             if (isAtk) {
-                // saldırı topuzu: katana izi tuş görseli (yoksa vektör kılıç)
-                val art = btnArt("attack")
-                if (art != null) {
-                    artPaint.alpha = (255 * op.coerceAtLeast(0.6f)).toInt(); artPaint.filter = -1
-                    val ar = kr * 1.12f
-                    artRect.set(st.x - ar, st.y - ar, st.x + ar, st.y + ar)
-                    c.drawBitmap(art, null, artRect, artPaint)
-                } else if (!st.active) drawIcon(c, "attack", st.x, st.y, kr * 0.9f, alphaC(0xFFFFFFFF.toInt(), op))
+                plate(c, "round_attack", st.x, st.y, kr * 1.15f, (255 * op.coerceAtLeast(0.6f)).toInt())
+                sign(c, "attack", st.x, st.y, kr * 0.62f, (255 * op.coerceAtLeast(0.6f)).toInt())
             }
             if (isAtk && st.active) {
                 // nişan çizgisi
@@ -3966,17 +3969,17 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         btnWeapon.visible = false
         btnAbility.visible = !inVehicleNow() && !angler.active
         if (angler.active) { btnInteract.visible = false; btnTrade.visible = false; btnRide.visible = false; btnVehicle.visible = false }
-        if (btnFish.visible) roundBtn(c, btnFish, "fish", if (angler.active) "Topla" else "Balık Tut", 0xFF1E7A9A.toInt(), false)
-        if (btnAbility.visible) roundBtn(c, btnAbility, "roll", if (cd > 0) "${cd.roundToInt()}" else null, 0xFF5A3A8A.toInt(), cd > 0)
+        if (btnFish.visible) roundBtn(c, btnFish, "fish", if (angler.active) "Topla" else "Balık Tut", false)
+        if (btnAbility.visible) roundBtn(c, btnAbility, "roll", if (cd > 0) "${cd.roundToInt()}" else null, cd > 0)
         if (btnReload.visible) drawReloadBtn(c)
-        if (btnVehicle.visible) roundBtn(c, btnVehicle, if (hud[Native.IN_VEHICLE] > 0) "exit" else "car", if (hud[Native.IN_VEHICLE] > 0) "Araçtan İn" else "Araca Bin", 0xFF2E8A5A.toInt(), false)
-        if (btnTrade.visible) roundBtn(c, btnTrade, "trade", null, 0xFF2E7AA0.toInt(), false)
-        if (btnRide.visible) roundBtn(c, btnRide, if (rideUid != null) "exit" else "car", if (rideUid != null) "İn" else "Yolcu Ol", 0xFF8A5AC0.toInt(), false)
+        if (btnVehicle.visible) roundBtn(c, btnVehicle, if (hud[Native.IN_VEHICLE] > 0) "exit" else "car", if (hud[Native.IN_VEHICLE] > 0) "Araçtan İn" else "Araca Bin", false)
+        if (btnTrade.visible) roundBtn(c, btnTrade, "trade", null, false)
+        if (btnRide.visible) roundBtn(c, btnRide, if (rideUid != null) "exit" else "car", if (rideUid != null) "İn" else "Yolcu Ol", false)
         if (btnInteract.visible) {
-            if (nearNpc >= 5 || hud[Native.NEAR_MERCHANT] > 0) roundBtn(c, btnInteract, "chat", "Konuş", 0xFFC08A20.toInt(), false)
-            else if (nearChest >= 0 && hud[Native.NEAR_BENCH] <= 0) roundBtn(c, btnInteract, "bag", "Sandık", 0xFF8A6A3A.toInt(), false)
-            else if (hud[Native.NEAR_BENCH] > 0) roundBtn(c, btnInteract, "craft", "Tezgâh", 0xFFC08A20.toInt(), false)
-            else roundBtn(c, btnInteract, "root", "Köke İn", 0xFF3E7A5A.toInt(), false)
+            if (nearNpc >= 5 || hud[Native.NEAR_MERCHANT] > 0) roundBtn(c, btnInteract, "chat", "Konuş", false)
+            else if (nearChest >= 0 && hud[Native.NEAR_BENCH] <= 0) roundBtn(c, btnInteract, "bag", "Sandık", false)
+            else if (hud[Native.NEAR_BENCH] > 0) roundBtn(c, btnInteract, "craft", "Tezgâh", false)
+            else roundBtn(c, btnInteract, "root", "Köke İn", false)
         }
     }
 
@@ -4030,157 +4033,45 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         drawText(c, if (reloading) "…" else mag.toString(), cx, cy + r + 14 * d, 13 * d, if (empty) 0xFFFF7A6A.toInt() else 0xFFF2EEE4.toInt(), true, fontBold)
     }
 
-    private fun roundBtn(c: Painter, b: Btn, icon: String, label: String?, color: Int, dim: Boolean, small: Boolean = false) {
+    /** Arayüz simgesi, ortası (cx, cy), yarı boyu [half] */
+    private fun sign(c: Painter, icon: String, cx: Float, cy: Float, half: Float, alpha: Int) {
+        artPaint.alpha = alpha; artPaint.filter = -1
+        artRect.set(cx - half, cy - half, cx + half, cy + half)
+        c.drawBitmap(com.zenvex.online.ui.UiArt.icon(context, icon), null, artRect, artPaint)
+    }
+    /** Yuvarlak düğmenin metal tabanı (Interface/Round_*) */
+    private fun plate(c: Painter, name: String, cx: Float, cy: Float, r: Float, alpha: Int) {
+        artPaint.alpha = alpha; artPaint.filter = -1
+        artRect.set(cx - r, cy - r, cx + r, cy + r)
+        com.zenvex.online.ui.UiArt.bitmap(context, name)?.let { c.drawBitmap(it, null, artRect, artPaint) }
+    }
+
+    private fun roundBtn(c: Painter, b: Btn, icon: String, label: String?, dim: Boolean, small: Boolean = false) {
         val cx = b.r.centerX(); val cy = b.r.centerY(); val r = b.r.width() / 2 * (if (b.pressed >= 0) 0.92f else 1f)
         val op = if (small) 0.92f else Settings.current.joystickOpacity.coerceAtLeast(0.55f)
         fill.color = alphaC(0xFF000000.toInt(), 0.35f * op); c.drawCircle(cx, cy + 2 * density, r, fill)
-        val art = btnArt(icon)
-        if (art != null) {
-            // piksel tuş görseli (camgöbeği halkalı metal); basılıyken küçülür, beklemedeyken kararır
-            artPaint.alpha = (255 * op).toInt()
-            artPaint.filter = if (dim) 0xFF737373.toInt() else -1
-            artRect.set(cx - r, cy - r, cx + r, cy + r)
-            c.drawBitmap(art, null, artRect, artPaint)
-            if (b.flash > 0f || b.pressed >= 0) {
-                fill.color = alphaC(0xFF7AF4FF.toInt(), 0.18f + b.flash * 0.35f)
-                c.drawCircle(cx, cy, r * 0.8f, fill)
-            }
-        } else {
-            fill.gradient = radial(cx - r * 0.3f, cy - r * 0.4f, r * 1.5f, alphaC(lighten(color, 1.6f), op), alphaC(color, op))
-            c.drawCircle(cx, cy, r, fill); fill.gradient = null
-            stroke.color = alphaC(0xFFFFFFFF.toInt(), 0.35f * op + b.flash * 0.5f); stroke.strokeWidth = 2 * density
-            c.drawCircle(cx, cy, r, stroke)
-            // V11 piksel simgesi varsa (takas…) onu, yoksa vektör simge
-            val px = if (icon == "trade") com.zenvex.online.ui.UiArt.bitmap(context, "ic_trade") else null
-            if (px != null) {
-                artPaint.alpha = if (dim) 110 else 255; artPaint.filter = -1
-                val hs = r * 0.62f
-                artRect.set(cx - hs, cy - hs, cx + hs, cy + hs)
-                c.drawBitmap(px, null, artRect, artPaint)
-            } else drawIcon(c, icon, cx, cy - (if (label != null && !dim) r * 0.12f else 0f), r * 0.55f, alphaC(Color.WHITE, if (dim) 0.4f else 1f))
+        plate(c, if (dim) "round_off" else if (icon == "roll") "round_skill" else "round_use", cx, cy, r, (255 * op).toInt())
+        if (b.flash > 0f || b.pressed >= 0) {
+            fill.color = alphaC(0xFFFFE9A8.toInt(), 0.18f + b.flash * 0.35f)
+            c.drawCircle(cx, cy, r * 0.8f, fill)
         }
+        sign(c, icon, cx, cy, r * 0.52f, if (dim) 110 else 255)
         if (icon == "roll" && dim) {
             fill.color = 0x80000000.toInt()
             val cd = hud[Native.ABILITY_CD]
             c.drawArc(cx - r, cy - r, cx + r, cy + r, -90f, 360f * (cd / abilityCdMax).coerceIn(0f, 1f), true, fill)
         }
         if (label != null) {
-            // görselli tuşta yazı tuşun altına (simgeyi kapatmasın); bekleme sayacı tuşun ortasında
-            if (art != null && !dim) drawText(c, label, cx, cy + r + 13 * density, 12 * density, Color.WHITE, true)
-            else drawText(c, label, cx, if (dim) cy + r * 0.2f else cy + r * 0.62f, r * (if (dim) 0.62f else 0.36f), Color.WHITE, true)
+            // yazı tuşun altında (simgeyi kapatmasın); bekleme sayacı tuşun ortasında
+            if (dim) drawText(c, label, cx, cy + r * 0.2f, r * 0.62f, Color.WHITE, true)
+            else drawText(c, label, cx, cy + r + 13 * density, 12 * density, Color.WHITE, true)
         }
     }
 
-    // HUD tuş görselleri (Interface/btn_*.png); bulunamazsa vektör ikon çizilir
     private val artPaint = Ink(smooth = false)
     private val artRect = RectF()
     /** Araçta (sürücü ya da yolcu) */
     private fun inVehicleNow() = hud[Native.IN_VEHICLE] > 0 || rideUid != null
-
-    private fun btnArt(icon: String): Bitmap? = when (icon) {
-        "roll" -> "btn_roll"; "weapon" -> "btn_swap"; "car" -> "btn_drive"; "exit" -> "btn_exit"
-        "chat", "craft" -> "btn_hand"; "attack" -> "btn_attack"; else -> null
-    }?.let { com.zenvex.online.ui.UiArt.bitmap(context, it) }
-
-    /** Basit vektör ikonlar (tuşlar için). */
-    private fun drawIcon(c: Painter, name: String, cx: Float, cy: Float, s: Float, color: Int) {
-        stroke.color = color; stroke.strokeWidth = s * 0.16f
-        fill.color = color
-        path.reset()
-        when (name) {
-            "attack" -> { // kılıç
-                c.drawLine(cx - s * 0.6f, cy + s * 0.6f, cx + s * 0.6f, cy - s * 0.6f, stroke)
-                c.drawLine(cx - s * 0.55f, cy + s * 0.15f, cx - s * 0.15f, cy + s * 0.55f, stroke)
-            }
-            "root" -> { // aşağı dallanan kök
-                c.drawLine(cx, cy - s * 0.75f, cx, cy + s * 0.75f, stroke)
-                c.drawLine(cx, cy - s * 0.15f, cx - s * 0.6f, cy + s * 0.55f, stroke)
-                c.drawLine(cx, cy - s * 0.15f, cx + s * 0.6f, cy + s * 0.55f, stroke)
-            }
-            "fish" -> { // balık: gövde, kuyruk, göz
-                c.drawOval(cx - s * 0.75f, cy - s * 0.42f, cx + s * 0.45f, cy + s * 0.42f, fill)
-                path.moveTo(cx + s * 0.3f, cy); path.lineTo(cx + s * 0.85f, cy - s * 0.45f); path.lineTo(cx + s * 0.85f, cy + s * 0.45f); path.close()
-                c.drawPath(path, fill)
-                fill.color = 0xFF123A4A.toInt(); c.drawCircle(cx - s * 0.42f, cy - s * 0.08f, s * 0.09f, fill)
-            }
-            "roll" -> { // takla: kıvrık ok
-                rect.set(cx - s * 0.7f, cy - s * 0.7f, cx + s * 0.7f, cy + s * 0.7f)
-                c.drawArc(rect, 200f, 280f, false, stroke)
-                val a = Math.toRadians(120.0)
-                val ex = cx + cos(a).toFloat() * s * 0.7f; val ey = cy + sin(a).toFloat() * s * 0.7f
-                path.moveTo(ex - s * 0.35f, ey - s * 0.05f); path.lineTo(ex, ey); path.lineTo(ex + s * 0.05f, ey - s * 0.38f)
-                c.drawPath(path, stroke)
-            }
-            "ability" -> { // yıldız / güç
-                for (k in 0 until 10) {
-                    val a = -PI / 2 + k * PI / 5
-                    val rr = if (k % 2 == 0) s else s * 0.45f
-                    val x = cx + cos(a).toFloat() * rr; val y = cy + sin(a).toFloat() * rr
-                    if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                }
-                path.close(); c.drawPath(path, fill)
-            }
-            "weapon" -> { // çapraz bıçak ve katana (silah değiştir)
-                for (side in listOf(-1f, 1f)) {
-                    c.save(); c.rotate(45f * side, cx, cy)
-                    val long = if (side > 0) 0.95f else 0.6f
-                    path.reset()
-                    path.moveTo(cx - s * 0.09f, cy + s * 0.2f); path.lineTo(cx - s * 0.09f, cy - s * long + s * 0.15f)
-                    path.lineTo(cx, cy - s * long); path.lineTo(cx + s * 0.09f, cy - s * long + s * 0.15f); path.lineTo(cx + s * 0.09f, cy + s * 0.2f); path.close()
-                    c.drawPath(path, fill)
-                    c.drawRect(cx - s * 0.25f, cy + s * 0.2f, cx + s * 0.25f, cy + s * 0.3f, fill)  // siper
-                    c.drawRect(cx - s * 0.07f, cy + s * 0.3f, cx + s * 0.07f, cy + s * 0.7f, fill)  // kabza
-                    c.restore()
-                }
-            }
-            "reload" -> {
-                c.drawArc(cx - s * 0.6f, cy - s * 0.6f, cx + s * 0.6f, cy + s * 0.6f, -60f, 280f, false, stroke)
-                path.moveTo(cx + s * 0.55f, cy - s * 0.75f); path.lineTo(cx + s * 0.6f, cy - s * 0.25f); path.lineTo(cx + s * 0.15f, cy - s * 0.35f); path.close(); c.drawPath(path, fill)
-            }
-            "car" -> {
-                rect.set(cx - s * 0.8f, cy - s * 0.1f, cx + s * 0.8f, cy + s * 0.4f); c.drawRoundRect(rect, s * 0.15f, s * 0.15f, fill)
-                path.moveTo(cx - s * 0.5f, cy - s * 0.1f); path.lineTo(cx - s * 0.3f, cy - s * 0.5f); path.lineTo(cx + s * 0.35f, cy - s * 0.5f); path.lineTo(cx + s * 0.55f, cy - s * 0.1f); path.close()
-                c.drawPath(path, fill)
-                fill.color = 0xFF1A1A1A.toInt(); c.drawCircle(cx - s * 0.45f, cy + s * 0.45f, s * 0.2f, fill); c.drawCircle(cx + s * 0.45f, cy + s * 0.45f, s * 0.2f, fill)
-            }
-            "exit" -> {
-                rect.set(cx - s * 0.6f, cy - s * 0.7f, cx + s * 0.1f, cy + s * 0.7f); c.drawRect(rect, stroke)
-                c.drawLine(cx - s * 0.1f, cy, cx + s * 0.75f, cy, stroke)
-                c.drawLine(cx + s * 0.45f, cy - s * 0.3f, cx + s * 0.75f, cy, stroke); c.drawLine(cx + s * 0.45f, cy + s * 0.3f, cx + s * 0.75f, cy, stroke)
-            }
-            "shop" -> {
-                path.moveTo(cx - s * 0.7f, cy - s * 0.3f); path.lineTo(cx + s * 0.7f, cy - s * 0.3f); path.lineTo(cx + s * 0.55f, cy + s * 0.7f); path.lineTo(cx - s * 0.55f, cy + s * 0.7f); path.close()
-                c.drawPath(path, fill)
-                c.drawArc(cx - s * 0.35f, cy - s * 0.8f, cx + s * 0.35f, cy - s * 0.0f, 180f, 180f, false, stroke)
-            }
-            "craft" -> { // çekiç
-                c.drawLine(cx - s * 0.5f, cy + s * 0.7f, cx + s * 0.25f, cy - s * 0.15f, stroke)
-                c.save(); c.rotate(45f, cx + s * 0.3f, cy - s * 0.3f)
-                rect.set(cx - s * 0.05f, cy - s * 0.5f, cx + s * 0.75f, cy - s * 0.1f); c.drawRoundRect(rect, s * 0.08f, s * 0.08f, fill); c.restore()
-            }
-            "bag" -> {
-                rect.set(cx - s * 0.65f, cy - s * 0.35f, cx + s * 0.65f, cy + s * 0.75f); c.drawRoundRect(rect, s * 0.25f, s * 0.25f, fill)
-                c.drawArc(cx - s * 0.35f, cy - s * 0.8f, cx + s * 0.35f, cy - s * 0.1f, 180f, 180f, false, stroke)
-            }
-            "chat" -> {
-                rect.set(cx - s * 0.8f, cy - s * 0.6f, cx + s * 0.8f, cy + s * 0.4f); c.drawRoundRect(rect, s * 0.3f, s * 0.3f, fill)
-                path.moveTo(cx - s * 0.4f, cy + s * 0.3f); path.lineTo(cx - s * 0.55f, cy + s * 0.8f); path.lineTo(cx, cy + s * 0.35f); path.close(); c.drawPath(path, fill)
-            }
-            "trade" -> {
-                c.drawLine(cx - s * 0.7f, cy - s * 0.3f, cx + s * 0.7f, cy - s * 0.3f, stroke)
-                c.drawLine(cx + s * 0.4f, cy - s * 0.6f, cx + s * 0.7f, cy - s * 0.3f, stroke)
-                c.drawLine(cx - s * 0.7f, cy + s * 0.3f, cx + s * 0.7f, cy + s * 0.3f, stroke)
-                c.drawLine(cx - s * 0.4f, cy + s * 0.6f, cx - s * 0.7f, cy + s * 0.3f, stroke)
-            }
-            "menu" -> for (k in -1..1) c.drawLine(cx - s * 0.6f, cy + k * s * 0.4f, cx + s * 0.6f, cy + k * s * 0.4f, stroke)
-            "map" -> {
-                path.moveTo(cx - s * 0.75f, cy - s * 0.5f); path.lineTo(cx - s * 0.25f, cy - s * 0.7f); path.lineTo(cx + s * 0.25f, cy - s * 0.5f)
-                path.lineTo(cx + s * 0.75f, cy - s * 0.7f); path.lineTo(cx + s * 0.75f, cy + s * 0.5f); path.lineTo(cx + s * 0.25f, cy + s * 0.7f)
-                path.lineTo(cx - s * 0.25f, cy + s * 0.5f); path.lineTo(cx - s * 0.75f, cy + s * 0.7f); path.close(); c.drawPath(path, stroke)
-            }
-        }
-       
-    }
 
     // ------------------------------------------------------------------ dokunma
     @SuppressLint("ClickableViewAccessibility")

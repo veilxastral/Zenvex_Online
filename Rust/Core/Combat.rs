@@ -2353,6 +2353,67 @@ mod tests {
         }
     }
 
+    /// Seviyesine uygun donanım: (silah, kask, ceket, pantolon, bot), ağaç düğümleri
+    fn kit(level: u32, weapon: &str) -> Progress {
+        let set = match level {
+            0..=11 => "basic",
+            12..=26 => "police",
+            27..=39 => "military",
+            _ => "titan",
+        };
+        let own = (level as usize / 2).min(15) as u16;
+        let mut p = Progress { level, tree: (28..28 + own).chain(55..55 + own).collect(), ..Default::default() };
+        [p.eq.helmet, p.eq.jacket, p.eq.pants, p.eq.boots] = ["helm", "jacket", "pants", "boots"].map(|k| format!("{k}_{set}"));
+        p.eq.weapon = weapon.into();
+        p
+    }
+
+    /// İki dakikalık gerçek av: en yakına gider, silahının menzilinden vurur. (dakikada ölü, dakikada yitirilen canın yüzdesi)
+    fn hunt(seed: u64, level: u32, weapon: &str, at: (f32, f32)) -> (f32, f32) {
+        let mut g = Game::new(seed, kit(level, weapon), 1);
+        (g.player.x, g.player.y) = (at.0 * crate::world::TILE, at.1 * crate::world::TILE);
+        let full = g.progress.max_hp();
+        let w = g.weapon();
+        let (gun, reach) = (w.mag > 0, m(w.range_m));
+        let (start, mut lost, mut t) = (g.progress.kills, 0.0, 0.0);
+        while t < 120.0 {
+            g.player.hp = full;
+            let (px, py) = (g.player.x, g.player.y);
+            let near = g.zombies.iter().filter(|z| z.state != ZState::Dead)
+                .map(|z| (z.x - px, z.y - py)).min_by(|a, b| a.0.hyp(a.1).total_cmp(&b.0.hyp(b.1)));
+            let (dx, dy) = near.unwrap_or(((t * 0.2).cos() * 900.0, (t * 0.2).sin() * 900.0));
+            let d = dx.hyp(dy).max(1.0);
+            let go = if gun && d < m(3.0) { -1.0 } else if d > if gun { reach * 0.7 } else { reach * 0.8 } { 1.0 } else { 0.0 };
+            let hit = near.is_some() && d < if gun { reach * 0.95 } else { reach + 40.0 } && (gun || g.player.stamina > 10.0);
+            g.step(1.0 / 30.0, Input { move_x: dx / d * go, move_y: dy / d * go, atk_x: dx / d, atk_y: dy / d, attacking: hit, ..Default::default() });
+            g.pending_scene = None;
+            lost += (full - g.player.hp).max(0.0);
+            if g.player.dead {
+                g.respawn(false);
+                (g.player.x, g.player.y) = (px, py);
+            }
+            t += 1.0 / 30.0;
+        }
+        ((g.progress.kills - start) as f32 / 2.0, lost / full * 50.0)
+    }
+
+    #[test]
+    fn every_weapon_earns_its_place() {
+        let grounds: [(u32, (f32, f32), &[&str]); 4] = [
+            (6, (170.0, 250.0), &["", "w_bat", "w_knife", "w_glock"]),
+            (18, (200.0, 70.0), &["", "w_bat", "w_knife", "w_handaxe", "w_glock", "w_uzi", "w_effigy", "w_ak47"]),
+            (32, (280.0, 460.0), &["", "w_handaxe", "w_katana", "w_effigy", "w_uzi", "w_ak47", "w_sniper", "w_rpg", "ev_pack_weapon", "ev_titan_weapon"]),
+            (47, (490.0, 490.0), &["", "w_katana", "w_effigy", "w_ak47", "w_sniper", "w_rpg", "ev_blood_weapon", "ev_base_weapon", "ev_scrap_weapon", "ev_breath_weapon"]),
+        ];
+        for (level, at, list) in grounds {
+            for w in list {
+                let runs: Vec<_> = (0..4).map(|s| hunt(s, level, w, at)).collect();
+                let (k, h) = runs.iter().fold((0.0, 0.0), |a, r| (a.0 + r.0 / 4.0, a.1 + r.1 / 4.0));
+                println!("SV sv{level} {:<16} dakikada {k:5.1} ölü, canın %{h:5.0}'i", if w.is_empty() { "yumruk" } else { w });
+            }
+        }
+    }
+
     #[test]
     fn supporters_help_and_a_heavy_blow_breaks_the_shield() {
         let mut g = arena();

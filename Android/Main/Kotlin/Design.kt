@@ -105,6 +105,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.asAndroidBitmap
 
 // =========================================================================== piksel arayüz (lobi + oyun içi)
 val PixelFont = FontFamily(Font(R.font.pixel))
@@ -301,7 +303,7 @@ fun PxIcon(icon: String, modifier: Modifier = Modifier, size: Dp = 48.dp, badge:
                 .clip(RoundedCornerShape(6.dp)).background(color).border(2.dp, Px.Edge, RoundedCornerShape(6.dp))
                 .clickable(interactionSource = src, indication = null) { Audio.play("click", bus = Audio.Bus.Ui); onClick() },
             contentAlignment = Alignment.Center,
-        ) { if (hasArt) ArtImage(art, Modifier.size(size * 0.86f)) else Icon(icon, size * (if (icon in PIXEL_ICONS) 0.72f else 0.56f), tint) }
+        ) { if (hasArt) ArtImage(art, Modifier.size(size * 0.86f)) else Icon(icon, size * 0.72f, tint) }
         // posta: kırmızı mühürlü zarf rozeti (V13), sayı üstünde
         if (badge > 0 && icon == "mail") Box(Modifier.align(Alignment.TopEnd).offset(8.dp, (-8).dp).size(24.dp), contentAlignment = Alignment.Center) {
             ArtImage("mail_badge", Modifier.fillMaxSize())
@@ -672,6 +674,67 @@ object UiArt {
 
     fun has(ctx: Context, name: String): Boolean = bitmap(ctx, name) != null
 
+    /** Kodda geçen adın simge dosyası: Interface/Icon_<ad> ya da Interface/Sign_<ad> */
+    private val ICON_FILES = mapOf(
+        "magic" to "ic_skill", "skill" to "ic_skill", "gear" to "ic_settings", "settings" to "ic_settings", "user" to "ic_hero", "profile" to "ic_hero",
+        "pass" to "ic_pass", "sword" to "ic_attack", "hammer" to "ic_craft", "scroll" to "ic_quest", "volume" to "ic_sound", "shirt" to "ic_wardrobe",
+        "hanger" to "ic_wardrobe", "bolt" to "ic_stamina", "car" to "ic_drive", "exit" to "ic_leave", "weapon" to "ic_swap", "hand" to "ic_hand",
+    )
+    private val drawn = ConcurrentHashMap<String, Bitmap>()
+
+    /** Çizilmiş simge dosyası (yoksa null): yeni çizim klasöre girince koda dokunmadan görünür */
+    private fun iconFile(ctx: Context, name: String): Bitmap? = bitmap(ctx, ICON_FILES[name] ?: "ic_$name") ?: bitmap(ctx, "sign_$name")
+        ?: if (name == "magic" || name == "skill") bitmap(ctx, "ic_magic") else null
+
+    /**
+     * Arayüzün tek simge kapısı. Çizilmiş simge varsa onu, yoksa kod çizimini aynı 24 piksellik ızgaraya, koyu dış çizgiye ve
+     * üstten gelen ışığa indirip verir: bütün simgeler aynı elden çıkmış görünür. [tint] verilmezse nesnenin kendi rengi.
+     */
+    fun icon(ctx: Context, name: String, tint: Color? = null): Bitmap {
+        iconFile(ctx, name)?.let { return it }
+        return drawn.getOrPut("$name/${tint?.toArgb() ?: 0}") { pixelated(name, tint ?: ICON_COLORS[name] ?: Color(0xFFEDE4CE)) }
+    }
+
+    private const val GRID = 24
+    private fun pixelated(name: String, c: Color): Bitmap {
+        val k = 4; val inner = 22 * k
+        val big = ImageBitmap(inner, inner)
+        androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(androidx.compose.ui.unit.Density(1f), androidx.compose.ui.unit.LayoutDirection.Ltr,
+            androidx.compose.ui.graphics.Canvas(big), Size(inner.toFloat(), inner.toFloat())) { drawIcon(name, c) }
+        val src = IntArray(inner * inner); big.asAndroidBitmap().getPixels(src, 0, inner, 0, 0, inner, inner)
+        val out = IntArray(GRID * GRID)
+        for (y in 0 until 22) for (x in 0 until 22) {
+            var a = 0; var r = 0; var g = 0; var b = 0
+            for (j in 0 until k) for (i in 0 until k) {
+                val p = src[(y * k + j) * inner + x * k + i]; val pa = p ushr 24
+                a += pa; r += (p shr 16 and 255) * pa; g += (p shr 8 and 255) * pa; b += (p and 255) * pa
+            }
+            if (a < 255 * k * k * 2 / 5) continue
+            // üstten ışık: ilk üçte bir açık, son üçte bir koyu
+            val l = if (y < 7) 1.1f else if (y > 15) 0.8f else 0.95f
+            fun q(v: Int) = ((v / a * l).toInt() / 12 * 12).coerceIn(0, 255)
+            out[(y + 1) * GRID + x + 1] = (255 shl 24) or (q(r) shl 16) or (q(g) shl 8) or q(b)
+        }
+        val ink = 0xFF17120D.toInt()
+        val edged = out.copyOf()
+        for (y in 0 until GRID) for (x in 0 until GRID) if (out[y * GRID + x] == 0 &&
+            ((x > 0 && out[y * GRID + x - 1] != 0) || (x < GRID - 1 && out[y * GRID + x + 1] != 0) || (y > 0 && out[(y - 1) * GRID + x] != 0) || (y < GRID - 1 && out[(y + 1) * GRID + x] != 0)))
+            edged[y * GRID + x] = ink
+        return Bitmap.createBitmap(edged, GRID, GRID, Bitmap.Config.ARGB_8888)
+    }
+
+    /** Nesnenin kendi rengi */
+    private val ICON_COLORS = mapOf(
+        "attack" to 0xFFD8DEE4, "sword" to 0xFFD8DEE4, "weapon" to 0xFFD8DEE4, "reload" to 0xFFE8B84A, "roll" to 0xFF6FD0E8, "craft" to 0xFFD89A4A, "hammer" to 0xFFD89A4A,
+        "shop" to 0xFFE8705A, "scroll" to 0xFFEBD9A8, "trophy" to 0xFFFFC94A, "pass" to 0xFFFFC94A, "crown" to 0xFFFFC94A, "star" to 0xFFFFC94A, "bolt" to 0xFFFFD84A,
+        "gear" to 0xFFB4BCC4, "settings" to 0xFFB4BCC4, "chat" to 0xFFF0E6CC, "user" to 0xFFE0B48A, "profile" to 0xFFE0B48A, "people" to 0xFFE0B48A,
+        "play" to 0xFF8ED65A, "check" to 0xFF8ED65A, "lock" to 0xFFC8A45A, "heart" to 0xFFE8483C, "shield" to 0xFF7AA8D8, "map" to 0xFFD8C088, "wings" to 0xFFE8EEF4,
+        "gift" to 0xFFE0605A, "fist" to 0xFFE0B48A, "hand" to 0xFFE0B48A, "wood" to 0xFFB47A44, "refresh" to 0xFF7AC8E8, "trash" to 0xFFB4BCC4, "alert" to 0xFFFFB43A,
+        "info" to 0xFF7AC8E8, "flame" to 0xFFFF8A3A, "skull" to 0xFFEDE4CE, "clock" to 0xFFE8D8A8, "calendar" to 0xFFE8705A, "shirt" to 0xFF7AB07A, "exit" to 0xFFE8985A,
+        "car" to 0xFFE0A83A, "volume" to 0xFFB4BCC4, "search" to 0xFF9AC8E0, "globe" to 0xFF6AB4E0, "pin" to 0xFFE8483C, "hanger" to 0xFFC8A47A, "paw" to 0xFFC89A6A,
+        "mail" to 0xFFF0E0B8, "radio" to 0xFF8EA06A, "dev" to 0xFFE8984A, "ability" to 0xFFFFC94A, "fish" to 0xFF7AC0D8, "root" to 0xFFB48A5A,
+    ).mapValues { Color(it.value) }
+
     fun image(ctx: Context, name: String): ImageBitmap? {
         imgs[name]?.let { return it }
         val i = bitmap(ctx, name)?.asImageBitmap() ?: return null
@@ -885,27 +948,19 @@ object Motion {
 }
 
 /** V11 piksel simgeleri (Interface/ic_<ad>.png): varsa vektörün yerine çizilir, renklendirilmez. */
-internal val PIXEL_ICONS = setOf("coin", "gem", "quest", "magic", "skill", "crate", "bag", "trade", "clan", "level", "respawn")
-
-/** Çözünürlükten bağımsız vektör ikonlar (Canvas ile çizilir); piksel karşılığı olanlar piksel simge. */
+/** Arayüz simgesi: tam kat büyütülmeye yakın, en yakın komşuyla çizilir ([UiArt.icon]). [tint] verilirse tek renk (kapalı, seçili, tehlike). */
 @Composable
 fun Icon(name: String, size: Dp, tint: Color = Pal.Text, modifier: Modifier = Modifier) {
-    if (name in PIXEL_ICONS) {
-        val ctx = androidx.compose.ui.platform.LocalContext.current
-        val key = if (name == "skill") "ic_magic" else "ic_$name"
-        val img = androidx.compose.runtime.remember(key) { UiArt.image(ctx, key) }
-        if (img != null) {
-            Canvas(modifier.size(size)) {
-                val k = minOf(this.size.width / img.width, this.size.height / img.height)
-                val w = img.width * k; val h = img.height * k
-                drawImage(img, androidx.compose.ui.unit.IntOffset.Zero, androidx.compose.ui.unit.IntSize(img.width, img.height),
-                    androidx.compose.ui.unit.IntOffset(((this.size.width - w) / 2).toInt(), ((this.size.height - h) / 2).toInt()),
-                    androidx.compose.ui.unit.IntSize(w.toInt(), h.toInt()), filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
-            }
-            return
-        }
+    val ctx = LocalContext.current
+    // yazı renkleri simgeye kendi rengini verir, başka renk bilerek seçilmiştir
+    val own = tint == Pal.Text || tint == Px.Text || tint == Color.White
+    val img = remember(name, tint) { UiArt.icon(ctx, name, if (own) null else tint.copy(alpha = 1f)).asImageBitmap() }
+    Canvas(modifier.size(size)) {
+        val k = minOf(this.size.width / img.width, this.size.height / img.height)
+        val w = img.width * k; val h = img.height * k
+        drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(((this.size.width - w) / 2).toInt(), ((this.size.height - h) / 2).toInt()),
+            IntSize(w.toInt(), h.toInt()), alpha = tint.alpha, filterQuality = FilterQuality.None)
     }
-    Canvas(modifier.size(size)) { drawIcon(name, tint) }
 }
 
 private fun DrawScope.p(x: Float, y: Float) = Offset(x * size.width, y * size.height)
@@ -1145,6 +1200,18 @@ fun DrawScope.drawIcon(name: String, c: Color) {
             drawRoundRect(c, p(0.28f, 0.3f), Size(w * 0.44f, w * 0.62f), CornerRadius(w * 0.08f))
             drawLine(c, p(0.62f, 0.32f), p(0.62f, 0.06f), w * 0.07f, StrokeCap.Round)
             for (k in 0..2) drawLine(Color.Black.copy(alpha = 0.5f), p(0.36f, 0.5f + k * 0.12f), p(0.64f, 0.5f + k * 0.12f), w * 0.05f)
+        }
+        "reload" -> {
+            drawArc(c, -60f, 290f, false, p(0.2f, 0.2f), Size(w * 0.6f, w * 0.6f), style = st)
+            drawPath(path(0.72f, 0.1f, 0.78f, 0.42f, 0.5f, 0.32f), c)
+        }
+        "fish" -> {
+            drawOval(c, p(0.08f, 0.28f), Size(w * 0.64f, w * 0.44f)); drawPath(path(0.62f, 0.5f, 0.94f, 0.24f, 0.94f, 0.76f), c)
+            drawPath(path(0.34f, 0.3f, 0.5f, 0.14f, 0.54f, 0.32f), c); drawCircle(Color(0xFF17120D), w * 0.05f, p(0.24f, 0.45f))
+        }
+        "root" -> { // aşağı dallanan kök
+            drawLine(c, p(0.5f, 0.08f), p(0.5f, 0.92f), w * 0.14f, StrokeCap.Round)
+            drawLine(c, p(0.5f, 0.36f), p(0.18f, 0.78f), w * 0.11f, StrokeCap.Round); drawLine(c, p(0.5f, 0.36f), p(0.82f, 0.78f), w * 0.11f, StrokeCap.Round)
         }
         "dev" -> {
             drawPath(path(0.34f, 0.26f, 0.12f, 0.5f, 0.34f, 0.74f, close = false), c, style = st)

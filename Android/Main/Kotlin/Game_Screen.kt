@@ -113,9 +113,13 @@ import kotlin.math.sin
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
 
 /** Arkasında oyunun her zaman görüneceği katmanlar (yan menü, NPC konuşması, sohbet, ölüm ekranı) */
-private val SEE_THROUGH = setOf(Overlay.None, Overlay.Menu, Overlay.Npc, Overlay.Chat, Overlay.Dead, Overlay.Player, Overlay.Deep)
+private val SEE_THROUGH = setOf(Overlay.None, Overlay.Layout, Overlay.Menu, Overlay.Npc, Overlay.Chat, Overlay.Dead, Overlay.Player, Overlay.Deep)
 
 /** Birbirine yakın pencereler tek yerde durur: birinden ötekine soldaki raftan, oyuna dönmeden geçilir */
 private val SHELVES = listOf(
@@ -154,7 +158,7 @@ private val FULL_OVERLAYS = setOf(
 
 internal enum class Overlay {
     None, Menu, Settings, Bag, Craft, Merchant, Chat, Map, Dead, Trade,
-    Quests, Pass, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing, Camp, Deep,
+    Quests, Pass, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing, Camp, Deep, Layout,
 }
 
 /**
@@ -198,7 +202,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
     }
     // çevrimiçi dünya menüde de durmaz (yalnız bağlantı koparsa oturum dünyayı durdurur)
     // tek oyunculu: çanta, harita, menü gibi pencereler açıkken dünya durur (pencerede gezerken ısırılmazsın)
-    view.paused = !Mode.online && (overlay in FULL_OVERLAYS || overlay == Overlay.Menu || overlay == Overlay.Dog || overlay == Overlay.Deep)
+    view.paused = !Mode.online && (overlay in FULL_OVERLAYS || overlay == Overlay.Menu || overlay == Overlay.Layout || overlay == Overlay.Dog || overlay == Overlay.Deep)
     // tam ekran pencere oyunu tamamen örtüyorsa sahne çizilmez (dünya 20 Hz işlemeye devam eder): görünmeyen sahneyi
     // saniyede 60 kez çizmek boşa GPU/işlemci ve ısı demekti. Saydam arka plan ayarında oyun görünür, çizim sürer.
     view.covered = overlay in FULL_OVERLAYS && !com.zenvex.online.game.Settings.current.uiTransparent
@@ -288,7 +292,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
         GameSession.cmd("clan_boost", "dmg" to (b?.optInt("dmg") ?: 0), "xp" to (b?.optInt("xp") ?: 0), "speed" to (b?.optInt("speed") ?: 0))
     }
     Box(Modifier.fillMaxSize()) {
-        if (overlay == Overlay.None && !view.building.value && !view.cinematic.value) Hud { overlay = it }
+        if ((overlay == Overlay.None || overlay == Overlay.Layout) && !view.building.value && !view.cinematic.value) Hud { overlay = it }
         // tam ekran pencerelerin arkası düz (oyun görünmez); ayarlardan şeffaf yapılabilir
         // her pencerenin altında dokunuşu yutan katman: pencere dışına dokunmak alttaki oyun tuşlarına geçmez
         // (sohbet hariç: sohbet açıkken oyun oynanmaya devam eder, ama oyun tuşları pencere açmaz)
@@ -343,6 +347,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
             Overlay.Shop -> ShopScreen(close)
             Overlay.Chars -> CharactersScreen(close, watch = close)
             Overlay.Dead -> DeadDialog({ overlay = Overlay.None }, toLobby)
+            Overlay.Layout -> LayoutEditor(close)
             Overlay.None -> {}
         } }
         }
@@ -413,30 +418,34 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
     // etkin rehber adımı: hangi tuşun parlayıp ok göstereceğini belirler
     val gstep = (0 until story.length()).map { story.getJSONObject(it) }
         .firstOrNull { it.optBoolean("guide") && it.optBoolean("on") && !it.optBoolean("ready") }?.optString("id").orEmpty()
-    // sol üst portre (GameView çizer): dokununca kendi profilin (başkalarının gördüğü gibi) + düzenleme
-    Box(Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 10.dp).size(68.dp)
-        .clickable(remember { MutableInteractionSource() }, null) { open(Overlay.Me) })
-    // sol üst (portre/barların altı): harita, görevler, sezon, yetenekler
-    Row(Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 84.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        // rozet: sezon biletinde alınmayı bekleyen ödül
-        PxIcon("quest", size = 46.dp, badge = prize) { open(if (prize > 0) Overlay.Pass else Overlay.Quests) }
-        Box {
-            PxIcon("magic", size = 46.dp, badge = points, tint = Px.Clan, art = "btn_skills") { open(Overlay.Skills) }
-            if (gstep == "g6e") { TutPulse(Modifier.matchParentSize()); TutTap("Yetenekler", above = false) }
-        }
+    val placed = Settings.shown.value
+    val root = androidx.compose.ui.platform.LocalView.current
+    /** Oyuncunun taşıdığı parça: yeri ekrana oranla kayar, boyu [origin] köşesinden büyür */
+    fun Modifier.placed(part: String, origin: androidx.compose.ui.graphics.TransformOrigin): Modifier = placed.place(part).let { p ->
+        this.offset { androidx.compose.ui.unit.IntOffset((p.x * root.width).roundToInt(), (p.y * root.height).roundToInt()) }
+            .graphicsLayer { scaleX = p.size; scaleY = p.size; transformOrigin = origin }
+            .onGloballyPositioned { r -> val b = r.boundsInRoot(); HudLayout.parts[part] = floatArrayOf(b.left, b.top, b.right, b.bottom) }
     }
+    // sol üst portre (GameView çizer): dokununca kendi profilin (başkalarının gördüğü gibi) + düzenleme
+    Box(Modifier.align(Alignment.TopStart).placed("portrait", androidx.compose.ui.graphics.TransformOrigin(0f, 0f)).padding(start = 12.dp, top = 10.dp).size(68.dp)
+        .clickable(remember { MutableInteractionSource() }, null) { open(Overlay.Me) })
     // etkinlik afişi: üst orta, bölge adının altında; 10. seviyeden önce yok, boss çubuğu ya da üs kartı varken gizli
     val evOn = level >= com.zenvex.online.game.Events.MIN_LEVEL && !com.zenvex.online.game.HudLayout.topBusy &&
         com.zenvex.online.game.Events.current.optBoolean("active")
     com.zenvex.online.game.HudLayout.eventShown = evOn
     if (evOn) EventBanner(Modifier.align(Alignment.TopCenter).padding(top = 50.dp)) { open(Overlay.Event) }
     // (görev takipçisi kaldırıldı: görevler Görevler tuşunda; ekranda yalnız haritadaki hedef işareti kalır)
-    // sağ üst (radarın solunda): mağaza + posta + menü, altında altın ve elmas (+ → mağaza)
-    Column(Modifier.align(Alignment.TopEnd).padding(end = 150.dp, top = 12.dp), horizontalAlignment = Alignment.End) {
+    // sağ üst, haritanın solunda tek sıra: görevler, yetenekler, posta, menü; altında altın ve elmas
+    Column(Modifier.align(Alignment.TopEnd).placed("menu", androidx.compose.ui.graphics.TransformOrigin(1f, 0f)).padding(end = 150.dp, top = 12.dp), horizontalAlignment = Alignment.End) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // yönetici paneli: üst orta etkinlik afişinin altında kalmasın diye sağ üst gruba alındı
             if (Account.admin.value) PxIcon("dev", size = 44.dp, tint = Px.Orange, color = Color(0xCC3A2A1A)) { open(Overlay.Cheat) }
             if (Mode.online) ShopButton { open(Overlay.Shop) }
+            // rozet: sezon biletinde alınmayı bekleyen ödül
+            PxIcon("quest", size = 44.dp, badge = prize) { open(if (prize > 0) Overlay.Pass else Overlay.Quests) }
+            Box {
+                PxIcon("magic", size = 44.dp, badge = points) { open(Overlay.Skills) }
+                if (gstep == "g6e") { TutPulse(Modifier.matchParentSize()); TutTap("Yetenekler", above = false) }
+            }
             Box {
                 PxIcon("mail", size = 44.dp, badge = Account.unread.intValue) { open(Overlay.Mail) }
                 if (gstep == "g6f") { TutPulse(Modifier.matchParentSize()); TutTap("Posta", above = false) }
@@ -449,7 +458,7 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
         if (Mode.online) OfferStrip { open(Overlay.Shop) }
     }
     // alt orta: hızlı eşyalar + çanta + sohbet çubuğu
-    Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.align(Alignment.BottomCenter).placed("pockets", androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)).padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.onGloballyPositioned { r -> val b = r.boundsInRoot(); com.zenvex.online.game.HudLayout.pocketRow = floatArrayOf(b.left, b.top, b.right, b.bottom) },
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             val slots = inv.optJSONArray("slots") ?: JSONArray()
@@ -491,8 +500,8 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
                     TutTap("Çantayı Aç")
                 }
             }
-            // V20: çantanın sağında yuvarlak araç tuşu: yuvadaki araca bin / in
-            VehRideButton(50.dp) { Toaster.show("Çantada arabanı ya da motosikletini ceplerin altındaki araç yuvasına sürükle"); open(Overlay.Bag) }
+            // yuvasında aracı olana çantanın sağında binme tuşu
+            VehRideButton(50.dp)
         }
         // sohbet çubuğu yalnız çevrimiçi sürümde
         if (Mode.online) Spacer(Modifier.height(6.dp))
@@ -506,7 +515,7 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
                 PT("Genel Sohbet", 15.sp)
             }
             PT("Mesaj", 15.sp, Px.Sub, Modifier.weight(1f).padding(start = 14.dp))
-            ArtImage("btn_chat", Modifier.padding(end = 4.dp).size(34.dp))
+            Icon("chat", 34.dp, modifier = Modifier.padding(end = 4.dp))
         }
         if (gstep == "g7b") {
             Box(Modifier.matchParentSize()) { TutPulseWide() }
@@ -519,6 +528,69 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
     // öğretici balonu: kontrol rehberinin de üstünde (arkada kalıp okunmuyordu)
     GuideBubble()
 }
+
+/**
+ * Düğme yerleşimi: oyun durur, göstergenin her parçası parmakla sürüklenir, seçilenin boyu ayarlanır. Sürüklerken gerçek
+ * gösterge anında yerini değiştirir; Kaydet'e basılmazsa eski hâline döner.
+ */
+@Composable
+private fun LayoutEditor(close: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val root = androidx.compose.ui.platform.LocalView.current
+    val dn = androidx.compose.ui.platform.LocalDensity.current
+    val before = remember { Settings.current }
+    var picked by remember { mutableStateOf("attack") }
+    var kept by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) { onDispose { if (!kept) Settings.preview(before) } }
+    rememberTime()   // kutular her karede gerçek göstergeyi izler
+    val s = Settings.shown.value
+    val stick = picked == "move" || picked == "attack"
+    Box(Modifier.fillMaxSize().background(Color(0x66000000))) {
+        for ((id, name) in LAYOUT_PARTS) androidx.compose.runtime.key(id) {
+            val r = HudLayout.parts[id] ?: return@key
+            val on = id == picked
+            Box(Modifier.offset { androidx.compose.ui.unit.IntOffset(r[0].roundToInt(), r[1].roundToInt()) }
+                .size(with(dn) { (r[2] - r[0]).toDp() }, with(dn) { (r[3] - r[1]).toDp() })
+                .background(if (on) Color(0x33FFC94A) else Color(0x22FFFFFF), RoundedCornerShape(6.dp))
+                .border(2.dp, if (on) Px.Clan else Color(0x99E8E0CC), RoundedCornerShape(6.dp))
+                .pointerInput(id) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(); picked = id; down.consume()
+                        while (true) {
+                            val e = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                            if (!e.pressed) break
+                            val by = e.position - e.previousPosition; e.consume()
+                            val now = HudLayout.parts[id] ?: break
+                            // ekranın dışına çıkmaz
+                            val dx = by.x.coerceIn(minOf(0f, -now[0]), maxOf(0f, root.width - now[2])); val dy = by.y.coerceIn(minOf(0f, -now[1]), maxOf(0f, root.height - now[3]))
+                            val p = Settings.current.place(id); val next = p.copy(x = p.x + dx / root.width, y = p.y + dy / root.height)
+                            Settings.preview(Settings.current.withPlace(id, next).let { if (id == "status") it.withPlace("portrait", next) else it })
+                        }
+                    }
+                }, contentAlignment = Alignment.TopStart) {
+                PT(name, 12.sp, if (on) Px.Clan else Px.Text, Modifier.background(Color(0xCC14130F)).padding(horizontal = 5.dp, vertical = 1.dp))
+            }
+        }
+        PxPanel(Modifier.align(Alignment.Center).width(300.dp), pad = 12.dp) {
+            PT("Düğme Yerleşimi", 18.sp, Px.Clan)
+            PT("Parçayı sürükle. Dokunduğun parçanın boyunu buradan ayarla.", 12.sp, Px.Sub, maxLines = 3)
+            Spacer(Modifier.height(6.dp))
+            val size = if (stick) s.joystickSize else s.place(picked).size
+            Slider((LAYOUT_PARTS.firstOrNull { it.first == picked }?.second ?: "") + " · " + I18n.t("Boy"), size, 0.7f, 1.4f, pct = true) { v ->
+                Settings.preview(if (stick) s.copy(joystickSize = v) else s.withPlace(picked, s.place(picked).copy(size = v)).let { if (picked == "status") it.withPlace("portrait", it.place("status")) else it })
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PxButton("Sıfırla", Modifier.weight(1f), Px.Dark, height = 40.dp, size = 13.sp) { Settings.preview(Settings.current.copy(layout = "", joystickSize = 1f)) }
+                PxButton("Vazgeç", Modifier.weight(1f), Px.Red, height = 40.dp, size = 13.sp) { close() }
+                PxButton("Kaydet", Modifier.weight(1f), Px.Green, height = 40.dp, size = 13.sp) { kept = true; Settings.save(ctx, Settings.current); close() }
+            }
+        }
+    }
+}
+
+/** Taşınabilen parçalar ve düzenleyicideki adları */
+private val LAYOUT_PARTS = listOf("status" to "Durum", "menu" to "Menü", "map" to "Harita", "move" to "Yürüme", "attack" to "Saldırı", "pockets" to "Cepler")
 
 private val BAG_STEPS = setOf("g4", "g4b", "g4c", "g4d", "g4f", "g4g", "g4h", "g4i", "g5", "g5b")
 
@@ -580,7 +652,7 @@ private fun ShopButton(onClick: () -> Unit) {
     val label = com.zenvex.online.game.I18n.t("Mağaza")
     Box(Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xCC3A2A12)).border(1.5.dp, Px.Clan.copy(alpha = 0.55f + 0.45f * sin(t * 3f)), RoundedCornerShape(6.dp))
         .semantics { contentDescription = label; role = Role.Button }.clickable { onClick() }, contentAlignment = Alignment.Center) {
-        if (UiArt.has(LocalContext.current, "btn_shop")) ArtImage("btn_shop", Modifier.size(38.dp)) else Icon("crate", 30.dp, Px.Clan)
+        Icon("shop", 32.dp)
     }
 }
 
@@ -595,10 +667,10 @@ internal fun SideMenu(close: () -> Unit, open: (Overlay) -> Unit, toLobby: () ->
                 if (Online.online.value) Px.Name else Px.Sub, Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(10.dp))
             val items = listOf(
-                Triple("Devam Et", "play", Overlay.None), Triple("Klan", "people", Overlay.Clan),
+                Triple("Devam Et", "play", Overlay.None), Triple("Klan", "clan", Overlay.Clan),
                 Triple("Profil", "profile", Overlay.Me), Triple("Sıralama", "trophy", Overlay.Top),
-                Triple("Sezon Bileti", "crown", Overlay.Pass), Triple("Görevler", "quest", Overlay.Quests),
-                Triple("Kahramanlar", "profile", Overlay.Chars), Triple("Mağaza", "crate", Overlay.Shop),
+                Triple("Sezon Bileti", "crown", Overlay.Pass), Triple("Düğme Yerleşimi", "hand", Overlay.Layout),
+                Triple("Kahramanlar", "profile", Overlay.Chars), Triple("Mağaza", "shop", Overlay.Shop),
                 Triple("Ayarlar", "gear", Overlay.Settings),
             ).filter { Mode.online || (it.third != Overlay.Clan && it.third != Overlay.Top && it.third != Overlay.Shop) }
             // iki sütun: küçük ekranda da taşmaz
@@ -1776,8 +1848,8 @@ fun GuideBubble() {
     if (msg.isEmpty() || a <= 0.01f || com.zenvex.online.game.HudLayout.guideWanted) return   // kontrol rehberinin yazılarını örtmesin
     val diana = com.zenvex.online.game.HudLayout.tutDiana
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-        // sol üst kısayol satırının (y ≈ 84-130 dp, işaret etiketi dahil) ve sağ üst para kapsülünün altında: tuşları örtmez
-        val top = maxOf(maxHeight * com.zenvex.online.game.HudLayout.tutTop, 158.dp)
+        // can ve dayanıklılığın altında
+        val top = maxOf(maxHeight * com.zenvex.online.game.HudLayout.tutTop, 92.dp)
         androidx.compose.foundation.layout.Row(Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = top + ((1f - a) * -10f).dp)
             .alpha(a), verticalAlignment = Alignment.Top) {
             if (diana) {
@@ -2052,11 +2124,12 @@ fun MotoIcon(size: Dp, tint: Color, modifier: Modifier = Modifier, id: String = 
  * Patladıysa kalan bekleme süresi, değilse aracın canı halkada görünür.
  */
 @Composable
-fun VehRideButton(size: Dp = 50.dp, onEmpty: () -> Unit) {
+fun VehRideButton(size: Dp = 50.dp) {
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(500); tick++ } }
     val v = remember(tick) { GameSession.ui("vehicle") }
     val id = v.optString("id")
+    if (id.isEmpty()) return
     val riding = v.optBoolean("riding")
     val cd = v.optInt("cd")
     val hp = v.optInt("hp", 100)
@@ -2064,10 +2137,9 @@ fun VehRideButton(size: Dp = 50.dp, onEmpty: () -> Unit) {
     Box(
         Modifier.size(size).clip(CircleShape)
             .background(if (riding) Color(0xE0305A2A) else Color(0xCC2A2620))
-            .border(2.dp, if (id.isEmpty()) Color(0x66FFFFFF) else if (riding) Px.GreenHi else Px.Clan, CircleShape)
+            .border(2.dp, if (riding) Px.GreenHi else Px.Clan, CircleShape)
             .clickable {
                 if (busy) return@clickable
-                if (id.isEmpty()) { onEmpty(); return@clickable }
                 busy = true
                 Audio.play("click", 0.6f, bus = Audio.Bus.Ui)
                 val r = GameSession.cmd("veh_ride")
@@ -2078,9 +2150,9 @@ fun VehRideButton(size: Dp = 50.dp, onEmpty: () -> Unit) {
     ) {
         // can halkası (yeşil → kırmızı)
         Canvas(Modifier.fillMaxSize().padding(3.dp)) {
-            if (id.isNotEmpty() && cd <= 0) drawArc(durColor(hp), -90f, 360f * hp / 100f, false, style = Stroke(3.dp.toPx()))
+            if (cd <= 0) drawArc(durColor(hp), -90f, 360f * hp / 100f, false, style = Stroke(3.dp.toPx()))
         }
-        MotoIcon(size * 0.62f, if (id.isEmpty()) Color(0x88FFFFFF) else if (cd > 0) Color(0x88FFFFFF) else Color(0xFFF0E6C8), id = id)
+        MotoIcon(size * 0.62f, if (cd > 0) Color(0x88FFFFFF) else Color(0xFFF0E6C8), id = id)
         if (cd > 0) PT("$cd", 14.sp, Color.White, outline = true)
     }
 }

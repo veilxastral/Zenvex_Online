@@ -41,6 +41,9 @@ import org.json.JSONObject
 /** Başarısız olması oyunu etkilemeyen iş: hata yutulur, sonuç beklenmez */
 inline fun quiet(block: () -> Unit) { try { block() } catch (_: Throwable) { } }
 
+/** Gösterge parçasının yeri: ekranın enine ve boyuna oranla kayma, boy çarpanı */
+data class Place(val x: Float, val y: Float, val size: Float) { companion object { val HOME = Place(0f, 0f, 1f) } }
+
 /** Tüm ayarlar. SharedPreferences'ta saklanır, oyun ekranı her karede okur. */
 data class Settings(
     // Grafik
@@ -81,6 +84,8 @@ data class Settings(
     val joystickOpacity: Float = 0.6f,
     val haptics: Int = 1, // 0 kapalı, 1 hafif, 2 güçlü
     val leftHanded: Boolean = false,
+    /** oyuncunun yerini ya da boyunu değiştirdiği gösterge parçaları ("ad:x:y:boy", ekrana oranla) */
+    val layout: String = "",
     // Ses
     val master: Float = 0.8f,
     val music: Float = 0.6f,
@@ -98,6 +103,17 @@ data class Settings(
     val renderScale: Float get() = when (resolution) { 0 -> 0.67f; 1 -> 0.8f; else -> 1f }
     val effectiveFps: Int get() = (if (batterySaver) 30 else fpsLimit).let { f -> Thermal.fpsCap.let { c -> if (c > 0) minOf(f, c) else f } }
 
+    private val moved: Map<String, Place> by lazy {
+        layout.split(';').mapNotNull { s ->
+            val p = s.split(':'); val n = p.drop(1).mapNotNull { it.toFloatOrNull() }
+            if (n.size == 3) p[0] to Place(n[0], n[1], n[2]) else null
+        }.toMap()
+    }
+    /** Gösterge parçasının kendi yerinden kayması ve boyu */
+    fun place(part: String): Place = moved[part] ?: Place.HOME
+    fun withPlace(part: String, p: Place): Settings =
+        copy(layout = (moved + (part to p)).filterValues { it != Place.HOME }.entries.joinToString(";") { (k, v) -> "$k:${v.x}:${v.y}:${v.size}" })
+
     fun withPreset(p: Int): Settings = when (p) {
         0 -> copy(preset = 0, vegetation = 0, wind = false, shadows = false, particles = true, fx = 0, resolution = 0, fpsLimit = 30)
         1 -> copy(preset = 1, vegetation = 1, wind = true, shadows = true, particles = true, fx = 1, resolution = 1, fpsLimit = 60)
@@ -111,6 +127,9 @@ data class Settings(
             private set(v) { field = v; shown.value = v }
         /** arayüzün izlediği aynı ayarlar */
         val shown = androidx.compose.runtime.mutableStateOf(Settings())
+
+        /** Kaydetmeden gösterir (düğme yerleşimi sürüklenirken) */
+        fun preview(s: Settings) { current = s }
 
         fun load(ctx: Context) {
             val p = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -151,6 +170,7 @@ data class Settings(
                 joystickOpacity = p.getFloat("joystickOpacity", d.joystickOpacity),
                 haptics = p.getInt("haptics", d.haptics),
                 leftHanded = p.getBoolean("leftHanded", d.leftHanded),
+                layout = p.getString("layout", null) ?: "",
                 master = p.getFloat("master", d.master),
                 music = p.getFloat("music", d.music),
                 sfx = p.getFloat("sfx", d.sfx),
@@ -182,7 +202,7 @@ data class Settings(
                 .putFloat("runThreshold", s.runThreshold).putFloat("attackSensitivity", s.attackSensitivity)
                 .putFloat("attackDeadZone", s.attackDeadZone).putFloat("joystickSize", s.joystickSize)
                 .putFloat("joystickOpacity", s.joystickOpacity).putInt("haptics", s.haptics)
-                .putBoolean("leftHanded", s.leftHanded).putBoolean("controlsGuide", s.controlsGuide).putFloat("master", s.master)
+                .putBoolean("leftHanded", s.leftHanded).putString("layout", s.layout).putBoolean("controlsGuide", s.controlsGuide).putFloat("master", s.master)
                 .putFloat("music", s.music).putFloat("sfx", s.sfx).putFloat("ambient", s.ambient)
                 .putFloat("uiSound", s.uiSound).putString("language", s.language)
                 .apply()

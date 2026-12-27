@@ -428,7 +428,7 @@ def long(apk):
         if tur % 3 == 0:   # ölmüşse yeniden doğar; yaşıyorsa boş yere dokunur
             o.dok(0.5, 0.555); time.sleep(1)
         if tur % 5 == 0:   # görevler penceresi ve geri
-            o.dok(0.04, 0.26); time.sleep(3); sh("input", "keyevent", "4"); time.sleep(1)
+            o.dok(0.641, 0.083); time.sleep(3); sh("input", "keyevent", "4"); time.sleep(1)
         if tur % 4 == 0:
             m = re.search(r"TOTAL(?: PSS)?:?\s+(\d+)", sh("dumpsys", "meminfo", PKT))
             if m:
@@ -499,6 +499,13 @@ class Gezgin:
                 L.append((ad[:40], (x0 + x1) // 2, (y0 + y1) // 2))
         return L
 
+    def bas(self, ad):
+        """adında [ad] geçen ilk düğmeye dokunur"""
+        d = next((d for d in self.dugmeler() if ad in d[0]), None)
+        if d:
+            sh("input", "tap", str(d[1]), str(d[2])); time.sleep(2)
+        return bool(d)
+
     def tur(self, yer, donus, derin=1):
         """[yer] ekranındaki her düğme; [donus]() ekranı eski hâline getirir"""
         ilk = [d for d in self.dugmeler() if not self.SAKIN.search(d[0])]
@@ -512,6 +519,21 @@ class Gezgin:
             if derin > 1:
                 self.tur(f"{yer}_{ad}"[:40], lambda: None, derin - 1)
             donus()
+
+
+def yerlesim(o, g):
+    """Düğme yerleşimi: saldırı çemberi ve cepler sürüklenir, kaydedilir, oyunda yerinde mi bakılır, sonra sıfırlanır"""
+    for ad in ("kaydet", "sıfırla"):
+        o.dok(0.81, 0.083); time.sleep(2)
+        if not g.bas("Düğme Yerleşimi"):
+            hata.append("Düğme yerleşimi açılmadı"); return
+        if ad == "sıfırla":
+            g.bas("Sıfırla")
+        else:
+            o.an("yerlesim_once")
+            for x0, y0, x1, y1 in ((0.88, 0.80, 0.80, 0.66), (0.5, 0.92, 0.36, 0.88)):
+                sh("input", "swipe", *(str(int(v)) for v in (o.W * x0, o.H * y0, o.W * x1, o.H * y1, 900))); time.sleep(1)
+        o.an(f"yerlesim_{ad}"); g.bas("Kaydet"); time.sleep(1); o.an(f"yerlesim_{ad}_oyun")
 
 
 def tour(apk):
@@ -541,6 +563,7 @@ def tour(apk):
     sh("am", "force-stop", PKT); time.sleep(2); oyun.ac(); oyun.gir()
     g.tur("oyun", oyuna)
     sh("am", "force-stop", PKT); time.sleep(2); oyun.ac(); oyun.gir()
+    yerlesim(oyun, g)
     for tur in range(12):
         oyun.kos(tur); oyun.an(f"dunya_{tur:02d}")
         if not oyun.oyunda():   # öldüyse yeniden doğar, kalan görüntüler ölüm penceresi olmasın
