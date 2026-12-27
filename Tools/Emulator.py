@@ -286,8 +286,15 @@ class Oyun:
         self.ad_ver(); self.sahne_goruldu = True
         self.bekle("bugüne uyanış", self.oyunda, bas=(0.5, 0.81)); time.sleep(3)
         for _ in range(8):
-            self.dok(0.81, 0.083); time.sleep(3); self.dok(0.502, 0.756); time.sleep(6)
+            if self.oyunda():
+                self.dok(0.81, 0.083); time.sleep(3); self.dok(0.502, 0.756)
+            # menünün yeri lobide posta kutusudur: lobi gelmeden bir daha dokunulmaz, açılmış pencere geri tuşuyla kapanır
+            for _ in range(4):
+                time.sleep(3)
+                if self.lobide(): break
             if self.lobide(): break
+            if not self.oyunda():
+                sh("input", "keyevent", "BACK"); time.sleep(3)
         self.bekle("lobi", self.lobide)
 
     def gir(self):
