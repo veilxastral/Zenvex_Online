@@ -97,6 +97,8 @@ data class Settings(
     /** ilk girişte gösterilen numaralı kontrol rehberi (gösterilince ya da kapatılınca false) */
     val controlsGuide: Boolean = true,
 ) {
+    /** yüzey yönüyle ışıklanma: taşın, çatının ve ağacın kabarık görünmesi (yüksek ayarda) */
+    val relief: Boolean get() = fx >= 2 && !batterySaver
     val vegetationDensity: Float get() = when (vegetation) { 0 -> 0.3f; 1 -> 0.6f; else -> 1f }
     /** parçacık ve efekt çarpanı (yeni parçacık sayısı, tavan) */
     val fxScale: Float get() = if (!particles) 0f else Thermal.fxK * when (fx) { 0 -> 0.3f; 1 -> 0.6f; 2 -> 1f; else -> 1.35f }

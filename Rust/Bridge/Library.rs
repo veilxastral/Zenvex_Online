@@ -2,13 +2,13 @@
 //! Oyun nesnesi `Box<Game>` olarak tutulur, Kotlin'e `Long` tutamaç olarak verilir.
 #![allow(non_snake_case)]
 
-use jni::objects::{JClass, JFloatArray, JIntArray, JString};
+use jni::objects::{JByteBuffer, JClass, JFloatArray, JIntArray, JString};
 use jni::sys::{jdouble, jfloat, jint, jlong};
 use jni::{Env, EnvUnowned};
 use std::cell::RefCell;
 use zenvex_core::game::{Remote, STRIDE};
 use zenvex_core::{Game, Input};
-use zenvex_render::Renderer;
+use zenvex_render::{relief, Piece, Renderer};
 
 /// Uzak oyuncu kaydı: x, y, yön, anim, anim_t, karakter, ekipman0..2, araç
 pub const REMOTE_STRIDE: usize = 10;
@@ -644,6 +644,45 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_painterDraw<'l>(
             let c = renderer.counters;
             ((c.draws as jlong) << 32) | c.vertices as jlong
         })
+    })
+}
+
+/// Çizim sayfasından yüzey yönü çıkarır; iki bellek de doğrudan (ByteBuffer.allocateDirect) olmalıdır.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_relief<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    page: JByteBuffer<'l>,
+    width: jint,
+    height: jint,
+    pieces: JIntArray<'l>,
+    out: JByteBuffer<'l>,
+) {
+    call(env, |env| {
+        let (w, h) = (width.max(0) as usize, height.max(0) as usize);
+        let (Ok(from), Ok(to), Ok(count)) = (env.get_direct_buffer_address(&page), env.get_direct_buffer_address(&out), pieces.len(env)) else {
+            return;
+        };
+        let mut list = vec![0; count];
+        if from.is_null() || to.is_null() || pieces.get_region(env, 0, &mut list).is_err() {
+            return;
+        }
+        let pieces: Vec<Piece> = list
+            .as_chunks::<5>()
+            .0
+            .iter()
+            .map(|&[x, y, w, h, kind]| Piece {
+                x: x.max(0) as usize,
+                y: y.max(0) as usize,
+                w: w.max(0) as usize,
+                h: h.max(0) as usize,
+                flat: kind & 1 != 0,
+                glow: kind & 2 != 0,
+            })
+            .collect();
+        // SAFETY: Kotlin iki belleği de bu ölçülerle ayırır (Painter.kt, Relief) ve çağrı bitene kadar bırakmaz.
+        let (from, to) = unsafe { (std::slice::from_raw_parts(from, w * h * 4), std::slice::from_raw_parts_mut(to, (w / 2) * (h / 2) * 4)) };
+        relief(from, w, h, &pieces, to);
     })
 }
 

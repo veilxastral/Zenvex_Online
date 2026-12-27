@@ -246,7 +246,7 @@ object Figures {
         val count = b.short.toInt(); val weapons = b.short.toInt(); val n = b.short.toInt()
         names = Array(count) { word() }
         pages = arrayOfNulls(count); used = LongArray(count)
-        sheets = Sheets(am, names.map { "Figures/$it.webp" })
+        sheets = Sheets(am, names.map { "Figures/$it.webp" }, ::pieces)
         repeat(weapons) { val k = word(); gear[k] = Gear(b.short.toInt(), b.float, b.float, b.float, b.float) }
         val all = ShortArray(b.remaining() / 2); var at = 0
         repeat(n) {
@@ -256,6 +256,13 @@ object Figures {
         }
         data = all.copyOf(at)
         ready = true
+    }
+
+    /** Sayfadaki karelerin yerleri (yüzey yönü her kare için ayrı bulunur) */
+    private fun pieces(sheet: Int): IntArray {
+        val seen = LinkedHashSet<List<Int>>()
+        for (o in 0..data.size - FIELDS step FIELDS) if (num(o, 0) == sheet) seen += listOf(num(o, 1), num(o, 2), num(o, 3), num(o, 4))
+        return seen.flatMap { it + 0 }.toIntArray()
     }
 
     private fun load(am: AssetManager, i: Int) {
@@ -429,7 +436,11 @@ class Atlas private constructor(ctx: Context) {
     private val am = ctx.assets
     private val manifest = JSONObject(am.open("Atlas/Manifest.json").bufferedReader().readText())
     private val pageFiles = ArrayList<String>()
-    private val sheets by lazy { Sheets(am, pageFiles.map { "Atlas/$it" }) }
+    private val sheets by lazy { Sheets(am, pageFiles.map { "Atlas/$it" }, ::pieces) }
+    private fun pieces(page: Int): IntArray = sprites.entries.filter { it.value.page == page }
+        .flatMap { (k, s) -> listOf(s.src.left, s.src.top, s.w, s.h, if (k in GLOWING) 2 else 0) }.toIntArray()
+    /** Kor, lamba, zehir gibi kendi parlayan yeri olan görsel */
+    fun glows(key: String) = key in GLOWING
     private val pageGroup = HashMap<Int, String>()
     private val groups = HashMap<String, IntArray>()
     private val sprites = HashMap<String, Sprite>()
@@ -565,6 +576,9 @@ class Atlas private constructor(ctx: Context) {
         fun get(ctx: Context): Atlas = inst ?: synchronized(this) { inst ?: Atlas(ctx.applicationContext).also { inst = it } }
     }
 }
+
+private val GLOWING = setOf("campfire", "rock_big2", "d_burnt_0", "d_burnt_1", "d_burnt_7", "toxic_puddle", "mystery_tree", "tent_olive", "lamp", "l_bswamp_1",
+    "d_bswamp_0", "d_bswamp_2", "d_home_6", "l_forest_1", "l_forest_2", "l_burnt_1", "portal", "hq_sign").mapTo(HashSet()) { "s/$it" }
 
 /** Görseli henüz çizilmemiş V11 eşyaları: kendi simgesi atlasa girene dek yakın bir simge (istemler: Documents/Art_List.md) */
 private val ITEM_STANDIN = mapOf(

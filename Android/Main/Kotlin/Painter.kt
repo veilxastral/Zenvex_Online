@@ -27,7 +27,10 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** Ekran kartında duran görsel; [left], [top] büyük bir sayfanın içindeki yeridir */
-class Texture(val id: Int, val pageWidth: Int, val pageHeight: Int, val left: Int, val top: Int, val width: Int, val height: Int)
+class Texture(val id: Int, val pageWidth: Int, val pageHeight: Int, val left: Int, val top: Int, val width: Int, val height: Int) {
+    /** aynı sayfanın yüzey yönü dokusu (Rust/Render/Relief.rs); sıfırsa düz ışıklanır */
+    var relief = 0
+}
 
 /** Renk geçişi: düz (x0, y0 → x1, y1) ya da yuvarlak (orta, yarıçap). Nesne yeniden kullanılır, yeri çizimden önce verilir. */
 class Gradient(internal val round: Boolean, internal val colors: IntArray, internal val stops: FloatArray?) {
@@ -67,8 +70,10 @@ class Ink(var smooth: Boolean = true, var line: Boolean = false, var add: Boolea
  * Büyük çizim sayfaları: arka planda açılır, ilk kullanıldığında ekran kartına yüklenir ve yazılım kopyası bırakılır.
  * [get] ve [trim] çizim iş parçacığından çağrılır.
  */
-class Sheets(private val assets: android.content.res.AssetManager, private val files: List<String>) {
-    private val decoded = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
+class Sheets(private val assets: android.content.res.AssetManager, private val files: List<String>, private val pieces: (Int) -> IntArray) {
+    /** açılmış sayfa ve yüzey yönü ([Relief.of]; zayıf ayarda yoktur) */
+    private class Open(val page: Bitmap, val relief: java.nio.ByteBuffer?)
+    private val decoded = java.util.concurrent.ConcurrentHashMap<Int, Open>()
     private val asked = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
     private val textures = arrayOfNulls<Texture>(files.size)
     private val used = LongArray(files.size)
@@ -78,7 +83,7 @@ class Sheets(private val assets: android.content.res.AssetManager, private val f
         if (decoded.containsKey(i)) return
         val o = android.graphics.BitmapFactory.Options().apply { inScaled = false; inPreferredConfig = Bitmap.Config.ARGB_8888 }
         runCatching { assets.open(files[i]).use { android.graphics.BitmapFactory.decodeStream(it, null, o) } }
-            .onFailure { android.util.Log.w("zenvex", "Çizim sayfası açılamadı: ${files[i]}", it) }.getOrNull()?.let { decoded[i] = it }
+            .onFailure { android.util.Log.w("zenvex", "Çizim sayfası açılamadı: ${files[i]}", it) }.getOrNull()?.let { decoded[i] = Open(it, if (Settings.current.relief) Relief.of(it, pieces(i)) else null) }
     }
 
     /** Yükleme ekranında önceden açar (ekran kartındaysa bir şey yapmaz) */
@@ -89,7 +94,7 @@ class Sheets(private val assets: android.content.res.AssetManager, private val f
         if (owner !== painter) { owner = painter; textures.fill(null) }
         used[i] = android.os.SystemClock.uptimeMillis()
         textures[i]?.let { return it }
-        decoded.remove(i)?.let { b -> asked -= i; return painter.load(b).also { textures[i] = it } }
+        decoded.remove(i)?.let { b -> asked -= i; return painter.load(b.page, b.relief).also { textures[i] = it } }
         if (asked.add(i)) LOADER.execute { decode(i) }
         return null
     }
@@ -105,6 +110,16 @@ class Sheets(private val assets: android.content.res.AssetManager, private val f
             Thread(it, "zenvex-sheets").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 }
         }
     }
+}
+
+/** Çizimden yüzey yönü çıkarır: ışık vuran taş, çatı ve ağaç kabarık görünür, kor ve lamba kendi parlar */
+object Relief {
+    /** [pieces]: her görsel için sol, üst, en, boy, tür (1 zemin, 2 parlayan yeri var) */
+    fun of(b: Bitmap, pieces: IntArray): java.nio.ByteBuffer? = runCatching {
+        val page = java.nio.ByteBuffer.allocateDirect(b.width * b.height * 4)
+        b.copyPixelsToBuffer(page)
+        java.nio.ByteBuffer.allocateDirect((b.width / 2) * (b.height / 2) * 4).also { Native.relief(page, b.width, b.height, pieces, it) }
+    }.getOrNull() // bellek yetmezse düz ışıkla devam edilir
 }
 
 /** Noktalardan oluşan biçim; eğriler doğru parçalarına bölünür */
@@ -362,15 +377,25 @@ class Painter {
         GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, t.left, t.top, b)
     }
 
+    private fun upload(t: Texture, relief: java.nio.ByteBuffer, x: Int, y: Int, w: Int, h: Int) {
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, t.relief)
+        GLES20.glTexSubImage2D(GLES20.GL_TEXTURE_2D, 0, x, y, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, relief)
+    }
+
+    /** Zemin sayfasındaki yerin yüzey yönü; sayfanın dokusu ilk gelişte açılır */
+    fun fillRelief(t: Texture, relief: java.nio.ByteBuffer) = upload(t, relief, t.left / 2, t.top / 2, t.width / 2, t.height / 2)
+
     /** Görseli kendi sayfasına yükler ve yazılım kopyasını bırakır */
-    fun load(b: Bitmap): Texture {
+    fun load(b: Bitmap, relief: java.nio.ByteBuffer? = null): Texture {
         val t = Texture(newTexture(0, 0), b.width, b.height, 0, 0, b.width, b.height)
         GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, b, 0)
+        if (relief != null) { t.relief = newTexture(b.width / 2, b.height / 2); upload(t, relief, 0, 0, b.width / 2, b.height / 2) }
         b.recycle()
         return t
     }
-    fun sheet(size: Int): Texture = Texture(newTexture(size, size), size, size, 0, 0, size, size)
-    fun drop(t: Texture) = GLES20.glDeleteTextures(1, intArrayOf(t.id), 0)
+    fun sheet(size: Int, relief: Boolean = false): Texture =
+        Texture(newTexture(size, size), size, size, 0, 0, size, size).also { if (relief) it.relief = newTexture(size / 2, size / 2) }
+    fun drop(t: Texture) = GLES20.glDeleteTextures(2, intArrayOf(t.id, t.relief), 0)
 
     private fun sweep() {
         val i = kept.entries.iterator()
@@ -402,12 +427,23 @@ class Painter {
         // yumuşak büyütmede komşu görselin kenarı sızmasın
         val e = if (ink?.smooth != false) 0.5f else 0f
         val pw = t.pageWidth.toFloat(); val ph = t.pageHeight.toFloat()
-        put(IMAGE); put(t.id); put((if (ink?.smooth != false) 1 else 0) or (if (ink?.add == true) 2 else 0) or (if (ink?.skin != null) 4 else 0) or (if (ink?.plant != null) 8 else 0))
+        val raised = lit && t.relief != 0 && ink?.add != true
+        put(IMAGE); put(t.id); put((if (ink?.smooth != false) 1 else 0) or (if (ink?.add == true) 2 else 0) or (if (ink?.skin != null) 4 else 0) or (if (ink?.plant != null) 8 else 0) or (if (raised) 16 else 0))
         put((t.left + sl + e) / pw); put((t.top + st + e) / ph); put((t.left + sr - e) / pw); put((t.top + sb - e) / ph)
         put(l); put(top); put(r); put(b)
         put(faded(((ink?.filter ?: -1) and 0xFFFFFF) or (a shl 24))); put(ink?.tint ?: 0); put(lean)
         ink?.skin?.let { for (v in it) put(v) }
         ink?.plant?.let { for (v in it) put(v) }
+        if (raised) put(t.relief)
+    }
+
+    /** Görselin yalnız kendi parlayan yerleri, ışık katmanına */
+    fun drawGlow(t: Texture, sl: Float, st: Float, sr: Float, sb: Float, l: Float, top: Float, r: Float, b: Float, color: Int) {
+        if (t.relief == 0) return
+        matrix(); room(20)
+        val pw = t.pageWidth.toFloat(); val ph = t.pageHeight.toFloat()
+        put(IMAGE); put(t.id); put(32); put((t.left + sl) / pw); put((t.top + st) / ph); put((t.left + sr) / pw); put((t.top + sb) / ph)
+        put(l); put(top); put(r); put(b); put(color); put(0); put(0f); put(t.relief)
     }
 
     /** Görseli köşeleri yuvarlak bir kutunun içine çizer ([radius]: yarı en ise daire) */
@@ -501,9 +537,14 @@ class Painter {
 
     // ---- ışık katmanı ve kare
     /** Bundan sonrası ışık katmanına çizilir; [base] ışıksız yerin rengidir */
-    fun beginLight(base: Int) { room(2); put(LIGHT); put(base) }
-    /** Işık katmanını dünyanın üstüne çarpar ve ekrana döner */
-    fun endLight() { room(1); put(SCREEN) }
+    fun beginLight(base: Int) { lit = false; room(2); put(LIGHT); put(base) }
+    /** Dünyayı ışıkla, parıltıyla ve renk ayarıyla birleştirip ekrana yazar ([Nature.look]); sonrası göstergelerdir */
+    fun compose(look: FloatArray) { lit = false; room(1 + look.size); put(SCREEN); for (v in look) put(v) }
+    /** Suyun aynası: arasındaki çizimler ters çevrilmiş olarak ayrı yüzeye gider, göl oradan kırarak okur */
+    fun beginMirror() { lit = false; room(2); put(MIRROR); put(1) }
+    fun endMirror() { lit = true; room(2); put(MIRROR); put(0) }
+    /** dünya çizilirken doğru: görseller yüzey yönüyle ışıklanır */
+    private var lit = false
 
     // ---- doğa
     /** Mevsim, su ve gökyüzü sayıları (Rust/Render/Renderer.rs NATURE_FIELDS); bundan sonraki bitki ve su çizimleri kullanır */
@@ -512,17 +553,19 @@ class Painter {
     fun water(depth: Texture, l: Float, t: Float, r: Float, b: Float) {
         matrix(); room(10); put(WATER); put(depth.id); put(l); put(t); put(r); put(b); put(0f); put(0f); put(1f); put(1f)
     }
-    /** Dökülen su parçası: ekran kutusu, dünya ölçüsünde eni ve boyu, yukarıdan kaçıncı basamak */
-    fun fall(l: Float, t: Float, r: Float, b: Float, w: Float, h: Float, order: Float) {
-        matrix(); room(8); put(FALL); put(l); put(t); put(r); put(b); put(w); put(h); put(order)
+    /** Akan su: [p] sekiz sayı (sol üst, sağ üst, sağ alt, sol alt), dünya ölçüsünde eni ve boyu, sırası, türü (0 perde, 1 akan, 2 havuz) */
+    fun fall(p: FloatArray, w: Float, h: Float, order: Float, kind: Float, alpha: Float) {
+        matrix(); room(16); put(FALL); for (v in p) put(v); put(w); put(h); put(order); put(kind); put(alpha)
     }
+    /** Ekran kartında uçan taneler; ayarlar [Swarm] içindedir */
+    fun swarm(s: Swarm) { matrix(); room(26); put(SWARM); for (v in s.v) put(v) }
     /** Bütün ekrana ince örtü; iki gürültü katmanı ayrı kayar */
     fun mist(color: Int, size: Float, x1: Float, y1: Float, x2: Float, y2: Float) {
         room(7); put(MIST); put(color); put(size); put(x1); put(y1); put(x2); put(y2)
     }
 
     fun begin() {
-        n = 0; depth = 0; changed = false; frame++
+        n = 0; depth = 0; changed = false; lit = true; frame++
         m.fill(0f); m[0] = 1f; m[3] = 1f; m[6] = 1f
         if (frame % 600 == 0) sweep()
     }
@@ -534,7 +577,35 @@ class Painter {
 
     private companion object {
         const val MATRIX = 1; const val IMAGE = 2; const val SHAPE = 3; const val POLYGON = 4; const val STROKE = 5; const val CLIP = 6
-        const val LIGHT = 7; const val SCREEN = 8; const val NATURE = 9; const val WATER = 10; const val MIST = 11; const val FALL = 12
+        const val LIGHT = 7; const val SCREEN = 8; const val NATURE = 9; const val WATER = 10; const val MIST = 11; const val FALL = 12; const val MIRROR = 13; const val SWARM = 14
+    }
+}
+
+/**
+ * Ekran kartında hesaplanan taneler: işlemci kare başına 24 sayı yazar, tanelerin yeri gölgelendiricide bulunur (Renderer.rs SWARM_VERTEX).
+ * Yer ve boylar çizildiği dönüşümün birimindedir. Nesne yeniden kullanılır.
+ */
+class Swarm {
+    internal val v = FloatArray(24)
+    private fun put(at: Int, a: Float, b: Float) { v[at] = a; v[at + 1] = b }
+    /** Çıktığı kutu: orta, en, boy */
+    fun at(x: Float, y: Float, w: Float, h: Float): Swarm { put(0, x, y); put(2, w, h); return this }
+    /** Çıkan tane: yana saçılma, ilk hız (aşağı artı), ağırlık, rüzgâr, ömür, salınım */
+    fun burst(spread: Float, up: Float, weight: Float, drift: Float, life: Float, sway: Float = 0f): Swarm {
+        put(4, spread, up); put(6, weight, drift); v[8] = life; v[9] = sway; v[21] = 0f; return this
+    }
+    /** Ekranı saran yağış: hız ve dünyaya bağlı kayma (0-1), salınım; [streak] çizgi boyunun ene oranı */
+    fun fall(vx: Float, vy: Float, shiftX: Float, shiftY: Float, sway: Float, streak: Float): Swarm {
+        put(4, vx, vy); put(6, shiftX, shiftY); v[8] = 1f; v[9] = sway; v[21] = 1f; v[22] = streak; return this
+    }
+    fun size(first: Float, last: Float): Swarm { put(10, first, last); return this }
+    fun color(first: Int, last: Int, alpha: Float): Swarm {
+        for (i in 0..2) { v[12 + i] = (first shr (16 - 8 * i) and 255) / 255f; v[16 + i] = (last shr (16 - 8 * i) and 255) / 255f }
+        v[15] = alpha; return this
+    }
+    /** Tane sayısı (en çok 1024), an, bulut mu, ışık mı ekler */
+    fun of(count: Int, time: Float, soft: Boolean = false, add: Boolean = false): Swarm {
+        v[19] = count / 1024f; v[20] = time; v[23] = (if (soft) 1f else 0f) + (if (add) 2f else 0f); if (v[21] == 0f) v[22] = 0f; return this
     }
 }
 

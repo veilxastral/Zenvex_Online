@@ -143,6 +143,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val staticGreen: FloatArray
     private val staticCover: FloatArray
     private val staticBroad: BooleanArray
+    /** kendi parlayan yeri olan ve yere yatık duran (gölgesiz) nesneler */
+    private val staticGlow: BooleanArray
+    private val staticFlat: BooleanArray
     private val nature = Nature()
     private val plantInk = Ink()
     private val zombieSprite: Array<String>
@@ -192,6 +195,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         scenery = Scenery(staticNames)
         fallIndex = staticNames.indexOf("waterfall")
         staticBroad = BooleanArray(n.length()) { i -> val s = staticNames[i]; s.startsWith("oak") || s.startsWith("birch") }
+        staticGlow = BooleanArray(n.length()) { atlas.glows("s/" + staticNames[it]) }
+        val flat = setOf("helipad", "toxic_puddle", "front_crater", "front_trench", "d_front_0", "d_front_6", "d_home_0", "d_forest_0", "train_target", "portal", "waterfall")
+        staticFlat = BooleanArray(n.length()) { staticNames[it] in flat }
         val z = w.getJSONArray("zombies")
         zombieName = Array(z.length()) { z.getJSONArray(it).getString(0) }
         zombieSprite = Array(z.length()) { z.getJSONArray(it).getString(1) }
@@ -262,13 +268,18 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (am?.isLowRamDevice == true || (am?.memoryClass ?: 256) < 192) 1 else 2
     }
 
+    /** zemin parçasının yüzey yönü arka planda hazırlanır (parça → yön) */
+    private val reliefs = java.util.concurrent.ConcurrentHashMap<Bitmap, java.nio.ByteBuffer>()
+    private val wholeChunk = intArrayOf(0, 0, CH, CH, 1)
     private fun placeChunk(c: Painter, key: Long, b: Bitmap): Texture {
         if (freeSlots.isEmpty() && groundPages.size < maxPages) {
-            val page = c.sheet(CH * 8); groundPages += page
-            for (i in 0 until 64) freeSlots += Texture(page.id, CH * 8, CH * 8, i % 8 * CH, i / 8 * CH, CH, CH)
+            val page = c.sheet(CH * 8, Settings.current.relief); groundPages += page
+            for (i in 0 until 64) freeSlots += Texture(page.id, CH * 8, CH * 8, i % 8 * CH, i / 8 * CH, CH, CH).also { it.relief = page.relief }
         }
         val slot = freeSlots.removeFirstOrNull() ?: chunks.entries.iterator().let { val old = it.next().value; it.remove(); old }
-        c.fill(slot, b); b.recycle()
+        c.fill(slot, b)
+        if (slot.relief != 0) (reliefs.remove(b) ?: Relief.of(b, wholeChunk))?.let { c.fillRelief(slot, it) }
+        b.recycle()
         chunks[key] = slot
         return slot
     }
@@ -305,6 +316,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 val key = try { groundQ.takeFirst() } catch (_: InterruptedException) { return@Thread }
                 val epoch = groundEpoch
                 val b = try { renderChunkStrips(key, epoch, out, strip) } catch (_: Throwable) { null }
+                if (b != null && Settings.current.relief) Relief.of(b, wholeChunk)?.let { reliefs[b] = it }
                 synchronized(chunks) {
                     groundPending -= key
                     if (b != null && epoch == groundEpoch) freshChunks[key] = b
@@ -1321,6 +1333,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val ai = if (stage) com.zenvex.online.ui.areaIndexAt(areas, STAGE_X, STAGE_Y) else com.zenvex.online.ui.areaIndexAt(areas, hud[Native.PX], hud[Native.PY])
         if (ai != groundArea && ai >= 0) {
             groundArea = ai
+            nature.rays = areas[ai].id in setOf("forest", "burnt", "bswamp")
             GameSession.setRegion(ai, areas[ai].id)
             clearChunks()
         }
@@ -1332,15 +1345,21 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val y1 = floor((camY + viewH / 2) / CH).toInt()
         if (nature.begin(c, time, frameDt, camX, camY, scale, sw, sh, if (stage) STAGE_X else hud[Native.PX], if (stage) STAGE_Y else hud[Native.PY])) { clearChunks(); RegionMap.repaint() }
         if (!stage) nature.foot(hud[Native.PX], hud[Native.PY], frameDt)
-        if (nature.drawWater(c)) { angler.drawShadows(c, ::wx, ::wy, scale, nature.snow > 0.6f); reflectHero(c); for (i in 0 until drawN) {
-            // kıyıdaki ağaç, kaya ve yapıların sudaki aksi; karaya taşan kısmı zemin örter
-            val o = i * Native.STRIDE
-            if (drawBuf[o].toInt() != Native.D_STATIC) continue
-            val si = drawBuf[o + 1].toInt(); val sp = staticSprites.getOrNull(si) ?: continue
-            if (sp.h * sp.k < 34f) continue
-            val page = atlas.page(sp, c) ?: continue
-            nature.reflect(c, page, sp, drawBuf[o + 2], drawBuf[o + 3], if (nature.painted) nature.plant(staticGreen[si], staticCover[si], drawBuf[o + 6], staticBroad[si]) else null)
-        } }
+        if (nature.reflects()) {
+            // kıyıdaki ağaç, kaya, yapı ve kahraman önce aynaya; karaya taşan kısmı zemin örter
+            c.beginMirror()
+            for (i in 0 until drawN) {
+                val o = i * Native.STRIDE
+                if (drawBuf[o].toInt() != Native.D_STATIC) continue
+                val si = drawBuf[o + 1].toInt(); val sp = staticSprites.getOrNull(si) ?: continue
+                if (sp.h * sp.k < 34f) continue
+                val page = atlas.page(sp, c) ?: continue
+                nature.reflect(c, page, sp, drawBuf[o + 2], drawBuf[o + 3], if (nature.painted) nature.plant(staticGreen[si], staticCover[si], drawBuf[o + 6], staticBroad[si]) else null)
+            }
+            reflectHero(c)
+            c.endMirror()
+        } else heroFrame = null
+        if (nature.drawWater(c)) angler.drawShadows(c, ::wx, ::wy, scale, nature.snow > 0.6f)
         // ilk kare / bölge değişimi (ışınlanma, yükleme ekranı arkası): görünenler eşzamanlı, sonra hep arka planda
         val sync = synchronized(chunks) { chunks.isEmpty() }
         if (!sync) startGroundWorker()
@@ -1367,6 +1386,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // önceden yükleme: görüşün bir parça çevresi + gidiş yönünde iki parça ileri
         val vx = camX - lastCamCX; val vy = camY - lastCamCY
         lastCamCX = camX; lastCamCY = camY
+        // koşudan hızlı kayan görüntüde (takla, araç, savrulma) iz kalır; ışınlanmada ve hareketi azaltta kalmaz
+        val step = hypot(vx, vy); val quick = if (frameDt > 0f && step < 90f && !Settings.current.reduceMotion && Settings.current.fx >= 2) ((step / frameDt - 260f) / 240f).coerceIn(0f, 1f) else 0f
+        rushX = vx * scale / sw * 0.9f * quick; rushY = -vy * scale / sh * 0.9f * quick
         for (cy in y0 - 1..y1 + 1) for (cx in x0 - 1..x1 + 1) if (cx < x0 || cx > x1 || cy < y0 || cy > y1) requestChunk(chunkKey(cx, cy), false)
         if (kotlin.math.abs(vx) + kotlin.math.abs(vy) > 0.5f) {
             val dx = if (vx > 0.5f) 1 else if (vx < -0.5f) -1 else 0
@@ -1378,13 +1400,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** oyuncunun son çizilen karesi: su kenarında aksi görünsün */
     private var heroFrame: Figures.Frame? = null
     private var heroK = 1f
-    private val mirrorInk = Ink().apply { alpha = 120; filter = 0xFF9CC4DC.toInt() }
+    private val mirrorInk = Ink()
     private fun reflectHero(c: Painter) {
         val f = heroFrame ?: return
         heroFrame = null
         val x = hud[Native.PX]; val y = hud[Native.PY]
         if (nature.snow > 0.6f || nature.depth(x, y + 40f) <= 0f && nature.depth(x, y + 90f) <= 0f) return
-        val sx = wx(x) + sin(time * 2.1f) * 1.6f * scale; val sy = wy(y)
+        val sx = wx(x); val sy = wy(y)
         c.save(); c.scale(1f, -0.8f, sx, sy)
         f.draw(c, sx, sy, heroK, mirrorInk)
         c.restore()
@@ -3267,8 +3289,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     /** Işık katmanı: günün ve havanın rengi tabandır, üstüne ateş, fener, büyü ve ay eklenir */
     private fun drawLighting(c: Painter) {
-        if (nature.bright) { lightSources.clear(); nature.lights { _, _, _, _, _ -> }; return }
         c.beginLight(nature.base())
+        if (Settings.current.shadows) groundShadows(c)
         lightPaint.add = true
         val night = nature.night
         fun spot(lx: Float, ly: Float, lr: Float, col: Int, k: Float) {
@@ -3288,8 +3310,48 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (Settings.current.fx > 0) for (f in flashes) glow(f.x, f.y, f.r, f.color, f.life / f.max * if (Settings.current.reduceFlash) 0.3f else 1f)
         lightSources.clear()
         nature.lights(::spot)
-        c.endLight()
+        // kendi parlayan yerler: kor, lamba camı, zehirli su, köklerin ışığı
+        if (night > 0.05f) for (i in 0 until drawN) {
+            val o = i * Native.STRIDE
+            if (drawBuf[o].toInt() != Native.D_STATIC) continue
+            val si = drawBuf[o + 1].toInt()
+            if (!staticGlow.getOrElse(si) { false }) continue
+            val sp = staticSprites[si] ?: continue; val page = atlas.page(sp, c) ?: continue
+            val k = sp.k * scale; val l = wx(drawBuf[o + 2]) - sp.ax * k; val t = wy(drawBuf[o + 3]) - sp.ay * k; val s = sp.src
+            val beat = 0.86f + 0.14f * sin(time * 2.3f + drawBuf[o + 6] * 5f)
+            c.drawGlow(page, s.left.toFloat(), s.top.toFloat(), s.right.toFloat(), s.bottom.toFloat(), l, t, l + sp.w * k, t + sp.h * k, alphaC(-1, night * beat))
+        }
+        c.compose(nature.look(rushX, rushY))
     }
+
+    /** Sabit nesnelerin gölgesi ışık katmanına düşer: güneşin (gece ayın) ters yanına yatan silueti ve tabanındaki temas karartısı */
+    private fun groundShadows(c: Painter) {
+        val power = nature.shade; val lean = nature.shadeX; val flat = nature.shadeY
+        shadowInk.alpha = (255 * power).toInt().coerceIn(0, 255)
+        for (i in 0 until drawN) {
+            val o = i * Native.STRIDE
+            if (drawBuf[o].toInt() != Native.D_STATIC) continue
+            val si = drawBuf[o + 1].toInt(); val sp = staticSprites.getOrNull(si) ?: continue
+            val k = sp.k * scale; val h = sp.h * k; val w = sp.w * k
+            if (sp.h * sp.k < 30f || staticFlat[si]) continue
+            val sx = wx(drawBuf[o + 2]); val sy = wy(drawBuf[o + 3])
+            if (sx + w * 2 < 0 || sx - w * 2 > sw || sy - h * 0.2f > sh || sy + h * 0.6f < 0) continue
+            val page = atlas.page(sp, c) ?: continue; val s = sp.src
+            val reach = sp.ay * k * flat; val slide = sp.ay * k * lean * flat * 1.6f; val l = sx - sp.ax * k
+            c.draw(page, s.left.toFloat(), s.top + sp.ay, s.right.toFloat(), s.top.toFloat(), l + slide, sy - 2f * scale, l + slide + w, sy + reach, shadowInk, -slide)
+            val r = min(w * 0.40f, sp.ay * k * 0.45f)
+            contactInk.gradient = contactTones.at(sx, sy, r)
+            contactInk.alpha = (150 + 60 * power).toInt().coerceIn(0, 255)
+            c.save(); c.translate(0f, sy); c.scale(1f, 0.34f); c.translate(0f, -sy)
+            c.drawCircle(sx, sy, r, contactInk)
+            c.restore()
+        }
+    }
+    private val shadowInk = Ink().apply { tint = 0xFF000000.toInt() }
+    private val contactInk = Ink()
+    private val contactTones = Gradient(true, intArrayOf(0xD0000000.toInt(), 0x90000000.toInt(), 0), floatArrayOf(0f, 0.55f, 1f))
+    /** hızlı hareketin izi: takla, araç ve savrulma anında kamera yönünde (ekran oranı) */
+    private var rushX = 0f; private var rushY = 0f
 
     /** Konuşma balonları: isim → (metin, bitiş zamanı) */
     private val bubbles = java.util.concurrent.ConcurrentHashMap<String, Pair<String, Float>>()

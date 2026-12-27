@@ -71,15 +71,15 @@ class Nature {
         put(13, 1.62f, 1.04f, 1.32f)                                                    // çiçek
         val g = sky[8]; val u = sun
         fun mix(a: Float, b: Float, k: Float) = a + (b - a) * k
-        put(16, mix(0.22f, 0.30f, u) + 0.10f * g, mix(0.42f, 0.62f, u) - 0.08f * g, mix(0.52f, 0.62f, u) - 0.05f * g)   // sığ
-        put(19, mix(0.05f, 0.07f, u) + 0.05f * g, mix(0.14f, 0.25f, u) - 0.05f * g, mix(0.27f, 0.38f, u) - 0.02f * g)   // derin
+        put(16, mix(0.20f, 0.33f, u) + 0.12f * g, mix(0.36f, 0.56f, u) - 0.06f * g, mix(0.42f, 0.55f, u) - 0.08f * g)   // sığ
+        put(19, mix(0.05f, 0.09f, u) + 0.05f * g, mix(0.13f, 0.25f, u) - 0.04f * g, mix(0.21f, 0.33f, u) - 0.02f * g)   // derin
         put(22, mix(0.35f, 0.55f, u) + 0.45f * g, mix(0.45f, 0.75f, u) - 0.15f * g, mix(0.65f, 0.85f, u) - 0.35f * g)   // gökyüzü
         if (lake != null) {
             // ay çok uzaktadır: kamera yürürken neredeyse seninle gelir ama gölün içinde kalır
             moonX = lake.cx + (camX - lake.cx) * 0.7f; moonY = lake.cy + (camY - lake.cy) * 0.7f
             n[25] = moonX * unit - bx; n[26] = moonY * unit - by
         }
-        n[27] = 0.085f; n[28] = moon
+        n[27] = 0.075f; n[28] = moon
         for (i in 0..3) {
             val on = i < fireCount
             put(29 + i * 3, if (on) fires[i * 3] * unit - bx else 0f, if (on) fires[i * 3 + 1] * unit - by else 0f, if (on) fires[i * 3 + 2] else 0f)
@@ -127,6 +127,9 @@ class Nature {
     /** Suyun kıyıdan uzaklığı; karada 0 */
     fun depth(x: Float, y: Float): Float = lakes?.maxOfOrNull { it.at(x, y) } ?: 0f
 
+    /** Görünen göl var ve su açık mı: aynası çizilir */
+    fun reflects(): Boolean = lakeInView() != null && snow <= 0.6f
+
     /** Zeminden önce: göl yüzeyi. Zemin parçalarında su yeri saydamdır, kıyı bunun üstüne oturur. */
     fun drawWater(c: Painter): Boolean {
         val l = lakeInView() ?: return false
@@ -139,23 +142,15 @@ class Nature {
     private val mirror = Ink(smooth = false)
     private val mirrorPlant = FloatArray(4)
 
-    /** Kıyıdaki görselin sudaki dalgalı aksi: ters çevrilmiş, yatay dilimleri ayrı salınır */
+    /** Kıyıdaki görselin aksi aynaya ters çizilir; dalgayla kırılması göl gölgelendiricisindedir */
     fun reflect(c: Painter, page: Texture, sp: Sprite, x: Float, y: Float, plant: FloatArray?, flip: Boolean = false) {
         if (snow > 0.6f) return
         val k = sp.k * scale; val tall = sp.ay * 0.8f
         // yakınında su yoksa çizilmez
         if (depth(x, y + 40f) <= 0f && depth(x, y + 110f) <= 0f && depth(x, y + 190f) <= 0f) return
-        mirror.alpha = 105; mirror.filter = 0xFF9CC4DC.toInt()
         mirror.plant = plant?.let { it.copyInto(mirrorPlant) }
-        val slices = 9
-        val l = wx(x) - sp.ax * k; val sy = wy(y); val s = sp.src
-        for (i in 0 until slices) {
-            val a = sp.ay * i / slices; val b = sp.ay * (i + 1) / slices
-            val off = sin(time * 2.1f + (y + a) * 0.09f + i * 1.3f) * (0.8f + i * 0.35f) * scale * 1.6f
-            val y0 = sy + tall * sp.k * scale * i / slices; val y1 = sy + tall * sp.k * scale * (i + 1) / slices
-            val x0 = l + off; val x1 = x0 + sp.w * k
-            c.draw(page, s.left.toFloat(), s.top + sp.ay - b, s.right.toFloat(), s.top + sp.ay - a, if (flip) x1 else x0, y1, if (flip) x0 else x1, y0, mirror)
-        }
+        val l = wx(x) - sp.ax * k; val sy = wy(y); val s = sp.src; val r = l + sp.w * k
+        c.draw(page, s.left.toFloat(), s.top.toFloat(), s.right.toFloat(), s.top + sp.ay, if (flip) r else l, sy + tall * k, if (flip) l else r, sy, mirror)
     }
 
     // ------------------------------------------------------------------ ağaçlar
@@ -187,58 +182,53 @@ class Nature {
         return near * near * (3f - 2f * near) * 0.9f
     }
     val sightX get() = fallX
-    val sightY get() = fallY - 260f
+    val sightY get() = fallY - 250f
 
-    /** Kayalığın ([sp], ayağı [x], [y]) önüne akan üç basamaklı su, sis, serpinti ve gündüzleri gökkuşağı; kışın donar */
+    private val swarm = Swarm()
+    private val corners = FloatArray(8)
+
+    /** Kayalığın ([sp], ayağı [x], [y]) üstünden üç basamakta dökülen su, havuz, serpinti, buhar ve güneşte gökkuşağı; kışın donar */
     fun cascade(c: Painter, sp: Sprite, x: Float, y: Float) {
-        val left = x - sp.ax * sp.k; val top = y - sp.ay * sp.k
-        fallX = x; fallY = top + 540f
-        for (i in 0..2) {
-            val cx = left + 400f + STEP_X[i]; val half = STEP_W[i]; val t = top + STEP_Y[i]; val h = 190f
-            c.fall(wx(cx - half), wy(t), wx(cx + half), wy(t + h), half * 2, h, i * 0.97f)
+        val k = sp.k; val left = x - sp.ax * k; val top = y - sp.ay * k
+        fallX = x; fallY = top + 560f * k
+        for ((i, s) in STREAM.withIndex()) {
+            for (j in 0..3) { corners[j * 2] = wx(left + s[j * 2] * k); corners[j * 2 + 1] = wy(top + s[j * 2 + 1] * k) }
+            c.fall(corners, (s[2] - s[0] + s[4] - s[6]) * 0.5f * k, (s[7] - s[1]) * k, i.toFloat(), s[8], s[9])
         }
-        if (snow > 0.6f) return
-        val foot = top + 536f; val mid = left + 402f
-        // suya vuran köpük halkaları
+        if (snow > 0.6f || !Settings.current.particles) return
+        val q = Settings.current.fxScale.coerceIn(0.4f, 1.4f); val lit = 0.55f + 0.45f * light
+        c.save(); c.translate(wx(left), wy(top)); c.scale(k * scale, k * scale)
+        // damlalar basamağa vurup sıçrar, buhar dipten yükselip rüzgârla dağılır
+        for (s in SPLASH) c.swarm(swarm.at(s[0], s[1], s[2], 9f).burst(30f, -52f * s[4], 210f, wind * 14f, 0.7f).size(1.5f, 1.2f).color(0xF2FAFF, 0xE4F2FF, 0.95f).of((s[3] * q).toInt(), time % 3000f))
+        for (s in SPLASH) c.swarm(swarm.at(s[0], s[1] - 6f, s[2] * 1.35f, 16f).burst(20f, -16f, -4f, 5f + wind * 34f, 5f, 4f).size(15f, 52f * s[4]).color(0xDCECF4, 0xC8DCE6, 0.30f * lit).of((16 * s[4] * q).toInt(), time % 3000f, soft = true))
+        c.restore()
+        // gölün yüzeyine yayılan halkalar
         ring.strokeWidth = 2f * scale; ring.color = 0xFFEAF6FF.toInt()
-        for (i in 0..4) {
-            val k = (time * 0.55f + i * 0.2f) % 1f
-            ring.alpha = (150 * (1f - k)).toInt()
-            val rx = (112f + 95f * k) * scale; val ry = (15f + 26f * k) * scale
-            c.drawOval(wx(mid) - rx, wy(foot + 8f) - ry, wx(mid) + rx, wy(foot + 8f) + ry, ring)
+        val mx = left + 322f * k; val my = top + 676f * k
+        for (i in 0..3) {
+            val u = (time * 0.42f + i * 0.25f) % 1f
+            ring.alpha = (120 * (1f - u)).toInt()
+            val rx = (24f + 120f * u) * scale; val ry = (7f + 34f * u) * scale
+            c.drawOval(wx(mx) - rx, wy(my) - ry, wx(mx) + rx, wy(my) + ry, ring)
         }
-        if (!Settings.current.particles) return
-        // serpinti: basamaklardan ve dipten sıçrayan piksel damlalar
-        dot.color = 0xFFF2FAFF.toInt()
-        for (i in 0 until (54 * Settings.current.fxScale.coerceIn(0.4f, 1.6f)).toInt()) {
-            val turn = time * (0.9f + rand(i) * 0.7f) + rand(i + 71) * 9f; val k = turn - floor(turn); val n = floor(turn).toInt() * 57 + i
-            val step = if (i % 3 == 0) (i / 3) % 2 else 2
-            val bx = left + 400f + STEP_X[step] + (rand(n) - 0.5f) * STEP_W[step] * 2.1f
-            val up = (34f + rand(n + 13) * 42f) * 4f * k * (1f - k)
-            val s = (1.2f + rand(n + 29) * 1.4f) * scale
-            val px = wx(bx + (rand(n + 41) - 0.5f) * 46f * k); val py = wy(top + STEP_Y[step] + 186f - up)
-            dot.alpha = (230 * (1f - k)).toInt()
-            c.drawRect(px - s, py - s, px + s, py + s, dot)
-        }
-        // sis: ağır ağır yayılan bulutlar
-        dot.color = 0xFFDDEBF4.toInt()
-        for (i in 0..8) {
-            val k = (time * 0.09f + i / 9f) % 1f
-            dot.alpha = (34 * sin(k * 3.1416f)).toInt()
-            val px = wx(mid + (rand(i + 7) - 0.5f) * 300f + (k - 0.5f) * 90f * (0.4f + wind)); val py = wy(foot - 6f - 74f * k)
-            val r = (34f + 46f * k) * scale
-            c.drawOval(px - r * 1.5f, py - r * 0.7f, px + r * 1.5f, py + r * 0.7f, dot)
-        }
-        val bow = sun * (if (weather <= CLOUDY) 1f else 0f) * (0.6f + 0.4f * sin(time * 0.31f))
-        if (bow > 0.1f) {
-            ring.strokeWidth = 5f * scale
-            for (i in BOW.indices) {
-                ring.color = BOW[i]; ring.alpha = (54 * bow).toInt()
-                val r = (150f - i * 5f) * scale
-                c.drawArc(wx(mid + 60f) - r, wy(foot) - r, wx(mid + 60f) + r, wy(foot) + r, 188f, 164f, false, ring)
-            }
+        rainbow(c, left + 330f * k, top + 610f * k)
+    }
+
+    /** Buharın içinde tam yarım çember: kırmızı dışta, mor içte, uçlara doğru söner */
+    private fun rainbow(c: Painter, x: Float, y: Float) {
+        val power = sun * (if (weather <= CLOUDY) 1f else 0f) * (0.75f + 0.25f * sin(time * 0.23f))
+        if (power < 0.1f) return
+        val r = 236f * scale
+        bow.gradient = bowTones.at(wx(x), wy(y), r)
+        for (i in 0 until BOW_PARTS) {
+            val mid = (i + 0.5f) / BOW_PARTS
+            bow.alpha = (118 * power * sin(mid * 3.1416f)).toInt()
+            c.drawArc(wx(x) - r, wy(y) - r, wx(x) + r, wy(y) + r, 180f + 180f * i / BOW_PARTS, 180f / BOW_PARTS, true, bow)
         }
     }
+    private val bow = Ink(add = true).apply { color = -1 }
+    private val bowTones = Gradient(true, intArrayOf(0, 0x00A070FF, 0xFF7C6CFF.toInt(), 0xFF46C8F0.toInt(), 0xFF6EE07A.toInt(), 0xFFF6E25A.toInt(), 0xFFFF6A4A.toInt(), 0x00FF4A3A),
+        floatArrayOf(0f, 0.80f, 0.845f, 0.875f, 0.905f, 0.935f, 0.965f, 1f))
 
     // ------------------------------------------------------------------ düşen yapraklar
     private class Leaf { var x = 0f; var y = 0f; var z = 0f; var life = 0f; var seed = 0f; var color = 0; var rest = false; var vx = 0f; var vy = 0f; var vz = 0f; var size = 1f }
@@ -372,31 +362,21 @@ class Nature {
         val w = sw + 80f; val h = sh + 80f; val d = scale
         fun x(i: Int, speed: Float) = wrap(rand(i) * w + time * speed - camX * scale, w) - 40f
         fun y(i: Int, speed: Float) = wrap(rand(i + 5000) * h + time * speed - camY * scale, h) - 40f
+        // yağış ekran kartında uçar: dünyaya bağlı kalması için kameranın kayması verilir
+        val gx = -(camX * d / w).let { it - floor(it) }; val gy = -(camY * d / h).let { it - floor(it) }
+        fun sky(count: Int) { c.swarm(swarm.of((count * q * k).toInt().coerceAtMost(1000), time % 3000f)) }
         when (weather) {
             RAIN, STORM -> {
-                val n = ((if (weather == STORM) 120 else 80) * q * k).toInt(); val lean = (30f + wind * 190f) * d
-                dot.strokeWidth = 1.3f * d; dot.color = 0xFFBFD8F0.toInt(); dot.alpha = 110; dot.line = true
-                for (i in 0 until n) { val a = x(i, lean * 2.2f); val b = y(i, (900f + rand(i + 99) * 260f) * d); c.drawLine(a, b, a + lean * 0.055f, b + 24f * d, dot) }
-                dot.line = false
+                val lean = (60f + wind * 420f) * d
+                swarm.at(sw / 2f, sh / 2f, w, h).fall(lean, 1150f * d, gx, gy, 0f, 13f).size(0.9f * d, 1.3f * d).color(0xC6DCF0, 0xC6DCF0, 0.42f); sky(if (weather == STORM) 420 else 280)
             }
             SNOW, BLIZZARD -> {
-                val n = ((if (weather == BLIZZARD) 170 else 90) * q * k).toInt(); val blow = wind * (if (weather == BLIZZARD) 520f else 110f) * d
-                dot.color = -1
-                for (i in 0 until n) {
-                    val z = 0.6f + rand(i + 300) * 0.9f; val r = 1.5f * z * d
-                    val a = x(i, blow * z) + sin(time * 1.3f + i) * 9f * d; val b = y(i, (58f + blow / d * 0.25f) * z * d)
-                    dot.alpha = (225 * min(1f, z)).toInt()
-                    c.drawRect(a - r, b - r, a + r, b + r, dot)
-                }
+                val blow = wind * (if (weather == BLIZZARD) 520f else 110f) * d
+                swarm.at(sw / 2f, sh / 2f, w, h).fall(blow, 62f * d + blow * 0.22f, gx, gy, 9f * d, 0f).size(1.0f * d, 2.3f * d).color(0xFFFFFF, 0xFFFFFF, 0.88f); sky(if (weather == BLIZZARD) 620 else 320)
             }
-            SANDSTORM -> {
-                val n = (110 * q * k).toInt()
-                dot.color = 0xFFE8C48A.toInt()
-                for (i in 0 until n) { val z = 0.5f + rand(i + 300); dot.alpha = (120 * z).toInt().coerceAtMost(200); val a = x(i, 780f * z * d); val b = y(i, 60f * d); c.drawRect(a, b, a + 12f * z * d, b + 1.6f * d, dot) }
-            }
+            SANDSTORM -> { swarm.at(sw / 2f, sh / 2f, w, h).fall(820f * d, 60f * d, gx, gy, 0f, 6f).size(0.9f * d, 1.6f * d).color(0xE8C48A, 0xE8C48A, 0.5f); sky(420) }
             else -> if (season == SPRING && sun > 0.5f) {
-                dot.color = 0xFFFFF2B8.toInt()
-                for (i in 0 until (22 * q).toInt()) { dot.alpha = (110 + 90 * sin(time * 1.1f + i)).toInt(); val a = x(i, 14f * d) + sin(time * 0.6f + i) * 16f * d; val b = y(i, -7f * d); c.drawRect(a, b, a + 2f * d, b + 2f * d, dot) }
+                swarm.at(sw / 2f, sh / 2f, w, h).fall(14f * d, -7f * d, gx, gy, 16f * d, 0f).size(0.9f * d, 1.5f * d).color(0xFFF2B8, 0xFFF2B8, 0.6f); sky(60)
             }
         }
         // yaz ve ilkbahar gecesi ateş böcekleri
@@ -419,9 +399,42 @@ class Nature {
         fun v(i: Int) = ((mood?.get(i - 10) ?: (sky[i] + max(0f, 0.8f - sky[i]) * lift)) * 255f).toInt().coerceIn(0, 255)
         return 0xFF000000.toInt() or (v(10) shl 16) or (v(11) shl 8) or v(12)
     }
+    // ------------------------------------------------------------------ son geçişin sayıları
+    /** Işığın geldiği yön (sağ, yukarı) ve yere düşen gölgenin yönü ile boyu: güneş gün boyunca soldan sağa geçer, gece ay ters yandadır */
+    var sunX = -0.55f; private set
+    private var sunY = 0.83f
+    val shadeX get() = -sunX * (1.25f - 0.45f * sunY)
+    val shadeY get() = 0.20f + 0.16f * sunY
+    /** Gölgenin koyuluğu: açık havada tam, kapalı havada ve ışıksız gecede silik */
+    val shade get() = mood?.let { 0.4f } ?: ((0.42f * sun + 0.26f * moon) * (1f - 0.7f * (if (weather == CLEAR) 0f else strength)) + 0.10f)
+    private val finish = FloatArray(30)
+
+    /** Son geçiş ([Painter.compose]): güneş ve göğün rengi, parıltı, huzme, sisin ışığı, renk ayarı. [rush]: hız izi (ekran oranı) */
+    fun look(rushX: Float, rushY: Float): FloatArray {
+        val s = Settings.current; val f = finish; val u = if (mood == null) sun else 0.2f; val g = sky[8]
+        fun mix(a: Float, b: Float, k: Float) = a + (b - a) * k
+        val turn = if (hour in 5f..21f) (hour - 13f) / 8f else 0.45f
+        sunX = (turn * 1.05f - 0.18f).coerceIn(-0.86f, 0.86f); sunY = kotlin.math.sqrt(1f - sunX * sunX)
+        f[0] = sunX; f[1] = sunY; f[2] = mix(0.15f, 0.40f, u) * (1f - 0.55f * (if (weather == CLEAR) 0f else strength)); f[3] = mix(1f, 0.25f, u)
+        f[4] = mix(0.94f, 1.02f, u) + 0.06f * g; f[5] = mix(1f, 1.03f, u); f[6] = mix(1.12f, 1.04f, u); f[7] = 0.10f + 0.75f * sky[9] + 0.25f * snow
+        f[8] = mix(1f, 0.99f, u); f[9] = mix(0.97f, 0.95f, u); f[10] = mix(0.95f, 0.88f, u); f[11] = 0f
+        val calm = if (s.reduceFlash) 0.5f else 1f
+        f[12] = if (s.fx >= 1) mix(0.72f, 0.42f, u) * calm else 0f
+        // huzme: ormanda ve bataklıkta sabah, akşam ve sisten sonra belirgin
+        f[13] = if (s.fx >= 2 && mood == null && rays) (0.10f + 0.20f * g) * u * (if (weather == CLEAR || weather == FOG) 1f else 1f - strength) else 0f
+        f[14] = if (weather == FOG) 0.5f * strength else 0.12f
+        f[15] = 0.20f + 0.10f * (1f - u)
+        f[16] = rushX; f[17] = rushY; f[18] = 1.05f; f[19] = sw.toFloat() / sh
+        f[20] = mix(0.88f, 0.95f, u) + 0.05f * g; f[21] = mix(0.94f, 0.985f, u); f[22] = mix(1.09f, 1.05f, u) - 0.04f * g; f[23] = time % 3000f
+        f[24] = 1.03f + 0.04f * g; f[25] = 1.01f; f[26] = mix(0.98f, 0.95f, u) - 0.05f * g; f[27] = (camX * 0.0009f + camY * 0.0004f) % 64f
+        f[28] = 1f; f[29] = 0.80f
+        return f
+    }
+    /** ağaçların arasından ışık süzülen bölge */
+    var rays = false
+
     /** oyun içi sahnenin kendi ışığı (kırmızı, yeşil, mavi); yoksa günün ışığı */
     var mood: FloatArray? = null
-    val bright get() = mood == null && min(sky[10], min(sky[11], sky[12])) > 0.97f
     /** Gece ışıklarının gücü: gündüz sıfır */
     val night get() = mood?.let { 1f - (it[0] + it[1] + it[2]) / 3f } ?: ((1f - light) * 1.35f).coerceIn(0f, 1f)
 
@@ -475,11 +488,16 @@ class Nature {
         const val CLEAR = 0; const val CLOUDY = 1; const val RAIN = 2; const val STORM = 3; const val FOG = 4; const val SNOW = 5; const val BLIZZARD = 6; const val SANDSTORM = 7
         val SEASONS = arrayOf("İlkbahar", "Yaz", "Sonbahar", "Kış")
         val WEATHERS = arrayOf("Berrak", "Bulutlu", "Yağmurlu", "Fırtına", "Sisli", "Karlı", "Tipi", "Kum Fırtınası")
-        /** şelalenin basamakları: kayalık çiziminin içindeki kayma, yarı en ve üst kenar */
-        private val STEP_X = floatArrayOf(2f, -4f, 3f)
-        private val STEP_W = floatArrayOf(96f, 108f, 121f)
-        private val STEP_Y = floatArrayOf(4f, 180f, 358f)
-        private val BOW = intArrayOf(0xFFFF5A5A.toInt(), 0xFFFFA84A.toInt(), 0xFFFFE86A.toInt(), 0xFF7AE07A.toInt(), 0xFF6AB8FF.toInt(), 0xFFA88AFF.toInt())
+        /** şelalenin suyu, kayalık çiziminin pikselinde: dört köşe, tür (0 perde, 1 akan, 2 havuz), saydamlık */
+        private val STREAM = arrayOf(
+            floatArrayOf(400f, 104f, 502f, 118f, 474f, 157f, 330f, 152f, 1f, 0.75f), floatArrayOf(322f, 151f, 474f, 156f, 462f, 274f, 306f, 278f, 0f, 1f),
+            floatArrayOf(304f, 271f, 458f, 270f, 456f, 300f, 292f, 296f, 1f, 0.85f), floatArrayOf(288f, 291f, 456f, 298f, 452f, 404f, 268f, 412f, 0f, 1f),
+            floatArrayOf(264f, 403f, 448f, 402f, 438f, 438f, 254f, 430f, 1f, 0.85f), floatArrayOf(252f, 423f, 434f, 438f, 424f, 556f, 238f, 554f, 0f, 1f),
+            floatArrayOf(196f, 540f, 414f, 540f, 414f, 628f, 196f, 628f, 2f, 1f), floatArrayOf(306f, 622f, 340f, 622f, 346f, 676f, 300f, 676f, 0f, 0.9f),
+        )
+        /** suyun vurduğu yerler: orta, en, damla sayısı, güç */
+        private val SPLASH = arrayOf(floatArrayOf(382f, 272f, 140f, 44f, 0.7f), floatArrayOf(360f, 404f, 165f, 52f, 0.85f), floatArrayOf(328f, 552f, 180f, 110f, 1.35f))
+        private const val BOW_PARTS = 14
         private const val DEPTH_W = 256
         private const val DEPTH_H = 176
         private const val PRINTS = 48

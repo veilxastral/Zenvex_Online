@@ -149,6 +149,8 @@ pub const STATIC_NAMES: &[&str] = &[
     "rock_sand0", "rock_sand1", "rock_snow0",
     // Ayna Gölü'ne dökülen büyük şelale (kayalık çizimdir, su gölgelendiriciyle akar)
     "waterfall",
+    // yeni çizim takımından gelen nesneler
+    "wreck2", "radar_dish", "cone_pile", "frozen_boat", "toxic_puddle", "reeds0", "reeds1", "tent_tarp",
 ];
 pub fn sprite(name: &str) -> u16 {
     STATIC_NAMES.iter().position(|n| *n == name).unwrap_or(0) as u16
@@ -478,17 +480,17 @@ fn v10_variant(name: &str, x: f32, y: f32, shape: Shape) -> (&str, Shape) {
         ("rock_big2", z2) if z2 != Zone::BurntForest => "rock_big0",
         ("pine0" | "pine1" | "pine2", Zone::Harbor) => "snow_pine",
         ("barrel", Zone::Harbor) => "d_harbor_2",
-        ("trash", Zone::Harbor) => pick(&["d_harbor_0", "ice_boulder", "d_harbor_5", "trash"]),
+        ("trash", Zone::Harbor) => pick(&["d_harbor_0", "ice_boulder", "d_harbor_5", "frozen_boat"]),
         ("burnt_tree", _) => pick(&["burnt_tree", "burnt_pine"]),
         ("log", Zone::BurntForest) => "d_burnt_0",
         ("burnt_stump", _) => pick(&["burnt_stump", "d_burnt_2", "d_burnt_1", "burnt_stump"]),
         ("dead0" | "dead1", Zone::BlackSwamp) => pick(&["moss_tree", "dead0", "moss_tree"]),
-        ("barrel_tox", Zone::BlackSwamp) => pick(&["d_bswamp_5", "d_bswamp_0", "d_bswamp_1", "barrel_tox"]),
+        ("barrel_tox", Zone::BlackSwamp) => pick(&["d_bswamp_5", "d_bswamp_0", "toxic_puddle", "d_bswamp_1", "barrel_tox"]),
         ("dead1", Zone::Desert) => "d_desert_0",
         ("rock_small1" | "rock_small2" | "grass2", Zone::Desert) => {
-            pick(&["d_desert_1", "cone", "gas_can", "d_desert_4", name_static(name), name_static(name)])
+            pick(&["d_desert_1", "cone_pile", "gas_can", "d_desert_4", name_static(name), name_static(name)])
         }
-        ("wreck0" | "wreck1", Zone::Military | Zone::Front) => pick(&["front_tank_wreck", name_static(name)]),
+        ("wreck0" | "wreck1", Zone::Military | Zone::Front) => pick(&["front_tank_wreck", "wreck2", "wreck0"]),
         ("barricade", Zone::Military | Zone::Front) => "d_front_2",
         ("barrel", Zone::Military | Zone::Front) => pick(&["d_front_3", "d_front_2"]),
         ("trash", _) if city => pick(&["d_city_3", "d_city_4", "billboard", "trash", "d_city_0"]),
@@ -498,7 +500,10 @@ fn v10_variant(name: &str, x: f32, y: f32, shape: Shape) -> (&str, Shape) {
     let shape = match out {
         "d_harbor_5" | "d_bswamp_1" => Shape::Rect(0.75 * t, 0.3 * t),
         "front_tank_wreck" => Shape::Rect(2.3 * t, 0.9 * t),
-        "wreck0" | "wreck1" if !matches!(shape, Shape::Rect(..)) => Shape::Rect(1.4 * t, 0.7 * t),
+        "frozen_boat" => Shape::Rect(1.8 * t, 0.6 * t),
+        "radar_dish" => Shape::Circle(0.5 * t),
+        "tent_tarp" => Shape::Rect(1.5 * t, 0.7 * t),
+        "wreck0" | "wreck1" | "wreck2" if !matches!(shape, Shape::Rect(..)) => Shape::Rect(1.4 * t, 0.7 * t),
         "sandbags" if !matches!(shape, Shape::Rect(..)) => Shape::Rect(1.4 * t, 0.35 * t),
         "d_city_4" => Shape::Rect(0.7 * t, 0.3 * t),
         "billboard" => Shape::Rect(1.4 * t, 0.4 * t),
@@ -508,7 +513,7 @@ fn v10_variant(name: &str, x: f32, y: f32, shape: Shape) -> (&str, Shape) {
         "d_harbor_0" | "d_city_5" | "d_forest_6" | "d_desert_0" | "d_desert_7" | "d_bswamp_5" | "d_home_2" => Shape::Circle(0.35 * t),
         "gas_can" => Shape::Circle(0.25 * t),
         "d_city_0" | "d_city_2" | "d_desert_4" | "d_forest_3" | "d_home_6" | "d_bswamp_2" => Shape::Circle(0.18 * t),
-        "d_burnt_2" | "d_desert_1" | "cone" | "reeds" => Shape::None,
+        "d_burnt_2" | "d_desert_1" | "cone" | "cone_pile" | "reeds" | "reeds0" | "reeds1" | "toxic_puddle" => Shape::None,
         // kaya çizimleri 1,6 kat büyük; çarpışma da ona göre
         "rock_big0" | "rock_big1" | "rock_big2" | "rock_sand0" | "rock_sand1" | "rock_snow0" => Shape::Circle(0.8 * t),
         _ => shape,
@@ -732,7 +737,7 @@ impl World {
                 crate::areas::FRONT => (&["reeds"], &["rock_small1", "rock_small2"], ""),
                 crate::areas::HOME => (&["reeds", "flower_daisy", "flower_lavender"], &["rock_small1", "rock_small2"], ""),
                 crate::areas::CITY => (&["reeds"], &["rock_small1", "rock_small2"], ""),
-                _ => (&["reeds"], &["rock_small1", "rock_small2"], "d_bswamp_1"),
+                _ => (&["reeds", "reeds0", "reeds1", "reeds0"], &["rock_small1", "rock_small2"], "d_bswamp_1"),
             };
             for _ in 0..900 {
                 let (x, y) = (rng.range(x0, x1), rng.range(y0, y1));
@@ -758,11 +763,11 @@ impl World {
             let (fx, fy) = self.falls();
             let (foot, deep) = (fy + 44.0, 3.4 * TILE);
             self.statics.retain(|s| (s.x - fx).abs() > 7.2 * TILE || s.y < foot - 11.0 * TILE || s.y > foot + 1.2 * TILE);
-            for (k, dx) in [-5.2f32, -3.6, -1.9, -0.4, 1.2, 2.8, 4.4, 5.6].iter().enumerate() {
+            for (k, dx) in [-5.4f32, -4.0, -2.6, -1.2, 0.4, 2.0, 3.6, 5.0].iter().enumerate() {
                 let y = foot - 2.0 * deep - (0.5 + (k * 5 % 3) as f32 * 0.55) * TILE;
                 self.push(["pine2", "pine0", "pine1"][k % 3], Kind::Tree, fx + dx * TILE, y, Shape::Circle(0.28 * TILE), TREE_HP, k as f32 * 0.7);
             }
-            self.push("waterfall", Kind::Building, fx, foot - deep, Shape::Rect(5.9 * TILE, deep), 0.0, 0.0);
+            self.push("waterfall", Kind::Building, fx, foot - deep, Shape::Rect(4.7 * TILE, deep), 0.0, 0.0);
             // adacıkta tek yaşlı ağaç
             self.push("oak2", Kind::Tree, l.isle.0 * TILE, l.isle.1 * TILE, Shape::Circle(0.28 * TILE), TREE_HP, 0.4);
         }

@@ -90,7 +90,5 @@ pub const LINK_STATUS: u32 = 0x8B82;
 pub const BLEND: u32 = 0x0BE2;
 pub const SCISSOR_TEST: u32 = 0x0C11;
 pub const COLOR_BIT: u32 = 0x4000;
-pub const ZERO: u32 = 0;
 pub const ONE: u32 = 1;
-pub const SRC_COLOR: u32 = 0x0300;
 pub const ONE_MINUS_SRC_ALPHA: u32 = 0x0303;

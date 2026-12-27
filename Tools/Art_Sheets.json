@@ -1616,7 +1616,8 @@
       ]
      ],
      "trim": 425,
-     "weeds": true
+     "weeds": true,
+     "anchor": 0.5302593659942363
     },
     {
      "name": "Map_Camp",

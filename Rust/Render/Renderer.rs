@@ -1095,7 +1095,7 @@ impl Renderer {
         let relief = if flags & 48 != 0 { r.whole() as u32 } else { 0 };
         // aynalı çizimde yüzeyin yönü de döner
         let mut paint = [tr, tg, tb, ta];
-        if relief != 0 && s[0] > s[2] {
+        if relief != 0 && ((s[0] > s[2]) != (self.matrix[0] < 0.0)) {
             if kind == Kind::Sprite {
                 form[0] = 1.0;
             } else {

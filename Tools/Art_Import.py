@@ -48,10 +48,10 @@ class Atlas:
         page = self.m["sprites"][key][0]
         return next(g for g, ids in self.m["groups"].items() if page in ids)
 
-    def set(self, key, im, k, group="props"):
+    def set(self, key, im, k, group="props", foot=None):
         old = self.m["sprites"].get(key)
         ax, ay = (old[5] / old[3], old[6] / old[4]) if old else (0.5, 1.0)
-        self.fresh[key] = (im, ax, ay, k, self.group(key) if old else group)
+        self.fresh[key] = (im, ax, foot or ay, k, self.group(key) if old else group)
 
     def drop(self, key):
         self.fresh[key] = None
@@ -372,7 +372,7 @@ def sheet(src, name):
             old = atlas.m["sprites"].get(key)
             tall = rest[1] if len(rest) > 1 else old[4] * (old[7] if len(old) > 7 else 1)
             put = fit(one, max(8, tall * DENSE * max(one.size) / one.height) if kind == "s" else s.get("size", SMALL))
-            atlas.set(key, put, tall / put.height)
+            atlas.set(key, put, tall / put.height, foot=s.get("anchor"))
         print(f"{key}: {title} yerine kondu")
     atlas.save()
 
