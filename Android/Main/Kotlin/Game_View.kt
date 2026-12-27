@@ -294,6 +294,25 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var groundReady = true
     private var lastCamCX = 0f; private var lastCamCY = 0f
 
+    /** en sade (yolu, suyu olmayan) zemin parçası: henüz çizilmemiş yerlerin örtüsü */
+    @Volatile private var plainKey = Long.MIN_VALUE
+    @Volatile private var plainness = Int.MAX_VALUE
+    private fun judge(key: Long, px: IntArray) {
+        // 16 karenin ortalama parlaklığı birbirinden ne kadar ayrılıyor; saydam (su) nokta varsa parça uygun değildir
+        var low = 255; var high = 0
+        for (gy in 0..3) for (gx in 0..3) {
+            var sum = 0
+            for (j in 0..7) for (i in 0..7) {
+                val v = px[(gy * 64 + j * 8 + 3) * CH + gx * 64 + i * 8 + 3]
+                if (v ushr 24 != 255) return
+                sum += ((v shr 16 and 255) * 2 + (v shr 8 and 255) * 5 + (v and 255)) shr 3
+            }
+            low = min(low, sum shr 6); high = max(high, sum shr 6)
+        }
+        val gone = synchronized(chunks) { !chunks.containsKey(plainKey) && !freshChunks.containsKey(plainKey) }
+        if (high - low < plainness || gone) { plainness = high - low; plainKey = key }
+    }
+
     private fun chunkKey(cx: Int, cy: Int) = (cx.toLong() shl 32) or (cy.toLong() and 0xffffffffL)
 
     /** Parçayı şeritler hâlinde çizer; dönem değiştiyse (bölge değişti) yarıda bırakır. null → dokular hazır değil */
@@ -325,6 +344,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     groundPending -= key
                     if (b != null && epoch == groundEpoch) freshChunks[key] = b
                 }
+                if (b != null && epoch == groundEpoch) judge(key, out)
                 // dokular hazır değilken düşer; ilk başarılı parçada yeniden hazır (eskiden bir kez düşünce hiç düzelmiyordu:
                 // ayrıntılı bölge haritası hiç çizilmiyor, mini harita ve büyük harita eski düz renkli dünya haritasında kalıyordu)
                 if (epoch == groundEpoch) groundReady = b != null
@@ -1403,6 +1423,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     if (ok != 0) {
                         val made = Bitmap.createBitmap(chunkPx, 0, CH, CH, CH, Bitmap.Config.ARGB_8888)
                         b = synchronized(chunks) { placeChunk(c, key, made) }
+                        judge(key, chunkPx)
                         groundFill = chunkPx[CH * CH / 2 + CH / 2] or 0xFF000000.toInt()
                         groundReady = true
                     } else groundReady = false
@@ -1411,7 +1432,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val l = wx(cx * CH.toFloat()); val t = wy(cy * CH.toFloat())
             rect.set(l, t, l + CH * scale + 1, t + CH * scale + 1)
             if (b != null) c.draw(b, 0f, 0f, CH.toFloat(), CH.toFloat(), rect.left, rect.top, rect.right, rect.bottom, bmpPaint)
-            else { fill.color = groundFill; c.drawRect(rect, fill) }
+            else {
+                // hazır olmayan yer düz renk durmaz: aynı bölgenin en sade parçası örter
+                val plain = synchronized(chunks) { chunks[plainKey] }
+                if (plain != null) c.draw(plain, 0f, 0f, CH.toFloat(), CH.toFloat(), rect.left, rect.top, rect.right, rect.bottom, bmpPaint)
+                else { fill.color = groundFill; c.drawRect(rect, fill) }
+            }
         }
         if (sync) return
         // önceden yükleme: görüşün bir parça çevresi + gidiş yönünde iki parça ileri
@@ -3217,9 +3243,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 }
                 4 -> { // piksel kıvılcım: kare, hafif yalpalar, yer yer söner; sarı → turuncu → kor kırmızı
                     if (sin(p.life * 37f + p.x) > -0.55f) {
-                        val col = when { k > 0.66f -> 0xFFFFE07A.toInt(); k > 0.33f -> 0xFFFF9A2E.toInt(); else -> 0xFFC8401E.toInt() }
+                        // ateşin kıvılcımı soğudukça kızarır; auranınki kendi renginde kalır
+                        val own = (p.color and 255) > 0x90
+                        val col = when { own -> p.color; k > 0.66f -> 0xFFFFE07A.toInt(); k > 0.33f -> 0xFFFF9A2E.toInt(); else -> 0xFFC8401E.toInt() }
                         fill.color = alphaC(col, min(1f, k * 1.6f))
-                        val h = p.size * u * 0.6f
+                        val h = p.size * u * 0.34f
                         val dx = sin(p.life * 5f + p.y * 0.05f) * 3f * scale
                         c.drawRect(sx + dx - h, sy - h, sx + dx + h, sy + h, fill)
                     }
@@ -4461,6 +4489,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         groundEpoch++
         groundQ.clear()
         synchronized(chunks) { freeSlots += chunks.values; chunks.clear(); freshChunks.clear(); groundPending.clear() }
+        plainKey = Long.MIN_VALUE; plainness = Int.MAX_VALUE
     }
 }
 

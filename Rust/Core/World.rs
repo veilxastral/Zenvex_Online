@@ -676,7 +676,7 @@ impl World {
         depth
     }
 
-    fn near_water(x0: f32, y0: f32, x1: f32, y1: f32) -> bool {
+    pub(crate) fn near_water(x0: f32, y0: f32, x1: f32, y1: f32) -> bool {
         LAKES.iter().any(|l| {
             let b = l.bounds();
             x1 > b.0 && y1 > b.1 && x0 < b.2 && y0 < b.3

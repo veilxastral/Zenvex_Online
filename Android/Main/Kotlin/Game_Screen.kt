@@ -831,9 +831,9 @@ private fun NamePrompt(done: () -> Unit) {
     }
     Box(Modifier.fillMaxSize().imePadding().background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0x66000000), Color(0xE6000000)))).alpha(seen.value), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            PT("O hâlde bana adını söyle.", 26.sp, Color(0xFF9AF0CC), outline = true, align = TextAlign.Center, maxLines = 2)
+            PT("O hâlde bana adını söyle.", 26.sp, Color(0xFF9AF0CC), Modifier.fillMaxWidth().padding(horizontal = 24.dp), align = TextAlign.Center, maxLines = 2, outline = true)
             Spacer(Modifier.height(6.dp))
-            PT("Unutma diye değil. Unutmayayım diye.", 15.sp, Color(0xCCFFFFFF), align = TextAlign.Center, maxLines = 2)
+            PT("Unutma diye değil. Unutmayayım diye.", 15.sp, Color(0xCCFFFFFF), Modifier.fillMaxWidth().padding(horizontal = 24.dp), align = TextAlign.Center, maxLines = 2)
             Spacer(Modifier.height(18.dp))
             Row(Modifier.width(430.dp), verticalAlignment = Alignment.CenterVertically) {
                 Field(nick, { if (it.length <= 16) nick = it }, "İsim (3-16)", Modifier.weight(1f)) { go() }

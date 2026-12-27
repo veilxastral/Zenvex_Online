@@ -222,7 +222,7 @@ class Nature {
         c.save(); c.translate(wx(left), wy(top)); c.scale(k * scale, k * scale)
         // damlalar basamağa vurup sıçrar, buhar dipten yükselip rüzgârla dağılır
         for (s in SPLASH) c.swarm(swarm.at(s[0], s[1], s[2], 9f).burst(30f, -52f * s[4], 210f, wind * 14f, 0.7f).size(1.5f, 1.2f).color(0xF2FAFF, 0xE4F2FF, 0.95f).of((s[3] * q).toInt(), time % 3000f))
-        for (s in SPLASH) c.swarm(swarm.at(s[0], s[1] - 6f, s[2] * 1.35f, 16f).burst(20f, -16f, -4f, 5f + wind * 34f, 5f, 4f).size(15f, 52f * s[4]).color(0xDCECF4, 0xC8DCE6, 0.30f * lit).of((16 * s[4] * q).toInt(), time % 3000f, soft = true))
+        for (s in SPLASH) c.swarm(swarm.at(s[0], s[1] - 6f, s[2] * 1.35f, 16f).burst(20f, -16f, -4f, 5f + wind * 34f, 5f, 4f).size(18f, 66f * s[4]).color(0xE4F2F8, 0xCFE2EA, 0.40f * lit).of((22 * s[4] * q).toInt(), time % 3000f, soft = true))
         c.restore()
         // gölün yüzeyine yayılan halkalar
         ring.strokeWidth = 2f * scale; ring.color = 0xFFEAF6FF.toInt()
@@ -478,8 +478,8 @@ class Nature {
         val k = strength
         val x = camX / 900f; val y = camY / 900f; val t = time
         when (weather) {
-            FOG -> c.mist(fade(if (sun > 0.5f) 0xFFDCE6EA.toInt() else 0xFF7C90AC.toInt(), 0.62f * k), 0.55f, x + t * 0.008f, y, x * 2.1f - t * 0.012f, y * 2.1f)
-            BLIZZARD -> c.mist(fade(0xFFE6EEF8.toInt(), 0.5f * k * (0.45f + 0.55f * light)), 0.7f, x - t * 0.16f, y - t * 0.05f, x * 2.1f - t * 0.3f, y * 2.1f)
+            FOG -> c.mist(fade(if (sun > 0.5f) 0xFFDCE6EA.toInt() else 0xFF7C90AC.toInt(), 0.46f * k), 0.55f, x + t * 0.008f, y, x * 2.1f - t * 0.012f, y * 2.1f)
+            BLIZZARD -> c.mist(fade(0xFFE6EEF8.toInt(), 0.32f * k * (0.45f + 0.55f * light)), 0.7f, x - t * 0.16f, y - t * 0.05f, x * 2.1f - t * 0.3f, y * 2.1f)
             SANDSTORM -> c.mist(fade(0xFFD9A663.toInt(), 0.55f * k * (0.45f + 0.55f * light)), 0.7f, x - t * 0.14f, y, x * 2.1f - t * 0.24f, y * 2.1f)
         }
         if (weather != STORM || k < 0.4f) return false

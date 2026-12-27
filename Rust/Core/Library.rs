@@ -152,6 +152,11 @@ pub fn minimap(g: &Game, n: usize, out: &mut [u32]) {
                     *o = 0xFF0C0A12;
                     continue;
                 }
+                let (x, y) = ((tx as f32 + 0.5) * world::TILE, (ty as f32 + 0.5) * world::TILE);
+                if world::World::near_water(x, y, x, y) && g.world.water(x, y) > -10.0 {
+                    *o = 0xFF2C6478;
+                    continue;
+                }
                 let m = g.world.ground_at(tx, ty);
                 let c = if m >= world::ground::R_MAIN {
                     let a = areas::area_at((tx as f32 + 0.5) * world::TILE, (ty as f32 + 0.5) * world::TILE);
@@ -196,6 +201,7 @@ pub fn minimap(g: &Game, n: usize, out: &mut [u32]) {
                 }
                 (0, Kind::Bush, _) => disc(cx, cy, 0.9, 0xFF3A6A2A, out),
                 (0, Kind::Rock, _) => disc(cx, cy, 1.1, 0xFF8A8A88, out),
+                (1, Kind::Building, _) if s.sprite == world::sprite("waterfall") => disc(cx, cy - 5.0, 4.0, 0xFF77736C, out),
                 (1, Kind::Building | Kind::Tower | Kind::Stall, Shape::Rect(hw, hh)) => {
                     let (x0, x1) = ((cx - hw * k) as i32, (cx + hw * k) as i32);
                     // çatı ön yüzün üstünde: binanın derinliği kadar yukarı uzat

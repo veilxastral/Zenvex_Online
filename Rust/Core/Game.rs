@@ -915,12 +915,19 @@ impl Game {
     }
 
     pub fn msg(&mut self, t: impl Into<String>) {
-        self.events.push(Event::Msg { text: t.into(), warn: false });
+        self.notice(t.into(), false);
     }
 
     /// Tehlike, kayıp ya da yapılamayan iş: bildirim uyarı renginde çıkar
     pub fn warn(&mut self, t: impl Into<String>) {
-        self.events.push(Event::Msg { text: t.into(), warn: true });
+        self.notice(t.into(), true);
+    }
+
+    /// Yangın gecesinde bugünün haberleri çıkmaz
+    fn notice(&mut self, text: String, warn: bool) {
+        if !self.opening_on() && !self.opening_due() {
+            self.events.push(Event::Msg { text, warn });
+        }
     }
 
     /// Ölünce doğma: kişisel üs seçildiyse orada, yoksa öldüğü bölgenin giriş karakolunda (V12; bölgeler ayrı harita).

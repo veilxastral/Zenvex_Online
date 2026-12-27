@@ -239,6 +239,8 @@ class Oyun:
         """ekran okunamadıysa sorulduğu varsayılır"""
         sh("rm", "-f", "/sdcard/ui.xml"); sh("uiautomator", "dump", "/sdcard/ui.xml", t=40)
         x = sh("cat", "/sdcard/ui.xml")
+        m = re.search(r'EditText"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+        self.kutu = [(int(m[1]) + int(m[3])) / 2 / self.W, (int(m[2]) + int(m[4])) / 2 / self.H] if m else (0.42, 0.6)
         return "<node" not in x or "EditText" in x
 
     def isim_eski(self):
@@ -262,7 +264,7 @@ class Oyun:
 
     def ad_ver(self):
         """açılışın sonundaki soru: ad yazılır, bugüne uyanılır"""
-        self.an("ad_sorusu"); self.dok(0.42, 0.6); time.sleep(3); sh("input", "text", "Deneme"); time.sleep(3)
+        self.an("ad_sorusu"); self.dok(*getattr(self, "kutu", (0.42, 0.6))); time.sleep(3); sh("input", "text", "Deneme"); time.sleep(3)
         self.an("ad_yazildi"); sh("input", "keyevent", "66"); time.sleep(6)
 
     def isim(self):
@@ -630,6 +632,10 @@ def tour(apk):
         if not oyun.odakta():
             sh("am", "start", "-n", ACT); time.sleep(4)
 
+    for _ in range(3):   # sahneyi geçen son dokunuş bir pencere açmış olabilir: tur boş lobiden başlar
+        if any(re.search(r"oyna|play|العب", d[0], re.I) for d in g.dugmeler()):
+            break
+        sh("input", "keyevent", "BACK"); time.sleep(3); lobiye()
     g.tur("lobi", lobiye)
     sh("am", "force-stop", PKT); time.sleep(2); oyun.ac(); oyun.gir()
     g.tur("oyun", oyuna)

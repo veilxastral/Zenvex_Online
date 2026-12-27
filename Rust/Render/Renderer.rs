@@ -538,7 +538,7 @@ uniform sampler2D noise; uniform vec4 clock;
 varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor;
 void main() {
   float a = texture2D(noise, vPlace).r * 0.6 + texture2D(noise, vBlend).g * 0.4;
-  gl_FragColor = vColor * smoothstep(0.30, 0.78, a);
+  gl_FragColor = vColor * smoothstep(0.16, 0.92, a);
 }";
 
 #[repr(C)]
