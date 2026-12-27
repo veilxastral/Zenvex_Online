@@ -468,21 +468,20 @@ def opening(apk):
     sh("am", "start", "-n", ACT)
     for k in range(26):
         o.an(f"a{k:02d}_acilis"); time.sleep(1.6)
-    sag, i, son = (0.12, 0.76), 0, time.time() + 540
+    sag, i, son = (0.12, 0.76), 0, time.time() + 1500
     while time.time() < son:
         if o.sahnede():
             o.an(f"c{i:02d}_sahne"); time.sleep(1.5); i += 1; continue
-        if i % 4 == 0 and o.ad_soruluyor():
+        if i % 6 == 5 and o.ad_soruluyor():
             break
         # yol sağa gider, kapı sonunda yukarıdadır
-        o.basili(*sag, 2400, dx=0.08, dy=-0.12 if i % 3 == 2 else 0.0); o.an(f"b{i:02d}_oyun")
-        if o.sahnede():
-            continue
-        for a in ((0.05, 0.0), (0.0, -0.09), (-0.05, 0.0), (0.0, 0.09)):
+        o.basili(*sag, 2200, dx=0.08, dy=-0.12 if i % 3 == 2 else 0.0)
+        if i % 2 == 0:
+            o.an(f"b{i:02d}_oyun")
+        for a in ((0.05, 0.0), (0.0, -0.09), (-0.05, 0.0), (0.0, 0.09))[i % 2::2]:
             o.basili(0.86, 0.78, 900, *a)
         o.dok(*o.TAKLA)
-        if not o.sahnede():
-            for _ in range(2): o.basili(0.86, 0.78, 1100, 0.0, -0.09)
+        o.basili(0.86, 0.78, 1100, 0.0, -0.09)
         i += 1
     else:
         hata.append("açılış gecesi bitmedi")
