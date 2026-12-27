@@ -1,0 +1,42 @@
+Android 14 (API 34) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 3982 · WaitTime: 3986 · Complete
+[lobi] geldi
+[lobi] 11 düğme: Deneme Sv 1 | Posta | Yenilikler | Ayarlar | Kahraman | Çanta | Görevler | Yetenekler | Sezon | Kamp | Beta 0.8.102
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2257 · WaitTime: 2259 · Complete
+[lobi] geldi
+[sahne_1] süreç 8133 · görüntü 1340 KB
+[sahne_2] süreç 8133 · görüntü 1349 KB
+[sahne_3] süreç 8133 · görüntü 1581 KB
+[sahne_4] süreç 8133 · görüntü 2022 KB
+[oyun] geldi
+[oyun] 11 düğme: (121,115) | Görevler | Yetenekler | Posta | Menü | 50 0 | 1 | 2 | 3 | 4 | Çanta
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2816 · WaitTime: 2820 · Complete
+[lobi] geldi
+[oyun] geldi
+[yerlesim_once] süreç 8820 · görüntü 2119 KB
+[yerlesim_kaydet] süreç 8820 · görüntü 2128 KB
+[yerlesim_kaydet_oyun] süreç 8820 · görüntü 2957 KB
+[yerlesim_sıfırla] süreç 8820 · görüntü 2204 KB
+[yerlesim_sıfırla_oyun] süreç 8820 · görüntü 2948 KB
+[dunya_00] süreç 8820 · görüntü 2974 KB
+[dunya_01] süreç 8820 · görüntü 2972 KB
+[dunya_02] süreç 8820 · görüntü 3165 KB
+[dunya_03] süreç 8820 · görüntü 3161 KB
+[dunya_04] süreç 8820 · görüntü 3372 KB
+[dunya_05] süreç 8820 · görüntü 2945 KB
+[dunya_06] süreç 8820 · görüntü 2982 KB
+[dunya_07] süreç 8820 · görüntü 2977 KB
+[dunya_08] süreç 8820 · görüntü 3030 KB
+[dunya_09] süreç 8820 · görüntü 3009 KB
+[dunya_10] süreç 8820 · görüntü 3344 KB
+[dunya_11] süreç 8820 · görüntü 3143 KB
+işlemci: çekirdek başına %54
+kare: Total frames rendered: 1
+kare: 50th percentile: 150ms
+kare: 90th percentile: 150ms
+kare: 99th percentile: 150ms
+bellek: Native Heap   229053 · Dalvik Heap    26656 · TOTAL   282040 · Native Heap:   228972 · Graphics:        0 · TOTAL PSS:   282040
+SONUÇ: temiz
