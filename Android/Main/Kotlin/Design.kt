@@ -203,14 +203,16 @@ fun Modifier.pxBevel(raised: Boolean = true, light: Float = 0.06f): Modifier = d
     }
 }
 
+/** Çizilmiş ince çerçeveli kart; [color] çizimin üstüne kendi havasını katar */
 @Composable
 fun PxPanel(modifier: Modifier = Modifier, color: Color = Px.Panel, pad: Dp = 10.dp, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.pxPanel(color).padding(pad), content = content)
+    Column(modifier.metalFrame().then(if (color == Px.Panel) Modifier else Modifier.drawBehind { drawRect(color.copy(alpha = 0.35f), Offset(5.dp.toPx(), 5.dp.toPx()), Size(size.width - 10.dp.toPx(), size.height - 10.dp.toPx())) })
+        .padding(pad + 2.dp), content = content)
 }
 
 /**
- * Piksel buton: perçinli metal plaka. Üstte ışık şeridi, altta kalın gölge şeridi (kabartma), köşelerde perçin;
- * basılınca plaka gölge kadar aşağı iner (gömülme), devre dışıyken çapraz çizgili.
+ * Tuş: perçinli metal plaka (Interface/Button_*). Yeşil asıl iş, kızıl tehlike, koyu sıradan; başka renk istenirse açık plaka
+ * o renge boyanır. Basılınca plaka çöker ve kararır.
  */
 @Composable
 fun PxButton(
@@ -227,60 +229,39 @@ fun PxButton(
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sink by animateFloatAsState(if (pressed && enabled) 1f else 0f, spring(0.6f, 1400f), label = "px")
-    val c = if (enabled) color else Px.Dark
-    // V10 metal tuş görselleri: kızıl (normal / basılı) ve kapalı; diğer renkler kodla çizilir
     val ctx = LocalContext.current
-    val art = when {
-        !enabled -> remember { UiArt.image(ctx, "btn_off") }
-        color == Px.Red -> if (pressed) remember { UiArt.image(ctx, "btn_red_down") } else remember { UiArt.image(ctx, "btn_red") }
-        else -> null
-    }
+    val plate = when { !enabled -> "btn_plain"; color == Px.Green -> "btn_main"; color == Px.Red -> "btn_red"; color == Px.Dark -> "btn_plain"; else -> "btn_off" }
+    val art = remember(plate) { UiArt.image(ctx, plate) }
     Box(
-        modifier.height(height).clip(RoundedCornerShape(3.dp))
+        modifier.height(height)
             .drawBehind {
-                val e = 4.dp.toPx(); val down = e * sink
-                val w = this.size.width; val h = this.size.height
-                if (art != null) { drawSlice3(art, 0f, 0f, w, h, 32); return@drawBehind }
-                // gövde gölgesi (kabartma alt kenarı)
-                drawRect(Px.Edge, Offset(0f, 0f), Size(w, h))
-                drawRect(Color(c.red * 0.55f, c.green * 0.55f, c.blue * 0.55f, 1f), Offset(2f, down + 2f), Size(w - 4f, h - 4f - down))
-                // yüz
-                drawRect(c, Offset(2f, down + 2f), Size(w - 4f, h - 4f - e))
-                drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent), down, down + h * 0.6f),
-                    Offset(2f, down + 2f), Size(w - 4f, (h - 4f - e) * 0.6f))
-                drawRect(Color.White.copy(alpha = 0.3f), Offset(2f, down + 2f), Size(w - 4f, 2.dp.toPx()))
-                if (!enabled) {
-                    val st = 8.dp.toPx(); var x = -h
-                    while (x < w) { drawLine(Color.Black.copy(alpha = 0.18f), Offset(x, h), Offset(x + h, 0f), 2.dp.toPx()); x += st }
+                val down = 2.dp.toPx() * sink; val light = 1f - 0.22f * sink
+                val tone = when {
+                    !enabled -> Color(0.72f, 0.72f, 0.72f)
+                    plate == "btn_off" -> Color((color.red * 1.75f * light).coerceAtMost(1f), (color.green * 1.75f * light).coerceAtMost(1f), (color.blue * 1.75f * light).coerceAtMost(1f))
+                    else -> Color(light, light, light)
                 }
-                // perçinler
-                val rv = 1.6.dp.toPx(); val ins = 5.dp.toPx()
-                for ((rx, ry) in listOf(ins to ins + down, w - ins to ins + down, ins to h - e - ins + down, w - ins to h - e - ins + down)) {
-                    drawCircle(Color.Black.copy(alpha = 0.45f), rv, Offset(rx + 0.6f, ry + 0.6f))
-                    drawCircle(Color.White.copy(alpha = 0.45f), rv, Offset(rx, ry))
-                }
+                if (art != null) drawSlice3(art, 0f, down, this.size.width, this.size.height - down, 30, tone = tone, alpha = if (enabled) 1f else 0.75f)
             }
             .clickable(interactionSource = src, indication = null) {
                 Audio.play("click", bus = Audio.Bus.Ui, pitch = if (enabled) 1f else 0.7f)
                 if (enabled) onClick()
             }
-            .padding(start = 14.dp, end = 14.dp,
-                // görselli tuşların iç plakası ortadan aşağıdadır: yazı süslemenin üstüne binmesin
-                top = when { art == null -> (2 + 4 * sink).dp; enabled -> height * 0.22f; else -> height * 0.1f },
-                bottom = if (art == null) (6 - 4 * sink).dp else 0.dp),
+            .padding(start = 14.dp, end = 14.dp, top = (2 * sink).dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
-                Icon(icon, (height.value * 0.45f).dp, textColor)
-                if (text.isNotEmpty()) Spacer(Modifier.width(10.dp))
+                Icon(icon, (height.value * 0.52f).dp, textColor)
+                if (text.isNotEmpty()) Spacer(Modifier.width(8.dp))
             }
             if (text.isNotEmpty()) PT(text, size, if (enabled) textColor else Px.Sub, fit = true)
         }
     }
 }
 
-/** Oyun içi kare ikon tuşu (rozetli). */
+private val PlainIcon = Color(0xCC2B2B26)
+
 /** Yalnız simgeli düğmelerin adı (ekran okuyucu için; anahtarlar çeviri dosyalarında var) */
 private val ICON_LABELS = mapOf(
     "back" to "Geri", "bag" to "Çanta", "close" to "Kapat", "craft" to "Üret", "crate" to "Koleksiyon", "gear" to "Ayarlar", "info" to "Yenilikler",
@@ -288,8 +269,9 @@ private val ICON_LABELS = mapOf(
     "dev" to "Yönetici",
 )
 
+/** Yuvarlak simge tuşu (rozetli): savaş tuşlarıyla aynı metal halka. [color] verilirse ortasını boyar (seçili, tehlike). */
 @Composable
-fun PxIcon(icon: String, modifier: Modifier = Modifier, size: Dp = 48.dp, badge: Int = 0, tint: Color = Px.Text, color: Color = Color(0xCC2B2B26),
+fun PxIcon(icon: String, modifier: Modifier = Modifier, size: Dp = 48.dp, badge: Int = 0, tint: Color = Px.Text, color: Color = PlainIcon,
            art: String? = null, onClick: () -> Unit) {
     // [art]: Interface/<art>.png varsa simge yerine o çizilir (görsel gelince kod değişmeden kullanılır)
     val hasArt = art != null && UiArt.has(androidx.compose.ui.platform.LocalContext.current, art)
@@ -300,10 +282,13 @@ fun PxIcon(icon: String, modifier: Modifier = Modifier, size: Dp = 48.dp, badge:
     Box(modifier.scale(sc)) {
         Box(
             Modifier.size(size).semantics { if (label.isNotEmpty()) contentDescription = label; role = Role.Button }
-                .clip(RoundedCornerShape(6.dp)).background(color).border(2.dp, Px.Edge, RoundedCornerShape(6.dp))
                 .clickable(interactionSource = src, indication = null) { Audio.play("click", bus = Audio.Bus.Ui); onClick() },
             contentAlignment = Alignment.Center,
-        ) { if (hasArt) ArtImage(art, Modifier.size(size * 0.86f)) else Icon(icon, size * 0.72f, tint) }
+        ) {
+            ArtImage("round_use", Modifier.fillMaxSize())
+            if (color != PlainIcon) Box(Modifier.size(size * 0.7f).clip(CircleShape).background(color.copy(alpha = 0.55f)))
+            if (hasArt) ArtImage(art, Modifier.size(size * 0.6f)) else Icon(icon, size * 0.54f, tint)
+        }
         // posta: kırmızı mühürlü zarf rozeti (V13), sayı üstünde
         if (badge > 0 && icon == "mail") Box(Modifier.align(Alignment.TopEnd).offset(8.dp, (-8).dp).size(24.dp), contentAlignment = Alignment.Center) {
             ArtImage("mail_badge", Modifier.fillMaxSize())
@@ -324,10 +309,7 @@ fun PxTabs(items: List<String>, selected: Int, modifier: Modifier = Modifier, on
             val on = i == selected
             Box(
                 Modifier.weight(1f).height(48.dp)
-                    .artBehind(if (on) "tab_on" else "tab_off", slice = 28,
-                        fallback = Modifier.background(if (on) Color(0xFF3A372E) else Px.PanelDark).border(1.dp, Px.Edge).drawBehind {
-                            if (on) drawRect(Px.Clan, Offset(0f, size.height - 3.dp.toPx()), Size(size.width, 3.dp.toPx()))
-                        })
+                    .artBehind(if (on) "btn_main" else "btn_plain", slice = 30, alpha = if (on) 1f else 0.85f)
                     .clickable { Audio.play("click", bus = Audio.Bus.Ui); onSelect(i) },
                 contentAlignment = Alignment.Center,
             ) { PT(s, 22.sp, if (on) Px.Text else Px.Sub, fit = true) }
@@ -433,7 +415,7 @@ fun Modifier.glass(radius: Dp = 18.dp, accent: Color? = null, alpha: Float = 1f)
 
 @Composable
 fun Panel(modifier: Modifier = Modifier, accent: Color? = null, pad: Dp = 14.dp, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.glass(accent = accent).padding(pad), content = content)
+    Column(modifier.metalFrame().then(if (accent != null) Modifier.padding(5.dp).border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(2.dp)) else Modifier).padding(pad), content = content)
 }
 
 // =========================================================================== butonlar
@@ -505,14 +487,12 @@ fun Tabs(items: List<Pair<String, String>>, selected: Int, modifier: Modifier = 
         items.forEachIndexed { i, (icon, label) ->
             val on = i == selected
             Row(
-                (if (rects != null) Modifier.tutRect(rects, "tab$i") else Modifier).clip(RoundedCornerShape(3.dp)).background(if (on) Px.Panel else Px.PanelDark).pxBevel(light = if (on) 0.10f else 0.04f)
-                    .drawBehind { if (on) drawRect(Px.Clan, Offset(0f, size.height - 3.dp.toPx()), Size(size.width, 3.dp.toPx())) }
-                    .border(2.dp, Px.Edge, RoundedCornerShape(3.dp))
+                (if (rects != null) Modifier.tutRect(rects, "tab$i") else Modifier).artBehind(if (on) "btn_main" else "btn_plain", slice = 30, alpha = if (on) 1f else 0.85f)
                     .clickable { Audio.play("click", bus = Audio.Bus.Ui); onSelect(i) }
                     .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (icon != "dot") { Icon(icon, 18.dp, if (on) Px.Clan else Px.Sub); Spacer(Modifier.width(6.dp)) }
+                if (icon != "dot") { Icon(icon, 20.dp); Spacer(Modifier.width(6.dp)) }
                 PT(label, 14.sp, if (on) Px.Text else Px.Sub, fit = true)
             }
         }
@@ -680,7 +660,7 @@ object UiArt {
     private val ICON_FILES = mapOf(
         "magic" to "ic_skill", "skill" to "ic_skill", "gear" to "ic_settings", "settings" to "ic_settings", "user" to "ic_hero", "profile" to "ic_hero",
         "pass" to "ic_pass", "sword" to "ic_attack", "hammer" to "ic_craft", "scroll" to "ic_quest", "volume" to "ic_sound", "shirt" to "ic_wardrobe",
-        "hanger" to "ic_wardrobe", "bolt" to "ic_stamina", "car" to "ic_drive", "exit" to "ic_leave", "weapon" to "ic_swap", "hand" to "ic_hand",
+        "hanger" to "ic_wardrobe", "bolt" to "ic_bolt", "car" to "ic_drive", "exit" to "ic_leave", "weapon" to "ic_swap", "hand" to "ic_hand",
     )
     private val drawn = ConcurrentHashMap<String, Bitmap>()
 
@@ -754,7 +734,7 @@ fun ArtImage(name: String, modifier: Modifier, silhouette: Boolean = false) {
         val k = minOf(size.width / img.width, size.height / img.height)
         val w = img.width * k; val h = img.height * k
         drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(((size.width - w) / 2).toInt(), ((size.height - h) / 2).toInt()),
-            IntSize(w.toInt(), h.toInt()), filterQuality = FilterQuality.None,
+            IntSize(w.toInt(), h.toInt()), filterQuality = filterFor(k),
             colorFilter = if (silhouette) androidx.compose.ui.graphics.ColorFilter.tint(androidx.compose.ui.graphics.Color(0xFF0A0908)) else null)
     }
 }
@@ -792,12 +772,12 @@ fun SceneBackground(
     }
 }
 
-/**
- * Perçinli metal çerçeve (Interface/frame.png) dokuz parçalı çizim: köşeler hiç esnemez, kenarlar tek eksende,
- * orta panel iki eksende esner. 1 kaynak piksel = [px] dp. İçerik için en az ~22 dp iç boşluk bırakılmalı.
- */
+/** Çizim ekranda [k] kat büyürken süzme: küçülürken ortalama, az büyürken yumuşak, tam kata yakınken keskin */
+fun filterFor(k: Float): FilterQuality = when { k < 0.98f -> FilterQuality.Medium; k < 2.8f -> FilterQuality.Low; else -> FilterQuality.None }
+
+/** Dokuz parçalı çerçeve: köşeler hiç esnemez, kenarlar tek eksende, orta iki eksende esner. 1 kaynak piksel = [px] dp. */
 @Composable
-fun Modifier.metalFrame(px: Dp = 1.6.dp, name: String = "frame", corner: Int = 18): Modifier {
+fun Modifier.metalFrame(px: Dp = 0.6.dp, name: String = "panel_card", corner: Int = 26): Modifier {
     val ctx = LocalContext.current
     val img = remember(name) { UiArt.image(ctx, name) } ?: return this.pxPanel(Px.Panel)
     return this.drawBehind {
@@ -807,7 +787,7 @@ fun Modifier.metalFrame(px: Dp = 1.6.dp, name: String = "frame", corner: Int = 1
         val dc = (c * k).toInt()
         val W = size.width.toInt(); val H = size.height.toInt()
         fun part(sx: Int, sy: Int, sw2: Int, sh2: Int, dx: Int, dy: Int, dw: Int, dh: Int) {
-            if (dw > 0 && dh > 0) drawImage(img, IntOffset(sx, sy), IntSize(sw2, sh2), IntOffset(dx, dy), IntSize(dw, dh), filterQuality = FilterQuality.None)
+            if (dw > 0 && dh > 0) drawImage(img, IntOffset(sx, sy), IntSize(sw2, sh2), IntOffset(dx, dy), IntSize(dw, dh), filterQuality = filterFor(k))
         }
         val mw = sw - 2 * c; val mh = sh - 2 * c
         part(c, c, mw, mh, dc, dc, W - 2 * dc, H - 2 * dc)               // orta
@@ -835,14 +815,15 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawArt(img: ImageBitmap, x
  * göre ölçeklenir, orta kısım yatayda esner.
  */
 fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSlice3(img: ImageBitmap, x: Float, y: Float, w: Float, h: Float, capL: Int, capR: Int = capL,
-                                                               alpha: Float = 1f) {
+                                                               alpha: Float = 1f, tone: Color = Color.White) {
     val k = h / img.height
+    val paint = if (tone == Color.White) null else androidx.compose.ui.graphics.ColorFilter.tint(tone, androidx.compose.ui.graphics.BlendMode.Modulate)
     // dar kutuda uçlar daralır (her biri en çok genişliğin %40'ı), orta şerit kalır
     val f = minOf(1f, w * 0.8f / ((capL + capR) * k))
     val l = capL * k * f; val r = capR * k * f
     fun part(sx: Int, sw: Int, dx: Float, dw: Float) {
         if (sw > 0 && dw > 0f) drawImage(img, IntOffset(sx, 0), IntSize(sw, img.height), IntOffset(dx.toInt(), y.toInt()),
-            IntSize((dx + dw).toInt() - dx.toInt(), h.toInt()), alpha = alpha, filterQuality = FilterQuality.None)
+            IntSize((dx + dw).toInt() - dx.toInt(), h.toInt()), alpha = alpha, colorFilter = paint, filterQuality = filterFor(k))
     }
     part(0, capL, x, l)
     part(capL, img.width - capL - capR, x + l, w - l - r)
@@ -860,16 +841,9 @@ fun Modifier.artBehind(name: String, slice: Int = 0, alpha: Float = 1f, fallback
     }
 }
 
-/** Kapat tuşu: V10 çarpı görseli (yoksa ikonlu kare tuş). */
+/** Kapat tuşu */
 @Composable
-fun CloseButton(size: Dp = 36.dp, onClick: () -> Unit) {
-    val ctx = LocalContext.current
-    if (remember { UiArt.image(ctx, "btn_close") } == null) { PxIcon("close", size = size, onClick = onClick); return }
-    val label = com.zenvex.online.game.I18n.t("Kapat")
-    ArtImage("btn_close", Modifier.size(size).semantics { contentDescription = label; role = Role.Button }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-        com.zenvex.online.game.Audio.play("click", bus = com.zenvex.online.game.Audio.Bus.Ui); onClick()
-    })
-}
+fun CloseButton(size: Dp = 40.dp, onClick: () -> Unit) = PxIcon("close", size = size, onClick = onClick)
 
 /** Görseli kutuyu kaplayacak şekilde ortadan kırparak zemine çizer ([dim] kadar karartır). Yoksa değişiklik yok. */
 @Composable
@@ -949,8 +923,7 @@ object Motion {
     }
 }
 
-/** V11 piksel simgeleri (Interface/ic_<ad>.png): varsa vektörün yerine çizilir, renklendirilmez. */
-/** Arayüz simgesi: tam kat büyütülmeye yakın, en yakın komşuyla çizilir ([UiArt.icon]). [tint] verilirse tek renk (kapalı, seçili, tehlike). */
+/** Arayüz simgesi ([UiArt.icon]). [tint] verilirse tek renk (kapalı, seçili, tehlike). */
 @Composable
 fun Icon(name: String, size: Dp, tint: Color = Pal.Text, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
@@ -961,7 +934,7 @@ fun Icon(name: String, size: Dp, tint: Color = Pal.Text, modifier: Modifier = Mo
         val k = minOf(this.size.width / img.width, this.size.height / img.height)
         val w = img.width * k; val h = img.height * k
         drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(((this.size.width - w) / 2).toInt(), ((this.size.height - h) / 2).toInt()),
-            IntSize(w.toInt(), h.toInt()), alpha = tint.alpha, filterQuality = FilterQuality.None)
+            IntSize(w.toInt(), h.toInt()), alpha = tint.alpha, filterQuality = filterFor(k))
     }
 }
 
@@ -1256,7 +1229,7 @@ object SkillGlyphs {
         "BladePct", "Reach", "AtkSpeed" -> Weapon
         "HpFlat", "Regen", "Lifesteal", "LastBreath" -> Life
         "DmgTaken", "Reflect", "BlastRes" -> Defense
-        "Dodge", "Speed", "RollCd", "Stamina", "IFrame" -> Agility
+        "Dodge", "Speed", "RollCd", "IFrame" -> Agility
         else -> Core
     }
 
@@ -1372,10 +1345,6 @@ object SkillGlyphs {
                 val a = (200f * PI / 180f).toFloat()
                 val tip = Offset(c.x + cos(a) * 0.65f * r, c.y + sin(a) * 0.65f * r)
                 drawPath(Path().apply { moveTo(tip.x - 0.35f * r, tip.y - 0.05f * r); lineTo(tip.x + 0.1f * r, tip.y - 0.35f * r); lineTo(tip.x + 0.15f * r, tip.y + 0.2f * r); close() }, col)
-            }
-            "Stamina" -> { // rüzgâr çizgileri
-                for (i in 0..2) drawArc(col, 180f, 200f, false, Offset(c.x - (0.75f - i * 0.12f) * r, c.y + (-0.7f + i * 0.45f) * r),
-                    Size((1.3f - i * 0.25f) * r, 0.5f * r), style = Stroke(w * 1.1f, cap = StrokeCap.Round))
             }
             "IFrame" -> { // kum saati
                 drawPath(path(-0.55f to -0.8f, 0.55f to -0.8f, 0f to 0f), col)

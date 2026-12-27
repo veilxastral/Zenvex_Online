@@ -493,8 +493,8 @@ private val NEWS: List<List<Pair<String, String>>> = listOf(
         "Birlikte Oyna" to "Bir klana katıl ya da kendi klanını kur. Klanınla devlet üslerine baskın yap, üssü ele geçir ve klan deponu doldur.",
     ),
     listOf(
-        "Hareket" to "Sol joystick ile yürü; joystick'i sonuna kadar itersen koşarsın. Yürümek ve koşmak dayanıklılık harcamaz.",
-        "Saldırı" to "Sağ joystick ile saldır: elin boşsa yumruk, bıçak ya da katana takılıysa kılıç darbesi. Saldırmak ve takla atmak dayanıklılık harcar; dayanıklılık bitince biraz dinlen.",
+        "Hareket" to "Sol joystick ile yürü; joystick'i sonuna kadar itersen koşarsın.",
+        "Saldırı" to "Sağ joystick ile saldır: elin boşsa yumruk, bıçak ya da katana takılıysa kılıç darbesi. Kısa basılı tutup bırakırsan ağır vuruş çıkar.",
         "Takla" to "Takla tuşu seni kısa süre hasardan korur ve kuşatmadan kurtarır. Bekleme süresine dikkat et.",
         "NPC'ler" to "Bir NPC'ye dokununca konuşursun. Görevci görev verir, tüccar alır satar, doktor iyileştirir, tamirci aracını onarır, barınaktaki eğitmen köpek satar ve eğitir.",
         "Güvenli Bölge" to "Kamp ve ışınlanma noktaları güvenli bölgedir: zombiler giremez, girerlerse yıldırım çarpar. Can azalınca buraya dön.",

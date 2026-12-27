@@ -38,16 +38,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -97,6 +96,8 @@ const val MK_QUEST = 3
 const val MK_PLACE = 4
 const val MK_BASE = 5
 const val MK_MERCHANT = 6
+/** işaretin çizilmiş rozeti (Interface); olmayanı [drawMarkIcon] çizer */
+internal val MARK_ART = mapOf(MK_TITAN to "map_boss", MK_QUEST to "map_quest", MK_MERCHANT to "map_trader")
 /** kamp karakterleri (doktor, tüccar, görevci, tamirci, eğitmen, büyücü, komutan) */
 const val MK_NPC = 8
 
@@ -149,8 +150,8 @@ internal fun DrawScope.drawMarkIcon(kind: Int, p: Offset, t: Float, k: Float = 1
     }
 }
 
-/** Keşif bulutu maskesi: keşfedilmemiş hücre opak (yumuşak kenar için küçük bitmap büyütülerek çizilir). */
-fun fogMask(fog: JSONObject): ImageBitmap? {
+/** Keşif bulutu maskesi: keşfedilmemiş ve bölgenin dışında kalan hücre opak (yumuşak kenar için küçük bitmap büyütülerek çizilir). */
+fun fogMask(fog: JSONObject, area: MapArea? = null, mapPx: Float = 1f): ImageBitmap? {
     val n = fog.optInt("n")
     val rows = fog.optJSONArray("rows") ?: return null
     if (n <= 0) return null
@@ -165,33 +166,11 @@ fun fogMask(fog: JSONObject): ImageBitmap? {
         }
         for (x in 0 until n) {
             val bit = w.getOrElse(x / 64) { 0L } ushr (x % 64) and 1L
-            px[y * n + x] = if (bit == 1L) 0 else 0xFF000000.toInt()
+            val inside = area == null || area.contains((x + 0.5f) * mapPx / n, (y + 0.5f) * mapPx / n)
+            px[y * n + x] = if (bit == 1L && inside) 0 else 0xFF000000.toInt()
         }
     }
     return Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888).asImageBitmap()
-}
-
-/** Bulut dokusu: katmanlı değer gürültüsü (beyaz-gri, tekrarlanabilir). */
-private val cloudTex: ImageBitmap by lazy {
-    val n = 128
-    val rnd = java.util.Random(7)
-    fun grid(s: Int) = Array(s + 1) { FloatArray(s + 1) { rnd.nextFloat() } }.also { g -> for (i in 0..s) { g[i][s] = g[i][0]; g[s][i] = g[0][i] } }
-    val octs = listOf(4 to 0.5f, 8 to 0.3f, 16 to 0.2f).map { (s, w) -> Triple(s, w, grid(s)) }
-    val px = IntArray(n * n)
-    for (y in 0 until n) for (x in 0 until n) {
-        var v = 0f
-        for ((s, w, g) in octs) {
-            val fx = x * s / n.toFloat(); val fy = y * s / n.toFloat()
-            val ix = fx.toInt(); val iy = fy.toInt(); val tx = fx - ix; val ty = fy - iy
-            val sx = tx * tx * (3 - 2 * tx); val sy = ty * ty * (3 - 2 * ty)
-            val a = g[iy][ix] + (g[iy][ix + 1] - g[iy][ix]) * sx
-            val b = g[iy + 1][ix] + (g[iy + 1][ix + 1] - g[iy + 1][ix]) * sx
-            v += (a + (b - a) * sy) * w
-        }
-        val c = (150 + v * 105).toInt().coerceIn(0, 255)
-        px[y * n + x] = (0xFF shl 24) or (c shl 16) or (c shl 8) or min(255, c + 12)
-    }
-    Bitmap.createBitmap(px, n, n, Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
 /** Dünya haritası: iki parmakla yakınlaştır, sürükleyerek kaydır; keşfedilmemiş yerler bulutlu. */
@@ -200,7 +179,10 @@ fun WorldMapScreen(close: () -> Unit) {
     val img = remember { WorldMapImage.get() }
     val hud = remember { GameSession.hud() }
     val w = remember { GameSession.world() }
-    val fog = remember { fogMask(GameSession.ui("fog")) }
+    val fog = remember {
+        val areas = mapAreas(w)
+        fogMask(GameSession.ui("fog"), areas.getOrNull(areaIndexAt(areas, hud[Native.PX], hud[Native.PY])), w.optDouble("map_px", 23040.0).toFloat())
+    }
     val prof = remember { GameSession.ui("profile") }
     val marks = remember {
         val ar = GameSession.ui("areas")
@@ -270,7 +252,7 @@ fun mapMarks(w: JSONObject, quests: JSONObject): List<MapMark> {
     for (l in w.optJSONArray("landmarks").let { it ?: JSONArray() }.let { a -> (0 until a.length()).map { a.getJSONArray(it) } }) {
         val lx = l.getDouble(1).toFloat(); val ly = l.getDouble(2).toFloat()
         if (npcs.any { kotlin.math.hypot((it.x - lx).toDouble(), (it.y - ly).toDouble()) < 10 * 64.0 }) continue
-        out += MapMark(lx, ly, 4, l.getString(0))
+        out += MapMark(lx, ly, 4, l.getString(0), icon = if (l.getString(0).let { it.endsWith("Gölü") || it.endsWith("Şelale") }) "map_lake" else "")
     }
     return out
 }
@@ -281,19 +263,27 @@ internal fun WorldMapView(
     close: () -> Unit, initialPick: MapMark? = null, region: com.zenvex.online.game.RegionMap.Snap? = null,
 ) {
     val mapPx = w.optDouble("map_px", 23040.0).toFloat()
-    // V12: harita yalnız bulunulan bölgeyi gösterir (kamera bölgeye sınırlı, dışı karanlık; diğer bölgeler büyücüden)
+    // harita yalnız bulunulan bölgeyi gösterir ve ekranı hep doldurur: bölgenin dışı ve kenarı hiç görünmez
     val areas = remember(w) { mapAreas(w) }
     val here = remember(areas) { areaIndexAt(areas, meX, meY) }
     val area = areas.getOrNull(here)
     val bx0 = area?.rects?.minOf { it[0] } ?: 0f; val by0 = area?.rects?.minOf { it[1] } ?: 0f
     val bx1 = area?.rects?.maxOf { it[2] } ?: mapPx; val by1 = area?.rects?.maxOf { it[3] } ?: mapPx
-    val marks = remember(allMarks, areas) { if (area == null) allMarks else allMarks.filter { areaIndexAt(areas, it.x, it.y) == here } }
+    // bulutun altındaki karakter ve yer adları saklanır; görev hedefi ile titan bilinir
+    val marks = remember(allMarks, areas, fog) {
+        val veil = fog?.asAndroidBitmap()
+        fun hidden(m: MapMark) = veil != null && (m.kind == MK_PLACE || m.kind == MK_NPC) &&
+            veil.getPixel((m.x / mapPx * veil.width).toInt().coerceIn(0, veil.width - 1), (m.y / mapPx * veil.height).toInt().coerceIn(0, veil.height - 1)) != 0
+        allMarks.filter { (area == null || areaIndexAt(areas, it.x, it.y) == here) && !hidden(it) }
+    }
     var view by remember { mutableStateOf(IntSize.Zero) }
     // kamera: dünya pikseli cinsinden merkez + ekran pikseli/dünya pikseli ölçeği
     var zoom by remember { mutableFloatStateOf(0f) }
     var cx by remember { mutableFloatStateOf(meX) }
     var cy by remember { mutableFloatStateOf(meY) }
-    var showLegend by remember { mutableStateOf(true) }
+    var showLegend by remember { mutableStateOf(false) }
+    // bulutların ekrandaki yeri: harita sürüklenince birlikte kayar, yakınlaşınca ve zamanla hiç kıpırdamaz
+    var sky by remember { mutableStateOf(Offset.Zero) }
     val rimg = remember(region, here) { region?.takeIf { it.area == here }?.let { it to it.bmp.asImageBitmap() } }
     var picked by remember { mutableStateOf(initialPick) }
     val t = rememberTime()
@@ -301,8 +291,8 @@ internal fun WorldMapView(
     // V19: bölge dışı oyundaki gibi bulut denizi dokusu (Interface/cloud_tile)
     val cloudSea = remember { UiArt.image(ctx, "cloud_tile") }
     val label = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textAlign = android.graphics.Paint.Align.CENTER; typeface = android.graphics.Typeface.DEFAULT_BOLD } }
-    val badges = remember { listOf("map_gov", "map_clan", "map_war", "map_unknown").associateWith { UiArt.image(ctx, it) } }
-    fun minZoom() = if (view.width == 0) 0.02f else min(view.width / (bx1 - bx0), view.height / (by1 - by0))
+    val badges = remember { (MARK_ART.values + listOf("map_gov", "map_clan", "map_war", "map_lake", "map_home")).associateWith { UiArt.image(ctx, it) } }
+    fun minZoom() = if (view.width == 0) 0.02f else max(view.width / (bx1 - bx0), view.height / (by1 - by0))
     fun clampCam() {
         val z = zoom
         val hw = view.width / 2f / z; val hh = view.height / 2f / z
@@ -318,7 +308,7 @@ internal fun WorldMapView(
             Modifier.fillMaxSize()
                 .pointerInput(Unit) {
                     detectTransformGestures { centroid, pan, gz, _ ->
-                        val old = zoom
+                        val old = zoom; val fromX = cx; val fromY = cy
                         val nz = (zoom * gz).coerceIn(minZoom(), 0.6f)
                         // parmakların altındaki nokta yerinde kalsın
                         val wx = cx + (centroid.x - view.width / 2f) / old
@@ -327,6 +317,7 @@ internal fun WorldMapView(
                         cx = wx - (centroid.x - view.width / 2f) / nz - pan.x / nz
                         cy = wy - (centroid.y - view.height / 2f) / nz - pan.y / nz
                         clampCam()
+                        if (nz == old) sky += Offset((fromX - cx) * nz, (fromY - cy) * nz)
                     }
                 }
                 .pointerInput(marks) {
@@ -358,32 +349,7 @@ internal fun WorldMapView(
                 drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(ox.toInt(), oy.toInt()),
                     IntSize((img.width * k).toInt(), (img.height * k).toInt()), filterQuality = FilterQuality.None)
             }
-            // bulutlar: doku katmanı, keşif maskesiyle kesilir (yumuşak kenar: maske büyütülürken süzülür)
-            if (fog != null) drawClouds(fog, ox, oy, mapPx * z, cloudSea, z)
-            // bölge dışı: karanlık (başka harita), sınırda büyülü mor çizgi
-            if (area != null) {
-                val hole = androidx.compose.ui.graphics.Path().apply {
-                    for (r in area.rects) addRect(androidx.compose.ui.geometry.Rect(at(r[0], r[1]), at(r[2], r[3])))
-                }
-                clipPath(hole, androidx.compose.ui.graphics.ClipOp.Difference) {
-                    if (cloudSea == null) drawRect(Color(0xF00C0A12)) else {
-                        // dünya ölçeğinde 360 px'lik döşeme (oyundaki sınırla aynı boyut), yavaşça süzülür
-                        val tw = maxOf(360f * z, 240.dp.toPx())
-                        val sx0 = (ox + t * 7f * z) % tw - tw; val sy0 = (oy + t * 2.5f * z) % tw - tw
-                        var yy = sy0
-                        while (yy < size.height) {
-                            var xx = sx0
-                            while (xx < size.width) {
-                                drawImage(cloudSea, IntOffset.Zero, IntSize(cloudSea.width, cloudSea.height), IntOffset(xx.toInt(), yy.toInt()),
-                                    IntSize(tw.toInt() + 1, tw.toInt() + 1), filterQuality = FilterQuality.Low)
-                                xx += tw
-                            }
-                            yy += tw
-                        }
-                    }
-                }
-                drawPath(hole, Color(0xFFB080FF).copy(alpha = 0.55f + 0.25f * sin(t * 2f)), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
-            }
+            if (fog != null && cloudSea != null) drawClouds(fog, ox, oy, mapPx * z, cloudSea, sky)
             // işaretler
             for (m in marks) {
                 val p = at(m.x, m.y)
@@ -396,14 +362,21 @@ internal fun WorldMapView(
                             val r = 15.dp.toPx()
                             if (m.icon == "map_war") drawCircle(Color(m.color), r + 3.dp.toPx(), p)
                             drawImage(b, IntOffset.Zero, IntSize(b.width, b.height), IntOffset((p.x - r).toInt(), (p.y - r).toInt()),
-                                IntSize((2 * r).toInt(), (2 * r).toInt()), filterQuality = FilterQuality.None)
+                                IntSize((2 * r).toInt(), (2 * r).toInt()), filterQuality = filterFor(2 * r / b.width))
                             continue
                         }
                         drawRect(Color(0xFF15140F), Offset(p.x - s - 2, p.y - s - 2), Size(2 * s + 4, 2 * s + 4))
                         drawRect(Color(m.color), Offset(p.x - s, p.y - s), Size(2 * s, 2 * s))
                         drawRect(Color(0x80FFFFFF), Offset(p.x - s * 0.35f, p.y - s * 0.35f), Size(s * 0.7f, s * 0.7f))
                     }
-                    else -> drawMarkIcon(m.kind, p, t)
+                    else -> {
+                        val b = badges[m.icon.ifEmpty { MARK_ART[m.kind].orEmpty() }]
+                        if (b == null) drawMarkIcon(m.kind, p, t) else {
+                            val r = (if (m.kind == MK_QUEST) 15f + 1.5f * sin(t * 4f) else 13f).dp.toPx()
+                            if (m.kind == MK_QUEST) drawCircle(Color(0x50FFB040), r * 1.35f, p)
+                            drawArt(b, p.x - r, p.y - r, 2 * r, 2 * r, fq = filterFor(2 * r / b.width))
+                        }
+                    }
                 }
             }
             // etiketler: karakter, yer, titan ve tüccar adları işaretin altında (çakışanlar atlanır)
@@ -419,7 +392,6 @@ internal fun WorldMapView(
             Spacer(Modifier.width(10.dp))
             Column {
                 PT(area?.name ?: "Dünya Haritası", 24.sp, Px.Orange, outline = true)
-                if (area != null) PT("Diğer Bölgelere Büyücü Aldric Işınlar · İki Parmakla Yakınlaştır", 12.sp, Color(0xFFC8A0FF))
             }
         }
         Row(Modifier.align(Alignment.TopEnd).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -432,8 +404,8 @@ internal fun WorldMapView(
         picked?.let { m ->
             if (m.kind == 5) {
                 // üs kartı: V8 tehlike şeritli askeri panel + rozet
-                Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 56.dp).metalFrame(1.dp, "panel_base", 32)
-                    .padding(horizontal = 30.dp, vertical = 26.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 56.dp).metalFrame()
+                    .padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (m.icon.isNotEmpty()) { ArtImage(m.icon, Modifier.size(44.dp)); Spacer(Modifier.width(10.dp)) }
                     Column {
                         PT(m.label, 18.sp, Px.Text, outline = true)
@@ -481,7 +453,7 @@ private fun MapLegend(marks: List<MapMark>, open: Boolean, t: Float, modifier: M
         Triple(MK_PLACE, "Önemli Yer", marks.count { it.kind == MK_PLACE }),
     )
     val bases = listOf("map_gov" to "Devlet Üssü", "map_clan" to "Klanının Üssü", "map_war" to "Rakip Klan Üssü").take(if (Mode.online) 3 else 2)
-    Column(modifier.width(224.dp).metalFrame(1.dp, "panel_base", 24).padding(horizontal = 26.dp, vertical = 23.dp)) {
+    Column(modifier.width(224.dp).metalFrame().padding(horizontal = 14.dp, vertical = 10.dp)) {
         Row(Modifier.fillMaxWidth().clickable { toggle() }, verticalAlignment = Alignment.CenterVertically) {
             Icon("map", 16.dp, Px.Clan); Spacer(Modifier.width(6.dp))
             PT("Lejant", 14.sp, Px.Clan, Modifier.weight(1f))
@@ -492,7 +464,8 @@ private fun MapLegend(marks: List<MapMark>, open: Boolean, t: Float, modifier: M
                 for ((kind, label, n) in rows) {
                     if (kind >= 0 && n == 0) continue
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Canvas(Modifier.size(22.dp)) {
+                        val art = MARK_ART[kind]
+                        if (art != null) ArtImage(art, Modifier.size(22.dp)) else Canvas(Modifier.size(22.dp)) {
                             val c = Offset(size.width / 2, size.height / 2)
                             if (kind < 0) { drawCircle(Color.White, 6.dp.toPx(), c); drawCircle(Color(0xFF3A8AFF), 4.dp.toPx(), c) }
                             else drawMarkIcon(kind, c, t, 0.8f)
@@ -515,28 +488,18 @@ private fun MapLegend(marks: List<MapMark>, open: Boolean, t: Float, modifier: M
     }
 }
 
-private fun DrawScope.drawClouds(fog: ImageBitmap, ox: Float, oy: Float, side: Float, sea: ImageBitmap?, z: Float) {
+/** Keşfedilmemiş yerlerin bulutu. Karo ekranda hep aynı boydadır; yalnız açıklıklar haritayla birlikte büyür. Altına düşen gölge kalınlık verir. */
+private fun DrawScope.drawClouds(fog: ImageBitmap, ox: Float, oy: Float, side: Float, sea: ImageBitmap, sky: Offset) {
+    val whole = IntSize(side.toInt(), side.toInt()); val from = IntSize(fog.width, fog.height)
+    for ((k, a) in listOf(5f to 0.22f, 11f to 0.20f))
+        drawImage(fog, IntOffset.Zero, from, IntOffset((ox + k * 0.7f * density).toInt(), (oy + k * density).toInt()), whole, alpha = a, filterQuality = FilterQuality.High)
     drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height), androidx.compose.ui.graphics.Paint())
-    // V20: oyundaki sınırla aynı bulut denizi dokusu, dünya ölçeğinde (360 px karo) ve haritayla birlikte kayar; eskiden
-    // ekrana sabit, bulanık gri bir gürültü dokusuydu
-    val tex = sea ?: cloudTex
-    // haritada uzaktan bakılır: karo ekranda en az 240 dp (küçük karo tekrar eden bir desen gibi görünüyordu)
-    val tile = if (sea != null) maxOf(360f * z, 240.dp.toPx()) else 220.dp.toPx()
-    // V21: bulutlar haritaya sabit (zamanla kaymaz, yakınlaştırınca kayarak göz yormaz)
-    val sx = ox % tile - tile; val sy = oy % tile - tile
-    var y = sy
-    while (y < size.height) {
-        var x = sx
-        while (x < size.width) {
-            drawImage(tex, IntOffset.Zero, IntSize(tex.width, tex.height), IntOffset(x.toInt(), y.toInt()),
-                IntSize(tile.toInt() + 1, tile.toInt() + 1), filterQuality = FilterQuality.Low)
-            x += tile
-        }
-        y += tile
-    }
+    val tile = 300.dp.toPx().toInt()
+    val sx = Math.floorMod(sky.x.toInt(), tile) - tile; val sy = Math.floorMod(sky.y.toInt(), tile) - tile
+    for (y in sy until size.height.toInt() step tile) for (x in sx until size.width.toInt() step tile)
+        drawImage(sea, IntOffset.Zero, IntSize(sea.width, sea.height), IntOffset(x, y), IntSize(tile, tile), filterQuality = FilterQuality.Low)
     // maske: keşfedilmemiş hücreler kalır (yumuşak geçiş için büyütmede süzme)
-    drawImage(fog, IntOffset.Zero, IntSize(fog.width, fog.height), IntOffset(ox.toInt(), oy.toInt()), IntSize(side.toInt(), side.toInt()),
-        blendMode = BlendMode.DstIn, filterQuality = FilterQuality.High)
+    drawImage(fog, IntOffset.Zero, from, IntOffset(ox.toInt(), oy.toInt()), whole, blendMode = BlendMode.DstIn, filterQuality = FilterQuality.High)
     drawContext.canvas.restore()
 }
 

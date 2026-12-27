@@ -418,16 +418,8 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
     // etkin rehber adımı: hangi tuşun parlayıp ok göstereceğini belirler
     val gstep = (0 until story.length()).map { story.getJSONObject(it) }
         .firstOrNull { it.optBoolean("guide") && it.optBoolean("on") && !it.optBoolean("ready") }?.optString("id").orEmpty()
-    val placed = Settings.shown.value
-    val root = androidx.compose.ui.platform.LocalView.current
-    /** Oyuncunun taşıdığı parça: yeri ekrana oranla kayar, boyu [origin] köşesinden büyür */
-    fun Modifier.placed(part: String, origin: androidx.compose.ui.graphics.TransformOrigin, start: Dp = 0.dp, top: Dp = 0.dp, end: Dp = 0.dp, bottom: Dp = 0.dp): Modifier = placed.place(part).let { p ->
-        this.offset { androidx.compose.ui.unit.IntOffset((p.x * root.width).roundToInt(), (p.y * root.height).roundToInt()) }
-            .graphicsLayer { scaleX = p.size; scaleY = p.size; transformOrigin = origin }.padding(start, top, end, bottom)
-            .onGloballyPositioned { r -> val b = r.boundsInRoot(); HudLayout.parts[part] = floatArrayOf(b.left, b.top, b.right, b.bottom) }
-    }
     // sol üst portre (GameView çizer): dokununca kendi profilin (başkalarının gördüğü gibi) + düzenleme
-    Box(Modifier.align(Alignment.TopStart).placed("portrait", androidx.compose.ui.graphics.TransformOrigin(0f, 0f), start = 12.dp, top = 10.dp).size(68.dp)
+    Box(Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 10.dp).size(68.dp)
         .clickable(remember { MutableInteractionSource() }, null) { open(Overlay.Me) })
     // etkinlik afişi: üst orta, bölge adının altında; 10. seviyeden önce yok, boss çubuğu ya da üs kartı varken gizli
     val evOn = level >= com.zenvex.online.game.Events.MIN_LEVEL && !com.zenvex.online.game.HudLayout.topBusy &&
@@ -436,7 +428,7 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
     if (evOn) EventBanner(Modifier.align(Alignment.TopCenter).padding(top = 50.dp)) { open(Overlay.Event) }
     // (görev takipçisi kaldırıldı: görevler Görevler tuşunda; ekranda yalnız haritadaki hedef işareti kalır)
     // sağ üst, haritanın solunda tek sıra: görevler, yetenekler, posta, menü; altında altın ve elmas
-    Column(Modifier.align(Alignment.TopEnd).placed("menu", androidx.compose.ui.graphics.TransformOrigin(1f, 0f), end = 150.dp, top = 12.dp), horizontalAlignment = Alignment.End) {
+    Column(Modifier.align(Alignment.TopEnd).padding(end = 150.dp, top = 12.dp), horizontalAlignment = Alignment.End) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (Account.admin.value) PxIcon("dev", size = 44.dp, tint = Px.Orange, color = Color(0xCC3A2A1A)) { open(Overlay.Cheat) }
             if (Mode.online) ShopButton { open(Overlay.Shop) }
@@ -458,7 +450,7 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
         if (Mode.online) OfferStrip { open(Overlay.Shop) }
     }
     // alt orta: hızlı eşyalar + çanta + sohbet çubuğu
-    Column(Modifier.align(Alignment.BottomCenter).placed("pockets", androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f), bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.onGloballyPositioned { r -> val b = r.boundsInRoot(); com.zenvex.online.game.HudLayout.pocketRow = floatArrayOf(b.left, b.top, b.right, b.bottom) },
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             val slots = inv.optJSONArray("slots") ?: JSONArray()
@@ -530,8 +522,9 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
 }
 
 /**
- * Düğme yerleşimi: oyun durur, göstergenin her parçası parmakla sürüklenir, seçilenin boyu ayarlanır. Sürüklerken gerçek
- * gösterge anında yerini değiştirir; Kaydet'e basılmazsa eski hâline döner.
+ * Düğme yerleşimi: oyun durur; yürüme joystiği, saldırı ve yuvarlanma tuşu yuvarlak işaretinden sürüklenir, seçilenin boyu
+ * ayarlanır. Göstergenin kalanı (can, harita, menü, cepler) yerinden oynamaz. Sürüklerken gerçek tuş anında yerini değiştirir;
+ * Kaydet'e basılmazsa eski hâline döner.
  */
 @Composable
 private fun LayoutEditor(close: () -> Unit) {
@@ -542,17 +535,16 @@ private fun LayoutEditor(close: () -> Unit) {
     var picked by remember { mutableStateOf("attack") }
     var kept by remember { mutableStateOf(false) }
     DisposableEffect(Unit) { onDispose { if (!kept) Settings.preview(before) } }
-    rememberTime()   // kutular her karede gerçek göstergeyi izler
+    val t = rememberTime()   // işaretler her karede gerçek tuşu izler
     val s = Settings.shown.value
-    val stick = picked == "move" || picked == "attack"
     Box(Modifier.fillMaxSize().background(Color(0x66000000))) {
         for ((id, name) in LAYOUT_PARTS) androidx.compose.runtime.key(id) {
             HudLayout.parts[id]?.let { r ->
             val on = id == picked
-            Box(Modifier.offset { androidx.compose.ui.unit.IntOffset(r[0].roundToInt(), r[1].roundToInt()) }
-                .size(with(dn) { (r[2] - r[0]).toDp() }, with(dn) { (r[3] - r[1]).toDp() })
-                .background(if (on) Color(0x33FFC94A) else Color(0x22FFFFFF), RoundedCornerShape(6.dp))
-                .border(2.dp, if (on) Px.Clan else Color(0x99E8E0CC), RoundedCornerShape(6.dp))
+            // işaret tuştan biraz geniştir; parmak kenarından da tutabilir
+            val pad = with(dn) { 9.dp.toPx() }
+            Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((r[0] - pad).roundToInt(), (r[1] - pad).roundToInt()) }
+                .size(with(dn) { (r[2] - r[0] + pad * 2).toDp() })
                 .pointerInput(id) {
                     awaitEachGesture {
                         val down = awaitFirstDown(); picked = id; down.consume()
@@ -563,22 +555,42 @@ private fun LayoutEditor(close: () -> Unit) {
                             val now = HudLayout.parts[id] ?: break
                             // ekranın dışına çıkmaz
                             val dx = by.x.coerceIn(minOf(0f, -now[0]), maxOf(0f, root.width - now[2])); val dy = by.y.coerceIn(minOf(0f, -now[1]), maxOf(0f, root.height - now[3]))
-                            val p = Settings.current.place(id); val next = p.copy(x = p.x + dx / root.width, y = p.y + dy / root.height)
-                            Settings.preview(Settings.current.withPlace(id, next).let { if (id == "status") it.withPlace("portrait", next) else it })
+                            val p = Settings.current.place(id)
+                            Settings.preview(Settings.current.withPlace(id, p.copy(x = p.x + dx / root.width, y = p.y + dy / root.height)))
                         }
                     }
-                }, contentAlignment = Alignment.TopStart) {
-                PT(name, 12.sp, if (on) Px.Clan else Px.Text, Modifier.background(Color(0xCC14130F)).padding(horizontal = 5.dp, vertical = 1.dp))
+                }) {
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    val c = center; val rr = size.minDimension / 2 - 3.dp.toPx()
+                    if (!on) {
+                        drawCircle(Color(0x18FFFFFF), rr, c)
+                        // kesik çember
+                        for (i in 0 until 16) drawArc(Color(0xB0F2E8CC), i * 22.5f, 12f, false, Offset(c.x - rr, c.y - rr), androidx.compose.ui.geometry.Size(rr * 2, rr * 2),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                    } else {
+                        drawCircle(Color(0x30FFC94A), rr, c)
+                        drawCircle(Color(0xFF15120D), rr, c, style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx()))
+                        drawCircle(Px.Clan, rr, c, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+                        // dört yöne ok: sürüklenebilir
+                        val far = rr - 12.dp.toPx() + 2.dp.toPx() * sin(t * 5f); val w = 6.dp.toPx()
+                        for ((ux, uy) in listOf(0f to -1f, 1f to 0f, 0f to 1f, -1f to 0f)) {
+                            val tip = Offset(c.x + ux * (far + w), c.y + uy * (far + w)); val back = Offset(c.x + ux * far, c.y + uy * far)
+                            drawPath(androidx.compose.ui.graphics.Path().apply {
+                                moveTo(tip.x, tip.y); lineTo(back.x - uy * w, back.y + ux * w); lineTo(back.x + uy * w, back.y - ux * w); close()
+                            }, Color(0xFFFFE9A8))
+                        }
+                    }
+                }
+                PT(name, 12.sp, if (on) Px.Clan else Px.Text, Modifier.align(Alignment.BottomCenter).clip(RoundedCornerShape(9.dp)).background(Color(0xE014130F)).padding(horizontal = 8.dp, vertical = 2.dp), maxLines = 1)
             }
             }
         }
-        PxPanel(Modifier.align(Alignment.Center).width(300.dp), pad = 12.dp) {
+        PxPanel(Modifier.align(Alignment.TopCenter).padding(top = 12.dp).width(330.dp), pad = 12.dp) {
             PT("Düğme Yerleşimi", 18.sp, Px.Clan)
-            PT("Parçayı sürükle. Dokunduğun parçanın boyunu buradan ayarla.", 12.sp, Px.Sub, maxLines = 3)
+            PT("Çemberi sürükleyip yerini seç, boyunu buradan ayarla.", 12.sp, Px.Sub, maxLines = 2)
             Spacer(Modifier.height(6.dp))
-            val size = if (stick) s.joystickSize else s.place(picked).size
-            Slider((LAYOUT_PARTS.firstOrNull { it.first == picked }?.second ?: "") + " · " + I18n.t("Boy"), size, 0.7f, 1.4f, pct = true) { v ->
-                Settings.preview(if (stick) s.copy(joystickSize = v) else s.withPlace(picked, s.place(picked).copy(size = v)).let { if (picked == "status") it.withPlace("portrait", it.place("status")) else it })
+            Slider((LAYOUT_PARTS.firstOrNull { it.first == picked }?.second ?: "") + " · " + I18n.t("Boy"), s.place(picked).size, 0.7f, 1.4f, pct = true) { v ->
+                Settings.preview(s.withPlace(picked, s.place(picked).copy(size = v)))
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -590,8 +602,8 @@ private fun LayoutEditor(close: () -> Unit) {
     }
 }
 
-/** Taşınabilen parçalar ve düzenleyicideki adları */
-private val LAYOUT_PARTS = listOf("status" to "Durum", "menu" to "Menü", "map" to "Harita", "move" to "Yürüme", "attack" to "Saldırı", "pockets" to "Cepler")
+/** Taşınabilen tuşlar ve düzenleyicideki adları */
+private val LAYOUT_PARTS = listOf("move" to "Yürüme", "attack" to "Saldırı", "roll" to "Yuvarlanma")
 
 private val BAG_STEPS = setOf("g4", "g4b", "g4c", "g4d", "g4f", "g4g", "g4h", "g4i", "g5", "g5b")
 
@@ -1656,7 +1668,7 @@ fun BoxScope.ControlsGuide() {
         l += GuideItem("Takla", "Baktığın yöne yuvarlanırsın; o an hasar almazsın.", tg[6], tg[7], tg[8])
         l += GuideItem("Çanta", "Eşyaların, üretim ve silahların burada.", -1f, -1f, 0f)
         l += GuideItem("Cepler", "Hızlı kullanım: iksir ve yiyecek; dokununca kullanılır.", -1f, -1f, 0f)
-        l += GuideItem("Can ve Güç", "Kırmızı can, sarı dayanıklılık (koşmak ve vurmak yer), mavi tecrübe.", -1f, -1f, 0f)
+        l += GuideItem("Can ve Seviye", "Kırmızı çubuk canın. Portrenin çevresindeki altın halka dolunca seviye atlarsın.", -1f, -1f, 0f)
         l += GuideItem("Harita", "Kırmızı noktalar zombi, turuncu ünlem görev; dokununca büyür.", tg[9], tg[10], tg[11])
         l
     }
@@ -1849,7 +1861,7 @@ fun GuideBubble() {
     if (msg.isEmpty() || a <= 0.01f || com.zenvex.online.game.HudLayout.guideWanted) return   // kontrol rehberinin yazılarını örtmesin
     val diana = com.zenvex.online.game.HudLayout.tutDiana
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-        // can ve dayanıklılığın altında
+        // can çubuğunun altında
         val top = maxOf(maxHeight * com.zenvex.online.game.HudLayout.tutTop, 92.dp)
         androidx.compose.foundation.layout.Row(Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = top + ((1f - a) * -10f).dp)
             .alpha(a), verticalAlignment = Alignment.Top) {

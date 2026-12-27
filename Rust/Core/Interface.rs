@@ -1185,10 +1185,7 @@ impl Game {
             }
             "food" => p.food_t = 10.0,
             "frozen_fish" => p.food_t = 14.0,
-            "energy" => {
-                p.stamina = self.progress.max_stamina();
-                p.energy_t = 10.0;
-            }
+            "energy" => p.energy_t = 10.0,
             "antidote" => {
                 if p.poison_t <= 0.0 {
                     return Err("Zehirlenmedin".into());
@@ -1629,10 +1626,9 @@ impl Game {
             }
             "heal" | "can" => {
                 self.player.hp = self.progress.max_hp();
-                self.player.stamina = self.progress.max_stamina();
                 self.player.poison_t = 0.0;
                 self.player.ability_cd = 0.0;
-                Ok("Can ve dayanıklılık doldu".into())
+                Ok("Can doldu".into())
             }
             "spawn" | "zombi" | "boss" | "killall" | "temizle" if self.net == 2 => {
                 Err("Çevrimiçi katılımcısın: zombileri ev sahibi yönetir, bu hile yalnızca ev sahibinde ya da tek başınayken çalışır".into())

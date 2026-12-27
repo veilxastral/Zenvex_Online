@@ -518,8 +518,7 @@ impl Game {
         } else if wave < if floor >= 10 { 3 } else { 2 } {
             self.deep_wave();
         } else {
-            // oda arasında soluklanır: enerji dolar, canın üçte biri geri gelir
-            self.player.stamina = self.progress.max_stamina();
+            // oda arasında soluklanır: canın üçte biri geri gelir
             let full = self.progress.max_hp();
             self.player.hp = (self.player.hp + full * 0.35).min(full);
             self.deep_sweep();

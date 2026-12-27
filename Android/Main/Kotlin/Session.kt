@@ -518,7 +518,7 @@ object Native {
     const val HUD_SIZE = 45; const val BOSS_ID = 43
     /** Derin Kök: 0 yok, 0,5 kapının önünde, 1 savaş, 2 armağan seçimi, 3 bitti */
     const val DEEP = 44
-    const val HP = 0; const val MAXHP = 1; const val ST = 2; const val MAXST = 3
+    const val HP = 0; const val MAXHP = 1; const val ROLL_TIME = 2; const val HEAVY_CD = 3
     const val XP = 4; const val XPNEXT = 5; const val LEVEL = 6; const val POINTS = 7
     const val GOLD = 8; const val KILLS = 9; const val PX = 10; const val PY = 11
     const val DEAD = 12; const val SHIELD = 13; const val LIGHT = 14; const val WEAPON = 15

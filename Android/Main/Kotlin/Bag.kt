@@ -131,8 +131,8 @@ fun PxFrame(title: String, icon: String, onBack: () -> Unit, right: @Composable 
 fun PxSlot(item: JSONObject?, size: Dp, selected: Boolean = false, hint: String? = null, glow: Boolean = false, modifier: Modifier = Modifier, ghost: String? = null) {
     val r = item?.optInt("rarity") ?: 0
     val col = Pal.rarity(r)
-    // V10 yuva çerçeveleri: sıradan/nadir kızıl, epik mor ışıltılı, efsanevi ve sezonluk altın ışıltılı
-    val frame = when { item == null || r < 2 -> "slot_common"; r == 2 -> "slot_epic"; else -> "slot_legend" }
+    // nadirlik çerçevenin renginden okunur: çelik, mavi, mor, altın
+    val frame = when (r) { 0 -> "slot_common"; 1 -> "slot_rare"; 2 -> "slot_epic"; else -> "slot_legend" }
     val old = Modifier.clip(RoundedCornerShape(3.dp))
         .background(if (item == null) Color(0xB81C1B17) else Color(0xE62A2924))
         .border(2.dp, Px.Edge, RoundedCornerShape(3.dp))

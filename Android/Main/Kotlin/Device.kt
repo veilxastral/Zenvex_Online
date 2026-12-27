@@ -41,7 +41,10 @@ import org.json.JSONObject
 /** Başarısız olması oyunu etkilemeyen iş: hata yutulur, sonuç beklenmez */
 inline fun quiet(block: () -> Unit) { try { block() } catch (_: Throwable) { } }
 
-/** Gösterge parçasının yeri: ekranın enine ve boyuna oranla kayma, boy çarpanı */
+/** Oyuncunun yerini ve boyunu değiştirebildiği tuşlar */
+private val MOVABLE = setOf("move", "attack", "roll")
+
+/** Tuşun yeri: ekranın enine ve boyuna oranla kayma, boy çarpanı */
 data class Place(val x: Float, val y: Float, val size: Float) { companion object { val HOME = Place(0f, 0f, 1f) } }
 
 /** Tüm ayarlar. SharedPreferences'ta saklanır, oyun ekranı her karede okur. */
@@ -108,10 +111,10 @@ data class Settings(
     private val moved: Map<String, Place> by lazy {
         layout.split(';').mapNotNull { s ->
             val p = s.split(':'); val n = p.drop(1).mapNotNull { it.toFloatOrNull() }
-            if (n.size == 3) p[0] to Place(n[0], n[1], n[2]) else null
+            if (n.size == 3 && p[0] in MOVABLE) p[0] to Place(n[0], n[1], n[2]) else null
         }.toMap()
     }
-    /** Gösterge parçasının kendi yerinden kayması ve boyu */
+    /** Taşınabilen tuşun kendi yerinden kayması ve boyu */
     fun place(part: String): Place = moved[part] ?: Place.HOME
     fun withPlace(part: String, p: Place): Settings =
         copy(layout = (moved + (part to p)).filterValues { it != Place.HOME }.entries.joinToString(";") { (k, v) -> "$k:${v.x}:${v.y}:${v.size}" })

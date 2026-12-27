@@ -127,7 +127,7 @@ pub const SKILLS: [SkillDef; 12] = [
         id: 7,
         branch: Branch::Agility,
         name: "Nefes Kontrolü",
-        desc: "Dayanıklılık harcaması -%8",
+        desc: "Can yenilenmesi +%8",
         max: 5,
         req_level: 5,
         icon: "sound",
@@ -826,9 +826,6 @@ impl Progress {
         let b = self.bonus();
         (100.0 + 5.0 * (self.level - 1) as f32 + b.hp_flat) * (1.0 + b.hp_pct).max(0.5)
     }
-    pub fn max_stamina(&self) -> f32 {
-        100.0 + 2.0 * (self.level - 1) as f32
-    }
     pub fn damage_mult(&self) -> f32 {
         1.0 + self.bonus().dmg_pct
     }
@@ -855,9 +852,6 @@ impl Progress {
     }
     pub fn move_mult(&self) -> f32 {
         1.0 + self.bonus().speed
-    }
-    pub fn stamina_cost_mult(&self) -> f32 {
-        (1.0 - self.bonus().stamina).max(0.3)
     }
     /// Takla bekleme süresi (sn)
     pub fn roll_cd(&self) -> f32 {
@@ -1609,7 +1603,6 @@ pub mod rpg {
         Dodge,
         Speed,
         RollCd,
-        Stamina,
         IFrame,
     }
 
@@ -1636,7 +1629,6 @@ pub mod rpg {
             Stat::Dodge => format!("Hasardan kaçınma şansı +%{p}"),
             Stat::Speed => format!("Hareket hızı +%{p}"),
             Stat::RollCd => format!("Takla bekleme süresi −%{p}"),
-            Stat::Stamina => format!("Dayanıklılık tüketimi −%{p}"),
             Stat::IFrame => format!("Takladan sonra +{v:.1} sn hasar almama"),
         }
     }
@@ -1687,7 +1679,7 @@ pub mod rpg {
         },
         BranchDef {
             dir: (-1.0, 0.0),
-            small: &[(Stat::Dodge, 0.01), (Stat::Speed, 0.02), (Stat::RollCd, 0.05), (Stat::Stamina, 0.05), (Stat::Dodge, 0.01)],
+            small: &[(Stat::Dodge, 0.01), (Stat::Speed, 0.02), (Stat::RollCd, 0.05), (Stat::Regen, 0.10), (Stat::Dodge, 0.01)],
             notable: ("Rüzgâr", Stat::Speed, 0.06),
             keys: [("Gölge Adım", Stat::IFrame, 0.5), ("Fırtına", Stat::Speed, 0.10), ("Hayalet", Stat::Dodge, 0.08)],
         },
@@ -1784,7 +1776,6 @@ pub mod rpg {
         pub dodge: f32,
         pub speed: f32,
         pub roll_cd: f32,
-        pub stamina: f32,
         pub iframe: f32,
         pub kill_heal: f32,
         pub aura: bool,
@@ -1880,7 +1871,6 @@ pub mod rpg {
                 Stat::Dodge => b.dodge += v,
                 Stat::Speed => b.speed += v,
                 Stat::RollCd => b.roll_cd += v,
-                Stat::Stamina => b.stamina += v,
                 Stat::IFrame => b.iframe += v,
             }
         }

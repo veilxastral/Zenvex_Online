@@ -102,7 +102,7 @@ pub const ITEMS: &[ItemDef] = &[
     item!("bandage", "Bandaj", Consumable, Common, 10, 12, "Kullanınca hemen 25 can verir.", 0.0, 25.0),
     item!("medkit", "İlk Yardım Kiti", Consumable, Rare, 5, 45, "Kullanınca hemen 60 can verir.", 0.0, 60.0),
     item!("food", "Konserve", Consumable, Common, 10, 6, "10 saniye boyunca her saniye 3 can verir. Etkisi bitmeden yenisi yenmez.", 0.0, 30.0),
-    item!("energy", "Enerji İçeceği", Consumable, Common, 10, 10, "Dayanıklılığı doldurur ve 10 saniye boyunca %20 hızlandırır.", 0.0, 0.0),
+    item!("energy", "Enerji İçeceği", Consumable, Common, 10, 10, "10 saniye boyunca %20 hızlandırır.", 0.0, 0.0),
     item!("antidote", "Panzehir", Consumable, Rare, 5, 26, "Zehri hemen temizler.", 0.0, 0.0),
     // mermiler (20-24)
     item!("ammo_9mm", "9 mm Mermi", Ammo, Common, 240, 1, "Glock için."),

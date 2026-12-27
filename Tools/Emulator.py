@@ -522,7 +522,7 @@ class Gezgin:
 
 
 def yerlesim(o, g):
-    """Düğme yerleşimi: saldırı çemberi ve cepler sürüklenir, kaydedilir, oyunda yerinde mi bakılır, sonra sıfırlanır"""
+    """Düğme yerleşimi: saldırı ve yürüme çemberi sürüklenir, kaydedilir, oyunda yerinde mi bakılır, sonra sıfırlanır"""
     if not os.environ.get("LOCALE", "tr").startswith("tr"):
         return   # düğmeler Türkçe adlarıyla aranır
     for ad in ("kaydet", "sıfırla"):
@@ -533,7 +533,7 @@ def yerlesim(o, g):
             g.bas("Sıfırla")
         else:
             o.an("yerlesim_once")
-            for x0, y0, x1, y1 in ((0.88, 0.80, 0.80, 0.66), (0.5, 0.92, 0.36, 0.88)):
+            for x0, y0, x1, y1 in ((0.88, 0.80, 0.80, 0.66), (0.12, 0.80, 0.20, 0.66)):
                 sh("input", "swipe", *(str(int(v)) for v in (o.W * x0, o.H * y0, o.W * x1, o.H * y1, 900))); time.sleep(1)
         o.an(f"yerlesim_{ad}"); g.bas("Kaydet"); time.sleep(1); o.an(f"yerlesim_{ad}_oyun")
 

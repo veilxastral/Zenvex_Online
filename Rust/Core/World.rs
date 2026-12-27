@@ -249,6 +249,8 @@ pub const LANDMARKS: &[Landmark] = &[
     Landmark { id: "clinic", name: "Sahra Hastanesi", tx: 118.0, ty: 289.0, r: 5.0, safe: true },
     Landmark { id: "kennel", name: "Köpek Barınağı", tx: 245.0, ty: 313.0, r: 5.0, safe: true },
     Landmark { id: "gas", name: "Benzin İstasyonu", tx: 192.0, ty: 205.0, r: 6.0, safe: true },
+    Landmark { id: "falls", name: "Büyük Şelale", tx: 220.0, ty: 273.5, r: 3.0, safe: false },
+    Landmark { id: "lake", name: "Ayna Gölü", tx: 223.0, ty: 286.0, r: 3.0, safe: false },
     Landmark { id: "tree", name: "Gizemli Ağaç", tx: 232.0, ty: 262.0, r: 3.0, safe: false },
     Landmark { id: "spring", name: "Zehirli Kaynak", tx: 96.0, ty: 312.0, r: 7.0, safe: false },
     // V15: şehir görevinin hedefi (eski arenanın girişi; artık karakol değil)

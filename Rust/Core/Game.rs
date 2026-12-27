@@ -59,14 +59,9 @@ pub const ROLL_TIME: f32 = 0.32;
 /// Oyuncu hızları (px/sn): yürüme 1.25 m/sn, koşu 3.1 m/sn
 pub const WALK_SPEED: f32 = 1.25 * PX_PER_M;
 pub const RUN_SPEED: f32 = 3.1 * PX_PER_M;
-/// Dayanıklılık bedelleri: yumruk, kılıç/bıçak savurma, takla (yürüme/koşu bedava)
-pub const ST_PUNCH: f32 = 3.7;
-pub const ST_SWING: f32 = 7.0;
-pub const ST_SECOND: f32 = 13.0;
-pub const ST_ROLL: f32 = 18.0;
-pub const ST_HEAVY: f32 = 16.0;
-/// Ağır vuruşun dolma süresi ve taklada "tam zamanında" sayılan ilk an (sn)
+/// Ağır vuruşun dolma süresi, iki ağır vuruş arası bekleme ve taklada "tam zamanında" sayılan ilk an (sn)
 pub const CHARGE: f32 = 0.4;
+pub const HEAVY_CD: f32 = 1.6;
 const SLIP: f32 = 0.28;
 pub const AURA_R: f32 = 190.0;
 pub const D_STATIC: f32 = 0.0;
@@ -281,8 +276,6 @@ pub struct Player {
     pub anim: u8,
     pub anim_t: f32,
     pub hp: f32,
-    pub stamina: f32,
-    pub stamina_delay: f32,
     pub shield: f32,
     pub shield_t: f32,
     pub rage_t: f32,
@@ -324,6 +317,8 @@ pub struct Player {
     pub roll_t: f32,
     /// ağır vuruşun dolması (sn), hazır savuruş, tam zamanında takladan sonraki kesin kritik (sn), bu taklada kaçınıldı mı
     pub charge_t: f32,
+    /// Sonraki ağır vuruşa kalan süre
+    pub heavy_cd: f32,
     pub heavy: bool,
     pub counter_t: f32,
     pub slipped: bool,
@@ -642,7 +637,6 @@ impl Game {
             x,
             y,
             hp: progress.max_hp(),
-            stamina: progress.max_stamina(),
             speed_cheat: 1.0,
             ..Default::default()
         };
@@ -936,13 +930,11 @@ impl Game {
             world::camp_spawn()
         };
         let max_hp = self.progress.max_hp();
-        let max_st = self.progress.max_stamina();
         let p = &mut self.player;
         p.x = x;
         p.y = y;
         p.dead = false;
         p.hp = max_hp;
-        p.stamina = max_st;
         p.anim = A_IDLE;
         p.anim_t = 0.0;
         p.vehicle = None;
@@ -1127,7 +1119,6 @@ impl Game {
     // ------------------------------------------------------------------ oyuncu
     fn update_player(&mut self, dt: f32, input: Input) {
         let max_hp = self.progress.max_hp();
-        let max_st = self.progress.max_stamina();
         let regen = self.progress.regen_mult();
         {
             let p = &mut self.player;
@@ -1152,10 +1143,7 @@ impl Game {
                 p.hp = (p.hp + 2.0 * regen * dt).min(max_hp);
             }
             p.hp = p.hp.min(max_hp);
-            p.stamina_delay -= dt;
-            if p.stamina_delay <= 0.0 || p.energy_t > 0.0 {
-                p.stamina = (p.stamina + 18.0 * dt).min(max_st);
-            }
+            p.heavy_cd = (p.heavy_cd - dt).max(0.0);
         }
         if self.player.hp <= 0.0 && !self.player.dead {
             self.kill_player();
@@ -1230,12 +1218,12 @@ impl Game {
         let atk_len = input.atk_x.hyp(input.atk_y);
         let wants = input.attacking && atk_len > 0.2;
         if wants {
-            if self.player.charge_t >= CHARGE && matches!(w.class, WeaponClass::Fist | WeaponClass::Melee) && self.player.stamina >= ST_HEAVY {
+            if self.player.charge_t >= CHARGE && matches!(w.class, WeaponClass::Fist | WeaponClass::Melee) {
                 self.player.heavy = true;
                 self.player.atk_active = false;
             }
             self.player.charge_t = 0.0;
-        } else if input.charging {
+        } else if input.charging && self.player.heavy_cd <= 0.0 {
             let before = self.player.charge_t;
             self.player.charge_t += dt;
             if before < CHARGE && self.player.charge_t >= CHARGE && matches!(w.class, WeaponClass::Fist | WeaponClass::Melee) {
@@ -1275,7 +1263,6 @@ impl Game {
         let mut moving = false;
         if mlen > 0.08 {
             let (nx, ny) = (input.move_x / mlen, input.move_y / mlen);
-            // yürümek ve koşmak dayanıklılık harcamaz; yalnız saldırı ve takla harcar
             let run = mlen > 0.6 && !attacking;
             let mut speed = if run {
                 RUN_SPEED * self.progress.run_mult()
@@ -1368,10 +1355,9 @@ impl Game {
         if !p.atk_active {
             return;
         }
-        let tired = p.stamina < 4.0;
         // ağaca ve kayaya yumruk saniyede iki kez (alet elde olmanın anlamı olsun; zombiye tempo aynı)
         p.punch_wood_t = (p.punch_wood_t - dt).max(0.0);
-        let speed = if tired || p.punch_wood_t > 0.0 { 0.6 } else { 1.0 };
+        let speed = if p.punch_wood_t > 0.0 { 0.6 } else { 1.0 };
         p.anim_t += dt * (speed - 1.0);
         let half_t = p.anim_t % HALF;
         let mut swing = false;
@@ -1386,7 +1372,6 @@ impl Game {
             }
         }
         if swing {
-            self.spend_stamina(ST_PUNCH);
             self.events.push(Event::Swing);
             let dmg = self.progress.fist_damage();
             if !self.heavy_hit(dmg, m(1.4), 0.75) {
@@ -1398,16 +1383,14 @@ impl Game {
     fn update_melee(&mut self, _dt: f32, wants: bool, w: &'static data::WeaponDef) {
         let b = self.progress.bonus();
         let (dmg, reach) = (w.damage * self.progress.might() * (1.0 + b.blade_pct), m(w.range_m) * (1.0 + b.reach));
-        // yorgunken savurma yavaşlar
-        let tired = if self.player.stamina < ST_SWING { 1.6 } else { 1.0 };
         let p = &mut self.player;
         // V19: ağaç kesme / kaya kırma (A_CHOP / A_MINE) animasyonu kendi döngüsüyle oynar (balta gövdeye döngünün
         // 0,40'ında iner); vuruş da o anda iner. Eskiden silahın saldırı hızıyla vuruluyordu: tek savuruşta 2-3 hasar.
         let gathering = matches!(p.anim, A_CHOP | A_MINE);
         let period = if gathering {
-            GATHER_CYCLE * tired
+            GATHER_CYCLE
         } else {
-            tired / (w.rate * (1.0 + b.atk_speed + if p.oath_t > 0.0 { 0.3 } else { 0.0 }))
+            1.0 / (w.rate * (1.0 + b.atk_speed + if p.oath_t > 0.0 { 0.3 } else { 0.0 }))
         };
         p.atk_period = period;
         if wants && !p.atk_active {
@@ -1428,8 +1411,6 @@ impl Game {
         let ct = p.anim_t % period;
         if !p.hit_done && ct >= period * if gathering { GATHER_IMPACT } else { 0.4 } {
             p.hit_done = true;
-            // saniyede harcanan güç her silahta aynıdır: hızlı bıçak daha çabuk yormaz
-            self.spend_stamina(ST_SECOND / w.rate);
             self.events.push(Event::Swing);
             let arc = if w.pierce > 0 { 1.2 } else { 0.9 };
             if gathering || !self.heavy_hit(dmg, reach, arc) {
@@ -1451,7 +1432,7 @@ impl Game {
         if !std::mem::take(&mut self.player.heavy) {
             return false;
         }
-        self.spend_stamina(ST_HEAVY);
+        self.player.heavy_cd = HEAVY_CD;
         let (fx, fy) = dir_vec(self.player.dir);
         let (x, y) = (self.player.x + fx * reach * 0.6, self.player.y + fy * reach * 0.6);
         self.events.push(Event::Heavy { x, y });
@@ -1685,11 +1666,6 @@ impl Game {
         if self.player.roll_t > 0.0 || self.player.hurt_t > 0.3 {
             return Err(String::new());
         }
-        let cost = ST_ROLL * self.progress.stamina_cost_mult();
-        if self.player.stamina < cost && !self.player.no_cd {
-            return Err("Takla İçin Çok Yorgunsun".into());
-        }
-        self.spend_stamina(ST_ROLL);
         let (dx, dy) = dir_vec(self.player.dir);
         let p = &mut self.player;
         p.roll_t = ROLL_TIME;
@@ -1706,13 +1682,6 @@ impl Game {
         self.events.push(Event::Roll { x, y });
         self.story_event(crate::story::Ev::Roll);
         Ok(String::new())
-    }
-
-    /// Dayanıklılık harcar (beceri indirimi uygulanır); kısa süre dolum durur.
-    fn spend_stamina(&mut self, base: f32) {
-        let cost = base * self.progress.stamina_cost_mult();
-        self.player.stamina = (self.player.stamina - cost).max(0.0);
-        self.player.stamina_delay = 0.9;
     }
 
     fn update_roll(&mut self, dt: f32) {
@@ -2389,8 +2358,8 @@ pub(crate) mod draw {
             [
                 p.hp,
                 g.max_hp(),
-                p.stamina,
-                g.max_stamina(),
+                g.roll_cd(),
+                p.heavy_cd / HEAVY_CD,
                 g.xp as f32,
                 (if g.level >= crate::progress::MAX_LEVEL { crate::progress::xp_to_master(g.master) } else { crate::progress::xp_to_next(g.level) }) as f32,
                 g.level as f32,

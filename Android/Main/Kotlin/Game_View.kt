@@ -102,7 +102,7 @@ object HudLayout {
     @Volatile var bagBtn = FloatArray(4)
     /** altın ve elmas kapsülünün sol kenarı (Compose yazar): patron çubuğu oraya varmadan biter */
     @Volatile var pillLeft = 0f
-    /** gösterge parçalarının arayüz pikselindeki kutuları (sol, üst, sağ, alt): yerleşim düzenleyicisi okur */
+    /** taşınabilen tuşların arayüz pikselindeki kutuları (sol, üst, sağ, alt): yerleşim düzenleyicisi okur */
     val parts = java.util.concurrent.ConcurrentHashMap<String, FloatArray>()
     /** Ayarlar'dan rehberi yeniden göster */
     @Volatile var guideReplay = false
@@ -374,6 +374,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         var pointer = -1
         var cx = 0f; var cy = 0f; var x = 0f; var y = 0f
         var homeX = 0f; var homeY = 0f
+        /** çemberin yarıçapı */
+        var r = 70f
         var vx = 0f; var vy = 0f
         val active get() = pointer >= 0
     }
@@ -540,19 +542,18 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         placed = s
         stickR = 62 * density * s.joystickSize
         val m = stickR * 1.55f
-        val left = if (s.leftHanded) atkStick else moveStick
-        val right = if (s.leftHanded) moveStick else atkStick
-        val lp = s.place("move"); val rp = s.place("attack")
-        left.homeX = m + 24 * density + lp.x * w; left.homeY = h - m * 0.92f + lp.y * h
-        right.homeX = w - m - 24 * density + rp.x * w; right.homeY = h - m * 0.92f + rp.y * h
-        part("move", left.homeX - stickR, left.homeY - stickR, left.homeX + stickR, left.homeY + stickR)
-        part("attack", right.homeX - stickR, right.homeY - stickR, right.homeX + stickR, right.homeY + stickR)
-        for (st in listOf(left, right)) if (!st.active) { st.cx = st.homeX; st.cy = st.homeY; st.x = st.cx; st.y = st.cy }
+        for ((st, id) in listOf(moveStick to "move", atkStick to "attack")) {
+            val p = s.place(id); val onLeft = (st === moveStick) != s.leftHanded
+            st.r = stickR * p.size
+            st.homeX = (if (onLeft) m + 24 * density else w - m - 24 * density) + p.x * w; st.homeY = h - m * 0.92f + p.y * h
+            part(id, st.homeX - st.r, st.homeY - st.r, st.homeX + st.r, st.homeY + st.r)
+        }
+        for (st in listOf(moveStick, atkStick)) if (!st.active) { st.cx = st.homeX; st.cy = st.homeY; st.x = st.cx; st.y = st.cy }
         // saldırı joystiğinin çevresinde tek yay: hepsi aynı uzaklıkta, komşular arasında boşluk kalacak açılarla
         // (en sık kullanılan takla en büyük, saldırı tuşunun hemen üstünde)
-        val ax = right.homeX; val ay = right.homeY
+        val ax = atkStick.homeX; val ay = atkStick.homeY
         val d = density
-        val ring = stickR + 58 * d
+        val ring = atkStick.r + 58 * d
         fun place(b: Btn, angDeg: Float, r: Float, rr: Float = ring) {
             val a = Math.toRadians(angDeg.toDouble())
             val sx = if (s.leftHanded) -1 else 1
@@ -560,11 +561,14 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val cy = ay - sin(a).toFloat() * rr
             b.r.set(cx - r, cy - r, cx + r, cy + r)
         }
-        place(btnAbility, 100f, 32 * d)
+        val roll = s.place("roll")
+        place(btnAbility, 100f, 32 * d * roll.size)
+        btnAbility.r.offset(roll.x * w, roll.y * h)
+        btnAbility.r.let { part("roll", it.left, it.top, it.right, it.bottom) }
         place(btnWeapon, 140f, 28 * d)
         // şarjör: saldırı çemberinin dış kenarı ile takla arasında, ekran kenarına taşmadan (iç yay; başparmak saldırıdan
         // kaymadan ulaşır, taklayla ve saldırı çemberiyle çakışmaz)
-        place(btnReload, 135f, 27 * d, stickR + 36 * d)
+        place(btnReload, 135f, 27 * d, atkStick.r + 36 * d)
         place(btnVehicle, 62f, 28 * d)
         place(btnInteract, 28f, 28 * d)
         place(btnTrade, -2f, 24 * d)
@@ -665,7 +669,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     else -> dt
                 }
                 inputArr[5] = if (atkStick.active && inputArr[4] == 0f && !angler.active) 1f else 0f
-                charge = if (inputArr[5] > 0f) min(1f, charge + sdt / 0.4f) else 0f
+                charge = if (inputArr[5] > 0f && hud[Native.HEAVY_CD] <= 0f) min(1f, charge + sdt / 0.4f) else 0f
                 val parts = kotlin.math.ceil(sdt / 0.05f).toInt().coerceAtLeast(1)
                 repeat(parts) { Native.step(h, sdt / parts, inputArr) }
                 Session.simTime += sdt
@@ -3615,13 +3619,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             fill.alpha = 255; fill.gradient = radial(sw / 2f, sh / 2f, max(sw, sh) * 0.7f, g3, pos3c)
             c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill); fill.gradient = null
         }
-        // ---- sol üst: portre, çevresinde tecrübe halkası, yanında can ve dayanıklılık
+        // ---- sol üst: portre, çevresinde tecrübe halkası, yanında can
         val px0 = 16 * d; val py0 = 14 * d
         val pr = 30 * d
         val ch = hud[Native.CHARACTER].toInt()
         val pcx = px0 + pr; val pcy = py0 + pr
-        val sp = Settings.current.place("status")
-        c.save(); c.translate(sp.x * sw, sp.y * sh); c.scale(sp.size, sp.size, px0, py0)
         fill.alpha = 255; fill.gradient = radial(pcx, pcy, pr, 0xFF2E3A44.toInt(), 0xFF14120E.toInt())
         c.drawCircle(pcx, pcy, pr, fill); fill.gradient = null
         val face = Figures.portraitNow(Figures.HEROES.getOrElse(ch) { "kael" })
@@ -3640,13 +3642,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         stroke.color = 0xFFFFC94A.toInt(); stroke.strokeWidth = 1.5f * d; c.drawCircle(pcx + pr * 0.72f, pcy + pr * 0.72f, 12 * d, stroke)
         drawText(c, hud[Native.LEVEL].toInt().toString(), pcx + pr * 0.72f, pcy + pr * 0.72f + 4.5f * d, 13 * d, 0xFFFFE9A8.toInt(), true)
         val bx = pcx + pr + 10 * d; val bw = 190 * d
-        hudBar(c, bx, py0 + 6 * d, bw, 16 * d, hp / maxHp, 0xFFE8483C.toInt(), "${hp.roundToInt()} / ${maxHp.roundToInt()}",
+        hudBar(c, bx, py0 + 13 * d, bw, 18 * d, hp / maxHp, 0xFFE8483C.toInt(), "${hp.roundToInt()} / ${maxHp.roundToInt()}",
             hud[Native.SHIELD] / maxHp)
-        hudBar(c, bx, py0 + 30 * d, bw * 0.8f, 8 * d, hud[Native.ST] / max(1f, hud[Native.MAXST]), 0xFFF2C440.toInt(), null, 0f)
-        if (hud[Native.POISON] > 0) drawText(c, "Zehirlendin", bx, py0 + 56 * d, 13 * d, 0xFF9AFF40.toInt())
-        c.restore()
-        val ox = px0 + sp.x * sw; val oy = py0 + sp.y * sh
-        part("status", ox - 4 * d * sp.size, oy - 4 * d * sp.size, ox + (bx + bw + 4 * d - px0) * sp.size, oy + (pr * 2 + 6 * d) * sp.size)
+        if (hud[Native.POISON] > 0) drawText(c, "Zehirlendin", bx, py0 + 48 * d, 13 * d, 0xFF9AFF40.toInt())
         // ---- üst orta: bölge, saat
         val zi = hud[Native.ZONE].toInt()
         val zone = if (zi == zoneLabelOf && zoneLabel.isNotEmpty()) zoneLabel else zones.getOrElse(zi) { "" }
@@ -3668,10 +3666,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 "${hud[Native.BOSS_HP].roundToInt()}", 0f)
         }
         // ---- sağ üst: radar (altın ve elmas Compose şeridinde: GameScreen.CurrencyBar)
-        val mp = Settings.current.place("map")
-        val rr = 64 * d * mp.size
-        val rcx = sw - 16 * d - rr + mp.x * sw; val rcy = 16 * d + rr + mp.y * sh
-        part("map", rcx - rr, rcy - rr, rcx + rr, rcy + rr + 18 * d)
+        val rr = 64 * d
+        val rcx = sw - 16 * d - rr; val rcy = 16 * d + rr
         drawRadar(c, rcx, rcy, rr)
         // saat, mevsim ve hava
         drawText(c, nature.clock() + " · " + nature.label(), rcx, rcy + rr + 15 * density, 10.5f * density, 0xFFF2E8CC.toInt(), true, tr = false)
@@ -3735,8 +3731,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private fun drawRadar(c: Painter, cx: Float, cy: Float, r: Float) {
         val d = density
         radarCx = cx; radarCy = cy; radarR = r
-        val px = hud[Native.PX]; val py = hud[Native.PY]
         val range = 1500f
+        val rm = RegionMap.snap?.takeIf { it.area == groundArea }
+        // görüş bölgenin dışına taşmaz: kenara yaklaşınca harita durur, oyuncunun oku kenara doğru ilerler
+        val meX = hud[Native.PX]; val meY = hud[Native.PY]
+        val px = if (rm != null) rm.keepX(meX, range) else meX; val py = if (rm != null) rm.keepY(meY, range) else meY
         val bmp = com.zenvex.online.ui.WorldMapImage.bitmap()
         // bölge dışı bulut denizi: oyundaki sınırla aynı doku, aynı yavaşlıkta süzülür
         val deep = hud[Native.DEEP] > 0f
@@ -3747,7 +3746,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             mapSrcF.set(ox * 0.1f * k, oy * 0.1f * k, (ox * 0.1f + 320f) * k, (oy * 0.1f + 320f) * k)
             c.drawPicture(tile, mapSrcF, cx - r, cy - r, cx + r, cy + r, r)
         }
-        val rm = RegionMap.snap?.takeIf { it.area == groundArea }
         if (rm != null) {
             // V15: bölgenin gerçek küçültülmüş görüntüsü
             mapSrcF.set(rm.u(px - range), rm.v(py - range), rm.u(px + range), rm.v(py + range))
@@ -3788,7 +3786,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (t == 5) drawText(c, "!", sx, sy - 5 * d, 12 * d, 0xFFFF9A2A.toInt(), true, fontBold)
         }
         // oyuncu oku (bakış yönü)
-        c.save(); c.rotate(dirAngle(hud[Native.PX], hud[Native.PY]), cx, cy)
+        val ax = cx + (meX - px) / range * r * 0.96f; val ay = cy + (meY - py) / range * r * 0.96f
+        c.save(); c.translate(ax - cx, ay - cy); c.rotate(dirAngle(meX, meY), cx, cy)
         path.reset()
         path.moveTo(cx, cy - 7 * d); path.lineTo(cx + 5 * d, cy + 5 * d); path.lineTo(cx, cy + 2.5f * d); path.lineTo(cx - 5 * d, cy + 5 * d); path.close()
         fill.color = Color.WHITE; c.drawPath(path, fill)
@@ -3890,9 +3889,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val msg: String? = when {
             // Nova'nın adımları kendiliğinden teslim edilir; yalnız Komutan Diana'nın adımlarında dönmek gerekir
             guideReady -> "Görev tamam! Komutan Diana'ya dön, ödülün hazır."
-            guideStep == "g1" && !tutMoved -> { ringAt = Triple(moveStick.homeX, moveStick.homeY, stickR); "Sol tarafta parmağını kaydırarak yürü. Sonuna kadar itersen koşarsın; koşmak seni yormaz." }
-            guideStep == "g1" && !tutAttacked -> { ringAt = Triple(atkStick.homeX, atkStick.homeY, stickR); "Sağdaki çemberi zombiye doğru çevir; o yöne vurursun." }
-            guideStep == "g1" -> "Kamptan çık ve 3 zombi indir$prog. Vuruşlar dayanıklılık harcar, sarı çubuğa göz kulak ol."
+            guideStep == "g1" && !tutMoved -> { ringAt = Triple(moveStick.homeX, moveStick.homeY, moveStick.r); "Sol tarafta parmağını kaydırarak yürü. Sonuna kadar itersen koşarsın; koşmak seni yormaz." }
+            guideStep == "g1" && !tutAttacked -> { ringAt = Triple(atkStick.homeX, atkStick.homeY, atkStick.r); "Sağdaki çemberi zombiye doğru çevir; o yöne vurursun." }
+            guideStep == "g1" -> "Kamptan çık ve 3 zombi indir$prog. Ateş düğmesini basılı tutup bırakırsan ağır vurursun."
             guideStep == "g2" -> { if (btnAbility.visible) ringAt = Triple(btnAbility.r.centerX(), btnAbility.r.centerY(), btnAbility.r.width() / 2); "Takla tuşuna bas: baktığın yöne yuvarlanırsın ve o an hasar almazsın$prog." }
             guideStep == "g3" -> "Yerde parlayan eşyaların üstünden geç, kendiliğinden çantana girer$prog."
             guideStep == "g4" -> "Alttaki parlayan çanta tuşuna dokun, üstteki Üret düğmesine bas ve Şifa sekmesinden Bandaj'ı üret. Parlayan yerler sana yol gösterir."
@@ -3979,7 +3978,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val at = if (Settings.current.leftHanded) moveStick else atkStick
         HudLayout.guideSurface = floatArrayOf(sw.toFloat(), sh.toFloat())
         HudLayout.guideTargets = floatArrayOf(
-            mv.homeX, mv.homeY, stickR, at.homeX, at.homeY, stickR,
+            mv.homeX, mv.homeY, mv.r, at.homeX, at.homeY, at.r,
             btnAbility.r.centerX(), btnAbility.r.centerY(), btnAbility.r.width() / 2,
             radarCx, radarCy, radarR,
         )
@@ -3993,11 +3992,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         for (st in listOf(moveStick, atkStick)) {
             val isAtk = st === atkStick
             if (isAtk && inVehicleNow()) continue // araçta saldırı yok
-            fill.alpha = 255; fill.gradient = radial(st.cx, st.cy, stickR, alphaC(0xFF000000.toInt(), 0.1f * op), alphaC(0xFF000000.toInt(), 0.35f * op))
-            c.drawCircle(st.cx, st.cy, stickR, fill); fill.gradient = null
+            fill.alpha = 255; fill.gradient = radial(st.cx, st.cy, st.r, alphaC(0xFF000000.toInt(), 0.1f * op), alphaC(0xFF000000.toInt(), 0.35f * op))
+            c.drawCircle(st.cx, st.cy, st.r, fill); fill.gradient = null
             stroke.color = alphaC(if (isAtk) 0xFFFF7A5A.toInt() else 0xFFFFFFFF.toInt(), 0.55f * op); stroke.strokeWidth = 2.5f * density
-            c.drawCircle(st.cx, st.cy, stickR, stroke)
-            val kr = stickR * 0.45f
+            c.drawCircle(st.cx, st.cy, st.r, stroke)
+            val kr = st.r * 0.45f
             fill.gradient = radial(st.x - kr * 0.3f, st.y - kr * 0.3f, kr * 1.4f,
                 alphaC(if (isAtk) 0xFFFF9A7A.toInt() else 0xFFF4F6F8.toInt(), 0.95f * op), alphaC(if (isAtk) 0xFFB03A28.toInt() else 0xFF8A96A4.toInt(), 0.9f * op))
             c.drawCircle(st.x, st.y, kr, fill); fill.gradient = null
@@ -4027,7 +4026,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         btnReload.visible = hud[Native.AMMO] >= 0 && !angler.active
         btnFish.visible = angler.active || angler.possible && !btnVehicle.visible
         val cd = hud[Native.ABILITY_CD]
-        if (cd > abilityCdMax || cd <= 0f) abilityCdMax = max(cd, 0.1f)
+        abilityCdMax = max(hud[Native.ROLL_TIME], 0.1f)
         // silah değiştirme tuşu yok (silah çantadan kuşanılır); araçtayken takla ve saldırı kullanılamaz → gizli
         btnWeapon.visible = false
         btnAbility.visible = !inVehicleNow() && !angler.active
@@ -4131,7 +4130,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
-    private val artPaint = Ink(smooth = false)
+    private val artPaint = Ink(smooth = true)
     private val artRect = RectF()
     /** Araçta (sürücü ya da yolcu) */
     private fun inVehicleNow() = hud[Native.IN_VEHICLE] > 0 || rideUid != null
@@ -4293,7 +4292,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val s = Settings.current
         var dx = x - st.cx; var dy = y - st.cy
         val l = hypot(dx, dy)
-        val max = stickR
+        val max = st.r
         if (l > max) {
             // dinamik joystick parmağı takip eder
             if (st === moveStick && s.moveDynamic) { st.cx += dx / l * (l - max); st.cy += dy / l * (l - max) }
@@ -4386,6 +4385,10 @@ object RegionMap {
         /** dünya pikseli → resim pikseli */
         fun u(x: Float) = (x - x0) / step
         fun v(y: Float) = (y - y0) / step
+        /** [range] kadar gören bir pencerenin ortası, resmin dışını göstermeyecek yere çekilir */
+        fun keepX(x: Float, range: Float) = keep(x, x0, bmp.width * step, range)
+        fun keepY(y: Float, range: Float) = keep(y, y0, bmp.height * step, range)
+        private fun keep(v: Float, from: Float, size: Float, range: Float) = if (size <= range * 2) from + size / 2 else v.coerceIn(from + range, from + size - range)
     }
 
     @Volatile var snap: Snap? = null
@@ -4404,7 +4407,9 @@ object RegionMap {
         stale = false
         Thread {
             try {
-                val s = build(ai, a, statics)
+                // önce hızlı, kaba bir resim; ince olanı hazır olunca yerini alır
+                if (snap?.area != ai) build(ai, a, statics, MAX_SIDE / 4)?.let { snap = it }
+                val s = build(ai, a, statics, MAX_SIDE)
                 if (s != null) snap = s else retryAt = System.currentTimeMillis() + 3000
             } catch (e: Throwable) {
                 Log.w("zenvex", "bölge haritası çizilemedi", e)
@@ -4417,10 +4422,10 @@ object RegionMap {
     }
 
 
-    private fun build(ai: Int, a: MapArea, statics: Array<Sprite?>): Snap? {
+    private fun build(ai: Int, a: MapArea, statics: Array<Sprite?>, side: Int): Snap? {
         val x0 = a.rects.minOf { it[0] }; val y0 = a.rects.minOf { it[1] }
         val x1 = a.rects.maxOf { it[2] }; val y1 = a.rects.maxOf { it[3] }
-        val step = maxOf(x1 - x0, y1 - y0) / MAX_SIDE
+        val step = maxOf(x1 - x0, y1 - y0) / side
         val w = ((x1 - x0) / step).toInt().coerceAtLeast(1); val h = ((y1 - y0) / step).toInt().coerceAtLeast(1)
         val px = IntArray(w * h)
         val band = IntArray(w * BAND)

@@ -944,7 +944,7 @@ impl Game {
         self.check_level_up();
     }
 
-    /// Seviye arttıysa kutlar: can ve dayanıklılık dolar, olay ve görev işlenir. Tecrübe nereden gelirse gelsin (öldürme,
+    /// Seviye arttıysa kutlar: can dolar, olay ve görev işlenir. Tecrübe nereden gelirse gelsin (öldürme,
     /// görev teslimi, günlük görev, posta) aynı yol: eskiden görev ödülüyle gelen seviye sessizce geçiyordu.
     /// Usta seviyesi atladıysa duyurur, sırası gelen unvanı verir
     fn master_up(&mut self, from: u32) {
@@ -971,7 +971,6 @@ impl Game {
         if !self.player.dead {
             self.play_pose(A_CHEER, 1.2);
             self.player.hp = self.progress.max_hp();
-            self.player.stamina = self.progress.max_stamina();
         }
         self.events.push(Event::LevelUp { level: now, points: self.progress.points });
         let done = self.progress.quest_event(QuestKind::Level, 0);
@@ -2284,7 +2283,7 @@ mod tests {
                 let (dx, dy) = near.unwrap_or((a.cos(), a.sin()));
                 let d = dx.hyp(dy).max(1.0);
                 let go = if d > 70.0 { (dx / d, dy / d) } else { (0.0, 0.0) };
-                let ready = d < 110.0 && g.player.stamina > 12.0;
+                let ready = d < 110.0;
                 g.step(1.0 / 30.0, crate::game::Input { move_x: go.0, move_y: go.1, atk_x: dx / d, atk_y: dy / d, attacking: ready, ..Default::default() });
                 t += 1.0 / 30.0;
             }
@@ -2385,7 +2384,7 @@ mod tests {
             let (dx, dy) = near.unwrap_or(((t * 0.2).cos() * 900.0, (t * 0.2).sin() * 900.0));
             let d = dx.hyp(dy).max(1.0);
             let go = if gun && d < m(3.0) { -1.0 } else if d > if gun { reach * 0.7 } else { reach * 0.8 } { 1.0 } else { 0.0 };
-            let hit = near.is_some() && d < if gun { reach * 0.95 } else { reach + 40.0 } && (gun || g.player.stamina > 10.0);
+            let hit = near.is_some() && d < if gun { reach * 0.95 } else { reach + 40.0 };
             g.step(1.0 / 30.0, Input { move_x: dx / d * go, move_y: dy / d * go, atk_x: dx / d, atk_y: dy / d, attacking: hit, ..Default::default() });
             g.pending_scene = None;
             lost += (full - g.player.hp).max(0.0);
