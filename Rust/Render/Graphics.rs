@@ -39,6 +39,8 @@ graphics! {
     glBufferData(target: u32, size: isize, data: *const c_void, usage: u32);
     glVertexAttribPointer(index: u32, size: i32, kind: u32, normal: u8, stride: i32, offset: *const c_void);
     glEnableVertexAttribArray(index: u32);
+    glDisableVertexAttribArray(index: u32);
+    glDrawArrays(mode: u32, first: i32, count: i32);
     glDrawElements(mode: u32, count: i32, kind: u32, offset: *const c_void);
     glActiveTexture(unit: u32);
     glBindTexture(target: u32, texture: u32);
@@ -60,6 +62,7 @@ graphics! {
 }
 
 pub const TRIANGLES: u32 = 4;
+pub const TRIANGLE_STRIP: u32 = 5;
 pub const UNSIGNED_BYTE: u32 = 0x1401;
 pub const UNSIGNED_SHORT: u32 = 0x1403;
 pub const FLOAT: u32 = 0x1406;
@@ -77,6 +80,7 @@ pub const REPEAT: i32 = 0x2901;
 pub const ARRAY_BUFFER: u32 = 0x8892;
 pub const INDEX_BUFFER: u32 = 0x8893;
 pub const STREAM_DRAW: u32 = 0x88E0;
+pub const STATIC_DRAW: u32 = 0x88E4;
 pub const FRAMEBUFFER: u32 = 0x8D40;
 pub const COLOR_ATTACHMENT: u32 = 0x8CE0;
 pub const VERTEX_SHADER: u32 = 0x8B31;

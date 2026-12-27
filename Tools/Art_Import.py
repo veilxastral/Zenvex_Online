@@ -219,7 +219,7 @@ def reach(free):
         seen = more
 
 
-def cut(p, back, glass):
+def cut(p, back, glass, weeds=False):
     """Düz zemini saydam yapar, kenara karışan zemin rengini ayırır; [glass]: zeminin göründüğü camlar yarı saydam olur."""
     r, g, b = p[..., 0], p[..., 1], p[..., 2]
     stain = np.clip((np.minimum(r, b) - g if back == "magenta" else g - np.maximum(r, b)) / 255, 0, 0.95)
@@ -238,6 +238,11 @@ def cut(p, back, glass):
     if glass:
         p[pane] = p[pane] * 0.55 + np.array([150, 176, 190]) * 0.45
     alpha[pane] = np.maximum(0.35, 1 - stain[pane] * 1.3)
+    if weeds:
+        # kenardaki ince otların pembeye dönen telleri yeniden ot rengine döner
+        pink = (p[..., 0] > p[..., 1] + 14) & (p[..., 2] > p[..., 1] + 4)
+        tone = p[pink].mean(1)
+        p[pink] = np.stack([tone * 0.95, tone * 1.08, tone * 0.52], 1)
     return Image.fromarray(np.dstack([p, alpha * 255]).round().astype(np.uint8), "RGBA")
 
 
@@ -263,6 +268,31 @@ def split(im, rows, columns):
         for left, right in zip(sides, sides[1:]):
             one = im.crop((left, top, right, low))
             yield one.crop(one.getbbox()) if one.getbbox() else None
+
+
+def trim(im, left):
+    """Resmin kenarında yarım kalan sağ tarafı, taşların arasındaki en koyu çizgiyi izleyerek keser."""
+    a = np.asarray(im).copy()
+    dark = a[..., :3].astype(np.float32).mean(2) + np.where(a[..., 3] > 0, 0, 30)
+    part = dark[:, left:]
+    # sağdaki kara yüz boşluktur: orada yol ucuz olmasın diye sağa gittikçe pahalanır
+    cost = part * part + np.arange(part.shape[1])[None] * 3
+    for y in range(1, len(cost)):
+        up = np.pad(cost[y - 1], 2, constant_values=1e9)
+        cost[y] += np.min([up[2 + d:len(up) - 2 + d] for d in (-2, -1, 0, 1, 2)], 0)
+    x = int(cost[-1].argmin())
+    for y in range(len(cost) - 1, -1, -1):
+        a[y, left + x + 1:] = 0
+        if y:
+            low, high = max(0, x - 2), min(part.shape[1], x + 3)
+            x = low + int(cost[y - 1, low:high].argmin())
+    # kesikte kalan karanlık şeritler: her satır ilk aydınlık taşa kadar soyulur, bir piksellik koyu kenar kalır
+    lit = [np.flatnonzero((row[:, 3] > 0) & (row[:, :3].mean(1) > 50)) for row in a]
+    last = np.array([v[-1] if len(v) else 0 for v in lit])
+    for y in range(len(a)):
+        a[y, max(int(np.median(last[max(0, y - 6):y + 7])) + 3, left):] = 0
+    out = Image.fromarray(a, "RGBA")
+    return out.crop(out.getbbox())
 
 
 def level(im):
@@ -323,7 +353,7 @@ DENSE = 1.12  # haritada bir dünya birimine düşen piksel
 
 def sheet(src, name):
     s = next(x for part in table()["parts"] for x in part["sheets"] if x["name"] == name)
-    im = cut(native(Image.open(src)), s["back"], s.get("glass", False))
+    im = cut(native(Image.open(src)), s["back"], s.get("glass", False), s.get("weeds", False))
     atlas = Atlas()
     for (key, title, *rest), one in zip(s["cells"], split(im, s["rows"], s["columns"])):
         if one is None:
@@ -331,6 +361,8 @@ def sheet(src, name):
             continue
         if key in s.get("level", ()):
             one = level(one)
+        if "trim" in s:
+            one = trim(one, s["trim"])
         kind, name = key.split("/", 1)
         if kind == "ui":
             for old in (ASSETS / "Interface").glob(f"{name}.*"):

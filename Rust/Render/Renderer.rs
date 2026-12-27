@@ -16,9 +16,17 @@ const NATURE: i32 = 9;
 const WATER: i32 = 10;
 const MIST: i32 = 11;
 const FALL: i32 = 12;
+const MIRROR: i32 = 13;
+const SWARM: i32 = 14;
 /// NATURE komutundaki sayı adedi (Kotlin tarafındaki Painter.nature ile aynı sıra)
 const NATURE_SIZE: usize = 41;
 const NOISE_SIZE: usize = 64;
+/// SCREEN komutundaki sayı adedi (Kotlin tarafındaki Painter.compose ile aynı sıra)
+const LOOK_SIZE: usize = 30;
+/// SWARM komutundaki sayı adedi (Painter.swarm)
+const SWARM_SIZE: usize = 24;
+/// Tek sürüdeki en çok tane
+const SWARM_LIMIT: usize = 1024;
 
 /// Tek seferde çizilebilecek köşe sayısı 16 bitle sınırlıdır; dolunca yeni bölüm açılır.
 const SECTION: usize = 60_000;
@@ -32,21 +40,53 @@ const SHRINK: f32 = 1.0 / 64.0;
 const VERTEX: &str = "\
 attribute vec2 position; attribute vec2 place; attribute vec2 blend; attribute vec4 color; attribute vec4 tint; attribute vec4 shape;
 uniform vec4 screen;
-varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vTint; varying vec4 vShape; varying vec4 vLift;
+varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vTint; varying vec4 vShape; varying vec4 vLift; varying vec2 vScreen;
 void main() {
   // renk ayarı: mavi kayması ile griye çekme tek sayıda taşınır (tam kısım ve kesir)
   float whole = floor(shape.w);
   vLift = vec4(blend, whole / 255.0 - 0.5, shape.w - whole);
   gl_Position = vec4(position * screen.xy + screen.zw, 0.0, 1.0);
+  vScreen = gl_Position.xy * 0.5 + 0.5;
   vPlace = place; vBlend = blend; vColor = color; vTint = tint; vShape = shape;
 }";
+
+/// Kabartmalı çizimlerin ortak ışığı. relief dokusu: yüzeyin yönü (kırmızı, yeşil) ve kendi parlayan yerleri (mavi).
+/// Güneşin yönü tek sayıdır; ateş ve fenerin yönü ışık katmanının eğiminden bulunur, her ışık için ayrı hesap gerekmez.
+const RELIEF: &str = "\
+#ifdef RELIEF
+uniform sampler2D relief; uniform sampler2D light; uniform vec4 sun; uniform vec4 above; uniform vec4 below;
+varying vec2 vScreen;
+vec3 lit(vec3 c, float alpha, float flip) {
+  vec2 n = texture2D(relief, vPlace).rg * 2.0 - 1.0;
+  n.x *= 1.0 - 2.0 * flip;
+  const vec3 grey = vec3(0.35, 0.45, 0.2);
+  vec3 here = texture2D(light, vScreen).rgb;
+  float l = dot(here, grey);
+  vec2 lamp = vec2(dot(texture2D(light, vScreen + vec2(0.012, 0.0)).rgb, grey), dot(texture2D(light, vScreen + vec2(0.0, 0.024)).rgb, grey)) - l;
+  lamp *= sun.w / (l + 0.08);
+  lamp /= max(1.0, length(lamp));
+  // n.y yukarı bakan yüzeyde artıdır, ekranın y'si de yukarı artar
+  float side = dot(n, sun.xy) * sun.z + dot(n, lamp) * 0.75;
+  vec3 room = mix(below.rgb, above.rgb, 0.5 + 0.5 * n.y);
+  c *= room * max(0.35, 1.0 + side);
+  // ıslak ve parlak yüzey: ışığa dönük kenarda ince parıltı
+  float shine = max(0.0, dot(n, normalize(sun.xy * sun.z + lamp + vec2(0.001)))) ;
+  shine *= shine; shine *= shine;
+  return c + above.rgb * here * shine * above.w * alpha;
+}
+#endif
+";
 
 const SPRITE: &str = "\
 precision mediump float;
 uniform sampler2D page;
-varying vec2 vPlace; varying vec4 vColor; varying vec4 vTint;
+varying vec2 vPlace; varying vec4 vColor; varying vec4 vTint; varying vec4 vShape;
+//LIT
 void main() {
   vec4 c = texture2D(page, vPlace);
+#ifdef RELIEF
+  c.rgb = min(lit(c.rgb, c.a, vShape.x), c.a);
+#endif
   gl_FragColor = vec4(mix(c.rgb, vTint.rgb * c.a, vTint.a), c.a) * vColor;
 }";
 
@@ -55,10 +95,23 @@ const SKIN: &str = "\
 precision mediump float;
 uniform sampler2D page;
 varying vec2 vPlace; varying vec4 vColor; varying vec4 vTint; varying vec4 vShape; varying vec4 vLift;
+//LIT
 void main() {
   vec4 c = texture2D(page, vPlace);
   vec3 g = mix(c.rgb, vec3(dot(c.rgb, vec3(0.299, 0.587, 0.114))), vLift.w) * vShape.xyz + vLift.rgb * c.a;
+#ifdef RELIEF
+  g = lit(g, c.a, vTint.x);
+#endif
   gl_FragColor = vec4(clamp(g, 0.0, c.a), c.a) * vColor;
+}";
+
+/// Kendi parlayan yerler (kor, lamba camı, zehir): ışık katmanına çizilir, karanlıkta sönmez ve çevresine taşar
+const GLOW: &str = "\
+precision mediump float;
+uniform sampler2D page; uniform sampler2D relief;
+varying vec2 vPlace; varying vec4 vColor;
+void main() {
+  gl_FragColor = vec4(texture2D(page, vPlace).rgb * vColor.rgb * texture2D(relief, vPlace).b * vColor.a, 0.0);
 }";
 
 // vShape: yarı en, yarı boy, köşe yarıçapı (eksi: elips), yarı çizgi kalınlığı (0: dolu)
@@ -97,7 +150,8 @@ void main() {
 const PLANT: &str = "\
 precision mediump float;
 uniform sampler2D page; uniform sampler2D noise; uniform vec3 leafA; uniform vec3 leafB; uniform vec3 bloom;
-varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vShape;
+varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vTint; varying vec4 vShape;
+//LIT
 void main() {
   vec4 c = texture2D(page, vPlace);
   float n = mix(texture2D(noise, vBlend).r, vShape.z, 0.6);
@@ -107,10 +161,15 @@ void main() {
   vec3 g = mix(c.rgb, tone * luma * 2.1, leaf);
   float cover = clamp((luma * 1.5 + n * 0.55 - 0.62 + vShape.y * 0.45) * 4.0, 0.0, 1.0) * vShape.y;
   vec3 snow = (vec3(0.80, 0.86, 0.95) + vec3(0.20, 0.14, 0.05) * luma) * min(0.62 + 0.55 * luma, 1.0);
-  gl_FragColor = vec4(min(mix(g, snow * c.a, cover), c.a), c.a) * vColor;
+  g = mix(g, snow * c.a, cover);
+#ifdef RELIEF
+  g = lit(g, c.a, vTint.x);
+#endif
+  gl_FragColor = vec4(min(g, c.a), c.a) * vColor;
 }";
 
-/// Göl yüzeyi: dalga, sığlık, kıyı köpüğü, gökyüzü ışıltısı, ay ve ateşlerin kırık yansıması, kışın buz.
+/// Göl yüzeyi: üst üste iki dalga, sığlıkta ışık ağı, kıyı köpüğü, kıyının ve göğün dalgayla kırılan aksi, ay yolu, ateşin
+/// yansıması, kışın buz.
 // vPlace: derinlik resmindeki yer; vBlend: dünyaya bağlı yer (1 birim = 512 dünya pikseli)
 const LAKE: &str = "\
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -118,49 +177,61 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform sampler2D page; uniform sampler2D noise;
+uniform sampler2D page; uniform sampler2D noise; uniform sampler2D mirror;
 uniform vec4 clock; uniform vec3 shallow; uniform vec3 deep; uniform vec3 sky; uniform vec4 moon; uniform vec3 fire[4];
-varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor;
+varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec2 vScreen;
 void main() {
   float depth = texture2D(page, vPlace).a;
-  vec2 p = floor(vBlend * 170.0) / 170.0;
+  vec2 p = floor(vBlend * 256.0) / 256.0;
   float t = clock.x;
-  vec3 a = texture2D(noise, p * vec2(2.3, 5.1) + vec2(t * 0.021, t * 0.013)).rgb;
-  vec3 b = texture2D(noise, p * vec2(3.7, 8.3) + vec2(-t * 0.018, t * 0.024)).rgb;
+  vec3 a = texture2D(noise, p * vec2(1.9, 4.6) + vec2(t * 0.020, t * 0.012)).rgb;
+  vec3 b = texture2D(noise, p * vec2(3.4, 7.9) + vec2(-t * 0.017, t * 0.023)).rgb;
   float wave = a.r + b.g - 1.0;
-  vec3 c = mix(shallow, deep, smoothstep(0.0, 0.75, depth + wave * 0.12));
-  c += sky * (smoothstep(0.02, 0.40, wave) * 0.20 + step(0.24, wave) * 0.09);
-  c += shallow * step(abs(a.r - b.r), 0.035) * (1.0 - depth) * 0.45;
+  float far = smoothstep(0.0, 0.70, depth + wave * 0.10);
+  vec3 c = mix(shallow, deep, far);
+  // dalganın ışığa bakan yüzü açık, sırtı koyu
+  c *= 0.90 + 0.34 * smoothstep(-0.25, 0.45, wave);
+  // sığ dibe vuran ışık ağı
+  float net = 1.0 - smoothstep(0.0, 0.055, abs(a.g - b.r));
+  c += shallow * net * (1.0 - far) * 0.55;
+  // ayna: kıyıdaki her şeyin aksi dalganın eğimiyle kayar; dik bakışta azı, kırışan yerde çoğu görünür
+  vec2 slide = vec2(a.g - b.r, (b.g - a.b) * 0.6) * (0.010 + 0.022 * far);
+  vec4 m = texture2D(mirror, vScreen + slide);
+  float gleam = 0.42 + 0.28 * smoothstep(0.0, 0.3, wave);
+  c = mix(c, c * 0.45 + m.rgb * 0.62, m.a * gleam);
+  c += sky * (smoothstep(0.08, 0.42, wave) * 0.16 + step(0.30, wave) * 0.07) * (1.0 - m.a * 0.7);
   float lap = 0.07 + 0.035 * sin(t * 0.9 + a.b * 6.0);
-  float foam = step(abs(depth + wave * 0.05 - lap), 0.018) + step(abs(depth + wave * 0.08 - lap * 2.6), 0.010) * 0.5;
-  c = mix(c, vec3(0.92, 0.97, 1.0), clamp(foam, 0.0, 1.0) * 0.75);
-  c += vec3(step(0.66, wave + a.b * 0.3)) * clock.z * smoothstep(0.1, 0.3, depth);
-  vec2 m = p - moon.xy;
-  // suda titreyen ay: satır satır kayan yuvarlak, üstünde üç sönük leke
-  m.x += (texture2D(noise, vec2(0.37 + t * 0.03, p.y * 4.0)).r - 0.5) * 0.045;
-  vec2 u1 = m / moon.z - vec2(-0.30, -0.25); vec2 u2 = m / moon.z - vec2(0.35, 0.10); vec2 u3 = m / moon.z - vec2(-0.05, 0.48);
-  float face = 0.97 - 0.13 * (3.0 - smoothstep(0.24, 0.32, length(u1)) - smoothstep(0.17, 0.25, length(u2)) - smoothstep(0.13, 0.20, length(u3)));
-  float disc = (1.0 - smoothstep(moon.z * 0.96, moon.z * 1.04, length(m * vec2(1.0, 1.12)))) * step(wave, 0.52);
-  float path = exp(-m.x * m.x * 420.0) * (1.0 - smoothstep(0.0, 0.75, abs(m.y))) * step(abs(m.y) * 0.34 - 0.02, wave) * (1.0 - disc);
-  c = mix(c, vec3(0.0), disc * moon.w) + vec3(0.94, 0.96, 0.92) * (disc * face + path * 0.6) * moon.w;
+  float foam = step(abs(depth + wave * 0.05 - lap), 0.020) + step(abs(depth + wave * 0.08 - lap * 2.4), 0.010) * 0.45 + step(depth, 0.022) * 0.4;
+  c = mix(c, vec3(0.90, 0.96, 0.98), clamp(foam, 0.0, 1.0) * 0.72);
+  // güneş kıvılcımları
+  c += vec3(1.0, 0.96, 0.84) * step(0.665, wave + a.b * 0.3) * clock.z * smoothstep(0.1, 0.3, depth);
+  // ay yolu: ayın altında gözlemciye doğru açılan, dalga sırtlarında parçalanan ışık; yuvarlağın kendisi de suda titrer
+  vec2 q = p - moon.xy;
+  float tail = clamp(q.y / 0.9, 0.0, 1.0);
+  float width = moon.z * (0.55 + tail * 1.9);
+  float ray = exp(-q.x * q.x / (width * width)) * step(-moon.z, q.y) * (1.0 - tail);
+  float crest = smoothstep(0.02, 0.30, wave + 0.10 * (1.0 - tail));
+  float disc = 1.0 - smoothstep(moon.z * 0.55, moon.z * 0.95, length(vec2(q.x + slide.x * 2.2, q.y * 1.25)));
+  c += vec3(0.74, 0.82, 0.96) * moon.w * (ray * crest * 0.85 + ray * 0.10 + disc * (0.55 + 0.45 * crest));
   for (int i = 0; i < 4; i++) {
-    vec2 q = p - fire[i].xy;
-    q.x += wave * 0.05;
-    c += vec3(1.0, 0.55, 0.20) * fire[i].z * exp(-q.x * q.x * 700.0) * (1.0 - smoothstep(0.0, 0.55, abs(q.y - 0.12))) * step(-0.05, wave) * 0.8;
+    vec2 f = p - fire[i].xy;
+    f.x += wave * 0.05;
+    c += vec3(1.0, 0.52, 0.18) * fire[i].z * exp(-f.x * f.x * 520.0) * (1.0 - smoothstep(0.0, 0.62, abs(f.y - 0.14))) * (0.18 + smoothstep(-0.05, 0.22, wave)) * 0.8;
   }
   if (clock.y > 0.0) {
     vec3 u = texture2D(noise, p * 0.9).rgb;
-    vec3 ice = mix(vec3(0.60, 0.76, 0.86), vec3(0.36, 0.56, 0.72), depth * 0.8 + u.b * 0.2);
-    ice += step(abs(u.r - 0.5), 0.012) * 0.30 + step(abs(texture2D(noise, p * 2.2).g - 0.5), 0.02) * 0.14;
-    ice = mix(ice, vec3(0.90, 0.95, 1.0), smoothstep(0.52, 0.60, u.g * 0.75 + texture2D(noise, p * 3.1).r * 0.25) * 0.9);
-    ice += vec3(1.0, 0.97, 0.86) * (1.0 - smoothstep(0.0, moon.z * 2.4, length(p - moon.xy))) * moon.w * 0.35;
+    vec3 ice = mix(vec3(0.60, 0.74, 0.82), vec3(0.34, 0.50, 0.62), depth * 0.8 + u.b * 0.2);
+    ice += step(abs(u.r - 0.5), 0.012) * 0.26 + step(abs(texture2D(noise, p * 2.2).g - 0.5), 0.02) * 0.12;
+    ice = mix(ice, m.rgb, m.a * 0.18);
+    ice = mix(ice, vec3(0.88, 0.93, 0.98), smoothstep(0.52, 0.60, u.g * 0.75 + texture2D(noise, p * 3.1).r * 0.25) * 0.9);
+    ice += vec3(0.80, 0.86, 0.96) * ray * moon.w * 0.35;
     c = mix(c, ice, clock.y);
   }
   gl_FragColor = vec4(min(c, 1.0), 1.0) * vColor;
 }";
 
-/// Dökülen su: iki hızda akan tel tel su, basamak köpüğü, düzensiz kenar; kışın donmuş perde.
-// vPlace: parçanın içindeki yer (0-1); vBlend: dünya ölçüsünde yer (1 birim = 512 dünya pikseli); vShape.x: bütün düşüşteki derinlik
+/// Akan su. vShape.y 0: basamaktan dökülen perde, 1: basamağın üstünde ya da havuzda yayılan su.
+// vPlace: parçanın içindeki yer (0-1); vBlend: dünya ölçüsünde yer (1 birim = 512 dünya pikseli); vShape.x: kaçıncı parça
 const CASCADE: &str = "\
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -171,27 +242,181 @@ uniform sampler2D noise;
 uniform vec4 clock; uniform vec3 shallow; uniform vec3 deep; uniform vec3 sky; uniform vec4 moon;
 varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vShape;
 void main() {
-  vec2 p = floor(vBlend * 512.0) / 512.0;
+  vec2 p = floor(vBlend * 440.0) / 440.0;
   float t = clock.x * (1.0 - clock.y);
-  float side = min(vPlace.x, 1.0 - vPlace.x);
-  float edge = 0.02 + 0.07 * texture2D(noise, vec2(p.y * 2.7 - t * 0.35, vShape.x + step(0.5, vPlace.x) * 0.37)).r;
-  float a = texture2D(noise, vec2(p.x * 9.0, p.y * 0.8 - t * 0.62)).r;
-  float b = texture2D(noise, vec2(p.x * 21.0 + 0.3, p.y * 1.5 - t * 0.95)).g;
-  float s = a * 0.62 + b * 0.38;
-  float body = step(edge, side) * step(0.30 + 0.16 * smoothstep(0.14, 0.0, side), s);
-  vec3 c = mix(deep * 1.15, shallow * 1.2, smoothstep(0.30, 0.56, s));
-  c += sky * step(0.53, s) * 0.22;
-  c = mix(c, vec3(0.90, 0.96, 1.0), step(0.60, s) * 0.8);
-  float lip = texture2D(noise, vec2(p.x * 14.0 + t * 0.2, t * 0.5 + vShape.x)).b;
-  float foam = step(vPlace.y, 0.05 + 0.05 * lip) + step(0.90 - 0.13 * lip, vPlace.y);
-  c = mix(c, vec3(0.94, 0.98, 1.0), clamp(foam, 0.0, 1.0) * 0.85);
-  body = max(body, step(edge, side) * clamp(foam, 0.0, 1.0));
-  vec3 ice = mix(vec3(0.46, 0.66, 0.80), vec3(0.88, 0.95, 1.0), step(0.47, s) * 0.6 + step(0.56, s) * 0.4);
-  c = mix(c, ice, clock.y);
-  body = mix(body, step(edge, side) * step(vPlace.y, 0.80 + 0.35 * a), clock.y);
-  c += vec3(0.30, 0.33, 0.40) * moon.w * step(0.56, s);
-  float k = body * vColor.a;
+  vec3 c; float k;
+  vec3 white = vec3(0.93, 0.98, 1.0);
+  if (vShape.y < 0.5) {
+    // perde: üç hızda inen teller; aşağı indikçe hızlanır, ayrışır ve ağarır
+    float fall = vPlace.y;
+    float side = min(vPlace.x, 1.0 - vPlace.x);
+    float ragged = texture2D(noise, vec2(p.y * 2.3 - t * 0.30, vShape.x + step(0.5, vPlace.x) * 0.41)).r;
+    float body = smoothstep(0.0, 0.07, side - 0.005 - 0.16 * ragged * (0.35 + fall * 0.8));
+    float a = texture2D(noise, vec2(p.x * 6.5 + vShape.x, p.y * 0.55 - t * 0.58)).r;
+    float b = texture2D(noise, vec2(p.x * 15.0 + 0.3, p.y * 1.05 - t * 0.86)).g;
+    float d = texture2D(noise, vec2(p.x * 34.0 + 0.7, p.y * 1.9 - t * 1.25)).b;
+    float s = a * 0.46 + b * 0.34 + d * 0.20;
+    float thick = smoothstep(0.30, 0.52, s + 0.07 * (1.0 - fall));
+    c = mix(mix(deep, shallow, 0.45), shallow * 1.12, smoothstep(0.34, 0.54, s));
+    c = mix(c, white * 0.86 + sky * 0.10, smoothstep(0.50, 0.66, s) * (0.65 + 0.35 * fall));
+    c = mix(c, white, step(0.655, s) * 0.85);
+    // eğrinin üst dudağı güneşi yakalar, dibi köpürür
+    float lip = 1.0 - smoothstep(0.02, 0.11 + 0.04 * b, fall);
+    c += (shallow * 0.35 + 0.10) * lip;
+    float boil = smoothstep(0.80 - 0.10 * a, 1.0, fall);
+    c = mix(c, white, boil * 0.80);
+    k = body * max(0.16 + 0.80 * thick, boil);
+    // donmuş perde: aşağı inen buz sarkıtları
+    float spike = step(fall, 0.70 + 0.42 * texture2D(noise, vec2(p.x * 12.0, vShape.x)).g);
+    vec3 ice = mix(vec3(0.42, 0.60, 0.74), vec3(0.88, 0.95, 1.0), step(0.46, s) * 0.55 + step(0.56, s) * 0.45);
+    c = mix(c, ice, clock.y);
+    k = mix(k, body * spike, clock.y);
+  } else {
+    // yayılan su: dibi görünür, akış yönünde uzayan köpük; havuzda düşüş yerinden halkalar açılır
+    vec2 q = vPlace * 2.0 - 1.0;
+    float pool = step(1.5, vShape.y);
+    float edge = mix(1.0 - max(abs(q.x), abs(q.y) * 0.92), 1.0 - length(q), pool);
+    float a = texture2D(noise, p * vec2(3.0, 4.6) + vec2(0.05, -0.20) * t).r;
+    float b = texture2D(noise, p * vec2(6.4, 9.5) + vec2(-0.06, -0.31) * t).g;
+    float s = a * 0.55 + b * 0.45;
+    float ring = sin((length((vPlace - vec2(0.52, 0.10)) * vec2(1.0, 0.8)) - t * 0.20) * 34.0 + a * 5.0);
+    c = mix(shallow * 1.05, deep, smoothstep(0.05, 0.75, edge) * 0.65 * pool);
+    c += sky * smoothstep(0.52, 0.66, s) * 0.24;
+    c += shallow * (1.0 - smoothstep(0.0, 0.05, abs(a - b))) * 0.40;
+    c = mix(c, white, step(0.80, ring * 0.5 + 0.5 - 0.5 * vPlace.y + (s - 0.5)) * pool * 0.55);
+    c = mix(c, white, smoothstep(0.62, 0.70, s) * 0.45);
+    // döküldüğü yerin köpüğü ve kıyı köpüğü
+    c = mix(c, white, (1.0 - smoothstep(0.04, 0.26 + 0.18 * a, vPlace.y)) * pool * 0.88);
+    float shore = smoothstep(0.0, 0.10, edge - 0.10 * a);
+    c = mix(white, c, clamp(shore * 1.3 - 0.1, 0.0, 1.0) * 0.6 + 0.4);
+    k = shore * mix(0.78, 0.90, pool);
+    vec3 ice = mix(vec3(0.52, 0.68, 0.79), vec3(0.86, 0.93, 0.98), step(0.5, s) * 0.7);
+    c = mix(c, ice, clock.y);
+  }
+  c += vec3(0.20, 0.23, 0.30) * moon.w * k * 0.5;
+  k *= vColor.a;
   gl_FragColor = vec4(min(c, 1.0) * vColor.rgb * k, k);
+}";
+
+/// Sürü: taneler ekran kartında hesaplanır, işlemci yalnız ayarları verir (yağmur, kar, kıvılcım, serpinti, buhar, polen).
+// köşe: position = köşe (-1..1), place + blend = dört rastgele sayı, color = tanenin sırası (0-1)
+const SWARM_VERTEX: &str = "\
+attribute vec2 position; attribute vec2 place; attribute vec2 blend; attribute vec4 color;
+uniform vec4 screen; uniform vec4 swarm[6];
+varying vec2 vPlace; varying vec4 vColor; varying vec2 vBlend;
+void main() {
+  // [0] orta ve kutu, [1] hız ve ivme (y aşağı), [2] süre, salınım, boy, son boy, [3] renk, [4] son renk, [5] an, sarma, uzama, bulut
+  float life = fract(swarm[5].x / swarm[2].x * (0.75 + 0.5 * blend.x) + blend.y);
+  float age = life * swarm[2].x;
+  vec2 seed = place - 0.5;
+  vec2 speed = swarm[1].xy * (0.65 + 0.7 * blend.x);
+  vec2 wrapped = fract(place + speed * swarm[5].x / swarm[0].zw + swarm[1].zw) - 0.5;
+  // patlayan tane: yana saçılması rastgele yönlüdür
+  vec2 burst = vec2(seed.x * 2.0 * swarm[1].x, swarm[1].y * (0.55 + 0.75 * place.y)) * age + vec2(0.0, 0.5 * swarm[1].z * age * age) + vec2(swarm[1].w * age, 0.0);
+  vec2 p = mix(seed * swarm[0].zw + burst, wrapped * swarm[0].zw, swarm[5].y);
+  p.x += sin(swarm[5].x * (1.1 + blend.x) + blend.y * 40.0) * swarm[2].y;
+  float show = mix(sin(life * 3.14159), 1.0, swarm[5].y);
+  float size = mix(swarm[2].z, swarm[2].w, mix(life, blend.x, swarm[5].y)) * (0.7 + 0.6 * place.x);
+  vec2 way = mix(vec2(burst.x, swarm[1].y + swarm[1].z * age), speed, swarm[5].y);
+  way = normalize(way + vec2(0.0001));
+  vec2 corner = position * size;
+  corner = mix(corner, way * position.y * size * swarm[5].z + vec2(-way.y, way.x) * position.x * size, step(0.01, swarm[5].z));
+  gl_Position = vec4((swarm[0].xy + p + corner) * screen.xy + screen.zw, 0.0, 1.0);
+  // sıradaki yeri isteğin dışında kalan tane görünmez
+  if (color.r * 0.997 >= swarm[4].a) gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+  vPlace = position; vBlend = blend;
+  vColor = vec4(mix(swarm[3].rgb, swarm[4].rgb, life), swarm[3].a * show);
+}";
+
+const SWARM_FRAGMENT: &str = "\
+precision mediump float;
+uniform sampler2D noise; uniform vec4 form;
+varying vec2 vPlace; varying vec4 vColor; varying vec2 vBlend;
+void main() {
+  // form.x: 0 kare tane, 1 yumuşak bulut; form.y: 1 ışık ekler
+  float k = 1.0;
+  if (form.x > 0.5) {
+    float n = texture2D(noise, vPlace * 0.22 + vBlend).r;
+    k = smoothstep(1.0, 0.1, length(vPlace) + (n - 0.5) * 0.9);
+  }
+  k *= vColor.a;
+  gl_FragColor = vec4(vColor.rgb * k, k * (1.0 - form.y));
+}";
+
+/// Ekranı kaplayan geçişler
+const COVER: &str = "\
+attribute vec2 position; varying vec2 vPlace;
+void main() { vPlace = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }";
+
+/// Parıltının kaynağı: ışıkla çarpılınca beyaza yaklaşan yerler
+const BRIGHT: &str = "\
+precision mediump float;
+uniform sampler2D page; uniform sampler2D light; uniform vec4 step;
+varying vec2 vPlace;
+vec3 take(vec2 at) {
+  vec3 c = texture2D(page, at).rgb * texture2D(light, at).rgb * 2.0;
+  float top = max(c.r, max(c.g, c.b));
+  return c * smoothstep(step.z, step.z + 0.45, top);
+}
+void main() {
+  gl_FragColor = vec4((take(vPlace + step.xy) + take(vPlace - step.xy) + take(vPlace + vec2(step.x, -step.y)) + take(vPlace + vec2(-step.x, step.y))) * 0.125, 1.0);
+}";
+
+const BLUR: &str = "\
+precision mediump float;
+uniform sampler2D page; uniform vec4 step;
+varying vec2 vPlace;
+void main() {
+  vec3 c = texture2D(page, vPlace).rgb * 0.227;
+  c += (texture2D(page, vPlace + step.xy * 1.385).rgb + texture2D(page, vPlace - step.xy * 1.385).rgb) * 0.316;
+  c += (texture2D(page, vPlace + step.xy * 3.231).rgb + texture2D(page, vPlace - step.xy * 3.231).rgb) * 0.0705;
+  gl_FragColor = vec4(c, 1.0);
+}";
+
+/// Son geçiş: sahne ışıkla çarpılır, taşan ışık parıltı olur, sis ışığı yakalar, renkler yerine oturur.
+const COMPOSE: &str = "\
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D page; uniform sampler2D light; uniform sampler2D spill; uniform sampler2D noise;
+uniform vec4 look[4];
+varying vec2 vPlace;
+void main() {
+  // look[0]: parıltı, ışık huzmesi, sisin ışığı, kenar karartma; [1]: hız izi (x, y), doygunluk, en boy oranı
+  // [2]: gölgelerin rengi, an; [3]: parlak yerlerin rengi, gürültünün kayması
+#ifdef STREAK
+  vec3 c = vec3(0.0);
+  for (int i = 0; i < 5; i++) c += texture2D(page, vPlace + look[1].xy * (float(i) * 0.25 - 0.5)).rgb;
+  c *= 0.2;
+#else
+  vec3 c = texture2D(page, vPlace).rgb;
+#endif
+  vec3 l = texture2D(light, vPlace).rgb * 2.0;
+  c *= l;
+#ifdef BLOOM
+  vec3 halo = texture2D(spill, vPlace).rgb * 2.0;
+  c += halo * look[0].x * (1.0 - c * 0.5);
+  vec2 drift = vPlace * vec2(look[1].w, 1.0);
+  float haze = texture2D(noise, drift * 0.9 + vec2(look[2].w * 0.012 + look[3].w, look[2].w * 0.004)).r;
+  c += l * halo * haze * look[0].z;
+#endif
+#ifdef SHAFTS
+  // yaprakların arasından eğik inen huzmeler: ince bantlar yavaşça kayar, aşağıda dağılır
+  float lane = drift.x * 1.15 + drift.y * 0.55 + look[3].w;
+  float band = texture2D(noise, vec2(lane * 0.62, look[2].w * 0.008)).r * 0.62 + texture2D(noise, vec2(lane * 1.7 + 0.4, look[2].w * 0.013)).g * 0.38;
+  band = smoothstep(0.54, 0.80, band) * smoothstep(-0.10, 0.85, vPlace.y) * (0.65 + 0.35 * haze);
+  c += vec3(1.0, 0.90, 0.66) * band * look[0].y;
+#endif
+  // renk: gölgeler serin, parlak yerler sıcak; tepeler kırpılmadan yumuşakça beyaza yaklaşır
+  float grey = dot(c, vec3(0.299, 0.587, 0.114));
+  c = mix(vec3(grey), c, look[1].z) * mix(look[2].rgb, look[3].rgb, smoothstep(0.0, 0.75, grey));
+  vec3 over = max(c - 0.72, 0.0);
+  c = min(c, 0.72) + 0.28 * (1.0 - exp(-over / 0.28));
+  vec2 r = vPlace - 0.5;
+  c *= 1.0 - look[0].w * smoothstep(0.16, 0.62, dot(r, r) * 1.6);
+  gl_FragColor = vec4(c, 1.0);
 }";
 
 /// Bütün ekranı kaplayan ince örtü: sis, tipi, kum fırtınası
@@ -224,17 +449,31 @@ enum Kind {
     Lake,
     Veil,
     Cascade,
+    Glow,
+    Swarm,
 }
-const KINDS: usize = 7;
+const KINDS: usize = 9;
+
+/// Çizimin gittiği yüzey
+#[derive(Clone, Copy, PartialEq)]
+enum Target {
+    Scene,
+    Light,
+    Mirror,
+    Screen,
+}
 
 #[derive(Clone, Copy, PartialEq)]
 struct State {
     kind: Kind,
     texture: u32,
+    /// yüzey yönü dokusu; sıfırsa düz çizilir
+    relief: u32,
     smooth: bool,
     clip: Option<[i32; 4]>,
-    light: bool,
-    multiply: bool,
+    target: Target,
+    /// sürünün sırası (öteki çizimlerde sıfır); sürüler birleşmez
+    swarm: usize,
 }
 
 struct Batch {
@@ -252,7 +491,7 @@ struct Program {
 }
 
 /// Doğa sayıları: gölgelendiricideki ad, dizideki başlangıç, kaçlık ve kaç tane
-const NATURE_FIELDS: [(&std::ffi::CStr, usize, usize, i32); 9] = [
+const NATURE_FIELDS: [(&std::ffi::CStr, usize, usize, i32); 12] = [
     (c"clock", 3, 4, 1),
     (c"leafA", 7, 3, 1),
     (c"leafB", 10, 3, 1),
@@ -262,6 +501,10 @@ const NATURE_FIELDS: [(&std::ffi::CStr, usize, usize, i32); 9] = [
     (c"sky", 22, 3, 1),
     (c"moon", 25, 4, 1),
     (c"fire", 29, 3, 4),
+    // SCREEN komutunun ilk sayıları: güneş (yön, güç, lamba gücü), gökten ve yerden gelen ışığın rengi
+    (c"sun", NATURE_SIZE, 4, 1),
+    (c"above", NATURE_SIZE + 4, 4, 1),
+    (c"below", NATURE_SIZE + 8, 4, 1),
 ];
 
 /// Bir karenin ölçüsü: çizim çağrısı, köşe ve boyanan alanın ekrana oranı (yüzde).
@@ -279,11 +522,36 @@ struct Ink {
     place: [f32; 4],
 }
 
+/// Çizilip sonra doku olarak okunan yüzey
+#[derive(Default)]
+struct Surface {
+    frame: u32,
+    texture: u32,
+    size: [i32; 2],
+}
+
 pub struct Renderer {
-    /// [`Kind`] sırasıyla
+    /// [`Kind`] sırasıyla, ardından aynı sırayla kabartmalı eşleri (yalnız görsel, kaplama ve bitki)
     programs: [Program; KINDS],
+    relief: Vec<Option<Program>>,
+    /// son geçişin türleri, ilk gerektiğinde kurulur: parıltı 1, huzme 2, hız izi 4
+    compose: [Option<Pass>; 8],
+    bright: Pass,
+    blur: Pass,
+    cover: u32,
+    /// tanelerin köşeleri ve sıraları; ayarların gölgelendiricideki yerleri
+    swarm_grains: [u32; 2],
+    swarm_places: [i32; 2],
+    swarms: Vec<[f32; SWARM_SIZE]>,
+    /// SCREEN komutunun sayıları
+    look: [f32; LOOK_SIZE],
+    composed: bool,
+    mirrored: bool,
+    scene: Surface,
+    mirror: Surface,
+    glow: [Surface; 2],
     /// ekran → gürültü ölçeği ve kayması (3), sonra [`NATURE_FIELDS`]
-    nature: [f32; NATURE_SIZE],
+    nature: [f32; NATURE_SIZE + 12],
     noise: u32,
     vertex_buffer: u32,
     index_buffer: u32,
@@ -292,9 +560,7 @@ pub struct Renderer {
     row_owner: Vec<u64>,
     next_row: usize,
     frame: u32,
-    light: u32,
-    light_frame: u32,
-    light_size: [i32; 2],
+    light: Surface,
     width: i32,
     height: i32,
     vertices: Vec<Vertex>,
@@ -303,7 +569,7 @@ pub struct Renderer {
     joined: Vec<u16>,
     matrix: [f32; 6],
     clip: Option<[i32; 4]>,
-    to_light: bool,
+    target: Target,
     points: Vec<Point>,
     left: Vec<u16>,
     triangles: Vec<u16>,
@@ -355,10 +621,23 @@ unsafe fn shader(kind: u32, text: &str) -> Result<u32, String> {
     Err(String::from_utf8_lossy(&note[..size.clamp(0, 512) as usize]).into_owned())
 }
 
-unsafe fn program(fragment: &str) -> Result<Program, String> {
+/// Ekranı kaplayan geçişin programı ve sayılarının yerleri
+struct Pass {
+    id: u32,
+    step: i32,
+    look: i32,
+}
+
+/// Parça gölgelendiricisinin kabartmalı eşi: ortak ışık hesabı içine konur
+fn raised(fragment: &str, on: bool) -> String {
+    let body = fragment.replace("//LIT", if on { RELIEF } else { "" });
+    if on { format!("#define RELIEF\n{body}") } else { body }
+}
+
+unsafe fn program(vertex: &str, fragment: &str) -> Result<Program, String> {
     let id = glCreateProgram();
     let (v, f) = (
-        shader(VERTEX_SHADER, VERTEX)?,
+        shader(VERTEX_SHADER, vertex)?,
         shader(FRAGMENT_SHADER, fragment)?,
     );
     glAttachShader(id, v);
@@ -376,14 +655,49 @@ unsafe fn program(fragment: &str) -> Result<Program, String> {
         return Err("gölgelendirici bağlanamadı".into());
     }
     glUseProgram(id);
-    glUniform1i(glGetUniformLocation(id, c"page".as_ptr()), 0);
-    glUniform1i(glGetUniformLocation(id, c"ramp".as_ptr()), 1);
-    glUniform1i(glGetUniformLocation(id, c"noise".as_ptr()), 2);
+    for (unit, name) in [c"page", c"ramp", c"noise", c"relief", c"light", c"mirror", c"spill"].iter().enumerate() {
+        glUniform1i(glGetUniformLocation(id, name.as_ptr()), unit as i32);
+    }
     Ok(Program {
         id,
         screen: glGetUniformLocation(id, c"screen".as_ptr()),
         nature: NATURE_FIELDS.map(|(name, ..)| glGetUniformLocation(id, name.as_ptr())),
     })
+}
+
+unsafe fn cover_pass(fragment: &str) -> Result<Pass, String> {
+    let id = program(COVER, fragment)?.id;
+    Ok(Pass {
+        id,
+        step: glGetUniformLocation(id, c"step".as_ptr()),
+        look: glGetUniformLocation(id, c"look".as_ptr()),
+    })
+}
+
+/// Sürünün değişmeyen köşeleri: her tane dört köşe, dört rastgele sayı ve sıra
+fn grains() -> Vec<Vertex> {
+    let mut seed = 0x2545_F491u32;
+    let mut next = || {
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        (seed & 0xFFFF) as f32 / 65_536.0
+    };
+    let mut out = Vec::with_capacity(SWARM_LIMIT * 4);
+    for i in 0..SWARM_LIMIT {
+        let (place, blend) = ([next(), next()], [next(), next()]);
+        for position in [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]] {
+            out.push(Vertex {
+                position,
+                place,
+                blend,
+                color: [(i * 256 / SWARM_LIMIT) as u8, 0, 0, 0],
+                tint: [0; 4],
+                shape: [0.0; 4],
+            });
+        }
+    }
+    out
 }
 
 /// Kenarları birleşen gürültü: her kanal ayrı desendir, değerler 0-255 arasına yayılır.
@@ -455,21 +769,57 @@ unsafe fn texture(width: i32, height: i32, filter: i32) -> u32 {
     id
 }
 
+impl Surface {
+    /// Boyu değiştiyse yeniden kurar
+    unsafe fn fit(&mut self, width: i32, height: i32) {
+        let size = [width.max(1), height.max(1)];
+        if self.texture != 0 && size == self.size {
+            return;
+        }
+        if self.frame == 0 {
+            glGenFramebuffers(1, &mut self.frame);
+        }
+        if self.texture != 0 {
+            glDeleteTextures(1, &self.texture);
+        }
+        glActiveTexture(TEXTURE_0);
+        self.texture = texture(size[0], size[1], LINEAR);
+        self.size = size;
+        glBindFramebuffer(FRAMEBUFFER, self.frame);
+        glFramebufferTexture2D(FRAMEBUFFER, COLOR_ATTACHMENT, TEXTURE_2D, self.texture, 0);
+        glBindFramebuffer(FRAMEBUFFER, 0);
+    }
+}
+
 impl Renderer {
     /// # Safety
     /// Çizim bağlamı bu iş parçacığında etkin olmalıdır; bütün öteki çağrılar da aynı iş parçacığından yapılır.
     pub unsafe fn new() -> Result<Self, String> {
+        let plain = |fragment: &str| raised(fragment, false);
         let programs = [
-            program(SPRITE)?,
-            program(FORM)?,
-            program(SKIN)?,
-            program(PLANT)?,
-            program(LAKE)?,
-            program(VEIL)?,
-            program(CASCADE)?,
+            program(VERTEX, &plain(SPRITE))?,
+            program(VERTEX, FORM)?,
+            program(VERTEX, &plain(SKIN))?,
+            program(VERTEX, &plain(PLANT))?,
+            program(VERTEX, LAKE)?,
+            program(VERTEX, VEIL)?,
+            program(VERTEX, CASCADE)?,
+            program(VERTEX, GLOW)?,
+            program(SWARM_VERTEX, SWARM_FRAGMENT)?,
         ];
-        let mut buffers = [0u32; 2];
-        glGenBuffers(2, buffers.as_mut_ptr());
+        let swarm_places = [c"swarm", c"form"].map(|n| glGetUniformLocation(programs[Kind::Swarm as usize].id, n.as_ptr()));
+        let mut buffers = [0u32; 5];
+        glGenBuffers(5, buffers.as_mut_ptr());
+        let send = |kind: u32, buffer: u32, size: usize, data: *const c_void| {
+            glBindBuffer(kind, buffer);
+            glBufferData(kind, size as isize, data, STATIC_DRAW);
+        };
+        let corners = grains();
+        send(ARRAY_BUFFER, buffers[2], std::mem::size_of_val(&corners[..]), corners.as_ptr() as *const c_void);
+        let order: Vec<u16> = (0..SWARM_LIMIT as u16).flat_map(|i| [0, 1, 2, 0, 2, 3].map(|c| i * 4 + c)).collect();
+        send(INDEX_BUFFER, buffers[4], order.len() * 2, order.as_ptr() as *const c_void);
+        let screen: [f32; 8] = [-1.0, -1.0, 1.0, -1.0, -1.0, 1.0, 1.0, 1.0];
+        send(ARRAY_BUFFER, buffers[3], 32, screen.as_ptr() as *const c_void);
         glActiveTexture(TEXTURE_0 + 1);
         let ramp = texture(RAMP_WIDTH as i32, RAMP_ROWS as i32, LINEAR);
         glActiveTexture(TEXTURE_0 + 2);
@@ -489,11 +839,23 @@ impl Renderer {
         glTexParameteri(TEXTURE_2D, WRAP_S, REPEAT);
         glTexParameteri(TEXTURE_2D, WRAP_T, REPEAT);
         glActiveTexture(TEXTURE_0);
-        let mut light_frame = 0;
-        glGenFramebuffers(1, &mut light_frame);
         Ok(Self {
             programs,
-            nature: [0.0; NATURE_SIZE],
+            relief: vec![None, None, None, None],
+            compose: Default::default(),
+            bright: cover_pass(BRIGHT)?,
+            blur: cover_pass(BLUR)?,
+            cover: buffers[3],
+            swarm_grains: [buffers[2], buffers[4]],
+            swarm_places,
+            swarms: Vec::new(),
+            look: [0.0; LOOK_SIZE],
+            composed: false,
+            mirrored: false,
+            scene: Surface::default(),
+            mirror: Surface::default(),
+            glow: Default::default(),
+            nature: [0.0; NATURE_SIZE + 12],
             noise,
             vertex_buffer: buffers[0],
             index_buffer: buffers[1],
@@ -502,9 +864,7 @@ impl Renderer {
             row_owner: vec![0; RAMP_ROWS],
             next_row: 0,
             frame: 0,
-            light: 0,
-            light_frame,
-            light_size: [0; 2],
+            light: Surface::default(),
             width: 1,
             height: 1,
             vertices: Vec::with_capacity(16_384),
@@ -513,7 +873,7 @@ impl Renderer {
             joined: Vec::with_capacity(32_768),
             matrix: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
             clip: None,
-            to_light: false,
+            target: Target::Scene,
             points: Vec::new(),
             left: Vec::new(),
             triangles: Vec::new(),
@@ -543,27 +903,14 @@ impl Renderer {
         }
         self.matrix = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
         self.clip = None;
-        self.to_light = false;
+        self.target = Target::Scene;
+        self.composed = false;
+        self.mirrored = false;
+        self.swarms.clear();
         self.area = 0.0;
-        self.prepare_light(light_divide.max(1));
+        self.light.fit(self.width / light_divide.max(1), self.height / light_divide.max(1));
         let light = self.read(commands);
         self.send(background, light);
-    }
-
-    unsafe fn prepare_light(&mut self, divide: i32) {
-        let size = [(self.width / divide).max(1), (self.height / divide).max(1)];
-        if self.light != 0 && size == self.light_size {
-            return;
-        }
-        if self.light != 0 {
-            glDeleteTextures(1, &self.light);
-        }
-        glActiveTexture(TEXTURE_0);
-        self.light = texture(size[0], size[1], LINEAR);
-        self.light_size = size;
-        glBindFramebuffer(FRAMEBUFFER, self.light_frame);
-        glFramebufferTexture2D(FRAMEBUFFER, COLOR_ATTACHMENT, TEXTURE_2D, self.light, 0);
-        glBindFramebuffer(FRAMEBUFFER, 0);
     }
 
     /// Komutları köşelere çevirir; ışık katmanı kullanıldıysa taban rengini döndürür.
@@ -598,14 +945,23 @@ impl Renderer {
                 }
                 LIGHT => {
                     light = Some(r.whole());
-                    self.to_light = true;
+                    self.target = Target::Light;
                 }
                 SCREEN => {
-                    self.to_light = false;
-                    self.multiply_light();
+                    for v in &mut self.look {
+                        *v = r.real();
+                    }
+                    self.nature[NATURE_SIZE..].copy_from_slice(&self.look[..12]);
+                    self.composed = true;
+                    self.target = Target::Screen;
                 }
+                MIRROR => {
+                    self.mirrored = true;
+                    self.target = if r.whole() != 0 { Target::Mirror } else { Target::Scene };
+                }
+                SWARM => self.swarm(&mut r),
                 NATURE => {
-                    for v in &mut self.nature {
+                    for v in &mut self.nature[..NATURE_SIZE] {
                         *v = r.real();
                     }
                 }
@@ -641,7 +997,7 @@ impl Renderer {
         if bounds[2] < 0.0 || bounds[3] < 0.0 || bounds[0] > w || bounds[1] > h {
             return;
         }
-        if !state.light {
+        if state.target != Target::Light {
             self.area +=
                 (bounds[2].min(w) - bounds[0].max(0.0)) * (bounds[3].min(h) - bounds[1].max(0.0));
         }
@@ -651,6 +1007,15 @@ impl Renderer {
         }
         let base = (self.vertices.len() - section) as u16;
         self.vertices.extend_from_slice(corners);
+        if state.target == Target::Light {
+            // ışık katmanı iki kata kadar parlaklık taşır: yarısı yazılır, son geçişte iki katı okunur
+            let from = self.vertices.len() - corners.len();
+            for v in &mut self.vertices[from..] {
+                for c in &mut v.color[..3] {
+                    *c /= 2;
+                }
+            }
+        }
         let mut target = None;
         for (i, b) in self.batches.iter().enumerate().rev().take(LOOK_BACK) {
             if b.state == state && b.section == section {
@@ -661,7 +1026,7 @@ impl Renderer {
                 || b.bounds[0] >= bounds[2]
                 || b.bounds[3] <= bounds[1]
                 || b.bounds[1] >= bounds[3];
-            if !apart || b.state.multiply || b.state.light != state.light {
+            if !apart || b.state.target != state.target {
                 break;
             }
         }
@@ -690,14 +1055,15 @@ impl Renderer {
         State {
             kind,
             texture,
+            relief: 0,
             smooth,
             clip: self.clip,
-            light: self.to_light,
-            multiply: false,
+            target: self.target,
+            swarm: 0,
         }
     }
 
-    /// doku, ayar (1 yumuşak, 2 toplamalı), kaynak (0-1 arası), hedef, renk çarpanı, boya (saydamlığı: gücü), eğim
+    /// doku, ayar (1 yumuşak, 2 toplamalı, 4 renk ayarı, 8 mevsim boyası, 16 yüzey dokusu, 32 yalnız parlayan yerleri), kaynak (0-1 arası), hedef, renk çarpanı, boya (saydamlığı: gücü), eğim
     fn image(&mut self, r: &mut Reader) {
         let (texture, flags) = (r.whole() as u32, r.whole());
         let (s, d) = (r.four(), r.four());
@@ -726,12 +1092,25 @@ impl Renderer {
             kind = Kind::Plant;
             form = r.four();
         }
+        let relief = if flags & 48 != 0 { r.whole() as u32 } else { 0 };
+        // aynalı çizimde yüzeyin yönü de döner
+        let mut paint = [tr, tg, tb, ta];
+        if relief != 0 && s[0] > s[2] {
+            if kind == Kind::Sprite {
+                form[0] = 1.0;
+            } else {
+                paint[0] = 255;
+            }
+        }
+        if flags & 32 != 0 {
+            kind = Kind::Glow;
+        }
         let v = |p: Point, u: f32, w: f32| Vertex {
             position: p,
             place: [u, w],
             blend: if plant { self.noise_at(p) } else { shift },
             color: c,
-            tint: [tr, tg, tb, ta],
+            tint: paint,
             shape: form,
         };
         let corners = [
@@ -741,7 +1120,10 @@ impl Renderer {
             v(self.at(d[0], d[3]), s[0], s[3]),
         ];
         self.add(
-            self.state(kind, texture, flags & 1 != 0),
+            State {
+                relief,
+                ..self.state(kind, texture, flags & 1 != 0)
+            },
             &corners,
             &[0, 1, 2, 0, 2, 3],
         );
@@ -769,26 +1151,68 @@ impl Renderer {
         );
     }
 
-    /// ekran kutusu, dünya ölçüsünde boyu (en, boy), bütün düşüşteki sırası
+    /// dört köşe (sol üst, sağ üst, sağ alt, sol alt), dünya ölçüsünde boyu (en, boy), sırası, türü (0 perde, 1 akan, 2 havuz), saydamlık
     fn fall(&mut self, r: &mut Reader) {
-        let (d, w, h, order) = (r.four(), r.real(), r.real(), r.real());
-        let v = |x: usize, y: usize| Vertex {
-            position: self.at(d[x], d[y]),
-            place: [(x / 2) as f32, (y / 2) as f32],
-            blend: [
-                (x / 2) as f32 * w / 512.0,
-                ((y / 2) as f32 + order) * h / 512.0,
-            ],
-            color: [255; 4],
-            tint: [0; 4],
-            shape: [order, 0.0, 0.0, 0.0],
+        let (top, low) = (r.four(), r.four());
+        let (w, h, order, kind, alpha) = (r.real(), r.real(), r.real(), r.real(), r.real());
+        const ROWS: usize = 6;
+        let mut corners = Vec::with_capacity((ROWS + 1) * 2);
+        let mut triangles = Vec::with_capacity(ROWS * 6);
+        for i in 0..=ROWS {
+            let k = i as f32 / ROWS as f32;
+            for (x, a, b) in [(0.0, 0, 2), (1.0, 2, 0)] {
+                let at = |o: usize| top[a + o] + (low[b + o] - top[a + o]) * k;
+                corners.push(Vertex {
+                    position: self.at(at(0), at(1)),
+                    place: [x, k],
+                    blend: [x * w / 512.0, (k * h + order * 190.0) / 512.0],
+                    color: [255, 255, 255, (alpha.clamp(0.0, 1.0) * 255.0) as u8],
+                    tint: [0; 4],
+                    shape: [order, kind, 0.0, 0.0],
+                });
+            }
+            if i > 0 {
+                let c = (i * 2) as u16;
+                triangles.extend([c - 2, c - 1, c + 1, c - 2, c + 1, c]);
+            }
+        }
+        self.add(self.state(Kind::Cascade, 0, true), &corners, &triangles);
+    }
+
+    /// Sürü ayarları gölgelendiricideki sırayla gelir; yer ve boylar o anki dönüşümle ekrana çevrilir
+    fn swarm(&mut self, r: &mut Reader) {
+        let mut v = [0.0f32; SWARM_SIZE];
+        for x in &mut v {
+            *x = r.real();
+        }
+        let ([x, y], k) = (self.at(v[0], v[1]), self.scale());
+        (v[0], v[1]) = (x, y);
+        for i in [2, 3, 4, 5, 9, 10, 11] {
+            v[i] *= k;
+        }
+        if v[21] < 0.5 {
+            v[6] *= k;
+            v[7] *= k;
+        }
+        if self.target == Target::Light {
+            for i in [12, 13, 14, 16, 17, 18] {
+                v[i] *= 0.5;
+            }
+        }
+        self.swarms.push(v);
+        // sürü birleşmez; sınırı bütün ekran sayılır ki sonraki çizimler önüne geçmesin
+        let state = State {
+            swarm: self.swarms.len(),
+            ..self.state(Kind::Swarm, 0, true)
         };
-        let corners = [v(0, 1), v(2, 1), v(2, 3), v(0, 3)];
-        self.add(
-            self.state(Kind::Cascade, 0, true),
-            &corners,
-            &[0, 1, 2, 0, 2, 3],
-        );
+        let mut indices = self.spare.pop().unwrap_or_default();
+        indices.clear();
+        self.batches.push(Batch {
+            state,
+            section: self.batches.last().map_or(0, |b| b.section),
+            bounds: [0.0, 0.0, self.width as f32, self.height as f32],
+            indices,
+        });
     }
 
     /// renk, iki katmanın ölçeği ve kayması (x, y)
@@ -1037,29 +1461,17 @@ impl Renderer {
         self.triangles = triangles;
     }
 
-    fn multiply_light(&mut self) {
-        let (w, h) = (self.width as f32, self.height as f32);
-        let v = |x: f32, y: f32| Vertex {
-            position: [x * w, y * h],
-            place: [x, 1.0 - y],
-            blend: [0.0; 2],
-            color: [255; 4],
-            tint: [0; 4],
-            shape: [0.0; 4],
-        };
-        let corners = [v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0), v(0.0, 1.0)];
-        let state = State {
-            multiply: true,
-            ..self.state(Kind::Sprite, self.light, true)
-        };
-        self.add(state, &corners, &[0, 1, 2, 0, 2, 3]);
-    }
-
-    /// Bütün köşeleri tek seferde gönderir ve çizimleri sırayla yapar. Işık katmanı önce, kendi yüzeyine çizilir.
+    /// Bütün köşeleri tek seferde gönderir ve yüzeyleri sırayla çizer: ışık, suyun aynası, sahne, parıltı, son geçiş, göstergeler.
     unsafe fn send(&mut self, background: i32, light: Option<i32>) {
         self.joined.clear();
         for b in &self.batches {
             self.joined.extend_from_slice(&b.indices);
+        }
+        let used = |on: &dyn Fn(&State) -> bool| self.batches.iter().any(|b| on(&b.state));
+        for (i, text) in [(0, SPRITE), (2, SKIN), (3, PLANT)] {
+            if self.relief[i].is_none() && used(&|s| s.relief != 0 && s.kind as usize == i) {
+                self.relief[i] = program(VERTEX, &raised(text, true)).ok();
+            }
         }
         glBindBuffer(ARRAY_BUFFER, self.vertex_buffer);
         let stride = std::mem::size_of::<Vertex>();
@@ -1079,22 +1491,39 @@ impl Renderer {
         for i in 0..6 {
             glEnableVertexAttribArray(i);
         }
-        glActiveTexture(TEXTURE_0 + 2);
-        glBindTexture(TEXTURE_2D, self.noise);
-        glActiveTexture(TEXTURE_0 + 1);
-        glBindTexture(TEXTURE_2D, self.ramp);
+        let bind = |unit: u32, id: u32| {
+            glActiveTexture(TEXTURE_0 + unit);
+            glBindTexture(TEXTURE_2D, id);
+        };
+        bind(1, self.ramp);
+        bind(2, self.noise);
+        bind(4, 0);
+        bind(5, 0);
         glActiveTexture(TEXTURE_0);
         glDisable(SCISSOR_TEST);
         glEnable(BLEND);
-        if let Some(base) = light {
-            self.pass(
-                true,
-                base,
-                [self.light_size[0], self.light_size[1]],
-                self.light_frame,
-            );
+        glBlendFunc(ONE, ONE_MINUS_SRC_ALPHA);
+        let whole = [self.width, self.height];
+        if !self.composed {
+            self.pass(Target::Scene, background, whole, 0);
+        } else {
+            let scale = self.look[28].clamp(0.4, 1.0);
+            let size = whole.map(|v| (v as f32 * scale).round() as i32);
+            self.scene.fit(size[0], size[1]);
+            self.mirror.fit(whole[0] / 3, whole[1] / 3);
+            let half = |argb: i32| (argb >> 1) & 0x7F7F_7F7F;
+            self.pass(Target::Light, half(light.unwrap_or(-1)), self.light.size, self.light.frame);
+            // göl yoksa ayna bir kez boşaltılmış olarak kalır
+            if self.mirrored || self.frame < 3 {
+                self.pass(Target::Mirror, 0, self.mirror.size, self.mirror.frame);
+            }
+            bind(4, self.light.texture);
+            bind(5, self.mirror.texture);
+            glActiveTexture(TEXTURE_0);
+            self.pass(Target::Scene, background, self.scene.size, self.scene.frame);
+            self.finish();
+            self.pass(Target::Screen, 0, whole, 0);
         }
-        self.pass(false, background, [self.width, self.height], 0);
         self.counters = Counters {
             draws: self.batches.len() as u32,
             vertices: self.vertices.len() as u32,
@@ -1102,15 +1531,86 @@ impl Renderer {
         };
     }
 
-    unsafe fn pass(&self, light: bool, base: i32, size: [i32; 2], surface: u32) {
+    /// Ekranı kaplayan bir geçiş
+    unsafe fn sweep(&self, pass: &Pass, from: u32, to: &Surface, step: [f32; 4]) {
+        glBindFramebuffer(FRAMEBUFFER, to.frame);
+        glViewport(0, 0, to.size[0], to.size[1]);
+        glUseProgram(pass.id);
+        glBindTexture(TEXTURE_2D, from);
+        if pass.step >= 0 {
+            glUniform4f(pass.step, step[0], step[1], step[2], step[3]);
+        }
+        glDrawArrays(TRIANGLE_STRIP, 0, 4);
+    }
+
+    /// Sahneyi ışıkla birleştirip ekrana yazar
+    unsafe fn finish(&mut self) {
+        let look = &self.look;
+        let bloom = look[12] > 0.01;
+        let kind = usize::from(bloom) | usize::from(bloom && look[13] > 0.01) << 1 | usize::from(look[16].abs() + look[17].abs() > 1e-4) << 2;
+        if self.compose[kind].is_none() {
+            let mut text = String::new();
+            for (bit, name) in ["BLOOM", "SHAFTS", "STREAK"].iter().enumerate() {
+                if kind >> bit & 1 != 0 {
+                    text += &format!("#define {name}\n");
+                }
+            }
+            match cover_pass(&(text + COMPOSE)) {
+                Ok(p) => self.compose[kind] = Some(p),
+                Err(e) => eprintln!("son geçiş kurulamadı: {e}"),
+            }
+        }
+        glDisable(SCISSOR_TEST);
+        glDisable(BLEND);
+        glBindBuffer(ARRAY_BUFFER, self.cover);
+        for i in 1..6 {
+            glDisableVertexAttribArray(i);
+        }
+        glVertexAttribPointer(0, 2, FLOAT, 0, 8, std::ptr::null());
+        if bloom {
+            for g in &mut self.glow {
+                g.fit(self.width / 6, self.height / 6);
+            }
+            let [w, h] = self.glow[0].size.map(|v| v as f32);
+            self.sweep(&self.bright, self.scene.texture, &self.glow[0], [0.25 / w, 0.25 / h, self.look[29], 0.0]);
+            for spread in [1.0, 2.2] {
+                self.sweep(&self.blur, self.glow[0].texture, &self.glow[1], [spread / w, 0.0, 0.0, 0.0]);
+                self.sweep(&self.blur, self.glow[1].texture, &self.glow[0], [0.0, spread / h, 0.0, 0.0]);
+            }
+            glActiveTexture(TEXTURE_0 + 6);
+            glBindTexture(TEXTURE_2D, self.glow[0].texture);
+            glActiveTexture(TEXTURE_0);
+        }
+        let screen = Surface {
+            frame: 0,
+            texture: 0,
+            size: [self.width, self.height],
+        };
+        if let Some(p) = &self.compose[kind] {
+            glUseProgram(p.id);
+            glUniform4fv(p.look, 4, self.look[12..].as_ptr());
+            self.sweep(p, self.scene.texture, &screen, [0.0; 4]);
+        }
+        glEnable(BLEND);
+        glBindBuffer(ARRAY_BUFFER, self.vertex_buffer);
+        for i in 1..6 {
+            glEnableVertexAttribArray(i);
+        }
+    }
+
+    unsafe fn pass(&self, target: Target, base: i32, size: [i32; 2], surface: u32) {
         glBindFramebuffer(FRAMEBUFFER, surface);
         glViewport(0, 0, size[0], size[1]);
-        let [_, r, g, b] = (base as u32).to_be_bytes().map(|v| v as f32 / 255.0);
-        glClearColor(r, g, b, 1.0);
-        glClear(COLOR_BIT);
-        // ışık yüzeyi ters durur (çarpılırken düzelir); ekranda y aşağı doğru artar
+        // birleştirme yapılmayan karede her şey doğrudan ekrana gider
+        let mine = |s: &State| s.target == target || !self.composed && s.target != Target::Light;
+        if target != Target::Screen {
+            let [_, r, g, b] = (base as u32).to_be_bytes().map(|v| v as f32 / 255.0);
+            glClearColor(r, g, b, if target == Target::Mirror { 0.0 } else { 1.0 });
+            glClear(COLOR_BIT);
+        }
+        // ekranda y aşağı doğru artar
         let (sx, sy) = (2.0 / self.width as f32, -2.0 / self.height as f32);
-        for p in &self.programs {
+        for p in self.programs.iter().chain(self.relief.iter().flatten()) {
             glUseProgram(p.id);
             glUniform4f(p.screen, sx, sy, -1.0, 1.0);
             for (&place, (_, start, size, count)) in p.nature.iter().zip(NATURE_FIELDS) {
@@ -1128,39 +1628,48 @@ impl Renderer {
         for b in &self.batches {
             let start = first;
             first += b.indices.len();
-            if b.state.light != light {
+            if !mine(&b.state) {
+                continue;
+            }
+            let s = b.state;
+            if last.is_none_or(|l| l.clip != s.clip) {
+                match s.clip {
+                    Some(c) if target != Target::Light => {
+                        let k = size[0] as f32 / self.width as f32;
+                        let [x, y, w, h] = c.map(|v| (v as f32 * k) as i32);
+                        glEnable(SCISSOR_TEST);
+                        glScissor(x, y, w.max(0), h.max(0));
+                    }
+                    _ => glDisable(SCISSOR_TEST),
+                }
+            }
+            if s.kind == Kind::Swarm {
+                self.fly(&self.swarms[s.swarm - 1]);
+                (last, section) = (Some(State { texture: 0, relief: 0, ..s }), usize::MAX);
                 continue;
             }
             if b.section != section {
                 section = b.section;
                 self.layout(section);
             }
-            let s = b.state;
-            if last.is_none_or(|l| l.kind != s.kind) {
-                glUseProgram(self.programs[s.kind as usize].id);
+            let raised = |s: State| s.relief != 0 && s.kind != Kind::Glow && self.relief.get(s.kind as usize).is_some_and(|p| p.is_some());
+            if last.is_none_or(|l| l.kind != s.kind || raised(l) != raised(s)) {
+                let p = match self.relief.get(s.kind as usize) {
+                    Some(Some(p)) if raised(s) => p,
+                    _ => &self.programs[s.kind as usize],
+                };
+                glUseProgram(p.id);
             }
-            if s.texture != 0 && last.is_none_or(|l| l.texture != s.texture || l.smooth != s.smooth)
-            {
+            if s.texture != 0 && last.is_none_or(|l| l.texture != s.texture || l.smooth != s.smooth) {
                 glBindTexture(TEXTURE_2D, s.texture);
                 let filter = if s.smooth { LINEAR } else { NEAREST };
                 glTexParameteri(TEXTURE_2D, MIN_FILTER, filter);
                 glTexParameteri(TEXTURE_2D, MAG_FILTER, filter);
             }
-            if last.is_none_or(|l| l.multiply != s.multiply) {
-                if s.multiply {
-                    glBlendFunc(ZERO, SRC_COLOR);
-                } else {
-                    glBlendFunc(ONE, ONE_MINUS_SRC_ALPHA);
-                }
-            }
-            if last.is_none_or(|l| l.clip != s.clip) {
-                match s.clip {
-                    Some([x, y, w, h]) if !light => {
-                        glEnable(SCISSOR_TEST);
-                        glScissor(x, y, w.max(0), h.max(0));
-                    }
-                    _ => glDisable(SCISSOR_TEST),
-                }
+            if s.relief != 0 && last.is_none_or(|l| l.relief != s.relief) {
+                glActiveTexture(TEXTURE_0 + 3);
+                glBindTexture(TEXTURE_2D, s.relief);
+                glActiveTexture(TEXTURE_0);
             }
             last = Some(s);
             glDrawElements(
@@ -1171,6 +1680,22 @@ impl Renderer {
             );
         }
         glDisable(SCISSOR_TEST);
+    }
+
+    /// Sürüyü çizer: köşeler ekran kartında durur, her karede yalnız 24 sayı gider
+    unsafe fn fly(&self, v: &[f32; SWARM_SIZE]) {
+        let p = &self.programs[Kind::Swarm as usize];
+        glUseProgram(p.id);
+        glUniform4fv(self.swarm_places[0], 6, v.as_ptr());
+        let mode = v[23] as i32;
+        glUniform4f(self.swarm_places[1], (mode & 1) as f32, (mode >> 1 & 1) as f32, 0.0, 0.0);
+        glBindBuffer(ARRAY_BUFFER, self.swarm_grains[0]);
+        glBindBuffer(INDEX_BUFFER, self.swarm_grains[1]);
+        self.layout(0);
+        let count = (v[19].clamp(0.0, 1.0) * SWARM_LIMIT as f32).ceil() as i32;
+        glDrawElements(TRIANGLES, count * 6, UNSIGNED_SHORT, std::ptr::null());
+        glBindBuffer(ARRAY_BUFFER, self.vertex_buffer);
+        glBindBuffer(INDEX_BUFFER, self.index_buffer);
     }
 
     unsafe fn layout(&self, section: usize) {

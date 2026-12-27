@@ -1614,7 +1614,9 @@
        "a tall wide cliff of layered mossy grey rock with a broad dry channel in the middle where a waterfall will run, three rock steps inside the channel, ferns and hanging roots on both sides, a half-circle of wet boulders at the bottom, NO water drawn anywhere, the channel is plain dark wet stone",
        620
       ]
-     ]
+     ],
+     "trim": 425,
+     "weeds": true
     },
     {
      "name": "Map_Camp",
@@ -1841,7 +1843,8 @@
        "a deer skeleton on burnt ground",
        96
       ]
-     ]
+     ],
+     "weeds": true
     },
     {
      "name": "Map_Desert",
@@ -2002,7 +2005,8 @@
        "a huge ancient tree with hollow trunk and faint teal light inside",
        470
       ]
-     ]
+     ],
+     "weeds": true
     },
     {
      "name": "Map_Plants",

@@ -5,7 +5,10 @@
 mod graphics;
 #[path = "Outline.rs"]
 mod outline;
+#[path = "Relief.rs"]
+mod relief;
 #[path = "Renderer.rs"]
 mod renderer;
 
+pub use relief::{relief, Piece};
 pub use renderer::{Counters, Renderer};
