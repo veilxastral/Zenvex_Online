@@ -118,6 +118,8 @@ object HudLayout {
 }
 
 /** kamp ateşinin yeri (World.rs CAMP) */
+/** kenarı doğal engelle kapalı, elle tasarlanmış bölgeler (Region.rs) */
+private val ROOTED = setOf(0)
 private const val STAGE_X = 180f * 64f
 private const val STAGE_Y = 300f * 64f
 
@@ -198,7 +200,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         blazeIndex = staticNames.indexOf("blaze")
         staticBroad = BooleanArray(n.length()) { i -> val s = staticNames[i]; s.startsWith("oak") || s.startsWith("birch") }
         staticGlow = BooleanArray(n.length()) { atlas.glows("s/" + staticNames[it]) }
-        val flat = setOf("helipad", "toxic_puddle", "front_crater", "front_trench", "d_front_0", "d_front_6", "d_home_0", "d_forest_0", "train_target", "portal", "waterfall")
+        val flat = setOf("helipad", "toxic_puddle", "front_crater", "front_trench", "d_front_0", "d_front_6", "d_home_0", "d_forest_0", "train_target", "portal", "waterfall", "bridge_across", "bridge_along")
         staticFlat = BooleanArray(n.length()) { staticNames[it] in flat }
         val z = w.getJSONArray("zombies")
         zombieName = Array(z.length()) { z.getJSONArray(it).getString(0) }
@@ -710,6 +712,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (opening.value != act) post { opening.value = act }
             scale = sh / (visibleM * 62.5f)
             viewW = sw / scale; viewH = sh / scale
+            // kenarı sık ormanla kapalı bölgede kamera içeride kalır: dışarısı hiç görünmez
+            if (!stage) areas.getOrNull(groundArea)?.takeIf { groundArea in ROOTED }?.rects?.firstOrNull()?.let { r ->
+                val x0 = r[0] + 64f + viewW / 2; val x1 = r[2] - 64f - viewW / 2; val y0 = r[1] + viewH / 2; val y1 = r[3] - 300f - viewH / 2
+                if (camX >= r[0] && camX <= r[2] && camY >= r[1] && camY <= r[3]) { camX = camX.coerceIn(x0, max(x0, x1)); camY = camY.coerceIn(y0, max(y0, y1)) }
+            }
             viewArr[0] = camX - viewW / 2; viewArr[1] = camY - viewH / 2
             viewArr[2] = viewW; viewArr[3] = viewH; viewArr[4] = s.vegetationDensity
             drawN = Native.drawList(h, viewArr, drawBuf)
@@ -1900,6 +1907,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private fun drawNpc6(c: Painter, ch: Int, x: Float, y: Float, sx: Float, sy: Float, dir: Int, t: Float, size: Float = 1f, walking: Boolean = false): Boolean {
         val name = npc6Names.getOrNull(ch - 4) ?: return false
         val key = "npc/$name"
+        // Aldric yalnız kamptadır; bölgelerde onun yerine Kök Kapısı durur
+        val gate = ch == 11 && !cinema.on && hypot(x - STAGE_X, y - 300f * 64f) > 700f
         // V13 Gezgin Tüccar Marco: 5 yönlü bekleme animasyonu (batı yanı doğunun aynası)
         val marco = if (ch == 5) {
             val f = frameOf(atlas.anims("n/marco", atlas.zombieAnims), "idle", t + ch * 0.37f)
@@ -1907,7 +1916,15 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             atlas["n/marco/idle_${d5}_$f"]?.let { it to fl }
         } else null
         val w: Float; val top: Float
-        if (marco != null) {
+        if (gate) {
+            val sp = atlas["s/portal"] ?: return false
+            w = sp.w * sp.k * scale; top = sy - w * 0.95f
+            atlas.draw(c, sp, sx, sy + 26f * scale, scale, pixelPaint)
+            val beat = 0.62f + 0.10f * sin(time * 1.7f)
+            c.effect(sx, sy + 4f * scale - w * 0.52f, w * 0.40f, w * 0.60f, 0.77f, 0, beat, 0f, 0xF02FD8B8.toInt(), 0xFFD8FFF2.toInt())
+            c.effect(sx, sy - 2f * scale, w * 0.62f, w * 0.30f, 0.4f, 3, (time * 0.35f) % 1f, 0f, 0xA02FD8B8.toInt(), 0xC0B8FFE8.toInt())
+            lightSources += floatArrayOf(x, y - 60f, 380f, 1f)
+        } else if (marco != null) {
             val (msp, fl) = marco
             val k = msp.k * scale
             w = msp.w * k; top = sy - msp.ay * k
@@ -1951,7 +1968,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val d = kotlin.math.hypot(px - x, py - y)
         if (ch >= 5 && d < 170f && d < nearNpcD) { nearNpc = ch; nearNpcD = d }
         if (ch >= 5) npcBoxes += floatArrayOf(ch.toFloat(), sx - w * 0.4f, top, sx + w * 0.4f, sy, d)
-        npc6Plate.getOrNull(ch - 4)?.let { (n, sub) -> plates += Plate(sx, top - 4 * density, n, 0xFFFFD34A.toInt(), -1f, false, sub) }
+        (if (gate) "Kök Kapısı" to "Işınlanma" else npc6Plate.getOrNull(ch - 4))?.let { (n, sub) -> plates += Plate(sx, top - 4 * density, n, 0xFFFFD34A.toInt(), -1f, false, sub) }
         questMarks[ch]?.let { m ->
             // başın üstünde zıplayan görev işareti
             val by = top - 34 * density + sin(time * 4f) * 4 * density
@@ -2683,7 +2700,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** Bölgenin dışı bulutla kaplı; içeride kenardan içeri doğru seyrelir. Komşu bölge görünmez. */
     private fun drawBorderClouds(c: Painter) {
         val ai = groundArea
-        if (ai < 0 || ai >= areas.size) return
+        if (ai < 0 || ai >= areas.size || ai in ROOTED) return
         val rs = areas[ai].rects
         if (rs.isEmpty()) return
         val ax0 = rs.minOf { it[0] }; val ay0 = rs.minOf { it[1] }; val ax1 = rs.maxOf { it[2] }; val ay1 = rs.maxOf { it[3] }

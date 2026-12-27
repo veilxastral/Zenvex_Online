@@ -2,6 +2,7 @@
 """Telefona inen APK'yı emülatörde dışarıdan oynatır, ekran görüntülerini ve sorunları toplar (GitHub Actions).
 
   python3 Tools/Emulator.py play <apk> [abi]          ilk açılıştan oyuna, arka plan, kapatıp açma, gidiş geliş
+  python3 Tools/Emulator.py opening <apk>             ilk açılış baştan sona: stüdyo kartı, yangın gecesi, Kök Kapısı, ad
   python3 Tools/Emulator.py tour <apk>                lobi ve oyun içindeki bütün pencereler, dünyada dövüş
   python3 Tools/Emulator.py maps <apk>                bütün bölgelerin süsleri ve büyük şelale
   python3 Tools/Emulator.py nature <apk>              emülatörün saatini değiştirip dört mevsimi, geceyi, havayı ve gölü görüntüler
@@ -196,7 +197,10 @@ class Oyun:
     def renk(self, x, y): return self.bak()(x, y)
 
     # aydınlık OYNA düğmesi (pencere açıkken karanlık), oyundaki can çubuğu
-    def lobide(self): return (lambda r, g, b: g > 95 and g > r + 15 and g > b + 40)(*self.renk(*self.OYNA))
+    def lobide(self):
+        r = self.bak(); L = [r(x, y) for x in (0.70, 0.73, 0.93, 0.95) for y in (0.82, 0.835, 0.85)]
+        # 0.8.31 ve öncesinin düz yeşil düğmesi ya da yeni pas çerçeveli düğme
+        return any(sum(all(abs(a - b) < 26 for a, b in zip(p, renk)) for p in L) >= 9 for renk in ((114, 142, 65), (93, 97, 65)))
     def oyunda(self): return (lambda r, g, b: r > 150 and g < 120 and b < 120)(*self.renk(*self.CAN))
 
     def bekle(self, ad, uygun, sure=150, bas=None):
@@ -862,7 +866,7 @@ def story(apk, son=False):
 
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "tour", "nature", "maps", "story", "story_end", "deep", "long", "update", "publish"):
+    if is_ not in ("play", "opening", "tour", "nature", "maps", "story", "story_end", "deep", "long", "update", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))

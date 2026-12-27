@@ -371,15 +371,13 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_lake<'l>(
 ) -> jint {
     call(env, |env| {
         let Some(g) = game(h) else { return 0 };
-        let Some(lake) = zenvex_core::world::LAKES.get(index as usize) else {
+        let Some(b) = zenvex_core::world::World::water_box(index as usize) else {
             return 0;
         };
         let (w, hh) = (w.max(1) as usize, hh.max(1) as usize);
-        let mut map = vec![0u8; w * hh];
+        let mut map = vec![0i32; w * hh];
         g.world.depth_map(index as usize, w, hh, &mut map);
-        let map: Vec<i32> = map.iter().map(|&v| ((v as u32) << 24) as i32).collect();
         let _ = depth.set_region(env, 0, &map);
-        let b = lake.bounds();
         let _ = bounds.set_region(env, 0, &[b.0, b.1, b.2, b.3]);
         1
     })

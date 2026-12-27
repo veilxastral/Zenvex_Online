@@ -153,6 +153,8 @@ pub const STATIC_NAMES: &[&str] = &[
     "wreck2", "radar_dish", "cone_pile", "frozen_boat", "toxic_puddle", "reeds0", "reeds1", "tent_tarp",
     // canlı alev: çizimi yoktur, gölgelendiriciyle yanar (phase = eni)
     "blaze",
+    // köprüler (geçişi bölgenin çizelgesindedir)
+    "bridge_across", "bridge_along",
 ];
 pub fn sprite(name: &str) -> u16 {
     STATIC_NAMES.iter().position(|n| *n == name).unwrap_or(0) as u16
@@ -247,20 +249,20 @@ impl Landmark {
 }
 
 pub const LANDMARKS: &[Landmark] = &[
-    // kamptan uzakta, patikaların üstünde (doktor batıda, eğitmen doğuda, tamirci kuzeyde)
-    Landmark { id: "clinic", name: "Sahra Hastanesi", tx: 118.0, ty: 289.0, r: 5.0, safe: true },
-    Landmark { id: "kennel", name: "Köpek Barınağı", tx: 245.0, ty: 313.0, r: 5.0, safe: true },
-    Landmark { id: "gas", name: "Benzin İstasyonu", tx: 192.0, ty: 205.0, r: 6.0, safe: true },
-    Landmark { id: "falls", name: "Büyük Şelale", tx: 220.0, ty: 273.5, r: 3.0, safe: false },
-    Landmark { id: "lake", name: "Ayna Gölü", tx: 223.0, ty: 286.0, r: 3.0, safe: false },
-    Landmark { id: "tree", name: "Gizemli Ağaç", tx: 232.0, ty: 262.0, r: 3.0, safe: false },
-    Landmark { id: "spring", name: "Zehirli Kaynak", tx: 96.0, ty: 312.0, r: 7.0, safe: false },
+    // Başlangıç Ormanı: kampın çevresindeki halka yolun üstünde (yerleşimi Region.rs)
+    Landmark { id: "clinic", name: "Sahra Hastanesi", tx: 125.0, ty: 280.0, r: 5.0, safe: true },
+    Landmark { id: "kennel", name: "Köpek Barınağı", tx: 238.0, ty: 286.0, r: 5.0, safe: true },
+    Landmark { id: "gas", name: "Benzin İstasyonu", tx: 184.0, ty: 203.0, r: 6.0, safe: true },
+    Landmark { id: "falls", name: "Büyük Şelale", tx: 219.4, ty: 236.0, r: 3.0, safe: false },
+    Landmark { id: "lake", name: "Ayna Gölü", tx: 222.3, ty: 247.0, r: 3.0, safe: false },
+    Landmark { id: "tree", name: "Gizemli Ağaç", tx: 161.0, ty: 243.0, r: 3.0, safe: false },
+    Landmark { id: "spring", name: "Zehirli Kaynak", tx: 119.0, ty: 314.0, r: 7.0, safe: false },
     // V15: şehir görevinin hedefi (eski arenanın girişi; artık karakol değil)
     // 10. seviyenin ilk şehir görevi: banliyödeki kavşak (arena 20-30. seviye merkezde kalıyordu, yeni gelen orada ölüyordu)
     Landmark { id: "suburb_post", name: "Banliyö Kavşağı", tx: 213.5, ty: 97.5, r: 4.0, safe: false },
     Landmark { id: "arena_post", name: "Eski Arena", tx: 238.0, ty: 52.0, r: 4.0, safe: false },
     // hikâyenin yerleri ve patronların uyandığı açıklıklar
-    Landmark { id: "hollow", name: "Suskun Açıklık", tx: 262.0, ty: 246.0, r: 5.0, safe: false },
+    Landmark { id: "hollow", name: "Suskun Açıklık", tx: 123.0, ty: 219.0, r: 5.0, safe: false },
     Landmark { id: "archive", name: "Devlet Arşivi", tx: 229.5, ty: 113.5, r: 5.0, safe: false },
     Landmark { id: "square", name: "Siren Meydanı", tx: 200.0, ty: 112.0, r: 5.0, safe: false },
     Landmark { id: "kiln", name: "Kor Ocağı", tx: 486.0, ty: 216.0, r: 5.0, safe: false },
@@ -390,7 +392,7 @@ pub const SAFE_X1: usize = 200;
 pub const SAFE_Y0: usize = 118;
 pub const SAFE_Y1: usize = 146;
 pub const CAMP: (f32, f32) = (180.0 * TILE, 300.0 * TILE);
-pub const CAMP_R: f32 = 11.0 * TILE;
+pub const CAMP_R: f32 = 12.5 * TILE;
 /// eski Titan arenası (V15: şehir karesinin kuzeydoğu köşesi)
 pub const BOSS: (f32, f32) = (253.0 * TILE, 24.0 * TILE);
 
@@ -582,14 +584,7 @@ pub fn zone_at_tile(tx: usize, ty: usize) -> Zone {
     if d < CAMP_R {
         return Zone::Camp;
     }
-    if tx < 100 && ty > 250 {
-        return Zone::Swamp;
-    }
-    if d < 55.0 * TILE {
-        Zone::Forest
-    } else {
-        Zone::DeepForest
-    }
+    crate::region::zone(x / TILE, y / TILE)
 }
 
 pub struct World {
@@ -629,7 +624,7 @@ const fn lake(name: &'static str, x: f32, y: f32, rx: f32, ry: f32) -> Lake {
 }
 /// Her bölgenin bir suyu vardır (sıra areas::AREAS ile aynı)
 pub const LAKES: &[Lake] = &[
-    Lake { name: "Ayna Gölü", x: 223.0, y: 286.0, rx: 15.0, ry: 9.0, isle: (227.0, 283.0, 2.6) },
+    Lake { name: "Ayna Gölü", x: 222.3, y: 246.0, rx: 17.0, ry: 10.0, isle: (227.5, 243.5, 2.6) },
     lake("Park Göleti", 231.0, 137.0, 9.0, 5.0),
     lake("Kül Gölü", 431.0, 230.0, 11.0, 7.0),
     lake("Vaha", 292.0, 523.0, 10.0, 6.5),
@@ -657,6 +652,11 @@ pub const GRID_N: usize = (MAP_PX / GRID_CELL) as usize + 1;
 impl World {
     /// Suyun derinliği (piksel): artı içeride kıyıya uzaklık, eksi karada suya uzaklık; gölden uzakta büyük eksi
     pub fn water(&self, x: f32, y: f32) -> f32 {
+        self.pool(x, y).max(crate::region::stream(self.seed, x, y).0)
+    }
+
+    /// Yalnız göllerin derinliği
+    fn pool(&self, x: f32, y: f32) -> f32 {
         let mut depth = -1.0e6f32;
         for l in LAKES {
             let (x0, y0, x1, y1) = l.bounds();
@@ -680,15 +680,28 @@ impl World {
         LAKES.iter().any(|l| {
             let b = l.bounds();
             x1 > b.0 && y1 > b.1 && x0 < b.2 && y0 < b.3
-        })
+        }) || crate::region::WATERS.iter().any(|b| x1 > b.0 * TILE && y1 > b.1 * TILE && x0 < b.2 * TILE && y0 < b.3 * TILE)
     }
 
-    /// Gölün derinlik resmi (w × h, 0-255 = 0-170 piksel): su gölgelendiricisi kıyı köpüğünü ve sığlığı buradan okur
-    pub fn depth_map(&self, lake: usize, w: usize, h: usize, out: &mut [u8]) {
-        let (x0, y0, x1, y1) = LAKES[lake.min(LAKES.len() - 1)].bounds();
+    /// Suyun çizildiği kutu: önce göller, sonra akarsu parçaları (piksel)
+    pub fn water_box(i: usize) -> Option<(f32, f32, f32, f32)> {
+        LAKES.get(i).map(|l| l.bounds()).or_else(|| crate::region::WATERS.get(i - LAKES.len()).map(|b| (b.0 * TILE, b.1 * TILE, b.2 * TILE, b.3 * TILE)))
+    }
+
+    /// Suyun resmi (w × h): kırmızı derinlik (0-255 = 0-170 piksel), yeşil ile mavi akıntının yönü (128 durgun).
+    /// Su gölgelendiricisi kıyı köpüğünü, sığlığı ve nehrin akışını buradan okur
+    pub fn depth_map(&self, i: usize, w: usize, h: usize, out: &mut [i32]) {
+        let Some((x0, y0, x1, y1)) = Self::water_box(i) else { return };
         for (i, o) in out.iter_mut().take(w * h).enumerate() {
             let (u, v) = (((i % w) as f32 + 0.5) / w as f32, ((i / w) as f32 + 0.5) / h as f32);
-            *o = (self.water(x0 + (x1 - x0) * u, y0 + (y1 - y0) * v) * 1.5).clamp(0.0, 255.0) as u8;
+            let (x, y) = (x0 + (x1 - x0) * u, y0 + (y1 - y0) * v);
+            let (depth, dx, dy) = crate::region::stream(self.seed, x, y);
+            let pool = self.pool(x, y);
+            // akıntı gölün içinde yavaş yavaş durulur
+            let run = (1.0 - pool / 160.0).clamp(0.0, 1.0) * ((depth + 60.0) / 60.0).clamp(0.0, 1.0);
+            let part = |d: f32| (128.0 + d * run * 120.0) as u32;
+            let deep = (depth.max(pool) * 1.5).clamp(0.0, 255.0) as u32;
+            *o = (0xFF00_0000 | (deep << 16) | (part(dx) << 8) | part(dy)) as i32;
         }
     }
 
@@ -707,7 +720,7 @@ impl World {
     pub fn falls(&self) -> (f32, f32) {
         let l = &LAKES[0];
         let (x, mut y) = ((l.x - 3.0) * TILE, l.y * TILE);
-        while self.water(x, y) > 0.0 {
+        while self.pool(x, y) > 0.0 {
             y -= 8.0;
         }
         (x, y)
@@ -766,8 +779,8 @@ impl World {
             // kuzey kıyısında büyük şelale; arkasında suyun geldiği sırtı örten çamlar
             let (fx, fy) = self.falls();
             let (foot, deep) = (fy + 44.0, 3.4 * TILE);
-            self.statics.retain(|s| (s.x - fx).abs() > 7.2 * TILE || s.y < foot - 11.0 * TILE || s.y > foot + 1.2 * TILE);
-            for (k, dx) in [-5.4f32, -4.0, -2.6, -1.2, 0.4, 2.0, 3.6, 5.0].iter().enumerate() {
+            self.statics.retain(|s| (s.x - fx).abs() > 7.2 * TILE || s.y < foot - 8.4 * TILE || s.y > foot + 1.2 * TILE);
+            for (k, dx) in [-5.6f32, -4.6, -3.6, 3.4, 4.4, 5.4].iter().enumerate() {
                 let y = foot - 2.0 * deep - (0.5 + (k * 5 % 3) as f32 * 0.55) * TILE;
                 self.push(["pine2", "pine0", "pine1"][k % 3], Kind::Tree, fx + dx * TILE, y, Shape::Circle(0.28 * TILE), TREE_HP, k as f32 * 0.7);
             }
@@ -779,16 +792,16 @@ impl World {
 
     /// Derine giren daireyi kıyıya iter (donmuş gölde serbest)
     fn resolve_water(&self, x: &mut f32, y: &mut f32) -> bool {
-        if self.frozen {
-            return false;
-        }
-        let deep = self.water(*x, *y) - WADE;
+        // köprünün üstünde su engel değildir; yanından suya inilmez
+        let wet = |x: f32, y: f32| if self.frozen { -1.0e6 } else { (self.water(x, y) - WADE).min(crate::region::bridge(x, y) + 12.0) };
+        let shut = |x: f32, y: f32| wet(x, y).max(crate::region::rim(self.seed, x, y));
+        let deep = shut(*x, *y);
         if deep <= 0.0 {
             return false;
         }
         let e = 12.0;
-        let gx = self.water(*x + e, *y) - self.water(*x - e, *y);
-        let gy = self.water(*x, *y + e) - self.water(*x, *y - e);
+        let gx = shut(*x + e, *y) - shut(*x - e, *y);
+        let gy = shut(*x, *y + e) - shut(*x, *y - e);
         let g = gx.hyp(gy).max(0.01);
         *x -= gx / g * deep;
         *y -= gy / g * deep;
@@ -834,7 +847,7 @@ impl World {
         let hp = if matches!(kind, Kind::Tree | Kind::Rock) { TREE_HP } else { hp };
         let sort_off = match shape {
             // zemine yatık yapılar (helikopter pisti) her şeyin altında çizilir
-            _ if name == "helipad" => -1.0e7,
+            _ if name == "helipad" || name.starts_with("bridge_") => -1.0e7,
             Shape::Rect(_, hh) if kind == Kind::Building => hh,
             _ => 0.0,
         };
@@ -903,29 +916,8 @@ impl World {
                             ground::GRASS
                         }
                     }
-                    Zone::Swamp => {
-                        let m = fbm(seed ^ 0x5A, fx / 9.0, fy / 9.0);
-                        if m > 0.58 {
-                            ground::MUD
-                        } else if m > 0.45 {
-                            ground::DARK_GRASS
-                        } else {
-                            ground::GRASS
-                        }
-                    }
-                    Zone::Forest | Zone::DeepForest => {
-                        let d1 = fbm(seed ^ 0xD1, fx / 16.0, fy / 16.0);
-                        let d2 = fbm(seed ^ 0xDA, fx / 11.0, fy / 11.0);
-                        if d1 > 0.74 {
-                            ground::DIRT
-                        } else if d2 > 0.66 {
-                            ground::DARK_GRASS
-                        } else if d2 < 0.28 {
-                            ground::DRY_GRASS
-                        } else {
-                            ground::GRASS
-                        }
-                    }
+                    // Başlangıç Ormanı'nın zeminini region::place boyar
+                    Zone::Swamp | Zone::Forest | Zone::DeepForest => ground::GRASS,
                     Zone::Outpost => {
                         let near = LANDMARKS.iter().filter(|l| l.safe).map(|l| (fx - l.tx).hyp(fy - l.ty)).fold(99.0f32, f32::min);
                         if near < 3.0 { ground::GRAVEL } else { ground::DIRT }
@@ -1034,7 +1026,6 @@ impl World {
                 w.ground[ty * n + tx] = g;
             }
         }
-        // kamp → kapı patikası ve orman patikaları
         let carve = |w: &mut World,
                      x0: f32,
                      y0: f32,
@@ -1062,32 +1053,6 @@ impl World {
                 }
             }
         };
-        // V15: kamptan eski şehir kapısına giden patika kalktı (bölgeler ayrı; şehre büyücü götürür). Rastgele sayı
-        // dizisi değişmesin diye patikanın zarları yine atılır.
-        for _ in 0..=((139.0f32 * 1.5) as i32) {
-            rng.range(-0.3, 0.3);
-        }
-        carve(&mut w, 173.0, 300.0, 90.0, 290.0, 1, ground::DIRT, &mut rng);
-        carve(
-            &mut w,
-            187.0,
-            300.0,
-            290.0,
-            320.0,
-            1,
-            ground::DIRT,
-            &mut rng,
-        );
-        carve(
-            &mut w,
-            180.0,
-            309.0,
-            200.0,
-            350.0,
-            0,
-            ground::DIRT,
-            &mut rng,
-        );
         carve(
             &mut w,
             180.0,
@@ -1100,7 +1065,8 @@ impl World {
         );
 
         w.place_city(&mut rng);
-        w.place_forest(&mut rng);
+        w.place_camp();
+        w.place_gardens(&mut rng);
         w.place_regions(&mut rng);
         // V15: buradan önceki nesneler eski dünyanın içeriği (Cephe karesine düşenler kırpılır)
         let old_content = w.statics.len();
@@ -1116,6 +1082,10 @@ impl World {
         w.strip_borders();
         w.regionize_ground();
         w.place_region_art();
+        // Siren Meydanı açık bir meydandır
+        let (sx, sy) = landmark("square").pos();
+        w.statics.retain(|s| (s.x - sx).hyp(s.y - sy) > 8.5 * TILE);
+        crate::region::place(&mut w);
         // SUV oyundan kaldırıldı: doğduğu yerlerde iki kişilik araba durur (indeks 3 yalnız yer tutucu)
         for v in w.vehicle_spawns.iter_mut() {
             if v.0 == 3 {
@@ -1626,74 +1596,8 @@ impl World {
         }
     }
 
-    /// Karakollar ve görev yerleri: sahra hastanesi, köpek barınağı, benzin istasyonu, gizemli ağaç, zehirli kaynak.
-    fn place_landmarks(&mut self) {
-        let t = TILE;
-        let at = |id: &str, ox: f32, oy: f32| {
-            let (x, y) = landmark(id).pos();
-            (x + ox * t, y + oy * t)
-        };
-        // sahra hastanesi: sağlık istasyonu, çadırlar, kum torbaları
-        let (x, y) = at("clinic", 0.0, -1.2);
-        self.push("med_station", Kind::Prop, x, y, Shape::Rect(0.4 * t, 0.25 * t), 0.0, 0.0);
-        for (ox, oy) in [(-3.2, -1.5), (3.2, -1.5)] {
-            let (x, y) = at("clinic", ox, oy);
-            self.push("med_tent", Kind::Prop, x, y, Shape::Rect(1.1 * t, 1.1 * t), 0.0, 0.0);
-        }
-        for ox in [-2.0, 2.0] {
-            let (x, y) = at("clinic", ox, 3.4);
-            self.push("sandbags", Kind::Prop, x, y, Shape::Rect(0.9 * t, 0.3 * t), 0.0, 0.0);
-        }
-        let (x, y) = at("clinic", 0.0, 1.8);
-        self.push("campfire", Kind::Fire, x, y, Shape::Circle(0.4 * t), 0.0, 0.0);
-        // köpek barınağı: kulübeler, çit
-        for (ox, oy) in [(-1.8, -1.0), (1.8, -1.0)] {
-            let (x, y) = at("kennel", ox, oy);
-            self.push("kennel", Kind::Prop, x, y, Shape::Rect(0.55 * t, 0.4 * t), 0.0, 0.0);
-        }
-        for ox in [-3.5, -1.2, 1.2, 3.5] {
-            let (x, y) = at("kennel", ox, -3.0);
-            self.push("fence", Kind::Prop, x, y, Shape::Rect(1.1 * t, 0.15 * t), 0.0, 0.0);
-        }
-        // benzin istasyonu: bina, pompalar, enkaz araçlar, barikat
-        let (x, y) = at("gas", 0.0, -2.6);
-        self.push("gas_station", Kind::Building, x, y, Shape::Rect(1.5 * t, 1.0 * t), 0.0, 0.0);
-        for ox in [-2.6, -0.9, 0.9, 2.6] {
-            let (x, y) = at("gas", ox, 1.0);
-            self.push("fuel_pump", Kind::Prop, x, y, Shape::Rect(0.3 * t, 0.3 * t), 0.0, 0.0);
-        }
-        for (ox, oy, w) in [(-4.6, 2.4, "wreck0"), (4.4, -0.4, "wreck1")] {
-            let (x, y) = at("gas", ox, oy);
-            self.push(w, Kind::Prop, x, y, Shape::Rect(0.9 * t, 2.0 * t), 0.0, 0.0);
-        }
-        for (ox, oy) in [(-3.0, 4.2), (3.0, 4.2)] {
-            let (x, y) = at("gas", ox, oy);
-            self.push("barricade", Kind::Prop, x, y, Shape::Rect(0.8 * t, 0.2 * t), 0.0, 0.0);
-        }
-        let (x, y) = at("gas", 3.4, 2.6);
-        self.push("charger", Kind::Prop, x, y, Shape::Rect(0.35 * t, 0.25 * t), 0.0, 0.0);
-        let (x, y) = at("gas", 1.5, 3.2);
-        self.vehicle_spawns.push((1, x, y, 0.0));
-        // gizemli ağaç: güz meşesi + mantar halkası
-        let (x, y) = at("tree", 0.0, 0.0);
-        self.push("mystery_tree", Kind::Deco, x, y, Shape::Circle(0.5 * t), 0.0, 0.0);
-        for k in 0..8 {
-            let a = k as f32 * std::f32::consts::TAU / 8.0;
-            self.push(["mushrooms0", "mushrooms1"][k % 2], Kind::Deco, x + a.cos() * 1.9 * t, y + a.sin() * 1.2 * t + 0.4 * t, Shape::None, 0.0, 0.0);
-        }
-        // zehirli kaynak: zehir varilleri ve sazlar
-        for (ox, oy) in [(-1.5, -0.8), (1.2, 0.6), (0.0, 2.0)] {
-            let (x, y) = at("spring", ox, oy);
-            self.push("barrel_tox", Kind::Prop, x, y, Shape::Circle(0.35 * t), 0.0, 0.0);
-        }
-        for k in 0..6 {
-            let a = k as f32 * 1.1;
-            let (x, y) = at("spring", a.cos() * 3.5, a.sin() * 2.6);
-            self.push("reeds", Kind::Deco, x, y, Shape::None, 0.0, 0.0);
-        }
-    }
-
-    fn place_forest(&mut self, rng: &mut Rng) {
+    /// Kamp: ateş, tezgâh, iş tezgâhı, çadırlar
+    fn place_camp(&mut self) {
         let t = TILE;
         // kamp
         let (cx, cy) = CAMP;
@@ -1747,201 +1651,10 @@ impl World {
             0.0,
             0.0,
         );
-        // V20: kamptaki iki süs sandığı kalktı (üsse kurulan sandıklarla karışıyordu); nesne sırası değişmesin diye
-        // yerlerinde ot tutamı (çok oyunculu oyunda nesneler sıra numarasıyla eşleşir)
-        for (ox, oy) in [(-2.0, -6.0), (2.5, -6.0)] {
-            self.push(
-                "grass2",
-                Kind::Deco,
-                cx + ox * t,
-                cy + oy * t,
-                Shape::None,
-                0.0,
-                0.0,
-            );
-        }
-        self.place_landmarks();
+    }
 
-        // orman: jitter'lı ızgara
-        // (V11: döngüler ana dünyanın boyunda kalır; rastgele sayı dizisi ve yerleşim V10 ile aynı)
-        let cell = 2.6 * t;
-        let n = (WORLD_PX / cell) as i32;
-        for gy in 0..n {
-            for gx in 0..n {
-                let x = (gx as f32 + rng.range(0.15, 0.85)) * cell;
-                let y = (gy as f32 + rng.range(0.15, 0.85)) * cell;
-                let tx = (x / t) as usize;
-                let ty = (y / t) as usize;
-                if tx >= WORLD_TILES || ty >= WORLD_TILES {
-                    continue;
-                }
-                let z = zone_at_tile(tx, ty);
-                let gmat = self.ground[ty * MAP_TILES + tx];
-                let path = matches!(gmat, ground::GRAVEL | ground::ASPHALT);
-                let border = tx < 3 || ty < 3 || tx > WORLD_TILES - 4 || ty > WORLD_TILES - 4;
-                if !(matches!(z, Zone::Forest | Zone::DeepForest | Zone::Swamp)
-                    || border && ty > WALL_Y)
-                {
-                    continue;
-                }
-                if LANDMARKS.iter().any(|l| !l.safe && l.id == "tree" && (x - l.tx * t).hyp(y - l.ty * t) < l.r * t) {
-                    continue;
-                }
-                let dens = fbm(self.seed ^ 0xF0, x / 900.0, y / 900.0);
-                let pine_zone = value_noise(self.seed ^ 0x91, x / 1300.0, y / 1300.0);
-                let p_tree = if border {
-                    0.95
-                } else if path || z == Zone::Camp {
-                    0.0
-                } else {
-                    let base = if z == Zone::DeepForest {
-                        0.55
-                    } else if z == Zone::Swamp {
-                        0.25
-                    } else {
-                        0.38
-                    };
-                    ((dens - 0.35) * 1.8 * base * 2.0).clamp(0.03, 0.75)
-                };
-                let r = rng.f32();
-                if r < p_tree {
-                    let name = if z == Zone::Swamp {
-                        if rng.chance(0.4) {
-                            ["dead0", "dead1"][rng.below(2) as usize]
-                        } else {
-                            ["birch0", "birch1", "oak2"][rng.below(3) as usize]
-                        }
-                    } else if rng.chance(0.04) {
-                        ["dead0", "dead1"][rng.below(2) as usize]
-                    } else if pine_zone > 0.55 {
-                        if rng.chance(0.8) {
-                            ["pine0", "pine1", "pine2"][rng.below(3) as usize]
-                        } else {
-                            ["oak0", "oak1"][rng.below(2) as usize]
-                        }
-                    } else if rng.chance(0.2) {
-                        ["birch0", "birch1"][rng.below(2) as usize]
-                    } else if rng.chance(0.06) {
-                        "oak1" // V21: eski gizemli ağaca benzeyen sonbahar meşesi kalktı (rastgele sırası korunur)
-                    } else {
-                        ["oak0", "oak1", "oak2"][rng.below(3) as usize]
-                    };
-                    let hp = if name.starts_with("pine") {
-                        55.0
-                    } else if name.starts_with("dead") {
-                        25.0
-                    } else {
-                        65.0
-                    };
-                    let rad = if name.starts_with("dead") {
-                        0.22
-                    } else if name.starts_with("birch") {
-                        0.2
-                    } else {
-                        0.3
-                    };
-                    self.push(
-                        name,
-                        Kind::Tree,
-                        x,
-                        y,
-                        Shape::Circle(rad * t),
-                        hp,
-                        rng.range(0.0, std::f32::consts::TAU),
-                    );
-                } else if !path && r < p_tree + 0.07 {
-                    let name = ["bush0", "bush1", "bush2", "bush3", "bush4"][rng.below(5) as usize];
-                    self.push(
-                        name,
-                        Kind::Bush,
-                        x,
-                        y,
-                        Shape::None,
-                        1.0,
-                        rng.range(0.0, std::f32::consts::TAU),
-                    );
-                } else if !path && r < p_tree + 0.085 {
-                    if rng.chance(0.4) {
-                        self.push(
-                            ["rock_big0", "rock_big1", "rock_big2"][rng.below(3) as usize],
-                            Kind::Rock,
-                            x,
-                            y,
-                            Shape::Circle(0.55 * t),
-                            60.0,
-                            0.0,
-                        );
-                    } else if rng.chance(0.3) {
-                        self.push(
-                            "log",
-                            Kind::Prop,
-                            x,
-                            y,
-                            Shape::Rect(1.0 * t, 0.25 * t),
-                            0.0,
-                            0.0,
-                        );
-                    } else {
-                        self.push(
-                            ["rock_small1", "rock_small2"][rng.below(2) as usize],
-                            Kind::Deco,
-                            x,
-                            y,
-                            Shape::None,
-                            0.0,
-                            0.0,
-                        );
-                    }
-                } else if !path && r < p_tree + 0.09 && z != Zone::Camp {
-                    self.push(
-                        "chest_wood",
-                        Kind::Crate,
-                        x,
-                        y,
-                        Shape::Circle(0.45 * t),
-                        30.0,
-                        0.0,
-                    );
-                }
-                // küçük dekor: ot, çiçek (gerçek ölçek, seyrek kümeler), mantar, kamış
-                if !path {
-                    let k = rng.below(4);
-                    for _ in 0..k {
-                        let dx = x + rng.range(-cell * 0.5, cell * 0.5);
-                        let dy = y + rng.range(-cell * 0.5, cell * 0.5);
-                        let rr = rng.f32();
-                        let name = if z == Zone::Swamp && rr < 0.3 {
-                            "reeds"
-                        } else if rr < 0.7 {
-                            ["grass0", "grass1", "grass2", "grass3"][rng.below(4) as usize]
-                        } else if rr < 0.8
-                            && value_noise(self.seed ^ 0xF1, dx / 600.0, dy / 600.0) > 0.6
-                        {
-                            [
-                                "flower_daisy",
-                                "flower_poppy",
-                                "flower_corn",
-                                "flower_butter",
-                                "flower_lavender",
-                            ][rng.below(5) as usize]
-                        } else if rr < 0.84 {
-                            ["mushrooms0", "mushrooms1"][rng.below(2) as usize]
-                        } else {
-                            continue;
-                        };
-                        self.push(
-                            name,
-                            Kind::Deco,
-                            dx,
-                            dy,
-                            Shape::None,
-                            0.0,
-                            rng.range(0.0, std::f32::consts::TAU),
-                        );
-                    }
-                }
-            }
-        }
+    fn place_gardens(&mut self, rng: &mut Rng) {
+        let t = TILE;
         // şehir bahçelerine ot
         for _ in 0..4000 {
             let x = rng.range(4.0, 356.0) * t;
@@ -2180,14 +1893,13 @@ impl World {
         }
     }
 
-    /// Kişisel üs: ortada ateş, çadır (yatak), tezgâh ve dönüş kapısı (büyücü yanında). V19: çevre duvarı, çit ve köşe
+    /// Kişisel üs: ortada ateş, çadır (yatak) ve tezgâh; Kök Kapısı Game.rs'de konur. V19: çevre duvarı, çit ve köşe
     /// kuleleri kalktı; üssün kenarı da diğer bölgeler gibi yalnız bulut denizidir.
     fn place_home(&mut self) {
         let t = TILE;
         let (x0, x1, y0, y1) = (HOME_X0 as f32, HOME_X1 as f32 + 1.0, HOME_Y0 as f32, HOME_Y1 as f32 + 1.0);
         self.clear_tiles(x0 - 3.0, y0 - 3.0, x1 + 3.0, y1 + 3.0);
         let (cx, cy) = ((x0 + x1) / 2.0, (y0 + y1) / 2.0);
-        self.push("portal", Kind::Prop, cx * t, (cy - 8.0) * t, Shape::Rect(1.0 * t, 0.4 * t), 0.0, 0.0);
         self.push("campfire", Kind::Fire, cx * t, (cy + 0.5) * t, Shape::Circle(0.5 * t), 0.0, 0.0);
         self.push("bed", Kind::Prop, (cx - 6.0) * t, (cy - 2.0) * t, Shape::Rect(1.0 * t, 0.5 * t), 0.0, 0.0);
         self.push("stove", Kind::Prop, (cx - 3.0) * t, (cy - 3.0) * t, Shape::Rect(0.5 * t, 0.35 * t), 0.0, 0.0);
@@ -2311,7 +2023,7 @@ impl World {
         let busy_base = |x: f32, y: f32| base_defs().iter().any(|b| (x / t - b.tx).abs() < BASE_HALF + 4.0 && (y / t - b.ty).abs() < BASE_HALF + 4.5);
         for (ai, a) in AREAS.iter().enumerate() {
             let id = a.id;
-            if ai == areas::PAST {
+            if ai == areas::PAST || ai == areas::FOREST {
                 continue;
             }
             let (hx, hy) = areas::hub(ai);
@@ -2411,7 +2123,7 @@ impl World {
         let t = TILE;
         let near_edge = |x: f32, y: f32| {
             let Some(a) = crate::areas::area_exact(x, y) else { return true };
-            crate::areas::AREAS[a].rects.iter().any(|&(x0, y0, x1, y1)| {
+            a != crate::areas::FOREST && crate::areas::AREAS[a].rects.iter().any(|&(x0, y0, x1, y1)| {
                 let (tx, ty) = (x / t, y / t);
                 tx >= x0 && tx < x1 && ty >= y0 && ty < y1 && (tx - x0).min(x1 - tx).min(ty - y0).min(y1 - ty) < 4.0
             })
@@ -2419,7 +2131,7 @@ impl World {
         // kenara 6 karodan yakın ağaç, çalı, kaya ve yapı da kalkar: sınır bulutunun içine taşıyorlardı
         let near_edge6 = |x: f32, y: f32| {
             let Some(a) = crate::areas::area_exact(x, y) else { return true };
-            crate::areas::AREAS[a].rects.iter().any(|&(x0, y0, x1, y1)| {
+            a != crate::areas::FOREST && crate::areas::AREAS[a].rects.iter().any(|&(x0, y0, x1, y1)| {
                 let (tx, ty) = (x / t, y / t);
                 tx >= x0 && tx < x1 && ty >= y0 && ty < y1 && (tx - x0).min(x1 - tx).min(ty - y0).min(y1 - ty) < 6.0
             })
@@ -2439,7 +2151,7 @@ impl World {
         for ty in 0..MAP_TILES {
             for tx in 0..MAP_TILES {
                 let (x, y) = ((tx as f32 + 0.5) * TILE, (ty as f32 + 0.5) * TILE);
-                let Some(a) = crate::areas::area_exact(x, y) else { continue };
+                let Some(a) = crate::areas::area_exact(x, y).filter(|&a| a != crate::areas::FOREST) else { continue };
                 let n = crate::rng::value_noise(self.seed ^ 0xA17, tx as f32 / 7.0, ty as f32 / 7.0);
                 let i = ty * MAP_TILES + tx;
                 if let Some(c) = self.ground.get_mut(i) {
@@ -3164,7 +2876,7 @@ pub mod areas {
     /// V15 kare bölgeler (karo): (x0, y0, kenar). Eski dünyanın içeriği bu karelerin içinde kalır; dışı boşluktur.
     /// Cephe Hattı eski doğu/güney şeridin yerine kuzeydoğuda tek bir karedir (üsler ızgarada, bkz. Bases.rs).
     pub const SQUARES: [(f32, f32, f32); 10] = [
-        (66.0, 152.0, 208.0),  // Başlangıç Ormanı (kamp güneyde)
+        crate::region::FOREST, // Başlangıç Ormanı (kamp güneyde)
         (130.0, 0.0, 152.0),   // Yıkık Şehir (güney kenarı şehir suru)
         (370.0, 60.0, 210.0),  // Yanık Orman
         (190.0, 380.0, 170.0), // Çöl Otoyolu
@@ -3185,7 +2897,7 @@ pub mod areas {
     pub const AREAS: &[Area] = &[
         Area { id: "forest", name: "Başlangıç Ormanı", rects: &[sq(0)], level: 1, rec: (1, 15), cost: 0,
             zones: &[Zone::Camp, Zone::Forest, Zone::DeepForest, Zone::Swamp],
-            desc: "Kamp, sahra hastanesi ve köpek barınağı burada. Kampın çevresi sakin; doğuya ve bataklığa gittikçe zombiler sertleşir." },
+            desc: "Kamp, sahra hastanesi ve köpek barınağı burada. Kampın çevresi sakin; nehrin ötesinde ve bataklıkta zombiler sertleşir." },
         Area { id: "city", name: "Yıkık Şehir", rects: &[sq(1)], level: 10, rec: (10, 50), cost: 30,
             zones: &[Zone::SafeCity, Zone::Suburb, Zone::Downtown, Zone::Industrial, Zone::BossArena],
             desc: "Güvenli bölgeden banliyöye, merkeze ve sanayiye. Elektronik, dişli, pil ve paslı anahtar burada." },

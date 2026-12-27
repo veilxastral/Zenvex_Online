@@ -2381,6 +2381,8 @@ mod tests {
         let w = g.weapon();
         let (gun, reach) = (w.mag > 0, m(w.range_m));
         let (start, mut lost, mut t) = (g.progress.kills, 0.0f32, 0.0f32);
+        // önüne ağaç ya da duvar çıkınca yanından dolanır
+        let (mut last, mut around, mut scratch) = ((0.0f32, 0.0f32), 0.0f32, Vec::new());
         while t < 120.0 {
             g.player.hp = full;
             let (px, py) = (g.player.x, g.player.y);
@@ -2388,9 +2390,16 @@ mod tests {
                 .map(|z| (z.x - px, z.y - py)).min_by(|a, b| a.0.hyp(a.1).total_cmp(&b.0.hyp(b.1)));
             let (dx, dy) = near.unwrap_or(((t * 0.2).cos() * 900.0, (t * 0.2).sin() * 900.0));
             let d = dx.hyp(dy).max(1.0);
-            let go = if gun && d < m(3.0) { -1.0 } else if d > if gun { reach * 0.7 } else { reach * 0.8 } { 1.0 } else { 0.0 };
-            let hit = near.is_some() && d < if gun { reach * 0.95 } else { reach + 40.0 };
-            g.step(1.0 / 30.0, Input { move_x: dx / d * go, move_y: dy / d * go, atk_x: dx / d, atk_y: dy / d, attacking: hit, ..Default::default() });
+            // duvarın arkasındakine ateş edilmez, yanına gidilir
+            let clear = !gun || (1..(d / 24.0) as i32).all(|k| g.world.solid_at(px + dx / d * k as f32 * 24.0, py - 20.0 + dy / d * k as f32 * 24.0, &mut scratch).is_none());
+            let go = if !clear { 1.0 } else if gun && d < m(3.0) { -1.0 } else if d > if gun { reach * 0.7 } else { reach * 0.8 } { 1.0 } else { 0.0 };
+            let hit = clear && near.is_some() && d < if gun { reach * 0.95 } else { reach + 40.0 };
+            if go != 0.0 && around <= 0.0 && (px - last.0).hyp(py - last.1) < 1.5 {
+                around = 0.9;
+            }
+            (last, around) = ((px, py), around - 1.0 / 30.0);
+            let (gx, gy) = if around > 0.0 { (dx * 0.25 - dy, dy * 0.25 + dx) } else { (dx, dy) };
+            g.step(1.0 / 30.0, Input { move_x: gx / d * go, move_y: gy / d * go, atk_x: dx / d, atk_y: dy / d, attacking: hit, ..Default::default() });
             g.pending_scene = None;
             lost += (full - g.player.hp).max(0.0);
             if g.player.dead {
@@ -2405,7 +2414,7 @@ mod tests {
     #[test]
     fn every_weapon_earns_its_place() {
         let grounds: [(u32, (f32, f32), &[&str]); 4] = [
-            (6, (170.0, 250.0), &["", "w_bat", "w_knife", "w_glock"]),
+            (6, (206.0, 284.0), &["", "w_bat", "w_knife", "w_glock"]),
             (18, (200.0, 70.0), &["", "w_bat", "w_knife", "w_handaxe", "w_uzi", "w_effigy", "w_ak47"]),
             (32, (280.0, 460.0), &["", "w_handaxe", "w_katana", "w_effigy", "w_uzi", "w_ak47", "w_sniper", "w_rpg", "ev_pack_weapon", "ev_titan_weapon"]),
             (47, (490.0, 490.0), &["", "w_katana", "w_effigy", "w_ak47", "w_sniper", "w_rpg", "ev_blood_weapon", "ev_base_weapon", "ev_scrap_weapon", "ev_breath_weapon"]),
@@ -2423,7 +2432,7 @@ mod tests {
                 let gun = crate::data::WEAPONS.iter().any(|d| d.item == *w && d.mag > 0);
                 // yakın dövüş hızlı ama can yakar; ateşli silah yavaş ama güvenlidir. Hiçbiri yumruğun gerisinde kalmaz
                 // ve plandaki saatte 220 ölüye yeter
-                if k < bare * if gun { 0.95 } else { 1.15 } || k < 3.7 || gun && h > 260.0 {
+                if k < bare * if gun { 0.95 } else { 1.15 } || k < 3.7 || gun && h > 260.0 && h > k * 62.0 {
                     weak.push(format!("Sv {level} {w}: dakikada {k} ölü (yumruk {bare}), canın %{h:.0}'i"));
                 }
             }

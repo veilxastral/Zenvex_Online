@@ -63,7 +63,9 @@ class Nature {
     private fun values(lake: Lake?) {
         val unit = 1f / 512f
         // büyük sayılar eski ekran kartında bozulur: başlangıç yakına alınır (göl görünürken gölün köşesine sabitlenir, desen zıplamaz)
-        val bx = floor((lake?.x0 ?: camX) * unit); val by = floor((lake?.y0 ?: camY) * unit)
+        // (ormanın gölü ile nehri aynı köşeyi kullanır: parçaların deseni birleşir)
+        val corner = if (lake != null && lakes!!.indexOf(lake) >= POOLS) lakes!![0] else lake
+        val bx = floor((corner?.x0 ?: camX) * unit); val by = floor((corner?.y0 ?: camY) * unit)
         val n = numbers
         n[0] = unit / scale; n[1] = (camX - sw / 2f / scale) * unit - bx; n[2] = (camY - sh / 2f / scale) * unit - by
         n[3] = time % 3000f; n[4] = if (snow > 0.6f) 1f else 0f; n[5] = 0.55f * sun * (1f - strength * (if (weather == CLEAR) 0f else 0.8f)); n[6] = 0f
@@ -100,7 +102,7 @@ class Nature {
         /** kıyıdan uzaklık (dünya pikseli; karada 0) */
         fun at(x: Float, y: Float): Float {
             val i = ((x - x0) / (x1 - x0) * DEPTH_W).toInt(); val j = ((y - y0) / (y1 - y0) * DEPTH_H).toInt()
-            return if (i !in 0 until DEPTH_W || j !in 0 until DEPTH_H) 0f else (depth[j * DEPTH_W + i] ushr 24) / 1.5f
+            return if (i !in 0 until DEPTH_W || j !in 0 until DEPTH_H) 0f else (depth[j * DEPTH_W + i] shr 16 and 255) / 1.5f
         }
     }
     private var lakes: List<Lake>? = null
@@ -118,11 +120,15 @@ class Nature {
             lakes = out
         }
         val hw = sw / 2f / scale; val hh = sh / 2f / scale
-        return all.firstOrNull { it.x1 > camX - hw && it.x0 < camX + hw && it.y1 > camY - hh && it.y0 < camY + hh }
+        shown.clear()
+        for (l in all) if (l.x1 > camX - hw && l.x0 < camX + hw && l.y1 > camY - hh && l.y0 < camY + hh) shown += l
+        return shown.firstOrNull()
     }
+    /** görünen sular: önce göl, sonra akarsuyun parçaları */
+    private val shown = ArrayList<Lake>()
 
-    /** Görünen gölün sırası; yoksa -1 */
-    fun lakeIndex(): Int = lakeInView()?.let { lakes?.indexOf(it) } ?: -1
+    /** Görünen gölün sırası (nehirde ormanın gölü); yoksa -1 */
+    fun lakeIndex(): Int = lakeInView()?.let { l -> lakes?.indexOf(l)?.let { if (it >= POOLS) 0 else it } } ?: -1
 
     /** Suyun kıyıdan uzaklığı; karada 0 */
     fun depth(x: Float, y: Float): Float = lakes?.maxOfOrNull { it.at(x, y) } ?: 0f
@@ -132,10 +138,12 @@ class Nature {
 
     /** Zeminden önce: göl yüzeyi. Zemin parçalarında su yeri saydamdır, kıyı bunun üstüne oturur. */
     fun drawWater(c: Painter): Boolean {
-        val l = lakeInView() ?: return false
+        lakeInView() ?: return false
         if (owner !== c) { owner = c; lakes?.forEach { it.texture = null } }
-        val t = l.texture ?: c.load(Bitmap.createBitmap(l.depth, DEPTH_W, DEPTH_H, Bitmap.Config.ARGB_8888)).also { l.texture = it }
-        c.water(t, wx(l.x0), wy(l.y0), wx(l.x1), wy(l.y1))
+        for (l in shown) {
+            val t = l.texture ?: c.load(Bitmap.createBitmap(l.depth, DEPTH_W, DEPTH_H, Bitmap.Config.ARGB_8888)).also { l.texture = it }
+            c.water(t, wx(l.x0), wy(l.y0), wx(l.x1), wy(l.y1))
+        }
         return true
     }
 
@@ -514,6 +522,8 @@ class Nature {
         /** suyun vurduğu yerler: orta, en, damla sayısı, güç */
         private val SPLASH = arrayOf(floatArrayOf(382f, 272f, 140f, 44f, 0.7f), floatArrayOf(360f, 404f, 165f, 52f, 0.85f), floatArrayOf(328f, 552f, 180f, 110f, 1.35f))
         private const val BOW_PARTS = 14
+        /** göllerin sayısı; listede ötesi akarsu parçasıdır */
+        private const val POOLS = 8
         private const val DEPTH_W = 256
         private const val DEPTH_H = 176
         private const val PRINTS = 48

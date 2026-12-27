@@ -282,12 +282,12 @@ pub const MAIN: &[Quest] = &[
        Goal::Talk(N_DOCTOR), 1, 2, 60, 120, &[("bandage", 2)], &[("medkit", 1)]),
     q!("q3", N_QUEST, "Gizemli Ağacı Keşfet", "Haritadaki Gizemli Ağaca Git",
        ["Elena'ya bakma sen, o her şeye bir ad koymak ister. Bazı şeylerin adı olmamalı.",
-        "Ama madem merak ettin: doğudaki ağaca bir de uyanıkken git. Yaprağını hiç dökmez. Zombiler yaklaşmaz."],
+        "Ama madem merak ettin: nehrin ötesindeki ağaca bir de uyanıkken git. Yaprağını hiç dökmez. Zombiler yaklaşmaz."],
        "Adını mı söyledi? Otuz yıl önce dikerken ben de duymuştum. Bunu kimseye anlatma.",
        Goal::Reach("tree"), 1, 3, 90, 150, &[("potion_speed", 1)], &[]),
     q!("q4", N_QUEST, "Kışa Odun", "8 Ağaç Kes",
        ["Göl donunca kökler uyur, sis çekilir. O güne kadar ateş sönmemeli.",
-        "8 ağaç kes. Yalnız doğudakine balta vurma."],
+        "8 ağaç kes. Yalnız nehrin ötesindekine balta vurma."],
        "Bu odun bize bir hafta yeter. Ağaçlar kesilince inlemedi, değil mi? İyi.",
        Goal::Chop, 8, 3, 70, 120, &[("rope", 2)], &[]),
     q!("q5", N_QUEST, "Uluyan Sürü", "5 Zombi Köpek Öldür",
@@ -1305,23 +1305,23 @@ pub mod talk {
     fn area_lines(area: &str) -> Vec<&'static str> {
         match area {
             "city" => vec![
-                "Yıkık Şehir'desin. Güneydeki surun dibinde güvenli meydan var: pazar, doktor, tamirci, eğitmen ve büyücü orada.",
+                "Yıkık Şehir'desin. Güneydeki surun dibinde güvenli meydan var: pazar, doktor, tamirci, eğitmen ve Kök Kapısı orada.",
                 "Kuzeye çıktıkça önce banliyö, sonra merkez, en tepede sanayi gelir. Her adımda zombiler biraz daha sertleşir.",
                 "Kuzeydoğu köşedeki eski arena boş. Titan artık her çeyrek saatte başka bir bölgede uyanıyor.",
                 "Elektronik parça, dişli, pil, paslı anahtar ve altın saat en çok bu şehirden çıkar.",
             ],
             "burnt" => vec![
-                "Yanık Orman'dasın: kül, duman ve kömürleşmiş ağaçlar. Kül Karakolu güneyde, büyücü de orada.",
+                "Yanık Orman'dasın: kül, duman ve kömürleşmiş ağaçlar. Kül Karakolu güneyde, Kök Kapısı da orada.",
                 "Koşucular ve karanlık zombiler dumanın içinde avlanır. Uzun süre aynı yerde durma.",
                 "Kömür ve yanık reçine bu küllerin arasından çıkar; güç ve hız iksirleri için lazım.",
             ],
             "desert" => vec![
-                "Çöl Otoyolu'ndasın. Çöl Karakolu güneyde; büyücü onun yanında bekler.",
+                "Çöl Otoyolu'ndasın. Çöl Karakolu güneyde, Kök Kapısı onun yanında.",
                 "Tank zombiler yavaştır ama vurdukları yer çöker. Kuduz köpekler sürüyle gelir, kenarda kalma.",
                 "Kurutulmuş deri, benzin ve akrep zehri bu kumların malıdır.",
             ],
             "bswamp" => vec![
-                "Kara Bataklık: zehirli sis ve kara su. Karakol güneyde, büyücü yanında.",
+                "Kara Bataklık: zehirli sis ve kara su. Karakol güneyde, Kök Kapısı yanında.",
                 "Toksik zombilerin vuruşu zehirler. Yanına panzehir almadan buraya gelme.",
                 "Bataklık yosunu, toksik öz ve bataklık demiri burada çıkar.",
             ],
@@ -1343,8 +1343,8 @@ pub mod talk {
             _ => vec![
                 "Başlangıç Ormanı'ndasın. Kamp güneyde: ateş, tüccarın durağı ve Büyücü Aldric orada.",
                 "Batıda Doktor Elena'nın sahra hastanesi, doğuda Jack'in köpek barınağı, kuzeyde Viktor'un benzinliği var. Üçü de güvenli.",
-                "Doğuya gittikçe ağaçlar sıklaşır ve Derin Orman başlar. Batıdaki bataklıkta zehirli bir kaynak var.",
-                "Bu orman bir kare; kenarlarının ötesi boşluk. Başka bölgelere yürüyerek gidilmez, Büyücü Aldric götürür.",
+                "Nehrin güneyi sakindir. Köprüleri geçince Derin Orman başlar; nehrin bittiği bataklıkta zehirli bir kaynak var.",
+                "Ormanın kenarını sık ağaçlar keser. Başka bölgelere yürüyerek gidilmez, Kök Kapısı götürür.",
             ],
         }
     }

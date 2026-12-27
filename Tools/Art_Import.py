@@ -76,7 +76,7 @@ class Atlas:
         place = {old: new for new, old in enumerate(used)}
         files = [(self.dir / self.m["pages"][i]).read_bytes() for i in used]
         kinds = [Path(self.m["pages"][i]).suffix for i in used]
-        for f in self.dir.glob("Page_*"):
+        for f in [*self.dir.glob("Page_*"), *self.dir.glob("New_*")]:
             f.unlink()
         self.m["pages"] = [f"Page_{i:02d}{kinds[i]}" for i in range(len(used))]
         for name, data in zip(self.m["pages"], files):

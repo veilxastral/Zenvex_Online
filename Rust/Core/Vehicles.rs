@@ -308,10 +308,10 @@ pub mod caravan {
         ("titan_shard", 1, 600, 40, 1),
     ];
 
-    /// Bir bölgedeki kervan: duraklar (park yeri, geliş yönü)
+    /// Bir bölgedeki kervan: duraklar (park yeri, oraya varan yol; son nokta park yeridir)
     pub struct Caravan {
         pub area: usize,
-        pub stops: Vec<((f32, f32), (f32, f32))>,
+        pub stops: Vec<((f32, f32), Vec<(f32, f32)>)>,
         /// şu anki konum, yön (açı) ve hız
         pub x: f32,
         pub y: f32,
@@ -344,6 +344,10 @@ pub mod caravan {
             let stops = stop_points(w, area)
                 .into_iter()
                 .map(|(sx, sy)| {
+                    if area == areas::FOREST {
+                        let way = crate::region::lane(sx, sy, ROAD);
+                        return (*way.last().unwrap_or(&(sx, sy)), way);
+                    }
                     // park yeri: tüccarın yanında, katı nesnelerin dışında
                     let (mut px, mut py) = (sx + 2.6 * TILE, sy + 0.5 * TILE);
                     w.resolve(&mut px, &mut py, 40.0, true, &mut scratch);
@@ -361,7 +365,7 @@ pub mod caravan {
                             best = (clear, (px + dx * ROAD, py + dy * ROAD));
                         }
                     }
-                    ((px, py), best.1)
+                    ((px, py), vec![best.1, (px, py)])
                 })
                 .collect();
             Caravan { area, stops, x: 0.0, y: 0.0, angle: 0.0, speed: 0.0, parked: false, npc }
@@ -395,7 +399,7 @@ pub mod caravan {
             let slot = (clock / SLOT) as i64;
             let t = (clock - slot as f64 * SLOT) as f32;
             for c in self.caravans.iter_mut() {
-                let (park, from) = c.stops[Self::caravan_stop(slot, c.area, c.stops.len())];
+                let (park, way) = &c.stops[Self::caravan_stop(slot, c.area, c.stops.len())];
                 let (u, coming) = if t < DRIVE {
                     (t / DRIVE, true)
                 } else if t > SLOT as f32 - DRIVE {
@@ -405,9 +409,15 @@ pub mod caravan {
                 };
                 // yumuşak kalkış/duruş
                 let e = u * u * (3.0 - 2.0 * u);
-                c.x = from.0 + (park.0 - from.0) * e;
-                c.y = from.1 + (park.1 - from.1) * e;
-                let (dx, dy) = if coming { (park.0 - from.0, park.1 - from.1) } else { (from.0 - park.0, from.1 - park.1) };
+                let at = |e: f32| {
+                    let k = e.clamp(0.0, 1.0) * (way.len() - 1) as f32;
+                    let i = (k as usize).min(way.len().saturating_sub(2));
+                    let (a, b, f) = (way[i], way[(i + 1).min(way.len() - 1)], k - i as f32);
+                    (a.0 + (b.0 - a.0) * f, a.1 + (b.1 - a.1) * f)
+                };
+                (c.x, c.y) = at(e);
+                let (back, front) = (at(e - 0.03), at(e + 0.03));
+                let (dx, dy) = if coming { (front.0 - back.0, front.1 - back.1) } else { (back.0 - front.0, back.1 - front.1) };
                 c.angle = dx.atan2(dy);
                 c.parked = u >= 1.0;
                 c.speed = if c.parked { 0.0 } else { ROAD / DRIVE };

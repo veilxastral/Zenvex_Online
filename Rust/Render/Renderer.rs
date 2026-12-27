@@ -182,10 +182,17 @@ uniform sampler2D page; uniform sampler2D noise; uniform sampler2D mirror;
 uniform vec4 clock; uniform vec3 shallow; uniform vec3 deep; uniform vec3 sky; uniform vec4 moon; uniform vec3 fire[4];
 varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec2 vScreen;
 void main() {
-  float depth = texture2D(page, vPlace).a;
+  vec3 bed = texture2D(page, vPlace).rgb;
+  float depth = bed.r;
   vec2 p = floor(vBlend * 256.0) / 256.0;
   float t = clock.x;
-  vec3 a = texture2D(noise, p * vec2(1.9, 4.6) + vec2(t * 0.020, t * 0.012)).rgb;
+  // akıntı: desen iki evrede sürüklenir, biri yenilenirken öbürü görünür (durgun suda ikisi aynıdır)
+  vec2 run = (bed.gb - 0.502) * 2.0 * (1.0 - clock.y);
+  float race = min(1.0, length(run));
+  float turn = fract(t * 0.42);
+  vec2 drift = vec2(t * 0.020, t * 0.012) * (1.0 - race);
+  vec3 a = mix(texture2D(noise, (p - run * turn * 0.30) * vec2(1.9, 4.6) + drift).rgb,
+    texture2D(noise, (p - run * (fract(turn + 0.5)) * 0.30) * vec2(1.9, 4.6) + drift + race * 0.37).rgb, abs(turn * 2.0 - 1.0));
   vec3 b = texture2D(noise, p * vec2(3.4, 7.9) + vec2(-t * 0.017, t * 0.023)).rgb;
   float wave = a.r + b.g - 1.0;
   float far = smoothstep(0.0, 0.70, depth + wave * 0.10);
@@ -204,6 +211,8 @@ void main() {
   float lap = 0.07 + 0.035 * sin(t * 0.9 + a.b * 6.0);
   float foam = step(abs(depth + wave * 0.05 - lap), 0.020) + step(abs(depth + wave * 0.08 - lap * 2.4), 0.010) * 0.45 + step(depth, 0.022) * 0.4;
   c = mix(c, vec3(0.90, 0.96, 0.98), clamp(foam, 0.0, 1.0) * 0.72);
+  // akıntının ortasındaki köpük çizgileri
+  c = mix(c, vec3(0.86, 0.94, 0.97), race * smoothstep(0.60, 0.72, a.r + (b.g - 0.5) * 0.24) * smoothstep(0.05, 0.22, depth) * 0.55);
   // güneş kıvılcımları
   c += vec3(1.0, 0.96, 0.84) * step(0.665, wave + a.b * 0.3) * clock.z * smoothstep(0.1, 0.3, depth);
   // ay yolu: ayın altında gözlemciye doğru açılan, dalga sırtlarında parçalanan ışık; yuvarlağın kendisi de suda titrer

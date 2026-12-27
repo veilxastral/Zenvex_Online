@@ -696,7 +696,7 @@ impl Game {
                 npcs.push(Npc { kind, x, y, dir: 0, cd: 0.0, anim_t: (kind as f32) * 0.7, hit_t: 0.0, hit_id: 0 });
             }
         }
-        // kişisel üsteki büyücü (dönüş kapısının yanında)
+        // kişisel üsteki Kök Kapısı
         {
             let (hx, hy) = world::home_spawn();
             npcs.push(Npc { kind: 7, x: hx + m(2.2), y: hy - m(9.5), dir: 0, cd: 0.0, anim_t: 1.3, hit_t: 0.0, hit_id: 0 });
@@ -709,6 +709,8 @@ impl Game {
             npcs.push(Npc { kind: crate::story::N_COMMANDER, x, y, dir: 0, cd: 0.0, anim_t: 0.6, hit_t: 0.0, hit_id: 0 });
         }
         {
+            // kampın yanındaki Kök Kapısı: Aldric yalnız kamptadır, öbür bölgelerde sesi kapıdan gelir
+            npcs.push(Npc { kind: crate::story::N_WIZARD, x: crate::region::GATE.0, y: crate::region::GATE.1, dir: 0, cd: 0.0, anim_t: 0.2, hit_t: 0.0, hit_id: 0 });
             let (x, y) = world.angler_camp();
             npcs.push(Npc { kind: crate::story::N_ANGLER, x, y, dir: 2, cd: 0.0, anim_t: 1.1, hit_t: 0.0, hit_id: 0 });
         }
@@ -726,7 +728,7 @@ impl Game {
             caravans.push(crate::caravan::Caravan::build(&world, i, npcs.len()));
             npcs.push(Npc { kind: crate::story::N_MERCHANT, x: -10_000.0, y: -10_000.0, dir: 0, cd: 0.0, anim_t: 0.2 * i as f32, hit_t: 0.0, hit_id: 0 });
         }
-        // V12: her bölgenin giriş karakolunda bir büyücü (bölgeler arası tek yol)
+        // her bölgenin giriş karakolunda bir Kök Kapısı (bölgeler arası tek yol)
         for (i, a) in crate::areas::AREAS.iter().enumerate() {
             if matches!(a.id, "forest" | "front" | "home" | "deep" | "past") {
                 continue;
