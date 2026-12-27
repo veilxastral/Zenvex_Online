@@ -160,6 +160,22 @@ impl Game {
         self.opening.as_ref().map_or(0.0, |o| 1.0 + o.act as f32 + (o.n as f32 * 0.1).min(0.9))
     }
 
+    /// Oyuncunun gideceği yer (yerdeki oklar orayı gösterir); yoksa sıfır
+    pub(crate) fn opening_goal(&self) -> (f32, f32) {
+        let Some(o) = self.opening.as_ref().filter(|_| self.scene.is_none()) else { return (0.0, 0.0) };
+        match o.act {
+            1 => o.child.to,
+            2 | 4 => {
+                let far = |z: &Zombie| (z.x - self.player.x).hyp(z.y - self.player.y);
+                self.zombies.iter().filter(|z| z.state != ZState::Dead).min_by(|a, b| far(a).total_cmp(&far(b))).map_or((0.0, 0.0), |z| (z.x, z.y))
+            }
+            3 => at(FIRE, PATH),
+            5 => at(DOOR.0, DOOR.1 + 1.0),
+            7 => root(ROOT_GATE),
+            _ => (0.0, 0.0),
+        }
+    }
+
     pub(crate) fn opening_command(&mut self, act: &str) -> Result<String, String> {
         match act {
             "start" if self.opening_due() => self.opening_start(),

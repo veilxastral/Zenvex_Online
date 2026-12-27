@@ -1973,7 +1973,7 @@ pub(crate) mod draw {
     use crate::world::{Kind, Shape, STATIC_NAMES};
 
     /// HUD dizisinin uzunluğu (Kotlin Native.HUD_SIZE)
-    pub const HUD_N: usize = 46;
+    pub const HUD_N: usize = 48;
 
     /// Ekipman kodları (Kotlin ile ortak): 0 yok, 1 basit, 2 polis, 3 askerî, 4 titan
     pub const EQ_CLOAK: f32 = 32.0;
@@ -2430,6 +2430,8 @@ pub(crate) mod draw {
                 lord as f32,
                 self.deep_state(),
                 self.opening_state(),
+                self.opening_goal().0,
+                self.opening_goal().1,
             ]
         }
 

@@ -515,11 +515,13 @@ object Native {
     const val D_AREA = 7
 
     // HUD dizisi (rust draw.rs hud())
-    const val HUD_SIZE = 46; const val BOSS_ID = 43
+    const val HUD_SIZE = 48; const val BOSS_ID = 43
     /** Derin Kök: 0 yok, 0,5 kapının önünde, 1 savaş, 2 armağan seçimi, 3 bitti */
     const val DEEP = 44
     /** açılış gecesi: -1 bekliyor, 0 yok, 1-9 perde */
     const val OPENING = 45
+    /** gecede gidilecek yer; yoksa 0 */
+    const val GOAL_X = 46; const val GOAL_Y = 47
     const val HP = 0; const val MAXHP = 1; const val ROLL_TIME = 2; const val HEAVY_CD = 3
     const val XP = 4; const val XPNEXT = 5; const val LEVEL = 6; const val POINTS = 7
     const val GOLD = 8; const val KILLS = 9; const val PX = 10; const val PY = 11

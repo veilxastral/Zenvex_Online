@@ -461,14 +461,15 @@ def opening(apk):
             o.an(f"c{i:02d}_sahne"); time.sleep(1.5); i += 1; continue
         if i % 4 == 0 and o.ad_soruluyor():
             break
-        o.basili(*sag, 2400, dx=0.08); o.an(f"b{i:02d}_oyun")
+        # yol sağa gider, kapı sonunda yukarıdadır
+        o.basili(*sag, 2400, dx=0.08, dy=-0.12 if i % 3 == 2 else 0.0); o.an(f"b{i:02d}_oyun")
         if o.sahnede():
             continue
-        for a in ((0.05, 0.0), (0.05, -0.05), (0.05, 0.05)):
+        for a in ((0.05, 0.0), (0.0, -0.09), (-0.05, 0.0), (0.0, 0.09)):
             o.basili(0.86, 0.78, 900, *a)
         o.dok(*o.TAKLA)
         if not o.sahnede():
-            o.basili(0.86, 0.78, 1000)
+            for _ in range(2): o.basili(0.86, 0.78, 1100, 0.0, -0.09)
         i += 1
     else:
         hata.append("açılış gecesi bitmedi")
