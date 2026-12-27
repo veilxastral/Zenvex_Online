@@ -55,7 +55,7 @@ Her özellik şu dört sütundan en az birine hizmet eder. Etmeyen özellik oyun
 
 | Zaman | Ne yaşar | Neden geri gelir |
 |---|---|---|
-| İlk 5 dakika | Açılış sahnesi, uyanış, ilk üç zombi, ilk eşya | Ağacın onu tanıması: "Seni bekliyordum" |
+| İlk 5 dakika | "Eaquel Studios Presents", oynanan yangın gecesi (yürü, vur, yuvarlan, kapıyı kır), Kök Kapısı, adını söyleme, bugüne uyanış | Ağacın onu tanıması: "Seni bekliyordum" |
 | İlk saat | Balta, kamp ateşi, ilk balık, ilk gece, Sv 5 | Gece ormanda parlayan kökler |
 | İlk gün (3-4 saat) | Köpek, ilk Titan'dan kaçış, Sv 10, şehir | Diana'nın telsiz mesajı, motosiklet siparişi |
 | İlk hafta (12-15 saat) | Sv 20, iki patron, klan, ilk mevsim değişimi | Pazartesi dünya değişir: yeni harita, yeni balık |
@@ -430,31 +430,30 @@ Kat arttıkça zorlaşır, sıralama katla yapılır. Odalar elle yapılmış 40
 
 ## 13. Sinematikler
 
-İki tür vardır. **Oyun içi sahne** çoğunluktur: aynı motorla oynar, senin kahramanını ve silahını gösterir, yer kaplamaz, 10 dilde çalışır. **Video** yalnız motorun gösteremeyeceği
-beş an içindir; görüntüsünü sen üretirsin, istemleri `Art_List.md` içindeki Videolar bölümünde.
+Bütün sinematikler oyunun kendi motorunda çizilir; yapay zekâ videosu yoktur. Senin kahramanını ve silahını gösterir, yer kaplamaz, 10 dilde çalışır. Sahnede çizici bir
+kademe yukarı çıkar: bütün yüzeylerde kabartma ışığı, güçlü parıltı, ışık huzmesi, sis ve sinema bandı. Yazılar sabit durur.
+
+**İlk açılış lobiye düşmez:** stüdyo ekranı → otuz yıl önceki yangın gecesi (oynanır, rehber bir çocuktur) → Kök'ün içi → "O hâlde bana adını söyle." → bugünkü kamp. Eski kayıtlar bu
+geceyi görmez, Hikâye Defteri'nden izler (`Rust/Core/Opening.rs`).
 
 **Oyun içi sahne sistemi:** zaman çizelgesi (kamera, kişi, ışık, hava, ses, yazı) bir metin dosyasıdır; Rust oynatır. Sinema bandı, alan derinliği, yavaş çekim, parçacık. Her sahne
 atlanabilir (basılı tut), sonra Albüm'den yeniden izlenir.
 
 | An | Tür | Süre |
 |---|---|---|
-| Açılış: Zenvex projesi ve çöküş | **video 1** | 45 sn |
+| Açılış: yangın gecesi | sahne (oynanır) | 2-3 dk |
 | Uyanış, ağaca dokunma | sahne | 40 sn |
 | İlk Titan'dan kaçış | sahne (oynanır) | 60 sn |
 | Üssün bombalanması | sahne | 25 sn |
-| Yangının gerçeği (geçmişe dönüş) | **video 2** | 30 sn |
+| Yangının gerçeği (geçmişe dönüş) | sahne | 30 sn |
 | Marco'nun ihaneti, araçla kaçış | sahne (oynanır) | 90 sn |
 | Aldric'in itirafı, serum | sahne | 50 sn |
 | Demir Titan'ın uyanışı | sahne | 30 sn |
 | Gemide Varga'nın dönüşümü | sahne | 40 sn |
-| Son A: İyileştir | **video 3** | 40 sn |
-| Son B: Sustur | **video 4** | 40 sn |
+| Son A: İyileştir | sahne | 40 sn |
+| Son B: Sustur | sahne | 40 sn |
 | 7 patronun girişi ve bitişi | sahne | 6-8 sn |
 | 12 sezonun açılışı | sahne | 20 sn |
-| Tanıtım (mağaza, sosyal medya) | **video 5** | 30 sn |
-
-**Video ölçüleri:** MP4, H.264 Main, 1280×720, 30 kare, 2,5 Mbit/sn, AAC 128 kbit; hepsi Android 7'de donanımla açılır. İlk dört video toplam 50 MB altında, uygulamanın içinde. Üretimde
-1920×1080 teslim edilir, ben küçültürüm. Yazı ve konuşma videoya gömülmez; altyazı 10 dilde ayrı gelir. Video açılmazsa aynı anın kısa oyun içi sahnesi oynar.
 
 ---
 
@@ -598,6 +597,20 @@ Yenileme `Work` dalında yapılır; `main` her an oynanabilir kalır. Her adım 
 | 11 | Sunucu programı, takım, klan, pazar, üs savaşı (kendi makinende denenmeden önce GitHub'da) | 200 yapay bağlantı, 0 kayıp |
 | 12 | VPS'e geçiş, kapalı deneme, mağaza hazırlığı | senin onayınla |
 
+### Yenileme turu (27 Aralık 2026)
+
+| # | Adım | Durum |
+|---|---|---|
+| 1 | Stamina kalkar; harita ekranı ve düğme yerleşimi | **bitti** |
+| 2 | Şelale, akan su, ay ışığı, kabartma ışığı, parıltı, yansıma | **bitti** |
+| 3 | Aura, savuruş, isabet ve yer halkası | **bitti** |
+| 4 | Yeni açılış ve elle kurulan Başlangıç Ormanı (`Rust/Core/Region.rs`) | sen görünce öbür bölgelere geçilir |
+| 5 | Yıkık Şehir, Yanık Orman, Çöl Otoyolu | sırada |
+| 6 | Kara Bataklık, Cephe Hattı, Donmuş Liman, Kişisel Üs | sırada |
+| 7 | Görev düzeni, rehber, yan görevler, kamp panosu | sırada |
+| 8 | Bütün pencereler ve gelecek çizimler | sırada |
+| 9 | Patronlar ve uzun oynama | sırada |
+
 Neden bu sıra: çizici önce gelir çünkü doğa, balık, sahne ve lobi onun üstünde durur; tersinden yapılsa hepsi iki kez yazılırdı. Sunucu sona yakındır ama kuralları 7. adımda ayrıldığı için o gün oyun değişmez.
 
 ---
@@ -605,10 +618,9 @@ Neden bu sıra: çizici önce gelir çünkü doğa, balık, sahne ve lobi onun �
 ## 18. Senden gerekenler
 
 1. **Çizimler** (sırası ve istemleri `Art_List.md`): önce kahramanlar (bugün 3D'den çevrilmiş geçici piksel kareler var), sonra ağaçların dört mevsimi, göl kıyısı, patronlar.
-2. **Videolar:** 5 adet, istemleri aynı dosyada.
-3. **Kendi telefonunda uzun deneme:** yeni sürüm çıkınca oyna, Performans ekranının görüntüsünü gönder (tek gerçek ısı ölçümümüz bu).
-4. **Ses:** yeni müzikler (kamp gündüz, kamp gece, göl, 7 patron, final) ya da ücretsiz lisanslı kaynak seçmem için onay.
-5. Sunucu, mağaza ve satış adımları geldiğinde ayrıca sorarım; para harcayan hiçbir şeyi kendim yapmam.
+2. **Kendi telefonunda uzun deneme:** yeni sürüm çıkınca oyna, Performans ekranının görüntüsünü gönder (tek gerçek ısı ölçümümüz bu).
+3. **Ses:** yeni müzikler (kamp gündüz, kamp gece, göl, 7 patron, final) ya da ücretsiz lisanslı kaynak seçmem için onay.
+4. Sunucu, mağaza ve satış adımları geldiğinde ayrıca sorarım; para harcayan hiçbir şeyi kendim yapmam.
 
 ---
 

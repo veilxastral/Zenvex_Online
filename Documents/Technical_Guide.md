@@ -29,6 +29,11 @@ Yerel kütüphane 16 KB bellek sayfalı cihazlarda da çalışır. Android 7 iç
 `Assets/Figures`: her kahramanın gövde kareleri (5 yön, batı aynadır), silahlar, kanatlar ve araçlar; `Figures.bin` kare yerlerini, el noktasını ve silah
 açısını tutar. Silah ayrı çizimdir, ele kodla oturur (`Art.kt`, `Figures`).
 
+## Bölgeler
+
+`Rust/Core/Region.rs` elle kurulan bölgenin çizelgeleridir: akarsu, köprü, yol, koru ve köşeler. Bir köşeyi taşımak bir satırı değiştirmektir; kenardaki sık orman, zemin ve
+serpiştirme buradan türer. Zemin parçaları oyunun kilidini beklemeden, zeminin kopyasından (`ground::Land`) çizilir.
+
 ## Derleme
 
 Her şey GitHub Actions'ta çalışır (`Game.yml`); bilgisayar gerekmez. Yalnız **release** derlemesi vardır; oyunda deneme kipi, bot ya da hata ayıklama kodu yoktur.
