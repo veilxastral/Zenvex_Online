@@ -890,8 +890,11 @@ def story(apk, son=False):
             time.sleep(3); o.an(f"{ad}_giriş_{i + 1}")
         # yavaş emülatörde bot dövüş görülmeden ölebilir: ölüm penceresi de dövüşün geldiğini gösterir
         o.bekle(f"{ad} dövüşü", lambda: o.oyunda() or any("Yeniden Doğ" in d[0] for d in g.dugmeler()), bas=(0.5, 0.45))
-        x, y = o.W * 0.86, o.H * 0.78
+        x, y = o.W * 0.86, o.H * 0.78; hak = 2
         for i in range(8):
+            if hak and not o.oyunda():   # öldüyse dövüşe baştan girer: sekiz görüntünün hepsi ölüm penceresi olmasın
+                hak -= 1; bolum(ad, gorev, yer, seviye); time.sleep(6)
+                o.bekle(f"{ad} yeniden", lambda: o.oyunda() or any("Yeniden Doğ" in d[0] for d in g.dugmeler()), bas=(0.5, 0.45))
             # olduğu yerde durmaz: patronun çevresinde döner
             p, q = o.W * 0.12, o.H * 0.76
             ux, uy = ((0.08, 0), (0, 0.16), (-0.08, 0), (0, -0.16))[i % 4]
