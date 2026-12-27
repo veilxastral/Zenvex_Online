@@ -1,0 +1,12 @@
+name: Sim
+on: { push: { branches: [Probe_Sim] } }
+concurrency: { group: sim, cancel-in-progress: true }
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: Rust }
+      - run: cd Rust && cargo test --locked --release -p zenvex_core -- --nocapture
