@@ -236,7 +236,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val fill = Ink()
     private val stroke = Ink(line = true)
     private val fontBold: Typeface = ResourcesCompat.getFont(context, R.font.pixel) ?: Typeface.DEFAULT_BOLD
-    private val fontDisplay: Typeface = ResourcesCompat.getFont(context, R.font.display_bold) ?: Typeface.DEFAULT_BOLD
+    private val fontDisplay: Typeface = ResourcesCompat.getFont(context, R.font.pixel) ?: Typeface.DEFAULT_BOLD
     private val text = Ink().apply { typeface = fontBold; color = Color.WHITE }
     private val textStroke = Ink().apply {
         typeface = fontBold; color = 0xE0101418.toInt(); line = true

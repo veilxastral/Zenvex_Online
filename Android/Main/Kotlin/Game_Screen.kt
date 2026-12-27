@@ -421,13 +421,13 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
     val placed = Settings.shown.value
     val root = androidx.compose.ui.platform.LocalView.current
     /** Oyuncunun taşıdığı parça: yeri ekrana oranla kayar, boyu [origin] köşesinden büyür */
-    fun Modifier.placed(part: String, origin: androidx.compose.ui.graphics.TransformOrigin): Modifier = placed.place(part).let { p ->
+    fun Modifier.placed(part: String, origin: androidx.compose.ui.graphics.TransformOrigin, start: Dp = 0.dp, top: Dp = 0.dp, end: Dp = 0.dp, bottom: Dp = 0.dp): Modifier = placed.place(part).let { p ->
         this.offset { androidx.compose.ui.unit.IntOffset((p.x * root.width).roundToInt(), (p.y * root.height).roundToInt()) }
-            .graphicsLayer { scaleX = p.size; scaleY = p.size; transformOrigin = origin }
+            .graphicsLayer { scaleX = p.size; scaleY = p.size; transformOrigin = origin }.padding(start, top, end, bottom)
             .onGloballyPositioned { r -> val b = r.boundsInRoot(); HudLayout.parts[part] = floatArrayOf(b.left, b.top, b.right, b.bottom) }
     }
     // sol üst portre (GameView çizer): dokununca kendi profilin (başkalarının gördüğü gibi) + düzenleme
-    Box(Modifier.align(Alignment.TopStart).placed("portrait", androidx.compose.ui.graphics.TransformOrigin(0f, 0f)).padding(start = 12.dp, top = 10.dp).size(68.dp)
+    Box(Modifier.align(Alignment.TopStart).placed("portrait", androidx.compose.ui.graphics.TransformOrigin(0f, 0f), start = 12.dp, top = 10.dp).size(68.dp)
         .clickable(remember { MutableInteractionSource() }, null) { open(Overlay.Me) })
     // etkinlik afişi: üst orta, bölge adının altında; 10. seviyeden önce yok, boss çubuğu ya da üs kartı varken gizli
     val evOn = level >= com.zenvex.online.game.Events.MIN_LEVEL && !com.zenvex.online.game.HudLayout.topBusy &&
@@ -436,7 +436,7 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
     if (evOn) EventBanner(Modifier.align(Alignment.TopCenter).padding(top = 50.dp)) { open(Overlay.Event) }
     // (görev takipçisi kaldırıldı: görevler Görevler tuşunda; ekranda yalnız haritadaki hedef işareti kalır)
     // sağ üst, haritanın solunda tek sıra: görevler, yetenekler, posta, menü; altında altın ve elmas
-    Column(Modifier.align(Alignment.TopEnd).placed("menu", androidx.compose.ui.graphics.TransformOrigin(1f, 0f)).padding(end = 150.dp, top = 12.dp), horizontalAlignment = Alignment.End) {
+    Column(Modifier.align(Alignment.TopEnd).placed("menu", androidx.compose.ui.graphics.TransformOrigin(1f, 0f), end = 150.dp, top = 12.dp), horizontalAlignment = Alignment.End) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (Account.admin.value) PxIcon("dev", size = 44.dp, tint = Px.Orange, color = Color(0xCC3A2A1A)) { open(Overlay.Cheat) }
             if (Mode.online) ShopButton { open(Overlay.Shop) }
@@ -458,7 +458,7 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
         if (Mode.online) OfferStrip { open(Overlay.Shop) }
     }
     // alt orta: hızlı eşyalar + çanta + sohbet çubuğu
-    Column(Modifier.align(Alignment.BottomCenter).placed("pockets", androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)).padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.align(Alignment.BottomCenter).placed("pockets", androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f), bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.onGloballyPositioned { r -> val b = r.boundsInRoot(); com.zenvex.online.game.HudLayout.pocketRow = floatArrayOf(b.left, b.top, b.right, b.bottom) },
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             val slots = inv.optJSONArray("slots") ?: JSONArray()

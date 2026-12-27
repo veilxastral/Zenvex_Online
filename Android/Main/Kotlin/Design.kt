@@ -325,7 +325,9 @@ fun PxTabs(items: List<String>, selected: Int, modifier: Modifier = Modifier, on
             Box(
                 Modifier.weight(1f).height(48.dp)
                     .artBehind(if (on) "tab_on" else "tab_off", slice = 28,
-                        fallback = Modifier.clip(RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)).background(if (on) Px.Panel else Px.PanelDark))
+                        fallback = Modifier.background(if (on) Color(0xFF3A372E) else Px.PanelDark).border(1.dp, Px.Edge).drawBehind {
+                            if (on) drawRect(Px.Clan, Offset(0f, size.height - 3.dp.toPx()), Size(size.width, 3.dp.toPx()))
+                        })
                     .clickable { Audio.play("click", bus = Audio.Bus.Ui); onSelect(i) },
                 contentAlignment = Alignment.Center,
             ) { PT(s, 22.sp, if (on) Px.Text else Px.Sub, fit = true) }

@@ -523,6 +523,8 @@ class Gezgin:
 
 def yerlesim(o, g):
     """Düğme yerleşimi: saldırı çemberi ve cepler sürüklenir, kaydedilir, oyunda yerinde mi bakılır, sonra sıfırlanır"""
+    if not os.environ.get("LOCALE", "tr").startswith("tr"):
+        return   # düğmeler Türkçe adlarıyla aranır
     for ad in ("kaydet", "sıfırla"):
         o.dok(0.81, 0.083); time.sleep(2)
         if not g.bas("Düğme Yerleşimi"):

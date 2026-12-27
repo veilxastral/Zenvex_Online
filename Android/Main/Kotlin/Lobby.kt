@@ -976,7 +976,7 @@ fun ColumnScope.LegalPanel() {
                 Spacer(Modifier.height(5.dp))
             }
             PT("Metin sürümü ${Legal.version} · Oyun ${appVersion()}", 11.sp, Px.Sub, maxLines = 2)
-            PT("Yazı tipleri: Outfit, Big Shoulders, Pixelify Sans (SIL Open Font License).", 10.sp, Px.Sub, maxLines = 2)
+            PT("Yazı tipleri: Big Shoulders, Pixelify Sans (SIL Open Font License).", 10.sp, Px.Sub, maxLines = 2)
         }
         Column(Modifier.weight(1f).fillMaxHeight()) {
             PT("Hesabım ve Verilerim (KVKK m.11)", 14.sp, Px.Clan, maxLines = 2)
