@@ -291,6 +291,14 @@ değersizleştirir ve bazı ülkelerde kurala takılır.
 **Kamp (yeni, en uzun hedef).** Kamp 10 kademe büyür: ateş → çadırlar → mutfak → rıhtım → atölye → klinik → köpek evi → telsiz kulesi → sera → ağaç ev. Her kademe
 malzeme ister, üç aşamada görünerek yapılır ve kampa 1-2 kişi döner. Kampta gece müzik çalınır, kişiler gezer ve birbirleriyle konuşur. Kişisel üs dekor alanı olur: 60 eşyayla döşenir, arkadaşlar gezer.
 
+**Denge (sınamalar her derlemede oynayarak ölçer, bozulursa derleme durur):**
+
+- Silah gücü seviyeyle büyür; canavarın canı da öyle büyüdüğü için sıradan bir ölü her bölgede 2-3 saniyede iner. Yumruk silahsız kalana yeter, silahı geçmez.
+- Yakın dövüş hızlı öldürür ama can yakar, ateşli silah yavaş ama güvenlidir. Güç harcaması saniyede aynıdır, hızlı bıçak daha çabuk yormaz.
+- Patron, yerdeki işaretlere bakmayanı 10-20 saniyede yener; işaretten çıkan ve ilacını kullanan oyuncu 50-100 saniyede kazanır.
+- Derin Kök'te kat başına ölü seviyesi iki basamak artar; ilk kat affeder, onuncu kat takla ve yetenek ister.
+- Dört kahramanın hasarı birbirine yakındır; fark dövüş biçimindedir.
+
 **Eşya:** 105 eşyanın hepsi kalır. Güç farkı kalite adımında %18'i geçmez; bugünkü yıpranma kalır, onarım maliyeti Bölüm 9'daki dengeye bağlanır.
 
 ---
@@ -401,7 +409,7 @@ Kat arttıkça zorlaşır, sıralama katla yapılır. Odalar elle yapılmış 40
 - Sol alt: yürüme. Sağ alt: saldırı, takla, yetenek; üstünde 4 cep. Orta boş kalır.
 - Görev tek satır, sol ortada; dokununca yol çizgisi zeminde parlar.
 - Sohbet kapalı gelir, yeni mesajda 4 saniye görünür. Savaş bitince göstergeler %60 soluklaşır.
-- Tablet ve katlanabilirde ortaya büyümez, köşelere yayılır. Düğme yerleri ayarlanır, solak düzeni vardır.
+- Tablet ve katlanabilirde ortaya büyümez, köşelere yayılır. Menüdeki **Düğme Yerleşimi** ile durum, menü, harita, yürüme, saldırı ve cepler sürüklenir, boyları değişir; solak düzeni vardır.
 
 ### Bütün ekranlar ve tek işleri
 

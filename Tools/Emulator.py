@@ -737,7 +737,7 @@ def maps(apk):
         for i, (dx, dy) in enumerate(((-13, 9), (17, -11)) if ad != "üs" else ((-6, 4),)):
             k["last_pos"] = [(x + dx) * 64, (y + dy) * 64]
             o.kayitla_ac(k); time.sleep(9); o.bekle(ad, o.oyunda, bas=(0.5, 0.45)); o.an(f"{ad}_{i + 1}")
-    k["last_pos"] = [211.5 * 64, 281.5 * 64]
+    k["last_pos"] = [212.6 * 64, 279 * 64]
     o.kayitla_ac(k); time.sleep(9); o.bekle("şelale", o.oyunda, bas=(0.5, 0.45))
     for m, v in ((1, "öğle"), (1, "gece"), (2, "akşam"), (3, "öğle"), (0, "öğle")):
         kur(m, v); o.an(f"şelale_{MEVSIM[m]}_{v}")

@@ -136,11 +136,13 @@ void main() {
   c = mix(c, vec3(0.92, 0.97, 1.0), clamp(foam, 0.0, 1.0) * 0.75);
   c += vec3(step(0.66, wave + a.b * 0.3)) * clock.z * smoothstep(0.1, 0.3, depth);
   vec2 m = p - moon.xy;
-  float face = 0.95 - 0.28 * smoothstep(0.45, 0.62, texture2D(noise, m * 2.2 + vec2(0.3, 0.6)).g);
-  m.x += wave * 0.035;
-  float disc = (1.0 - smoothstep(moon.z, moon.z * 1.12, length(m * vec2(1.0, 1.15)))) * step(wave, 0.36);
+  // suda titreyen ay: satır satır kayan yuvarlak, üstünde üç sönük leke
+  m.x += (texture2D(noise, vec2(0.37 + t * 0.03, p.y * 4.0)).r - 0.5) * 0.045;
+  vec2 u1 = m / moon.z - vec2(-0.30, -0.25); vec2 u2 = m / moon.z - vec2(0.35, 0.10); vec2 u3 = m / moon.z - vec2(-0.05, 0.48);
+  float face = 0.97 - 0.13 * (3.0 - smoothstep(0.24, 0.32, length(u1)) - smoothstep(0.17, 0.25, length(u2)) - smoothstep(0.13, 0.20, length(u3)));
+  float disc = (1.0 - smoothstep(moon.z * 0.96, moon.z * 1.04, length(m * vec2(1.0, 1.12)))) * step(wave, 0.52);
   float path = exp(-m.x * m.x * 420.0) * (1.0 - smoothstep(0.0, 0.75, abs(m.y))) * step(abs(m.y) * 0.34 - 0.02, wave) * (1.0 - disc);
-  c = mix(c, vec3(0.0), disc * moon.w) + vec3(1.0, 0.97, 0.86) * (disc * face + path * 0.6) * moon.w;
+  c = mix(c, vec3(0.0), disc * moon.w) + vec3(0.94, 0.96, 0.92) * (disc * face + path * 0.6) * moon.w;
   for (int i = 0; i < 4; i++) {
     vec2 q = p - fire[i].xy;
     q.x += wave * 0.05;

@@ -672,8 +672,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 } else Native.command(h, "{\"cmd\":\"ride\",\"on\":true,\"x\":${pos[0]},\"y\":${pos[1]}}")
             }
             // kamera: lobide ateşe yakın durur ve hafifçe salınır, oyuna girince oyuncuya süzülüp açılır
-            val px = if (stage) STAGE_X + 150f + sin(time * 0.11f) * 26f else hud[Native.PX]
-            val py = if (stage) STAGE_Y - 10f + sin(time * 0.083f + 1f) * 14f else hud[Native.PY] - 40f
+            var px = if (stage) STAGE_X + 150f + sin(time * 0.11f) * 26f else hud[Native.PX]
+            var py = if (stage) STAGE_Y - 10f + sin(time * 0.083f + 1f) * 14f else hud[Native.PY] - 40f
+            if (!stage) nature.gaze(px, py).let { w -> if (w > 0f) { px += (nature.sightX - px) * w; py += (nature.sightY - py) * w } }
             val far = abs(px - camX) > 1500 || abs(py - camY) > 1500
             if (far) { camX = px; camY = py }
             val pace = if (stage) 3f else min(8f, 2.2f + (time - staged) * 5f)

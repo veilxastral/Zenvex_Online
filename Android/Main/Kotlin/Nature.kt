@@ -181,6 +181,13 @@ class Nature {
 
     // ------------------------------------------------------------------ büyük şelale
     private var fallX = -1e6f; private var fallY = -1e6f
+    /** Şelaleye yaklaşan oyuncuda kamera şelaleye doğru açılır: 0 uzakta, 0,9 dibinde */
+    fun gaze(x: Float, y: Float): Float {
+        val near = (1f - hypot(x - fallX, y - fallY) / 1000f).coerceIn(0f, 1f)
+        return near * near * (3f - 2f * near) * 0.9f
+    }
+    val sightX get() = fallX
+    val sightY get() = fallY - 260f
 
     /** Kayalığın ([sp], ayağı [x], [y]) önüne akan üç basamaklı su, sis, serpinti ve gündüzleri gökkuşağı; kışın donar */
     fun cascade(c: Painter, sp: Sprite, x: Float, y: Float) {
