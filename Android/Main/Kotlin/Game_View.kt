@@ -410,7 +410,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     // ------------------------------------------------------------------ efektler
     private class Floater(var x: Float, var y: Float, val text: String, val color: Int, val size: Float, var life: Float = 1.2f, val max: Float = 1.2f,
-                          val vx: Float = 0f, val crit: Boolean = false)
+                          val vx: Float = 0f, val crit: Boolean = false, val sum: Int = 0, val hits: Int = 0, val baseX: Float = 0f, val baseY: Float = 0f)
     /**
      * Parçacık türleri (hepsi FxTex dokusuyla çizilir): 0 kırık parça (yerçekimi, döner) · 1 toz/duman bulutu (büyür, söner) ·
      * 3 parıltı (dört köşeli yıldız, toplamalı) · 4 piksel kıvılcım · 6 alev dili (toplamalı, yükselir, savrulur)
@@ -789,6 +789,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         weaponFx.followX = hud[Native.PX]; weaponFx.followY = hud[Native.PY] - 30f
         weaponFx.update(dt, 62.5f)
         whiteFlash = max(0f, whiteFlash - dt * 3f)
+        heat = max(0f, heat - dt * 0.30f)
         synchronized(chatLines) { chatLines.replaceAll { it.first to it.second - dt }; chatLines.removeAll { it.second <= 0 } }
         for (b in buttons) b.flash = max(0f, b.flash - dt * 3)
 
@@ -978,6 +979,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 }
                 "knock" -> { shake(12f, 0.35f); vibrate(120, 255); floaters += Floater(hud[Native.PX], hud[Native.PY] - 140, "YERE DÜŞTÜN", 0xFFFF8A50.toInt(), 22f) }
                 "dmg" -> {
+                    heat = min(1f, heat + if (e.optBoolean("crit")) 0.20f else 0.10f)
                     fx("blood", x, y + 50, 90f, (Math.random() * 50 - 25).toFloat())
                     fx("spark", x, y + 30, if (e.optBoolean("crit")) 105f else 78f, (Math.random() * 4).toInt() * 90f)
                     if (e.optBoolean("crit")) fx("crit", x, y + 30, 95f)
@@ -985,8 +987,16 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     if (hud[Native.ZONE].toInt() == ZONE_HARBOR) fx("frost", x, y + 30, 80f)
                     val crit = e.optBoolean("crit")
                     val side = (Math.random().toFloat() - 0.5f)
-                    if (s.damageNumbers && e.getInt("v") > 0) floaters += Floater(x + side * 26f, y, e.getInt("v").toString(),
-                        if (crit) 0xFFFFD040.toInt() else Color.WHITE, if (crit) 31f else 22f, if (crit) 1.35f else 1.05f, if (crit) 1.35f else 1.05f, side * 120f, crit)
+                    if (s.damageNumbers && e.getInt("v") > 0) {
+                        // aynı hedefe art arda inen vuruşlar tek sayıda toplanır, toplam büyüdükçe sayı da ısınır
+                        val old = floaters.lastOrNull { it.sum > 0 && it.max - it.life < 0.7f && hypot(it.baseX - x, it.baseY - y) < 70f }
+                        val sum = (old?.sum ?: 0) + e.getInt("v"); val hits = (old?.hits ?: 0) + 1; val hard = crit || old?.crit == true
+                        if (old != null) floaters.remove(old)
+                        val span = if (hard) 1.35f else 1.1f
+                        floaters += Floater(x + (if (old == null) side * 26f else old.x - old.baseX), y, sum.toString(),
+                            if (hard) 0xFFFFD040.toInt() else if (hits >= 4) 0xFFFFB46A.toInt() else if (hits >= 2) 0xFFFFE8B8.toInt() else Color.WHITE,
+                            (if (hard) 29f else 21f) + min(hits, 6) * 1.2f, span, span, side * 40f, hard, sum, hits, x, y)
+                    }
                     if (crit) feel(MEDIUM, x, y)
                     burst(x, y + 60, 6, 0xFF7A1A14.toInt(), 160f, 4f)
                 }
@@ -1028,7 +1038,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                         2 -> weaponFx.mineHit(x, y - 4f, 62.5f, y + 40f, lastAtkX)
                         else -> if (!armedHit) fx("spark", x, y, 70f, (Math.random() * 4).toInt() * 90f)
                     }
-                    if (armedHit) weaponFx.impact(x, y - 55f, heldWeapon, 62.5f, y)
+                    if (armedHit) weaponFx.impact(x, y - 55f, lastAtkX, lastAtkY, heldWeapon, 62.5f, y)
                     val blade = armedHit && heldWeapon in BLADES
                     val heavy = armedHit && !blade && heldWeapon != WeaponEffects.CHAINSAW
                     Audio.play(when { kind == 1 -> "chop"; kind == 2 -> "mine"; blade -> "hit_blade"; heavy -> "hit_heavy"; else -> "hit" }, near(x, y), 0.9f + Math.random().toFloat() * 0.2f)
@@ -1600,7 +1610,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         var sy = wy(y)
         if (sx < -300 || sx > sw + 300 || sy < -200 || sy > sh + 500) return
         if (ch >= 4 && drawNpc6(c, ch, x, y, sx, if (who <= -3f) sy - 235f * scale else sy, dir, t, if (drawBuf[o + 9] > 0f) drawBuf[o + 9] else 1f, animI == 1)) return
-        // aura karakterin altında, zeminde
+        // aura karakterin arkasında
         if (who == -1f && !stage && inputArr[5] > 0f && !inVehicleNow()) {
             // ağır vuruş doluyor: ayak dibinde kapanan halka, dolunca parlar
             val full = time - chargedAt < 5f && charge >= 1f
@@ -1609,8 +1619,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             c.drawOval(sx - r, sy - r * 0.5f, sx + r, sy + r * 0.5f, stroke)
         }
         if (who == -1f && hud[Native.DEAD] < 0.5f && !cinema.on) {
-            val tier = AuraFx.tierOf(hud[Native.LEVEL].toInt(), hud[Native.CHAR_LEVEL].toInt())
-            if (tier >= 0) drawAura(c, sx, sy, tier)
+            val tier = Aura.tierOf(hud[Native.LEVEL].toInt(), hud[Native.CHAR_LEVEL].toInt())
+            if (tier >= 0) drawAura(c, ch, sx, sy, tier)
         }
         if (who <= -3f) sy -= 235f * scale  // kule platformu (4.6 m × cos35°)
         // ekipman kodu: silah + 32 × pelerin (draw.rs EQ_CLOAK)
@@ -2249,30 +2259,21 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
-    /** Savaşçı Sv10 karanlık aura: zeminde dönen mor halka + yükselen kıvılcımlar */
-    private fun drawAura(c: Painter, sx: Float, sy: Float, tier: Int) {
-        val pal = AuraFx.PALETTES[tier.coerceIn(0, 3)]
-        // mühür kahramanı süsler, dövüşü örtmez: ayak çevresinde ve yarı saydam
-        val rx = (92f + 10f * tier) * scale
-        AuraFx.draw(c, sx, sy, rx, time, pal, density, 0.42f + 0.05f * tier, Settings.current.fx)
-        if (!Settings.current.particles) return
-        val px = hud[Native.PX]; val py = hud[Native.PY]
-        val world = rx / scale
-        // alev dilleri mührün çevresinden yükselir (kademe arttıkça daha çok), kor parıltıları arada
-        val flames = 0.14f + 0.06f * tier
-        if (Math.random() < flames) {
-            val (ox, oy) = AuraFx.ringPoint(world * 1.1f)
-            particles += Particle(px + ox, py + oy, 0f, 0f, 0f, 42f + 18f * tier + Math.random().toFloat() * 20f, 0.8f, 0.8f, pal.main, 4.6f + 1.2f * tier, 6)
-        }
-        if (Math.random() < 0.30f) {
-            val (ox, oy) = AuraFx.ringPoint(world)
-            particles += Particle(px + ox, py + oy, 4f, (Math.random().toFloat() - 0.5f) * 14f, 0f, 55f + Math.random().toFloat() * 70f, 1.1f, 1.1f, pal.hot, 3.2f, 3)
-        }
-        if (tier >= 2 && Math.random() < 0.20f) {
-            val (ox, oy) = AuraFx.ringPoint(world * 0.8f)
-            particles += Particle(px + ox, py + oy, 6f, (Math.random().toFloat() - 0.5f) * 40f, 0f, 90f + Math.random().toFloat() * 80f, 0.8f, 0.8f, 0xFFFFE07A.toInt(), 2.4f, 4)
+    /** dövüş hararetlendikçe 1'e çıkar, ara verince söner: aura onunla büyür */
+    private var heat = 0f
+    /** Kahramanın enerjisi: dururken bileklerinde, dövüşte başının üstünde; kademesi arttıkça güçlenir */
+    private fun drawAura(c: Painter, hero: Int, sx: Float, sy: Float, tier: Int) {
+        val power = (0.12f + 0.13f * tier + 0.50f * heat).coerceIn(0f, 1f)
+        val h = (92f + 14f * power) * scale; val w = (60f + 10f * power) * scale
+        val a = ((0.42f + 0.50f * power) * 255).toInt() shl 24
+        c.effect(sx, sy + 10f * scale - h, w, h, 0.31f + hero * 1.7f, 0, power, 0f, a or (Aura.tone(hero) and 0xFFFFFF), a or (Aura.hot(hero) and 0xFFFFFF))
+        auraGlow = power; auraTone = Aura.tone(hero)
+        if (Settings.current.particles && Math.random() < 0.05f + 0.35f * power) {
+            val px = hud[Native.PX]; val py = hud[Native.PY]
+            particles += Particle(px + (Math.random().toFloat() - 0.5f) * 84f, py + (Math.random().toFloat() - 0.3f) * 16f, 6f, 0f, 0f, 70f + Math.random().toFloat() * 90f, 0.9f, 0.9f, Aura.hot(hero), 2.4f + 1.4f * power, 4)
         }
     }
+    private var auraGlow = 0f; private var auraTone = 0
 
     // yakın dövüş karesi: vuruş anı (swing olayı) 2. ve 3. kare arasına oturur, sonrası olaydan sayılır
     private var swingT = -9f
@@ -2454,12 +2455,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val sx = wx(x); val sy = wy(y)
         if (sx < -60 || sx > sw + 60 || sy < -60 || sy > sh + 60) return
         // yerden zıplayarak çıkar, sonra hafifçe süzülür
-        val hop = if (pop < 1f) sin(pop * PI.toFloat()) * 26f * density else 0f
-        val bob = if (pop < 1f) -hop else sin(age * 3f) * 4f * density
-        val sz = 38 * density * (0.5f + 0.5f * pop)
+        val hop = if (pop < 1f) sin(pop * PI.toFloat()) * 60f * scale else 0f
+        val bob = if (pop < 1f) -hop else (sin(age * 3f) - 1f) * 4f * scale
+        val sz = (38f + 4f * min(rarity, 3)) * scale * (0.5f + 0.5f * pop)
         val col = rarityColor(rarity)
         // gölge + parıltı halkası
-        groundBlob(c, sx, sy, sz * 0.4f, 4 * density, 0.3f)
+        groundBlob(c, sx, sy, sz * 0.4f, sz * 0.12f, 0.3f)
         fill.alpha = 255; fill.gradient = radial(sx, sy - sz * 0.5f + bob, sz * 0.9f, (col and 0x00FFFFFF) or 0x70000000, 0)
         c.drawCircle(sx, sy - sz * 0.5f + bob, sz * 0.9f, fill); fill.gradient = null
         if (rarity >= 2) {
@@ -3337,6 +3338,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (Settings.current.fx > 0) for (f in flashes) glow(f.x, f.y, f.r, f.color, f.life / f.max * if (Settings.current.reduceFlash) 0.3f else 1f)
         lightSources.clear()
         nature.lights(::spot)
+        if (auraGlow > 0f) { glow(hud[Native.PX], hud[Native.PY] - 40f, 190f + 90f * auraGlow, auraTone, (0.16f + 0.34f * auraGlow) * (0.35f + 0.65f * night)); auraGlow = 0f }
+        c.shine()
         // kendi parlayan yerler: kor, lamba camı, zehirli su, köklerin ışığı
         if (night > 0.05f) for (i in 0 until drawN) {
             val o = i * Native.STRIDE

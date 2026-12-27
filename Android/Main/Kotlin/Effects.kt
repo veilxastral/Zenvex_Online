@@ -222,11 +222,18 @@ class WeaponEffects {
     }
 
     /** Vuruş anı: silah ucunda elemente göre patlama */
-    fun impact(x: Float, y: Float, weapon: Int, unit: Float, ground: Float) {
+    /** Temas patlaması: çekirdek, vuruş yönüne uzayan ışınlar ve kaçan halka */
+    private class Strike(val x: Float, val y: Float, val turn: Float, val size: Float, val color: Int, val core: Int, val seed: Float, val max: Float) { var life = max }
+    private val strikes = ArrayList<Strike>()
+    fun strike(x: Float, y: Float, dx: Float, dy: Float, size: Float, color: Int, core: Int, time: Float = 0.24f) {
+        if (strikes.size > 14) strikes.removeAt(0)
+        strikes += Strike(x, y, kotlin.math.atan2(dy, dx), size, color, core, rnd.nextFloat(), time)
+    }
+
+    fun impact(x: Float, y: Float, dx: Float, dy: Float, weapon: Int, unit: Float, ground: Float) {
         if (!enabled || weapon !in 1..CHAINSAW) return
         val col = trailColor(weapon)
-        flashes += Flash(x, y, 0f, 0f, unit * 0.55f, 0.12f, 0.12f, col, rnd.nextInt())
-        ps += P(x, y, 0f, 0f, 0.28f, 0.28f, col, unit * 0.65f, K.RING, ground)
+        strike(x, y, dx, dy, unit * (when (weapon) { MAGMA, STORM, CLUB -> 1.25f; KNIFE, CLAW -> 0.8f; else -> 1f }), col, coreColor(weapon))
         val n = when (weapon) { MAGMA, STORM -> 14; BLOOD, ICE, CLAW -> 11; else -> 6 }
         repeat(n) {
             val a = rnd.nextFloat() * 2f * PI.toFloat()
@@ -424,12 +431,12 @@ class WeaponEffects {
             "smoke" -> repeat(6) { ps += P(x + (rnd.nextFloat() - 0.5f) * u * 0.4f, y, (rnd.nextFloat() - 0.5f) * 14f, -u * (0.25f + rnd.nextFloat() * 0.3f), 1.4f + rnd.nextFloat() * 1.2f, 2.4f, 0xFF4A4642.toInt(), u * (0.14f + rnd.nextFloat() * 0.1f), K.MIST, g) }
             "sparkle" -> repeat(6) { ps += P(x + (rnd.nextFloat() - 0.5f) * u * 0.7f, y + (rnd.nextFloat() - 0.5f) * u * 0.5f, (rnd.nextFloat() - 0.5f) * 20f, -u * 0.25f, 0.8f + rnd.nextFloat() * 0.7f, 1.5f, 0xFFFFE27A.toInt(), u * (0.05f + rnd.nextFloat() * 0.04f), K.STAR, g, rnd.nextFloat() * 6f) }
             "spark" -> {
-                flashes += Flash(x, y, 0f, 0f, u * 0.5f, 0.07f, 0.07f, 0xFFFFE0A0.toInt(), rnd.nextInt())
+                strike(x, y, 0f, 0f, u * 0.75f, 0xFFFFB450.toInt(), 0xFFFFF6DC.toInt(), 0.20f)
                 repeat(9) { val a = rnd.nextFloat() * 2f * PI.toFloat(); val sp = u * (2f + rnd.nextFloat() * 3.5f)
                     ps += P(x, y, cos(a) * sp, sin(a) * sp * 0.7f - u, 0.14f + rnd.nextFloat() * 0.16f, 0.3f, if (rnd.nextFloat() < 0.4f) 0xFFFFFFFF.toInt() else 0xFFFFC060.toInt(), 62.5f * 0.03f, K.SPARK, g) }
             }
             "crit" -> {
-                flashes += Flash(x, y, 0f, 0f, u * 0.9f, 0.14f, 0.14f, 0xFFFFD34A.toInt(), rnd.nextInt())
+                strike(x, y, 0f, 0f, u * 1.45f, 0xFFFFA81E.toInt(), 0xFFFFFADC.toInt(), 0.34f)
                 repeat(12) { i -> val a = i * 2f * PI.toFloat() / 12f + rnd.nextFloat() * 0.2f; val sp = u * (4f + rnd.nextFloat() * 4f)
                     ps += P(x, y, cos(a) * sp, sin(a) * sp, 0.18f + rnd.nextFloat() * 0.1f, 0.28f, 0xFFFFD34A.toInt(), 62.5f * 0.028f, K.SPARK, 1e9f) }
                 repeat(3) { ps += P(x + (rnd.nextFloat() - 0.5f) * u * 0.5f, y - rnd.nextFloat() * u * 0.3f, 0f, -u * 0.5f, 0.5f, 0.5f, 0xFFFFF0B0.toInt(), u * 0.12f, K.STAR, g, rnd.nextFloat() * 6f) }
@@ -764,10 +771,11 @@ class WeaponEffects {
         updateEmits(dt)
         arcs.removeAll { it.life -= dt; it.life <= 0f }
         waves.removeAll { it.life -= dt; it.life <= 0f }
+        strikes.removeAll { it.life -= dt; it.life <= 0f }
         flashes.removeAll { it.life -= dt; it.life <= 0f }
     }
 
-    fun clear() { trails.clear(); ps.clear(); arcs.clear(); flashes.clear(); emit.clear(); waves.clear(); emits.clear() }
+    fun clear() { trails.clear(); ps.clear(); arcs.clear(); flashes.clear(); emit.clear(); waves.clear(); strikes.clear(); emits.clear() }
 
     // ------------------------------------------------------------------ çizim
     /** Zemindeki izler (kan lekesi): aktörlerden önce */
@@ -897,9 +905,10 @@ class WeaponEffects {
         }
         for (a in arcs) drawArc(c, a, X(a.x1), Y(a.y1), X(a.x2), Y(a.y2), scale)
         for (f in flashes) drawFlash(c, f, X(f.x), Y(f.y), scale)
+        for (k in strikes) c.effect(X(k.x), Y(k.y), k.size * scale, k.size * scale, k.seed, 2, 1f - k.life / k.max, k.turn, k.color, k.core)
     }
 
-    /** Hilal dalgası: iki bıçaklı dilimli hilal (geniş soluk + dar parlak) ve parlak dış kenar; halka türü doku halkasıdır */
+    /** Savuruş hilali ve yer halkası ekran kartında çizilir; ışık sütunu gradyan şerittir */
     private fun drawWave(c: Painter, w: Wave, X: (Float) -> Float, Y: (Float) -> Float, scale: Float) {
         val k = (w.life / w.max).coerceIn(0f, 1f)
         val age = 1f - k
@@ -915,52 +924,17 @@ class WeaponEffects {
             add.gradient = null
             return
         }
+        val seed = (w.x * 0.017f + w.y * 0.031f) % 1f
         if (w.kind == 2) {
-            drawTex(c, FxTex.ring, X(w.x), Y(w.ground), w.size * scale * (0.5f + 1.4f * age) * 2f * 0.5f, 0f, tex(w.color, true), k * 0.85f, 0.55f)
-            drawTex(c, FxTex.ring, X(w.x), Y(w.ground), w.size * scale * (0.35f + 1.0f * age) * 2f * 0.5f, 0f, tex(w.core, true), k * 0.5f, 0.55f)
+            c.effect(X(w.x), Y(w.ground), w.size * scale * 1.12f, w.size * scale * 0.60f, seed, 3, age, 0f, w.color, w.core)
             return
         }
-        var dx = w.dx; var dy = w.dy
-        if (w.kind == 3) {
-            // dönen hilal: merkez sabit, yön hızla döner
-            val a = kotlin.math.atan2(dy, dx) + age * 11f
-            dx = cos(a); dy = sin(a)
-        }
-        val travel = if (w.kind == 3) 0f else w.size * (0.35f + 0.65f * age)
-        val cx = w.x + dx * travel; val cy = w.y + dy * travel * 0.6f
-        val R = w.size * (if (w.kind == 3) 0.6f else 0.55f + 0.45f * age)
-        val thick = R * (0.46f - 0.26f * age)
-        val span = w.span
-        val n = 16
-        val ox = FloatArray(n + 1); val oy = FloatArray(n + 1); val ix = FloatArray(n + 1); val iy = FloatArray(n + 1)
-        val lift = if (w.kind == 1) -0.55f else 0f
-        for (i in 0..n) {
-            val t = i * 2f / n - 1f
-            val a = t * span
-            val u = R * cos(a); val v = R * sin(a)
-            val th = thick * Math.pow((1f - t * t).toDouble(), 0.8).toFloat()
-            val ui = (R - th) * cos(a); val vi = (R - th) * sin(a)
-            // yere yatık: dünya düzleminde (y ekseni 0.55 ezik); yükselen: ekranda yukarı eğik
-            fun mx(uu: Float, vv: Float) = X(cx + uu * dx - vv * dy)
-            fun my(uu: Float, vv: Float) = Y(cy + (uu * dy + vv * dx) * 0.55f + lift * uu)
-            ox[i] = mx(u, v); oy[i] = my(u, v); ix[i] = mx(ui, vi); iy[i] = my(ui, vi)
-        }
-        for (layer in 0..1) {
-            path.reset(); path.moveTo(ox[0], oy[0])
-            for (i in 1..n) path.lineTo(ox[i], oy[i])
-            val shrink = if (layer == 0) 0f else 0.5f
-            for (i in n downTo 0) path.lineTo(ix[i] + (ox[i] - ix[i]) * shrink, iy[i] + (oy[i] - iy[i]) * shrink)
-            path.close()
-            add.color = withAlpha(if (layer == 0) w.color else w.core, k * k * (if (layer == 0) 0.55f else 0.8f))
-            c.drawPath(path, add)
-        }
-        addLine.color = withAlpha(w.core, k * 0.95f); addLine.strokeWidth = (1.4f + 2.2f * k) * scale * 0.9f
-        path.reset(); path.moveTo(ox[0], oy[0]); for (i in 1..n) path.lineTo(ox[i], oy[i]); c.drawPath(path, addLine)
-        // uçlarda parıltı
-        for (e in intArrayOf(0, n)) {
-            val gr = 9f * scale * k
-            c.drawBitmap(glowBmp, null, rect.apply { set(ox[e] - gr, oy[e] - gr, ox[e] + gr, oy[e] + gr) }, glowPaint(w.core, k))
-        }
+        // hilal savuranın çevresinde döner: tohumun işareti yönünü, kesri genişliğini taşır; fırıldak hızla çevresini dolanır
+        val spin = w.kind == 3
+        val turn = kotlin.math.atan2(w.dy / 0.74f, w.dx) + (if (spin) age * 7f else 0f)
+        val wide = ((if (spin) 2.6f else w.span * 1.55f) / 3.2f).coerceIn(0.1f, 0.96f)
+        val r = w.size * 1.5f * scale
+        c.effect(X(w.x), Y(w.y), r, r * 0.74f, if (w.kind == 1) -wide else wide, 1, if (spin) age * 0.55f else age, turn, w.color, w.core)
     }
 
     /** Silah ucunun yolu: Catmull-Rom ile alt bölünmüş şerit; dışta renkli hale, uç kenarda parlak çekirdek */
@@ -1423,148 +1397,12 @@ class FxLoop {
     private companion object { val PLUS = listOf(0 to -1, -1 to 0, 0 to 0, 1 to 0, 0 to 1) }
 }
 
-/**
- * Kahraman aurası: yerde dönen çok halkalı **rün mühürü** (çift dış halka, çentik halkası, 12 rün, ters dönen yıldız, nabız
- * dalgası) ve ondan yükselen ışık sütunları. Alev dilleri ile kor parçacıkları GameView'de bu mührün çevresinden doğar.
- * Mühür ayak merkezinde, yere yatık elips olarak (perspektif) toplamalı karışımla çizilir; iki geçiş: geniş soluk parıltı + ince parlak çizgi.
- */
-object AuraFx {
-    class Palette(val main: Int, val dark: Int, val hot: Int)
-
-    /** 0 karanlık (karakter Sv10) · 1 gümüş-mavi (Sv25) · 2 kızıl-mor (Sv40) · 3 altın-kızıl (Sv50) */
-    val PALETTES = arrayOf(
-        Palette(0xFFB070FF.toInt(), 0xFF3A1478.toInt(), 0xFFEBD8FF.toInt()),
-        Palette(0xFF9CC8FF.toInt(), 0xFF1E3E70.toInt(), 0xFFFFFFFF.toInt()),
-        Palette(0xFFFF4A78.toInt(), 0xFF4A0E5A.toInt(), 0xFFFFC8D8.toInt()),
-        Palette(0xFFFFC850.toInt(), 0xFF8A1A10.toInt(), 0xFFFFF4C0.toInt()),
-    )
-
-    private val glow = Ink(line = true, add = true)
-    private val core = Ink(line = true, add = true)
-    private val path = Outline()
-    private val rect = RectF()
-
-    // rün parçaları: birim kutuda çizgi dizileri (x1, y1, x2, y2); oyun dünyasındaki bir "yazı" izlenimi
-    private val GLYPHS = arrayOf(
-        floatArrayOf(0f, -1f, 0f, 1f, 0f, -0.2f, 0.7f, -0.7f, 0f, 0.3f, -0.7f, 0.8f),
-        floatArrayOf(-0.7f, -1f, 0.7f, 1f, 0.7f, -1f, -0.7f, 1f, -0.9f, 0f, 0.9f, 0f),
-        floatArrayOf(0f, -1f, 0.8f, 0f, 0.8f, 0f, 0f, 1f, 0f, 1f, -0.8f, 0f, -0.8f, 0f, 0f, -1f),
-        floatArrayOf(-0.6f, -1f, -0.6f, 1f, -0.6f, -1f, 0.7f, -0.2f, 0.7f, -0.2f, -0.6f, 0.2f),
-        floatArrayOf(0f, -1f, 0f, 1f, -0.8f, -0.4f, 0.8f, -0.4f, -0.5f, 1f, 0.5f, 1f),
-        floatArrayOf(-0.8f, 1f, 0f, -1f, 0f, -1f, 0.8f, 1f, -0.5f, 0.2f, 0.5f, 0.2f),
-    )
-
-    private fun ellipse(c: Painter, rx: Float, ry: Float, p: Ink) { rect.set(-rx, -ry, rx, ry); c.drawOval(rect, p) }
-
-    private var glowOn = true
-
-    private fun stroke(c: Painter, w: Float, color: Int, a: Float, body: (Ink) -> Unit) {
-        // geniş soluk parıltı + ince parlak çizgi
-        if (glowOn) { glow.strokeWidth = w * 3.2f; glow.color = withA(color, a * 0.22f); body(glow) }
-        core.strokeWidth = w; core.color = withA(color, a); body(core)
-    }
-
-    private fun withA(c: Int, a: Float) = (c and 0xFFFFFF) or (((c ushr 24) * a.coerceIn(0f, 1f)).toInt() shl 24)
-
-    /**
-     * (sx, sy) ayak merkezi (ekran), [rx] yatay yarıçap (px), [t] saniye, [power] 0..1 ışıma gücü (seviyeye göre).
-     */
-    fun draw(c: Painter, sx: Float, sy: Float, rx: Float, t: Float, pal: Palette, density: Float, power: Float, detail: Int = 3) {
-        glowOn = detail >= 2
-        val ry = rx * 0.5f
-        val lw = max(1.2f, 1.6f * density)
-        val pulse = 0.78f + 0.22f * sin(t * 3.1f)
-        c.save(); c.translate(sx, sy)
-
-        // 1) zemine oturan iz: koyu leke halkası (disk değil): mührün dış-iç bandı boyalı gibi görünür
-        glow.strokeWidth = rx * 0.16f; glow.color = withA(pal.dark, 0.34f * power)
-        glow.add = false; ellipse(c, rx * 0.86f, ry * 0.86f, glow); glow.add = true
-
-        // 2) dış çift halka (biri dönen kesik çizgili)
-        stroke(c, lw * 1.35f, pal.main, 0.95f * pulse * power) { ellipse(c, rx, ry, it) }
-        stroke(c, lw, pal.main, 0.75f * power) { ellipse(c, rx * 0.93f, ry * 0.93f, it) }
-        core.dash = floatArrayOf(rx * 0.10f, rx * 0.07f); core.dashShift = -t * rx * 0.35f
-        stroke(c, lw * 1.1f, pal.hot, 0.85f * power) { ellipse(c, rx * 0.80f, ry * 0.80f, it) }
-        core.dash = null; glow.dash = null
-
-        // 3) çentik halkası: 48 çentik, yavaş döner (düşük detayda yok)
-        val ticks = if (detail >= 1) 48 else 0
-        val spin = t * 0.22f
-        for (i in 0 until ticks) {
-            val a = spin + i * 2f * PI.toFloat() / ticks
-            val major = i % 4 == 0
-            val r0 = if (major) 0.70f else 0.73f; val r1 = 0.79f
-            val ca = cos(a); val sa = sin(a)
-            val al = (if (major) 0.95f else 0.5f) * power
-            core.strokeWidth = lw * (if (major) 1.1f else 0.8f); core.color = withA(pal.main, al)
-            c.drawLine(ca * rx * r0, sa * ry * r0, ca * rx * r1, sa * ry * r1, core)
-        }
-
-        // 4) rün halkası: 12 rün ters yönde döner, her biri hafifçe titreşir
-        val runeR = 0.60f
-        val g = rx * 0.058f
-        for (i in 0 until (if (detail >= 1) 12 else 0)) {
-            val a = -t * 0.32f + i * 2f * PI.toFloat() / 12f
-            val ca = cos(a); val sa = sin(a)
-            // rün: halka teğetine dik yönde okunur (merkeze doğru üstü)
-            val flick = 0.65f + 0.35f * sin(t * 5.3f + i * 1.9f)
-            val gl = GLYPHS[i % GLYPHS.size]
-            path.reset()
-            var k = 0
-            while (k + 3 < gl.size) {
-                // yerel (u, v) → halka uzayında: v merkeze bakan eksen
-                fun mapX(u: Float, v: Float) = (ca * (runeR * rx / g - v) - sa * u) * g
-                fun mapY(u: Float, v: Float) = (sa * (runeR * rx / g - v) + ca * u) * g * 0.5f
-                path.moveTo(mapX(gl[k], gl[k + 1]), mapY(gl[k], gl[k + 1]))
-                path.lineTo(mapX(gl[k + 2], gl[k + 3]), mapY(gl[k + 2], gl[k + 3]))
-                k += 4
-            }
-            stroke(c, lw * 0.95f, pal.hot, 0.9f * flick * power) { c.drawPath(path, it) }
-        }
-
-        // 5) ters dönen yıldız (iki üçgen) + iç halka
-        for (tri in 0 until 2) {
-            path.reset()
-            for (i in 0 until 3) {
-                val a = (if (tri == 0) t * 0.5f else -t * 0.5f + PI.toFloat() / 3f) + i * 2f * PI.toFloat() / 3f
-                val x = cos(a) * rx * 0.42f; val y = sin(a) * ry * 0.42f
-                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-            }
-            path.close()
-            stroke(c, lw, if (tri == 0) pal.main else pal.hot, 0.8f * power) { c.drawPath(path, it) }
-        }
-        stroke(c, lw, pal.main, 0.7f * power) { ellipse(c, rx * 0.17f, ry * 0.17f, it) }
-        // merkez nabzı
-        glow.line = false; glow.color = withA(pal.hot, 0.45f * pulse * power); ellipse(c, rx * 0.05f, ry * 0.05f, glow); glow.line = true
-
-        // 6) nabız dalgası: her 2,4 sn'de içten dışa genişleyen halka
-        val ph = (t % 2.4f) / 2.4f
-        stroke(c, lw * (1.6f - ph), pal.hot, (1f - ph) * (1f - ph) * 0.9f * power) { ellipse(c, rx * (0.2f + 0.95f * ph), ry * (0.2f + 0.95f * ph), it) }
-
-        // 7) ışık sütunları: mührün noktalarından yükselen ince çizgiler (altı parlak, üstü söner)
-        for (i in 0 until (if (detail >= 2) 7 else 0)) {
-            val a = i * 2f * PI.toFloat() / 7f + t * 0.4f
-            val x = cos(a) * rx * 0.88f; val y = sin(a) * ry * 0.88f
-            val grow = 0.55f + 0.45f * sin(t * 2.2f + i * 1.3f)
-            val len = rx * 0.55f * grow
-            var seg = 0
-            while (seg < 6) {
-                val f0 = seg / 6f; val f1 = (seg + 1) / 6f
-                val al = (1f - f0) * (1f - f0) * 0.7f * power
-                core.strokeWidth = lw * (1.3f - f0); core.color = withA(pal.main, al)
-                c.drawLine(x, y - len * f0, x, y - len * f1, core)
-                seg++
-            }
-        }
-        c.restore()
-    }
-
-    /** Mührün çevresinde rastgele bir nokta (dünya birimi, ayak merkezine göre): alev ve kor doğurmak için */
-    fun ringPoint(r: Float): Pair<Float, Float> {
-        val a = Math.random() * 2.0 * PI
-        val rr = r * (0.55 + 0.4 * Math.random())
-        return Pair((cos(a) * rr).toFloat(), (sin(a) * rr * 0.5).toFloat())
-    }
+/** Kahramanın enerjisi: gövdesinden yükselir, rengi kahramana, gücü kademesine bağlıdır (Effect gölgelendiricisi) */
+object Aura {
+    /** renk ve sıcak renk: Kael gölge moru, Lyra engerek turkuazı, Vex erimiş demir, Morvath veba yeşili */
+    private val TONES = intArrayOf(0xFF9646FF.toInt(), 0xFFEBCDFF.toInt(), 0xFF28DCC8.toInt(), 0xFFD7FFF5.toInt(), 0xFFFF6E1E.toInt(), 0xFFFFEBAA.toInt(), 0xFF78DC32.toInt(), 0xFFF0FFBE.toInt())
+    fun tone(hero: Int) = TONES[hero.coerceIn(0, 3) * 2]
+    fun hot(hero: Int) = TONES[hero.coerceIn(0, 3) * 2 + 1]
 
     fun tierOf(playerLevel: Int, charLevel: Int): Int = when {
         playerLevel >= 50 -> 3

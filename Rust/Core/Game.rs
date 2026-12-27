@@ -1802,6 +1802,12 @@ impl Game {
         // ağaç gövdesinin ya da duvarın içine düşen eşya alınamıyordu: engelin kenarına itilir
         let (mut x, mut y) = (x + a.cos() * r, y + a.sin() * r * 0.6);
         self.world.resolve(&mut x, &mut y, 16.0, true, &mut self.scratch);
+        // yanına düşen aynı eşya üst üste yığılmaz, sayısı artar
+        if let Some(d) = self.drops.iter_mut().find(|d| d.item as usize == item && d.dur == crate::inventory::DUR_FULL && (d.x - x).hyp(d.y - y) < 80.0) {
+            d.count += count;
+            d.pop = d.pop.min(0.5);
+            return;
+        }
         self.drops.push(Drop {
             item: item as u16,
             count,

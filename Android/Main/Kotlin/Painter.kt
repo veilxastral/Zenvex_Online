@@ -557,6 +557,28 @@ class Painter {
     fun fall(p: FloatArray, w: Float, h: Float, order: Float, kind: Float, alpha: Float) {
         matrix(); room(16); put(FALL); for (v in p) put(v); put(w); put(h); put(order); put(kind); put(alpha)
     }
+    /**
+     * Enerji ve vuruş ışığı: orta, yarı en, yarı boy, tohum, tür (0 aura, 1 savuruş hilali, 2 temas, 3 yer halkası), an ya da güç (0-1), yön.
+     * Işık katmanında [shine] ile yinelenir: kendi yerini aydınlatır, gece de parlar.
+     */
+    fun effect(x: Float, y: Float, w: Float, h: Float, seed: Float, kind: Int, age: Float, turn: Float, color: Int, hot: Int) {
+        matrix(); room(11); put(EFFECT)
+        put(x); put(y); put(w); put(h); put(seed); put(kind.toFloat()); put(age); put(turn); put(color); put(hot)
+        if (shines + 10 <= shineAt.size) {
+            for (v in floatArrayOf(x, y, w, h, seed, age, turn)) shineAt[shines++] = v.toRawBits()
+            shineAt[shines++] = kind; shineAt[shines++] = color; shineAt[shines++] = hot
+        }
+    }
+    private val shineAt = IntArray(480)
+    private var shines = 0
+    fun shine() {
+        val n = shines; shines = 0
+        for (i in 0 until n step 10) {
+            matrix(); room(11); put(EFFECT)
+            for (k in 0..4) put(shineAt[i + k])
+            put(shineAt[i + 7].toFloat()); put(shineAt[i + 5]); put(shineAt[i + 6]); put(shineAt[i + 8]); put(shineAt[i + 9])
+        }
+    }
     /** Ekran kartında uçan taneler; ayarlar [Swarm] içindedir */
     fun swarm(s: Swarm) { matrix(); room(26); put(SWARM); for (v in s.v) put(v) }
     /** Bütün ekrana ince örtü; iki gürültü katmanı ayrı kayar */
@@ -577,7 +599,7 @@ class Painter {
 
     private companion object {
         const val MATRIX = 1; const val IMAGE = 2; const val SHAPE = 3; const val POLYGON = 4; const val STROKE = 5; const val CLIP = 6
-        const val LIGHT = 7; const val SCREEN = 8; const val NATURE = 9; const val WATER = 10; const val MIST = 11; const val FALL = 12; const val MIRROR = 13; const val SWARM = 14
+        const val LIGHT = 7; const val SCREEN = 8; const val NATURE = 9; const val WATER = 10; const val MIST = 11; const val FALL = 12; const val MIRROR = 13; const val SWARM = 14; const val EFFECT = 15
     }
 }
 

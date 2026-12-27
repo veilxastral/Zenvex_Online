@@ -16,6 +16,7 @@ const NATURE: i32 = 9;
 const WATER: i32 = 10;
 const MIST: i32 = 11;
 const FALL: i32 = 12;
+const EFFECT: i32 = 15;
 const MIRROR: i32 = 13;
 const SWARM: i32 = 14;
 /// NATURE komutundaki sayı adedi (Kotlin tarafındaki Painter.nature ile aynı sıra)
@@ -318,6 +319,88 @@ void main() {
   gl_FragColor = vec4(min(c, 1.0) * vColor.rgb * k, k);
 }";
 
+/// Enerji ve vuruş: hepsi ışık ekler, dünyanın piksel boyuna oturur. vShape: tohum, tür, an ya da güç (0-1), yön; vBlend: dünya boyu
+/// tür 0 gövdeyi saran aura, 1 savuruş hilali, 2 temas patlaması, 3 yere yayılan halka
+const EFFECT_LIGHT: &str = "\
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D noise; uniform vec4 clock;
+varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vTint; varying vec4 vShape;
+void main() {
+  vec2 grid = vBlend / 1.7;
+  vec2 p = (floor(vPlace * grid) + 0.5) / grid * 2.0 - 1.0;
+  float seed = vShape.x; float age = vShape.z; float t = clock.x;
+  float k = 0.0; float hot = 0.0;
+  if (vShape.y < 0.5) {
+    // aura: gövdenin çevresinde boş, kenarda parlak bir kabuk; dilleri yukarı akar
+    float up = (1.0 - p.y) * 0.5; float x = p.x;
+    float a = texture2D(noise, vec2(x * 0.42 + seed, up * 0.55 - t * 0.55)).r;
+    float b = texture2D(noise, vec2(x * 1.10 - seed, up * 1.15 - t * 0.95)).g;
+    x += (a - 0.5) * 0.75 * up;
+    float wide = mix(0.62, 0.16, smoothstep(0.30, 1.0, up)) * smoothstep(-0.02, 0.16, up);
+    float r = abs(x) / max(wide, 0.02) + (b - 0.5) * 1.5;
+    float shell = smoothstep(1.30, 0.92, r) * mix(0.16, 1.0, smoothstep(0.30, 0.90, r));
+    float tall = 0.46 + 0.50 * age;
+    float lick = smoothstep(tall, tall * 0.45, up + (a - 0.5) * 0.55);
+    float strand = smoothstep(0.62, 0.74, texture2D(noise, vec2(p.x * 2.3 + seed, up * 0.32 - t * 0.85)).b) * smoothstep(1.2, 0.3, abs(p.x) / 0.62);
+    k = (shell + strand * 0.55) * lick * smoothstep(0.0, 0.06, up) * (0.50 + 0.50 * age);
+    // ayak dibinde toplanan ışık
+    k += (1.0 - smoothstep(0.0, 1.0, length(vec2(p.x / 0.62, (up - 0.07) / 0.07)))) * 0.30;
+    hot = smoothstep(0.62, 1.0, k);
+    k = floor(k * 6.0 + 0.5) / 6.0;
+  } else if (vShape.y < 1.5) {
+    // hilal: bıçağın ucu önden gider, izi arkasında incelerek söner
+    float turn = seed < 0.0 ? -1.0 : 1.0;
+    float c = cos(vShape.w); float s = sin(vShape.w);
+    vec2 q = vec2(c * p.x + s * p.y, c * p.y - s * p.x);
+    float r = length(q); float th = atan(q.y, q.x) * turn;
+    float span = fract(abs(seed)) * 3.2;
+    float head = mix(-span, span, 1.0 - pow(1.0 - clamp(age / 0.42, 0.0, 1.0), 2.0));
+    float back = (head - th) / (span * 1.75);
+    float tail = step(0.0, back) * clamp(1.0 - back, 0.0, 1.0) * step(-span - 0.05, th);
+    float fade = 1.0 - smoothstep(0.38, 1.0, age);
+    float thick = 0.44 * pow(tail, 0.75) * (0.35 + 0.65 * fade);
+    float edge = 0.95 - 0.05 * texture2D(noise, vec2(th * 0.7, seed)).r;
+    float body = smoothstep(edge, edge - 0.035, r) * smoothstep(edge - thick, edge - thick * 0.10, r);
+    float wind = texture2D(noise, vec2(r * 2.6 + seed, th * 0.16 - age * 0.35)).g;
+    k = body * (0.35 + 0.65 * tail) * (0.62 + 0.76 * smoothstep(0.38, 0.62, wind)) * fade;
+    float rim = smoothstep(edge - 0.075, edge - 0.035, r) * step(r, edge) * tail * fade;
+    hot = clamp(rim * 1.25 + smoothstep(0.90, 1.0, 1.0 - back) * body * step(0.0, back), 0.0, 1.0);
+    k = max(k, rim);
+  } else if (vShape.y < 2.5) {
+    // temas: beyaz çekirdek, vuruş yönüne uzayan ışınlar, dışa kaçan ince halka
+    float r = length(p); float th = atan(p.y, p.x);
+    float turn = th / 6.2832 * 11.0 + seed * 7.0;
+    float ray = texture2D(noise, vec2(floor(turn) * 0.137 + seed, 0.37)).r;
+    float along = 0.55 + 0.45 * cos(th - vShape.w);
+    float reach = (0.30 + 1.10 * smoothstep(0.30, 0.70, ray)) * (0.45 + 0.75 * along);
+    float open = 1.0 - pow(1.0 - age, 3.0);
+    float line = 1.0 - abs(fract(turn) * 2.0 - 1.0);
+    float near = open * reach * 0.55; float far = min(open * reach * 1.25 + 0.10, 1.0);
+    float beam = smoothstep(0.35 + 0.5 * age, 1.0, line * (1.15 - r / max(far, 0.05) * 0.55)) * smoothstep(far, far * 0.75, r) * smoothstep(near * 0.5, near, r);
+    float core = 1.0 - smoothstep(0.0, 0.34 * (1.0 - age) + 0.02, r);
+    float ring = (1.0 - smoothstep(0.0, 0.07, abs(r - open * 0.80))) * (1.0 - age) * 0.55;
+    k = max(max(beam, core), ring) * (1.0 - smoothstep(0.55, 1.0, age));
+    hot = clamp(core * 1.4 + beam * (1.0 - age), 0.0, 1.0);
+  } else {
+    // yer halkası: kırık kenarlı, içi hızla boşalır
+    float r = length(p); float th = atan(p.y, p.x);
+    float open = 1.0 - pow(1.0 - age, 2.6);
+    vec2 way = vec2(cos(th), sin(th));
+    float torn = texture2D(noise, way * 0.21 + seed).r * 0.4 + texture2D(noise, way * 0.62 - seed + open * 0.2).g * 0.6 - 0.5;
+    float front = open * 0.92 + torn * 0.10;
+    float wide = 0.05 + 0.24 * (1.0 - age);
+    k = smoothstep(front + 0.03, front, r) * smoothstep(front - wide, front - 0.01, r) * (1.0 - smoothstep(0.45, 1.0, age));
+    float dust = texture2D(noise, p * 0.55 + seed).g;
+    k *= 0.55 + 0.75 * smoothstep(0.40, 0.62, dust);
+    hot = smoothstep(front - 0.05, front, r) * step(r, front) * (1.0 - age);
+  }
+  gl_FragColor = vec4(mix(vColor.rgb, vTint.rgb, hot) * clamp(k, 0.0, 1.0), 0.0);
+}";
+
 /// Sürü: taneler ekran kartında hesaplanır, işlemci yalnız ayarları verir (yağmur, kar, kıvılcım, serpinti, buhar, polen).
 // köşe: position = köşe (-1..1), place + blend = dört rastgele sayı, color = tanenin sırası (0-1)
 const SWARM_VERTEX: &str = "\
@@ -471,8 +554,9 @@ enum Kind {
     Cascade,
     Glow,
     Swarm,
+    Effect,
 }
-const KINDS: usize = 9;
+const KINDS: usize = 10;
 
 /// Çizimin gittiği yüzey
 #[derive(Clone, Copy, PartialEq)]
@@ -826,6 +910,7 @@ impl Renderer {
             program(VERTEX, CASCADE)?,
             program(VERTEX, GLOW)?,
             program(SWARM_VERTEX, SWARM_FRAGMENT)?,
+            program(VERTEX, EFFECT_LIGHT)?,
         ];
         let swarm_places = [c"swarm", c"form"].map(|n| glGetUniformLocation(programs[Kind::Swarm as usize].id, n.as_ptr()));
         let mut buffers = [0u32; 5];
@@ -988,6 +1073,7 @@ impl Renderer {
                 WATER => self.water(&mut r),
                 MIST => self.mist(&mut r),
                 FALL => self.fall(&mut r),
+                EFFECT => self.effect(&mut r),
                 _ => break, // tanınmayan komut: kalan okunmaz
             }
         }
@@ -1197,6 +1283,21 @@ impl Renderer {
             }
         }
         self.add(self.state(Kind::Cascade, 0, true), &corners, &triangles);
+    }
+
+    /// orta, yarı en, yarı boy, tohum, tür, an, yön, renk, sıcak renk
+    fn effect(&mut self, r: &mut Reader) {
+        let ([x, y, w, h], [seed, kind, age, turn]) = (r.four(), r.four());
+        let (tone, hot) = (color(r.whole(), false), color(r.whole(), false));
+        let corners = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map(|(a, b): (f32, f32)| Vertex {
+            position: self.at(x + w * a, y + h * b),
+            place: [a * 0.5 + 0.5, b * 0.5 + 0.5],
+            blend: [w * 2.0, h * 2.0],
+            color: tone,
+            tint: hot,
+            shape: [seed, kind, age, turn],
+        });
+        self.add(self.state(Kind::Effect, 0, true), &corners, &[0, 1, 2, 0, 2, 3]);
     }
 
     /// Sürü ayarları gölgelendiricideki sırayla gelir; yer ve boylar o anki dönüşümle ekrana çevrilir
