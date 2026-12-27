@@ -109,6 +109,8 @@ pub const FISH: &[Fish] = &[
 pub const RARITY: [&str; 5] = ["Yaygın", "Sıradışı", "Nadir", "Destansı", "Efsane"];
 const WEIGHT: [f32; 5] = [100.0, 42.0, 15.0, 5.0, 1.4];
 const PRICE: [f32; 5] = [6.0, 14.0, 34.0, 90.0, 260.0];
+/// Tehlikeli bölgenin balığı daha değerlidir (LAKES sırası)
+const WORTH: [f32; 8] = [1.0, 1.25, 1.6, 1.8, 2.0, 2.1, 2.1, 1.0];
 /// Balığın direnci (çekiş ve yorulma)
 const FIGHT: [f32; 5] = [0.55, 0.75, 1.0, 1.25, 1.55];
 
@@ -124,7 +126,7 @@ pub struct Rod {
 
 pub const RODS: [Rod; 5] = [
     Rod { name: "Dal Olta", line: 1.0, reel: 1.0, luck: 0.0, gold: 0, parts: &[] },
-    Rod { name: "Kamış Olta", line: 1.15, reel: 1.12, luck: 0.10, gold: 250, parts: &[("wood", 20), ("glue", 4)] },
+    Rod { name: "Kamış Olta", line: 1.15, reel: 1.12, luck: 0.10, gold: 250, parts: &[("wood", 20), ("resin", 6)] },
     Rod { name: "Fiber Olta", line: 1.35, reel: 1.25, luck: 0.22, gold: 1200, parts: &[("cloth", 20), ("resin", 15)] },
     Rod { name: "Usta Oltası", line: 1.6, reel: 1.42, luck: 0.38, gold: 4500, parts: &[("scrap", 25), ("gear", 8)] },
     Rod { name: "Köken Oltası", line: 1.9, reel: 1.6, luck: 0.6, gold: 15000, parts: &[("dark_crystal", 10), ("titan_shard", 3)] },
@@ -144,10 +146,10 @@ pub const BAITS: [Bait; 8] = [
     Bait { name: "Solucan", gold: 30, speed: 1.35, luck: 0.05 },
     Bait { name: "Mısır", gold: 40, speed: 1.25, luck: 0.10 },
     Bait { name: "Çekirge", gold: 70, speed: 1.4, luck: 0.15 },
-    Bait { name: "Et Parçası", gold: 90, speed: 1.3, luck: 0.25 },
-    Bait { name: "Parlak Kaşık", gold: 140, speed: 1.55, luck: 0.30 },
-    Bait { name: "Ateşböceği", gold: 200, speed: 1.4, luck: 0.45 },
-    Bait { name: "Köken Tozu", gold: 600, speed: 1.6, luck: 0.9 },
+    Bait { name: "Et Parçası", gold: 60, speed: 1.3, luck: 0.25 },
+    Bait { name: "Parlak Kaşık", gold: 80, speed: 1.55, luck: 0.30 },
+    Bait { name: "Ateşböceği", gold: 110, speed: 1.4, luck: 0.45 },
+    Bait { name: "Köken Tozu", gold: 300, speed: 1.6, luck: 0.9 },
 ];
 
 /// Yemeğin verdiği güç; aynı anda tek yemek etkisi olur
@@ -265,7 +267,7 @@ impl FishBook {
 pub fn price(id: usize, grams: u32) -> u32 {
     let f = &FISH[id];
     let size = (grams - f.grams.0.min(grams)) as f32 / (f.grams.1 - f.grams.0).max(1) as f32;
-    (PRICE[f.rarity as usize] * (0.7 + 0.9 * size)).round().max(1.0) as u32
+    (PRICE[f.rarity as usize] * WORTH[f.water as usize] * (0.7 + 0.9 * size)).round().max(1.0) as u32
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -972,5 +974,67 @@ mod tests {
         }
         assert!(landed >= 8, "tutulan: {landed}");
         assert!(!g.progress.fish.creel.is_empty());
+    }
+
+    /// Bedellerin hepsi bugün oyunda bulunan eşyadan oluşur: kalkan malzeme isteyen hiçbir şey yapılamaz
+    #[test]
+    fn every_price_can_be_paid() {
+        let mut bad = Vec::new();
+        let mut check = |name: &str, id: &str| {
+            if crate::data::item_index(id).is_none() || !crate::data::item_in_game(id) {
+                bad.push(format!("{name}: {id}"));
+            }
+        };
+        RODS.iter().for_each(|r| r.parts.iter().for_each(|p| check(r.name, p.0)));
+        crate::camp::BUILDS.iter().for_each(|b| b.cost.iter().for_each(|p| check(b.name, p.0)));
+        crate::data::RECIPES.iter().for_each(|r| r.inputs.iter().for_each(|p| check(r.out, p.0)));
+        crate::data::VEHICLE_BUILDS.iter().for_each(|v| v.2.iter().for_each(|p| check(v.1, p.0)));
+        assert!(bad.is_empty(), "{bad:?}");
+    }
+
+    /// Bir saatlik balık, aynı seviyede bir saatlik avın yarısı ile bir buçuk katı arasında kazandırır
+    #[test]
+    fn an_hour_at_the_lake_pays_like_an_hour_of_hunting() {
+        for (water, rod, hunt) in [(0usize, 0u8, 1300.0), (2, 1, 2500.0), (4, 3, 3500.0), (5, 4, 5500.0)] {
+            let (mut gold, mut landed) = (0, 0);
+            for seed in 0..6u64 {
+                let mut g = Game::new(seed, Progress { level: 50, ..Default::default() }, 1);
+                g.progress.fish.rod = rod;
+                g.progress.fish.baits = [500; 8];
+                g.progress.fish.bait = rod;
+                g.set_clock(1.8e9 + seed as f64 * 5000.0, 0.0, 0.0);
+                let l = &crate::world::LAKES[water];
+                let (cx, mut y) = (l.x * crate::world::TILE, l.y * crate::world::TILE);
+                while g.world.water(cx, y) > 0.0 {
+                    y += 8.0;
+                }
+                (g.player.x, g.player.y) = (cx, y + 20.0);
+                g.player.god = true;
+                for _ in 0..30 * 600 {
+                    let f = &g.fishing;
+                    let mut i = Input::default();
+                    match f.phase {
+                        Phase::Off => {
+                            let _ = g.fishing_command(&json!({ "do": "start" }));
+                        }
+                        Phase::Ready if f.power < 0.5 => (i.atk_y, i.attacking) = (0.7, true),
+                        Phase::Bite => i.attacking = f.t > 0.15,
+                        Phase::Fight => {
+                            i.attacking = f.tension < 0.6;
+                            i.move_x = -f.side;
+                        }
+                        _ => {}
+                    }
+                    g.zombies.clear();
+                    g.step(1.0 / 30.0, i);
+                    let c = std::mem::take(&mut g.progress.fish.creel);
+                    landed += c.len();
+                    gold += c.iter().map(|&(id, w)| price(id as usize, w)).sum::<u32>();
+                }
+            }
+            let net = gold as f32 - landed as f32 * BAITS[rod as usize].gold as f32 / 10.0;
+            println!("SV göl {water} olta {rod}: saatte {net} altın, {landed} balık (av {hunt})");
+            assert!((0.5..1.5).contains(&(net / hunt)), "göl {water}, olta {rod}: saatte {net} altın, av {hunt}");
+        }
     }
 }

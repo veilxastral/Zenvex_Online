@@ -1044,9 +1044,9 @@ pub const RECIPES: &[Recipe] = &[
     r!("potion_speed", 2, [("scorpion_venom", 1), ("scorched_resin", 2)], true),
     r!("potion_power", 2, [("charcoal", 3), ("powder_pouch", 1)], true),
     // ---- tezgâh: silah ve alet
-    r!("w_katana", 1, [("scrap", 10), ("leather", 2), ("bog_iron", 2), ("dark_crystal", 1)], true),
+    r!("w_katana", 1, [("scrap", 10), ("leather", 2), ("bog_iron", 3), ("gear", 2)], true),
     r!("w_handaxe", 1, [("wood", 4), ("scrap", 10), ("leather", 2), ("gear", 1)], true),
-    r!("w_effigy", 1, [("stone", 30), ("dark_crystal", 2), ("bone", 10)], true),
+    r!("w_effigy", 1, [("stone", 30), ("bog_iron", 2), ("bone", 10)], true),
     r!("w_glock", 1, [("scrap", 12), ("gear", 2), ("leather", 1)], true),
     r!("t_axe_iron", 1, [("wood", 4), ("scrap", 8), ("leather", 1), ("gear", 1)], true),
     r!("t_pick_iron", 1, [("wood", 4), ("scrap", 10), ("leather", 1), ("gear", 1)], true),
@@ -1063,8 +1063,8 @@ pub const RECIPES: &[Recipe] = &[
     r!("bag_police", 1, [("cloth", 10), ("leather", 6), ("rope", 4), ("battery", 1)], true),
     // ---- tezgâh: askerî takım (bataklık + liman + cephe)
     r!("helm_military", 1, [("scrap", 14), ("bog_iron", 3), ("circuit_board", 1)], true),
-    r!("jacket_military", 1, [("cloth", 14), ("scrap", 8), ("ice_shard", 2), ("circuit_board", 1)], true),
-    r!("pants_military", 1, [("cloth", 12), ("bog_iron", 2), ("ice_shard", 1)], true),
+    r!("jacket_military", 1, [("cloth", 14), ("scrap", 8), ("dried_hide", 4), ("circuit_board", 1)], true),
+    r!("pants_military", 1, [("cloth", 12), ("bog_iron", 2), ("dried_hide", 2)], true),
     r!("boots_military", 1, [("leather", 8), ("bog_iron", 2), ("scorched_resin", 2)], true),
     r!("bag_military", 1, [("cloth", 16), ("leather", 10), ("rope", 6), ("ice_shard", 2)], true),
     // ---- tezgâh: Titan takımı (Titan + liman)
@@ -1129,14 +1129,14 @@ pub const MERCHANT: &[(&str, u32, u32)] = &[
     ("potion_speed", 120, 6),
     ("potion_power", 180, 12),
     ("fuel", 25, 8),
-    ("w_katana", 1800, 10),
+    ("w_katana", 3200, 22),
     ("w_glock", 450, 5),
     ("w_handaxe", 700, 8),
-    ("w_uzi", 1500, 12),
-    ("w_effigy", 2400, 15),
-    ("w_ak47", 2600, 18),
-    ("w_sniper", 4200, 25),
-    ("w_rpg", 6500, 32),
+    ("w_uzi", 1500, 14),
+    ("w_effigy", 2600, 20),
+    ("w_ak47", 3600, 24),
+    ("w_sniper", 5200, 30),
+    ("w_rpg", 7500, 36),
 ];
 
 // --------------------------------------------------------------------------- karakterler
