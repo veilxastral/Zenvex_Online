@@ -285,7 +285,7 @@ class Oyun:
             hata.append("ad sorulmadı")
         self.ad_ver(); self.sahne_goruldu = True
         self.bekle("bugüne uyanış", self.oyunda, bas=(0.5, 0.81)); time.sleep(3)
-        for _ in range(4):
+        for _ in range(8):
             self.dok(0.81, 0.083); time.sleep(3); self.dok(0.502, 0.756); time.sleep(6)
             if self.lobide(): break
         self.bekle("lobi", self.lobide)
