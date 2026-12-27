@@ -604,6 +604,12 @@ def yerlesim(o, g):
         o.dok(0.81, 0.083); time.sleep(2)
         if not g.bas("Düğme Yerleşimi"):
             hata.append("Düğme yerleşimi açılmadı"); return
+        for _ in range(5):   # pencere gelmeden sürüklenirse oyun oynanmış olur
+            if any("Kaydet" in d[0] for d in g.dugmeler()):
+                break
+            time.sleep(2)
+        else:
+            hata.append("Yerleşim penceresi gelmedi"); o.an(f"yerlesim_yok_{ad}"); return
         if ad == "sıfırla":
             g.bas("Sıfırla")
         else:
