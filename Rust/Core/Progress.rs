@@ -839,7 +839,7 @@ impl Progress {
     /// Yumruk: silahsız kalana yeter, silahın yerini tutmaz; yakın dövüş düğümleri ve Savaşçı onu gerçek bir yola çevirir
     pub fn fist_damage(&self) -> f32 {
         let b = self.bonus();
-        (10.0 + 0.6 * (self.level - 1) as f32 + b.melee_flat) * (1.0 + b.fist_pct)
+        (8.5 + 0.6 * (self.level - 1) as f32 + b.melee_flat) * (1.0 + b.fist_pct)
     }
     pub fn crit_chance(&self) -> f32 {
         0.05 + self.bonus().crit

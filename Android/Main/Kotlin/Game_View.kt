@@ -983,7 +983,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 "invfull" -> ui.onToast("Çanta dolu!", true)
                 "lvl" -> {
                     weaponFx.levelUp(hud[Native.PX], hud[Native.PY], 62.5f)
-                    setBanner("SEVİYE ${e.getInt("level")}", "+5 Can · +1 Yumruk Hasarı", 0xFFFFD34A.toInt())
+                    setBanner("SEVİYE ${e.getInt("level")}", "+5 Can · Daha Güçlü Vuruş", 0xFFFFD34A.toInt())
                     Audio.play("levelup"); vibrate(120, 200)
                 }
                 "clvl" -> {

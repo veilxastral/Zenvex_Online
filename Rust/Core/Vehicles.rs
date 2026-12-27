@@ -137,7 +137,7 @@ impl Game {
             }
         }
         for zi in hits {
-            let dmg = speed / crate::data::PX_PER_M * 7.0;
+            let dmg = speed / crate::data::PX_PER_M * 7.0 * self.progress.might();
             self.hurt_zombie(zi, dmg, false, dx, dy, true, true);
             self.vehicles[vi].speed *= 0.85;
             self.vehicles[vi].hp -= 3.0;

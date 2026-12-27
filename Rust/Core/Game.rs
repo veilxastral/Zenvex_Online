@@ -60,8 +60,9 @@ pub const ROLL_TIME: f32 = 0.32;
 pub const WALK_SPEED: f32 = 1.25 * PX_PER_M;
 pub const RUN_SPEED: f32 = 3.1 * PX_PER_M;
 /// Dayanıklılık bedelleri: yumruk, kılıç/bıçak savurma, takla (yürüme/koşu bedava)
-pub const ST_PUNCH: f32 = 5.0;
+pub const ST_PUNCH: f32 = 3.7;
 pub const ST_SWING: f32 = 7.0;
+pub const ST_SECOND: f32 = 13.0;
 pub const ST_ROLL: f32 = 18.0;
 pub const ST_HEAVY: f32 = 16.0;
 /// Ağır vuruşun dolma süresi ve taklada "tam zamanında" sayılan ilk an (sn)
@@ -1427,7 +1428,8 @@ impl Game {
         let ct = p.anim_t % period;
         if !p.hit_done && ct >= period * if gathering { GATHER_IMPACT } else { 0.4 } {
             p.hit_done = true;
-            self.spend_stamina(ST_SWING * if w.range_m > 1.6 { 1.3 } else { 0.75 });
+            // saniyede harcanan güç her silahta aynıdır: hızlı bıçak daha çabuk yormaz
+            self.spend_stamina(ST_SECOND / w.rate);
             self.events.push(Event::Swing);
             let arc = if w.pierce > 0 { 1.2 } else { 0.9 };
             if gathering || !self.heavy_hit(dmg, reach, arc) {
@@ -1752,7 +1754,7 @@ impl Game {
             .collect();
         for i in hits.into_iter().rev() {
             if i < self.zombies.len() {
-                self.hurt_zombie(i, 20.0, false, 0.0, 0.0, false, true);
+                self.hurt_zombie(i, 20.0 * self.progress.might(), false, 0.0, 0.0, false, true);
             }
         }
     }
@@ -1788,7 +1790,7 @@ impl Game {
                 let near: Vec<usize> = self.zombies.iter().enumerate()
                     .filter(|(_, z)| z.hp > 0.0 && (z.x - x).hyp(z.y - y) < m(3.5)).map(|(i, _)| i).collect();
                 for i in near.into_iter().rev() {
-                    self.hurt_zombie(i, 15.0 + 5.0 * lvl, false, x, y, true, true);
+                    self.hurt_zombie(i, (15.0 + 5.0 * lvl) * self.progress.might(), false, x, y, true, true);
                 }
                 self.areas.push(Area { kind: AreaKind::ShieldFx, x, y, r: m(3.5), life: 0.8, max_life: 0.8, dps: 0.0, hit_done: true });
                 self.events.push(Event::Shield { v: v as i32 });

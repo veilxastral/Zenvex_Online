@@ -390,7 +390,7 @@ impl Game {
     }
 
     fn deep_level(&self) -> u32 {
-        self.deep.as_ref().map_or(1, |r| if r.raid { self.progress.level.clamp(46, 60) } else { 11 + r.floor * 3 / 2 })
+        self.deep.as_ref().map_or(1, |r| if r.raid { self.progress.level.clamp(46, 60) } else { 11 + r.floor * 9 / 4 })
     }
 
     /// Derin Kök kapalı ve kalabalıktır: ilk katlarda darbeler hafif iner, ellinci kata dek dünyadaki ağırlığına çıkar

@@ -60,7 +60,7 @@ pub struct Boss {
 
 pub const BOSSES: &[Boss] = &[
     Boss {
-        id: "whisperer", name: "Fısıldayan", body: "shroom", level: 9, hp: 0.6, speed: 2.0, keep: 1.6, place: "hollow", color: 0xFF9AE060, scale: 1.9,
+        id: "whisperer", name: "Fısıldayan", body: "shroom", level: 9, hp: 0.65, speed: 2.0, keep: 1.6, place: "hollow", color: 0xFF9AE060, scale: 1.9,
         moves: [
             &[Lane(1, 9.0, 1.3, 0.0), Rain(3, 1.4, 2.5, After::Nothing), Hide(1.8)],
             &[Hide(1.8), Lane(3, 9.0, 1.2, 0.45), Call("wolf", 2), Rain(4, 1.4, 3.0, After::Toxic)],
@@ -69,7 +69,7 @@ pub const BOSSES: &[Boss] = &[
         loot: &[("swamp_moss", 4), ("resin", 6), ("potion_heal", 2)],
     },
     Boss {
-        id: "siren", name: "Sirenci", body: "crawler", level: 16, hp: 0.95, speed: 2.2, keep: 2.0, place: "square", color: 0xFFFF5A5A, scale: 1.8,
+        id: "siren", name: "Sirenci", body: "crawler", level: 16, hp: 1.25, speed: 2.2, keep: 2.0, place: "square", color: 0xFFFF5A5A, scale: 1.8,
         moves: [
             &[Ring(2.4, 6.0), Lane(1, 10.0, 1.6, 0.0), Call("crawler", 2)],
             &[Ring(2.2, 7.0), Burst(3.0), Rain(4, 1.5, 3.0, After::Nothing), Call("office", 3)],
@@ -96,7 +96,7 @@ pub const BOSSES: &[Boss] = &[
         loot: &[("scorpion_venom", 4), ("gear", 5), ("potion_speed", 2)],
     },
     Boss {
-        id: "giant", name: "Bataklık Devi", body: "boggiant", level: 32, hp: 0.7, speed: 1.6, keep: 2.2, place: "sink", color: 0xFF7AC060, scale: 1.7,
+        id: "giant", name: "Bataklık Devi", body: "boggiant", level: 32, hp: 0.6, speed: 1.6, keep: 2.2, place: "sink", color: 0xFF7AC060, scale: 1.7,
         moves: [
             &[Burst(3.6), Lane(1, 9.0, 2.2, 0.0), Rain(3, 1.8, 2.6, After::Toxic)],
             &[Lane(2, 10.0, 2.0, 0.7), Shell, Rain(5, 1.8, 3.4, After::Toxic), Call("bloater", 2)],
@@ -105,7 +105,7 @@ pub const BOSSES: &[Boss] = &[
         loot: &[("toxic", 5), ("swamp_moss", 8), ("medkit", 3)],
     },
     Boss {
-        id: "iron", name: "Demir Titan", body: "riot", level: 38, hp: 0.85, speed: 1.5, keep: 4.0, place: "hangar", color: 0xFFFF6A3A, scale: 2.4,
+        id: "iron", name: "Demir Titan", body: "riot", level: 38, hp: 0.75, speed: 1.5, keep: 4.0, place: "hangar", color: 0xFFFF6A3A, scale: 2.4,
         moves: [
             &[Lane(1, 14.0, 1.4, 0.0), Rain(4, 1.6, 3.2, After::Nothing), Shell, Burst(3.8)],
             &[Lane(3, 14.0, 1.3, 0.35), Rain(6, 1.6, 4.0, After::Fire), Charge(10.0, 2.6), Shell],
@@ -235,7 +235,7 @@ impl Game {
         z.lord = i as u8 + 1;
         z.boss = true;
         let walker = &ZOMBIES[ZKind::Walker as usize];
-        z.hp = (walker.hp + walker.hp_lv * level as f32) * 11.0 * b.hp;
+        z.hp = (walker.hp + walker.hp_lv * level as f32) * 30.0 * b.hp;
         z.max_hp = z.hp;
         z.state = ZState::Chase;
         z.special_cd = 2.0;
@@ -312,7 +312,7 @@ impl Game {
     /// Hareketi başlatır; patronun meşgul kalacağı süre döner
     fn cast(&mut self, z: &mut Zombie, b: &Boss, mv: Move) -> f32 {
         let walker = &ZOMBIES[ZKind::Walker as usize];
-        let hit = (walker.dmg + walker.dmg_lv * z.level as f32) * crate::combat::zombies::ZOMBIE_DMG_MULT * 0.55;
+        let hit = (walker.dmg + walker.dmg_lv * z.level as f32) * crate::combat::zombies::ZOMBIE_DMG_MULT * 0.8;
         let (px, py) = (self.player.x, self.player.y);
         let to = (py - z.y).atan2(px - z.x);
         // işaretin süresi büyüklüğünden çıkar: gören oyuncu koşarak (saniyede 3 m) çıkabilir, geç kalan takla atar.
@@ -548,11 +548,12 @@ mod tests {
         }
         let (mut t, mut left) = (0.0, 1.0);
         while t < 400.0 {
-            let Some(z) = g.zombies.iter().find(|z| z.lord > 0 && z.state != ZState::Dead) else { return (t, 0.0) };
-            left = z.hp / z.max_hp;
+            // önce oyuncu: ölünce patron da çekilir, yenilmiş sayılmasın
             if g.player.dead {
                 return (t, left);
             }
+            let Some(z) = g.zombies.iter().find(|z| z.lord > 0 && z.state != ZState::Dead) else { return (t, 0.0) };
+            left = z.hp / z.max_hp;
             let (px, py) = (g.player.x, g.player.y);
             let (dx, dy) = (z.x - px, z.y - py);
             let d = dx.hyp(dy).max(1.0);
@@ -606,6 +607,7 @@ mod tests {
             // altı dövüşün ortalaması: kaç saniye ayakta, patrona ne kaldı
             let mean = |skill| (0..6).map(|k| duel(i, k, skill)).fold((0.0, 0.0), |a, r| (a.0 + r.0 / 6.0, a.1 + r.1 / 6.0));
             let (blind, sharp) = (mean(Skill::Blind), mean(Skill::Reads));
+            assert!(blind.1 > 0.1, "{}: işaretlere hiç bakmayan da yeniyor {blind:?}", b.id);
             assert!(sharp.0 > blind.0 * 1.15, "{}: yeri okumak işe yaramıyor {blind:?} {sharp:?}", b.id);
             assert!(sharp.0 > 24.0 && sharp.1 < 0.7, "{}: ilaçsız, yeteneksiz bile bu kadar çabuk bitmemeli {sharp:?}", b.id);
         }

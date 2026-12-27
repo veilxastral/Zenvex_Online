@@ -196,7 +196,8 @@ impl Game {
             let ls = self.progress.bonus().lifesteal + if self.player.oath_t > 0.0 { 0.15 } else { 0.0 };
             if ls > 0.0 && dmg < 1e5 {
                 let max_hp = self.progress.max_hp();
-                self.player.hp = (self.player.hp + dmg * ls).min(max_hp);
+                // silah seviyeyle sertleşir, can o kadar büyümez: çalınan can silahın çıplak gücüne göredir
+                self.player.hp = (self.player.hp + dmg / self.progress.might() * ls).min(max_hp);
             }
         }
         // devlet üssü askerleri (düşmansa)
@@ -2099,7 +2100,7 @@ pub mod pet {
                         d.atk_t = 0.8;
                         d.anim = Z_ATTACK;
                         d.anim_t = 0.0;
-                        let dmg = rpg::dog_damage(lv[0]) * self.progress.camp.dog() * self.rng.range(0.9, 1.1);
+                        let dmg = rpg::dog_damage(lv[0]) * self.progress.might() * self.progress.camp.dog() * self.rng.range(0.9, 1.1);
                         self.hurt_soldier(si, dmg, false);
                     } else if d.anim == Z_ATTACK && d.anim_t > 0.45 {
                         d.anim = Z_IDLE;
@@ -2120,7 +2121,7 @@ pub mod pet {
                         d.anim = Z_ATTACK;
                         d.anim_t = 0.0;
                         let (kx, ky) = ((zx - d.x) / dist.max(1.0), (zy - d.y) / dist.max(1.0));
-                        let dmg = rpg::dog_damage(lv[0]) * self.progress.camp.dog() * self.rng.range(0.9, 1.1);
+                        let dmg = rpg::dog_damage(lv[0]) * self.progress.might() * self.progress.camp.dog() * self.rng.range(0.9, 1.1);
                         self.dog_hit = true;
                         self.hurt_zombie(i, dmg, false, kx, ky, false, true);
                         self.dog_hit = false;
@@ -2401,17 +2402,29 @@ mod tests {
     fn every_weapon_earns_its_place() {
         let grounds: [(u32, (f32, f32), &[&str]); 4] = [
             (6, (170.0, 250.0), &["", "w_bat", "w_knife", "w_glock"]),
-            (18, (200.0, 70.0), &["", "w_bat", "w_knife", "w_handaxe", "w_glock", "w_uzi", "w_effigy", "w_ak47"]),
+            (18, (200.0, 70.0), &["", "w_bat", "w_knife", "w_handaxe", "w_uzi", "w_effigy", "w_ak47"]),
             (32, (280.0, 460.0), &["", "w_handaxe", "w_katana", "w_effigy", "w_uzi", "w_ak47", "w_sniper", "w_rpg", "ev_pack_weapon", "ev_titan_weapon"]),
             (47, (490.0, 490.0), &["", "w_katana", "w_effigy", "w_ak47", "w_sniper", "w_rpg", "ev_blood_weapon", "ev_base_weapon", "ev_scrap_weapon", "ev_breath_weapon"]),
         ];
+        let mut weak = Vec::new();
         for (level, at, list) in grounds {
+            let mut bare = 0.0;
             for w in list {
                 let runs: Vec<_> = (0..4).map(|s| hunt(s, level, w, at)).collect();
                 let (k, h) = runs.iter().fold((0.0, 0.0), |a, r| (a.0 + r.0 / 4.0, a.1 + r.1 / 4.0));
-                println!("SV sv{level} {:<16} dakikada {k:5.1} ölü, canın %{h:5.0}'i", if w.is_empty() { "yumruk" } else { w });
+                if w.is_empty() {
+                    bare = k;
+                    continue;
+                }
+                let gun = crate::data::WEAPONS.iter().any(|d| d.item == *w && d.mag > 0);
+                // yakın dövüş hızlı ama can yakar; ateşli silah yavaş ama güvenlidir. Hiçbiri yumruğun gerisinde kalmaz
+                // ve plandaki saatte 220 ölüye yeter
+                if k < bare * if gun { 0.95 } else { 1.15 } || k < 3.7 || gun && h > 260.0 {
+                    weak.push(format!("Sv {level} {w}: dakikada {k} ölü (yumruk {bare}), canın %{h:.0}'i"));
+                }
             }
         }
+        assert!(weak.is_empty(), "{weak:#?}");
     }
 
     #[test]

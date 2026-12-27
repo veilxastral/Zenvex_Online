@@ -461,7 +461,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_glock",
         class: WeaponClass::Pistol,
-        damage: 11.0,
+        damage: 13.0,
         rate: 3.5,
         range_m: 12.0,
         ammo: "",
@@ -476,7 +476,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_ak47",
         class: WeaponClass::Rifle,
-        damage: 14.0,
+        damage: 23.0,
         rate: 6.5,
         range_m: 17.0,
         ammo: "",
@@ -521,7 +521,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_rpg",
         class: WeaponClass::Heavy,
-        damage: 230.0,
+        damage: 350.0,
         rate: 0.35,
         range_m: 24.0,
         ammo: "",
@@ -659,7 +659,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_uzi",
         class: WeaponClass::Rifle,
-        damage: 8.0,
+        damage: 10.0,
         rate: 11.0,
         range_m: 10.0,
         ammo: "",
@@ -816,15 +816,15 @@ macro_rules! sp {
 
 /// Sıra kayıt/ağ biçiminin parçası (zombinin `species` alanı = indeks + 1): yalnız sona eklenir.
 pub const SPECIES: &[Species] = &[
-    sp!("lumberjack", "Oduncu Zombi", Walker, "forest", 1.25, 1.15, 0.95, 1.2),
+    sp!("lumberjack", "Oduncu Zombi", Walker, "forest", 1.25, 1.0, 0.95, 1.2),
     sp!("wolf", "Kuduz Kurt", Dog, "forest", 1.0, 1.0, 1.05, 1.0),
     sp!("shroom", "Mantar Zombi", Toxic, "forest", 1.1, 0.9, 0.85, 1.1),
     sp!("office", "Ofis Zombisi", Walker, "city", 1.0, 1.0, 1.0, 1.0),
     sp!("riot", "Çevik Kuvvet Zombisi", Tank, "city", 0.85, 0.9, 1.1, 0.9),
     sp!("crawler", "Sürüngen", Runner, "city", 0.9, 1.1, 1.1, 1.1),
-    sp!("charred", "Kömürleşmiş Zombi", Walker, "burnt", 1.3, 1.25, 1.0, 1.3),
-    sp!("emberhound", "Kor Tazısı", Dog, "burnt", 1.2, 1.25, 1.1, 1.3),
-    sp!("ashwraith", "Kül Hayaleti", Dark, "burnt", 1.0, 1.15, 1.05, 1.2),
+    sp!("charred", "Kömürleşmiş Zombi", Walker, "burnt", 1.3, 1.05, 1.0, 1.3),
+    sp!("emberhound", "Kor Tazısı", Dog, "burnt", 1.2, 1.05, 1.1, 1.3),
+    sp!("ashwraith", "Kül Hayaleti", Dark, "burnt", 1.0, 1.0, 1.05, 1.2),
     sp!("mummy", "Mumya", Walker, "desert", 1.45, 1.2, 0.85, 1.35),
     sp!("scorpion", "Dev Akrep", Runner, "desert", 1.2, 1.3, 1.0, 1.3),
     sp!("biker", "Motorcu Zombi", Runner, "desert", 1.35, 1.2, 1.05, 1.35),
@@ -992,7 +992,7 @@ pub const ZOMBIES: &[ZombieDef] = &[
         kind: ZKind::Titan,
         name: "TİTAN",
         sprite: "titan",
-        hp: 6000.0,
+        hp: 15000.0,
         hp_lv: 0.0,
         dmg: 40.0,
         dmg_lv: 0.0,
@@ -1160,7 +1160,7 @@ pub const CHARACTERS: &[CharDef] = &[
               desc: "Sürgün gölge suikastçısı. Çevik ve sessiz; yumruk ve kılıçla dövüşür, taklayla kaçar.",
               ability: "Takla", ability_desc: "Bakılan yöne yuvarlanır, yuvarlanırken hasar almaz. 5 sn bekleme.",
               perks: ["Takla", "Yumruk hasarı +%10", "Hasardan kaçınma +%5", "Hareket hızı +%10", "Takladan sonra 1 sn hasar almama",
-                      "Can +50", "Yumruk hasarı +%15", "Takla bekleme −%25", "Öldürünce canın %5'i yenilenir", "Karanlık Aura: yakındaki düşmanlara saniyede 20 hasar"] },
+                      "Can +50", "Yumruk hasarı +%15", "Takla bekleme −%25", "Öldürünce canın %5'i yenilenir", "Karanlık Aura: yakındaki düşmanlar sürekli hasar alır"] },
     CharDef { id: "tracker", name: "Lyra", class: "Engerek Silahşor", rarity: 1,
               desc: "Çorak toprakların hızlı avcısı. Bıçak ve ateşli silahlarda usta, kritik vuruşlarla düşmanın arkasına geçer.",
               ability: "Gölge Atılımı", ability_desc: "İleri atılır; 3 sn boyunca vuruşları %40 daha sert. 7 sn bekleme.",
@@ -1188,8 +1188,8 @@ pub struct CharBase {
 }
 pub const CHAR_BASE: [CharBase; 4] = [
     // Kael (sıradan): çevik dövüşçü — hız ve kaçınma
-    CharBase { hp: 0.0, dmg: 0.0, speed: 0.10, crit: 0.0, crit_dmg: 0.0, atk_speed: 0.05, armor: 0.0, dodge: 0.06, lifesteal: 0.0, regen: 0.0,
-               hp_lv: 0.03, dmg_lv: 0.03 },
+    CharBase { hp: 0.05, dmg: 0.05, speed: 0.10, crit: 0.0, crit_dmg: 0.0, atk_speed: 0.05, armor: 0.0, dodge: 0.06, lifesteal: 0.0, regen: 0.0,
+               hp_lv: 0.035, dmg_lv: 0.04 },
     // Lyra (nadir): kritik ve hız; az can
     CharBase { hp: -0.05, dmg: 0.10, speed: 0.06, crit: 0.06, crit_dmg: 0.25, atk_speed: 0.08, armor: 0.0, dodge: 0.03, lifesteal: 0.0, regen: 0.0,
                hp_lv: 0.03, dmg_lv: 0.04 },
@@ -1197,8 +1197,8 @@ pub const CHAR_BASE: [CharBase; 4] = [
     CharBase { hp: 0.40, dmg: 0.05, speed: -0.06, crit: 0.0, crit_dmg: 0.0, atk_speed: 0.0, armor: 0.12, dodge: 0.0, lifesteal: 0.0, regen: 1.0,
                hp_lv: 0.06, dmg_lv: 0.03 },
     // Morvath (efsanevi): yüksek hasar, can çalma, saldırı hızı
-    CharBase { hp: 0.15, dmg: 0.20, speed: 0.04, crit: 0.04, crit_dmg: 0.15, atk_speed: 0.10, armor: 0.05, dodge: 0.0, lifesteal: 0.04, regen: 0.0,
-               hp_lv: 0.04, dmg_lv: 0.05 },
+    CharBase { hp: 0.05, dmg: 0.12, speed: 0.04, crit: 0.04, crit_dmg: 0.15, atk_speed: 0.10, armor: 0.05, dodge: 0.0, lifesteal: 0.04, regen: 0.0,
+               hp_lv: 0.03, dmg_lv: 0.04 },
 ];
 
 /// Karakterin [lv] seviyesindeki kimlik değerleri (arayüz: "Can +%40" gibi; sıfırlar atlanır)
