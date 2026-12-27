@@ -776,7 +776,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 // hedef başka bölgedeyse ok bu bölgenin büyücüsünü gösterir
                 val via = q.optString("via")
                 if (q.has("x")) questTargets += QuestTarget(q.getDouble("x").toFloat(), q.getDouble("y").toFloat(),
-                    if (via.isNotEmpty()) "Büyücü → $via" else if (q.optBoolean("ready") || !q.optBoolean("on")) q.optString("giver") else q.optString("title"), q.optBoolean("guide"))
+                    if (via.isNotEmpty()) "Kök Kapısı → $via" else if (q.optBoolean("ready") || !q.optBoolean("on")) q.optString("giver") else q.optString("title"), q.optBoolean("guide"))
                 if (q.optBoolean("guide") && q.optBoolean("on") && !q.optBoolean("ready")) {
                     guideStep = q.optString("id"); guideN = q.optInt("n"); guideGoal = q.optInt("goal")
                 }
@@ -1923,9 +1923,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             w = sp.w * sp.k * scale; top = sy - w * 0.95f
             atlas.draw(c, sp, sx, sy + 26f * scale, scale, pixelPaint)
             val beat = 0.62f + 0.10f * sin(time * 1.7f)
-            c.effect(sx, sy + 4f * scale - w * 0.52f, w * 0.40f, w * 0.60f, 0.77f, 0, beat, 0f, 0xF02FD8B8.toInt(), 0xFFD8FFF2.toInt())
+            c.effect(sx, sy + 4f * scale - w * 0.52f, w * 0.40f, w * 0.60f, 0.77f, 0, beat, 0f, 0xB02FD8B8.toInt(), 0xC0D8FFF2.toInt())
             c.effect(sx, sy - 2f * scale, w * 0.62f, w * 0.30f, 0.4f, 3, (time * 0.35f) % 1f, 0f, 0xA02FD8B8.toInt(), 0xC0B8FFE8.toInt())
-            lightSources += floatArrayOf(x, y - 60f, 380f, 1f)
+            lightSources += floatArrayOf(x, y - 60f, 400f, 3f, 0.40f + 0.05f * sin(time * 1.7f))
         } else if (marco != null) {
             val (msp, fl) = marco
             val k = msp.k * scale

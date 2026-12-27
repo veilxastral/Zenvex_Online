@@ -142,7 +142,9 @@ pub fn sky(utc: f64, area: usize) -> Sky {
 
     let spell = (utc / SPELL).floor();
     let into = utc - spell * SPELL;
-    let list = chances(area, season);
+    // haftanın son günü mevsim döner: karlar eriyince hava da yeni mevsimindir
+    let ahead = if turn > 0.5 { climate(area, (year_season + 1) % 4) } else { season };
+    let list = chances(area, ahead);
     let mut roll = (hash(spell as i64, area as i64) * 100.0) as u32;
     let mut weather = Clear;
     for &(w, n) in list {

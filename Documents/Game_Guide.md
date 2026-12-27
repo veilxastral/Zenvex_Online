@@ -5,7 +5,7 @@ sahiplen, göl kıyısında balık tut, kampını büyüt, hikâyeyi sonuna kada
 
 ## Dünya
 
-Sekiz bölge vardır: üs, orman, şehir, yanık bölge, çöl, bataklık, liman ve cephe hattı. Bölgeler arasında yalnız Büyücü Aldric'in kapılarıyla
+Sekiz bölge vardır: üs, orman, şehir, yanık bölge, çöl, bataklık, liman ve cephe hattı. Bölgeler arasında yalnız Kök Kapıları'yla
 geçilir. Şehrin kapısı 10. seviyede açılır. Kampta görevci Yaşlı Silas, doktor Elena, tamirci Viktor ve köpek eğitmeni Jack bekler;
 tüccar Marco kamyonetiyle dolaşır. Her 15 dakikada bir rastgele bir bölgeye Titan gelir.
 

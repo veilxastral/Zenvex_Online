@@ -667,7 +667,7 @@ def deep(apk):
     o = Oyun(); o.sahne_goruldu = True
     o.ac(); o.isim(); o.gir(); time.sleep(5)
     k = o.kaydi_al()
-    k["level"], k["last_pos"] = 40, [232.0 * 64, 264.5 * 64]
+    k["level"], k["last_pos"] = 40, [161.0 * 64, 246.4 * 64]
     donat(k)
     k["story"].update(guide=99, guide_on=False, main=99, main_on=False, main_v=2)
     k["heroes"] = {"tale": [2, 0, 0, 0], "n": [0, 0, 0, 0], "hunt": [0, 0, 0, 0]}

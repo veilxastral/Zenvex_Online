@@ -492,7 +492,7 @@ class Nature {
 
     /** Göstergedeki kısa yazı: saat ve hava */
     fun clock(): String { val m = (hour * 60).toInt(); return "%02d:%02d".format(java.util.Locale.ROOT, m / 60 % 24, m % 60) }
-    fun label(): String = I18n.t(SEASONS[season]) + " · " + I18n.t(WEATHERS[weather])
+    fun label(): String = I18n.t(SEASONS[if (sky[22] > 0.5f) (season + 1) % 4 else season]) + " · " + I18n.t(WEATHERS[weather])
 
     /** Bölge haritasındaki ağaçların ortalama mevsim tonu */
     private fun tone(): android.graphics.ColorFilter {
