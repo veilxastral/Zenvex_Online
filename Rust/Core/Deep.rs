@@ -29,10 +29,10 @@ struct Cave {
 }
 
 const CAVES: [Cave; 4] = [
-    Cave { name: "Islak Damarlar", area: "bswamp", ground: crate::world::ground::SWAMP, wall: ["moss_tree", "dead0", "moss_tree"], block: ["mushroom_log", "moss_tree", "log"] },
-    Cave { name: "Donmuş Kökler", area: "harbor", ground: crate::world::ground::SNOW_DOCK, wall: ["snow_pine", "rock_snow0", "ice_boulder"], block: ["ice_boulder", "rock_snow0", "anchor_snow"] },
-    Cave { name: "Kor Boğazı", area: "burnt", ground: crate::world::ground::ASH, wall: ["burnt_tree", "burnt_pine", "burnt_tree"], block: ["burnt_stump", "charred_log", "burnt_tree"] },
-    Cave { name: "Kemik Kuyusu", area: "desert", ground: crate::world::ground::BASE_DIRT, wall: ["rock_sand0", "dead1", "rock_sand1"], block: ["rock_sand0", "border_bones", "rock_sand1"] },
+    Cave { name: "Islak Damarlar", area: "bswamp", ground: crate::world::ground::SWAMP, wall: ["moss_tree", "dead0", "moss_tree"], block: ["d_bswamp_0", "moss_tree", "log"] },
+    Cave { name: "Donmuş Kökler", area: "harbor", ground: crate::world::ground::SNOW_DOCK, wall: ["snow_pine", "rock_snow0", "ice_boulder"], block: ["ice_boulder", "rock_snow0", "d_harbor_0"] },
+    Cave { name: "Kor Boğazı", area: "burnt", ground: crate::world::ground::ASH, wall: ["burnt_tree", "burnt_pine", "burnt_tree"], block: ["burnt_stump", "d_burnt_0", "burnt_tree"] },
+    Cave { name: "Kemik Kuyusu", area: "desert", ground: crate::world::ground::BASE_DIRT, wall: ["rock_sand0", "dead1", "rock_sand1"], block: ["rock_sand0", "dead0", "rock_sand1"] },
 ];
 
 /// On engel dizilişi (karo, odanın ortasına göre); dört mağarayla birlikte kırk ayrı oda eder

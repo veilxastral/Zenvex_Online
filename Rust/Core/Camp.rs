@@ -35,7 +35,7 @@ pub const BUILDS: [Build; 10] = [
     Build { name: "Mutfak", gain: "Yemeklerin gücü dörtte bir artar", level: 8, gold: 300, cost: &[("stone", 14), ("scrap", 10), ("wood", 12)], at: (0.2, -5.6),
         parts: &[("stove", 0.0, 0.0, 0.5, 0.3), ("barrel", 1.3, 0.1, 0.3, 0.3), ("rain_barrel", -1.2, 0.1, 0.3, 0.3)] },
     Build { name: "Rıhtım", gain: "Balıkta şansın artar", level: 12, gold: 500, cost: &[("wood", 24), ("rope", 6), ("resin", 6)], at: (0.0, 0.0),
-        parts: &[("rowboat", 1.6, 1.7, 0.8, 0.4), ("barrel", -1.3, 0.8, 0.3, 0.3), ("lamp", -0.4, -0.9, 0.15, 0.15)] },
+        parts: &[("d_bswamp_1", 1.6, 1.7, 0.8, 0.4), ("barrel", -1.3, 0.8, 0.3, 0.3), ("lamp", -0.4, -0.9, 0.15, 0.15)] },
     Build { name: "Atölye", gain: "Onarım dörtte bir ucuzlar", level: 16, gold: 900, cost: &[("scrap", 24), ("gear", 4), ("stone", 16)], at: (7.0, -5.0),
         parts: &[("anvil", 0.0, 0.0, 0.4, 0.3), ("weapon_rack", 1.3, -0.5, 0.6, 0.3)] },
     Build { name: "Klinik", gain: "Doktor ücretsiz tedavi eder", level: 20, gold: 1400, cost: &[("cloth", 24), ("bandage", 8), ("electronics", 3)], at: (-7.4, -5.4),

@@ -512,6 +512,10 @@ class Painter {
     fun water(depth: Texture, l: Float, t: Float, r: Float, b: Float) {
         matrix(); room(10); put(WATER); put(depth.id); put(l); put(t); put(r); put(b); put(0f); put(0f); put(1f); put(1f)
     }
+    /** Dökülen su parçası: ekran kutusu, dünya ölçüsünde eni ve boyu, yukarıdan kaçıncı basamak */
+    fun fall(l: Float, t: Float, r: Float, b: Float, w: Float, h: Float, order: Float) {
+        matrix(); room(8); put(FALL); put(l); put(t); put(r); put(b); put(w); put(h); put(order)
+    }
     /** Bütün ekrana ince örtü; iki gürültü katmanı ayrı kayar */
     fun mist(color: Int, size: Float, x1: Float, y1: Float, x2: Float, y2: Float) {
         room(7); put(MIST); put(color); put(size); put(x1); put(y1); put(x2); put(y2)
@@ -530,7 +534,7 @@ class Painter {
 
     private companion object {
         const val MATRIX = 1; const val IMAGE = 2; const val SHAPE = 3; const val POLYGON = 4; const val STROKE = 5; const val CLIP = 6
-        const val LIGHT = 7; const val SCREEN = 8; const val NATURE = 9; const val WATER = 10; const val MIST = 11
+        const val LIGHT = 7; const val SCREEN = 8; const val NATURE = 9; const val WATER = 10; const val MIST = 11; const val FALL = 12
     }
 }
 

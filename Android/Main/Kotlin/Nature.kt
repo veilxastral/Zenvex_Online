@@ -42,7 +42,8 @@ class Nature {
             repaint = synchronized(GameSession.lock) { Native.setClock(GameSession.handle, System.currentTimeMillis() / 1000.0, atX, atY, sky) } != 0
             val rain = if (weather == RAIN || weather == STORM) strength else 0f
             val shore = lakes?.maxOfOrNull { l -> 1f - (max(0f, max(abs(camX - l.cx) - (l.x1 - l.x0) / 2, abs(camY - l.cy) - (l.y1 - l.y0) / 2)) / 500f) } ?: 0f
-            Ambience.set(rain, max(0f, wind - 0.25f) * 1.3f, if (snow <= 0f && rain < 0.2f && season != WINTER) 1f - sun else 0f, if (snow > 0.6f) 0f else shore.coerceIn(0f, 1f))
+            Ambience.set(rain, max(0f, wind - 0.25f) * 1.3f, if (snow <= 0f && rain < 0.2f && season != WINTER) 1f - sun else 0f, if (snow > 0.6f) 0f else shore.coerceIn(0f, 1f),
+                if (snow > 0.6f) 0f else (1f - hypot(camX - fallX, camY - fallY) / 1500f).coerceIn(0f, 1f))
         }
         if (repaint) mapTone = if (painted) tone() else null
         trees = 0
@@ -176,6 +177,60 @@ class Nature {
     fun tree(x: Float, y: Float, height: Float, hue: Float) {
         if (trees >= treeX.size) return
         treeX[trees] = x; treeY[trees] = y; treeH[trees] = height; treeHue[trees] = hue; trees++
+    }
+
+    // ------------------------------------------------------------------ büyük şelale
+    private var fallX = -1e6f; private var fallY = -1e6f
+
+    /** Kayalığın ([sp], ayağı [x], [y]) önüne akan üç basamaklı su, sis, serpinti ve gündüzleri gökkuşağı; kışın donar */
+    fun cascade(c: Painter, sp: Sprite, x: Float, y: Float) {
+        val left = x - sp.ax * sp.k; val top = y - sp.ay * sp.k
+        fallX = x; fallY = top + 540f
+        for (i in 0..2) {
+            val cx = left + 400f + STEP_X[i]; val half = STEP_W[i]; val t = top + STEP_Y[i]; val h = 190f
+            c.fall(wx(cx - half), wy(t), wx(cx + half), wy(t + h), half * 2, h, i * 0.97f)
+        }
+        if (snow > 0.6f) return
+        val foot = top + 536f; val mid = left + 402f
+        // suya vuran köpük halkaları
+        ring.strokeWidth = 2f * scale; ring.color = 0xFFEAF6FF.toInt()
+        for (i in 0..4) {
+            val k = (time * 0.55f + i * 0.2f) % 1f
+            ring.alpha = (150 * (1f - k)).toInt()
+            val rx = (112f + 95f * k) * scale; val ry = (15f + 26f * k) * scale
+            c.drawOval(wx(mid) - rx, wy(foot + 8f) - ry, wx(mid) + rx, wy(foot + 8f) + ry, ring)
+        }
+        if (!Settings.current.particles) return
+        // serpinti: basamaklardan ve dipten sıçrayan piksel damlalar
+        dot.color = 0xFFF2FAFF.toInt()
+        for (i in 0 until (54 * Settings.current.fxScale.coerceIn(0.4f, 1.6f)).toInt()) {
+            val turn = time * (0.9f + rand(i) * 0.7f) + rand(i + 71) * 9f; val k = turn - floor(turn); val n = floor(turn).toInt() * 57 + i
+            val step = if (i % 3 == 0) (i / 3) % 2 else 2
+            val bx = left + 400f + STEP_X[step] + (rand(n) - 0.5f) * STEP_W[step] * 2.1f
+            val up = (34f + rand(n + 13) * 42f) * 4f * k * (1f - k)
+            val s = (1.2f + rand(n + 29) * 1.4f) * scale
+            val px = wx(bx + (rand(n + 41) - 0.5f) * 46f * k); val py = wy(top + STEP_Y[step] + 186f - up)
+            dot.alpha = (230 * (1f - k)).toInt()
+            c.drawRect(px - s, py - s, px + s, py + s, dot)
+        }
+        // sis: ağır ağır yayılan bulutlar
+        dot.color = 0xFFDDEBF4.toInt()
+        for (i in 0..8) {
+            val k = (time * 0.09f + i / 9f) % 1f
+            dot.alpha = (34 * sin(k * 3.1416f)).toInt()
+            val px = wx(mid + (rand(i + 7) - 0.5f) * 300f + (k - 0.5f) * 90f * (0.4f + wind)); val py = wy(foot - 6f - 74f * k)
+            val r = (34f + 46f * k) * scale
+            c.drawOval(px - r * 1.5f, py - r * 0.7f, px + r * 1.5f, py + r * 0.7f, dot)
+        }
+        val bow = sun * (if (weather <= CLOUDY) 1f else 0f) * (0.6f + 0.4f * sin(time * 0.31f))
+        if (bow > 0.1f) {
+            ring.strokeWidth = 5f * scale
+            for (i in BOW.indices) {
+                ring.color = BOW[i]; ring.alpha = (54 * bow).toInt()
+                val r = (150f - i * 5f) * scale
+                c.drawArc(wx(mid + 60f) - r, wy(foot) - r, wx(mid + 60f) + r, wy(foot) + r, 188f, 164f, false, ring)
+            }
+        }
     }
 
     // ------------------------------------------------------------------ düşen yapraklar
@@ -413,6 +468,11 @@ class Nature {
         const val CLEAR = 0; const val CLOUDY = 1; const val RAIN = 2; const val STORM = 3; const val FOG = 4; const val SNOW = 5; const val BLIZZARD = 6; const val SANDSTORM = 7
         val SEASONS = arrayOf("İlkbahar", "Yaz", "Sonbahar", "Kış")
         val WEATHERS = arrayOf("Berrak", "Bulutlu", "Yağmurlu", "Fırtına", "Sisli", "Karlı", "Tipi", "Kum Fırtınası")
+        /** şelalenin basamakları: kayalık çiziminin içindeki kayma, yarı en ve üst kenar */
+        private val STEP_X = floatArrayOf(2f, -4f, 3f)
+        private val STEP_W = floatArrayOf(96f, 108f, 121f)
+        private val STEP_Y = floatArrayOf(4f, 180f, 358f)
+        private val BOW = intArrayOf(0xFFFF5A5A.toInt(), 0xFFFFA84A.toInt(), 0xFFFFE86A.toInt(), 0xFF7AE07A.toInt(), 0xFF6AB8FF.toInt(), 0xFFA88AFF.toInt())
         private const val DEPTH_W = 256
         private const val DEPTH_H = 176
         private const val PRINTS = 48
@@ -421,23 +481,23 @@ class Nature {
 }
 
 /**
- * Doğanın sesleri: yağmur, rüzgâr, gece böcekleri, göl. Dosya yoktur; birkaç saniyelik döngüler bir kez hesaplanır, sonra telefonun ses
+ * Doğanın sesleri: yağmur, rüzgâr, gece böcekleri, göl, şelale. Dosya yoktur; birkaç saniyelik döngüler bir kez hesaplanır, sonra telefonun ses
  * birimi kendi kendine döndürür (oynarken işlemci harcamaz). Ses düzeyi "Ortam Sesleri" ayarına uyar.
  */
 object Ambience {
     private const val RATE = 22_050
-    private const val COUNT = 4
+    private const val COUNT = 5
     private val tracks = arrayOfNulls<android.media.AudioTrack>(COUNT)
     private val now = FloatArray(COUNT)
     private var started = false
 
     /** Hedef düzeyler (0-1); her çağrıda yumuşakça yaklaşılır */
-    fun set(rain: Float, wind: Float, night: Float, lake: Float) {
+    fun set(rain: Float, wind: Float, night: Float, lake: Float, fall: Float) {
         val s = Settings.current; val all = s.master * s.ambient
         if (!started) { started = true; Thread(::make, "zenvex-ambience").start() }
         for (i in 0 until COUNT) {
             val t = synchronized(tracks) { tracks[i] } ?: continue
-            val want = all * when (i) { 0 -> rain * 0.75f; 1 -> wind * 0.6f; 2 -> night * 0.32f; else -> lake * 0.5f }
+            val want = all * when (i) { 0 -> rain * 0.75f; 1 -> wind * 0.6f; 2 -> night * 0.32f; 3 -> lake * 0.5f; else -> fall * fall * 0.7f }
             val v = now[i] + (want - now[i]) * 0.12f
             if (abs(v - now[i]) < 0.0008f && v > 0.004f) continue
             now[i] = v
@@ -487,10 +547,151 @@ object Ambience {
                     chirp(1.5f, 0f, 4150f) * 0.5f + chirp(2f, 0.8f, 3620f) * 0.35f
                 }
                 // göl: kıyıya vuran küçük dalgalar
-                else -> { low += (w - low) * 0.11f; high += (low - high) * 0.02f; val k = max(0f, sin(i * turn * 3f)); val m = max(0f, sin(i * turn * 5f + 2f)); (low - high) * 1.5f * (0.12f + k * k * 0.6f + m * m * m * 0.4f) }
+                3 -> { low += (w - low) * 0.11f; high += (low - high) * 0.02f; val k = max(0f, sin(i * turn * 3f)); val m = max(0f, sin(i * turn * 5f + 2f)); (low - high) * 1.5f * (0.12f + k * k * 0.6f + m * m * m * 0.4f) }
+                // şelale: derinden gelen gürleme, üstünde ince hışırtı
+                else -> { low += (w - low) * 0.09f; high += (w - high) * 0.6f; slow += (low - slow) * 0.02f; (low - slow) * 1.5f + high * 0.16f + slow * 0.8f }
             }
         }
         // döngünün sonu başıyla karışır, ek yeri duyulmaz
         return ShortArray(n) { i -> val v = if (i < blend) { val k = i.toFloat() / blend; raw[i] * k + raw[n + i] * (1f - k) } else raw[i]; (v.coerceIn(-1f, 1f) * 30_000f).toInt().toShort() }
+    }
+}
+
+/**
+ * Harita süslerinin canı: kumaş dalgalanır, ot ve çiçek rüzgârda ve ayağının dibinde eğilir, fener ve kor titrer, tüten tüter,
+ * çalı topağı yuvarlanır. Hangi süsün ne yaptığı aşağıdaki tabloda; yeni çizim gelince yalnız tablodaki yerler değişir.
+ */
+class Scenery(names: Array<String>) {
+    /** [area]: çizimin içindeki kutu (0-1: sol, üst, sağ, alt); [spot]: ışığın, dumanın ya da ateşin yeri ve boyu */
+    private class Life(val move: Int, val amount: Float = 0f, val area: FloatArray? = null, val spot: FloatArray? = null, val tone: Int = 0)
+    private val life = Array(names.size) { TABLE[names[it]] }
+    private val dot = Ink()
+
+    /** Süsü canlı çizer; tabloda yoksa `false` (düz çizilir). Işıkları [lights] listesine ekler: yer, yarıçap, renk türü, güç */
+    fun draw(c: Painter, atlas: Atlas, index: Int, sp: Sprite, x: Float, y: Float, sx: Float, sy: Float, scale: Float, ink: Ink, phase: Float, time: Float,
+             nature: Nature, px: Float, py: Float, lights: ArrayList<FloatArray>): Boolean {
+        val l = life[index] ?: return false
+        val k = sp.k; val tall = sp.h * k
+        val gust = sin(time * (1.3f + nature.wind) + x * 0.011f + phase * 5f) * 0.7f + sin(time * 3.1f + phase * 11f) * 0.3f
+        val blow = (0.35f + nature.wind * 1.5f) * (if (Settings.current.wind) 1f else 0f)
+        fun at(u: Float, v: Float, out: (Float, Float) -> Unit) = out(x + (sp.w * u - sp.ax) * k, y + (sp.h * v - sp.ay) * k)
+        when (l.move) {
+            BEND -> {
+                // yanından geçerken ters yana yatar
+                val near = 1f - hypot(x - px, (y - py) * 1.6f) / 52f
+                val push = if (near > 0f) (if (x < px) -1f else 1f) * near * 0.55f else 0f
+                atlas.draw(c, sp, sx, sy, scale, ink, lean = (gust * blow * l.amount + push * min(1f, l.amount * 9f)) * tall * scale)
+            }
+            CLOTH, BANNER -> cloth(c, atlas, sp, l, sx, sy, scale, ink, gust, blow, time, phase)
+            ROLL -> {
+                // rüzgârla yuvarlanan çalı: yolunun başında belirir, sonunda kaybolur
+                val way = 420f; val turn = time * (26f + nature.wind * 120f) / way + phase; val u = turn - floor(turn)
+                val hop = abs(sin(u * 24f)) * 9f; val fade = min(1f, min(u, 1f - u) * 7f)
+                val ox = (u - 0.5f) * way * scale; val r = sp.w * k * 0.5f
+                dot.color = 0xFF000000.toInt(); dot.alpha = (60 * fade).toInt()
+                c.drawOval(sx + ox - r * scale * 0.8f, sy - r * scale * 0.22f, sx + ox + r * scale * 0.8f, sy + r * scale * 0.22f, dot)
+                val a = ink.alpha; ink.alpha = (a * fade).toInt()
+                c.save(); c.rotate(u * way / r * 57.3f, sx + ox, sy - (r + hop) * scale)
+                atlas.draw(c, sp, sx + ox + (sp.ax - sp.w * 0.5f) * k * scale, sy - (r + hop) * scale + (sp.ay - sp.h * 0.5f) * k * scale, scale, ink)
+                c.restore(); ink.alpha = a
+            }
+            else -> atlas.draw(c, sp, sx, sy, scale, ink)
+        }
+        val s = l.spot ?: return true
+        val beat = when (l.move) {
+            BLINK -> if ((time * 0.7f + phase) % 1f < 0.18f) 1f else 0f
+            FLICKER -> { val n = sin(time * 13f + phase * 9f) * sin(time * 7.7f + phase); if (n > 0.55f || (time * 0.13f + phase) % 1f > 0.86f) 0.15f else 1f }
+            else -> 0.82f + 0.18f * sin(time * (if (l.tone == FLAME) 6.5f else 1.4f) + phase * 7f)
+        }
+        at(s[0], s[1]) { lx, ly ->
+            if (beat > 0.02f) lights += floatArrayOf(lx, ly, s[2], l.tone.toFloat(), beat)
+            if (l.move == BLINK && beat > 0f) { dot.color = TONES[l.tone]; dot.alpha = 255; val r = 2f * scale; val bx = sx + (lx - x) * scale; val by = sy + (ly - y) * scale; c.drawRect(bx - r, by - r, bx + r, by + r, dot) }
+            if (l.move == BEAM) for (i in 1..4) {
+                // fenerin dönen ışığı: uzaklaştıkça genişleyen benekler
+                val a = time * 0.7f; lights += floatArrayOf(lx + cos(a) * i * 190f, ly + 150f + sin(a) * i * 95f, 90f + i * 48f, l.tone.toFloat(), 0.75f - i * 0.12f)
+            }
+            if (!Settings.current.particles) return@at
+            if (l.move == SMOKE || l.move == BURN) for (i in 0..4) {
+                val u = (time * 0.22f + i * 0.2f + phase) % 1f; val r = (2.5f + 6f * u) * scale
+                val bx = sx + (lx - x + sin(u * 5f + i) * 5f + u * 34f * nature.wind) * scale; val by = sy + (ly - y - 58f * u) * scale
+                dot.color = 0xFF9A948C.toInt(); dot.alpha = (92 * (1f - u) * min(1f, u * 6f)).toInt()
+                c.drawRect(bx - r, by - r, bx + r, by + r, dot)
+            }
+            if (l.move == BURN || l.move == MOTES) for (i in 0..5) {
+                val u = (time * (if (l.move == BURN) 0.75f else 0.16f) + i * 0.171f + phase) % 1f; val r = 1.4f * scale
+                val wide = if (l.move == BURN) 22f else 240f
+                val bx = sx + (lx - x + sin(i * 2.4f + time * 0.6f) * wide * 0.5f) * scale; val by = sy + (ly - y - (if (l.move == BURN) 46f else 190f) * (u - (if (l.move == BURN) 0f else 0.5f))) * scale
+                dot.color = TONES[l.tone]; dot.alpha = (235 * sin(u * 3.1416f)).toInt()
+                c.drawRect(bx - r, by - r, bx + r, by + r, dot)
+            }
+            if (l.move == BUBBLE) for (i in 0..3) {
+                val u = (time * 0.6f + i * 0.25f + phase) % 1f; val r = (1.2f + 2.4f * u) * scale
+                val bx = sx + (lx - x + (i - 1.5f) * 7f) * scale; val by = sy + (ly - y - 9f * u) * scale
+                dot.color = TONES[l.tone]; dot.alpha = (210 * (1f - u)).toInt()
+                c.drawCircle(bx, by, r, dot)
+            }
+        }
+        return true
+    }
+
+    /** Kumaş kutusu dilim dilim salınır, kalan çizim yerinde durur */
+    private fun cloth(c: Painter, atlas: Atlas, sp: Sprite, l: Life, sx: Float, sy: Float, scale: Float, ink: Ink, gust: Float, blow: Float, time: Float, phase: Float) {
+        val page = atlas.page(sp, c) ?: return
+        val k = sp.k * scale; val s = sp.src; val a = l.area ?: return
+        val x0 = sx - sp.ax * k; val y0 = sy - sp.ay * k; val w = sp.w.toFloat(); val h = sp.h.toFloat()
+        fun part(u0: Float, v0: Float, u1: Float, v1: Float, ox: Float = 0f, oy: Float = 0f) {
+            val l0 = floor(u0); val t0 = floor(v0); val r0 = floor(u1); val b0 = floor(v1)
+            if (r0 > l0 && b0 > t0) c.draw(page, s.left + l0, s.top + t0, s.left + r0, s.top + b0, x0 + l0 * k + ox, y0 + t0 * k + oy, x0 + r0 * k + ox, y0 + b0 * k + oy, ink)
+        }
+        val u0 = a[0] * w; val v0 = a[1] * h; val u1 = a[2] * w; val v1 = a[3] * h
+        part(0f, 0f, w, v0); part(0f, v1, w, h); part(0f, v0, u0, v1); part(u1, v0, w, v1)
+        val n = 12; val power = (0.6f + blow) * l.amount * k
+        for (i in 0 until n) {
+            val e = i / (n - 1f); val wave = sin(time * 4.2f - e * 5f + phase * 9f)
+            // bayrak direğe, çamaşır iki direğe bağlıdır; sancak yukarıdan asılıdır
+            if (l.move == BANNER) part(u0, v0 + (v1 - v0) * i / n, u1, v0 + (v1 - v0) * (i + 1) / n, ox = (wave * 0.6f + gust * 0.7f) * power * e)
+            else part(u0 + (u1 - u0) * i / n, v0, u0 + (u1 - u0) * (i + 1) / n, v1, oy = wave * power * (if (l.tone == 1) sin(e * 3.1416f) else e))
+        }
+    }
+
+    companion object {
+        private const val STILL = 0; private const val BEND = 1; private const val CLOTH = 2; private const val BANNER = 3; private const val ROLL = 4
+        private const val BLINK = 5; private const val FLICKER = 6; private const val BEAM = 7; private const val SMOKE = 8; private const val BURN = 9
+        private const val MOTES = 10; private const val BUBBLE = 11
+        const val LAMP = 1; const val FLAME = 2; private const val TEAL = 3; private const val RED = 4; private const val AMBER = 5; private const val GREEN = 6
+        /** ışık türlerinin rengi (sıra yukarıdaki sayılar) */
+        val TONES = intArrayOf(0, 0xFFFFE0A0.toInt(), 0xFFFFA040.toInt(), 0xFF5AE8D8.toInt(), 0xFFFF4A3A.toInt(), 0xFFFFB02A.toInt(), 0xFF9CE83A.toInt())
+        private fun at(vararg v: Float) = v
+        private val TABLE = HashMap<String, Life>().apply {
+            for (n in listOf("flower_daisy", "flower_poppy", "flower_corn", "flower_butter", "flower_lavender", "d_bswamp_7", "d_forest_5")) put(n, Life(BEND, 0.11f))
+            for (n in listOf("grass0", "grass1", "grass2", "grass3", "reeds")) put(n, Life(BEND, 0.13f))
+            for (n in listOf("bush0", "bush1", "bush2", "bush3", "bush4", "d_forest_4", "d_home_7", "d_burnt_5", "d_desert_7")) put(n, Life(BEND, 0.04f))
+            put("hq_flag", Life(BANNER, 5f, at(0.36f, 0.05f, 1f, 0.66f)))
+            put("d_front_4", Life(CLOTH, 4f, at(0.18f, 0f, 1f, 0.52f)))
+            put("d_home_4", Life(CLOTH, 2.5f, at(0.14f, 0f, 0.86f, 0.75f), tone = 1))
+            put("d_harbor_3", Life(CLOTH, 2.5f, at(0.12f, 0.05f, 0.88f, 1f), tone = 1))
+            put("d_desert_2", Life(ROLL))
+            put("d_home_6", Life(STILL, spot = at(0.80f, 0.62f, 210f), tone = LAMP))
+            put("d_bswamp_2", Life(STILL, spot = at(0.82f, 0.50f, 210f), tone = LAMP))
+            put("hq_sign", Life(STILL, spot = at(0.28f, 0.62f, 190f), tone = LAMP))
+            put("tent_olive", Life(STILL, spot = at(0.31f, 0.36f, 180f), tone = LAMP))
+            put("l_bswamp_1", Life(STILL, spot = at(0.44f, 0.58f, 260f), tone = LAMP))
+            put("d_city_0", Life(FLICKER, spot = at(0.86f, 0.16f, 300f), tone = LAMP))
+            put("d_city_1", Life(BLINK, spot = at(0.60f, 0.58f, 130f), tone = AMBER))
+            put("hq_radio_mast", Life(BLINK, spot = at(0.50f, 0.01f, 170f), tone = RED))
+            put("d_harbor_1", Life(BLINK, spot = at(0.50f, 0.04f, 190f), tone = RED))
+            put("l_harbor_1", Life(BEAM, spot = at(0.50f, 0.13f, 300f), tone = LAMP))
+            put("d_bswamp_0", Life(MOTES, spot = at(0.50f, 0.35f, 170f), tone = TEAL))
+            put("l_forest_2", Life(MOTES, spot = at(0.50f, 0.45f, 460f), tone = TEAL))
+            put("d_burnt_0", Life(SMOKE, spot = at(0.45f, 0.35f, 130f), tone = FLAME))
+            put("d_front_6", Life(SMOKE, spot = at(0.50f, 0.45f, 130f), tone = FLAME))
+            put("l_burnt_1", Life(SMOKE, spot = at(0.55f, 0.45f, 240f), tone = FLAME))
+            put("d_burnt_1", Life(STILL, spot = at(0.50f, 0.60f, 150f), tone = FLAME))
+            put("rock_big2", Life(STILL, spot = at(0.45f, 0.65f, 170f), tone = FLAME))
+            put("d_burnt_7", Life(BURN, spot = at(0.50f, 0.45f, 300f), tone = FLAME))
+            put("l_forest_1", Life(BURN, spot = at(0.50f, 0.52f, 380f), tone = FLAME))
+            put("d_bswamp_5", Life(BUBBLE, spot = at(0.72f, 0.92f, 120f), tone = GREEN))
+            put("barrel_tox", Life(BUBBLE, spot = at(0.50f, 0.10f, 110f), tone = GREEN))
+        }
     }
 }

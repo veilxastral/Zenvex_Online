@@ -15,6 +15,7 @@ const SCREEN: i32 = 8;
 const NATURE: i32 = 9;
 const WATER: i32 = 10;
 const MIST: i32 = 11;
+const FALL: i32 = 12;
 /// NATURE komutundaki sayı adedi (Kotlin tarafındaki Painter.nature ile aynı sıra)
 const NATURE_SIZE: usize = 41;
 const NOISE_SIZE: usize = 64;
@@ -156,6 +157,41 @@ void main() {
   gl_FragColor = vec4(min(c, 1.0), 1.0) * vColor;
 }";
 
+/// Dökülen su: iki hızda akan tel tel su, basamak köpüğü, düzensiz kenar; kışın donmuş perde.
+// vPlace: parçanın içindeki yer (0-1); vBlend: dünya ölçüsünde yer (1 birim = 512 dünya pikseli); vShape.x: bütün düşüşteki derinlik
+const CASCADE: &str = "\
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D noise;
+uniform vec4 clock; uniform vec3 shallow; uniform vec3 deep; uniform vec3 sky; uniform vec4 moon;
+varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vShape;
+void main() {
+  vec2 p = floor(vBlend * 512.0) / 512.0;
+  float t = clock.x * (1.0 - clock.y);
+  float side = min(vPlace.x, 1.0 - vPlace.x);
+  float edge = 0.02 + 0.07 * texture2D(noise, vec2(p.y * 2.7 - t * 0.35, vShape.x + step(0.5, vPlace.x) * 0.37)).r;
+  float a = texture2D(noise, vec2(p.x * 9.0, p.y * 0.8 - t * 0.62)).r;
+  float b = texture2D(noise, vec2(p.x * 21.0 + 0.3, p.y * 1.5 - t * 0.95)).g;
+  float s = a * 0.62 + b * 0.38;
+  float body = step(edge, side) * step(0.30 + 0.16 * smoothstep(0.14, 0.0, side), s);
+  vec3 c = mix(deep * 1.15, shallow * 1.2, smoothstep(0.30, 0.56, s));
+  c += sky * step(0.53, s) * 0.22;
+  c = mix(c, vec3(0.90, 0.96, 1.0), step(0.60, s) * 0.8);
+  float lip = texture2D(noise, vec2(p.x * 14.0 + t * 0.2, t * 0.5 + vShape.x)).b;
+  float foam = step(vPlace.y, 0.05 + 0.05 * lip) + step(0.90 - 0.13 * lip, vPlace.y);
+  c = mix(c, vec3(0.94, 0.98, 1.0), clamp(foam, 0.0, 1.0) * 0.85);
+  body = max(body, step(edge, side) * clamp(foam, 0.0, 1.0));
+  vec3 ice = mix(vec3(0.46, 0.66, 0.80), vec3(0.88, 0.95, 1.0), step(0.47, s) * 0.6 + step(0.56, s) * 0.4);
+  c = mix(c, ice, clock.y);
+  body = mix(body, step(edge, side) * step(vPlace.y, 0.80 + 0.35 * a), clock.y);
+  c += vec3(0.30, 0.33, 0.40) * moon.w * step(0.56, s);
+  float k = body * vColor.a;
+  gl_FragColor = vec4(min(c, 1.0) * vColor.rgb * k, k);
+}";
+
 /// Bütün ekranı kaplayan ince örtü: sis, tipi, kum fırtınası
 const VEIL: &str = "\
 precision mediump float;
@@ -185,8 +221,9 @@ enum Kind {
     Plant,
     Lake,
     Veil,
+    Cascade,
 }
-const KINDS: usize = 6;
+const KINDS: usize = 7;
 
 #[derive(Clone, Copy, PartialEq)]
 struct State {
@@ -427,6 +464,7 @@ impl Renderer {
             program(PLANT)?,
             program(LAKE)?,
             program(VEIL)?,
+            program(CASCADE)?,
         ];
         let mut buffers = [0u32; 2];
         glGenBuffers(2, buffers.as_mut_ptr());
@@ -571,6 +609,7 @@ impl Renderer {
                 }
                 WATER => self.water(&mut r),
                 MIST => self.mist(&mut r),
+                FALL => self.fall(&mut r),
                 _ => break, // tanınmayan komut: kalan okunmaz
             }
         }
@@ -723,6 +762,28 @@ impl Renderer {
         let corners = [v(0, 1), v(2, 1), v(2, 3), v(0, 3)];
         self.add(
             self.state(Kind::Lake, texture, true),
+            &corners,
+            &[0, 1, 2, 0, 2, 3],
+        );
+    }
+
+    /// ekran kutusu, dünya ölçüsünde boyu (en, boy), bütün düşüşteki sırası
+    fn fall(&mut self, r: &mut Reader) {
+        let (d, w, h, order) = (r.four(), r.real(), r.real(), r.real());
+        let v = |x: usize, y: usize| Vertex {
+            position: self.at(d[x], d[y]),
+            place: [(x / 2) as f32, (y / 2) as f32],
+            blend: [
+                (x / 2) as f32 * w / 512.0,
+                ((y / 2) as f32 + order) * h / 512.0,
+            ],
+            color: [255; 4],
+            tint: [0; 4],
+            shape: [order, 0.0, 0.0, 0.0],
+        };
+        let corners = [v(0, 1), v(2, 1), v(2, 3), v(0, 3)];
+        self.add(
+            self.state(Kind::Cascade, 0, true),
             &corners,
             &[0, 1, 2, 0, 2, 3],
         );

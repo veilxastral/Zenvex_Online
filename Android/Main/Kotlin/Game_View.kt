@@ -136,6 +136,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     // ------------------------------------------------------------------ dünya tabloları
     private val staticNames: Array<String>
     private val staticSprites: Array<Sprite?>
+    private val scenery: Scenery
+    private val fallIndex: Int
     private val staticGreen: FloatArray
     private val staticCover: FloatArray
     private val staticBroad: BooleanArray
@@ -177,14 +179,16 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         staticGreen = FloatArray(n.length()) { i -> val s = staticNames[i]; when {
             s.startsWith("pine") -> 0.14f
             s.startsWith("oak") || s.startsWith("birch") || s.startsWith("bush") || s.startsWith("grass") || s.startsWith("reeds") || s == "moss_tree" -> 1f
-            s.startsWith("d_forest") || s.startsWith("d_bswamp") || s.startsWith("d_home") || s.startsWith("d_city") -> 0.85f
+            s == "waterfall" || s.startsWith("d_forest") || s.startsWith("d_bswamp") || s.startsWith("d_home") || s.startsWith("d_city") -> 0.85f
             else -> 0f
         } }
         staticCover = FloatArray(n.length()) { i -> val s = staticNames[i]; when {
-            s == "campfire" || s == "lamp" || s == "street_lamp" || s == "portal" || s == "stove" || s.startsWith("snow") || s.contains("harbor") || s.contains("desert") -> 0f
+            s == "campfire" || s == "lamp" || s == "portal" || s == "stove" || s.startsWith("snow") || s.contains("harbor") || s.contains("desert") -> 0f
             s.startsWith("grass") || s.startsWith("flower") || s.startsWith("reeds") -> 0.8f
             else -> 0.92f
         } }
+        scenery = Scenery(staticNames)
+        fallIndex = staticNames.indexOf("waterfall")
         staticBroad = BooleanArray(n.length()) { i -> val s = staticNames[i]; s.startsWith("oak") || s.startsWith("birch") }
         val z = w.getJSONArray("zombies")
         zombieName = Array(z.length()) { z.getJSONArray(it).getString(0) }
@@ -1391,7 +1395,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val w = sp.w * scale; val h = sp.h * scale
         // ekran dışı ise atla
         if (sx + w < 0 || sx - w > sw || sy - h > sh || sy + h * 0.3f < 0) return
-        var paint: Ink = if (sp.k != 1f) pixelPaint else bmpPaint  // V6 piksel kamp nesneleri keskin çizilir
+        var paint: Ink = pixelPaint
         // ağaç / bina arkasında kalan oyuncuyu göstermek için saydamlaştır
         val lordNear = time - lordSeen < 0.5f
         if (Settings.current.treeFade && (kind == 0 || kind == 4 || kind == 11) && (py < y - 10 || lordNear && lordY < y - 10)) {
@@ -1420,7 +1424,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val force = 0.5f + nature.wind * 2.2f
             val sway = (sin(time * (1.1f + nature.wind) + phase * 6.28f + x * 0.002f) * 0.9f + sin(time * 2.9f + phase * 3f) * 0.3f) * force + nature.wind * 0.8f
             atlas.draw(c, sp, sx, sy, scale, paint, lean = -sway * 0.012f * h * sp.k)
-        } else atlas.draw(c, sp, sx, sy, scale, paint)
+        } else if (!scenery.draw(c, atlas, si, sp, x, y, sx, sy, scale, paint, phase, time, nature, px, py, lightSources)) atlas.draw(c, sp, sx, sy, scale, paint)
+        if (si == fallIndex) nature.cascade(c, sp, x, y)
         val hp = drawBuf[o + 8]
         if (hp >= 0) bar(c, sx, sy - sp.ay * sp.k * scale * 0.55f, 46 * density, hp, 0xFFE0C060.toInt())
         // tezgâh: yakındayken yerde nabız gibi atan halka ve üstünde çekiçli rozet (dokununca üretim açılır)
@@ -3267,9 +3272,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (!stage && !cinema.on) glow(hud[Native.PX], hud[Native.PY] - 50, 430f, 0xFFFFE8C0.toInt(), 0.62f * night)
         // alev kıpırdar
         for (ls in lightSources) {
-            val flame = ls[3] == 2f
-            val live = if (flame) 0.9f + 0.1f * sin(time * 9f + ls[0]) * sin(time * 5.3f + ls[1]) else 1f
-            glow(ls[0], ls[1], ls[2] * live, if (flame) 0xFFFFA040.toInt() else 0xFFFFE0A0.toInt(), 0.95f * night * live)
+            val tone = ls[3].toInt()
+            val live = if (ls.size > 4) ls[4] else if (tone == Scenery.FLAME) 0.9f + 0.1f * sin(time * 9f + ls[0]) * sin(time * 5.3f + ls[1]) else 1f
+            glow(ls[0], ls[1], ls[2] * (0.6f + 0.4f * live), Scenery.TONES[tone], 0.95f * night * live)
         }
         if (Settings.current.fx > 0) for (f in flashes) glow(f.x, f.y, f.r, f.color, f.life / f.max * if (Settings.current.reduceFlash) 0.3f else 1f)
         lightSources.clear()
