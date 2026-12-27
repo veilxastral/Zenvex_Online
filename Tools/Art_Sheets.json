@@ -239,7 +239,7 @@
        "a deep red heart"
       ],
       [
-       "ui/Icon_Stamina",
+       "ui/Icon_Bolt",
        "Dayanıklılık",
        "a yellow lightning bolt"
       ],
@@ -729,27 +729,27 @@
      "view": "colorful interface icon, single bold object, instantly readable at thumbnail size, red, orange and yellow colors",
      "cells": [
       [
-       "ui/Skill_MeleeFlat",
+       "ui/Skill_Melee_Power",
        "Yakın dövüş gücü",
        "a clenched armored fist"
       ],
       [
-       "ui/Skill_FistPct",
+       "ui/Skill_Fist_Power",
        "Yumruk hasarı",
        "two boxing hands with impact lines"
       ],
       [
-       "ui/Skill_DmgPct",
+       "ui/Skill_Damage",
        "Hasar",
        "two crossed swords"
       ],
       [
-       "ui/Skill_Crit",
+       "ui/Skill_Critical",
        "Kritik şansı",
        "a jagged yellow lightning strike"
       ],
       [
-       "ui/Skill_CritDmg",
+       "ui/Skill_Critical_Damage",
        "Kritik hasarı",
        "an eight-pointed burst star"
       ],
@@ -759,7 +759,7 @@
        "three small stars circling a head"
       ],
       [
-       "ui/Skill_BladePct",
+       "ui/Skill_Blade_Power",
        "Bıçaklı silah",
        "a curved katana blade"
       ],
@@ -769,17 +769,17 @@
        "a long spear with a two-headed arrow"
       ],
       [
-       "ui/Skill_AtkSpeed",
+       "ui/Skill_Attack_Speed",
        "Saldırı hızı",
        "a dagger with speed lines"
       ],
       [
-       "ui/Skill_HpFlat",
+       "ui/Skill_Health",
        "Can",
        "a big red heart"
       ],
       [
-       "ui/Skill_Regen",
+       "ui/Skill_Regeneration",
        "Yenilenme",
        "a green leaf with a plus shape"
       ],
@@ -799,12 +799,12 @@
      "view": "colorful interface icon, single bold object, instantly readable at thumbnail size, steel blue, teal and green colors",
      "cells": [
       [
-       "ui/Skill_LastBreath",
+       "ui/Skill_Last_Breath",
        "Son nefes",
        "a heart with a pale halo"
       ],
       [
-       "ui/Skill_DmgTaken",
+       "ui/Skill_Damage_Taken",
        "Dayanma",
        "a heavy steel shield"
       ],
@@ -814,7 +814,7 @@
        "a shield with an arrow bouncing off"
       ],
       [
-       "ui/Skill_BlastRes",
+       "ui/Skill_Blast_Resistance",
        "Patlama direnci",
        "a round bomb behind a shield"
       ],
@@ -829,17 +829,17 @@
        "a leather boot with a small wing"
       ],
       [
-       "ui/Skill_RollCd",
+       "ui/Skill_Roll_Wait",
        "Takla bekleme",
        "two circling arrows around a boot"
       ],
       [
-       "ui/Skill_Stamina",
+       "ui/Skill_Breath",
        "Dayanıklılık",
        "a pair of lungs with wind lines"
       ],
       [
-       "ui/Skill_IFrame",
+       "ui/Skill_Roll_Shield",
        "Takla koruması",
        "an hourglass inside a bubble"
       ],
@@ -1179,7 +1179,8 @@
        "Kadim Balta",
        "an ancient stone axe with a teal glowing rune"
       ]
-     ]
+     ],
+     "size": 128
     },
     {
      "name": "Weapons_Guns",
@@ -1214,7 +1215,9 @@
        "Roketatar",
        "a shoulder rocket launcher with an olive rocket"
       ]
-     ]
+     ],
+     "glass": true,
+     "size": 128
     },
     {
      "name": "Weapons_Event",
@@ -1254,7 +1257,8 @@
        "Titan Çekici",
        "a war hammer of black rock with lava cracks"
       ]
-     ]
+     ],
+     "size": 128
     },
     {
      "name": "Tools",
@@ -1424,7 +1428,8 @@
        "Bot",
        "worn taped leather boots"
       ]
-     ]
+     ],
+     "size": 128
     },
     {
      "name": "Armor_Police",
@@ -1454,7 +1459,8 @@
        "Bot",
        "navy combat boots"
       ]
-     ]
+     ],
+     "size": 128
     },
     {
      "name": "Armor_Military",
@@ -1484,7 +1490,8 @@
        "Bot",
        "olive army boots"
       ]
-     ]
+     ],
+     "size": 128
     },
     {
      "name": "Armor_Titan",
@@ -1514,7 +1521,8 @@
        "Bot",
        "black horned boots with lava cracks"
       ]
-     ]
+     ],
+     "size": 128
     },
     {
      "name": "Items_Vehicle",
@@ -1603,7 +1611,8 @@
       [
        "s/waterfall",
        "Şelale",
-       "a tall wide cliff of layered mossy grey rock with a broad dry channel in the middle where a waterfall will run, three rock steps inside the channel, ferns and hanging roots on both sides, a half-circle of wet boulders at the bottom, NO water drawn anywhere, the channel is plain dark wet stone"
+       "a tall wide cliff of layered mossy grey rock with a broad dry channel in the middle where a waterfall will run, three rock steps inside the channel, ferns and hanging roots on both sides, a half-circle of wet boulders at the bottom, NO water drawn anywhere, the channel is plain dark wet stone",
+       620
       ]
      ]
     },
@@ -1618,17 +1627,20 @@
       [
        "s/campfire",
        "Kamp ateşi",
-       "a cooking pot on a tripod over a stone fire ring, logs without flames"
+       "a cooking pot on a tripod over a stone fire ring, logs without flames",
+       96
       ],
       [
        "s/workbench",
        "Tezgâh",
-       "a wooden workbench with tools"
+       "a wooden workbench with tools",
+       96
       ],
       [
        "s/quest_board",
        "Görev panosu",
-       "a wooden notice board with papers"
+       "a wooden notice board with papers",
+       104
       ],
       [
        "s/med_station",
@@ -1638,7 +1650,8 @@
       [
        "s/bed",
        "Yatak",
-       "a camp bed with a striped blanket"
+       "a camp bed with a striped blanket",
+       96
       ],
       [
        "s/stove",
@@ -1648,7 +1661,8 @@
       [
        "s/kennel",
        "Köpek kulübesi",
-       "a wooden dog house with a tin roof"
+       "a wooden dog house with a tin roof",
+       100
       ],
       [
        "s/weapon_rack",
@@ -1673,22 +1687,26 @@
       [
        "s/tent_olive",
        "Zeytin çadır",
-       "an olive canvas tent with a warm lamp inside"
+       "an olive canvas tent with a warm lamp inside",
+       190
       ],
       [
        "s/tent_patched",
        "Yamalı çadır",
-       "a patched brown canvas tent"
+       "a patched brown canvas tent",
+       180
       ],
       [
        "s/tent_tarp",
        "Brandalı depo",
-       "crates under a blue tarp shelter"
+       "crates under a blue tarp shelter",
+       190
       ],
       [
-       "s/mil_tent",
+       "s/tent",
        "Asker çadırı",
-       "a small military tent"
+       "a small military tent",
+       170
       ]
      ]
     },
@@ -1720,6 +1738,10 @@
        "Pazar tezgâhı",
        "a market stall with crates and a blue cloth roof"
       ]
+     ],
+     "level": [
+      "s/base_gate",
+      "s/fence_wood"
      ]
     },
     {
@@ -1731,17 +1753,19 @@
      "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
      "cells": [
       [
-       "s/bus_stop",
+       "s/d_city_4",
        "Durak",
-       "a broken glass bus stop with a bench"
+       "a broken glass bus stop with a bench",
+       170
       ],
       [
-       "s/dumpster",
+       "s/d_city_3",
        "Çöp konteyneri",
-       "an overfilled green dumpster"
+       "an overfilled green dumpster",
+       112
       ],
       [
-       "s/street_lamp",
+       "s/lamp",
        "Sokak lambası",
        "a tall bent street lamp"
       ],
@@ -1750,7 +1774,8 @@
        "Benzin pompası",
        "an old rusty fuel pump"
       ]
-     ]
+     ],
+     "glass": true
     },
     {
      "name": "Map_Wrecks",
@@ -1761,7 +1786,7 @@
      "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
      "cells": [
       [
-       "s/burnt_car",
+       "s/wreck1",
        "Yanmış araba",
        "a burnt-out black car wreck"
       ],
@@ -1771,16 +1796,18 @@
        "a rusty car half buried in sand"
       ],
       [
-       "s/jeep_wreck",
+       "s/wreck0",
        "Cip hurdası",
        "a destroyed military jeep"
       ],
       [
-       "s/jeep_wreck2",
+       "s/wreck2",
        "Ters dönmüş cip",
-       "an overturned burnt jeep"
+       "an overturned burnt jeep",
+       190
       ]
-     ]
+     ],
+     "glass": true
     },
     {
      "name": "Map_War",
@@ -1791,24 +1818,28 @@
      "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
      "cells": [
       [
-       "s/ammo_stack",
+       "s/d_front_2",
        "Mühimmat",
-       "stacked olive ammunition crates"
+       "stacked olive ammunition crates",
+       110
       ],
       [
-       "s/sandbag_nest",
+       "s/sandbags",
        "Kum torbası yuvası",
-       "a round sandbag nest"
+       "a round sandbag nest",
+       130
       ],
       [
        "s/radar_dish",
        "Radar",
-       "a small radar dish on a tripod"
+       "a small radar dish on a tripod",
+       150
       ],
       [
-       "s/deer_skeleton",
+       "s/d_burnt_2",
        "Geyik iskeleti",
-       "a deer skeleton on burnt ground"
+       "a deer skeleton on burnt ground",
+       96
       ]
      ]
     },
@@ -1821,24 +1852,27 @@
      "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
      "cells": [
       [
-       "s/cactus",
+       "s/d_desert_0",
        "Kaktüs",
-       "a tall cactus with two arms"
+       "a tall cactus with two arms",
+       128
       ],
       [
-       "s/road_sign",
+       "s/d_desert_4",
        "Eğik tabela",
-       "a bent rusty road sign without letters"
+       "a bent rusty road sign without letters",
+       120
       ],
       [
-       "s/cow_skull",
+       "s/d_desert_1",
        "Sığır kafatası",
        "a bleached cow skull in sand"
       ],
       [
        "s/cone_pile",
        "Trafik konileri",
-       "three traffic cones half buried in sand"
+       "three traffic cones half buried in sand",
+       62
       ],
       [
        "s/rock_small1",
@@ -1848,7 +1882,8 @@
       [
        "s/gas_can",
        "Bidon",
-       "a rusty red jerry can"
+       "a rusty red jerry can",
+       52
       ]
      ]
     },
@@ -1863,7 +1898,8 @@
       [
        "s/frozen_boat",
        "Buzdaki tekne",
-       "a small fishing boat locked in ice"
+       "a small fishing boat locked in ice",
+       250
       ],
       [
        "s/ice_boulder",
@@ -1871,14 +1907,16 @@
        "a big block of blue ice"
       ],
       [
-       "s/anchor_snow",
+       "s/d_harbor_0",
        "Çapa",
-       "a rusty anchor covered with snow"
+       "a rusty anchor covered with snow",
+       104
       ],
       [
-       "s/snow_barrels",
+       "s/d_harbor_2",
        "Karlı fıçılar",
-       "three wooden barrels under snow"
+       "three wooden barrels under snow",
+       96
       ]
      ]
     },
@@ -1898,7 +1936,8 @@
       [
        "s/burnt_pine",
        "Yanık çam",
-       "a tall burnt black pine trunk"
+       "a tall burnt black pine trunk",
+       300
       ],
       [
        "s/burnt_stump",
@@ -1906,12 +1945,12 @@
        "a charred stump"
       ],
       [
-       "s/smolder_log",
+       "s/d_burnt_0",
        "Tüten kütük",
        "a smoldering log with ember cracks"
       ],
       [
-       "s/ember_rocks",
+       "s/d_burnt_1",
        "Kor taşlar",
        "black stones with glowing cracks"
       ],
@@ -1933,7 +1972,8 @@
       [
        "s/moss_tree",
        "Yosunlu ağaç",
-       "a dead twisted tree with hanging moss"
+       "a dead twisted tree with hanging moss",
+       330
       ],
       [
        "s/reeds",
@@ -1941,24 +1981,26 @@
        "a thick clump of swamp reeds"
       ],
       [
-       "s/mushroom_log",
+       "s/d_forest_1",
        "Mantarlı kütük",
        "a rotten log with red mushrooms"
       ],
       [
        "s/toxic_puddle",
        "Zehirli su",
-       "a round puddle of glowing green slime"
+       "a round puddle of glowing green slime",
+       62
       ],
       [
-       "s/rowboat",
+       "s/d_bswamp_1",
        "Batık kayık",
        "a half sunken rowboat"
       ],
       [
        "s/mystery_tree",
        "Gizem ağacı",
-       "a huge ancient tree with hollow trunk and faint teal light inside"
+       "a huge ancient tree with hollow trunk and faint teal light inside",
+       470
       ]
      ]
     },
@@ -1973,62 +2015,74 @@
       [
        "s/grass0",
        "Ot 1",
-       "a dense tuft of grass"
+       "a dense tuft of grass",
+       44
       ],
       [
        "s/grass1",
        "Ot 2",
-       "a wide tuft of grass"
+       "a wide tuft of grass",
+       40
       ],
       [
        "s/grass2",
        "Ot 3",
-       "a low tuft of grass"
+       "a low tuft of grass",
+       26
       ],
       [
        "s/grass3",
        "Ot 4",
-       "a sparse dry tuft of grass"
+       "a sparse dry tuft of grass",
+       34
       ],
       [
        "s/reeds0",
        "Saz 1",
-       "three cattails"
+       "three cattails",
+       84
       ],
       [
        "s/reeds1",
        "Saz 2",
-       "two short cattails"
+       "two short cattails",
+       64
       ],
       [
        "s/flower_poppy",
        "Gelincik",
-       "red poppies"
+       "red poppies",
+       34
       ],
       [
        "s/flower_daisy",
        "Papatya",
-       "white daisies"
+       "white daisies",
+       34
       ],
       [
        "s/flower_corn",
        "Peygamber çiçeği",
-       "blue cornflowers"
+       "blue cornflowers",
+       34
       ],
       [
        "s/flower_lavender",
        "Lavanta",
-       "lavender"
+       "lavender",
+       36
       ],
       [
        "s/mushrooms0",
        "Mantar 1",
-       "a pair of red mushrooms"
+       "a pair of red mushrooms",
+       26
       ],
       [
        "s/mushrooms1",
        "Mantar 2",
-       "a cluster of small red mushrooms"
+       "a cluster of small red mushrooms",
+       22
       ]
      ]
     }
@@ -2342,7 +2396,8 @@
        "Kapalı düğme",
        "dull faded grey steel"
       ]
-     ]
+     ],
+     "size": 420
     },
     {
      "name": "Panel_Slots",
@@ -2382,7 +2437,8 @@
        "Kilitli",
        "dark rim with a small chain"
       ]
-     ]
+     ],
+     "size": 132
     },
     {
      "name": "Panel_Windows",
@@ -2402,7 +2458,8 @@
        "Kart",
        "simpler thin card frame without a title strip"
       ]
-     ]
+     ],
+     "size": 420
     },
     {
      "name": "Panel_Round",
@@ -2432,7 +2489,8 @@
        "Beklemede",
        "dull grey ring"
       ]
-     ]
+     ],
+     "size": 160
     },
     {
      "name": "Shop_Goods",
@@ -2487,7 +2545,8 @@
        "Savaş paketi",
        "an open black weapon case with a rifle"
       ]
-     ]
+     ],
+     "size": 170
     },
     {
      "name": "Shop_Cards",
@@ -2542,7 +2601,8 @@
        "Yeniden doğuş",
        "a red heart inside a circular green arrow"
       ]
-     ]
+     ],
+     "size": 170
     },
     {
      "name": "Clan_Shields",
@@ -2597,7 +2657,8 @@
        "Kademe 9",
        "golden crowned shield with burning wings"
       ]
-     ]
+     ],
+     "size": 170
     },
     {
      "name": "Frames_Profile",
@@ -2637,7 +2698,8 @@
        "1. sezon",
        "black steel with violet and cyan stones"
       ]
-     ]
+     ],
+     "size": 170
     },
     {
      "name": "Frames_Season_1",
@@ -2677,7 +2739,8 @@
        "Haziran",
        "sun-bleached sandstone with golden scarab at the top center and wind-blown sand along the edges"
       ]
-     ]
+     ],
+     "size": 170
     },
     {
      "name": "Frames_Season_2",
@@ -2717,7 +2780,8 @@
        "Aralık",
        "midnight blue steel with golden stars, a clock face crest at the top center showing no numbers"
       ]
-     ]
+     ],
+     "size": 170
     }
    ]
   },
@@ -3903,5 +3967,5 @@
    ]
   }
  ],
- "after": "## Kahraman hareketleri\n\nBeş yönü (105-108) beğenince yap. Her satır ayrı görsel: örnek resmin yanına kahramanın beş yönlü görselini de ekle, `POSE` yerine tablodakini yaz.\nÖnce sağ yan, sonra ön ve arka. Öbür kahramanlarda dosya adındaki `Kael` değişir.\n\n```\nThe same character as in the attached character image, identical outfit, colors and proportions. POSE. Frames in one row with equal spacing, right side view, feet on the same line. STYLE No text, no watermark, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.\n```\n\n| Dosya adı | `POSE` | Kare |\n|---|---|---|\n| `Figure_Kael_Walk` | walk cycle, empty hands | 8 |\n| `Figure_Kael_Run` | fast run cycle, leaning forward | 8 |\n| `Figure_Kael_Slash` | one-handed sword slash: wind-up, strike, follow-through, the sword itself is NOT drawn, hand closed around an invisible handle | 6 |\n| `Figure_Kael_Heavy` | two-handed overhead hammer smash: lift, swing, impact, the hammer is NOT drawn | 6 |\n| `Figure_Kael_Aim` | aiming a rifle forward with both hands, the rifle is NOT drawn: aim, recoil, reload | 3 |\n| `Figure_Kael_Roll` | dodge roll: dive, tuck, roll, stand up | 6 |\n| `Figure_Kael_Hurt` | hit reaction and falling dead on the back | 6 |\n| `Figure_Kael_Fish` | casting a fishing rod, waiting, pulling hard, holding up a fish, the rod is NOT drawn | 6 |\n\n## Videolar\n\nBeşi de 16:9, 1920×1080, 24 ya da 30 kare. İçinde yazı ve konuşma olmasın. Araç tek seferde 5-10 saniye üretiyorsa sahneleri ayrı ayrı üret; birleştirmeyi, küçültmeyi ve\naltyazıyı ben yaparım. Her istemin sonuna bunu ekle:\n\n```\ncinematic painted animation in the style of premium dark survival game trailers, consistent characters, volumetric light, film grain, slow deliberate camera, no text, no subtitles, no logos, no watermark\n```\n**Video 1: Açılış (45 sn)**\n\n1. sahne\n```\nAerial shot over a dying grey forest at dusk, thin glowing amber roots spread under the soil like veins and the trees turn green one by one.\n```\n2. sahne\n```\nInside a clean underground laboratory, a grey-bearded scientist in a white coat watches a glowing root heart beating inside a glass tank, hopeful smile.\n```\n3. sahne\n```\nA general in a dark uniform steps into the lab, red alarm lights turn on, the root heart turns from amber to blood red, the glass cracks.\n```\n4. sahne\n```\nA city street at night, people look up, glowing red roots break through the asphalt, power goes out block by block.\n```\n5. sahne\n```\nMorning mist in a quiet ruined forest, an old man with a lantern stops in front of a huge untouched tree, a human hand moves between its roots.\n```\n**Video 2: Yangının gerçeği (30 sn)**\n\n1. sahne\n```\nFlashback, desaturated colors: military trucks line up at the edge of a green forest at night, soldiers with flamethrowers wait in silence.\n```\n2. sahne\n```\nA female officer with short dark hair and a red armband lowers her weapon and shakes her head, her commander turns away from her.\n```\n3. sahne\n```\nThe forest burns, birds fly out of the smoke, the old man with the lantern runs carrying a small girl.\n```\n4. sahne\n```\nThe girl, now a grown doctor, looks at a burnt toy in her hand, ash falls like snow.\n```\n**Video 3: Son, İyileştir (40 sn)**\n\n1. sahne\n```\nInside a frozen icebreaker ship, a hand touches the red root heart, amber light spreads from the fingers.\n```\n2. sahne\n```\nThe ice on the harbor melts, roots grow over rusted cranes and bloom with white flowers.\n```\n3. sahne\n```\nZombies in the ruined city stop walking, close their eyes and slowly turn into small trees.\n```\n4. sahne\n```\nThe survivors' camp at sunrise in spring, children and dogs run between tents and glowing trees.\n```\n**Video 4: Son, Sustur (40 sn)**\n\n1. sahne\n```\nInside a frozen icebreaker ship, the red root heart slows down, turns grey and stops.\n```\n2. sahne\n```\nAcross the world glowing roots go dark one after another, zombies fall like puppets with cut strings, silence.\n```\n3. sahne\n```\nSnow falls on the quiet city, people open doors and step out for the first time.\n```\n4. sahne\n```\nThe survivors' camp in winter night, one campfire, the old man looks at the huge tree, its first leaf falls.\n```\n**Video 5: Tanıtım (30 sn)**\n\n1. sahne\n```\nFour heroes stand back to back in a ruined street at night: a hooded swordsman, a masked gunslinger woman, an armored giant, a plague doctor, a horde surrounds them.\n```\n2. sahne\n```\nA calm moonlit lake, a man pulls a glowing fish out of the water, leaves fall around him.\n```\n3. sahne\n```\nA giant titan rises behind a burning city, the four heroes run towards it.\n```\n4. sahne\n```\nThe camp grows through four seasons in one continuous time-lapse shot.\n```\n"
+ "after": "## Kahraman hareketleri\n\nBeş yönü (105-108) beğenince yap. Her satır ayrı görsel: örnek resmin yanına kahramanın beş yönlü görselini de ekle, `POSE` yerine tablodakini yaz.\nÖnce sağ yan, sonra ön ve arka. Öbür kahramanlarda dosya adındaki `Kael` değişir.\n\n```\nThe same character as in the attached character image, identical outfit, colors and proportions. POSE. Frames in one row with equal spacing, right side view, feet on the same line. STYLE No text, no watermark, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.\n```\n\n| Dosya adı | `POSE` | Kare |\n|---|---|---|\n| `Figure_Kael_Walk` | walk cycle, empty hands | 8 |\n| `Figure_Kael_Run` | fast run cycle, leaning forward | 8 |\n| `Figure_Kael_Slash` | one-handed sword slash: wind-up, strike, follow-through, the sword itself is NOT drawn, hand closed around an invisible handle | 6 |\n| `Figure_Kael_Heavy` | two-handed overhead hammer smash: lift, swing, impact, the hammer is NOT drawn | 6 |\n| `Figure_Kael_Aim` | aiming a rifle forward with both hands, the rifle is NOT drawn: aim, recoil, reload | 3 |\n| `Figure_Kael_Roll` | dodge roll: dive, tuck, roll, stand up | 6 |\n| `Figure_Kael_Hurt` | hit reaction and falling dead on the back | 6 |\n| `Figure_Kael_Fish` | casting a fishing rod, waiting, pulling hard, holding up a fish, the rod is NOT drawn | 6 |\n"
 }

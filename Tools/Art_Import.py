@@ -6,16 +6,18 @@
   python3 Tools/Art_Import.py ground    <resim> <Bölge> <sıra>    bölge zemini: 0 ana, 1 ikinci, 2 yol, 3 boşluk
   python3 Tools/Art_Import.py sheet     <resim> <Sayfa>           Art_Sheets.json'daki sayfayı böler, her çizimi yerine koyar
   python3 Tools/Art_Import.py document                            Art_Sheets.json'dan Documents/Art_List.md yazar
+  python3 Tools/Art_Import.py drop      <anahtar>…                kullanılmayan görselleri atlastan çıkarır
   python3 Tools/Art_Import.py list      [parça]                   atlastaki anahtarlar ve boyları
 
-Resmin kendisi çizilmez, yalnız kırpılır, boyutlanır ve doğru dosyaya konur. Sayfadan gelen her çizim aynı piksel boyuna,
-aynı renk sayısına ve aynı kenar çizgisine indirilir; oyunda yan yana duranlar böylece birbirine uyar. Gereken: python3, Pillow.
+Resmin kendisi çizilmez, yalnız kırpılır, boyutlanır ve doğru dosyaya konur. Önce resmin gerçek piksel ızgarası ölçülür ve çizim o
+piksellere indirilir; sonra simgeler ortak bir boya, harita nesneleri dünyadaki piksel sıklığına getirilir. Gereken: python3, Pillow, numpy.
 """
 import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageFilter
+import numpy as np
+from PIL import Image
 
 ASSETS = Path(__file__).resolve().parent.parent / "Android/Main/Assets"
 PAGE, PAD = 2048, 2
@@ -35,46 +37,81 @@ def interface(src, name):
 
 
 class Atlas:
+    """Atlas sayfaları. Değişen grup baştan dizilir: sayfalarda delik kalmaz, kullanılmayan görsel pakette taşınmaz."""
+
     def __init__(self):
         self.dir = ASSETS / "Atlas"
         self.m = json.loads((self.dir / "Manifest.json").read_text())
+        self.fresh = {}
 
-    def page(self, i):
-        return Image.open(self.dir / self.m["pages"][i]).convert("RGBA")
+    def group(self, key):
+        page = self.m["sprites"][key][0]
+        return next(g for g, ids in self.m["groups"].items() if page in ids)
 
-    def write(self, i, im):
-        if self.m["pages"][i]:
-            (self.dir / self.m["pages"][i]).unlink(missing_ok=True)
-        self.m["pages"][i] = f"Page_{i:02d}.webp"
-        im.save(self.dir / self.m["pages"][i], lossless=True, quality=100, method=6)
-
-    def put(self, key, im, k):
-        """Yeni görsel eskisinin yerine sığıyorsa oraya, sığmıyorsa aynı grubun sayfasına alttan eklenir."""
-        s = self.m["sprites"]
-        old = s.get(key)
-        i = old[0] if old else self.m["groups"]["items"][-1]
-        page = self.page(i)
-        if old:
-            page.paste((0, 0, 0, 0), (old[1], old[2], old[1] + old[3], old[2] + old[4]))
-        if old and im.width <= old[3] and im.height <= old[4]:
-            x, y = old[1], old[2]
-        else:
-            x, y = 0, max((v[2] + v[4] + PAD for n, v in s.items() if v[0] == i and n != key), default=0)
-            if y + im.height > PAGE:
-                group = next(g for g, ids in self.m["groups"].items() if i in ids)
-                i, y = len(self.m["pages"]), 0
-                self.m["pages"].append(None)
-                self.m["groups"][group].append(i)
-                page = Image.new("RGBA", im.size)
-            elif y + im.height > page.height or im.width > page.width:
-                big = Image.new("RGBA", (max(page.width, im.width), max(page.height, y + im.height)))
-                big.paste(page, (0, 0))
-                page = big
-        page.paste(im, (x, y))
+    def set(self, key, im, k, group="props"):
+        old = self.m["sprites"].get(key)
         ax, ay = (old[5] / old[3], old[6] / old[4]) if old else (0.5, 1.0)
-        s[key] = [i, x, y, im.width, im.height, round(im.width * ax, 1), round(im.height * ay, 1)] + ([round(k, 5)] if k != 1 else [])
-        self.write(i, page)
+        self.fresh[key] = (im, ax, ay, k, self.group(key) if old else group)
+
+    def drop(self, key):
+        self.fresh[key] = None
+
+    def save(self):
+        s, groups = self.m["sprites"], self.m["groups"]
+        touched = {v[4] for v in self.fresh.values() if v} | {self.group(k) for k in self.fresh if k in s}
+        pages = {}
+        for g in sorted(touched):
+            all_ = {}
+            for key in [k for k in s if s[k][0] in groups[g]]:
+                v = s[key]
+                if key not in self.fresh:
+                    if v[0] not in pages:
+                        pages[v[0]] = Image.open(self.dir / self.m["pages"][v[0]]).convert("RGBA")
+                    all_[key] = (pages[v[0]].crop((v[1], v[2], v[1] + v[3], v[2] + v[4])), v[5] / v[3], v[6] / v[4], v[7] if len(v) > 7 else 1)
+                del s[key]
+            all_.update({k: v[:4] for k, v in self.fresh.items() if v and v[4] == g})
+            self.lay(g, all_)
+        used = sorted({v[0] for v in s.values()})
+        # boşalan sayfaların numarası kalmasın
+        place = {old: new for new, old in enumerate(used)}
+        files = [(self.dir / self.m["pages"][i]).read_bytes() for i in used]
+        kinds = [Path(self.m["pages"][i]).suffix for i in used]
+        for f in self.dir.glob("Page_*"):
+            f.unlink()
+        self.m["pages"] = [f"Page_{i:02d}{kinds[i]}" for i in range(len(used))]
+        for name, data in zip(self.m["pages"], files):
+            (self.dir / name).write_bytes(data)
+        for v in s.values():
+            v[0] = place[v[0]]
+        self.m["groups"] = {g: [place[i] for i in ids if i in place] for g, ids in groups.items()}
+        self.m["groups"] = {g: ids for g, ids in self.m["groups"].items() if ids}
         (self.dir / "Manifest.json").write_text(json.dumps(self.m, separators=(",", ":")))
+
+    def lay(self, group, items):
+        """Raflara dizer: boyu büyük olan önce"""
+        shelves, count = [], 1
+        for key, (im, *_) in sorted(items.items(), key=lambda v: (-v[1][0].height, v[0])):
+            w, h = im.width + PAD, im.height + PAD
+            shelf = next((r for r in shelves if r[3] + w <= PAGE and h <= r[2]), None)
+            if shelf is None:
+                low = max((r[1] + r[2] for r in shelves if r[0] == count - 1), default=0)
+                if low + h > PAGE:
+                    count, low = count + 1, 0
+                shelf = [count - 1, low, h, 0]
+                shelves.append(shelf)
+            items[key] += (shelf[0], shelf[3], shelf[1])
+            shelf[3] += w
+        first = len(self.m["pages"])
+        for page in range(count):
+            here = {k: v for k, v in items.items() if v[4] == page}
+            size = (max(v[5] + v[0].width for v in here.values()), max(v[6] + v[0].height for v in here.values()))
+            im = Image.new("RGBA", size)
+            for key, (one, ax, ay, k, _, x, y) in here.items():
+                im.paste(one, (x, y))
+                self.m["sprites"][key] = [first + page, x, y, one.width, one.height, round(one.width * ax, 1), round(one.height * ay, 1)] + ([round(k, 5)] if k != 1 else [])
+            self.m["pages"].append(f"New_{first + page}.webp")
+            im.save(self.dir / self.m["pages"][-1], lossless=True, quality=100, method=6)
+        self.m["groups"][group] = list(range(first, first + count))
 
 
 def sprite(src, key, scale=None):
@@ -84,7 +121,8 @@ def sprite(src, key, scale=None):
     old = a.m["sprites"].get(key)
     # ölçek verilmezse oyundaki boyu eskisiyle aynı kalır
     k = float(scale) if scale else (old[4] * (old[7] if len(old) > 7 else 1) / im.height if old else 1.0)
-    a.put(key, im, k)
+    a.set(key, im, k)
+    a.save()
     print(f"{key}: {im.size}, ölçek {k:.3f}", "yenilendi" if old else "eklendi")
 
 
@@ -98,7 +136,6 @@ def ground(src, area, index):
 
 
 ROOT = ASSETS.parent.parent.parent
-OUTLINE = (26, 21, 18)
 STYLE = (
     "Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, "
     "every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. "
@@ -146,61 +183,166 @@ def document():
     print(f"Documents/Art_List.md: {len(sheets)} istem")
 
 
-def cut(im, back):
-    """Düz zemini saydam yapar; kenara bulaşan zemin rengini de temizler."""
-    im = im.convert("RGB")
-    far = ImageChops.difference(im, Image.new("RGB", im.size, back))
-    r, g, b = far.split()
-    mask = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v > 96 else 0)
-    mask = mask.filter(ImageFilter.MinFilter(3))
-    im.putalpha(mask)
-    return im
+def grid(a):
+    """Resmin gerçek piksel sayısı: çizim büyütülerek geldiği için renk sıçramalarının adımı ölçülür."""
+    n, best = a.shape[0], (0, 512)
+    lines = []
+    for axis in (0, 1):
+        jump = np.minimum(np.abs(np.diff(a, axis=axis)).sum(2), 120).mean(axis=1 - axis)
+        lines.append(jump - np.convolve(jump, np.ones(31) / 31, "same"))
+    at = np.arange(n - 1)
+    power = {size: sum(abs((line * np.exp(-2j * np.pi * at * size / n)).sum()) for line in lines) for size in range(120, 601)}
+    best = max(power, key=power.get)
+    return best if power[best] > 12 * np.median(list(power.values())) else 512
 
 
-def pixels(im, height, colors=40):
-    """Çizimi oyunun piksel ızgarasına indirir: boy, renk sayısı ve bir piksellik koyu kenar hep aynıdır."""
-    w = max(1, round(im.width * height / im.height))
-    a = im.getchannel("A").resize((w, height), Image.BOX).point(lambda v: 255 if v >= 128 else 0)
-    rgb = im.convert("RGBA").resize((w, height), Image.BOX).convert("RGB").quantize(colors, dither=Image.Dither.NONE).convert("RGB")
-    size = (w + 2, height + 2)
-    full = Image.new("L", size)
-    full.paste(a, (1, 1))
-    out = Image.new("RGBA", size)
-    out.paste(OUTLINE + (255,), (0, 0), full.filter(ImageFilter.MaxFilter(3)))
-    out.paste(rgb, (1, 1), a)
-    return out
+def native(im):
+    """Çizimi kendi piksellerine indirir: her pikselin ortasındaki dokuz noktanın ortancası, sıkıştırma lekesi kalmaz."""
+    a = np.asarray(im.convert("RGB")).astype(np.float32)
+    size = grid(a)
+    step = a.shape[0] / size
+    middle = (np.arange(size) + 0.5) * step
+    at = [np.clip((middle + d * step).astype(int), 0, a.shape[0] - 1) for d in (-0.18, 0, 0.18)]
+    return np.median(np.stack([a[y][:, x] for y in at for x in at]), 0)
+
+
+def reach(free):
+    """Kenardan başlayıp boş piksellerden geçerek ulaşılan yerler"""
+    seen = np.zeros_like(free)
+    seen[[0, -1]], seen[:, [0, -1]] = free[[0, -1]], free[:, [0, -1]]
+    while True:
+        more = seen.copy()
+        more[1:] |= seen[:-1]; more[:-1] |= seen[1:]; more[:, 1:] |= seen[:, :-1]; more[:, :-1] |= seen[:, 1:]
+        more &= free
+        if (more == seen).all():
+            return seen
+        seen = more
+
+
+def cut(p, back, glass):
+    """Düz zemini saydam yapar, kenara karışan zemin rengini ayırır; [glass]: zeminin göründüğü camlar yarı saydam olur."""
+    r, g, b = p[..., 0], p[..., 1], p[..., 2]
+    stain = np.clip((np.minimum(r, b) - g if back == "magenta" else g - np.maximum(r, b)) / 255, 0, 0.95)
+    ground = np.array(BACK[back][1], np.float32)
+    far = np.abs(p - ground).max(2)
+    out = reach(far < 110) | (far < 70)
+    near = np.zeros_like(out)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            near |= np.roll(out, (dy, dx), (0, 1))
+    edge = near & ~out & (stain > 0.12)
+    clean = np.clip((p - stain[..., None] * ground) / (1 - stain[..., None]), 0, 255)
+    alpha = np.where(out | (edge & (stain > 0.5)), 0.0, 1.0)
+    pane = ~out & ~edge & (stain > (0.14 if glass else 0.45))
+    p = np.where((edge | pane)[..., None], clean, p)
+    if glass:
+        p[pane] = p[pane] * 0.55 + np.array([150, 176, 190]) * 0.45
+    alpha[pane] = np.maximum(0.35, 1 - stain[pane] * 1.3)
+    return Image.fromarray(np.dstack([p, alpha * 255]).round().astype(np.uint8), "RGBA")
+
+
+def split(im, rows, columns):
+    """Sayfayı hücrelere böler; sınır, beklenen yerin yakınındaki en geniş boşluktan geçer."""
+    full = np.asarray(im)[..., 3] > 0
+
+    def cuts(used, count):
+        size = len(used)
+        marks = [0]
+        for i in range(1, count):
+            middle, span = size * i / count, size / count * 0.42
+            best = None
+            for at in range(int(middle - span), int(middle + span)):
+                score = (used[max(0, at - 2):at + 2].sum(), abs(at - middle))
+                best = min(best, (score, at)) if best else (score, at)
+            marks.append(best[1])
+        return marks + [size]
+
+    lines = cuts(full.sum(1), rows)
+    for top, low in zip(lines, lines[1:]):
+        sides = cuts(full[top:low].sum(0), columns)
+        for left, right in zip(sides, sides[1:]):
+            one = im.crop((left, top, right, low))
+            yield one.crop(one.getbbox()) if one.getbbox() else None
+
+
+def level(im):
+    """Çapraz çizilmiş parçayı (çit, kapı) öne bakan düz parçaya çevirir: sütunlar taban çizgisi yatay olana dek kayar."""
+    a = np.asarray(im)
+    full = a[..., 3] > 0
+    foot = np.array([np.flatnonzero(full[:, x])[-1] if full[:, x].any() else -1 for x in range(a.shape[1])])
+    at = np.flatnonzero(foot >= 0)
+    slope = np.polyfit(at, foot[at], 1)[0]
+    out = np.zeros((a.shape[0] * 2, a.shape[1], 4), np.uint8)
+    for x in range(a.shape[1]):
+        top = round(a.shape[0] / 2 - slope * (x - a.shape[1] / 2))
+        out[top:top + a.shape[0], x] = a[:, x]
+    out = Image.fromarray(out, "RGBA")
+    return out.crop(out.getbbox())
+
+
+def double(im):
+    """Küçük ızgaradaki çizimi köşeleri koruyarak iki katına çıkarır (Scale2x)"""
+    a = np.asarray(im)
+    pad = np.pad(a, ((1, 1), (1, 1), (0, 0)), "edge")
+    up, low, left, right = pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]
+    same = lambda x, y: (x == y).all(2)[..., None]
+    free = ~same(up, low) & ~same(left, right)
+    out = np.repeat(np.repeat(a, 2, 0), 2, 1)
+    out[::2, ::2] = np.where(free & same(left, up), left, a)
+    out[::2, 1::2] = np.where(free & same(up, right), right, a)
+    out[1::2, ::2] = np.where(free & same(left, low), left, a)
+    out[1::2, 1::2] = np.where(free & same(low, right), right, a)
+    return Image.fromarray(out, "RGBA")
+
+
+def fit(im, long):
+    """Uzun kenarı [long] piksele getirir. Yakınsa dokunmaz: gerçek piksel her zaman yeniden örneklenmişten iyidir."""
+    size = max(im.size)
+    if long * 0.72 <= size <= long * 1.12:
+        return im
+    while max(im.size) < long * 0.72:
+        im = double(im)
+    if max(im.size) <= long * 1.12:
+        return im
+    k = long / max(im.size)
+    a = np.asarray(im).astype(np.float32)
+    a[..., :3] *= a[..., 3:] / 255
+    size = (max(1, round(im.width * k)), max(1, round(im.height * k)))
+    small = np.dstack([np.asarray(Image.fromarray(a[..., c]).resize(size, Image.BOX if k > 0.5 else Image.LANCZOS)) for c in range(4)])
+    alpha = np.clip(small[..., 3], 1, 255)
+    rgb = np.clip(small[..., :3] * 255 / alpha[..., None], 0, 255)
+    # kenar yine piksel gibi keskin dursun
+    hard = np.where(small[..., 3] < 90, 0, np.where(small[..., 3] > 170, 255, small[..., 3]))
+    out = Image.fromarray(np.dstack([rgb, hard]).round().astype(np.uint8), "RGBA")
+    return out.crop(out.getbbox())
+
+
+SMALL = 96  # simge ve eşya çizimlerinin uzun kenarı
+DENSE = 1.12  # haritada bir dünya birimine düşen piksel
 
 
 def sheet(src, name):
     s = next(x for part in table()["parts"] for x in part["sheets"] if x["name"] == name)
-    im = cut(Image.open(src), BACK[s["back"]][1])
-    w, h = im.width / s["columns"], im.height / s["rows"]
+    im = cut(native(Image.open(src)), s["back"], s.get("glass", False))
     atlas = Atlas()
-    for i, (key, title, _) in enumerate(s["cells"]):
-        x, y = i % s["columns"], i // s["columns"]
-        one = im.crop((round(x * w), round(y * h), round((x + 1) * w), round((y + 1) * h)))
-        box = one.getbbox()
-        if not box:
-            print(f"BOŞ: {i + 1}. {title} ({key})")
+    for (key, title, *rest), one in zip(s["cells"], split(im, s["rows"], s["columns"])):
+        if one is None:
+            print(f"BOŞ: {title} ({key})")
             continue
-        one = one.crop(box)
-        kind, rest = key.split("/", 1)
+        if key in s.get("level", ()):
+            one = level(one)
+        kind, name = key.split("/", 1)
         if kind == "ui":
-            old = next(iter((ASSETS / "Interface").glob(f"{rest}.*")), None)
-            pixels(one, 62 if one.height >= one.width else max(8, round(62 * one.height / one.width))).save(ASSETS / "Interface" / f"{rest}.png")
-            if old and old.suffix != ".png":
+            for old in (ASSETS / "Interface").glob(f"{name}.*"):
                 old.unlink()
+            fit(one, s.get("size", SMALL)).save(ASSETS / "Interface" / f"{name}.webp", lossless=True, quality=100, method=6)
         elif kind in ("s", "i"):
             old = atlas.m["sprites"].get(key)
-            tall = old[4] * (old[7] if len(old) > 7 else 1) if old else one.height
-            # harita nesnesi dünyayla aynı piksel boyunda (ölçek 1), eşya simgesi 64'lük ızgarada
-            put = pixels(one, max(8, round(tall)) if kind == "s" else 62)
-            atlas.put(key, put, 1 if kind == "s" else tall / put.height)
-        else:
-            out = ROOT / "Package/New_Art"
-            out.mkdir(parents=True, exist_ok=True)
-            one.save(out / f"{rest}.png")
+            tall = rest[1] if len(rest) > 1 else old[4] * (old[7] if len(old) > 7 else 1)
+            put = fit(one, max(8, tall * DENSE * max(one.size) / one.height) if kind == "s" else s.get("size", SMALL))
+            atlas.set(key, put, tall / put.height)
         print(f"{key}: {title} yerine kondu")
+    atlas.save()
 
 
 def list_(part=""):
@@ -209,8 +351,15 @@ def list_(part=""):
             print(f"{k}  {v[3]}x{v[4]}")
 
 
+def drop(*keys):
+    a = Atlas()
+    for k in keys:
+        a.drop(k)
+    a.save()
+
+
 if __name__ == "__main__":
-    jobs = {"interface": interface, "sprite": sprite, "ground": ground, "sheet": sheet, "document": document, "list": list_}
+    jobs = {"drop": drop, "interface": interface, "sprite": sprite, "ground": ground, "sheet": sheet, "document": document, "list": list_}
     if len(sys.argv) < 2 or sys.argv[1] not in jobs:
         sys.exit(__doc__)
     jobs[sys.argv[1]](*sys.argv[2:])
