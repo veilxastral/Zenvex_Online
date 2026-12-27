@@ -5,6 +5,7 @@
   python3 Tools/Emulator.py opening <apk>             ilk açılış baştan sona: stüdyo kartı, yangın gecesi, Kök Kapısı, ad
   python3 Tools/Emulator.py tour <apk>                lobi ve oyun içindeki bütün pencereler, dünyada dövüş
   python3 Tools/Emulator.py maps <apk>                bütün bölgelerin süsleri ve büyük şelale
+  python3 Tools/Emulator.py forest <apk>              Başlangıç Ormanı'nın her yeri, köprüden geçiş, harita
   python3 Tools/Emulator.py nature <apk>              emülatörün saatini değiştirip dört mevsimi, geceyi, havayı ve gölü görüntüler
   python3 Tools/Emulator.py story <apk>               her patronun ve hikâye sahnesinin olduğu yerde oyuna girer, dövüşür, görüntüler
   python3 Tools/Emulator.py long <apk>                yarım saat aralıksız oynar; bellek büyüyorsa ya da oyun kapanıyorsa durur
@@ -769,7 +770,7 @@ def nature(apk):
     kur(3, "gece", "açık"); o.an("kamp_kış_gece")
     # Ayna Gölü'nün batı kıyısı: oyuncu kayıtla oraya konur, seviyesi yaratıklara dayanacak kadar yüksektir
     kur(1, "öğle", "açık")
-    k = o.kaydi_al(); k["level"], k["last_pos"] = 40, [206.0 * 64, 287.0 * 64]; k["story"]["guide"] = 99
+    k = o.kaydi_al(); k["level"], k["last_pos"] = 40, [203.4 * 64, 248.0 * 64]; k["story"]["guide"] = 99
     k["camp"] = {"steps": 30, "harvest": 0}
     o.kayitla_ac(k); time.sleep(15); o.bekle("göl", o.oyunda, bas=(0.5, 0.45))
     x, y = o.W * 0.12, o.H * 0.76
@@ -802,15 +803,45 @@ def maps(apk):
     kur(1, "öğle"); o.ac(); o.isim(); o.sahne_goruldu = True; o.gir(); time.sleep(4)
     k = o.kaydi_al(); k["level"] = 60; donat(k); k["story"].update(guide=99, guide_on=False, main=99, main_on=False, main_v=2)
     # bölgelerin suları Rust/Core/World.rs LAKES sırasıyla (karo)
-    for ad, x, y in (("orman", 223, 286), ("şehir", 231, 137), ("yanık", 431, 230), ("çöl", 292, 523), ("bataklık", 71, 522), ("liman", 541, 539), ("cephe", 716, 284), ("üs", 705.5, 706.5)):
+    for ad, x, y in (("şehir", 231, 137), ("yanık", 431, 230), ("çöl", 292, 523), ("bataklık", 71, 522), ("liman", 541, 539), ("cephe", 716, 284), ("üs", 705.5, 706.5)):
         for i, (dx, dy) in enumerate(((-13, 9), (17, -11)) if ad != "üs" else ((-6, 4),)):
             k["last_pos"] = [(x + dx) * 64, (y + dy) * 64]
             o.kayitla_ac(k); time.sleep(9); o.bekle(ad, o.oyunda, bas=(0.5, 0.45)); o.an(f"{ad}_{i + 1}")
-    k["last_pos"] = [212.6 * 64, 279 * 64]
+    k["last_pos"] = [209.6 * 64, 237 * 64]
     o.kayitla_ac(k); time.sleep(9); o.bekle("şelale", o.oyunda, bas=(0.5, 0.45))
     for m, v in ((1, "öğle"), (1, "gece"), (2, "akşam"), (3, "öğle"), (0, "öğle")):
         kur(m, v); o.an(f"şelale_{MEVSIM[m]}_{v}")
     o.olc(); o.gunluk_bak()
+
+
+def forest(apk):
+    """Başlangıç Ormanı'nın her yeri: gündüz, birkaçı gece ve öbür mevsimlerde; sonra harita ekranı ve köprüden geçiş."""
+    ag(False)
+    if not hazirla(apk):
+        return
+    adb("root"); time.sleep(5); adb("wait-for-device")
+    for k in ("auto_time", "auto_time_zone"):
+        sh("settings", "put", "global", k, "0")
+    o = Oyun(); simdi = time.time()
+
+    def kur(mevsim, vakit, hava="açık"):
+        sh("date", "-u", time.strftime("%m%d%H%M%Y.%S", time.gmtime(saat_bul(mevsim, vakit, hava, simdi)))); time.sleep(6)
+
+    kur(1, "öğle"); o.ac(); o.isim(); o.sahne_goruldu = True; o.gir(); time.sleep(4)
+    k = o.kaydi_al(); k["level"] = 60; donat(k); k["story"].update(guide=99, guide_on=False, main=99, main_on=False, main_v=2)
+    yerler = {"kök_kapısı": (170, 306), "hastane": (125, 284), "köprü_batı": (153, 291), "kaynak": (120, 313), "açıklık": (123, 222), "gözcü": (138, 197), "benzinlik": (184, 206),
+              "gizemli_ağaç": (161, 247), "yolcu_ateşi": (174, 230), "köprü_orta": (175, 267), "nehir": (186, 265), "iskele": (203.4, 249), "şelale": (209.6, 237), "köprü_dağ": (218, 214),
+              "telsiz": (242, 214), "barınak": (238, 289), "çiftlik": (228, 317), "çayır": (209, 294), "kenar": (109, 300)}
+    for ad, (x, y) in yerler.items():
+        k["last_pos"] = [x * 64, y * 64]
+        o.kayitla_ac(k); time.sleep(9); o.bekle(ad, o.oyunda, bas=(0.5, 0.45)); o.an(ad)
+        if ad in ("nehir", "hastane", "iskele"):
+            kur(1, "gece"); o.an(f"{ad}_gece"); kur(2, "akşam"); o.an(f"{ad}_güz"); kur(3, "öğle", "kar"); o.an(f"{ad}_kış"); kur(1, "öğle")
+        if ad == "köprü_batı":
+            x0, y0 = o.W * 0.12, o.H * 0.76
+            for i in range(3):
+                sh("input", "swipe", *(str(int(v)) for v in (x0, y0, x0 - o.W * 0.11, y0, 1300))); o.an(f"köprü_geçiş_{i}")
+    o.dok(0.915, 0.19); time.sleep(4); o.an("harita"); o.gunluk_bak()
 
 
 def story_end(apk):
@@ -866,7 +897,7 @@ def story(apk, son=False):
 
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "opening", "tour", "nature", "maps", "story", "story_end", "deep", "long", "update", "publish"):
+    if is_ not in ("play", "opening", "tour", "nature", "maps", "forest", "story", "story_end", "deep", "long", "update", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))
