@@ -431,7 +431,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_bat",
         class: WeaponClass::Melee,
-        damage: 23.0,
+        damage: 26.0,
         rate: 1.4,
         range_m: 1.8,
         ammo: "",
@@ -461,7 +461,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_glock",
         class: WeaponClass::Pistol,
-        damage: 13.0,
+        damage: 11.0,
         rate: 3.5,
         range_m: 12.0,
         ammo: "",
@@ -476,7 +476,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_ak47",
         class: WeaponClass::Rifle,
-        damage: 13.0,
+        damage: 14.0,
         rate: 6.5,
         range_m: 17.0,
         ammo: "",
@@ -506,7 +506,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_sniper",
         class: WeaponClass::Sniper,
-        damage: 115.0,
+        damage: 110.0,
         rate: 0.7,
         range_m: 32.0,
         ammo: "",
@@ -537,7 +537,7 @@ pub const WEAPONS: &[WeaponDef] = &[
         item: "w_knife",
         class: WeaponClass::Melee,
         // V22: sıradan yakın silahların en hızlısı (sopa ve savaş baltasından yavaş kalıyordu); saniyedeki hasar aynı
-        damage: 23.5,
+        damage: 22.0,
         rate: 2.0,
         range_m: 1.5,
         ammo: "",
@@ -552,7 +552,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_katana",
         class: WeaponClass::Melee,
-        damage: 33.0,
+        damage: 46.0,
         rate: 1.5,
         range_m: 2.3,
         ammo: "",
@@ -568,7 +568,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "ev_blood_weapon",
         class: WeaponClass::Melee,
-        damage: 38.0,
+        damage: 44.0,
         rate: 1.7,
         range_m: 2.5,
         ammo: "",
@@ -583,7 +583,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "ev_titan_weapon",
         class: WeaponClass::Melee,
-        damage: 54.0,
+        damage: 66.0,
         rate: 1.1,
         range_m: 2.2,
         ammo: "",
@@ -598,7 +598,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "ev_base_weapon",
         class: WeaponClass::Melee,
-        damage: 44.0,
+        damage: 52.0,
         rate: 1.4,
         range_m: 2.2,
         ammo: "",
@@ -613,7 +613,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "ev_scrap_weapon",
         class: WeaponClass::Melee,
-        damage: 24.0,
+        damage: 25.0,
         rate: 3.0,
         range_m: 1.8,
         ammo: "",
@@ -643,7 +643,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "ev_breath_weapon",
         class: WeaponClass::Melee,
-        damage: 40.0,
+        damage: 50.0,
         rate: 1.4,
         range_m: 2.9,
         ammo: "",
@@ -689,7 +689,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_handaxe",
         class: WeaponClass::Melee,
-        damage: 33.0,
+        damage: 40.0,
         rate: 1.5,
         range_m: 1.9,
         ammo: "",
@@ -704,7 +704,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_effigy",
         class: WeaponClass::Melee,
-        damage: 36.0,
+        damage: 50.0,
         rate: 1.2,
         range_m: 2.0,
         ammo: "",

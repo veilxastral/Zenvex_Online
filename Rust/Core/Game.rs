@@ -1396,7 +1396,7 @@ impl Game {
 
     fn update_melee(&mut self, _dt: f32, wants: bool, w: &'static data::WeaponDef) {
         let b = self.progress.bonus();
-        let (dmg, reach) = (w.damage * (1.0 + b.blade_pct), m(w.range_m) * (1.0 + b.reach));
+        let (dmg, reach) = (w.damage * self.progress.might() * (1.0 + b.blade_pct), m(w.range_m) * (1.0 + b.reach));
         // yorgunken savurma yavaşlar
         let tired = if self.player.stamina < ST_SWING { 1.6 } else { 1.0 };
         let p = &mut self.player;

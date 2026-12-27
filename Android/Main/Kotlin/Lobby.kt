@@ -126,12 +126,12 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int, world: LiveWorld) {
         }
         // ---- sol alt: oyuncunun en sık açtıkları
         Row(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Dock("btn_chars", "profile", "Kahraman", 1) { panel = "hero" }
-            Dock("btn_bag", "bag", "Çanta", 2) { panel = "bag" }
-            Dock("btn_quests", "quest", "Görevler", 3) { panel = "quests" }
-            Dock("btn_skills", "magic", "Yetenekler", 4, badge = prof.optInt("points")) { panel = "skills" }
-            Dock("btn_pass", "crate", "Sezon", 5) { panel = "pass" }
-            Dock("btn_camp", "flame", "Kamp", 6) { dialog = "camp" }
+            Dock("profile", "Kahraman", 1) { panel = "hero" }
+            Dock("bag", "Çanta", 2) { panel = "bag" }
+            Dock("quest", "Görevler", 3) { panel = "quests" }
+            Dock("magic", "Yetenekler", 4, badge = prof.optInt("points")) { panel = "skills" }
+            Dock("pass", "Sezon", 5) { panel = "pass" }
+            Dock("flame", "Kamp", 6) { dialog = "camp" }
         }
         // ---- sağ alt: sıradaki hedef ve OYNA
         Column(Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 16.dp).width(290.dp).enter(1f, 0f, 2), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -205,16 +205,15 @@ private fun Purse(icon: String, amount: Long, tint: Color) {
 
 /** Alt sıradaki düğme: simge ve altında adı; basınca anında küçülür */
 @Composable
-private fun Dock(art: String, icon: String, label: String, order: Int, badge: Int = 0, onClick: () -> Unit) {
+private fun Dock(icon: String, label: String, order: Int, badge: Int = 0, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val down by src.collectIsPressedAsState()
     val k by androidx.compose.animation.core.animateFloatAsState(if (down) 0.93f else 1f, androidx.compose.animation.core.spring(0.8f, 1200f), label = "dock")
-    val drawn = UiArt.has(LocalContext.current, art)
     Box(Modifier.enter(0f, 1f, order).graphicsLayer { scaleX = k; scaleY = k }.clickable(src, null) {
         com.zenvex.online.game.Audio.play("click", 0.6f, bus = com.zenvex.online.game.Audio.Bus.Ui); onClick() }) {
         Column(Modifier.width(76.dp).background(Color(0xCC1B1916), RoundedCornerShape(6.dp)).border(1.dp, Color(0x40FFE2B0), RoundedCornerShape(6.dp)).padding(vertical = 7.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            if (drawn) ArtImage(art, Modifier.size(34.dp)) else Icon(icon, 34.dp, Color(0xFFE8D8B8))
+            Icon(icon, 40.dp)
             Spacer(Modifier.height(3.dp))
             PT(label, 12.sp, fit = true)
         }

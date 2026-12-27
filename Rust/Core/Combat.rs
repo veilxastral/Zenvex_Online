@@ -203,7 +203,7 @@ impl Game {
         let sdmg = base * mult * self.rng.range(0.9, 1.1) * if self.player.one_hit { 1e4 } else { 1.0 };
         hit_any |= self.melee_soldiers(sdmg, range, arc);
         // PvP: üslerde ve yüksek seviyeli bölgelerde düşman oyunculara (klan arkadaşı hariç)
-        hit_any |= self.melee_players(base * mult, range, arc);
+        hit_any |= self.melee_players(base * mult / self.progress.might(), range, arc);
         if hit_any {
             // silah her isabetli savuruşta binde 1 aşınır (1000 savuruş)
             self.wear_eq("weapon", 1);
@@ -456,7 +456,7 @@ impl Game {
         let dmg = if self.player.one_hit {
             1e6
         } else {
-            w.damage * mult * if steady { 1.15 } else if style == Style::Light && self.player.moving { 1.2 } else { 1.0 } * (1.0 + b.blade_pct) * if crit { 1.75 + b.crit_dmg } else { 1.0 }
+            w.damage * self.progress.might() * mult * if steady { 1.15 } else if style == Style::Light && self.player.moving { 1.2 } else { 1.0 } * (1.0 + b.blade_pct) * if crit { 1.75 + b.crit_dmg } else { 1.0 }
         };
         // namlu: karakterin önünde, el yüksekliğinde
         let mx = px + dx * 40.0;
@@ -2309,7 +2309,7 @@ mod tests {
         let (x, y) = (at.0 * crate::world::TILE, at.1 * crate::world::TILE);
         let zone = g.world.zone(x, y);
         g.drops.clear();
-        let (power, rate) = (g.weapon().damage * 1.6, g.weapon().pierce.max(1) as f32);
+        let (power, rate) = (g.weapon().damage * g.progress.might() * 1.6, g.weapon().pierce.max(1) as f32);
         let mut swings = 0.0;
         for k in 0..220u32 {
             let spawns = zone.spawns();
@@ -2375,7 +2375,7 @@ mod tests {
         let full = g.progress.max_hp();
         let w = g.weapon();
         let (gun, reach) = (w.mag > 0, m(w.range_m));
-        let (start, mut lost, mut t) = (g.progress.kills, 0.0, 0.0);
+        let (start, mut lost, mut t) = (g.progress.kills, 0.0f32, 0.0f32);
         while t < 120.0 {
             g.player.hp = full;
             let (px, py) = (g.player.x, g.player.y);

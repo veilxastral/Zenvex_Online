@@ -832,10 +832,14 @@ impl Progress {
     pub fn damage_mult(&self) -> f32 {
         1.0 + self.bonus().dmg_pct
     }
-    /// Yumruk: temel 15 (+1/seviye), yakın dövüş düz bonusu, yüzde bonusları (Savaşçı Sv2/Sv7 + ağaç)
+    /// Silah gücü oyuncuyla büyür: canavarların canı seviyeyle katlandığı için aynı silah her bölgede benzer sürede öldürür
+    pub fn might(&self) -> f32 {
+        1.0 + 0.045 * (self.level - 1) as f32
+    }
+    /// Yumruk: silahsız kalana yeter, silahın yerini tutmaz; yakın dövüş düğümleri ve Savaşçı onu gerçek bir yola çevirir
     pub fn fist_damage(&self) -> f32 {
         let b = self.bonus();
-        (15.0 + 1.0 * (self.level - 1) as f32 + b.melee_flat) * (1.0 + b.fist_pct)
+        (10.0 + 0.6 * (self.level - 1) as f32 + b.melee_flat) * (1.0 + b.fist_pct)
     }
     pub fn crit_chance(&self) -> f32 {
         0.05 + self.bonus().crit
