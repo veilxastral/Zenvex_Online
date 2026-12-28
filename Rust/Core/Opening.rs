@@ -209,6 +209,10 @@ impl Game {
         if let Some(o) = self.opening.as_mut() {
             (o.act, o.t, o.n, o.said) = (act, 0.0, 0, 0);
         }
+        if act >= 7 {
+            // yolun sonundaki kapı ışığı artık yerindedir
+            self.raise_camp();
+        }
         if act == 8 {
             self.events.push(Event::Name);
         }

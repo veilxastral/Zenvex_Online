@@ -3868,7 +3868,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             // V15: bölgenin gerçek küçültülmüş görüntüsü
             mapSrcF.set(rm.u(px - range), rm.v(py - range), rm.u(px + range), rm.v(py + range))
             c.drawPicture(rm.bmp, mapSrcF, cx - r, cy - r, cx + r, cy + r, r)
-        } else if (bmp != null) {
+        } else if (bmp != null && !deep) {
             val k = bmp.width / mapPx
             val sr = range * k
             mapSrcF.set(px * k - sr, py * k - sr, px * k + sr, py * k + sr)

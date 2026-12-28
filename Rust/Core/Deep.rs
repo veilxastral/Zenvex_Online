@@ -675,6 +675,17 @@ impl Game {
 mod tests {
     use super::*;
 
+    /// Mağaranın içinde yalnız o inişin engelleri durur; dışarıdan ağaç, çalı ya da kaya karışmaz
+    #[test]
+    fn caves_hold_only_their_own_pieces() {
+        let w = World::generate(20_261_017);
+        for i in 0..CAVES.len() {
+            let (x, y) = centre(i);
+            let stray: Vec<_> = w.statics.iter().filter(|s| ((s.x - x) / (HALF.0 * TILE)).hyp((s.y - y) / (HALF.1 * TILE)) < 1.0).map(|s| (s.sprite, ((s.x - x) / TILE) as i32, ((s.y - y) / TILE) as i32)).collect();
+            assert!(stray.is_empty(), "{}: {} {:?}", CAVES[i].name, stray.len(), &stray[..stray.len().min(30)]);
+        }
+    }
+
     #[test]
     fn a_floor_runs_from_door_to_boss_and_pays() {
         let mut p = Progress::default();
