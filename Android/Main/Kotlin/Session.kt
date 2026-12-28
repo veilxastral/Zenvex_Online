@@ -123,7 +123,9 @@ object GameSession {
     /** Hesap değişince (giriş/kayıt) mevcut sunucuyu yeniden yükler. */
     fun reload(done: () -> Unit) = switchServer(server.value, done)
 
-    private var regionArea = -1
+    /** zemin dokuları yüklü bölge */
+    var regionArea = -1
+        private set
     private var regionPx: IntArray? = null
 
     /** Bölgenin kendi zemini: Assets/Ground/<Bölge>.webp, alt alta dört doku (ana, ikinci, yol, boşluk); ışınlanınca bir kez yüklenir */
@@ -134,9 +136,10 @@ object GameSession {
         val px = IntArray(bmp.width * bmp.height)
         bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
         bmp.recycle()
-        regionArea = area
-        regionPx = px
-        synchronized(lock) { if (handle != 0L) Native.setRegionTextures(handle, area, groundSize, px) }
+        synchronized(lock) {
+            regionArea = area; regionPx = px
+            if (handle != 0L) Native.setRegionTextures(handle, area, groundSize, px)
+        }
     }
 
     private fun loadGroundTextures() {

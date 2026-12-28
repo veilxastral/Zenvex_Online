@@ -4608,7 +4608,8 @@ object RegionMap {
         val step = maxOf(x1 - x0, y1 - y0) / side
         val w = ((x1 - x0) / step).toInt().coerceAtLeast(1); val h = ((y1 - y0) / step).toInt().coerceAtLeast(1)
         val px = IntArray(w * h)
-        val land = synchronized(GameSession.lock) { if (GameSession.handle == 0L) 0L else Native.land(GameSession.handle) }
+        // bu arada başka bölgeye geçildiyse dokular onundur: yanlış zeminle çizilmez, dönünce yeniden denenir
+        val land = synchronized(GameSession.lock) { if (GameSession.handle == 0L || GameSession.regionArea != ai) 0L else Native.land(GameSession.handle) }
         if (land == 0L) return null
         try { Native.renderLand(land, x0, y0, step, w, h, px) } finally { Native.landFree(land) }
         val ground = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
