@@ -438,6 +438,14 @@ class Oyun:
             if "FATAL EXCEPTION" in s or "Fatal signal" in s or "ANR in" in s or "UnsatisfiedLinkError" in s:
                 hata.append(s.strip()[:260])
                 yaz("çökme:\n" + "\n".join(x[:240] for x in satirlar[i:i + 60]))
+        if hata:   # oyunun kendi uyarıları ve hangi iş parçacığının nerede beklediği
+            yaz("oyunun günlüğü:\n" + "\n".join(x[:240] for x in satirlar if "/zenvex" in x or "E/libEGL" in x or "E/Adreno" in x)[-6000:])
+            adb("root"); time.sleep(3); p = self.surec().split()
+            if p:
+                sh("kill", "-3", p[0]); time.sleep(4)
+                iz = sh("sh", "-c", "'cat $(ls -t /data/anr/* | head -1)'", t=60)
+                bloklar = re.findall(r'^"(?:main|zx-|zenvex|region-map|DefaultDispatcher|Thread-)[^\n]* prio.*?(?=^\n|^")', iz, re.S | re.M)
+                yaz("iş parçacıkları:\n" + "\n".join("\n".join(b.splitlines()[:1] + [x for x in b.splitlines() if x.lstrip().startswith("at ")][:9]) for b in bloklar[:16]))
         if any("ANR in" in h for h in hata):
             # donmada ana iş parçacığının nerede beklediği (emülatörde kök erişimi var)
             adb("root"); time.sleep(3)
@@ -885,7 +893,9 @@ def forest(apk, son=False):
             for i in range(3):
                 sh("input", "swipe", *(str(int(v)) for v in (x0, y0, x0 - o.W * 0.11, y0, 1300))); o.an(f"köprü_geçiş_{i}")
     if son:
-        time.sleep(25); o.dok(0.915, 0.19); time.sleep(5); o.an("harita")
+        time.sleep(25); o.dok(0.915, 0.19); time.sleep(16); o.an("harita")
+        for _ in range(2): o.dok(0.965, 0.083); time.sleep(1)
+        time.sleep(16); o.an("harita_genis")
     o.gunluk_bak()
 
 

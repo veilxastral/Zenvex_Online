@@ -531,18 +531,16 @@ class Atlas private constructor(ctx: Context) {
         else c.draw(page, s.left.toFloat(), s.top.toFloat(), s.right.toFloat(), s.bottom.toFloat(), l, t, l + sp.w * scale, t + sp.h * scale, ink, lean)
     }
 
-    /**
-     * Yazılımsal tuvale çizim (ekran dışı resimler, ör. bölge haritası): asıl sayfalar ekran kartındadır,
-     * sayfanın yazılımsal kopyası kullanılır.
-     */
-    fun drawSoft(c: Canvas, sp: Sprite, x: Float, y: Float, scale0: Float, paint: Paint?) = synchronized(softPages) {
-        val bmp = softPages[sp.page] ?: runCatching { am.open("Atlas/" + pageFiles[sp.page]).use { BitmapFactory.decodeStream(it, null, softOpts) } }
-            .getOrNull()?.also { softPages[sp.page] = it } ?: return@synchronized
-        val scale = scale0 * sp.k
-        val l = x - sp.ax * scale
-        val t = y - sp.ay * scale
-        dst.set(l, t, l + sp.w * scale, t + sp.h * scale)
-        c.drawBitmap(bmp, sp.src, dst, paint)
+    /** Ekran dışı resimler (bölge haritası) için çizimin küçültülmüş kopyası; yarı yarıya inildiği için küçükken de pütürlü durmaz */
+    fun shrink(sp: Sprite, scale: Float): Bitmap? = synchronized(softPages) {
+        val page = softPages[sp.page] ?: runCatching { am.open("Atlas/" + pageFiles[sp.page]).use { BitmapFactory.decodeStream(it, null, softOpts) } }
+            .getOrNull()?.also { softPages[sp.page] = it } ?: return@synchronized null
+        val w = (sp.w * scale).roundToInt().coerceAtLeast(1); val h = (sp.h * scale).roundToInt().coerceAtLeast(1)
+        var b = Bitmap.createBitmap(page, sp.src.left, sp.src.top, sp.w, sp.h)
+        fun to(nw: Int, nh: Int) { val n = Bitmap.createScaledBitmap(b, nw, nh, true); if (n !== b) b.recycle(); b = n }
+        while (b.width > w * 2 && b.height > h * 2) to(b.width / 2, b.height / 2)
+        if (b.width != w || b.height != h) to(w, h)
+        b
     }
 
     /** Görseli bir kutuya sığdırarak çizer (arayüz ikonları). */

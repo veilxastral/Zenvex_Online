@@ -606,10 +606,14 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     /** Yüzeyi ekran kartına bağlar; bağlam kaybolduysa (uzun arka plan, sürücü hatası) her şeyi baştan kurar */
     private fun attach(): Painter? {
-        for (attempt in 0..1) {
+        for (attempt in 0..1) try {
             val s = screen ?: Screen().also { screen = it }
             if (s.attach(holder.surface)) return painter ?: Painter().also { painter = it }
+            android.util.Log.e("zenvex", "çizim yüzeyi bağlanamadı")
             dropScreen()
+        } catch (e: Exception) {
+            android.util.Log.e("zenvex", "çizim yüzeyi açılamadı", e)
+            quiet { dropScreen() }
         }
         return null
     }
@@ -620,7 +624,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     private fun loop() {
-        var c = try { attach() } catch (e: Exception) { android.util.Log.e("zenvex", "çizim yüzeyi açılamadı", e); null }
+        var c = attach()
+        var tried = SystemClock.uptimeMillis()
         var last = SystemClock.elapsedRealtimeNanos()
         var fpsAcc = 0f
         var fpsN = 0
@@ -632,6 +637,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             time += dt
             fpsAcc += dt; fpsN++
             if (fpsAcc >= 0.5f) { fps = fpsN / fpsAcc; fpsAcc = 0f; fpsN = 0 }
+            // ekran kartı o an meşgulse yüzey açılmayabilir: ekran boş kalmaz, yarım saniyede bir yeniden denenir
+            if (c == null && Frames.active && SystemClock.uptimeMillis() - tried > 500L) { c = attach(); tried = SystemClock.uptimeMillis() }
             try {
                 if (Frames.active || Mode.online) update(dt)   // tek kişilik oyun arka planda ilerlemez
                 val guncel = SystemClock.elapsedRealtimeNanos()
@@ -3866,7 +3873,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val py = rm?.keepY(meY, range) ?: home?.let { RegionMap.keep(meY, it.minOf { v -> v[1] }, it.maxOf { v -> v[3] }, range) } ?: meY
         val bmp = com.zenvex.online.ui.WorldMapImage.bitmap()
         // bölge dışı bulut denizi: oyundaki sınırla aynı doku, aynı yavaşlıkta süzülür
-        val deep = hud[Native.DEEP] > 0f
+        val deep = hud[Native.DEEP] >= 1f
         val tile = if (deep) null else cloudTile
         if (tile == null) { fill.color = if (deep) 0xFF050706.toInt() else 0xFFA8ACC8.toInt(); c.drawCircle(cx, cy, r, fill) }
         else {
@@ -4613,35 +4620,56 @@ object RegionMap {
 
 
     private fun build(ai: Int, a: MapArea, statics: Array<Sprite?>, side: Int): Snap? {
+        pieces = statics
         val x0 = a.rects.minOf { it[0] }; val y0 = a.rects.minOf { it[1] }
         val x1 = a.rects.maxOf { it[2] }; val y1 = a.rects.maxOf { it[3] }
-        val step = maxOf(x1 - x0, y1 - y0) / side
+        return paint(ai, x0, y0, x1, y1, maxOf(x1 - x0, y1 - y0) / side)
+    }
+
+    private var pieces: Array<Sprite?> = emptyArray()
+    /** Büyük haritada bakılan yerin keskin resmi: en çok [DETAIL] piksel */
+    fun detail(ai: Int, x0: Float, y0: Float, x1: Float, y1: Float, step: Float): Snap? {
+        if (snap?.area != ai || pieces.isEmpty()) return null
+        return paint(ai, x0, y0, x1, y1, maxOf(step, kotlin.math.sqrt((x1 - x0) * (y1 - y0) / DETAIL)))
+    }
+    private const val DETAIL = 1_100_000f
+
+    /** Dünyanın bir dikdörtgenini kendi zemini ve kendi çizimleriyle küçültüp resme döker ([step]: bir resim pikselindeki dünya pikseli) */
+    private fun paint(ai: Int, x0: Float, y0: Float, x1: Float, y1: Float, step: Float): Snap? {
         val w = ((x1 - x0) / step).toInt().coerceAtLeast(1); val h = ((y1 - y0) / step).toInt().coerceAtLeast(1)
         val px = IntArray(w * h)
         // bu arada başka bölgeye geçildiyse dokular onundur: yanlış zeminle çizilmez, dönünce yeniden denenir
         val land = synchronized(GameSession.lock) { if (GameSession.handle == 0L || GameSession.regionArea != ai) 0L else Native.land(GameSession.handle) }
         if (land == 0L) return null
         try { Native.renderLand(land, x0, y0, step, w, h, px) } finally { Native.landFree(land) }
-        val ground = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
-        // nesneler: oyundaki görselleriyle, y'ye göre sıralı (öndeki arkadakini örter)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        bmp.setPixels(px, 0, w, 0, 0, w, h)
+        // nesneler: oyundaki görselleriyle, y'ye göre sıralı (öndeki arkadakini örter); alt kenarın hemen dışındaki ağacın tepesi de görünür
         val buf = FloatArray(MAX_STATICS * 4)
         val n = synchronized(GameSession.lock) {
-            if (GameSession.handle == 0L) 0 else Native.regionStatics(GameSession.handle, x0, y0, x1, y1, buf)
+            if (GameSession.handle == 0L) 0 else Native.regionStatics(GameSession.handle, x0 - 200f, y0, x1 + 200f, y1 + 400f, buf)
         }
-        val order = (0 until n).sortedBy { buf[it * 4 + 2] }
-        val atlas = Atlas.peek() ?: return Snap(ai, ground, x0, y0, step)
-        val paint = Paint().apply { isFilterBitmap = true }
-        val bmp = ground.copy(Bitmap.Config.ARGB_8888, true)
-        ground.recycle()
+        val atlas = Atlas.peek() ?: return Snap(ai, bmp, x0, y0, step)
         val c = Canvas(bmp)
+        val order = (0 until n).sortedBy { buf[it * 4 + 2] }
+        // her çizim bir kez harita boyuna küçültülür (sayfa sırasıyla: aynı sayfa yeniden açılmaz), sonra yerlerine basılır
+        val small = HashMap<Int, Bitmap?>()
+        val seen = order.mapTo(HashSet()) { buf[it * 4].toInt() }
+        for (i in seen.sortedBy { statics(it)?.page ?: -1 }) statics(i)?.let { small[i] = atlas.shrink(it, it.k / step) }
+        val soft = Paint().apply { isFilterBitmap = true }
+        val dark = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x46000000 }
         val tone = Nature.mapTone // ağaçlar haritada da mevsimin rengindedir
         for (i in order) {
-            val sp = statics.getOrNull(buf[i * 4].toInt()) ?: continue
-            paint.colorFilter = if (buf[i * 4 + 3].toInt() == 0) tone else null
-            atlas.drawSoft(c, sp, (buf[i * 4 + 1] - x0) / step, (buf[i * 4 + 2] - y0) / step, 1f / step, paint)
+            val id = buf[i * 4].toInt(); val sp = statics(id) ?: continue; val b = small[id] ?: continue
+            val k = sp.k / step; val x = (buf[i * 4 + 1] - x0) / step; val y = (buf[i * 4 + 2] - y0) / step
+            if (sp.h * k > 7f) c.drawOval(x - sp.w * k * 0.30f, y - sp.w * k * 0.10f, x + sp.w * k * 0.42f, y + sp.w * k * 0.12f, dark)
+            soft.colorFilter = if (buf[i * 4 + 3].toInt() == 0) tone else null
+            c.drawBitmap(b, x - sp.ax * k, y - sp.ay * k, soft)
         }
+        small.values.forEach { it?.recycle() }
         return Snap(ai, bmp, x0, y0, step)
     }
+    private fun statics(i: Int): Sprite? = pieces.getOrNull(i)
 
     /** Dünya yeniden oluşturulunca (sunucu/karakter değişimi) eski resim atılır */
     fun clear() { snap = null }

@@ -60,6 +60,7 @@ import com.zenvex.online.game.GameSession
 import com.zenvex.online.game.Mode
 import com.zenvex.online.game.Native
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -285,6 +286,21 @@ internal fun WorldMapView(
     // bulutların ekrandaki yeri: harita sürüklenince birlikte kayar, yakınlaşınca ve zamanla hiç kıpırdamaz
     var sky by remember { mutableStateOf(Offset.Zero) }
     val rimg = remember(region, here) { region?.takeIf { it.area == here }?.let { it to it.bmp.asImageBitmap() } }
+    // parmak durunca bakılan yer ekran çözünürlüğünde yeniden çizilir; kenar payı sayesinde küçük kaydırmalarda da keskin kalır
+    var fine by remember { mutableStateOf<Pair<com.zenvex.online.game.RegionMap.Snap, ImageBitmap>?>(null) }
+    androidx.compose.runtime.LaunchedEffect(region, zoom, cx, cy, view) {
+        if (region?.area != here || zoom == 0f) return@LaunchedEffect
+        kotlinx.coroutines.delay(220)
+        val hw = view.width / 2f / zoom; val hh = view.height / 2f / zoom
+        val f = fine?.first
+        fun inside() = f != null && f.x0 <= max(bx0, cx - hw) && f.y0 <= max(by0, cy - hh) &&
+            f.x0 + f.bmp.width * f.step >= min(bx1, cx + hw) - f.step * 2 && f.y0 + f.bmp.height * f.step >= min(by1, cy + hh) - f.step * 2
+        if (inside() && abs(f!!.step * zoom - 1f) < 0.35f) return@LaunchedEffect
+        val made = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { com.zenvex.online.game.RegionMap.detail(here, max(bx0, cx - hw * 1.25f), max(by0, cy - hh * 1.25f), min(bx1, cx + hw * 1.25f), min(by1, cy + hh * 1.25f), 1f / zoom) }.getOrNull()
+        }
+        if (made != null) fine = made to made.bmp.asImageBitmap()
+    }
     var picked by remember { mutableStateOf(initialPick) }
     val t = rememberTime()
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -340,10 +356,11 @@ internal fun WorldMapView(
             fun at(x: Float, y: Float) = Offset(ox + x * z, oy + y * z)
             // V15: bölgenin gerçek küçültülmüş görüntüsü (yoksa eski renkli harita)
             if (rimg != null) {
-                val (rs, bi) = rimg
-                val tl = at(rs.x0, rs.y0)
-                drawImage(bi, IntOffset.Zero, IntSize(bi.width, bi.height), IntOffset(tl.x.toInt(), tl.y.toInt()),
-                    IntSize((bi.width * rs.step * z).toInt(), (bi.height * rs.step * z).toInt()), filterQuality = FilterQuality.Low)
+                for ((rs, bi) in listOfNotNull(rimg, fine)) {
+                    val tl = at(rs.x0, rs.y0)
+                    drawImage(bi, IntOffset.Zero, IntSize(bi.width, bi.height), IntOffset(tl.x.toInt(), tl.y.toInt()),
+                        IntSize((bi.width * rs.step * z).toInt(), (bi.height * rs.step * z).toInt()), filterQuality = FilterQuality.Low)
+                }
             } else if (img != null) {
                 val k = mapPx / img.width * z
                 drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(ox.toInt(), oy.toInt()),
