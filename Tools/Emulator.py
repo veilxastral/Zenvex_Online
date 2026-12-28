@@ -842,7 +842,12 @@ def maps(apk):
     o.olc(); o.gunluk_bak()
 
 
-def forest(apk):
+def forest_end(apk):
+    """Ormanın ikinci yarısı, sonra harita ekranı"""
+    forest(apk, son=True)
+
+
+def forest(apk, son=False):
     """Başlangıç Ormanı'nın her yeri: gündüz, birkaçı gece ve öbür mevsimlerde; sonra harita ekranı ve köprüden geçiş."""
     ag(False)
     if not hazirla(apk):
@@ -860,7 +865,7 @@ def forest(apk):
     yerler = {"kök_kapısı": (170, 306), "hastane": (125, 284), "köprü_batı": (153, 291), "kaynak": (120, 313), "açıklık": (123, 222), "gözcü": (138, 197), "benzinlik": (184, 206),
               "gizemli_ağaç": (161, 247), "yolcu_ateşi": (174, 230), "köprü_orta": (175, 267), "nehir": (186, 265), "iskele": (203.4, 249), "şelale": (209.6, 237), "köprü_dağ": (218, 214),
               "telsiz": (242, 214), "barınak": (238, 289), "çiftlik": (228, 317), "çayır": (209, 294), "kenar": (109, 300)}
-    for ad, (x, y) in yerler.items():
+    for ad, (x, y) in list(yerler.items())[slice(10, None) if son else slice(10)]:
         k["last_pos"] = [x * 64, y * 64]
         o.kayitla_ac(k); time.sleep(9); o.bekle(ad, o.oyunda, bas=(0.5, 0.45)); o.an(ad)
         if ad in ("nehir", "hastane", "iskele"):
@@ -869,7 +874,9 @@ def forest(apk):
             x0, y0 = o.W * 0.12, o.H * 0.76
             for i in range(3):
                 sh("input", "swipe", *(str(int(v)) for v in (x0, y0, x0 - o.W * 0.11, y0, 1300))); o.an(f"köprü_geçiş_{i}")
-    o.dok(0.915, 0.19); time.sleep(4); o.an("harita"); o.gunluk_bak()
+    if son:
+        o.dok(0.915, 0.19); time.sleep(4); o.an("harita")
+    o.gunluk_bak()
 
 
 def story_end(apk):
@@ -928,7 +935,7 @@ def story(apk, son=False):
 
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "opening", "tour", "nature", "maps", "forest", "story", "story_end", "deep", "long", "update", "publish"):
+    if is_ not in ("play", "opening", "tour", "nature", "maps", "forest", "forest_end", "story", "story_end", "deep", "long", "update", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))
