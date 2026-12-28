@@ -431,7 +431,7 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_bat",
         class: WeaponClass::Melee,
-        damage: 26.0,
+        damage: 31.0,
         rate: 1.4,
         range_m: 1.8,
         ammo: "",
