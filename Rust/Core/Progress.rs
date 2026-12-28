@@ -576,6 +576,7 @@ impl Default for Progress {
             boss_kills: 0,
             gold_earned: 0,
             play_time: 0.0,
+            morning: 0.0,
             city_entered: false,
             tree: Vec::new(),
             dog_owned: false,
