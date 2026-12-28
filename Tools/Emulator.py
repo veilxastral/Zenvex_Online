@@ -262,6 +262,11 @@ class Oyun:
     def basili(self, x, y, ms=2600, dx=0.0, dy=0.0):
         sh("input", "swipe", *(str(int(v)) for v in (self.W * x, self.H * y, self.W * (x + dx), self.H * (y + dy), ms)))
 
+    def agir(self, x, y):
+        """ağır vuruş: parmak yerinde durur, dolunca yukarı itilip bırakılır"""
+        for tur, dy, ara in (("DOWN", 0.0, 1.0), ("MOVE", -0.09, 0.25), ("UP", -0.09, 0.0)):
+            sh("input", "motionevent", tur, str(int(self.W * x)), str(int(self.H * (y + dy)))); time.sleep(ara)
+
     def ad_ver(self):
         """açılışın sonundaki soru: ad yazılır, bugüne uyanılır"""
         self.an("ad_sorusu"); self.dok(*getattr(self, "kutu", (0.42, 0.6))); time.sleep(8)
@@ -485,13 +490,13 @@ def opening(apk):
         if i % 6 == 5 and o.ad_soruluyor():
             break
         # yol sağa gider, kapı sonunda yukarıdadır
-        o.basili(*sag, 2200, dx=0.08, dy=-0.12 if i % 3 == 2 else 0.0)
+        o.basili(*sag, 2200, *((0.08, 0.0), (0.0, -0.14), (0.08, -0.12))[i % 3])
         if i % 2 == 0:
             o.an(f"b{i:02d}_oyun")
         for a in ((0.05, 0.0), (0.0, -0.09), (-0.05, 0.0), (0.0, 0.09))[i % 2::2]:
             o.basili(0.86, 0.78, 900, *a)
         o.dok(*o.TAKLA)
-        o.basili(0.86, 0.78, 1100, 0.0, -0.09)
+        o.agir(0.86, 0.78)
         i += 1
     else:
         hata.append("açılış gecesi bitmedi")

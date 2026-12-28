@@ -275,7 +275,7 @@ impl Game {
     pub(crate) fn opening_heavy(&mut self) {
         let (px, py) = (self.player.x, self.player.y);
         let (dx, dy) = at(DOOR.0, DOOR.1);
-        let near = (px - dx).hyp(py - dy) < 2.4 * TILE;
+        let near = (px - dx).hyp(py - dy) < 3.6 * TILE;
         let Some(o) = self.opening.as_mut().filter(|o| o.act == 5 && near) else { return };
         o.n += 1;
         let n = o.n;

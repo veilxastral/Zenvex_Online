@@ -1515,7 +1515,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val edge = sw0 * (if (kind == 4) 0.03f else 0.12f)
             fun hides(x0: Float, y0: Float) = x0 > l + edge - ext && x0 < r - edge + ext && y0 > t + 20 - ext * 0.5f && y0 < y + ext * 0.3f
             if (py < y - 10 && hides(px, py) || lordNear && lordY < y - 10 && hides(lordX, lordY)) {
-                alphaPaint.alpha = if (veh) 48 else 115; paint = alphaPaint
+                alphaPaint.alpha = if (veh) 48 else 72; paint = alphaPaint
             }
         }
         if (nature.painted) {
@@ -4105,7 +4105,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // gidilecek yön: ayağın önünde sırayla parlayan üç ok
         val tx = hud[Native.GOAL_X]; val ty = hud[Native.GOAL_Y]
         val gx = tx - hud[Native.PX]; val gy = ty - hud[Native.PY]; val far = hypot(gx, gy)
-        if (tx > 0f && far > 210f) for (i in 0..2) {
+        if (tx > 0f && far > if (act == 5) 100f else 210f) for (i in 0..2) {
             val at = 96f + i * 44f; val a = 0.45f + 0.55f * max(0f, sin(time * 5f - i * 0.9f))
             chevron(c, wx(hud[Native.PX] + gx / far * at), wy(hud[Native.PY] + gy / far * at * 0.86f), atan2(gy, gx), 32f * scale, if (act == 2 || act == 4) 0xFFFF8A5A.toInt() else 0xFFFFD36A.toInt(), a)
         }
@@ -4114,6 +4114,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             act == 1 && !moving -> openHint(c, moveStick.homeX, moveStick.homeY, moveStick.r, "Parmağını sürükle, koş")
             act == 2 && !atkStick.active -> openHint(c, atkStick.homeX, atkStick.homeY, atkStick.r, "Zombiye doğru çevir, vur")
             act == 3 -> openHint(c, b.centerX(), b.centerY(), b.width() / 2, "Alevin içinden yuvarlan")
+            act == 5 && far > 150f -> {}
             act == 5 && charge < 1f -> openHint(c, atkStick.homeX, atkStick.homeY, atkStick.r, "Basılı tut, dolunca bırak")
             act == 5 -> openHint(c, atkStick.homeX, atkStick.homeY, atkStick.r, "Şimdi bırak!")
             act == 7 && !moving -> openHint(c, moveStick.homeX, moveStick.homeY, moveStick.r, "Işığa doğru yürü")

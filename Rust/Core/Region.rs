@@ -501,7 +501,8 @@ pub fn place(w: &mut World) {
             }
             // ağaçlar öbek öbek durur; aralarında açıklıklar kalır
             let clump = fbm(seed ^ 0xC1, tx / 9.0, ty / 9.0);
-            let dense = thick * ((clump - 0.33) / 0.24).clamp(0.05, 1.0);
+            // iki ağacın arası en az iki buçuk karo: koruda da zemin, zombi ve oyuncu görünür
+            let dense = if (gx + gy) % 2 == 0 { thick * 1.2 * ((clump - 0.33) / 0.24).clamp(0.05, 1.0) } else { 0.0 };
             let (name, kind) = if roll < dense {
                 (one(list), Kind::Tree)
             } else if roll < dense + 0.05 {
