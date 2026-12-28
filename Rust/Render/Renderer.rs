@@ -406,6 +406,8 @@ void main() {
     float dust = texture2D(noise, p * 0.55 + seed).g;
     k *= 0.55 + 0.75 * smoothstep(0.40, 0.62, dust);
     hot = smoothstep(front - 0.05, front, r) * step(r, front) * (1.0 - age);
+    // kenar parlar, içi ince bir toz perdesi kalır: büyük halka ekranı beyaza boğmaz
+    k *= 0.34 + 0.66 * hot;
   }
   gl_FragColor = vec4(mix(vColor.rgb, vTint.rgb, hot) * clamp(k, 0.0, 1.0), 0.0);
 }";

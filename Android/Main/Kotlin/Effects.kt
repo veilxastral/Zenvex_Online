@@ -452,7 +452,7 @@ class WeaponEffects {
                     ps += P(x, y, cos(a) * sp, sin(a) * sp * 0.6f - u, 0.6f, 0.7f, 0xFFDDF8FF.toInt(), u * 0.07f, K.SHARD, g, rnd.nextFloat() * 6f) }
                 repeat(4) { ps += P(x + (rnd.nextFloat() - 0.5f) * u * 0.6f, y, 0f, -u * 0.2f, 0.8f, 0.8f, 0xFFE8FBFF.toInt(), u * 0.06f, K.STAR, g, rnd.nextFloat() * 6f) }
             }
-            "shockwave" -> waves += Wave(x, g, 0f, 0f, 2, 0xFFFFE0B0.toInt(), 0xFFFFFFFF.toInt(), u * 0.5f, 0.5f, 0.5f, 0f, g)
+            "shockwave" -> waves += Wave(x, g, 0f, 0f, 2, 0xFFC88A50.toInt(), 0xFFFFDCA8.toInt(), u * 0.5f, 0.5f, 0.5f, 0f, g)
             "slash" -> {
                 val a = Math.toRadians(rot.toDouble()); waves += Wave(x - cos(a).toFloat() * u * 0.2f, y, cos(a).toFloat(), sin(a).toFloat(), 0, 0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), u * 0.8f, 0.16f, 0.16f, 0.8f, g)
             }
