@@ -467,8 +467,12 @@ class Nature {
     /** Işık katmanına: ayın suya vuran parlaklığı ve ateş böcekleri. [glow]: ekran yeri, yarıçap, renk, güç */
     fun lights(glow: (Float, Float, Float, Int, Float) -> Unit) {
         if (moon > 0.05f && lakeInView() != null) {
-            glow(wx(moonX), wy(moonY), 150f * scale, 0xFFDDE8FF.toInt(), 0.85f * moon)
-            glow(wx(moonX), wy(moonY + 150f), 120f * scale, 0xFFB8CCFF.toInt(), 0.45f * moon)
+            // buz ayı dağıtır: su üstündeki parlak yuvarlak yerine geniş ve soluk bir ışık
+            if (snow > 0.6f) glow(wx(moonX), wy(moonY + 60f), 420f * scale, 0xFF9FB8E8.toInt(), 0.22f * moon)
+            else {
+                glow(wx(moonX), wy(moonY), 150f * scale, 0xFFDDE8FF.toInt(), 0.85f * moon)
+                glow(wx(moonX), wy(moonY + 150f), 120f * scale, 0xFFB8CCFF.toInt(), 0.45f * moon)
+            }
         }
         for (i in 0 until glows) glow(glowX[i], glowY[i], 46f * scale, 0xFFC8FF60.toInt(), glowK[i])
         glows = 0
