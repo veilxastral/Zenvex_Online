@@ -966,7 +966,7 @@ impl Game {
     /// Gerçek saati ve bakılan yeri verir; mevsim boyası değiştiyse (zemin yeniden boyanmalı) `true` döner
     pub fn set_clock(&mut self, utc: f64, x: f32, y: f32) -> bool {
         self.utc = utc;
-        self.sky = crate::nature::sky(utc, crate::areas::area_at(x, y));
+        self.sky = crate::nature::own_sky(utc, crate::areas::area_at(x, y), self.progress.morning);
         let look = crate::nature::Look::of(&self.sky);
         self.world.frozen = look.snow > 0.6;
         let changed = look != self.world.look;

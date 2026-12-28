@@ -247,6 +247,7 @@ impl Game {
     fn opening_end(&mut self) {
         let Some(o) = self.opening.take() else { return };
         self.progress = *o.base;
+        self.progress.morning = self.utc;
         self.progress.opened = true;
         // yürümeyi, vurmayı ve yuvarlanmayı gecede öğrendi: öğretici ganimetten sürer
         self.progress.story.guide = crate::story::GUIDE.iter().position(|q| q.id == "g3").unwrap_or(0);

@@ -107,8 +107,23 @@ fn chances(area: usize, season: usize) -> &'static [(Weather, u32)] {
     }
 }
 
+/// Yeni oyuncunun saati: açılış gecesinden şafakta, açık havada uyanır; bir oyun günü içinde herkesin saatine yavaşça yetişir
+pub fn own_sky(utc: f64, area: usize, morning: f64) -> Sky {
+    let since = utc - morning;
+    if morning <= 0.0 || !(0.0..DAY).contains(&since) {
+        return sky(utc, area);
+    }
+    let shift = (DAWN * 0.4 - morning.rem_euclid(DAY) + DAY * 0.5).rem_euclid(DAY) - DAY * 0.5;
+    weathered(utc + shift * (1.0 - smooth(since / DAY)), area, smooth((since - 420.0) / 60.0) as f32)
+}
+
 /// Bölgenin gökyüzü; [utc] 1970'ten beri saniye
 pub fn sky(utc: f64, area: usize) -> Sky {
+    weathered(utc, area, 1.0)
+}
+
+/// [force]: havanın gücü (0 açık gök)
+fn weathered(utc: f64, area: usize, force: f32) -> Sky {
     if area == crate::areas::PAST {
         // yangın gecesi: gök kızıl, rüzgâr sert
         return Sky { light: 0.42, moon: 0.0, season: AUTUMN, turn: 0.0, weather: Clear, strength: 0.0, wind: 0.8, snow: 0.0, wet: 0.0, tint: [0.46, 0.37, 0.44], sun: 0.0, glow: 0.0,
@@ -154,7 +169,10 @@ pub fn sky(utc: f64, area: usize) -> Sky {
         }
         roll -= n;
     }
-    let strength = (smooth(into / SPELL_FADE) * smooth((SPELL - into) / SPELL_FADE)) as f32 * (0.7 + 0.3 * hash(spell as i64, 77 + area as i64));
+    if force <= 0.0 {
+        weather = Clear;
+    }
+    let strength = (smooth(into / SPELL_FADE) * smooth((SPELL - into) / SPELL_FADE)) as f32 * (0.7 + 0.3 * hash(spell as i64, 77 + area as i64)) * force;
     let calm = 0.18 + 0.14 * hash(spell as i64, 31);
     let wind = calm
         + strength
@@ -264,5 +282,30 @@ impl Look {
             out |= ((v.clamp(0.0, 1.0) * 255.0) as u32) << (16 - 8 * i);
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::areas::FOREST;
+
+    /// İlk uyanış hangi saate denk gelirse gelsin şafaktır; saat hiç geri gitmez, bir gün sonra herkesinkiyle aynıdır
+    #[test]
+    fn the_first_morning_is_a_morning() {
+        for i in 0..24 {
+            let woke = 1.8e9 + i as f64 * 100.0;
+            let first = own_sky(woke, FOREST, woke);
+            assert!((5.5..6.5).contains(&first.hour) && first.weather == Clear, "{i}: {}", first.hour);
+            assert!(own_sky(woke + 330.0, FOREST, woke).sun > 0.99, "{i}: beş dakika sonra hâlâ karanlık");
+            let mut last = first.hour;
+            for s in 0..240 {
+                let now = own_sky(woke + s as f64 * 10.0, FOREST, woke).hour;
+                assert!((now - last).rem_euclid(24.0) < 1.0, "{i}/{s}: {last} -> {now}");
+                last = now;
+            }
+            let later = woke + DAY + 5.0;
+            assert_eq!(own_sky(later, FOREST, woke).hour, sky(later, FOREST).hour);
+        }
     }
 }

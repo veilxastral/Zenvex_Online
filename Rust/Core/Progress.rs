@@ -370,6 +370,8 @@ pub struct Progress {
     pub boss_kills: u32,
     pub gold_earned: u32,
     pub play_time: f64,
+    /// açılış gecesinden uyanılan an (gerçek saat); ilk gün buradan şafakla başlar
+    pub morning: f64,
     pub city_entered: bool,
     /// V4 skill ağacı: açılmış düğümler
     pub tree: Vec<u16>,
