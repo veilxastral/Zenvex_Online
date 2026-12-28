@@ -240,7 +240,7 @@ class Oyun:
         sh("rm", "-f", "/sdcard/ui.xml"); sh("uiautomator", "dump", "/sdcard/ui.xml", t=40)
         x = sh("cat", "/sdcard/ui.xml")
         m = re.search(r'EditText"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
-        self.kutu = [(int(m[1]) + int(m[3])) / 2 / self.W, (int(m[2]) + int(m[4])) / 2 / self.H] if m else (0.42, 0.6)
+        self.kutu = [(int(m[1]) + int(m[3])) / 2 / self.W, (int(m[2]) + int(m[4])) / 2 / self.H] if m else (0.42, 0.84)
         return "<node" not in x or "EditText" in x
 
     def isim_eski(self):
@@ -249,7 +249,7 @@ class Oyun:
         for _ in range(5):
             if "Application Not Responding" in sh("dumpsys", "window", "windows"):
                 baslaticiyi_kapat(); time.sleep(3)
-            self.dok(0.42, 0.6); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
+            self.dok(0.42, 0.84); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
             sh("input", "keyevent", "66"); time.sleep(8)
             if self.lobide() or not self.ad_soruluyor():
                 break
@@ -269,7 +269,7 @@ class Oyun:
 
     def ad_ver(self):
         """açılışın sonundaki soru: ad yazılır, bugüne uyanılır"""
-        self.an("ad_sorusu"); self.dok(*getattr(self, "kutu", (0.42, 0.6))); time.sleep(8)
+        self.an("ad_sorusu"); self.dok(*getattr(self, "kutu", (0.42, 0.84))); time.sleep(8)
         for _ in range(5):   # klavye yeni açılırken harf düşebilir: ad eksikse silinip yeniden yazılır
             sh("input", "text", "Deneme")
             for _ in range(3):

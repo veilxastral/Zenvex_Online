@@ -144,6 +144,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val staticSprites: Array<Sprite?>
     private val scenery: Scenery
     private val fallIndex: Int
+    private val portalIndex: Int
     private val staticGreen: FloatArray
     private val staticCover: FloatArray
     private val staticBroad: BooleanArray
@@ -198,6 +199,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         } }
         scenery = Scenery(staticNames)
         fallIndex = staticNames.indexOf("waterfall")
+        portalIndex = staticNames.indexOf("portal")
         blazeIndex = staticNames.indexOf("blaze")
         staticBroad = BooleanArray(n.length()) { i -> val s = staticNames[i]; s.startsWith("oak") || s.startsWith("birch") }
         staticGlow = BooleanArray(n.length()) { atlas.glows("s/" + staticNames[it]) }
@@ -1532,6 +1534,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             atlas.draw(c, sp, sx, sy, scale, paint, lean = -sway * 0.012f * h * sp.k)
         } else if (!scenery.draw(c, atlas, si, sp, x, y, sx, sy, scale, paint, phase, time, nature, px, py, lightSources)) atlas.draw(c, sp, sx, sy, scale, paint)
         if (si == fallIndex) nature.cascade(c, sp, x, y)
+        if (si == portalIndex && hud[Native.OPENING] > 0f) gateLight(c, x, y, sx, sy - 14f * scale, sp.w * sp.k * scale, 1.8f)
         val hp = drawBuf[o + 8]
         if (hp >= 0) bar(c, sx, sy - sp.ay * sp.k * scale * 0.55f, 46 * density, hp, 0xFFE0C060.toInt())
         // tezgâh: yakındayken yerde nabız gibi atan halka ve üstünde çekiçli rozet (dokununca üretim açılır)
@@ -1962,6 +1965,14 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var nearNpc = -1
     private var nearNpcD = Float.MAX_VALUE
 
+    /** Kök Kapısı'nın yeşil alevi, yerdeki halkası ve çevresine düşen ışık; [k] boyu (açılış yolunun sonunda büyüktür) */
+    private fun gateLight(c: Painter, x: Float, y: Float, sx: Float, sy: Float, w: Float, k: Float) {
+        val beat = 0.62f + 0.10f * sin(time * 1.7f)
+        c.effect(sx, sy + 4f * scale - w * 0.52f * k, w * 0.40f * k, w * 0.60f * k, 0.77f, 0, beat, 0f, 0xB02FD8B8.toInt(), 0xC0D8FFF2.toInt())
+        c.effect(sx, sy - 2f * scale, w * 0.62f * k, w * 0.30f * k, 0.4f, 3, (time * 0.35f) % 1f, 0f, 0xA02FD8B8.toInt(), 0xC0B8FFE8.toInt())
+        lightSources += floatArrayOf(x, y - 60f * k, 400f * k, 3f, (0.40f + 0.05f * sin(time * 1.7f)) * k)
+    }
+
     /**
      * Piksel NPC: tek görsel, çalışma anında ızgara (mesh) ile canlandırılır — göğüs nefesle genişler ve kalkar,
      * üst gövde hafifçe salınır; ek animasyon karesi yok (APK'ya yük yok). Görseller sağa bakar; oyuncu soldaysa aynalanır.
@@ -1982,10 +1993,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val sp = atlas["s/portal"] ?: return false
             w = sp.w * sp.k * scale; top = sy - w * 0.95f
             atlas.draw(c, sp, sx, sy + 26f * scale, scale, pixelPaint)
-            val beat = 0.62f + 0.10f * sin(time * 1.7f)
-            c.effect(sx, sy + 4f * scale - w * 0.52f, w * 0.40f, w * 0.60f, 0.77f, 0, beat, 0f, 0xB02FD8B8.toInt(), 0xC0D8FFF2.toInt())
-            c.effect(sx, sy - 2f * scale, w * 0.62f, w * 0.30f, 0.4f, 3, (time * 0.35f) % 1f, 0f, 0xA02FD8B8.toInt(), 0xC0B8FFE8.toInt())
-            lightSources += floatArrayOf(x, y - 60f, 400f, 3f, 0.40f + 0.05f * sin(time * 1.7f))
+            gateLight(c, x, y, sx, sy, w, 1f)
         } else if (marco != null) {
             val (msp, fl) = marco
             val k = msp.k * scale

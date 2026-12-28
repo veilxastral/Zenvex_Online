@@ -833,8 +833,9 @@ private fun NamePrompt(done: () -> Unit) {
         done()
         Account.rename(nick) { e -> if (e != null) Toaster.show(e, false) }
     }
-    Box(Modifier.fillMaxSize().alpha(seen.value).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0x66000000), Color(0xE6000000)))).imePadding(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Box(Modifier.fillMaxSize().alpha(seen.value).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0x1A000000), Color(0xC0000000)))).imePadding(), contentAlignment = Alignment.BottomCenter) {
+        // sahnenin ortası açık kalır: kahraman ve kapının ışığı görünür
+        Column(Modifier.padding(bottom = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             PT("O hâlde bana adını söyle.", 26.sp, Color(0xFF9AF0CC), Modifier.fillMaxWidth().padding(horizontal = 24.dp), align = TextAlign.Center, maxLines = 2, outline = true)
             Spacer(Modifier.height(6.dp))
             PT("Unutma diye değil. Unutmayayım diye.", 15.sp, Color(0xCCFFFFFF), Modifier.fillMaxWidth().padding(horizontal = 24.dp), align = TextAlign.Center, maxLines = 2)
