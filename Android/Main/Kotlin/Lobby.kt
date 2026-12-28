@@ -506,6 +506,9 @@ private val NEWS: List<List<Pair<String, String>>> = listOf(
         "Klan" to "Klan seviyesi arttıkça üye sınırı, güçlendirmeler ve klan ödülleri açılır. Ele geçirilen üsler klana dakikada XP kazandırır.",
     ),
     listOf(
+        "Yeni Bir Başlangıç" to "Oyun artık otuz yıl önceki yangın gecesiyle açılır: yürümeyi, vurmayı ve yuvarlanmayı oynarken öğrenirsin.",
+        "Yenilenen Orman" to "Başlangıç Ormanı baştan kuruldu: halka yol, akan nehir, dört köprü ve keşfedilecek yirmi iki köşe. Yorulma da kalktı, dilediğin kadar koş.",
+        "Işık Ve Su" to "Büyük şelale, suya düşen ay, sis, gölgeler ve vuruş efektleri yenilendi. Telefonun ısınırsa efektler kendiliğinden hafifler.",
         "Baştan Sona Hikâye" to "Yedi perde, yedi büyük düşman ve iki son. Sahneler oyunun içinde oynar; biten sahneyi Hikâye Defteri'nden yeniden izlersin.",
         "Yaşayan Dünya" to "Gece, gündüz, ay, yağmur, sis ve dört mevsim gerçek saatle değişir. Sonbaharda yapraklar dökülür, kışın göller donar.",
         "Göl Kenarında Balık" to "Olta al, kıyıya geç ve 48 türü albümüne ekle. Bazı balıklar yalnız gece, yağmurda ya da tek mevsimde çıkar.",
