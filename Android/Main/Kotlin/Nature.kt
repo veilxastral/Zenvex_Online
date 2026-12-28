@@ -468,7 +468,7 @@ class Nature {
     fun lights(glow: (Float, Float, Float, Int, Float) -> Unit) {
         if (moon > 0.05f && lakeInView() != null) {
             // buz ayı dağıtır: su üstündeki parlak yuvarlak yerine geniş ve soluk bir ışık
-            if (snow > 0.6f) glow(wx(moonX), wy(moonY + 60f), 420f * scale, 0xFF9FB8E8.toInt(), 0.22f * moon)
+            if (snow > 0.6f) glow(wx(moonX), wy(moonY + 60f), 420f * scale, 0xFF9FB8E8.toInt(), 0.08f * moon)
             else {
                 glow(wx(moonX), wy(moonY), 150f * scale, 0xFFDDE8FF.toInt(), 0.85f * moon)
                 glow(wx(moonX), wy(moonY + 150f), 120f * scale, 0xFFB8CCFF.toInt(), 0.45f * moon)

@@ -1759,11 +1759,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     /** Gece çizimin çevresine düşen ince ay ışığı: koyu giysi koyu zeminde kaybolmaz. [bold]: oyuncu ve yanındaki, dört yandan ve daha parlak */
     private fun moonEdge(c: Painter, strength: Float, bold: Boolean, draw: (Ink) -> Unit) {
-        val a = ((nature.night - 0.2f) * 1.6f).coerceIn(0f, 1f) * strength * (if (bold) 0.85f else 0.42f)
+        val a = ((nature.night - 0.2f) * 1.6f).coerceIn(0f, 1f) * strength * (if (bold) 0.58f else 0.42f)
         if (a < 0.04f || !bold && crowdPrev > 120) return
         edgePaint.tint = if (bold) 0xFFFFE9C8.toInt() else 0xFFA9BCD8.toInt()
         edgePaint.alpha = (a * 255f).toInt()
-        val d = max(1.5f, 1.3f * scale)
+        val d = max(1.2f, 1.1f * scale)
         for (i in 0 until if (bold) 4 else 2) {
             c.save(); c.translate(if (i == 0) -d else if (i == 1) d else 0f, if (i == 2) -d else if (i == 3) d else -d * 0.4f)
             draw(edgePaint)
@@ -1990,7 +1990,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val (msp, fl) = marco
             val k = msp.k * scale
             w = msp.w * k; top = sy - msp.ay * k
-            castShadow(c, sx, sy, w * 0.6f) { p -> atlas.draw(c, msp, sx, sy, scale, p, fl) }
+            castShadow(c, sx, sy, w * 0.6f, rim = hud[Native.OPENING] > 0f) { p -> atlas.draw(c, msp, sx, sy, scale, p, fl) }
             atlas.draw(c, msp, sx, sy, scale, pixelPaint, fl)
         } else {
             val sp = atlas[key] ?: return false
@@ -2019,10 +2019,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 }
             }
             castShadow(c, sx, sy, w * 0.6f, rim = hud[Native.OPENING] > 0f) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, p) }
-            c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, pixelPaint)
+            c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, if (size < 1f) childPaint else pixelPaint)
         }
         // çocuğun elinde küçük bir fener: gecenin içinde izlenir
-        if (size < 1f) lightSources += floatArrayOf(x, y - 34f, 230f, 2f, 0.62f)
+        if (size < 1f) lightSources += floatArrayOf(x, y - 34f, 270f, 2f, 0.85f)
         if (size < 1f || cinema.on) return true
         // büyücü: çevresinde yükselen mavi-mor kıvılcımlar
         if (ch == 11 && Settings.current.particles && Math.random() < 0.25)
@@ -2045,6 +2045,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     // ------------------------------------------------------------------ V8 devlet üsleri
+    /** kırmızı paltolu küçük kız: yangının külünde, taş yolda uzaktan seçilir */
+    private val childPaint = Ink(smooth = false).apply { skin = floatArrayOf(1.55f, 0.52f, 0.46f, 0f, 0.05f, 0f, 0.01f) }
     private val friendPaint = Ink(smooth = false).apply { skin = floatArrayOf(0.78f, 0.86f, 1f, 0f, 0.03f, 0.08f, 0.16f) }
     private val deadPaint = Ink(smooth = false)
     @Volatile private var baseNear: JSONObject? = null
