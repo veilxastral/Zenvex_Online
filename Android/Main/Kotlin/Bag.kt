@@ -167,7 +167,7 @@ fun PxSlot(item: JSONObject?, size: Dp, selected: Boolean = false, hint: String?
             }
         } else if (ghost != null) {
             // boş ekipman yuvası: kurşuni, soluk çizim (eşya varmış gibi görünmesin) + küçük ad
-            ArtImage(ghost, Modifier.padding(start = size * 0.17f, end = size * 0.17f, top = size * 0.13f, bottom = size * 0.24f).fillMaxSize().alpha(0.5f))
+            ArtImage(ghost, Modifier.padding(start = size * 0.17f, end = size * 0.17f, top = size * 0.13f, bottom = size * 0.24f).fillMaxSize().alpha(0.8f))
             if (hint != null) PT(hint, (size.value * 0.18f).sp, Color(0xC0FFFFFF), Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp), outline = true)
         } else if (hint != null) PT(hint, (size.value * 0.2f).sp, Color(0x55FFFFFF))
     }
