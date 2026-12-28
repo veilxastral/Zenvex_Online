@@ -1552,8 +1552,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (kind == 7 || kind == 8) {
             if (kind == 8) {
                 nature.fire(x, y)
-                // alev kıpırdar: çizimdeki durağan ateşin üstünde canlı bir katman
-                drawFxSprite(c, "fire", x, y - 15f, 44f, time + phase, alpha = 170)
+                // alev odunların üstünde yanar, kazanın dibini yalar (yolcuların ateş yeri kampınkinden derindir)
+                if (sp.ay * sp.k > 150f) nature.blaze(c, x, y - 64f, 60f) else nature.blaze(c, x, y - 17f, 46f)
             }
             val night = 1f - hud[Native.LIGHT]
             if (night > 0.05f) {

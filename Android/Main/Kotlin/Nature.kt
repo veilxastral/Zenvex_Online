@@ -203,9 +203,11 @@ class Nature {
         c.fall(corners, wide, h, (x * 0.013f + y * 0.007f) % 7f, 3f, 0.96f)
         if (!Settings.current.particles) return
         val q = Settings.current.fxScale.coerceIn(0.4f, 1.4f)
+        // küçük ateşin dumanı da ince olur
+        val puff = (wide / 110f).coerceIn(0.35f, 1.1f)
         c.save(); c.translate(wx(x), wy(y)); c.scale(scale, scale)
         c.swarm(swarm.at(0f, -h * 0.4f, wide * 0.5f, h * 0.3f).burst(20f, -90f, -20f, 8f + wind * 26f, 1.9f, 14f).size(1.4f, 0.5f).color(0xFFB840, 0xFF400D, 1f).of((wide * 0.16f * q).toInt(), time % 3000f, add = true))
-        c.swarm(swarm.at(0f, -h * 0.8f, wide * 0.4f, h * 0.2f).burst(26f, -60f, -6f, 14f + wind * 30f, 3.8f, 8f).size(16f, 60f).color(0x292121, 0x1A1A1F, 0.30f).of((9 * q).toInt(), time % 3000f, soft = true))
+        c.swarm(swarm.at(0f, -h * 0.8f, wide * 0.4f, h * 0.2f).burst(26f, -60f, -6f, 14f + wind * 30f, 3.8f, 8f).size(16f * puff, 60f * puff).color(0x292121, 0x1A1A1F, 0.30f * puff).of((9 * q).toInt(), time % 3000f, soft = true))
         c.restore()
     }
 
