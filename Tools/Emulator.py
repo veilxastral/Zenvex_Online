@@ -490,7 +490,7 @@ def opening(apk):
         if i % 6 == 5 and o.ad_soruluyor():
             break
         # yol sağa gider, kapı sonunda yukarıdadır
-        o.basili(*sag, 2200, *((0.08, 0.0), (0.0, -0.14), (0.08, -0.12))[i % 3])
+        o.basili(*sag, 2200, *((0.08, 0.0), (0.0, -0.14) if i > 11 else (0.08, 0.0), (0.08, -0.12))[i % 3])
         if i % 2 == 0:
             o.an(f"b{i:02d}_oyun")
         for a in ((0.05, 0.0), (0.0, -0.09), (-0.05, 0.0), (0.0, 0.09))[i % 2::2]:
