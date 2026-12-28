@@ -269,17 +269,19 @@ class Oyun:
 
     def ad_ver(self):
         """açılışın sonundaki soru: ad yazılır, bugüne uyanılır"""
-        self.an("ad_sorusu"); self.dok(*getattr(self, "kutu", (0.42, 0.84))); time.sleep(8)
-        for _ in range(5):   # klavye yeni açılırken harf düşebilir: ad eksikse silinip yeniden yazılır
-            sh("input", "text", "Deneme")
-            for _ in range(3):
-                time.sleep(3); sh("uiautomator", "dump", "/sdcard/ui.xml", t=40); x = sh("cat", "/sdcard/ui.xml")
-                if 'text="Deneme"' in x:
-                    break
-            if 'text="Deneme"' in x or "EditText" not in x:
-                break
-            sh("input", "keyevent", "123", *["67"] * 18); time.sleep(3)
-        self.an("ad_yazildi"); sh("input", "keyevent", "66"); time.sleep(6)
+        self.an("ad_sorusu")
+        for tur in range(4):   # klavye geç açılırsa harfler boşa gider: ad görünene kadar silinip yeniden yazılır, soru kapanana kadar sürer
+            self.dok(*self.kutu); time.sleep(8 + 6 * tur); x = ""
+            for _ in range(4):
+                sh("input", "text", "Deneme")
+                for _ in range(3):
+                    time.sleep(3); self.ad_soruluyor(); x = sh("cat", "/sdcard/ui.xml")
+                    if 'text="Deneme"' in x: break
+                if 'text="Deneme"' in x: break
+                sh("input", "keyevent", "123", *["67"] * 18); time.sleep(3)
+            if not tur: self.an("ad_yazildi")
+            sh("input", "keyevent", "66"); time.sleep(6)
+            if self.oyunda() or not self.ad_soruluyor(): break
 
     def isim(self):
         """ilk açılış: açılış gecesi geçilir, ad verilir, sonra lobiye dönülür"""
