@@ -179,7 +179,7 @@ pub fn sky(utc: f64, area: usize) -> Sky {
         * match weather {
             Cloudy => 0.12,
             Rain => 0.24,
-            Storm => 0.38,
+            Storm => 0.27,
             Fog => 0.10,
             Snow => 0.08,
             Blizzard => 0.18,
