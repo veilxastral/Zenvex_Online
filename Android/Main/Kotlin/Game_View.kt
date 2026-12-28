@@ -23,6 +23,7 @@ import com.zenvex.online.ui.MapArea
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -1734,8 +1735,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      * [contact]: ayak altındaki küçük koyu temas lekesinin genişliği (px). "Gölgeler" kapalıysa hiçbir şey çizilmez; efekt
      * kalitesi düşükken tek geçiş.
      */
-    private fun castShadow(c: Painter, sx: Float, sy: Float, contact: Float, strength: Float = 1f, draw: (Ink) -> Unit) {
+    private fun castShadow(c: Painter, sx: Float, sy: Float, contact: Float, strength: Float = 1f, rim: Boolean = false, draw: (Ink) -> Unit) {
         val st = Settings.current
+        if (contact > 0f) moonEdge(c, strength, rim, draw)
         if (!st.shadows) return
         val passes = if (st.fx >= 2) 2 else 1
         for (i in 0 until passes) {
@@ -1751,6 +1753,22 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         fill.color = alphaC(0xFF000000.toInt(), 0.30f * strength)
         c.drawOval(sx - contact / 2f, sy - contact * 0.12f, sx + contact / 2f, sy + contact * 0.12f, fill)
+    }
+
+    private val edgePaint = Ink()
+
+    /** Gece çizimin çevresine düşen ince ay ışığı: koyu giysi koyu zeminde kaybolmaz. [bold]: oyuncu ve yanındaki, dört yandan ve daha parlak */
+    private fun moonEdge(c: Painter, strength: Float, bold: Boolean, draw: (Ink) -> Unit) {
+        val a = ((nature.night - 0.2f) * 1.6f).coerceIn(0f, 1f) * strength * (if (bold) 0.85f else 0.42f)
+        if (a < 0.04f || !bold && crowdPrev > 120) return
+        edgePaint.tint = if (bold) 0xFFFFE9C8.toInt() else 0xFFA9BCD8.toInt()
+        edgePaint.alpha = (a * 255f).toInt()
+        val d = max(1.5f, 1.3f * scale)
+        for (i in 0 until if (bold) 4 else 2) {
+            c.save(); c.translate(if (i == 0) -d else if (i == 1) d else 0f, if (i == 2) -d else if (i == 3) d else -d * 0.4f)
+            draw(edgePaint)
+            c.restore()
+        }
     }
 
     /** Siluet çıkarılamayan (gökteki, dönen, aracın içi) şeyler için yalnız yer lekesi: ayarla birlikte kapanır */
@@ -1829,7 +1847,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (tc != 0 && Math.random() < 0.18) particles += Particle(x + (Math.random().toFloat() - 0.5f) * 50f, y, 20f + Math.random().toFloat() * 90f,
                 (Math.random().toFloat() - 0.5f) * 30f, 0f, 35f + Math.random().toFloat() * 30f, 0.9f, 0.9f, tc, 3.5f, 3)
         }
-        castShadow(c, sx, sy, pxPerM * 0.40f) { fr.draw(c, sx, sy, k, it) }
+        castShadow(c, sx, sy, pxPerM * 0.40f, rim = true) { fr.draw(c, sx, sy, k, it) }
         // koşarken / yürürken ayak tozu: adımda iki küçük bulut, yüzeyin renginde (asfaltta çok ince); varlıkların altına çizilir
         // (tür 8): aşağı koşarken arkada kalan toz karakterin gövdesini örtmez
         if (Settings.current.particles && (animI == 1 || animI == 2 || animI == 6 || animI == 8)) {
@@ -2000,7 +2018,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     meshVerts[i++] = vx; meshVerts[i++] = vy
                 }
             }
-            castShadow(c, sx, sy, w * 0.6f) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, p) }
+            castShadow(c, sx, sy, w * 0.6f, rim = hud[Native.OPENING] > 0f) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, p) }
             c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, pixelPaint)
         }
         // çocuğun elinde küçük bir fener: gecenin içinde izlenir
@@ -4100,7 +4118,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         drawStick(c, moveStick, op)
         if (act in 2..6) drawStick(c, atkStick, op)
         val cd = hud[Native.ABILITY_CD]
-        if (btnAbility.visible) roundBtn(c, btnAbility, "roll", if (cd > 0) "${cd.roundToInt()}" else null, cd > 0)
+        if (btnAbility.visible) roundBtn(c, btnAbility, "roll", if (cd > 0.05f) "${ceil(cd).toInt()}" else null, cd > 0.05f)
         val moving = hypot(moveStick.vx, moveStick.vy) > 0.3f
         // gidilecek yön: ayağın önünde sırayla parlayan üç ok
         val tx = hud[Native.GOAL_X]; val ty = hud[Native.GOAL_Y]
@@ -4190,7 +4208,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         btnAbility.visible = !inVehicleNow() && !angler.active
         if (angler.active) { btnInteract.visible = false; btnTrade.visible = false; btnRide.visible = false; btnVehicle.visible = false }
         if (btnFish.visible) roundBtn(c, btnFish, "fish", if (angler.active) "Topla" else "Balık Tut", false)
-        if (btnAbility.visible) roundBtn(c, btnAbility, "roll", if (cd > 0) "${cd.roundToInt()}" else null, cd > 0)
+        if (btnAbility.visible) roundBtn(c, btnAbility, "roll", if (cd > 0.05f) "${ceil(cd).toInt()}" else null, cd > 0.05f)
         if (btnReload.visible) drawReloadBtn(c)
         if (btnVehicle.visible) roundBtn(c, btnVehicle, if (hud[Native.IN_VEHICLE] > 0) "exit" else "car", if (hud[Native.IN_VEHICLE] > 0) "Araçtan İn" else "Araca Bin", false)
         if (btnTrade.visible) roundBtn(c, btnTrade, "trade", null, false)
