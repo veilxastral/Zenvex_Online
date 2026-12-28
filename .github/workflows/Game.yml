@@ -193,11 +193,15 @@ jobs:
           Telefonuna kurmak için aşağıdaki **Zenvex_Online_$VERSION.apk** dosyasına dokun.
           İlk kurulumda "Bilinmeyen kaynaklardan yüklemeye izin ver" demen gerekebilir.
 
-          **Baştan yenilendi:** yedi perdelik hikâye, dört mevsim, gece ve gündüz, göllerde 48 tür balık, büyüyen kamp,
-          dört kahramanın hikâyesi, Derin Kök ve haftalık Titan Baskını. 0.7.21 ve sonrasındaki kaydın yeni sürümde de açılır.
+          **Bu sürümde yeni:**
 
-          **Son düzeltmeler:** patron dövüşünde tek can çubuğu ve üst üste binmeyen yazılar, tehlikede uyarı görünümü, balık tutarken
-          okunan yönerge, doğal zemin kenarları.
+          - Oyun otuz yıl önceki yangın gecesiyle açılır; yürümeyi, vurmayı ve yuvarlanmayı oynarken öğrenirsin, sonra portaldan bugüne geçersin.
+          - Başlangıç Ormanı baştan kuruldu: akan nehir, dört köprü, büyük şelale ve yirmi iki köşe.
+          - Yeni ışık, su, sis, gölge, aura ve vuruş efektleri. Telefon ısınırsa efektler kendiliğinden hafifler.
+          - Yorulma çubuğu kalktı. Harita keskin, bulutlar yalnız keşfedilmeyen yeri örter.
+          - Yuvarlanma, saldırı ve yürüme düğmelerini Menü > Düğme Yerleşimi'nden kendine göre yerleştirirsin.
+
+          Kaydın yeni sürümde de açılır, güncellemek için eskisini silme.
 
           **0.6.16 ya da daha eskisi yüklüyse önce onu sil:** imza anahtarı değişti, eski sürümün üstüne kurulmaz.
           Bundan sonraki sürümler silmeden güncellenir.
