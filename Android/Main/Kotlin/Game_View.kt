@@ -719,7 +719,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             camY += (py - camY) * k
             if (stage) staged = time
             val wide = if (stage) 8.4f else when (s.zoom) { 0 -> 10.5f; 1 -> 13f; else -> 16.5f }
-            visibleM = if (visibleM == 0f || far && stage) wide else visibleM + (wide - visibleM) * k
+            visibleM = if (visibleM == 0f || far) wide else visibleM + (wide - visibleM) * k
             if (hud[Native.OPENING] > 0f && !stage) visibleM = 11.5f
             if (cinema.on && !stage) { camX = cinema.x; camY = cinema.y; visibleM = cinema.width; staged = time }
             nature.mood = if (stage) null else cinema.light
@@ -1451,7 +1451,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 else { fill.color = groundFill; c.drawRect(rect, fill) }
             }
         }
-        if (!missing || stage || android.os.SystemClock.uptimeMillis() - arrivedAt > 5000L) arriving = false
+        if (!missing || stage || android.os.SystemClock.uptimeMillis() - arrivedAt > 2500L) arriving = false
         veil = if (arriving) 1f else max(0f, veil - frameDt / 0.45f)
         if (sync) return
         // önceden yükleme: görüşün bir parça çevresi + gidiş yönünde iki parça ileri
