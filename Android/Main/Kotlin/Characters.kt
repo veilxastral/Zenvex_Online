@@ -884,8 +884,9 @@ internal fun ProfileEditorView(
                 }
                 Spacer(Modifier.height(10.dp))
                 PT(if (photo.isEmpty()) "Karakter Resmi" else "Karakter Resmi (Seçersen Fotoğraf Yerine Geçer)", 15.sp, Px.Clan)
-                Spacer(Modifier.height(4.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Spacer(Modifier.height(12.dp))
+                // çerçeve resmin dışına taşar: aralar ona göre
+                FlowRow(Modifier.padding(start = 6.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     AVATARS.forEachIndexed { i, a ->
                         if (!a.pick) return@forEachIndexed
                         Box(Modifier.border(2.dp, if (i == avatar) Color.White else Color.Transparent).clickable { avatar = i; usePhoto = false }) {
@@ -893,7 +894,7 @@ internal fun ProfileEditorView(
                         }
                     }
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(16.dp))
                 PT("Çerçeve", 15.sp, Px.Clan)
                 Spacer(Modifier.height(4.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1101,7 +1102,7 @@ internal fun TreeView(data: JSONObject, changed: () -> Unit) {
                     PT(com.zenvex.online.game.I18n.t(br!!.getString(i)) + listOf(" ↑", " →", " ↓", " ←")[i], 12.sp)
                 }
             }
-            PT("İki parmakla yakınlaştır / kaydır", 11.sp, Px.Sub, Modifier.align(Alignment.TopCenter).padding(6.dp))
+            PT("İki parmakla yakınlaştır / kaydır", 11.sp, Px.Sub, Modifier.align(Alignment.BottomEnd).padding(8.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xB0100E0B)).padding(horizontal = 8.dp, vertical = 2.dp))
         }
         Spacer(Modifier.width(8.dp))
         // seçili düğüm
