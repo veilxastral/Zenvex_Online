@@ -358,8 +358,10 @@ internal fun PassView(
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF241A10), Color(0xFF120E0A), Color(0xFF0A0806))))
         .clickable(remember { MutableInteractionSource() }, null) {}) {
         // V10 arka plan: ufuktaki kaleye giden yıkık otoyol (karartılmış); üstünde yükselen korlar
-        LiveScene(SceneKind.VAULT, dim = 0.35f)
+        LiveScene(SceneKind.VAULT, dim = 0.45f)
         Canvas(Modifier.fillMaxSize()) {
+            // kartların ardı sakin kalır: ufkun altındaki parlak yol karanlığa gömülür
+            drawRect(Brush.verticalGradient(0.30f to Color.Transparent, 0.58f to Color(0xF20E0B0A)))
             if (theme != null) drawRect(Brush.verticalGradient(listOf(main.copy(alpha = 0.30f), Color.Transparent, main.copy(alpha = 0.12f))))
             for (i in 0 until 40) {
                 val sx = ((i * 97) % 100) / 100f * size.width
@@ -649,7 +651,7 @@ private fun RewardSlot(r: JSONObject, reached: Boolean, claimed: Boolean, allowe
                     else -> ItemArt(r.optString("id"), Modifier.fillMaxSize())
                 }
             }
-            PT(r.optString("name"), 9.sp, rc, Modifier.padding(horizontal = 4.dp), align = TextAlign.Center, fit = true)
+            PT(r.optString("name"), 10.sp, lerp(rc, Color.White, 0.5f), Modifier.padding(horizontal = 4.dp), align = TextAlign.Center, fit = true)
             PT("×${fmt(r.optInt("count", 1))}", 11.sp, Px.Text)
         }
         when {

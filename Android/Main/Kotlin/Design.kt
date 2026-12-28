@@ -167,14 +167,17 @@ fun PT(
     val style = TextStyle(
         fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = size,
         shadow = Shadow(Color(0xE6000000), Offset(if (outline) 3f else 2f, if (outline) 3f else 2f), 0f),
+        // yön yazının kendisinden okunur: Arapça cümlenin noktası ve sayısı doğru yanda durur
+        textDirection = androidx.compose.ui.text.style.TextDirection.Content,
     )
+    val side = align ?: if (I18n.rtl) TextAlign.Left else null
     if (fit) BasicText(
-        shown, modifier, style = style.merge(TextStyle(color = color, textAlign = align ?: TextAlign.Unspecified)),
+        shown, modifier, style = style.merge(TextStyle(color = color, textAlign = side ?: TextAlign.Unspecified)),
         maxLines = maxLines, overflow = TextOverflow.Ellipsis,
         autoSize = TextAutoSize.StepBased(minFontSize = (size.value * 0.55f).sp, maxFontSize = size, stepSize = 0.5.sp),
     )
     else Text(
-        shown, modifier, color = color, textAlign = align, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+        shown, modifier, color = color, textAlign = side, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
         style = style,
     )
 }
@@ -775,30 +778,30 @@ fun SceneBackground(
 /** Çizim ekranda [k] kat büyürken süzme: küçülürken ortalama, az büyürken yumuşak, tam kata yakınken keskin */
 fun filterFor(k: Float): FilterQuality = when { k < 0.98f -> FilterQuality.Medium; k < 2.8f -> FilterQuality.Low; else -> FilterQuality.None }
 
-/** Dokuz parçalı çerçeve: köşeler hiç esnemez, kenarlar tek eksende, orta iki eksende esner. 1 kaynak piksel = [px] dp. */
+/**
+ * Dokuz parçalı çerçeve: köşeler hiç esnemez, kenarlar tek eksende, orta iki eksende esner. 1 kaynak piksel = [px] dp.
+ * [top] ve [bottom]: üst ve alt şeridin kaynak boyu (başlık plakası olan pencerede üst şerit daha uzundur).
+ */
 @Composable
-fun Modifier.metalFrame(px: Dp = 0.6.dp, name: String = "panel_card", corner: Int = 26): Modifier {
+fun Modifier.metalFrame(px: Dp = 0.6.dp, name: String = "panel_card", corner: Int = 26, top: Int = corner, bottom: Int = corner): Modifier {
     val ctx = LocalContext.current
     val img = remember(name) { UiArt.image(ctx, name) } ?: return this.pxPanel(Px.Panel)
     return this.drawBehind {
         val k = px.toPx()
-        val c = corner // köşe kaynak boyu
         val sw = img.width; val sh = img.height
-        val dc = (c * k).toInt()
+        val dc = (corner * k).toInt(); val dt = (top * k).toInt(); val db = (bottom * k).toInt()
         val W = size.width.toInt(); val H = size.height.toInt()
         fun part(sx: Int, sy: Int, sw2: Int, sh2: Int, dx: Int, dy: Int, dw: Int, dh: Int) {
             if (dw > 0 && dh > 0) drawImage(img, IntOffset(sx, sy), IntSize(sw2, sh2), IntOffset(dx, dy), IntSize(dw, dh), filterQuality = filterFor(k))
         }
-        val mw = sw - 2 * c; val mh = sh - 2 * c
-        part(c, c, mw, mh, dc, dc, W - 2 * dc, H - 2 * dc)               // orta
-        part(c, 0, mw, c, dc, 0, W - 2 * dc, dc)                         // üst
-        part(c, sh - c, mw, c, dc, H - dc, W - 2 * dc, dc)               // alt
-        part(0, c, c, mh, 0, dc, dc, H - 2 * dc)                         // sol
-        part(sw - c, c, c, mh, W - dc, dc, dc, H - 2 * dc)               // sağ
-        part(0, 0, c, c, 0, 0, dc, dc)
-        part(sw - c, 0, c, c, W - dc, 0, dc, dc)
-        part(0, sh - c, c, c, 0, H - dc, dc, dc)
-        part(sw - c, sh - c, c, c, W - dc, H - dc, dc, dc)
+        fun row(sy: Int, h: Int, dy: Int, dh: Int) {
+            part(0, sy, corner, h, 0, dy, dc, dh)
+            part(corner, sy, sw - 2 * corner, h, dc, dy, W - 2 * dc, dh)
+            part(sw - corner, sy, corner, h, W - dc, dy, dc, dh)
+        }
+        row(top, sh - top - bottom, dt, H - dt - db)
+        row(0, top, 0, dt)
+        row(sh - bottom, bottom, H - db, db)
     }
 }
 

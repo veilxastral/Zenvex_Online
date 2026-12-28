@@ -166,10 +166,9 @@ fun PxSlot(item: JSONObject?, size: Dp, selected: Boolean = false, hint: String?
                 if (d == 0) Icon("close", size * 0.42f, Color(0xDDFF4A3A))
             }
         } else if (ghost != null) {
-            // boş ekipman yuvası: soluk piksel siluet + küçük ad
-            // koyu siluet: eşya varmış gibi görünmesin
-            ArtImage(ghost, Modifier.padding(size * 0.14f).fillMaxSize().alpha(0.55f), silhouette = true)
-            if (hint != null) PT(hint, (size.value * 0.16f).sp, Color(0x80FFFFFF), Modifier.align(Alignment.BottomCenter), outline = true)
+            // boş ekipman yuvası: kurşuni, soluk çizim (eşya varmış gibi görünmesin) + küçük ad
+            ArtImage(ghost, Modifier.padding(start = size * 0.17f, end = size * 0.17f, top = size * 0.13f, bottom = size * 0.24f).fillMaxSize().alpha(0.5f))
+            if (hint != null) PT(hint, (size.value * 0.18f).sp, Color(0xC0FFFFFF), Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp), outline = true)
         } else if (hint != null) PT(hint, (size.value * 0.2f).sp, Color(0x55FFFFFF))
     }
 }
@@ -613,7 +612,7 @@ internal fun AmountDialog(a: AmountAsk, close: () -> Unit, ok: (Int) -> Unit) {
 
 @Composable
 private fun EqBox(eq: JSONObject, key: String, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val ghost = when (key) { "weapon" -> null; "necklace" -> "slot_neck"; else -> "slot_$key" }
+    val ghost = if (key == "necklace") "slot_neck" else "slot_$key"
     PxSlot(eq.optJSONObject(key), 52.dp, selected, hint = label, ghost = ghost,
         modifier = modifier.clickable(remember { MutableInteractionSource() }, null) { Audio.play("click", 0.6f, bus = Audio.Bus.Ui); onClick() })
 }

@@ -436,16 +436,14 @@ fun copy(ctx: Context, text: String) {
 fun PxDialog(title: String, close: () -> Unit, width: Dp = 480.dp, content: @Composable () -> Unit) {
     // pencere dışına dokunmak kapatmaz (yanlışlıkla kapanıyordu): yalnız X ya da geri tuşu
     Dim {
-        // perçinli metal çerçeveli pencere (köşeler esnemez)
-        // V10 kurukafa köşeli pencere çerçevesi (yoksa eski metal çerçeve)
-        Column(Modifier.width(width).windowIn().metalFrame(px = 0.9.dp, name = "frame_panel", corner = 32)
-            .clickable(remember { MutableInteractionSource() }, null) {}.padding(horizontal = 30.dp, vertical = 18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PT(title, 22.sp, Px.Orange, Modifier.weight(1f), fit = true)
-                CloseButton(36.dp) { close() }
+        // perçinli metal çerçeve: başlık, çerçevenin üstündeki plakanın içinde durur
+        Box(Modifier.width(width).windowIn().metalFrame(px = 0.9.dp, name = "frame_panel", corner = 52, top = 58, bottom = 28)
+            .clickable(remember { MutableInteractionSource() }, null) {}) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 56.dp).padding(top = 5.dp).height(24.dp), contentAlignment = Alignment.Center) {
+                PT(title, 17.sp, Px.Orange, fit = true, align = TextAlign.Center)
             }
-            Spacer(Modifier.height(8.dp))
-            content()
+            Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 22.dp)) { content() }
+            Box(Modifier.align(Alignment.TopEnd).padding(end = 5.dp, top = 9.dp)) { CloseButton(36.dp) { close() } }
         }
     }
 }
