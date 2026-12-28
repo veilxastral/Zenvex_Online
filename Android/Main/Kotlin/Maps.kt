@@ -665,7 +665,7 @@ internal fun WizardMapView(data: JSONObject, items: Map<String, Pair<String, Int
                             val rock = androidx.compose.ui.graphics.Path().apply {
                                 moveTo(c.x - half, c.y + half * 0.6f); lineTo(c.x + half, c.y + half * 0.6f)
                                 lineTo(c.x + half * 0.55f, c.y + half * 1.05f); lineTo(c.x + half * 0.1f, c.y + half * 1.35f)
-                                lineTo(c.x - half * 0.35f, c.y + half * 1.1f); lineTo(c.x - half * 0.7f, c.y + half * 0.95f); close()
+                                lineTo(c.x - half * 0.35f, c.y + half * 1.1f); lineTo(c.x - half * 0.7f, c.y + half * 0.95f); this.close()
                             }
                             drawPath(rock, Brush.verticalGradient(listOf(Color(0xFF5A4636), Color(0xFF241A14)), c.y + half * 0.6f, c.y + half * 1.35f))
                             val top = androidx.compose.ui.graphics.Path().apply {
