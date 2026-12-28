@@ -1516,7 +1516,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val edge = sw0 * (if (kind == 4) 0.03f else 0.12f)
             fun hides(x0: Float, y0: Float) = x0 > l + edge - ext && x0 < r - edge + ext && y0 > t + 20 - ext * 0.5f && y0 < y + ext * 0.3f
             if (py < y - 10 && hides(px, py) || lordNear && lordY < y - 10 && hides(lordX, lordY)) {
-                alphaPaint.alpha = if (veh) 48 else 72; paint = alphaPaint
+                alphaPaint.alpha = if (kind == 4) 120 else if (veh) 48 else 72; paint = alphaPaint
             }
         }
         if (nature.painted) {
