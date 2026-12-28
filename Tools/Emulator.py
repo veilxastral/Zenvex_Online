@@ -448,7 +448,7 @@ def play(apk, abi=""):
         o.yuru(i)
     o.an("04_play")
     sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(6)
-    sh("am", "start", "-n", ACT); o.bekle("dönüş", o.oyunda); o.an("05_return")
+    sh("am", "start", "-n", ACT); o.bekle("dönüş", o.oyunda, bas=(0.5, 0.56)); o.an("05_return")   # yavaş emülatörde ölmüş olabilir: yeniden doğar
     sh("am", "force-stop", PKT); time.sleep(3)
     o.ac(); o.bekle("yeniden açılış: ad sorulmaz, lobi gelir", o.lobide); o.an("06_reopen")
     o.gir(); o.an("07_play_again")

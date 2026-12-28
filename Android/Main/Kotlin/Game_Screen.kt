@@ -52,6 +52,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -293,7 +294,10 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
         GameSession.cmd("clan_boost", "dmg" to (b?.optInt("dmg") ?: 0), "xp" to (b?.optInt("xp") ?: 0), "speed" to (b?.optInt("speed") ?: 0))
     }
     Box(Modifier.fillMaxSize()) {
-        if ((overlay == Overlay.None || overlay == Overlay.Layout) && !view.building.value && !view.cinematic.value && view.opening.intValue == 0) Hud { overlay = it }
+        // açılış gecesi beklenirken bugünün göstergeleri bir an bile görünmez
+        var begun by remember { mutableStateOf(!openingDue) }
+        if (view.opening.intValue != 0) SideEffect { begun = true }
+        if ((overlay == Overlay.None || overlay == Overlay.Layout) && !view.building.value && !view.cinematic.value && view.opening.intValue == 0 && begun) Hud { overlay = it }
         if (view.opening.intValue in 1..8 && !view.cinematic.value && overlay == Overlay.None) PT("Açılışı Geç", 13.sp, Color(0xB3FFFFFF),
             Modifier.align(Alignment.TopEnd).clickable { GameSession.cmdNoSave("opening", "do" to "skip") }.padding(horizontal = 22.dp, vertical = 16.dp))
         // tam ekran pencerelerin arkası düz (oyun görünmez); ayarlardan şeffaf yapılabilir
