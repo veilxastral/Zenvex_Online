@@ -1291,7 +1291,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // karodan yakın ağaç/yapı olmadığı için hiçbir şey bulutun üstüne taşmaz)
         drawBorderClouds(c)
         // ilk açılış: gece başlayana dek ekran karanlıktır, kamp görünmez
-        if (!stage && hud[Native.OPENING] < 0f && !Mode.online) { bannerT = 0f; bannerQueue.clear(); c.restore(); fill.gradient = null; fill.color = 0xFF000000.toInt(); c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill); return }
+        if (!stage && hud[Native.OPENING] < 0f && !Mode.online) {
+            bannerT = 0f; bannerQueue.clear(); c.restore(); fill.gradient = null; fill.color = 0xFF000000.toInt(); c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill)
+            embers(c); return
+        }
         plates.clear()
         crowdPrev = crowdNow; crowdNow = 0; platesNow = 0
         nearNpc = -1; nearNpcD = Float.MAX_VALUE
@@ -1984,6 +1987,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             castShadow(c, sx, sy, w * 0.6f) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, p) }
             c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, pixelPaint)
         }
+        // çocuğun elinde küçük bir fener: gecenin içinde izlenir
+        if (size < 1f) lightSources += floatArrayOf(x, y - 34f, 230f, 2f, 0.62f)
         if (size < 1f || cinema.on) return true
         // büyücü: çevresinde yükselen mavi-mor kıvılcımlar
         if (ch == 11 && Settings.current.particles && Math.random() < 0.25)
@@ -4083,8 +4088,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val tx = hud[Native.GOAL_X]; val ty = hud[Native.GOAL_Y]
         val gx = tx - hud[Native.PX]; val gy = ty - hud[Native.PY]; val far = hypot(gx, gy)
         if (tx > 0f && far > 210f) for (i in 0..2) {
-            val at = 92f + i * 34f; val a = 0.25f + 0.7f * max(0f, sin(time * 5f - i * 0.9f))
-            chevron(c, wx(hud[Native.PX] + gx / far * at), wy(hud[Native.PY] + gy / far * at * 0.86f), atan2(gy, gx), 17f * scale, if (act == 2 || act == 4) 0xFFFF8A5A.toInt() else 0xFFFFD36A.toInt(), a)
+            val at = 96f + i * 44f; val a = 0.45f + 0.55f * max(0f, sin(time * 5f - i * 0.9f))
+            chevron(c, wx(hud[Native.PX] + gx / far * at), wy(hud[Native.PY] + gy / far * at * 0.86f), atan2(gy, gx), 32f * scale, if (act == 2 || act == 4) 0xFFFF8A5A.toInt() else 0xFFFFD36A.toInt(), a)
         }
         val b = btnAbility.r
         when {
@@ -4094,6 +4099,18 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             act == 5 && charge < 1f -> openHint(c, atkStick.homeX, atkStick.homeY, atkStick.r, "Basılı tut, dolunca bırak")
             act == 5 -> openHint(c, atkStick.homeX, atkStick.homeY, atkStick.r, "Şimdi bırak!")
             act == 7 && !moving -> openHint(c, moveStick.homeX, moveStick.homeY, moveStick.r, "Işığa doğru yürü")
+        }
+    }
+
+    /** Stüdyo kartındaki közler gece kurulana dek yükselmeyi sürdürür: arada boş, donmuş bir ekran kalmaz */
+    private fun embers(c: Painter) {
+        if (Settings.current.reduceMotion) return
+        for (i in 0 until 34) {
+            val seed = (i * 0.6180339f) % 1f; val life = 3.2f + seed * 2.4f
+            val k = ((time + 6f + i * 0.41f) % life) / life
+            val x = sw * ((i * 0.7548776f) % 1f) + sin(time * 1.4f + i) * 14f * density; val y = sh * (1.04f - k * (0.55f + seed * 0.4f))
+            fill.color = alphaC(0xFFFFB060.toInt(), 0.85f * (1f - k) * min(1f, k * 6f))
+            c.drawCircle(x, y, (1f + 1.1f * seed) * density, fill)
         }
     }
 

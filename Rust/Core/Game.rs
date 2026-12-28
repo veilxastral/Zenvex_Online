@@ -1692,7 +1692,7 @@ impl Game {
         if self.player.roll_t > 0.0 || self.player.hurt_t > 0.3 {
             return Err(String::new());
         }
-        let (dx, dy) = dir_vec(self.player.dir);
+        let (dx, dy) = self.opening_leap().unwrap_or(dir_vec(self.player.dir));
         let p = &mut self.player;
         p.roll_t = ROLL_TIME;
         p.slipped = false;

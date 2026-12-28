@@ -291,6 +291,12 @@ impl Game {
         self.play_scene("kapı", true);
     }
 
+    /// Alevin önünde yuvarlanan, yüzü nereye dönük olursa olsun alevin öbür yanına geçer
+    pub(crate) fn opening_leap(&self) -> Option<(f32, f32)> {
+        let gap = at(FIRE, 0.0).0 - self.player.x;
+        (self.opening.as_ref()?.act == 3 && (0.0..3.2 * TILE).contains(&gap)).then_some((1.0, 0.0))
+    }
+
     /// Yürünebilen şerit ve alevli ağaç
     fn opening_hold(&mut self, was: f32) {
         let Some(o) = &self.opening else { return };
@@ -470,6 +476,7 @@ mod tests {
                     let (x, y) = at(FIRE + 4.0, 18.0);
                     walk(&mut g, x, y, false);
                     if g.player.x > at(FIRE - 1.0, 0.0).0 && g.player.ability_cd <= 0.0 {
+                        g.player.dir = 0; // yüzü aşağı dönük basan da alevin öbür yanına geçer
                         let _ = g.start_roll();
                     }
                 }

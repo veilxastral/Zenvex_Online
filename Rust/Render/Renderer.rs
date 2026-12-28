@@ -234,7 +234,7 @@ void main() {
     ice += step(abs(u.r - 0.5), 0.012) * 0.26 + step(abs(texture2D(noise, p * 2.2).g - 0.5), 0.02) * 0.12;
     ice = mix(ice, m.rgb, m.a * 0.18);
     ice = mix(ice, vec3(0.88, 0.93, 0.98), smoothstep(0.52, 0.60, u.g * 0.75 + texture2D(noise, p * 3.1).r * 0.25) * 0.9);
-    ice += vec3(0.80, 0.86, 0.96) * ray * moon.w * 0.35;
+    ice += vec3(0.80, 0.86, 0.96) * ray * moon.w * 0.14;
     c = mix(c, ice, clock.y);
   }
   gl_FragColor = vec4(min(c, 1.0), 1.0) * vColor;
