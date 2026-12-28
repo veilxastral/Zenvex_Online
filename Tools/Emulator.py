@@ -293,13 +293,18 @@ class Oyun:
         for _ in range(8):
             if self.oyunda():
                 self.dok(0.81, 0.083); time.sleep(3); self.dok(0.502, 0.756)
-            # menünün yeri lobide posta kutusudur: lobi gelmeden bir daha dokunulmaz, açılmış pencere geri tuşuyla kapanır
-            for _ in range(4):
+            # menünün yeri lobide posta kutusudur: lobi gelmeden bir daha dokunulmaz
+            for _ in range(8):
                 time.sleep(3)
-                if self.lobide(): break
+                if self.lobide() or self.oyunda(): break
             if self.lobide(): break
             if not self.oyunda():
-                sh("input", "keyevent", "BACK"); time.sleep(3)
+                # açılmış pencere geri tuşuyla kapanır; lobide geri tuşu oyundan çıkarır, o zaman yeniden açılır
+                sh("uiautomator", "dump", "/sdcard/ui.xml", t=40)
+                if "Posta Kutusu" in sh("cat", "/sdcard/ui.xml") or "Mailbox" in sh("cat", "/sdcard/ui.xml"):
+                    sh("input", "keyevent", "BACK"); time.sleep(3)
+                elif PKT not in sh("dumpsys", "activity", "activities").split("ResumedActivity")[-1][:200]:
+                    sh("am", "start", "-n", ACT); time.sleep(8)
         self.bekle("lobi", self.lobide)
 
     def gir(self):
