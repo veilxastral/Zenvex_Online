@@ -2958,7 +2958,7 @@ pub mod areas {
         (596.0, 0.0, 300.0),   // Cephe Hattı
         // Kişisel Üs (çevre duvarı kenarın bir karo içinde kalsın)
         (world::HOME_X0 as f32 - 2.0, world::HOME_Y0 as f32 - 2.0, (world::HOME_X1 - world::HOME_X0) as f32 + 5.0),
-        (780.0, 400.0, 60.0),
+        (780.0, 400.0, 96.0), // Derin Kök: mağaralar birbirinin görüşüne girmez
         (660.0, 400.0, 72.0),
     ];
 
