@@ -584,7 +584,7 @@ private fun LayoutEditor(close: () -> Unit) {
                         for ((ux, uy) in listOf(0f to -1f, 1f to 0f, 0f to 1f, -1f to 0f)) {
                             val tip = Offset(c.x + ux * (far + w), c.y + uy * (far + w)); val back = Offset(c.x + ux * far, c.y + uy * far)
                             drawPath(androidx.compose.ui.graphics.Path().apply {
-                                moveTo(tip.x, tip.y); lineTo(back.x - uy * w, back.y + ux * w); lineTo(back.x + uy * w, back.y - ux * w); close()
+                                moveTo(tip.x, tip.y); lineTo(back.x - uy * w, back.y + ux * w); lineTo(back.x + uy * w, back.y - ux * w); this.close()   // yalnız close() ekranı kapatırdı
                             }, Color(0xFFFFE9A8))
                         }
                     }
