@@ -2001,6 +2001,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             w = sp.w * sp.k * scale; top = sy - w * 0.95f
             atlas.draw(c, sp, sx, sy + 26f * scale, scale, pixelPaint)
             gateLight(c, x, y, sx, sy, w, 1f)
+        } else if (size < 1f) {
+            val fr = Figures.hero("child", "kael", "", if (walking) 1 else 0, t * 1.4f, dir * 45f, painter = c) ?: return false
+            val k = 62.5f * scale / fr.density * size * 1.12f
+            w = fr.width * k; top = sy - fr.top * k * 0.88f
+            castShadow(c, sx, sy, w * 0.7f, rim = true) { p -> fr.small(c, sx, sy, k, p, p) }
+            fr.small(c, sx, sy, k, childPaint, bmpPaint)
         } else if (marco != null) {
             val (msp, fl) = marco
             val k = msp.k * scale
@@ -2034,7 +2040,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 }
             }
             castShadow(c, sx, sy, w * 0.6f, rim = hud[Native.OPENING] > 0f) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, p) }
-            c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, if (size < 1f) childPaint else pixelPaint)
+            c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, pixelPaint)
         }
         // çocuğun elinde küçük bir fener: gecenin içinde izlenir
         if (size < 1f) lightSources += floatArrayOf(x, y - 34f, 270f, 2f, 0.85f)
@@ -2060,8 +2066,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     // ------------------------------------------------------------------ V8 devlet üsleri
-    /** kırmızı paltolu küçük kız: yangının külünde, taş yolda uzaktan seçilir */
-    private val childPaint = Ink(smooth = false).apply { skin = floatArrayOf(1.55f, 0.52f, 0.46f, 0f, 0.05f, 0f, 0.01f) }
+    /** kırmızı kukuletalı küçük kız: yangının külünde, taş yolda uzaktan seçilir */
+    private val childPaint = Ink(smooth = false).apply { skin = floatArrayOf(2.3f, 0.60f, 0.52f, 0.45f, 0.07f, 0.005f, 0.005f) }
     private val friendPaint = Ink(smooth = false).apply { skin = floatArrayOf(0.78f, 0.86f, 1f, 0f, 0.03f, 0.08f, 0.16f) }
     private val deadPaint = Ink(smooth = false)
     @Volatile private var baseNear: JSONObject? = null

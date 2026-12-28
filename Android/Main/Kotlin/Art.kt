@@ -107,6 +107,20 @@ object Figures {
             if (wingsFront) spread(c, ink)
             c.restore()
         }
+        /** Küçük çocuk: gövde kısa, kukuletalı baş büyük; pelerin [cloak], çizmeler [boots] boyasıyla */
+        fun small(c: Painter, x: Float, y: Float, k: Float, cloak: Ink, boots: Ink) {
+            val b = body ?: return
+            val t = sheets?.get(b.sheet, c) ?: return
+            val r = b.src; val neck = (r.height() * 0.175f).roundToInt(); val hem = (r.height() * 0.70f).roundToInt()
+            fun part(from: Int, to: Int, top: Float, foot: Float, wide: Float, ink: Ink) =
+                c.draw(t, r.left.toFloat(), (r.top + from).toFloat(), r.right.toFloat(), (r.top + to).toFloat(), -b.ax * wide, top, (r.width() - b.ax) * wide, foot, ink)
+            fun at(row: Int) = (row - b.ay) * 0.76f
+            c.save(); c.translate(x, y); c.scale(if (flip) -k else k, k)
+            part(hem, r.height(), at(hem), at(r.height()), 1f, boots)
+            part(neck, hem, at(neck), at(hem), 1f, cloak)
+            part(0, neck, at(neck) + 1f - neck * 1.42f, at(neck) + 1f, 1.42f, cloak)
+            c.restore()
+        }
         private fun spread(c: Painter, ink: Ink) {
             val w = wings ?: return
             c.save(); c.translate(wingX, wingY); c.scale(density / DENSITY, density / DENSITY); put(c, w, ink); c.restore()
