@@ -885,7 +885,7 @@ def forest(apk, son=False):
             for i in range(3):
                 sh("input", "swipe", *(str(int(v)) for v in (x0, y0, x0 - o.W * 0.11, y0, 1300))); o.an(f"köprü_geçiş_{i}")
     if son:
-        o.dok(0.915, 0.19); time.sleep(4); o.an("harita")
+        time.sleep(25); o.dok(0.915, 0.19); time.sleep(5); o.an("harita")
     o.gunluk_bak()
 
 
