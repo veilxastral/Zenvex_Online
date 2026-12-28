@@ -3846,8 +3846,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private fun drawRadar(c: Painter, cx: Float, cy: Float, r: Float) {
         val d = density
         radarCx = cx; radarCy = cy; radarR = r
-        val range = 1500f
         val rm = RegionMap.snap?.takeIf { it.area == groundArea }
+        // küçük yerde (üs) görüş de küçülür, dışarısı hiç görünmez
+        val range = if (rm == null) 1500f else min(1500f, min(rm.bmp.width, rm.bmp.height) * rm.step / 2)
         // görüş bölgenin dışına taşmaz: kenara yaklaşınca harita durur, oyuncunun oku kenara doğru ilerler
         val meX = hud[Native.PX]; val meY = hud[Native.PY]
         val home = if (rm == null) areas.getOrNull(groundArea)?.rects else null
