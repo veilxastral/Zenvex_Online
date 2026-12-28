@@ -860,6 +860,7 @@ impl World {
 
     pub(crate) fn push(&mut self, name: &str, kind: Kind, x: f32, y: f32, shape: Shape, hp: f32, phase: f32) {
         let (name, shape) = v10_variant(name, x, y, shape);
+        debug_assert!(STATIC_NAMES.contains(&name), "çizimi olmayan nesne: {name}");
         // V21: yerde kırılan sandık yok (sandıklar yalnız kişisel üstedeki depo sandıkları): eski ganimet sandıkları ve
         // süs sandıkları çimene döner (dizinler değişmesin diye aynı sırada kalır)
         let (name, kind, shape, hp) = if kind == Kind::Crate || name.starts_with("chest_") { ("grass2", Kind::Deco, shape, 0.0) } else { (name, kind, shape, hp) };
@@ -2045,7 +2046,7 @@ impl World {
         let busy_base = |x: f32, y: f32| base_defs().iter().any(|b| (x / t - b.tx).abs() < BASE_HALF + 4.0 && (y / t - b.ty).abs() < BASE_HALF + 4.5);
         for (ai, a) in AREAS.iter().enumerate() {
             let id = a.id;
-            if ai == areas::PAST || ai == areas::FOREST {
+            if matches!(ai, areas::PAST | areas::DEEP | areas::FOREST) {
                 continue;
             }
             let (hx, hy) = areas::hub(ai);
