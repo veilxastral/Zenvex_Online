@@ -306,6 +306,11 @@ impl Game {
     fn opening_hold(&mut self, was: f32) {
         let Some(o) = &self.opening else { return };
         if o.act >= 7 {
+            // kök yolu portala doğru daralır: nereden yürürse yürüsün kapının önüne varır
+            let (gate, y) = root(ROOT_GATE);
+            let left = ((gate - self.player.x) / (gate - root(ROOT_FROM).0)).clamp(0.0, 1.0);
+            let half = TILE * (0.3 + 5.0 * left);
+            self.player.y = self.player.y.clamp(y - half, y + half);
             return;
         }
         let (x0, y0) = at(LANE.0, LANE.1);

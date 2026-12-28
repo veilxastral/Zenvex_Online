@@ -180,6 +180,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     init {
         holder.addCallback(this)
         isFocusable = true
+        // klavye ya da oyun kolu bağlıyken sistem bütün sahnenin üstüne gri bir seçim boyası sürmesin
+        if (android.os.Build.VERSION.SDK_INT >= 26) defaultFocusHighlightEnabled = false
         val w = GameSession.world()
         FishArt.load(w)
         val n = w.getJSONArray("names")

@@ -113,7 +113,7 @@ pub fn own_sky(utc: f64, area: usize, morning: f64) -> Sky {
     if morning <= 0.0 || !(0.0..DAY).contains(&since) {
         return sky(utc, area);
     }
-    let shift = (DAWN * 0.4 - morning.rem_euclid(DAY) + DAY * 0.5).rem_euclid(DAY) - DAY * 0.5;
+    let shift = (DAWN * 0.7 - morning.rem_euclid(DAY) + DAY * 0.5).rem_euclid(DAY) - DAY * 0.5;
     weathered(utc + shift * (1.0 - smooth(since / DAY)), area, smooth((since - 420.0) / 60.0) as f32)
 }
 
