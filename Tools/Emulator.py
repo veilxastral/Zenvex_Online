@@ -867,7 +867,7 @@ def forest(apk, son=False):
               "telsiz": (242, 214), "barınak": (238, 289), "çiftlik": (228, 317), "çayır": (209, 294), "kenar": (109, 300)}
     for ad, (x, y) in list(yerler.items())[slice(10, None) if son else slice(10)]:
         k["last_pos"] = [x * 64, y * 64]
-        o.kayitla_ac(k); time.sleep(9); o.bekle(ad, o.oyunda, bas=(0.5, 0.45)); o.an(ad)
+        o.kayitla_ac(k); time.sleep(9); o.bekle(ad, o.oyunda, bas=(0.5, 0.45)); time.sleep(7); o.an(ad)
         if ad in ("nehir", "hastane", "iskele"):
             kur(1, "gece"); o.an(f"{ad}_gece"); kur(2, "akşam"); o.an(f"{ad}_güz"); kur(3, "öğle", "kar"); o.an(f"{ad}_kış"); kur(1, "öğle")
         if ad == "köprü_batı":

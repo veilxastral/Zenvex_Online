@@ -350,8 +350,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** Parçayı kuyruğa ekler (önde: görünen, arkada: önceden yükleme); zaten varsa ya da sıradaysa bir şey yapmaz */
     private fun requestChunk(key: Long, urgent: Boolean) {
         synchronized(chunks) {
-            if (chunks.containsKey(key) || freshChunks.containsKey(key) || key in groundPending) return
-            groundPending += key
+            if (chunks.containsKey(key) || freshChunks.containsKey(key)) return
+            // önceden istenmiş ama artık görünen parça öne geçer
+            if (!groundPending.add(key) && (!urgent || !groundQ.remove(key))) return
         }
         if (urgent) groundQ.addFirst(key) else groundQ.addLast(key)
         // sıra uzarsa en eski önceden yükleme istekleri düşer (görüş çoktan değişmiştir)
@@ -1333,6 +1334,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (!stage && !cinema.on) { drawPlates(c); drawFloaters(c) }
         c.restore()
         if (stage) return
+        if (veil > 0f) { fill.gradient = null; fill.color = alphaC(0xFF0A0908.toInt(), veil * veil * (3f - 2f * veil)); c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill) }
         cinema.draw(c, sw.toFloat(), sh.toFloat(), density, fontBold, fontDisplay) { s, x, y, size, color, big -> drawText(c, s, x, y, size, color, false, if (big) fontDisplay else fontBold, tr = false) }
         if (cinema.on) return
         if (hud[Native.OPENING] > 0f) { drawOpening(c); return }
@@ -1375,6 +1377,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
+    /** varış karartması: oyuna girerken ve ışınlanınca, görünen zemin çizilene dek dünya örtülür (parça parça belirmez) */
+    private var arriving = false
+    private var arriveT = 0f
+    private var veil = 0f
+
     /** zemin dokuları yüklü bölge (değişince bölgenin kendi dokuları yüklenir, parçalar yeniden çizilir) */
     private var groundArea = -2
 
@@ -1412,6 +1419,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // ilk kare / bölge değişimi (ışınlanma, yükleme ekranı arkası): görünenler eşzamanlı, sonra hep arka planda
         val sync = synchronized(chunks) { chunks.isEmpty() }
         if (!sync) startGroundWorker()
+        if (!stage && hypot(camX - lastCamCX, camY - lastCamCY) > 640f) { arriving = true; arriveT = 0f }
+        var missing = false
         for (cy in y0..y1) for (cx in x0..x1) {
             val key = chunkKey(cx, cy)
             var b = synchronized(chunks) { chunks[key] ?: freshChunks.remove(key)?.let { placeChunk(c, key, it) } }
@@ -1425,7 +1434,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                         groundFill = chunkPx[CH * CH / 2 + CH / 2] or 0xFF000000.toInt()
                         groundReady = true
                     } else groundReady = false
-                } else requestChunk(key, true)
+                } else { requestChunk(key, true); missing = true }
             }
             val l = wx(cx * CH.toFloat()); val t = wy(cy * CH.toFloat())
             rect.set(l, t, l + CH * scale + 1, t + CH * scale + 1)
@@ -1437,6 +1446,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 else { fill.color = groundFill; c.drawRect(rect, fill) }
             }
         }
+        arriveT += frameDt
+        if (!missing || stage || arriveT > 6f) arriving = false
+        veil = if (arriving) 1f else max(0f, veil - frameDt / 0.45f)
         if (sync) return
         // önceden yükleme: görüşün bir parça çevresi + gidiş yönünde iki parça ileri
         val vx = camX - lastCamCX; val vy = camY - lastCamCY
@@ -3816,7 +3828,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val rm = RegionMap.snap?.takeIf { it.area == groundArea }
         // görüş bölgenin dışına taşmaz: kenara yaklaşınca harita durur, oyuncunun oku kenara doğru ilerler
         val meX = hud[Native.PX]; val meY = hud[Native.PY]
-        val px = if (rm != null) rm.keepX(meX, range) else meX; val py = if (rm != null) rm.keepY(meY, range) else meY
+        val home = if (rm == null) areas.getOrNull(groundArea)?.rects else null
+        val px = rm?.keepX(meX, range) ?: home?.let { RegionMap.keep(meX, it.minOf { v -> v[0] }, it.maxOf { v -> v[2] }, range) } ?: meX
+        val py = rm?.keepY(meY, range) ?: home?.let { RegionMap.keep(meY, it.minOf { v -> v[1] }, it.maxOf { v -> v[3] }, range) } ?: meY
         val bmp = com.zenvex.online.ui.WorldMapImage.bitmap()
         // bölge dışı bulut denizi: oyundaki sınırla aynı doku, aynı yavaşlıkta süzülür
         val deep = hud[Native.DEEP] > 0f
@@ -4528,10 +4542,12 @@ object RegionMap {
         fun u(x: Float) = (x - x0) / step
         fun v(y: Float) = (y - y0) / step
         /** [range] kadar gören bir pencerenin ortası, resmin dışını göstermeyecek yere çekilir */
-        fun keepX(x: Float, range: Float) = keep(x, x0, bmp.width * step, range)
-        fun keepY(y: Float, range: Float) = keep(y, y0, bmp.height * step, range)
-        private fun keep(v: Float, from: Float, size: Float, range: Float) = if (size <= range * 2) from + size / 2 else v.coerceIn(from + range, from + size - range)
+        fun keepX(x: Float, range: Float) = keep(x, x0, x0 + bmp.width * step, range)
+        fun keepY(y: Float, range: Float) = keep(y, y0, y0 + bmp.height * step, range)
     }
+
+    /** görüşün ortası, dışarısı görünmeyecek kadar içeride tutulur */
+    fun keep(v: Float, low: Float, high: Float, range: Float) = if (high - low <= range * 2) (low + high) / 2 else v.coerceIn(low + range, high - range)
 
     @Volatile var snap: Snap? = null
         private set
