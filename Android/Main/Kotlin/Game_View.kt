@@ -1281,6 +1281,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         if (abs(kickX) + abs(kickY) > 0.1f) c.translate(-kickX * density, -kickY * density)
         drawGround(c)
+        // varışta dünya örtülü: çizilmez ki zemin bütün gücüyle hazırlansın
+        if (arriving) { c.restore(); fill.gradient = null; fill.color = 0xFF0A0908.toInt(); c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill); if (cinema.on) captions(c); return }
         drawTracks(c, dt)
         drawPools(c, dt)
         drawChests(c)
@@ -1335,7 +1337,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         c.restore()
         if (stage) return
         if (veil > 0f) { fill.gradient = null; fill.color = alphaC(0xFF0A0908.toInt(), veil * veil * (3f - 2f * veil)); c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill) }
-        cinema.draw(c, sw.toFloat(), sh.toFloat(), density, fontBold, fontDisplay) { s, x, y, size, color, big -> drawText(c, s, x, y, size, color, false, if (big) fontDisplay else fontBold, tr = false) }
+        captions(c)
         if (cinema.on) return
         if (hud[Native.OPENING] > 0f) { drawOpening(c); return }
         drawHud(c)
@@ -1377,9 +1379,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
+    /** sahnenin bantları ve yazıları */
+    private fun captions(c: Painter) = cinema.draw(c, sw.toFloat(), sh.toFloat(), density, fontBold, fontDisplay) { s, x, y, size, color, big -> drawText(c, s, x, y, size, color, false, if (big) fontDisplay else fontBold, tr = false) }
+
     /** varış karartması: oyuna girerken ve ışınlanınca, görünen zemin çizilene dek dünya örtülür (parça parça belirmez) */
     private var arriving = false
-    private var arriveT = 0f
+    private var arrivedAt = 0L
     private var veil = 0f
 
     /** zemin dokuları yüklü bölge (değişince bölgenin kendi dokuları yüklenir, parçalar yeniden çizilir) */
@@ -1419,7 +1424,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // ilk kare / bölge değişimi (ışınlanma, yükleme ekranı arkası): görünenler eşzamanlı, sonra hep arka planda
         val sync = synchronized(chunks) { chunks.isEmpty() }
         if (!sync) startGroundWorker()
-        if (!stage && hypot(camX - lastCamCX, camY - lastCamCY) > 640f) { arriving = true; arriveT = 0f }
+        if (!stage && hypot(camX - lastCamCX, camY - lastCamCY) > 640f) { arriving = true; arrivedAt = android.os.SystemClock.uptimeMillis() }
         var missing = false
         for (cy in y0..y1) for (cx in x0..x1) {
             val key = chunkKey(cx, cy)
@@ -1446,8 +1451,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 else { fill.color = groundFill; c.drawRect(rect, fill) }
             }
         }
-        arriveT += frameDt
-        if (!missing || stage || arriveT > 6f) arriving = false
+        if (!missing || stage || android.os.SystemClock.uptimeMillis() - arrivedAt > 5000L) arriving = false
         veil = if (arriving) 1f else max(0f, veil - frameDt / 0.45f)
         if (sync) return
         // önceden yükleme: görüşün bir parça çevresi + gidiş yönünde iki parça ileri

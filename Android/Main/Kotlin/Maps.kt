@@ -347,7 +347,7 @@ internal fun WorldMapView(
             } else if (img != null) {
                 val k = mapPx / img.width * z
                 drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(ox.toInt(), oy.toInt()),
-                    IntSize((img.width * k).toInt(), (img.height * k).toInt()), filterQuality = FilterQuality.None)
+                    IntSize((img.width * k).toInt(), (img.height * k).toInt()), filterQuality = FilterQuality.Low) // ayrıntılısı hazırlanırken yumuşak taslak
             }
             if (fog != null && cloudSea != null) drawClouds(fog, ox, oy, mapPx * z, cloudSea, sky)
             // işaretler

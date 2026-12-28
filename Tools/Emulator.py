@@ -567,7 +567,7 @@ class Gezgin:
 
     def dugmeler(self):
         for _ in range(3):
-            sh("uiautomator", "dump", "/sdcard/ui.xml", t=40)
+            sh("rm", "-f", "/sdcard/ui.xml"); sh("uiautomator", "dump", "/sdcard/ui.xml", t=40)
             x = sh("cat", "/sdcard/ui.xml")
             if "<node" in x:
                 break
@@ -586,8 +586,8 @@ class Gezgin:
         return L
 
     def bas(self, ad):
-        """adında [ad] geçen ilk düğmeye dokunur"""
-        d = next((d for d in self.dugmeler() if ad in d[0]), None)
+        """adında [ad] geçen düğmeye dokunur (pencerenin kendisi de sayılır: en kısa adlı olan düğmedir)"""
+        d = min((d for d in self.dugmeler() if ad in d[0]), key=lambda d: len(d[0]), default=None)
         if d:
             sh("input", "tap", str(d[1]), str(d[2])); time.sleep(2)
         return bool(d)
