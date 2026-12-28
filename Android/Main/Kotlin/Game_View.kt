@@ -1452,7 +1452,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 else { fill.color = groundFill; c.drawRect(rect, fill) }
             }
         }
-        if (!missing || stage || android.os.SystemClock.uptimeMillis() - arrivedAt > 2500L) arriving = false
+        if (!missing || stage || android.os.SystemClock.uptimeMillis() - arrivedAt > 4000L) arriving = false
         veil = if (arriving) 1f else max(0f, veil - frameDt / 0.45f)
         if (sync) return
         // önceden yükleme: görüşün bir parça çevresi + gidiş yönünde iki parça ileri

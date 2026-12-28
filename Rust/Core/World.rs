@@ -2717,131 +2717,165 @@ pub mod terrain {
         let wet = World::near_water(x0, y0, x0 + w as f32 * step, y0 + h as f32 * step);
         // liman ve çölün kendi zemini mevsime boyanmaz
         let plain = !world.look.any() || matches!(tex.area, Some(crate::areas::HARBOR | crate::areas::DESERT));
-        for py in 0..h {
-            let wy = y0 + py as f32 * step;
-            for px in 0..w {
-                let wx = x0 + px as f32 * step;
-                let idx = py * w + px;
-                if wx < 0.0 || wy < 0.0 || wx >= MAP_PX || wy >= MAP_PX {
-                    out[idx] = 0xFF1E3A22;
-                    continue;
-                }
-                let nx = warp_noise(seed, wx / 90.0, wy / 90.0) * 2.0 - 1.0;
-                let ny = warp_noise(seed ^ 0x99, wx / 90.0, wy / 90.0) * 2.0 - 1.0;
-                // V19: karo malzemeleri karo merkezlerinden yumuşak (smoothstep) ağırlıkla karışır: kare basamaklar yerine
-                // yuvarlak, organik lekeler; iki büyük ölçekli bükme (90 ve 230 px) kenarı dalgalandırır, ince bükme kırar
-                let bx = warp_noise(seed ^ 0x3C1, wx / 230.0, wy / 230.0) * 2.0 - 1.0;
-                let by = warp_noise(seed ^ 0x7E2, wx / 230.0, wy / 230.0) * 2.0 - 1.0;
-                let (sx, sy) = (wx + nx * warp + bx * 38.0, wy + ny * warp + by * 38.0);
-                let (fx, fy) = (sx / TILE - 0.5, sy / TILE - 0.5);
-                let (ix, iy) = (fx.floor(), fy.floor());
-                let sm = |t: f32| t * t * (3.0 - 2.0 * t);
-                let (ux, uy) = (sm(fx - ix), sm(fy - iy));
-                let corners = [
-                    (mat_at((ix + 0.5) * TILE, (iy + 0.5) * TILE), (1.0 - ux) * (1.0 - uy)),
-                    (mat_at((ix + 1.5) * TILE, (iy + 0.5) * TILE), ux * (1.0 - uy)),
-                    (mat_at((ix + 0.5) * TILE, (iy + 1.5) * TILE), (1.0 - ux) * uy),
-                    (mat_at((ix + 1.5) * TILE, (iy + 1.5) * TILE), ux * uy),
-                ];
-                let mut acc: [(u8, f32); 4] = [(255, 0.0); 4];
-                for (mm, w) in corners {
-                    if let Some(e) = acc.iter_mut().find(|e| e.0 == mm || e.0 == 255) {
-                        e.0 = mm;
-                        e.1 += w;
+        // yavaş değişen gürültüler (bükülme ve ton dalgası) sekiz pikselde bir hesaplanır, arası doğrusal doldurulur:
+        // zemin daha az işle, daha çabuk çizilir
+        let l = ((8.0 / step) as usize).max(1);
+        let gw = w / l + 2;
+        let slow: Vec<[f32; 5]> = (0..(h / l + 2) * gw)
+            .map(|i| {
+                let (wx, wy) = (x0 + ((i % gw) * l) as f32 * step, y0 + ((i / gw) * l) as f32 * step);
+                [
+                    warp_noise(seed, wx / 90.0, wy / 90.0) * 2.0 - 1.0,
+                    warp_noise(seed ^ 0x99, wx / 90.0, wy / 90.0) * 2.0 - 1.0,
+                    warp_noise(seed ^ 0x3C1, wx / 230.0, wy / 230.0) * 2.0 - 1.0,
+                    warp_noise(seed ^ 0x7E2, wx / 230.0, wy / 230.0) * 2.0 - 1.0,
+                    value_noise(seed ^ 0x123, wx / 700.0, wy / 700.0) * 0.6 + value_noise(seed ^ 0x321, wx / 260.0, wy / 260.0) * 0.4,
+                ]
+            })
+            .collect();
+        let band = |top: usize, out: &mut [u32]| {
+            for row in 0..out.len() / w {
+                let py = top + row;
+                let wy = y0 + py as f32 * step;
+                let (gy, ky) = (py / l * gw, (py % l) as f32 / l as f32);
+                for px in 0..w {
+                    let wx = x0 + px as f32 * step;
+                    let idx = row * w + px;
+                    if wx < 0.0 || wy < 0.0 || wx >= MAP_PX || wy >= MAP_PX {
+                        out[idx] = 0xFF1E3A22;
+                        continue;
                     }
-                }
-                acc.sort_by(|a, b| b.1.total_cmp(&a.1));
-                let (mut m, mut m2) = (acc[0].0, if acc[1].0 == 255 { acc[0].0 } else { acc[1].0 });
-                // kenar bandı: en güçlü iki malzemenin farkı küçükse ikisi harmanlanır (genişlik ~ 10 px)
-                let edge = acc[0].1 - acc[1].1;
-                // V13: bulunulan bölgenin dışı (sınırın ötesi) bölgenin boşluk dokusu
-                if let Some(a) = tex.area {
-                    if crate::areas::area_exact(wx + nx * warp * 1.4, wy + ny * warp * 1.4) != Some(a) {
-                        m = ground::R_VOID;
-                        m2 = ground::R_VOID;
+                    let (g, kx) = (gy + px / l, (px % l) as f32 / l as f32);
+                    let [nx, ny, bx, by, big]: [f32; 5] = std::array::from_fn(|i| {
+                        let (a, b) = (slow[g][i] + (slow[g + 1][i] - slow[g][i]) * kx, slow[g + gw][i] + (slow[g + gw + 1][i] - slow[g + gw][i]) * kx);
+                        a + (b - a) * ky
+                    });
+                    // V19: karo malzemeleri karo merkezlerinden yumuşak (smoothstep) ağırlıkla karışır: kare basamaklar yerine
+                    // yuvarlak, organik lekeler; iki büyük ölçekli bükme (90 ve 230 px) kenarı dalgalandırır, ince bükme kırar
+                    let (sx, sy) = (wx + nx * warp + bx * 38.0, wy + ny * warp + by * 38.0);
+                    let (fx, fy) = (sx / TILE - 0.5, sy / TILE - 0.5);
+                    let (ix, iy) = (fx.floor(), fy.floor());
+                    let sm = |t: f32| t * t * (3.0 - 2.0 * t);
+                    let (ux, uy) = (sm(fx - ix), sm(fy - iy));
+                    let corners = [
+                        (mat_at((ix + 0.5) * TILE, (iy + 0.5) * TILE), (1.0 - ux) * (1.0 - uy)),
+                        (mat_at((ix + 1.5) * TILE, (iy + 0.5) * TILE), ux * (1.0 - uy)),
+                        (mat_at((ix + 0.5) * TILE, (iy + 1.5) * TILE), (1.0 - ux) * uy),
+                        (mat_at((ix + 1.5) * TILE, (iy + 1.5) * TILE), ux * uy),
+                    ];
+                    let mut acc: [(u8, f32); 4] = [(255, 0.0); 4];
+                    for (mm, w) in corners {
+                        if let Some(e) = acc.iter_mut().find(|e| e.0 == mm || e.0 == 255) {
+                            e.0 = mm;
+                            e.1 += w;
+                        }
                     }
-                }
-                let sample = |mm: u8| -> u32 {
-                    if !tex.ready() {
-                        return 0xFF4F8A3A;
+                    acc.sort_by(|a, b| b.1.total_cmp(&a.1));
+                    let (mut m, mut m2) = (acc[0].0, if acc[1].0 == 255 { acc[0].0 } else { acc[1].0 });
+                    // kenar bandı: en güçlü iki malzemenin farkı küçükse ikisi harmanlanır (genişlik ~ 10 px)
+                    let edge = acc[0].1 - acc[1].1;
+                    // V13: bulunulan bölgenin dışı (sınırın ötesi) bölgenin boşluk dokusu
+                    if let Some(a) = tex.area {
+                        if crate::areas::area_exact(wx + nx * warp * 1.4, wy + ny * warp * 1.4) != Some(a) {
+                            m = ground::R_VOID;
+                            m2 = ground::R_VOID;
+                        }
                     }
-                    let mm = if (mm as usize) < tex.tex.len() && !tex.tex[mm as usize].is_empty() { mm } else { fallback(mm) };
-                    if coarse {
-                        return match mips.get(mm as usize) {
-                            Some(m) if !m.is_empty() => {
-                                let u = ((wx / f as f32) as usize) % ms;
-                                let v = ((wy / f as f32) as usize) % ms;
-                                m[v * ms + u]
-                            }
-                            _ => means.get(mm as usize).copied().unwrap_or(0xFF4F8A3A),
-                        };
+                    let sample = |mm: u8| -> u32 {
+                        if !tex.ready() {
+                            return 0xFF4F8A3A;
+                        }
+                        let mm = if (mm as usize) < tex.tex.len() && !tex.tex[mm as usize].is_empty() { mm } else { fallback(mm) };
+                        if coarse {
+                            return match mips.get(mm as usize) {
+                                Some(m) if !m.is_empty() => {
+                                    let u = ((wx / f as f32) as usize) % ms;
+                                    let v = ((wy / f as f32) as usize) % ms;
+                                    m[v * ms + u]
+                                }
+                                _ => means.get(mm as usize).copied().unwrap_or(0xFF4F8A3A),
+                            };
+                        }
+                        let t = &tex.tex[mm as usize];
+                        let u = (wx as usize) % ts;
+                        let v = (wy as usize) % ts;
+                        t[v * ts + u]
+                    };
+                    let mut c = sample(m);
+                    if m2 != m && !coarse {
+                        // tam ölçekte kenar çizgi gibi durmaz: 3 piksellik tutamlar iki yana dağılarak seyrelir
+                        let (a, b, wa) = if m < m2 { (m, m2, acc[0].1) } else { (m2, m, acc[1].1) };
+                        let r = 2.0 * wa / (acc[0].1 + acc[1].1).max(1e-3) - 1.0;
+                        let fade = ((1.0 - r.abs()) / 0.35).min(1.0);
+                        let built = |v: u8| matches!(v, ground::ASPHALT | ground::SIDEWALK | ground::CONCRETE);
+                        let reach = if built(a) || built(b) { 1.1 } else { 2.6 };
+                        let (qx, qy) = ((wx / 3.0).floor() * 3.0, (wy / 3.0).floor() * 3.0);
+                        let n = value_noise(seed ^ 0x7A1, qx / 34.0, qy / 34.0) * 0.38
+                            + value_noise(seed ^ 0x7A2, qx / 13.0, qy / 13.0) * 0.34
+                            + value_noise(seed ^ 0x7A3, qx / 5.0, qy / 5.0) * 0.28
+                            - 0.5;
+                        let s = r + fade * reach * n;
+                        let k = (0.5 + s / 0.12).clamp(0.0, 1.0);
+                        let (over, under) = (sample(a), sample(b));
+                        let dark = (1.0 - (s + 0.14).abs() / 0.14).max(0.0) * (1.0 - k);
+                        c = shade(mix(under, over, k), 1.0 - 0.2 * dark);
+                        m = if k > 0.5 { a } else { b };
+                    } else if m2 != m && edge < 0.16 {
+                        // yumuşak geçiş + kenarda hafif gölge (çim üstte, toprak altta hissi)
+                        let k = 1.0 - edge / 0.16;
+                        c = mix(c, sample(m2), 0.5 * k);
+                        c = shade(c, 1.0 - 0.1 * k);
                     }
-                    let t = &tex.tex[mm as usize];
-                    let u = (wx as usize) % ts;
-                    let v = (wy as usize) % ts;
-                    t[v * ts + u]
-                };
-                let mut c = sample(m);
-                if m2 != m && !coarse {
-                    // tam ölçekte kenar çizgi gibi durmaz: 3 piksellik tutamlar iki yana dağılarak seyrelir
-                    let (a, b, wa) = if m < m2 { (m, m2, acc[0].1) } else { (m2, m, acc[1].1) };
-                    let r = 2.0 * wa / (acc[0].1 + acc[1].1).max(1e-3) - 1.0;
-                    let fade = ((1.0 - r.abs()) / 0.35).min(1.0);
-                    let built = |v: u8| matches!(v, ground::ASPHALT | ground::SIDEWALK | ground::CONCRETE);
-                    let reach = if built(a) || built(b) { 1.1 } else { 2.6 };
-                    let (qx, qy) = ((wx / 3.0).floor() * 3.0, (wy / 3.0).floor() * 3.0);
-                    let n = value_noise(seed ^ 0x7A1, qx / 34.0, qy / 34.0) * 0.38
-                        + value_noise(seed ^ 0x7A2, qx / 13.0, qy / 13.0) * 0.34
-                        + value_noise(seed ^ 0x7A3, qx / 5.0, qy / 5.0) * 0.28
-                        - 0.5;
-                    let s = r + fade * reach * n;
-                    let k = (0.5 + s / 0.12).clamp(0.0, 1.0);
-                    let (over, under) = (sample(a), sample(b));
-                    let dark = (1.0 - (s + 0.14).abs() / 0.14).max(0.0) * (1.0 - k);
-                    c = shade(mix(under, over, k), 1.0 - 0.2 * dark);
-                    m = if k > 0.5 { a } else { b };
-                } else if m2 != m && edge < 0.16 {
-                    // yumuşak geçiş + kenarda hafif gölge (çim üstte, toprak altta hissi)
-                    let k = 1.0 - edge / 0.16;
-                    c = mix(c, sample(m2), 0.5 * k);
-                    c = shade(c, 1.0 - 0.1 * k);
-                }
-                // büyük ölçekli ton dalgası
-                let big = value_noise(seed ^ 0x123, wx / 700.0, wy / 700.0) * 0.6
-                    + value_noise(seed ^ 0x321, wx / 260.0, wy / 260.0) * 0.4;
-                let k = 0.9 + big * 0.18;
-                c = shade(c, k);
-                // bölge tonu (kenarları zeminle aynı bükülmeyle organik)
-                let z = world.zone(wx + nx * warp * 1.6, wy + ny * warp * 1.6);
-                if !ground::own_color(m) && !matches!(z, Zone::Camp | Zone::Forest | Zone::DeepForest | Zone::Swamp | Zone::Wall | Zone::SafeCity | Zone::Suburb | Zone::Downtown | Zone::Industrial | Zone::BossArena | Zone::Home) {
-                    c = zone_tint(z, c);
-                }
-                // yol şeritleri (yalnız tam ölçekte)
-                if m == ground::ASPHALT && !coarse {
-                    let tx = (wx / TILE) as usize;
-                    let ty = (wy / TILE) as usize;
-                    let (cx, cy) = World::is_road_center(tx, ty);
-                    let lx = wx - (tx as f32 * TILE);
-                    let ly = wy - (ty as f32 * TILE);
-                    let dash_y = ((wy / 48.0) as i32) % 2 == 0;
-                    let dash_x = ((wx / 48.0) as i32) % 2 == 0;
-                    let vert = cx && !cy && (lx - TILE).abs() < 2.5 && dash_y;
-                    let horiz = cy && !cx && (ly - TILE).abs() < 2.5 && dash_x;
-                    if vert || horiz {
-                        c = 0xFFE8E2C8;
+                    // büyük ölçekli ton dalgası
+                    let k = 0.9 + big * 0.18;
+                    c = shade(c, k);
+                    // bölge tonu (kenarları zeminle aynı bükülmeyle organik)
+                    if !ground::own_color(m) {
+                        let z = world.zone(wx + nx * warp * 1.6, wy + ny * warp * 1.6);
+                        if !matches!(z, Zone::Camp | Zone::Forest | Zone::DeepForest | Zone::Swamp | Zone::Wall | Zone::SafeCity | Zone::Suburb | Zone::Downtown | Zone::Industrial | Zone::BossArena | Zone::Home) {
+                            c = zone_tint(z, c);
+                        }
                     }
+                    // yol şeritleri (yalnız tam ölçekte)
+                    if m == ground::ASPHALT && !coarse {
+                        let tx = (wx / TILE) as usize;
+                        let ty = (wy / TILE) as usize;
+                        let (cx, cy) = World::is_road_center(tx, ty);
+                        let lx = wx - (tx as f32 * TILE);
+                        let ly = wy - (ty as f32 * TILE);
+                        let dash_y = ((wy / 48.0) as i32) % 2 == 0;
+                        let dash_x = ((wx / 48.0) as i32) % 2 == 0;
+                        let vert = cx && !cy && (lx - TILE).abs() < 2.5 && dash_y;
+                        let horiz = cy && !cx && (ly - TILE).abs() < 2.5 && dash_x;
+                        if vert || horiz {
+                            c = 0xFFE8E2C8;
+                        }
+                    }
+                    if !plain && m != ground::R_VOID {
+                        let n = value_noise(seed ^ 0x5EA5, wx / 46.0, wy / 46.0) * 0.6 + value_noise(seed ^ 0x5EA6, wx / 17.0, wy / 17.0) * 0.4;
+                        // patikada kar ezilmiştir
+                        let trodden = if m == ground::R_PATH { 0.55 } else { 1.0 };
+                        c = world.look.paint(c, n, trodden);
+                    }
+                    if wet {
+                        c = shore(world, c, wx, wy, coarse, &sample);
+                    }
+                    out[idx] = c;
                 }
-                if !plain && m != ground::R_VOID {
-                    let n = value_noise(seed ^ 0x5EA5, wx / 46.0, wy / 46.0) * 0.6 + value_noise(seed ^ 0x5EA6, wx / 17.0, wy / 17.0) * 0.4;
-                    // patikada kar ezilmiştir
-                    let trodden = if m == ground::R_PATH { 0.55 } else { 1.0 };
-                    c = world.look.paint(c, n, trodden);
-                }
-                if wet {
-                    c = shore(world, c, wx, wy, coarse, &sample);
-                }
-                out[idx] = c;
             }
+        };
+        // bölge haritası büyüktür: birkaç çekirdek bölüşür
+        let hands = if coarse && h >= 200 { std::thread::available_parallelism().map_or(1, |n| n.get()).clamp(2, 4) } else { 1 };
+        if hands == 1 {
+            band(0, out);
+        } else {
+            let rows = h.div_ceil(hands);
+            std::thread::scope(|s| {
+                for (i, part) in out.chunks_mut(rows * w).enumerate() {
+                    let band = &band;
+                    s.spawn(move || band(i * rows, part));
+                }
+            });
         }
     }
 
