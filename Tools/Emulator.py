@@ -249,7 +249,7 @@ class Oyun:
         for _ in range(5):
             if "Application Not Responding" in sh("dumpsys", "window", "windows"):
                 baslaticiyi_kapat(); time.sleep(3)
-            self.dok(0.42, 0.84); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
+            self.dok(0.42, 0.6); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
             sh("input", "keyevent", "66"); time.sleep(8)
             if self.lobide() or not self.ad_soruluyor():
                 break
