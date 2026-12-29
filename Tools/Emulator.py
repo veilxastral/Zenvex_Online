@@ -838,7 +838,7 @@ def nature(apk):
     kur(1, "öğle", "açık"); o.balik(); o.olc()
     # on yapısı bitmiş kamp: lobi ve dünya
     k["last_pos"] = None; o.kayitla_ac(k); time.sleep(15); o.an("kamp_bitmiş")
-    sh("am", "force-stop", PKT); time.sleep(2); o.ac(); o.bekle("lobi", o.lobide); o.an("lobi_kamp_bitmiş"); o.gunluk_bak()
+    sh("am", "force-stop", PKT); time.sleep(2); o.ac(); o.bekle("lobi", o.lobide); time.sleep(12); o.an("lobi_kamp_bitmiş"); o.gunluk_bak()
 
 
 def maps(apk):

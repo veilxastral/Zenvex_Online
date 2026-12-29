@@ -537,12 +537,21 @@ attribute vec2 position; varying vec2 vPlace;
 void main() { vPlace = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }";
 
 /// Parıltının kaynağı: ışıkla çarpılınca beyaza yaklaşan yerler
+/// Işık sahneye böyle biner: karanlık yer tam ışığını alır, kar ve ak bez gibi zaten parlak yüzey ışık altında dokusunu korur
+const TAME: &str = "\
+vec3 tame(vec3 c, vec3 l) {
+  float grey = dot(c, vec3(0.299, 0.587, 0.114));
+  float over = max(max(l.r, max(l.g, l.b)) - 1.0, 0.0);
+  return c * l / (1.0 + over * grey * smoothstep(0.25, 0.70, grey) * 0.8);
+}";
+
 const BRIGHT: &str = "\
 precision mediump float;
 uniform sampler2D page; uniform sampler2D light; uniform vec4 step;
 varying vec2 vPlace;
+//TAME
 vec3 take(vec2 at) {
-  vec3 c = texture2D(page, at).rgb * texture2D(light, at).rgb * 2.0;
+  vec3 c = tame(texture2D(page, at).rgb, texture2D(light, at).rgb * 2.0);
   float top = max(c.r, max(c.g, c.b));
   return c * smoothstep(step.z, step.z + 0.45, top);
 }
@@ -571,6 +580,7 @@ precision mediump float;
 uniform sampler2D page; uniform sampler2D light; uniform sampler2D spill; uniform sampler2D noise;
 uniform vec4 look[4];
 varying vec2 vPlace;
+//TAME
 void main() {
   // look[0]: parıltı, ışık huzmesi, sisin ışığı, kenar karartma; [1]: hız izi (x, y), doygunluk, en boy oranı
   // [2]: gölgelerin rengi, an; [3]: parlak yerlerin rengi, gürültünün kayması
@@ -582,7 +592,7 @@ void main() {
   vec3 c = texture2D(page, vPlace).rgb;
 #endif
   vec3 l = texture2D(light, vPlace).rgb * 2.0;
-  c *= l;
+  c = tame(c, l);
 #ifdef BLOOM
   vec3 halo = texture2D(spill, vPlace).rgb * 2.0;
   c += halo * look[0].x * (1.0 - c * 0.5);
@@ -855,7 +865,7 @@ unsafe fn program(vertex: &str, fragment: &str) -> Result<Program, String> {
 }
 
 unsafe fn cover_pass(fragment: &str) -> Result<Pass, String> {
-    let id = program(COVER, fragment)?.id;
+    let id = program(COVER, &fragment.replace("//TAME", TAME))?.id;
     Ok(Pass {
         id,
         step: glGetUniformLocation(id, c"step".as_ptr()),
