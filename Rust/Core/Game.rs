@@ -439,6 +439,9 @@ pub struct Zombie {
     pub dog_aggro: f32,
     /// V13 bölge yaratığı (data::SPECIES indeksi + 1; 0 klasik zombi)
     pub species: u8,
+    /// engelin çevresinden dolanma: kalan süre (işareti yanı söyler) ve son denemenin uzunluğu
+    pub detour: f32,
+    pub detour_len: f32,
     /// destekçiden: kalan kalkan ve öfke süresi; destekçinin kendi beklemesi
     pub guard_t: f32,
     pub fury_t: f32,

@@ -1235,6 +1235,8 @@ pub(crate) mod zombies {
                 dog_aggro: 0.0,
                 species: 0,
                 guard_t: 0.0,
+                detour: 0.0,
+                detour_len: 0.0,
                 fury_t: 0.0,
                 aid_cd: 3.0,
                 lord: 0,
@@ -2114,15 +2116,29 @@ pub(crate) mod zombies {
         pub(crate) fn move_zombie(&mut self, z: &mut Zombie, nx: f32, ny: f32, dt: f32, speed_m: f32) {
             let sp = m(speed_m) * ZOMBIE_PACE;
             let r = ZOMBIES[z.kind as usize].radius;
-            let (mut x, mut y) = (z.x + nx * sp * dt, z.y + ny * sp * dt);
-            self.world
-                .resolve(&mut x, &mut y, r, false, &mut self.scratch);
-            if (x - z.x).hyp(y - z.y) < sp * dt * 0.3 {
-                let (sx, sy) = (-ny, nx);
-                x = z.x + sx * sp * dt;
-                y = z.y + sy * sp * dt;
-                self.world
-                    .resolve(&mut x, &mut y, r, false, &mut self.scratch);
+            let step = sp * dt;
+            // engele takılan bir yanından dolanır; orası da kapalıysa öbür yanı daha uzun süre dener
+            let (fx, fy) = if z.detour == 0.0 { (nx, ny) } else {
+                let side = z.detour.signum();
+                z.detour -= side * dt;
+                if z.detour * side <= 0.0 {
+                    z.detour = 0.0;
+                }
+                (-ny * side * 0.94 + nx * 0.34, nx * side * 0.94 + ny * 0.34)
+            };
+            let (mut x, mut y) = (z.x + fx * step, z.y + fy * step);
+            self.world.resolve(&mut x, &mut y, r, false, &mut self.scratch);
+            if (x - z.x).hyp(y - z.y) < step * 0.3 {
+                z.detour_len = (z.detour_len * 1.8).clamp(0.5, 4.0);
+                // duvar boyunca hedefe doğru kaydığı yan; tam karşısındaysa yan fark etmez
+                let slide = (y - z.y) * nx - (x - z.x) * ny;
+                let side = if z.detour != 0.0 { -z.detour.signum() } else if slide.abs() > step * 0.02 { slide.signum() } else if z.id % 2 == 0 { 1.0 } else { -1.0 };
+                z.detour = side * z.detour_len;
+                x = z.x - ny * side * step;
+                y = z.y + nx * side * step;
+                self.world.resolve(&mut x, &mut y, r, false, &mut self.scratch);
+            } else if z.detour == 0.0 {
+                z.detour_len = (z.detour_len - dt * 0.15).max(0.0);
             }
             crate::areas::clamp(z.x, z.y, &mut x, &mut y);
             // güvenli bölgeye giremez

@@ -817,6 +817,48 @@ mod tests {
         assert!(tenth.0 < 12 && tenth.1 > 8.0 * 18.0, "onuncu kat: {tenth:?}");
     }
 
+    /// Kapıda bekleyen oyuncuya bütün yaratıklar ulaşır: engelin arkasında takılan biri odayı kilitlerdi
+    #[test]
+    fn every_creature_finds_its_way_to_the_player() {
+        let mut stuck = Vec::new();
+        for seed in 0..48u64 {
+            let mut p = Progress { level: 40, ..Default::default() };
+            p.scenes.push("titan".into());
+            p.deep.best = 8;
+            let mut g = Game::new(seed, p, 1);
+            g.utc = 1_800_000_000.0 + seed as f64 * 604_800.0;
+            g.deep_command("enter", 1 + seed as u32 % 9).unwrap();
+            let mut alone = 0.0;
+            for _ in 0..30 * 150 {
+                g.step(1.0 / 30.0, Input::default());
+                g.player.hp = g.progress.max_hp();
+                if g.deep_state() == 2.0 {
+                    break;
+                }
+                let (px, py) = (g.player.x, g.player.y);
+                let mut near = false;
+                for i in (0..g.zombies.len()).rev() {
+                    let z = &g.zombies[i];
+                    if z.state != ZState::Dead && (z.x - px).hyp(z.y - py) < 170.0 {
+                        near = true;
+                        g.zombies[i].guard_t = 0.0;
+                        g.hurt_zombie(i, 5000.0, false, 0.0, 0.0, false, true);
+                    }
+                }
+                let alive = g.zombies.iter().any(|z| z.state != ZState::Dead);
+                alone = if near || !alive { 0.0 } else { alone + 1.0 / 30.0 };
+                if alone > 30.0 {
+                    let run = g.deep.as_ref().unwrap();
+                    let (cx, cy) = centre(run.cave);
+                    let who: Vec<String> = g.zombies.iter().filter(|z| z.state != ZState::Dead).map(|z| format!("tür {} {:?} ({:.2}, {:.2})", z.species, z.state, (z.x - cx) / TILE, (z.y - cy) / TILE)).collect();
+                    stuck.push(format!("tohum {seed} mağara {} düzen {} oyuncu ({:.2}, {:.2}): {who:?}", run.cave, run.layout, (px - cx) / TILE, (py - cy) / TILE));
+                    break;
+                }
+            }
+        }
+        assert!(stuck.is_empty(), "{stuck:#?}");
+    }
+
     #[test]
     fn every_week_has_two_rules_and_rooms_are_walkable() {
         for w in 0..200 {
