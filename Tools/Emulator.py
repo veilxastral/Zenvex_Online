@@ -614,9 +614,13 @@ def yerlesim(o, g):
     if not os.environ.get("LOCALE", "tr").startswith("tr"):
         return   # düğmeler Türkçe adlarıyla aranır
     for ad in ("kaydet", "sıfırla"):
-        o.dok(0.81, 0.083); time.sleep(2)
-        if not g.bas("Düğme Yerleşimi"):
-            hata.append("Düğme yerleşimi açılmadı"); return
+        for tur in range(4):   # yavaş emülatörde bir önceki pencere geç kapanır: menü açılana kadar denenir
+            if not any("Düğme Yerleşimi" in d[0] for d in g.dugmeler()):
+                o.dok(0.81, 0.083); time.sleep(3 + 3 * tur)
+            if g.bas("Düğme Yerleşimi"):
+                break
+        else:
+            hata.append("Düğme yerleşimi açılmadı"); o.an(f"menu_yok_{ad}"); return
         for _ in range(5):   # pencere gelmeden sürüklenirse oyun oynanmış olur
             if any("Kaydet" in d[0] for d in g.dugmeler()):
                 break
