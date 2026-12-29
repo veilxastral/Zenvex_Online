@@ -513,6 +513,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     @Volatile private var running = false
     /** ilk kare ekranda: o ana kadar oyun ekranı yükleme örtüsünü tutar (siyah ekran görünmesin) */
     val drawn = androidx.compose.runtime.mutableStateOf(false)
+    private var shownFor = 0f
 
     override fun surfaceCreated(h: SurfaceHolder) {
         running = true
@@ -657,7 +658,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                         render(p, dt)
                         p.end(sw, sh, 0xFF203018.toInt())
                         if (screen?.show() != true) { dropScreen(); c = attach() }
-                        if (!drawn.value) post { drawn.value = true }
+                        // çadırlar ve kahraman sonradan belirmesin: örtü, görünen her şeyin çizimi açılınca kalkar
+                        if (!drawn.value) { shownFor += dt; if (atlas.settled && Figures.settled || shownFor > 5f) post { drawn.value = true } }
                     }
                 }
             } catch (e: Exception) {

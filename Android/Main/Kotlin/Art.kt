@@ -292,6 +292,7 @@ object Figures {
     /** Oyun dünyasının dokuları (arayüzünkiler ayrı durur, oyundayken bırakılır) */
     private var sheets: Sheets? = null
     private fun open(i: Int, painter: Painter?): Boolean = if (painter != null) sheets?.get(i, painter) != null else sheet(i) != null
+    val settled get() = ready && sheets?.settled != false
     fun trimTextures(idleMs: Long, painter: Painter) = sheets?.trim(idleMs, painter)
 
     private fun sheet(i: Int): Bitmap? {
@@ -517,6 +518,9 @@ class Atlas private constructor(ctx: Context) {
      * Dünya, eşya, NPC, araç, bölge ve efekt sayfaları hep kalır.
      */
     fun trim(idleMs: Long, painter: Painter) = sheets.trim(idleMs, painter) { pageGroup[it] in KEEP }
+
+    /** Görünen yerin bütün çizimleri açık mı */
+    val settled get() = sheets.settled
 
     fun preload(group: String) { groups[group]?.forEach { sheets.prepare(it) } }
 

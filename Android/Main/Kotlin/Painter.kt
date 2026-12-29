@@ -99,6 +99,9 @@ class Sheets(private val assets: android.content.res.AssetManager, private val f
         return null
     }
 
+    /** Görünen yerin bütün sayfaları ekran kartında mı */
+    val settled get() = asked.isEmpty()
+
     fun trim(idleMs: Long, painter: Painter, keep: (Int) -> Boolean = { false }) {
         if (owner !== painter) return
         val now = android.os.SystemClock.uptimeMillis()

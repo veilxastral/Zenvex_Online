@@ -118,6 +118,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        window.decorView.removeCallbacks(surfaceCheck)
+        if (asked) { asked = false; window.removeOnFrameMetricsAvailableListener(frameSeen) }
         com.zenvex.online.game.Frames.pause()
         com.zenvex.online.game.Notifier.foreground = false
         GameSession.save(cloud = true)
@@ -160,5 +162,36 @@ class MainActivity : ComponentActivity() {
         com.zenvex.online.game.Frames.resume()
         com.zenvex.online.game.Notifier.foreground = true
         Audio.resumeMusic()
+        if (Build.VERSION.SDK_INT == 29) window.decorView.postDelayed(surfaceCheck, 6000)
+    }
+
+    /**
+     * Android 10 yoğun anda pencerenin çizim yüzeyini düşürüp geri vermeyebiliyor: oyun ve dokunma sürer, arayüz son karede donuk kalır.
+     * On saniyede bir tek kare istenir; dörder saniyelik üst üste iki istek de ekrana çıkmazsa yüzey yeniden açtırılır (ana ekrana gidip dönmek gibi).
+     */
+    private var painted = true
+    private var asked = false
+    private var missed = 0
+    private val frameSeen = android.view.Window.OnFrameMetricsAvailableListener { _, _, _ -> painted = true }
+    private val surfaceCheck = object : Runnable {
+        override fun run() {
+            val root = window.decorView
+            if (!asked) {
+                painted = false
+                window.addOnFrameMetricsAvailableListener(frameSeen, root.handler)
+                root.invalidate()
+            } else {
+                window.removeOnFrameMetricsAvailableListener(frameSeen)
+                missed = if (painted || !root.hasWindowFocus()) 0 else missed + 1
+            }
+            asked = !asked
+            if (missed >= 2) {
+                missed = 0
+                android.util.Log.w("zenvex", "arayüzün yüzeyi yeniden açılıyor")
+                root.visibility = android.view.View.INVISIBLE
+                root.postDelayed({ root.visibility = android.view.View.VISIBLE }, 150)
+            }
+            root.postDelayed(this, if (asked) 4000 else if (missed > 0) 100 else 6000)
+        }
     }
 }
