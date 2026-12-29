@@ -208,7 +208,7 @@ class Oyun:
         son = time.time() + sure
         while not uygun():
             if time.time() > son:
-                yaz(f"[{ad}] GELMEDİ"); hata.append(f"{ad} gelmedi"); return False
+                yaz(f"[{ad}] GELMEDİ"); cek(f"gelmedi_{ad}"[:40]); hata.append(f"{ad} gelmedi"); return False
             if bas:
                 # ağır emülatörde kart geç gelir: gelene kadar aynı yere basılır; uzun basış açılış sahnesini de atlar
                 x, y = (str(int(v)) for v in (self.W * bas[0], self.H * bas[1]))
@@ -668,10 +668,15 @@ def tour(apk):
         for _ in range(4):
             if oyun.odakta() and oyun.lobide():
                 return
+            time.sleep(2)   # yavaş emülatörde pencere ya da lobi geç çizilir: fazladan geri tuşu oyundan çıkarır
+            if oyun.lobide():
+                return
             if oyun.odakta():
                 sh("input", "keyevent", "BACK"); time.sleep(2)
             else:
                 sh("am", "start", "-n", ACT); time.sleep(8)
+        if not oyun.odakta():
+            sh("am", "start", "-n", ACT); time.sleep(8)
         oyun.bekle("lobiye dönüş", oyun.lobide, 150)
 
     def oyuna():
