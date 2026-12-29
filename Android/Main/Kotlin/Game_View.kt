@@ -179,7 +179,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     init {
         holder.addCallback(this)
-        // dış klavyede (tablet, bilgisayardaki emülatör) ilk tuşta sistem odağı yazı alanından sahneye taşıyor, harfler kayboluyordu
+        // tuş almaz: odak hep arayüzde kalır, dış klavye ya da oyun kolu bağlıyken sahnenin üstüne gri seçim boyası sürülmez
         isFocusable = false
         val w = GameSession.world()
         FishArt.load(w)
