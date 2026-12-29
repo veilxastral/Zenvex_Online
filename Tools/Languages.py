@@ -33,7 +33,7 @@ SKIP = {
     "Material", "Consumable", "Ammo", "Weapon", "Helmet", "Jacket", "Boots", "Bag", "Cloak", "Ring", "Necklace",
     "Pants", "Chest", "Currency", "Tool",
     # sahne çizelgesinin komutları ve sınama yazıları
-    "%.2f kg", "ateş", "ağaç", "göl", "kişi", "söz", "yürü", "ışık", "eksik sözcük", "sahne adı yok", "sözün süresi yok", "zaman geri gidiyor", "başlık", "başlık boş", "kapı", "çocuk", "Gölü", "Şelale", "Eaquel Studios", "Presents",
+    "%.2f kg", "ateş", "ağaç", "göl", "kişi", "söz", "yürü", "ışık", "eksik sözcük", "arayüzün yüzeyi yeniden açılıyor", "çizim yüzeyi bağlanamadı", "çizimi olmayan nesne: {0}", "sahne adı yok", "sözün süresi yok", "zaman geri gidiyor", "başlık", "başlık boş", "kapı", "çocuk", "Gölü", "Şelale", "Eaquel Studios", "Presents",
 }
 
 
