@@ -913,16 +913,22 @@ def battle(apk):
     o = Oyun(); o.ac(); o.isim(); o.sahne_goruldu = True; o.gir(); time.sleep(4)
     k = o.kaydi_al(); k["level"] = 60; donat(k); k["story"].update(guide=99, guide_on=False, main=99, main_on=False, main_v=2)
     k["inv"] = k.get("inv", {})
-    for silah, x, y in (("w_katana", 128.5, 252.0), ("ev_titan_weapon", 158.0, 226.0), ("w_bat", 190.0, 305.0), ("w_katana", 168.0, 320.0)):
+    kaynak = Path(__file__).parent.parent / "Rust/Core"
+    metin = (kaynak / "Story.rs").read_text(encoding="utf-8")
+    sira = re.findall(r'^    q!\("(\w+)"', metin[metin.index("pub const MAIN"):metin.index("/// Perdeler")], re.M)
+    ini = re.search(r'Landmark \{ id: "hollow".*?tx: ([\d.]+), ty: ([\d.]+)', (kaynak / "World.rs").read_text(encoding="utf-8"))
+    for silah, x, y in (("w_katana", 128.5, 252.0), ("ev_titan_weapon", 158.0, 226.0), ("w_bat", 190.0, 305.0), ("w_handaxe", float(ini[1]) + 4.5, float(ini[2]) + 3.0)):
         k["eq"]["weapon"] = silah; k["last_pos"] = [x * 64, y * 64]
+        if silah == "w_handaxe":   # Fısıldayan'a karşı: yardakçıları ve ağaçlarıyla gerçek bir dövüş
+            k["level"] = 40; k["story"].update(main=sira.index("a_whisper"), main_on=True, main_n=0)
         o.kayitla_ac(k); time.sleep(9); o.bekle(silah, o.oyunda, bas=(0.5, 0.45)); ad = f"{silah}_{int(x)}"; o.an(ad)
-        cekim = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "24", "--bit-rate", "12000000", "/sdcard/k.mp4"]); time.sleep(1.5)
+        cekim = subprocess.Popen(["adb", "shell", "screenrecord", "--size", "1200x540", "--time-limit", "30", "--bit-rate", "10000000", "/sdcard/k.mp4"]); time.sleep(1.5)
         for tur in range(3):
             o.agir(0.86, 0.78); time.sleep(0.6)
             for a, b in ((0.05, 0), (-0.05, 0), (0, -0.09), (0, 0.09)):
                 sh("input", "swipe", *(str(int(v)) for v in (o.W * 0.86, o.H * 0.78, o.W * (0.86 + a), o.H * (0.78 + b), 700)))
         cekim.wait(); time.sleep(1); OUT.mkdir(parents=True, exist_ok=True); adb("pull", "/sdcard/k.mp4", str(OUT / f"{ad}.mp4"))
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(OUT / f"{ad}.mp4"), "-vf", "fps=8", str(OUT / f"{ad}_%03d.png")])
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(OUT / f"{ad}.mp4"), "-vf", "mpdecimate,scale=1000:-2", "-vsync", "vfr", "-q:v", "3", str(OUT / f"{ad}_%03d.jpg")]); (OUT / f"{ad}.mp4").unlink(missing_ok=True)
         o.an(f"{ad}_son")
     o.gunluk_bak()
 

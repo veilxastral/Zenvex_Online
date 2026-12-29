@@ -1334,13 +1334,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         nearNpc = -1; nearNpcD = Float.MAX_VALUE
         npcBoxes.clear(); benchBoxes.clear(); synchronized(playerBoxes) { playerBoxes.clear() }
         val px = if (stage) STAGE_X else hud[Native.PX]; val py = if (stage) STAGE_Y + 34f else hud[Native.PY]
-        var seated = false
+        var seated = false; thinned.clear()
         for (i in 0 until drawN) {
             val o = i * Native.STRIDE
             if (stage && !seated && drawBuf[o + 3] > STAGE_Y + 34f) { seated = true; drawStage(c) }
             when (drawBuf[o].toInt()) {
-                Native.D_STATIC -> drawStatic(c, o, px, py)
-                Native.D_HUMAN -> drawHuman(c, o)
+                Native.D_STATIC -> if (i !in thinned) drawStatic(c, o, px, py)
+                Native.D_HUMAN -> { if (drawBuf[o + 11] == -1f && !stage) thinAhead(c, i, px, py); drawHuman(c, o) }
                 Native.D_ZOMBIE -> drawZombie(c, o)
                 Native.D_DROP -> drawDrop(c, o)
                 Native.D_PROJ -> drawProj(c, o)
@@ -1519,6 +1519,27 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** Hazır olmayan parçanın yerine bölgenin ortalama zemin tonu (yeşil kare göze batmasın) */
     private var groundFill = 0xFF3E4A2E.toInt()
 
+    /** Oyuncunun önünde kalan ağaç ve binalar: saydam çizilir, kahraman onların üstüne gelir, dalların altında silik kalmaz */
+    private val thinned = HashSet<Int>()
+    private fun thinAhead(c: Painter, from: Int, px: Float, py: Float) {
+        if (!Settings.current.treeFade) return
+        for (j in from + 1 until drawN) {
+            val o = j * Native.STRIDE
+            if (drawBuf[o + 3] > py + 1100f) break
+            if (drawBuf[o].toInt() != Native.D_STATIC) continue
+            val kind = drawBuf[o + 5].toInt()
+            if (kind != 0 && kind != 4 && kind != 11 || drawBuf[o + 3] <= py + 10f) continue
+            val sp = staticSprites.getOrNull(drawBuf[o + 1].toInt()) ?: continue
+            if (veils(sp, kind, drawBuf[o + 2], drawBuf[o + 3], px, py, 0f)) { thinned += j; drawStatic(c, o, px, py) }
+        }
+    }
+
+    /** ağaç tacının kenarı boştur; bina kenarı doludur, oyuncu kenarda da tamamen gizlenir */
+    private fun veils(sp: Sprite, kind: Int, x: Float, y: Float, x0: Float, y0: Float, ext: Float): Boolean {
+        val w = sp.w * sp.k; val l = x - sp.ax * sp.k; val t = y - sp.ay * sp.k; val edge = w * 0.03f
+        return x0 > l + edge - ext && x0 < l + w - edge + ext && y0 > t + 20 - ext * 0.5f && y0 < y + ext * 0.3f
+    }
+
     private fun drawStatic(c: Painter, o: Int, px: Float, py: Float) {
         val si = drawBuf[o + 1].toInt()
         if (si == blazeIndex) { drawBlaze(c, drawBuf[o + 2], drawBuf[o + 3], drawBuf[o + 6]); return }
@@ -1535,17 +1556,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // ağaç / bina arkasında kalan oyuncuyu göstermek için saydamlaştır
         val lordNear = time - lordSeen < 0.5f
         if (Settings.current.treeFade && (kind == 0 || kind == 4 || kind == 11) && (py < y - 10 || lordNear && lordY < y - 10)) {
-            // görsel ölçüsü kaynak pikselinde: dünya birimine sp.k ile
-            val sw0 = sp.w * sp.k
-            val l = x - sp.ax * sp.k; val r = l + sw0
-            val t = y - sp.ay * sp.k
             // araçtayken ağaç hem daha çok saydamlaşır hem daha geniş alanda (araç uzun): araba/motor ağaç yaprağının altında silik kalmasın
             val veh = inVehicleNow()
             val ext = if (veh) 110f else 0f
-            // ağaç tacının kenarı boştur; bina kenarı doludur, oyuncu kenarda da tamamen gizlenir
-            val edge = sw0 * (if (kind == 4) 0.03f else 0.12f)
-            fun hides(x0: Float, y0: Float) = x0 > l + edge - ext && x0 < r - edge + ext && y0 > t + 20 - ext * 0.5f && y0 < y + ext * 0.3f
-            if (py < y - 10 && hides(px, py) || lordNear && lordY < y - 10 && hides(lordX, lordY)) {
+            if (py < y - 10 && veils(sp, kind, x, y, px, py, ext) || lordNear && lordY < y - 10 && veils(sp, kind, x, y, lordX, lordY, ext)) {
                 alphaPaint.alpha = if (kind == 4) 120 else if (veh) 48 else 72; paint = alphaPaint
             }
         }
@@ -1818,7 +1832,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      */
     private fun castShadow(c: Painter, sx: Float, sy: Float, contact: Float, strength: Float = 1f, rim: Boolean = false, draw: (Ink) -> Unit) {
         val st = Settings.current
-        if (contact > 0f) moonEdge(c, strength, rim, draw)
+        if (contact > 0f) moonEdge(c, min(strength, 1f), rim, draw)
         if (!st.shadows) return
         val passes = if (st.fx >= 2) 2 else 1
         for (i in 0 until passes) {
@@ -1928,7 +1942,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (tc != 0 && Math.random() < 0.18) particles += Particle(x + (Math.random().toFloat() - 0.5f) * 50f, y, 20f + Math.random().toFloat() * 90f,
                 (Math.random().toFloat() - 0.5f) * 30f, 0f, 35f + Math.random().toFloat() * 30f, 0.9f, 0.9f, tc, 3.5f, 3)
         }
-        castShadow(c, sx, sy, pxPerM * 0.40f, rim = true) { fr.draw(c, sx, sy, k, it) }
+        castShadow(c, sx, sy, pxPerM * 0.46f, 1.45f, rim = true) { fr.draw(c, sx, sy, k, it) }
         // koşarken / yürürken ayak tozu: adımda iki küçük bulut, yüzeyin renginde (asfaltta çok ince); varlıkların altına çizilir
         // (tür 8): aşağı koşarken arkada kalan toz karakterin gövdesini örtmez
         if (Settings.current.particles && (animI == 1 || animI == 2 || animI == 6 || animI == 8)) {
@@ -2440,7 +2454,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private fun drawAura(c: Painter, hero: Int, sx: Float, sy: Float, tier: Int) {
         val power = (0.03f + 0.035f * tier + (0.42f + 0.13f * tier) * heat).coerceIn(0f, 1f)
         val h = (92f + 14f * power) * scale; val w = (60f + 10f * power) * scale
-        val a = ((0.30f + 0.55f * power) * 255).toInt() shl 24
+        val a = ((0.06f + 0.79f * power) * 255).toInt() shl 24
         c.effect(sx, sy + 10f * scale - h, w, h, 0.31f + hero * 1.7f, 0, power, 0f, a or (Aura.tone(hero) and 0xFFFFFF), a or (Aura.hot(hero) and 0xFFFFFF))
         auraGlow = power; auraTone = Aura.tone(hero)
         if (Settings.current.particles && Math.random() < 0.05f + 0.35f * power) {

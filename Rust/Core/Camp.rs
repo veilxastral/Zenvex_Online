@@ -46,8 +46,8 @@ pub const BUILDS: [Build; 10] = [
         parts: &[("hq_radio_mast", 0.0, 0.0, 0.5, 0.4)] },
     Build { name: "Sera", gain: "Her gün 4 bataklık yosunu, 3 reçine ve 2 panzehir verir", level: 36, gold: 4500, cost: &[("resin", 20), ("swamp_moss", 12), ("scrap", 30)], at: (10.4, 5.8),
         parts: &[("swamp_shack", 0.0, 0.0, 0.9, 0.5), ("flower_poppy", -1.4, 1.0, 0.0, 0.0), ("flower_lavender", 1.4, 1.0, 0.0, 0.0), ("flower_butter", 0.5, 1.2, 0.0, 0.0)] },
-    Build { name: "Ağaç Ev", gain: "Tecrübe %5 artar", level: 42, gold: 8000, cost: &[("wood", 60), ("dark_crystal", 6), ("titan_shard", 2)], at: (0.6, 9.0),
-        parts: &[("watchtower", 0.0, 0.0, 0.8, 0.5), ("oak0", 1.6, -0.3, 0.25, 0.25)] },
+    Build { name: "Ağaç Ev", gain: "Tecrübe %5 artar", level: 42, gold: 8000, cost: &[("wood", 60), ("dark_crystal", 6), ("titan_shard", 2)], at: (3.4, 9.4),
+        parts: &[("watchtower", 0.0, 0.0, 0.8, 0.5), ("oak0", 0.3, -0.7, 0.25, 0.25)] },
 ];
 
 /// Seranın günlük verdiği
