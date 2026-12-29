@@ -281,7 +281,7 @@ class Oyun:
 
     def isim(self):
         """ilk açılış: açılış gecesi geçilir, ad verilir, sonra lobiye dönülür"""
-        time.sleep(25); son = time.time() + 260
+        time.sleep(25); son = time.time() + 400
         while time.time() < son:
             if "Application Not Responding" in sh("dumpsys", "window", "windows"):
                 baslaticiyi_kapat(); time.sleep(3)
@@ -667,7 +667,7 @@ def tour(apk):
                 sh("input", "keyevent", "BACK"); time.sleep(2)
             else:
                 sh("am", "start", "-n", ACT); time.sleep(8)
-        oyun.bekle("lobiye dönüş", oyun.lobide, 60)
+        oyun.bekle("lobiye dönüş", oyun.lobide, 150)
 
     def oyuna():
         sh("input", "keyevent", "BACK"); time.sleep(1.2)
@@ -902,6 +902,31 @@ def forest(apk, son=False):
     o.gunluk_bak()
 
 
+def battle(apk):
+    """Güçlü kahraman ağaçların arasında dövüşür: biçme, parçalama ve patlama kısa kayıtlardan kare kare çıkarılır."""
+    import subprocess
+    subprocess.run("command -v ffmpeg || (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1", shell=True)
+    ag(False)
+    if not hazirla(apk):
+        return
+    adb("root"); time.sleep(5); adb("wait-for-device")
+    o = Oyun(); o.ac(); o.isim(); o.sahne_goruldu = True; o.gir(); time.sleep(4)
+    k = o.kaydi_al(); k["level"] = 60; donat(k); k["story"].update(guide=99, guide_on=False, main=99, main_on=False, main_v=2)
+    k["inv"] = k.get("inv", {})
+    for silah, x, y in (("w_katana", 128.5, 252.0), ("ev_titan_weapon", 158.0, 226.0), ("w_bat", 190.0, 305.0), ("w_katana", 168.0, 320.0)):
+        k["eq"]["weapon"] = silah; k["last_pos"] = [x * 64, y * 64]
+        o.kayitla_ac(k); time.sleep(9); o.bekle(silah, o.oyunda, bas=(0.5, 0.45)); ad = f"{silah}_{int(x)}"; o.an(ad)
+        cekim = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", "24", "--bit-rate", "12000000", "/sdcard/k.mp4"]); time.sleep(1.5)
+        for tur in range(3):
+            o.agir(0.86, 0.78); time.sleep(0.6)
+            for a, b in ((0.05, 0), (-0.05, 0), (0, -0.09), (0, 0.09)):
+                sh("input", "swipe", *(str(int(v)) for v in (o.W * 0.86, o.H * 0.78, o.W * (0.86 + a), o.H * (0.78 + b), 700)))
+        cekim.wait(); time.sleep(1); OUT.mkdir(parents=True, exist_ok=True); adb("pull", "/sdcard/k.mp4", str(OUT / f"{ad}.mp4"))
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(OUT / f"{ad}.mp4"), "-vf", "fps=8", str(OUT / f"{ad}_%03d.png")])
+        o.an(f"{ad}_son")
+    o.gunluk_bak()
+
+
 def story_end(apk):
     """Son üç patron ve üç ara sahne"""
     story(apk, son=True)
@@ -958,7 +983,7 @@ def story(apk, son=False):
 
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "opening", "tour", "nature", "maps", "forest", "forest_end", "story", "story_end", "deep", "long", "update", "publish"):
+    if is_ not in ("play", "opening", "tour", "nature", "maps", "forest", "forest_end", "story", "story_end", "battle", "deep", "long", "update", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))

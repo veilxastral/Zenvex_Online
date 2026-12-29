@@ -549,6 +549,13 @@ class Atlas private constructor(ctx: Context) {
         else c.draw(page, s.left.toFloat(), s.top.toFloat(), s.right.toFloat(), s.bottom.toFloat(), l, t, l + sp.w * scale, t + sp.h * scale, ink, lean)
     }
 
+    /** Görselin bir parçası (0-1 arası kesim), verilen kutuya: parçalanan ağaç, biçilen gövde */
+    fun drawPart(c: Painter, sp: Sprite, u0: Float, v0: Float, u1: Float, v1: Float, l: Float, t: Float, r: Float, b: Float, ink: Ink?) {
+        val page = sheets.get(sp.page, c) ?: return
+        val s = sp.src
+        c.draw(page, s.left + sp.w * u0, s.top + sp.h * v0, s.left + sp.w * u1, s.top + sp.h * v1, l, t, r, b, ink)
+    }
+
     /** Ekran dışı resimler (bölge haritası) için çizimin küçültülmüş kopyası; yarı yarıya inildiği için küçükken de pütürlü durmaz */
     fun shrink(sp: Sprite, scale: Float): Bitmap? = synchronized(softPages) {
         val page = softPages[sp.page] ?: runCatching { am.open("Atlas/" + pageFiles[sp.page]).use { BitmapFactory.decodeStream(it, null, softOpts) } }

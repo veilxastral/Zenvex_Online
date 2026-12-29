@@ -338,6 +338,23 @@ precision mediump float;
 #endif
 uniform sampler2D noise; uniform vec4 clock;
 varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vTint; varying vec4 vShape;
+// dumanın kabarıklığı: üst üste binen yedi top; xy yüzün bakışı, z dolgunluk
+vec3 puff(vec2 p, float seed, float age) {
+  float n = texture2D(noise, p * 0.24 + seed).r - 0.5; float m = texture2D(noise, p * 0.62 - seed).g - 0.5;
+  p += vec2(n, m) * 0.11;
+  vec3 best = vec3(0.0, 0.0, -1.0); float top = -1.0;
+  for (int i = 0; i < 7; i++) {
+    float f = float(i); float turn = f * 2.399 + seed * 9.0 + age * 0.7;
+    float far = (i == 0 ? 0.0 : 0.30 + 0.13 * sin(f * 5.1 + seed * 17.0)) * (0.80 + 0.35 * age);
+    float size = 0.36 + 0.09 * sin(f * 3.7 + seed * 23.0);
+    vec2 d = (p - vec2(cos(turn), sin(turn) * 0.86) * far) / size;
+    float h = 1.0 - dot(d, d);
+    float rise = sqrt(max(h, 0.0)) * size - far * 0.16;
+    if (h > 0.0 && rise > top) { top = rise; best = vec3(d, h); }
+  }
+  best.z += (n + m) * 0.55;
+  return best;
+}
 void main() {
   vec2 grid = vBlend / 1.7;
   vec2 p = (floor(vPlace * grid) + 0.5) / grid * 2.0 - 1.0;
@@ -349,9 +366,9 @@ void main() {
     float a = texture2D(noise, vec2(x * 0.42 + seed, up * 0.55 - t * 0.55)).r;
     float b = texture2D(noise, vec2(x * 1.10 - seed, up * 1.15 - t * 0.95)).g;
     x += (a - 0.5) * 0.75 * up;
-    float wide = mix(0.62, 0.16, smoothstep(0.30, 1.0, up)) * smoothstep(-0.02, 0.16, up);
+    float wide = mix(0.74, 0.18, smoothstep(0.34, 1.0, up)) * smoothstep(-0.02, 0.16, up);
     float r = abs(x) / max(wide, 0.02) + (b - 0.5) * 1.5;
-    float shell = smoothstep(1.30, 0.92, r) * mix(0.16, 1.0, smoothstep(0.30, 0.90, r));
+    float shell = smoothstep(1.30, 0.92, r) * mix(0.03, 1.0, smoothstep(0.42, 0.95, r));
     float tall = 0.46 + 0.50 * age;
     float lick = smoothstep(tall, tall * 0.45, up + (a - 0.5) * 0.55);
     float strand = smoothstep(0.62, 0.74, texture2D(noise, vec2(p.x * 2.3 + seed, up * 0.32 - t * 0.85)).b) * smoothstep(1.2, 0.3, abs(p.x) / 0.62);
@@ -394,6 +411,62 @@ void main() {
     float ring = (1.0 - smoothstep(0.0, 0.07, abs(r - open * 0.80))) * (1.0 - age) * 0.55;
     k = max(max(beam, core), ring) * (1.0 - smoothstep(0.55, 1.0, age));
     hot = clamp(core * 1.4 + beam * (1.0 - age), 0.0, 1.0);
+  } else if (vShape.y > 6.5) {
+    // kesik: bir anda açılıp ucundan incelen keskin ışık çizgisi
+    float c = cos(vShape.w); float s = sin(vShape.w);
+    vec2 q = vec2(c * p.x + s * p.y, c * p.y - s * p.x);
+    float open = 1.0 - pow(1.0 - clamp(age / 0.22, 0.0, 1.0), 3.0);
+    float lens = clamp(1.0 - abs(q.x) / max(open, 0.05), 0.0, 1.0);
+    float thick = 0.105 * pow(lens, 0.8) * (1.0 - smoothstep(0.18, 1.0, age));
+    float line = 1.0 - smoothstep(thick * 0.35, thick + 0.008, abs(q.y));
+    float halo = (1.0 - smoothstep(0.0, thick * 3.2 + 0.02, abs(q.y))) * lens * 0.42 * (1.0 - age);
+    k = max(line * step(0.004, thick), halo);
+    hot = line;
+  } else if (vShape.y > 5.5) {
+    // yarık: çarpmanın yerde açtığı kırıklar; önce kızgın, sonra karanlık kalıp silinir
+    float r = length(p); float th = atan(p.y, p.x) / 6.2832;
+    float turn = th * 8.0 + seed * 5.0;
+    float id = floor(turn);
+    float a = texture2D(noise, vec2(id * 0.173 + seed, 0.61)).g; float b = texture2D(noise, vec2(id * 0.311 - seed, 0.23)).r;
+    float reach = (0.34 + 0.62 * a) * (1.0 - pow(1.0 - clamp(age / 0.10, 0.0, 1.0), 2.0));
+    // dal düz gider, iki yerde kırılır
+    float jag = (abs(fract(r * 2.3 + a) - 0.5) - 0.25) * 0.26 * (b - 0.5) + (abs(fract(r * 5.7 + b) - 0.5) - 0.25) * 0.09;
+    float off = abs((fract(turn) - 0.5 + (b - 0.5) * 0.5) * r * 0.785 + jag);
+    float wide = 0.050 * clamp(1.0 - r / max(reach, 0.05), 0.0, 1.0);
+    float crack = (1.0 - smoothstep(wide * 0.7, wide + 0.010, off)) * step(r, reach);
+    float bowl = smoothstep(0.34, 0.06, r + (texture2D(noise, p * 0.5 + seed).r - 0.5) * 0.3) * 0.50;
+    float fade = 1.0 - smoothstep(0.60, 1.0, age);
+    float ember = crack * (1.0 - smoothstep(0.05, 0.42, age));
+    float dark = max(crack * 0.86, bowl) * fade;
+    gl_FragColor = vec4(vColor.rgb * dark * 0.25 + vTint.rgb * ember * vTint.a, dark * vColor.a);
+    return;
+  } else if (vShape.y > 3.5) {
+    // toz ve ateş topu: üstten aydınlanan, içi oyuk oyuk, erirken delinerek dağılan gövde
+    vec3 body = puff(p, seed, age);
+    float grain = texture2D(noise, p * 0.40 + seed * 2.0).b - 0.5;
+    float lit = clamp(0.50 - body.x * 0.26 - body.y * 0.52 + grain * 0.35, 0.0, 1.0);
+    lit = floor(lit * 4.0 + 0.5) / 4.0;
+    float melt = mix(0.0, 1.15, pow(age, 1.7)) + grain * smoothstep(0.1, 0.6, age) * 0.9;
+    float solid = smoothstep(melt, melt + 0.05, body.z);
+    if (vShape.y < 4.5) {
+      // toz yumuşaktır: kenarı incelir, altı koyulaşır, eridikçe seyrelir
+      float soft = smoothstep(melt - 0.02, melt + 0.55, body.z);
+      soft = floor(soft * 5.0 + 0.5) / 5.0;
+      vec3 tone = mix(vTint.rgb, vColor.rgb, clamp(0.60 - body.y * 0.42 - p.y * 0.25 + grain * 0.30, 0.0, 1.0));
+      float a = soft * vColor.a * (1.0 - 0.55 * age);
+      gl_FragColor = vec4(tone * a, a);
+      return;
+    }
+    // sıcaklık: içi beyaza yakın, kenarı ve zamanı ilerledikçe kızıl, sonunda is
+    float heat = clamp(1.02 - age * 1.75 + (body.z - 0.55) * 0.42 + (0.5 - lit) * 0.38 + grain * 0.5, 0.0, 1.0);
+    heat = floor(heat * 7.0 + 0.5) / 7.0;
+    vec3 soot = mix(vec3(0.07, 0.06, 0.06), vec3(0.27, 0.24, 0.23), lit);
+    vec3 fire = mix(vec3(0.62, 0.10, 0.03), vColor.rgb, smoothstep(0.18, 0.55, heat));
+    fire = mix(fire, vTint.rgb, smoothstep(0.62, 0.98, heat));
+    float burn = smoothstep(0.04, 0.22, heat);
+    float a = solid * vColor.a;
+    gl_FragColor = vec4(mix(soot, fire, burn) * a, a * (1.0 - 0.35 * burn));
+    return;
   } else {
     // yer halkası: kırık kenarlı, içi hızla boşalır
     float r = length(p); float th = atan(p.y, p.x);
@@ -407,7 +480,7 @@ void main() {
     k *= 0.55 + 0.75 * smoothstep(0.40, 0.62, dust);
     hot = smoothstep(front - 0.05, front, r) * step(r, front) * (1.0 - age);
     // kenar parlar, içi ince bir toz perdesi kalır: büyük halka ekranı beyaza boğmaz
-    k *= 0.34 + 0.66 * hot;
+    k *= 0.26 + 0.56 * hot;
   }
   gl_FragColor = vec4(mix(vColor.rgb, vTint.rgb, hot) * clamp(k, 0.0, 1.0), 0.0);
 }";

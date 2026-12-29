@@ -128,6 +128,7 @@ jobs:
           - { name: Nature, mode: nature, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Forest, mode: forest, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Forest_End, mode: forest_end, api: "30", cpu: x86_64, memory: "4096" }
+          - { name: Battle, mode: battle, api: "34", cpu: x86_64, memory: "4096" }
           - { name: Maps, mode: maps, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Long, mode: long, api: "29", cpu: x86, memory: "4096" }
           - { name: Update, mode: update, api: "33", cpu: x86_64, memory: "4096" }

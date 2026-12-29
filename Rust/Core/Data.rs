@@ -536,8 +536,8 @@ pub const WEAPONS: &[WeaponDef] = &[
     WeaponDef {
         item: "w_knife",
         class: WeaponClass::Melee,
-        // V22: sıradan yakın silahların en hızlısı (sopa ve savaş baltasından yavaş kalıyordu); saniyedeki hasar aynı
-        damage: 22.0,
+        // V22: sıradan yakın silahların en hızlısı (sopa ve savaş baltasından yavaş kalıyordu); yumruktan belirgin iyi
+        damage: 24.0,
         rate: 2.0,
         range_m: 1.5,
         ammo: "",

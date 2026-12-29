@@ -223,11 +223,66 @@ class WeaponEffects {
 
     /** Vuruş anı: silah ucunda elemente göre patlama */
     /** Temas patlaması: çekirdek, vuruş yönüne uzayan ışınlar ve kaçan halka */
-    private class Strike(val x: Float, val y: Float, val turn: Float, val size: Float, val color: Int, val core: Int, val seed: Float, val max: Float) { var life = max }
+    private class Strike(val x: Float, val y: Float, val turn: Float, val size: Float, val color: Int, val core: Int, val seed: Float, val max: Float, val kind: Int = 2) { var life = max }
     private val strikes = ArrayList<Strike>()
     fun strike(x: Float, y: Float, dx: Float, dy: Float, size: Float, color: Int, core: Int, time: Float = 0.24f) {
         if (strikes.size > 14) strikes.removeAt(0)
         strikes += Strike(x, y, kotlin.math.atan2(dy, dx), size, color, core, rnd.nextFloat(), time)
+    }
+
+    /** Kesik: bıçağın geçtiği yerde bir an açılan keskin ışık çizgisi. [turn] radyan */
+    fun cut(x: Float, y: Float, turn: Float, size: Float, color: Int, core: Int, time: Float = 0.20f) {
+        if (strikes.size > 14) strikes.removeAt(0)
+        strikes += Strike(x, y, turn, size, color, core, rnd.nextFloat(), time, 7)
+    }
+
+    // ------------------------------------------------------------------ gövdeli bulutlar (toz, ateş topu) ve yer yarıkları
+    /** Bekleyip doğar, hızla açılır, delinerek dağılır (Renderer.rs, tür 4 ve 5). fire: önce kızgın, sonra is */
+    private class Puff(var x: Float, var y: Float, var vx: Float, var vy: Float, val size: Float, val fire: Boolean, val light: Int, val dark: Int, val max: Float, val seed: Float, var wait: Float) { var life = max }
+    private val puffs = ArrayList<Puff>()
+    private fun puff(x: Float, y: Float, vx: Float, vy: Float, size: Float, life: Float, fire: Boolean = false, light: Int = DUST, dark: Int = DUST_DARK, wait: Float = 0f) {
+        if (puffs.size > 44) puffs.removeAt(0)
+        puffs += Puff(x, y, vx, vy, size, fire, light, dark, life, rnd.nextFloat(), wait)
+    }
+    /** Yerden kalkan toz: [n] bulut çevreye yayılır; [dir] sıfır değilse yalnız o yana */
+    fun dust(x: Float, y: Float, n: Int, size: Float, speed: Float, dir: Float = 0f, light: Int = DUST, dark: Int = DUST_DARK) {
+        if (!enabled) return
+        repeat(n) { i ->
+            val a = i * 2f * PI.toFloat() / n + rnd.nextFloat() * 0.8f
+            val vx = if (dir != 0f) dir * speed * (0.4f + rnd.nextFloat() * 0.8f) else cos(a) * speed * (0.7f + rnd.nextFloat() * 0.6f)
+            puff(x + vx * 0.06f, y + sin(a) * size * 0.25f, vx, (if (dir != 0f) 0f else sin(a) * speed * 0.35f) - speed * 0.12f, size * (0.75f + rnd.nextFloat() * 0.5f), 0.55f + rnd.nextFloat() * 0.35f, light = light, dark = dark)
+        }
+    }
+    private class Scar(val x: Float, val y: Float, val size: Float, val hot: Int, val max: Float, val seed: Float) { var life = max }
+    private val scars = ArrayList<Scar>()
+    /** Çarpmanın yerde açtığı kırıklar; [hot] kızgın rengi */
+    fun scar(x: Float, y: Float, size: Float, hot: Int, time: Float = 2.6f) {
+        if (!enabled) return
+        if (scars.size > 9) scars.removeAt(0)
+        scars += Scar(x, y, size, hot, time, rnd.nextFloat())
+    }
+
+    /** Ağır vuruş: yer yarılır, toz halka halka açılır, taş sıçrar */
+    fun heavy(x: Float, y: Float, unit: Float) {
+        scar(x, y, unit * 1.7f, 0xFFFF9A3A.toInt())
+        dust(x, y, 9, unit * 0.62f, unit * 4.2f)
+        waves += Wave(x, y, 0f, 0f, 2, 0xFFE8B070.toInt(), 0xFFFFF4DC.toInt(), unit * 1.9f, 0.32f, 0.32f, 0f, y)
+        if (enabled) repeat(12) {
+            val a = rnd.nextFloat() * 2f * PI.toFloat(); val sp = unit * (1.5f + rnd.nextFloat() * 3.5f)
+            ps += P(x, y - 4f, cos(a) * sp, sin(a) * sp * 0.4f - unit * (2.6f + rnd.nextFloat() * 2.6f), 1f, 1f, if (rnd.nextFloat() < 0.5f) 0xFF5A4A40.toInt() else 0xFF7C6A58.toInt(), unit * (0.05f + rnd.nextFloat() * 0.06f), K.CHUNK, y + rnd.nextFloat() * unit * 0.4f, rnd.nextFloat() * 6f)
+        }
+    }
+
+    /** Düşman düşer: kan vuruşun gittiği yana saçılır, bıçak kesik bırakır, ağır silah toz kaldırır */
+    fun fell(x: Float, y: Float, dx: Float, dy: Float, blade: Boolean, unit: Float) {
+        if (blade) cut(x, y - unit * 0.95f, kotlin.math.atan2(dy, dx) * 0.4f - 0.5f * (if (dx >= 0f) 1f else -1f), unit * 1.9f, 0xFFFF5A50.toInt(), 0xFFFFF4EC.toInt())
+        else dust(x, y, 5, unit * 0.45f, unit * 2.4f)
+        if (!enabled) return
+        repeat(16) {
+            val a = (rnd.nextFloat() - 0.5f) * 1.5f; val c = cos(a); val s = sin(a); val sp = unit * (2f + rnd.nextFloat() * 5.5f)
+            ps += P(x, y - unit * (0.7f + rnd.nextFloat() * 0.6f), (dx * c - dy * s) * sp, (dy * c + dx * s) * sp * 0.5f - unit * (0.8f + rnd.nextFloat() * 2f), 0.9f, 0.9f,
+                if (rnd.nextFloat() < 0.4f) 0xFF8E1018.toInt() else 0xFF5E0A10.toInt(), unit * (0.03f + rnd.nextFloat() * 0.035f), K.DROP, y + (rnd.nextFloat() - 0.4f) * unit * 0.7f)
+        }
     }
 
     fun impact(x: Float, y: Float, dx: Float, dy: Float, weapon: Int, unit: Float, ground: Float) {
@@ -335,7 +390,31 @@ class WeaponEffects {
             ps += P(x + (rnd.nextFloat() - 0.5f) * unit * 1.2f, y - unit * (2.0f + rnd.nextFloat() * 1.2f), (rnd.nextFloat() - 0.5f) * 16f, unit * 0.4f, 2.0f + rnd.nextFloat(), 2.6f,
                 if (rnd.nextFloat() < 0.5f) 0xFF5C9A3A.toInt() else 0xFF8AB040.toInt(), unit * 0.07f, K.LEAF, ground, rnd.nextFloat() * 6f)
         }
-        ps += P(x, y + unit * 0.1f, 0f, -unit * 0.2f, 0.5f, 0.5f, 0xFFB8A484.toInt(), unit * 0.16f, K.MIST, ground)
+        puff(x, y + unit * 0.1f, side * unit * 0.5f, -unit * 0.25f, unit * 0.30f, 0.5f)
+    }
+
+    /** Parçalanan gövde: iri kıymıklar vuruşun gittiği yana savrulur */
+    fun splinter(x: Float, y: Float, unit: Float, d: Float) {
+        dust(x, y - unit * 0.6f, 5, unit * 0.55f, unit * 2.2f)
+        if (!enabled) return
+        repeat(22) {
+            val sp = unit * (2f + rnd.nextFloat() * 6f)
+            ps += P(x, y - unit * (0.3f + rnd.nextFloat() * 1.6f), d * sp * (rnd.nextFloat() * 1.3f - 0.25f), -unit * (1.2f + rnd.nextFloat() * 3.4f), 1.1f, 1.1f, WOOD[rnd.nextInt(WOOD.size)],
+                unit * (0.035f + rnd.nextFloat() * 0.03f), K.SPLINTER, y + (rnd.nextFloat() - 0.3f) * unit * 0.5f, rnd.nextFloat() * 6f)
+        }
+        repeat(9) {
+            ps += P(x, y - unit * (0.4f + rnd.nextFloat()), d * unit * (0.5f + rnd.nextFloat() * 3f), -unit * (1.6f + rnd.nextFloat() * 2.4f), 1.3f, 1.3f, WOOD[rnd.nextInt(WOOD.size)],
+                unit * (0.08f + rnd.nextFloat() * 0.07f), K.CHUNK, y + rnd.nextFloat() * unit * 0.4f, rnd.nextFloat() * 6f)
+        }
+    }
+
+    /** Devrilen gövde yere çarpar: boyunca toz kalkar, dallar kırılır */
+    fun land(x: Float, y: Float, unit: Float) {
+        for (i in -2..2) puff(x + i * unit * 0.85f, y + (rnd.nextFloat() - 0.4f) * unit * 0.5f, i * unit * 0.6f, -unit * (0.5f + rnd.nextFloat() * 0.5f), unit * (0.62f + rnd.nextFloat() * 0.25f), 0.8f + rnd.nextFloat() * 0.3f, wait = rnd.nextFloat() * 0.05f)
+        if (!enabled) return
+        repeat(12) {
+            ps += P(x + (rnd.nextFloat() - 0.5f) * unit * 4f, y - unit * 0.2f, (rnd.nextFloat() - 0.5f) * unit * 3f, -unit * (1.5f + rnd.nextFloat() * 2.5f), 1.1f, 1.1f, WOOD[rnd.nextInt(WOOD.size)], unit * 0.05f, if (rnd.nextFloat() < 0.5f) K.CHUNK else K.SPLINTER, y + (rnd.nextFloat() - 0.3f) * unit * 0.6f, rnd.nextFloat() * 6f)
+        }
     }
 
     /**
@@ -349,9 +428,7 @@ class WeaponEffects {
             ps += P(x + ox, y - unit * (2.2f + rnd.nextFloat() * 1.8f), (rnd.nextFloat() - 0.5f) * 20f, unit * 0.3f, 2.2f + rnd.nextFloat() * 0.8f, 3.0f,
                 if (rnd.nextFloat() < 0.5f) 0xFF5C9A3A.toInt() else 0xFF8AB040.toInt(), unit * 0.07f, K.LEAF, y + ox * 0.15f, rnd.nextFloat() * 6f)
         }
-        repeat(3) { k ->
-            ps += P(x + (k - 1) * unit * 0.5f, y, (k - 1) * unit * 0.4f, -unit * 0.15f, 0.9f, 0.9f, 0xFFB8A484.toInt(), unit * 0.3f, K.MIST, y)
-        }
+        dust(x, y, 3, unit * 0.4f, unit * 1.2f)
     }
 
     /** Kayaya kazma: gri parçalar, parlak kıvılcımlar, toz ve çarpma ışığı */
@@ -428,7 +505,7 @@ class WeaponEffects {
                 dust(x, y, size * 0.7f, g)
                 repeat(4) { ps += P(x, y, (rnd.nextFloat() - 0.5f) * u * 5f, -u * (1.5f + rnd.nextFloat() * 2f), 0.2f, 0.2f, 0xFFFFE0A0.toInt(), 62.5f * 0.02f, K.SPARK, g) }
             }
-            "smoke" -> repeat(6) { ps += P(x + (rnd.nextFloat() - 0.5f) * u * 0.4f, y, (rnd.nextFloat() - 0.5f) * 14f, -u * (0.25f + rnd.nextFloat() * 0.3f), 1.4f + rnd.nextFloat() * 1.2f, 2.4f, 0xFF4A4642.toInt(), u * (0.14f + rnd.nextFloat() * 0.1f), K.MIST, g) }
+            "smoke" -> repeat(4) { puff(x + (rnd.nextFloat() - 0.5f) * u * 0.4f, y, (rnd.nextFloat() - 0.5f) * 24f, -u * (0.6f + rnd.nextFloat() * 0.6f), u * (0.20f + rnd.nextFloat() * 0.1f), 1.3f + rnd.nextFloat() * 0.8f, light = 0xD8767069.toInt(), dark = 0xFF2A2624.toInt(), wait = it * 0.08f) }
             "sparkle" -> repeat(6) { ps += P(x + (rnd.nextFloat() - 0.5f) * u * 0.7f, y + (rnd.nextFloat() - 0.5f) * u * 0.5f, (rnd.nextFloat() - 0.5f) * 20f, -u * 0.25f, 0.8f + rnd.nextFloat() * 0.7f, 1.5f, 0xFFFFE27A.toInt(), u * (0.05f + rnd.nextFloat() * 0.04f), K.STAR, g, rnd.nextFloat() * 6f) }
             "spark" -> {
                 strike(x, y, 0f, 0f, u * 0.75f, 0xFFFFB450.toInt(), 0xFFFFF6DC.toInt(), 0.20f)
@@ -452,7 +529,7 @@ class WeaponEffects {
                     ps += P(x, y, cos(a) * sp, sin(a) * sp * 0.6f - u, 0.6f, 0.7f, 0xFFDDF8FF.toInt(), u * 0.07f, K.SHARD, g, rnd.nextFloat() * 6f) }
                 repeat(4) { ps += P(x + (rnd.nextFloat() - 0.5f) * u * 0.6f, y, 0f, -u * 0.2f, 0.8f, 0.8f, 0xFFE8FBFF.toInt(), u * 0.06f, K.STAR, g, rnd.nextFloat() * 6f) }
             }
-            "shockwave" -> waves += Wave(x, g, 0f, 0f, 2, 0xFFC88A50.toInt(), 0xFFFFDCA8.toInt(), u * 0.5f, 0.5f, 0.5f, 0f, g)
+            "shockwave" -> { if (u > 200f) scar(x, g, u * 0.34f, 0xFFFF9A40.toInt()); waves += Wave(x, g, 0f, 0f, 2, 0xFFC88A50.toInt(), 0xFFFFDCA8.toInt(), u * 0.5f, 0.5f, 0.5f, 0f, g) }
             "slash" -> {
                 val a = Math.toRadians(rot.toDouble()); waves += Wave(x - cos(a).toFloat() * u * 0.2f, y, cos(a).toFloat(), sin(a).toFloat(), 0, 0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), u * 0.8f, 0.16f, 0.16f, 0.8f, g)
             }
@@ -475,7 +552,8 @@ class WeaponEffects {
                     ps += P(x, g - u * 0.05f, cos(a) * sp, sin(a) * sp * 0.4f - u * (2f + rnd.nextFloat() * 2f), 1.2f, 1.2f, 0xFF3A2A24.toInt(), u * (0.03f + rnd.nextFloat() * 0.03f), K.CHUNK, g, rnd.nextFloat() * 6f) }
                 repeat(24) { val a = rnd.nextFloat() * 2f * PI.toFloat(); val sp = u * (0.8f + rnd.nextFloat() * 2f)
                     ps += P(x, g, cos(a) * sp, sin(a) * sp * 0.4f - u * 1.5f, 0.8f + rnd.nextFloat() * 0.7f, 1.5f, 0xFFFF8A20.toInt(), u * 0.012f, K.EMBER, g) }
-                repeat(10) { val a = it * 2f * PI.toFloat() / 10f; ps += P(x + cos(a) * u * 0.2f, g, cos(a) * u * 0.6f, sin(a) * u * 0.25f, 0.9f, 0.9f, 0xFFFF7A1A.toInt(), u * 0.06f, K.FIRE, g) }
+                scar(x, g, u * 0.52f, 0xFFFF7A20.toInt(), 5f)
+                repeat(9) { val a = it * 2f * PI.toFloat() / 9f; puff(x + cos(a) * u * 0.16f, g + sin(a) * u * 0.07f, cos(a) * u * 0.95f, sin(a) * u * 0.38f - u * 0.2f, u * (0.13f + rnd.nextFloat() * 0.05f), 0.8f + rnd.nextFloat() * 0.3f, true, FLAME, FLAME_CORE, rnd.nextFloat() * 0.06f) }
             }
             "magma_breath" -> emits += Emit("breath", x, y, u, rot, if (dur > 0) dur else 0.9f, if (dur > 0) dur else 0.9f, false)
             "fire" -> emits += Emit("fire", x, y, u, rot, if (dur > 0) dur else 2.6f, if (dur > 0) dur else 2.6f, follow)
@@ -490,7 +568,7 @@ class WeaponEffects {
     }
 
     private fun dust(x: Float, y: Float, u: Float, g: Float) {
-        repeat(5) { ps += P(x + (rnd.nextFloat() - 0.5f) * u * 0.5f, y + u * 0.05f, (rnd.nextFloat() - 0.5f) * u * 0.8f, -u * (0.05f + rnd.nextFloat() * 0.15f), 0.7f + rnd.nextFloat() * 0.5f, 1.2f, 0xFFB8A484.toInt(), u * (0.10f + rnd.nextFloat() * 0.08f), K.MIST, g) }
+        dust(x, y + u * 0.05f, if (u > 110f) 6 else 3, u * 0.20f, u * 0.9f)
         repeat(3) { ps += P(x, y, (rnd.nextFloat() - 0.5f) * u * 2f, -u * (0.6f + rnd.nextFloat()), 0.7f, 0.9f, 0xFF8E7C62.toInt(), u * 0.035f, K.CHUNK, g, rnd.nextFloat() * 6f) }
     }
 
@@ -501,18 +579,19 @@ class WeaponEffects {
         flashes += Flash(x, y - r * 0.2f, 0f, 0f, r * (if (big) 2.2f else 1.5f), 0.14f, 0.14f, 0xFFFFD890.toInt(), rnd.nextInt())
         if (!enabled) return
         // duman ve enkaz önce eklenir: ateş topu (toplamalı) üstlerine biner
-        repeat(if (big) 14 else 9) { ps += P(x + (rnd.nextFloat() - 0.5f) * r * 0.8f, y - r * 0.1f, (rnd.nextFloat() - 0.5f) * 30f, -r * (0.5f + rnd.nextFloat() * 0.7f), 1.6f + rnd.nextFloat() * 1.8f, 3.4f, 0xFF3C3834.toInt(), r * (0.22f + rnd.nextFloat() * 0.14f), K.MIST, g) }
+        scar(x, g, r * 1.05f, 0xFFFF8A2A.toInt(), 5f)
+        dust(x, g, if (big) 11 else 8, r * 0.34f, r * 1.7f)
         repeat(if (big) 16 else 9) {
             val a = rnd.nextFloat() * 2f * PI.toFloat(); val sp = r * (1.2f + rnd.nextFloat() * 2f)
             ps += P(x, y, cos(a) * sp, sin(a) * sp * 0.5f - r * (1.6f + rnd.nextFloat() * 1.4f), 1.2f, 1.2f, 0xFF3A322C.toInt(), r * (0.05f + rnd.nextFloat() * 0.05f), K.CHUNK, g, rnd.nextFloat() * 6f)
         }
-        // gövde: ateş topu parçaları dışa doğru yayılır, yükselir ve soğur
-        val n = if (big) 22 else 13
-        repeat(n) {
-            val a = rnd.nextFloat() * 2f * PI.toFloat(); val rr = rnd.nextFloat()
-            val sp = r * (0.5f + rr * 1.6f)
-            ps += P(x + cos(a) * r * 0.15f * rr, y - r * 0.1f + sin(a) * r * 0.08f * rr, cos(a) * sp, sin(a) * sp * 0.55f - r * 0.5f, 0.55f + rnd.nextFloat() * 0.45f, 1.0f, 0xFFFFE090.toInt(), r * (0.28f + rnd.nextFloat() * 0.22f), K.FIRE, g)
+        // gövde: önce çevredeki küçük toplar, en son ortadaki büyük top; hepsi yükselirken soğuyup ise döner
+        val n = if (big) 8 else 5
+        repeat(n) { i ->
+            val a = i * 2f * PI.toFloat() / n + rnd.nextFloat() * 0.7f; val sp = r * (0.7f + rnd.nextFloat() * 0.5f)
+            puff(x + cos(a) * r * 0.22f, y - r * 0.12f + sin(a) * r * 0.12f, cos(a) * sp, sin(a) * sp * 0.5f - r * (0.35f + rnd.nextFloat() * 0.35f), r * (0.32f + rnd.nextFloat() * 0.12f), 0.7f + rnd.nextFloat() * 0.35f, true, FLAME, FLAME_CORE, rnd.nextFloat() * 0.07f)
         }
+        puff(x, y - r * 0.22f, 0f, -r * 0.55f, r * 0.66f, 0.95f, true, FLAME, FLAME_CORE)
         waves += Wave(x, g, 0f, 0f, 2, 0xFFFFC070.toInt(), 0xFFFFFFFF.toInt(), r * (if (big) 3.4f else 2.6f), 0.5f, 0.5f, 0f, g)
         repeat(if (big) 36 else 22) {
             val a = rnd.nextFloat() * 2f * PI.toFloat(); val sp = r * (2f + rnd.nextFloat() * 3f)
@@ -772,14 +851,24 @@ class WeaponEffects {
         arcs.removeAll { it.life -= dt; it.life <= 0f }
         waves.removeAll { it.life -= dt; it.life <= 0f }
         strikes.removeAll { it.life -= dt; it.life <= 0f }
+        scars.removeAll { it.life -= dt; it.life <= 0f }
+        puffs.removeAll {
+            if (it.wait > 0f) it.wait -= dt else {
+                it.life -= dt; it.x += it.vx * dt; it.y += it.vy * dt
+                // patlamayla fırlar, havada asılır, sonra ağır ağır yükselir
+                it.vx *= 1f - 4.2f * dt; it.vy = it.vy * (1f - 3.4f * dt) - it.size * (if (it.fire) 0.9f else 0.25f) * dt
+            }
+            it.life <= 0f
+        }
         flashes.removeAll { it.life -= dt; it.life <= 0f }
     }
 
-    fun clear() { trails.clear(); ps.clear(); arcs.clear(); flashes.clear(); emit.clear(); waves.clear(); strikes.clear(); emits.clear() }
+    fun clear() { trails.clear(); ps.clear(); arcs.clear(); flashes.clear(); emit.clear(); waves.clear(); strikes.clear(); emits.clear(); puffs.clear(); scars.clear() }
 
     // ------------------------------------------------------------------ çizim
     /** Zemindeki izler (kan lekesi): aktörlerden önce */
     fun drawGround(c: Painter, camX: Float, camY: Float, scale: Float, sw: Float, sh: Float) {
+        for (s in scars) c.effect((s.x - camX) * scale + sw / 2f, (s.y - camY) * scale + sh / 2f, s.size * scale, s.size * 0.56f * scale, s.seed, 6, 1f - s.life / s.max, 0f, 0xFF140F0C.toInt(), s.hot)
         for (p in ps) {
             if (p.kind != K.SPLAT) continue
             val sx = (p.x - camX) * scale + sw / 2f; val sy = (p.y - camY) * scale + sh / 2f
@@ -794,6 +883,13 @@ class WeaponEffects {
         fun X(x: Float) = (x - camX) * scale + sw / 2f
         fun Y(y: Float) = (y - camY) * scale + sh / 2f
         for (t in trails.values) drawTrail(c, t, ::X, ::Y, scale)
+        for (p in puffs) if (p.wait <= 0f) {
+            val age = 1f - p.life / p.max
+            // ömrünün ilk beşte birinde boyunun çoğuna ulaşır
+            val open = p.size * (0.45f + 0.55f * (1f - (1f - min(1f, age * 3.4f)).let { it * it * it }) + 0.28f * age) * scale
+            val sx = X(p.x); val sy = Y(p.y)
+            if (sx > -open && sy > -open && sx < sw + open && sy < sh + open) c.effect(sx, sy, open, open * 0.88f, p.seed, if (p.fire) 5 else 4, age, 0f, p.light, p.dark)
+        }
         for (w in waves) drawWave(c, w, ::X, ::Y, scale)
         for (p in ps) {
             if (p.kind == K.SPLAT) continue
@@ -905,7 +1001,7 @@ class WeaponEffects {
         }
         for (a in arcs) drawArc(c, a, X(a.x1), Y(a.y1), X(a.x2), Y(a.y2), scale)
         for (f in flashes) drawFlash(c, f, X(f.x), Y(f.y), scale)
-        for (k in strikes) c.effect(X(k.x), Y(k.y), k.size * scale, k.size * scale, k.seed, 2, 1f - k.life / k.max, k.turn, k.color, k.core)
+        for (k in strikes) c.effect(X(k.x), Y(k.y), k.size * scale, k.size * scale, k.seed, k.kind, 1f - k.life / k.max, k.turn, k.color, k.core)
     }
 
     /** Savuruş hilali ve yer halkası ekran kartında çizilir; ışık sütunu gradyan şerittir */
@@ -1056,6 +1152,12 @@ class WeaponEffects {
 
     private fun withAlpha(c: Int, a: Float): Int = (c and 0xFFFFFF) or ((Color.alpha(c) * a.coerceIn(0f, 1f)).toInt() shl 24)
 }
+
+private const val DUST = 0xE6D6C4A0.toInt()
+private const val DUST_DARK = 0xFF6A563E.toInt()
+private const val FLAME = 0xFFFF9222.toInt()
+private const val FLAME_CORE = 0xFFFFF4CC.toInt()
+private val WOOD = intArrayOf(0xFF8A5E36.toInt(), 0xFFB98A54.toInt(), 0xFF5E3E22.toInt(), 0xFFD2A870.toInt())
 
 /**
  * Efekt dokuları: açılışta kodla üretilen, piksel sanatı görünümünde (3-4 tonlu gölgeleme, sol üstten ışık, 1 px koyu kenar,

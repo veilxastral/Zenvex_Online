@@ -155,6 +155,8 @@ pub const STATIC_NAMES: &[&str] = &[
     "blaze",
     // köprüler (geçişi bölgenin çizelgesindedir)
     "bridge_across", "bridge_along",
+    // çitin yandan görünen parçası
+    "fence_side",
 ];
 pub fn sprite(name: &str) -> u16 {
     STATIC_NAMES.iter().position(|n| *n == name).unwrap_or(0) as u16
@@ -527,6 +529,45 @@ fn v10_variant(name: &str, x: f32, y: f32, shape: Shape) -> (&str, Shape) {
     (out, shape)
 }
 
+/// Katı nesnelerin kaba ızgarası (4 karo): yakınında yer var mı hızlı bakılır
+#[derive(Default)]
+struct Crowd(std::collections::HashMap<(i32, i32), Vec<(f32, f32, f32)>>);
+impl Crowd {
+    const CELL: f32 = 4.0 * TILE;
+    fn push(&mut self, o: (f32, f32, f32)) {
+        let n = |v: f32| (v / Self::CELL).floor() as i32;
+        for cy in n(o.1 - o.2)..=n(o.1 + o.2) {
+            for cx in n(o.0 - o.2)..=n(o.0 + o.2) {
+                self.0.entry((cx, cy)).or_default().push(o);
+            }
+        }
+    }
+    fn free(&self, x: f32, y: f32, r: f32) -> bool {
+        let n = |v: f32| (v / Self::CELL).floor() as i32;
+        (n(y - r)..=n(y + r)).all(|cy| (n(x - r)..=n(x + r)).all(|cx| self.0.get(&(cx, cy)).is_none_or(|v| v.iter().all(|o| (o.0 - x).hyp(o.1 - y) >= r + o.2))))
+    }
+}
+
+/// Eşyanın durabileceği yer (World::settle)
+#[derive(Clone, Copy, PartialEq)]
+enum Seat {
+    Free,
+    Road,
+    Wall,
+    Tree,
+    Shore,
+}
+fn seat(name: &str) -> Seat {
+    match name {
+        "d_city_0" | "d_city_1" | "d_city_2" | "d_city_4" | "d_city_6" | "cone" | "cone_pile" | "wreck0" | "wreck1" | "wreck2" | "desert_wreck" | "d_desert_4" | "d_desert_5" | "billboard" | "d_burnt_4" | "barricade" => Seat::Road,
+        "d_city_3" | "d_city_5" | "d_city_7" | "trash" | "barrel" | "barrel_tox" | "d_desert_3" | "gas_can" | "d_burnt_3" | "d_front_2" | "d_front_3" | "d_front_5" | "d_harbor_2" | "d_harbor_6" | "d_harbor_7" | "d_bswamp_2" | "d_bswamp_3" | "d_bswamp_5"
+        | "sandbags" => Seat::Wall,
+        "log" | "d_burnt_0" | "burnt_stump" | "d_bswamp_0" | "d_bswamp_6" | "d_burnt_6" | "d_burnt_7" => Seat::Tree,
+        "d_harbor_0" | "d_harbor_1" | "d_harbor_3" | "d_harbor_4" | "d_harbor_5" | "frozen_boat" | "d_bswamp_1" => Seat::Shore,
+        _ => Seat::Free,
+    }
+}
+
 /// Görsel adını 'static ömre çevirir (STATIC_NAMES içindeki eşi; yoksa ilk ad).
 fn name_static(name: &str) -> &'static str {
     STATIC_NAMES.iter().find(|n| **n == name).copied().unwrap_or(STATIC_NAMES[0])
@@ -769,7 +810,7 @@ impl World {
             let mut boats = 0;
             // kıyıda büyüyen ve duran: saz (ya da yerine geçen), taş, tekne
             let (plants, stones, boat): (&[&str], &[&str], &str) = match area {
-                crate::areas::DESERT => (&["reeds", "grass2", "d_desert_0"], &["rock_sand0", "rock_sand1"], ""),
+                crate::areas::DESERT => (&["reeds", "reeds0", "reeds1", "d_desert_0"], &["rock_sand0", "rock_sand1"], ""),
                 crate::areas::HARBOR => (&[], &["rock_snow0", "rock_small2"], "d_harbor_5"),
                 2 => (&["burnt_stump"], &["d_burnt_1", "rock_small1"], ""),
                 crate::areas::FRONT => (&["reeds"], &["rock_small1", "rock_small2"], ""),
@@ -848,12 +889,10 @@ impl World {
         for (name, ox, oy, w, h) in [
             ("quest_board", 2.6, -0.2, 0.6, 0.2),
             ("med_station", -2.6, -0.1, 0.4, 0.25),
-            // kervanın park yerinin dışında, çadırın yanında
-            ("kennel", -2.0, 4.1, 0.55, 0.4),
             // yakıt ve şarj tezgâhın sağında: ateşin üstüne ve önüne binmez
             ("fuel_pump", 9.8, -0.5, 0.3, 0.3),
             ("charger", 11.0, -0.2, 0.35, 0.25),
-            ("mailbox", 1.2, 2.6, 0.12, 0.12),
+            ("mailbox", 3.9, -0.1, 0.12, 0.12),
         ] {
             self.push(name, Kind::Prop, mx + ox * u, my + oy * u, Shape::Rect(w * u, h * u), 0.0, 0.0);
         }
@@ -1109,6 +1148,7 @@ impl World {
         // Siren Meydanı açık bir meydandır
         let (sx, sy) = landmark("square").pos();
         w.statics.retain(|s| (s.x - sx).hyp(s.y - sy) > 8.5 * TILE);
+        w.settle();
         crate::region::place(&mut w);
         // SUV oyundan kaldırıldı: doğduğu yerlerde iki kişilik araba durur (indeks 3 yalnız yer tutucu)
         for v in w.vehicle_spawns.iter_mut() {
@@ -1257,11 +1297,15 @@ impl World {
             0.0,
         );
         self.benches.push((188.0 * t, 129.0 * t));
+        // iki konak yeri: ateşin arkasında yan yana iki çadır
+        for cx in [166.0, 194.0] {
+            self.push("campfire", Kind::Fire, cx * t, 138.8 * t, Shape::Circle(0.5 * t), 0.0, 0.0);
+        }
         for (cx, cy) in [
-            (166.0, 138.0),
-            (194.0, 138.0),
-            (166.0, 124.0),
-            (194.0, 124.0),
+            (163.6, 136.4),
+            (168.4, 136.4),
+            (191.6, 136.4),
+            (196.4, 136.4),
         ] {
             self.push(
                 "tent",
@@ -1655,26 +1699,7 @@ impl World {
             0.0,
         );
         self.benches.push((cx + 4.0 * t, cy - 2.0 * t));
-        for (ox, oy) in [(-6.5, 3.0), (6.5, 3.0), (-3.0, 6.5), (3.5, 6.5)] {
-            self.push(
-                "tent",
-                Kind::Prop,
-                cx + ox * t,
-                cy + oy * t,
-                Shape::Rect(1.1 * t, 1.1 * t),
-                0.0,
-                0.0,
-            );
-        }
-        self.push(
-            "log",
-            Kind::Prop,
-            cx,
-            cy + 2.5 * t,
-            Shape::Rect(1.0 * t, 0.25 * t),
-            0.0,
-            0.0,
-        );
+        // çadırlar, oturma yeri ve kulübe: Region.rs CORNERS
     }
 
     fn place_gardens(&mut self, rng: &mut Rng) {
@@ -1935,7 +1960,7 @@ impl World {
             self.push("lamp", Kind::Lamp, (cx + ox) * t, (cy + oy) * t, Shape::Circle(0.15 * t), 0.0, 0.0);
         }
         // V13: bahçe, kuyu, bank, çamaşır ipi …
-        for (k, (ox, oy)) in [(-7.5f32, 6.0f32), (-3.0, 7.5), (8.5, 1.0), (4.0, 6.5), (-9.5, 2.0), (-1.0, -5.5), (2.0, 3.0), (-5.0, -6.0)].iter().enumerate() {
+        for (k, (ox, oy)) in [(-7.5f32, 6.0f32), (-4.4, 6.2), (-5.4, 4.4), (0.0, 3.2), (-8.4, -0.4), (-4.7, -3.0), (1.9, 2.9), (7.6, -2.4)].iter().enumerate() {
             self.push(&format!("d_home_{k}"), Kind::Deco, (cx + ox) * t, (cy + oy) * t, Shape::None, 0.0, 0.0);
         }
         for k in 0..10 {
@@ -2086,16 +2111,14 @@ impl World {
             for r in a.rects {
                 area_t += (r.2 - r.0) * (r.3 - r.1);
             }
-            let want = if id == "home" { 8 } else { ((area_t / 400.0) as usize).clamp(60, 240) };
+            // kişisel üssün süsleri elle dizilidir (place_home)
+            let want = if id == "home" { 0 } else { ((area_t / 400.0) as usize).clamp(60, 240) };
             let mut placed = 0;
             while placed < want && tries < want * 12 {
                 tries += 1;
                 let r = a.rects[rng.below(a.rects.len() as u32) as usize];
                 let (x, y) = (rng.range(r.0 + 2.0, r.2 - 2.0) * t, rng.range(r.1 + 2.0, r.3 - 2.0) * t);
-                if areas::area_at(x, y) != ai || (id != "home" && near_hub(x, y)) || busy_base(x, y) || !free(&grid, x, y, 0.6 * t) {
-                    continue;
-                }
-                if id == "home" && (x - hx).hyp(y - hy) < 3.0 * t {
+                if areas::area_at(x, y) != ai || near_hub(x, y) || busy_base(x, y) || !free(&grid, x, y, 0.6 * t) {
                     continue;
                 }
                 let name = format!("d_{id}_{}", rng.below(8));
@@ -2104,6 +2127,132 @@ impl World {
                 placed += 1;
             }
         }
+    }
+
+    /// Eşyanın yeri: yol eşyası yol kenarında, yığınlar bina önünde, odun ağaç dibinde, tekne kıyıda durur. Yeri uymayan
+    /// eşya en yakın uygun yere taşınır, uygun yer yoksa kalkar. Elle dizilen yerlere (orman, üs, karakol) dokunmaz.
+    fn settle(&mut self) {
+        use crate::areas::{self, AREAS};
+        let t = TILE;
+        let near = |list: &[(f32, f32, f32)], x: f32, y: f32, r: f32| list.iter().any(|p| (p.0 - x).hyp(p.1 - y) < r + p.2);
+        let ground = &self.ground;
+        let road = |a: usize, x: f32, y: f32| {
+            let g = if x < 0.0 || y < 0.0 { ground::R_VOID } else { ground.get((y / t) as usize * MAP_TILES + (x / t) as usize).copied().unwrap_or(ground::R_VOID) };
+            g == if a == areas::CITY { ground::R_MAIN } else { ground::R_PATH }
+        };
+        let mut gone = vec![false; self.statics.len()];
+        let mut moved: Vec<(usize, f32, f32)> = Vec::new();
+        for ai in 0..AREAS.len() {
+            if matches!(ai, areas::PAST | areas::DEEP | areas::FOREST | areas::HOME) {
+                continue;
+            }
+            let keep: Vec<(f32, f32, f32)> = LANDMARKS.iter().filter(|l| l.safe).map(|l| (l.tx * t, l.ty * t, (l.r + 1.0) * t)).chain(base_defs().iter().map(|b| (b.tx * t, b.ty * t, (BASE_HALF + 5.0) * t))).chain([{
+                let h = areas::hub(ai);
+                (h.0, h.1, 12.0 * t)
+            }]).collect();
+            // dayanaklar: (x, ön yüzün y'si, yarı en, önünde duran eşya)
+            let mut walls: Vec<(f32, f32, f32, u8)> = Vec::new();
+            let mut trees: Vec<(f32, f32, bool)> = Vec::new();
+            let mut solid = Crowd::default();
+            let mut timber: Vec<(f32, f32, f32)> = Vec::new();
+            let mut loose: Vec<(usize, Seat)> = Vec::new();
+            for (i, s) in self.statics.iter().enumerate() {
+                if areas::area_exact(s.x, s.y) != Some(ai) {
+                    continue;
+                }
+                let name = STATIC_NAMES[s.sprite as usize];
+                let class = seat(name);
+                if class != Seat::Free && !near(&keep, s.x, s.y, 0.0) {
+                    loose.push((i, class));
+                    continue;
+                }
+                match (s.kind, s.shape) {
+                    (Kind::Building, Shape::Rect(hw, hh)) => walls.push((s.x, s.y + hh, hw, 0)),
+                    (Kind::Tree, _) => trees.push((s.x, s.y, false)),
+                    (_, Shape::Rect(hw, hh)) if matches!(name, "front_trench" | "hq_command_tent" | "desert_wreck" | "bunker") => walls.push((s.x, s.y + hh, hw, 0)),
+                    _ => {}
+                }
+                match s.shape {
+                    Shape::Circle(r) => solid.push((s.x, s.y, r)),
+                    Shape::Rect(hw, hh) => {
+                        let n = (hw / hh.max(0.3 * t)).ceil().max(1.0) as i32;
+                        for k in 0..n {
+                            solid.push((s.x + ((k as f32 + 0.5) / n as f32 * 2.0 - 1.0) * hw, s.y, hh.max(hw / n as f32)));
+                        }
+                    }
+                    Shape::None => {}
+                }
+            }
+            for (i, class) in loose {
+                let (x, y, phase) = (self.statics[i].x, self.statics[i].y, self.statics[i].phase);
+                let half = match self.statics[i].shape {
+                    Shape::Circle(r) => r,
+                    Shape::Rect(hw, _) => hw,
+                    Shape::None => 0.5 * t,
+                };
+                let ok = |x: f32, y: f32, solid: &Crowd| areas::area_exact(x, y) == Some(ai) && solid.free(x, y, half) && !near(&keep, x, y, 0.0) && self.pool(x, y) < -1.5 * t;
+                let spot = match class {
+                    Seat::Free => None,
+                    Seat::Road => {
+                        // yolun kenarı: kendisi yolda değil, bir adım ötesi yol
+                        let edge = |x: f32, y: f32| !road(ai, x, y) && [(1.5, 0.0), (-1.5, 0.0), (0.0, 1.5), (0.0, -1.5)].iter().any(|d| road(ai, x + d.0 * t, y + d.1 * t));
+                        (0..90).map(|k| (k as f32 * 2.4 + phase, (k as f32).sqrt() * 1.3 * t)).map(|(a, d)| (x + a.cos() * d, y + a.sin() * d)).find(|p| edge(p.0, p.1) && ok(p.0, p.1, &solid))
+                    }
+                    Seat::Wall => {
+                        let mut order: Vec<usize> = (0..walls.len()).filter(|&k| walls[k].3 < 3 && (walls[k].0 - x).hyp(walls[k].1 - y) < 45.0 * t).collect();
+                        order.sort_by(|&a, &b| (walls[a].0 - x).hyp(walls[a].1 - y).total_cmp(&(walls[b].0 - x).hyp(walls[b].1 - y)));
+                        order.iter().take(8).find_map(|&k| {
+                            let w = walls[k];
+                            // kapının önü (orta) boş kalır
+                            let p = [-0.85f32, 0.85, -0.5].map(|o| (w.0 + o * w.2, w.1 + 0.45 * t + half * 0.5)).into_iter().find(|p| ok(p.0, p.1, &solid) && !road(ai, p.0, p.1));
+                            if p.is_some() {
+                                walls[k].3 += 1;
+                            }
+                            p
+                        })
+                    }
+                    Seat::Tree => {
+                        let mut best: Option<(f32, usize)> = None;
+                        for (k, tr) in trees.iter().enumerate() {
+                            let d = (tr.0 - x).hyp(tr.1 - y);
+                            if !tr.2 && d < 9.0 * t && best.is_none_or(|b| d < b.0) && !near(&timber, tr.0, tr.1, 7.0 * t) {
+                                best = Some((d, k));
+                            }
+                        }
+                        best.and_then(|(_, k)| {
+                            let tr = trees[k];
+                            let side = if x < tr.0 { -1.0 } else { 1.0 };
+                            [side, -side].map(|s| (tr.0 + s * (0.7 * t + half), tr.1 + 0.45 * t)).into_iter().find(|p| ok(p.0, p.1, &solid) && !road(ai, p.0, p.1)).inspect(|p| {
+                                trees[k].2 = true;
+                                timber.push((p.0, p.1, 0.0));
+                            })
+                        })
+                    }
+                    Seat::Shore => LAKES.get(ai).and_then(|l| {
+                        (0..12).map(|k| phase + k as f32 * 0.52).find_map(|a| {
+                            let far = |d: f32| (l.x * t + a.cos() * (l.rx * t + d), l.y * t + a.sin() * (l.ry * t + d));
+                            let p = (0..14).map(|d| far((d as f32 - 4.0) * 0.5 * t)).find(|p| (-1.4 * t..-0.5 * t).contains(&self.pool(p.0, p.1)))?;
+                            solid.free(p.0, p.1, half + 2.0 * t).then_some(p)
+                        })
+                    }),
+                };
+                match spot {
+                    Some((x, y)) => {
+                        solid.push((x, y, half));
+                        moved.push((i, x, y));
+                    }
+                    None => gone[i] = true,
+                }
+            }
+        }
+        for (i, x, y) in moved {
+            (self.statics[i].x, self.statics[i].y) = (x, y);
+        }
+        let mut i = 0;
+        self.statics.retain(|_| {
+            i += 1;
+            !gone[i - 1]
+        });
     }
 
     /// V15: kare bölgelerin dışındaki her şey silinir (boşluk); kenarı aşan nesneler (yarım bina olmasın) ve Cephe
@@ -3256,5 +3405,53 @@ pub mod areas {
             ("home", BASE_DIRT | DIRT | GRAVEL) => path,
             _ => m,
         }
+    }
+}
+
+#[cfg(test)]
+mod place_tests {
+    use super::*;
+
+    /// Eşya yerine yakışır: yol eşyası yolun yanında, yığınlar bina önünde; çadırın yakınında ateş ya da çadır vardır
+    #[test]
+    fn everything_sits_where_it_belongs() {
+        let w = World::generate(7);
+        let name = |s: &Static| STATIC_NAMES[s.sprite as usize];
+        let keep = |s: &Static| LANDMARKS.iter().any(|l| l.safe && (s.x / TILE - l.tx).hyp(s.y / TILE - l.ty) < l.r + 14.0) || base_defs().iter().any(|b| (s.x / TILE - b.tx).hyp(s.y / TILE - b.ty) < BASE_HALF * 1.5 + 8.0);
+        let (mut pile, mut bad) = (0, Vec::new());
+        for s in &w.statics {
+            let area = crate::areas::area_exact(s.x, s.y);
+            if matches!(area, None | Some(crate::areas::FOREST | crate::areas::HOME | crate::areas::DEEP | crate::areas::PAST)) || keep(s) || seat(name(s)) != Seat::Wall {
+                continue;
+            }
+            pile += 1;
+            let hub = crate::areas::hub(area.unwrap());
+            let front = w.statics.iter().any(|b| matches!(b.shape, Shape::Rect(hw, hh) if (b.kind == Kind::Building || name(b) == "front_trench" || name(b) == "hq_command_tent" || name(b) == "desert_wreck") && (s.x - b.x).abs() < hw + TILE && (s.y - b.y - hh).abs() < 2.0 * TILE));
+            if !front && (s.x - hub.0).hyp(s.y - hub.1) > 14.0 * TILE {
+                bad.push(format!("{} {:.1},{:.1}", name(s), s.x / TILE, s.y / TILE));
+            }
+        }
+        assert!(pile > 40, "yığın kalmadı: {pile}");
+        assert!(bad.is_empty(), "{pile} yığından açıkta kalan: {bad:?}");
+        let near = |s: &Static, names: &[&str], r: f32| w.statics.iter().any(|o| !std::ptr::eq(o, s) && names.contains(&name(o)) && (o.x - s.x).hyp(o.y - s.y) < r * TILE);
+        let mut lone = Vec::new();
+        for s in &w.statics {
+            let area = crate::areas::area_exact(s.x, s.y);
+            // yangın gecesi baştan sona elle dizilmiş bir sahnedir
+            if area == Some(crate::areas::PAST) {
+                continue;
+            }
+            let forest = area == Some(crate::areas::FOREST);
+            // çadır ateşsiz ve yalnız durmaz; ormanda kütük ateşin, dibin ya da başka bir kütüğün yanındadır
+            let fits = match name(s) {
+                n if n.starts_with("tent") => near(s, &["campfire", "hq_command_tent", "watchtower", "tent_olive", "tent_patched", "tent"], 9.0),
+                "log" | "d_forest_1" if forest => near(s, &["campfire", "stump", "log", "d_home_5", "swamp_shack", "d_forest_2"], 4.5),
+                _ => true,
+            };
+            if !fits {
+                lone.push(format!("{} {:.1},{:.1}", name(s), s.x / TILE, s.y / TILE));
+            }
+        }
+        assert!(lone.is_empty(), "tek başına duran: {lone:?}");
     }
 }

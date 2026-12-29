@@ -561,13 +561,13 @@ class Painter {
         matrix(); room(16); put(FALL); for (v in p) put(v); put(w); put(h); put(order); put(kind); put(alpha)
     }
     /**
-     * Enerji ve vuruş ışığı: orta, yarı en, yarı boy, tohum, tür (0 aura, 1 savuruş hilali, 2 temas, 3 yer halkası), an ya da güç (0-1), yön.
-     * Işık katmanında [shine] ile yinelenir: kendi yerini aydınlatır, gece de parlar.
+     * Enerji ve vuruş ışığı: orta, yarı en, yarı boy, tohum, tür (0 aura, 1 savuruş hilali, 2 temas, 3 yer halkası, 4 toz, 5 ateş topu,
+     * 6 yer yarığı, 7 kesik), an ya da güç (0-1), yön. Işıklı türler ışık katmanında [shine] ile yinelenir: kendi yerini aydınlatır, gece de parlar.
      */
     fun effect(x: Float, y: Float, w: Float, h: Float, seed: Float, kind: Int, age: Float, turn: Float, color: Int, hot: Int) {
         matrix(); room(11); put(EFFECT)
         put(x); put(y); put(w); put(h); put(seed); put(kind.toFloat()); put(age); put(turn); put(color); put(hot)
-        if (shines + 10 <= shineAt.size) {
+        if (kind !in 4..6 && shines + 10 <= shineAt.size) {
             for (v in floatArrayOf(x, y, w, h, seed, age, turn)) shineAt[shines++] = v.toRawBits()
             shineAt[shines++] = kind; shineAt[shines++] = color; shineAt[shines++] = hot
         }

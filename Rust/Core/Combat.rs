@@ -147,6 +147,8 @@ impl Game {
         let mult = self.damage_mult();
         let mut hit_any = false;
         let style = data::style(self.weapon());
+        let heavy = stun >= 1.0;
+        let fighting = self.player.combat_t < 3.0;
         let mut struck = 0u32;
         for i in 0..self.zombies.len() {
             let z = &self.zombies[i];
@@ -193,6 +195,9 @@ impl Game {
             }
             let st = self.rng.chance(stun.max(self.progress.stun_chance()));
             self.hurt_zombie(i, dmg, crit, fx, fy, st, true);
+            if heavy {
+                self.slam_into_tree(i, dmg, fx, fy);
+            }
             let ls = self.progress.bonus().lifesteal + if self.player.oath_t > 0.0 { 0.15 } else { 0.0 };
             if ls > 0.0 && dmg < 1e5 {
                 let max_hp = self.progress.max_hp();
@@ -205,6 +210,8 @@ impl Game {
         hit_any |= self.melee_soldiers(sdmg, range, arc);
         // PvP: üslerde ve yüksek seviyeli bölgelerde düşman oyunculara (klan arkadaşı hariç)
         hit_any |= self.melee_players(base * mult / self.progress.might(), range, arc);
+        // savaşın ortasında savuruş ağaçlara da değer: güçlü kahraman onları biçer ya da parçalar
+        let felled = (hit_any || fighting || heavy) && self.strike_trees(base * mult, range, arc, style, heavy);
         if hit_any {
             // silah her isabetli savuruşta binde 1 aşınır (1000 savuruş)
             self.wear_eq("weapon", 1);
@@ -217,6 +224,9 @@ impl Game {
                 y: py + fy * 30.0 - 60.0,
                 kind: 0,
             });
+            return;
+        }
+        if felled {
             return;
         }
         // V21: zombi yakında olsa da (savuruş zombiye değmediyse) ağaç/kaya vuruşu çalışır
@@ -289,7 +299,6 @@ impl Game {
     }
 
     pub fn hit_static(&mut self, i: usize, dmg: f32) {
-        let gather = self.progress.gather_mult();
         // V11: ağaç ve kaya 500 can; vuruş gücü silaha değil alete bağlı (yumruk 25, taş alet 50, demir 100)
         let tool = match self.world.statics[i].kind {
             Kind::Tree => Some(self.progress.tool_power("t_axe_")),
@@ -301,7 +310,6 @@ impl Game {
         s.hp -= dmg;
         s.shake = 0.3;
         let (sx, sy, kind) = (s.x, s.y, s.kind);
-        let name = crate::world::STATIC_NAMES[s.sprite as usize];
         self.events.push(Event::Hit {
             x: sx,
             y: sy - 40.0,
@@ -317,9 +325,95 @@ impl Game {
             v: dmg.min(9999.0) as i32,
             crit: false,
         });
-        if s.hp > 0.0 {
-            return;
+        if s.hp <= 0.0 {
+            let d = if self.player.x <= sx { 1.0 } else { -1.0 };
+            self.break_static(i, Fell::Axe, d, 40.0 * self.progress.might());
         }
+    }
+
+    /// Ağaca savaşta inen gücün payı (500 can üstünden): 10. seviyeye dek ağaç yalnız sarsılır, 36'da tek vuruşta gider
+    fn tree_force(&self) -> f32 {
+        let k = (self.progress.level as f32 - 10.0) / 26.0;
+        crate::world::TREE_HP * k.clamp(0.0, 1.0) * if self.player.rage_t > 0.0 { 1.5 } else { 1.0 }
+    }
+
+    /// Savuruşun yayındaki ağaçlar: ağır vuruş üçüne, sıradan vuruş ikisine değer. En az biri zarar gördüyse doğru
+    fn strike_trees(&mut self, dmg: f32, range: f32, arc: f32, style: Style, heavy: bool) -> bool {
+        let force = self.tree_force() * if heavy { 2.0 } else { 1.0 };
+        let how = if matches!(style, Style::Blade | Style::Axe) { Fell::Cut } else { Fell::Shatter };
+        let (px, py) = (self.player.x, self.player.y);
+        let (fx, fy) = dir_vec(self.player.dir);
+        self.world.query(px - range - 80.0, py - range - 80.0, px + range + 80.0, py + range + 80.0, &mut self.scratch);
+        let mut near: Vec<(usize, f32)> = self
+            .scratch
+            .iter()
+            .filter_map(|&i| {
+                let s = &self.world.statics[i as usize];
+                let (dx, dy) = (s.x - px, s.y - py);
+                let d = dx.hyp(dy);
+                let ang = ((dx * fx + dy * fy) / d.max(1e-3)).clamp(-1.0, 1.0).acos();
+                (s.kind == Kind::Tree && !s.broken && d < range + 26.0 && ang < arc + 0.2).then_some((i as usize, d))
+            })
+            .collect();
+        near.sort_by(|a, b| a.1.total_cmp(&b.1));
+        near.truncate(if heavy { 3 } else { 2 });
+        for &(i, _) in &near {
+            self.strike_tree(i, force, how, if fx.abs() > 0.3 { fx.signum() } else if i % 2 == 0 { 1.0 } else { -1.0 }, dmg);
+        }
+        force > 0.0 && !near.is_empty()
+    }
+
+    fn strike_tree(&mut self, i: usize, force: f32, how: Fell, d: f32, dmg: f32) {
+        let s = &mut self.world.statics[i];
+        s.shake = 0.3;
+        s.hp -= force;
+        let (x, y, gone) = (s.x, s.y, s.hp <= 0.0);
+        self.events.push(Event::TreeHit { x, y, d, how });
+        if gone {
+            self.break_static(i, how, d, dmg * 1.5);
+        }
+    }
+
+    /// Ağır vuruşla savrulan düşman arkasındaki ağaca çarpar: hem o hem ağaç zarar görür
+    fn slam_into_tree(&mut self, i: usize, dmg: f32, fx: f32, fy: f32) {
+        let (x, y) = (self.zombies[i].x + fx * 60.0, self.zombies[i].y + fy * 60.0);
+        self.world.query(x - 70.0, y - 70.0, x + 70.0, y + 70.0, &mut self.scratch);
+        let tree = self.scratch.iter().map(|&k| k as usize).find(|&k| {
+            let s = &self.world.statics[k];
+            s.kind == Kind::Tree && !s.broken && (s.x - x).hyp(s.y - y) < 58.0
+        });
+        if let Some(k) = tree {
+            self.hurt_zombie(i, dmg * 0.4, false, 0.0, 0.0, true, true);
+            self.strike_tree(k, self.tree_force(), Fell::Shatter, if fx >= 0.0 { 1.0 } else { -1.0 }, dmg);
+        }
+    }
+
+    /// Devrilen gövdeler yere varınca altındaki düşmanları ezer
+    pub fn update_falling(&mut self, dt: f32) {
+        for f in self.falling.iter_mut() {
+            f.t -= dt;
+        }
+        let (down, up): (Vec<Falling>, Vec<Falling>) = std::mem::take(&mut self.falling).into_iter().partition(|f| f.t <= 0.0);
+        self.falling = up;
+        for f in down {
+            self.events.push(Event::TreeLand { x: f.x + f.d * 130.0, y: f.y });
+            for i in 0..self.zombies.len() {
+                let z = &self.zombies[i];
+                let along = (z.x - f.x) * f.d;
+                if z.state != ZState::Dead && (10.0..250.0).contains(&along) && (z.y - f.y).abs() < 58.0 {
+                    self.hurt_zombie(i, f.dmg, false, 0.0, 0.3, true, true);
+                }
+            }
+        }
+    }
+
+    /// Ağaç, kaya ya da sandık gider; ganimetini bırakır. `crush`: devrilen gövdenin altında kalana hasar
+    fn break_static(&mut self, i: usize, how: Fell, d: f32, crush: f32) {
+        let gather = self.progress.gather_mult();
+        let s = &mut self.world.statics[i];
+        let (sx, sy, kind) = (s.x, s.y, s.kind);
+        let name = crate::world::STATIC_NAMES[s.sprite as usize];
+        let sprite = s.sprite;
         s.broken = true;
         s.respawn = match kind {
             Kind::Tree => 120.0,
@@ -330,8 +424,13 @@ impl Game {
         match kind {
             Kind::Tree => {
                 self.progress.trees += 1;
-                self.events.push(Event::TreeFall { x: sx, y: sy });
-                let wood = ((3 + self.rng.below(4)) as f32 * gather).round() as u32;
+                self.events.push(Event::TreeFall { x: sx, y: sy, i: i as u32, s: sprite, d, how });
+                if how != Fell::Shatter {
+                    self.falling.push(Falling { x: sx, y: sy, d, t: FALL_TIME, dmg: crush });
+                }
+                // savaşta giden ağaçtan az odun kalır
+                let wood = if how == Fell::Axe { 3 + self.rng.below(4) } else { 1 + self.rng.below(2) };
+                let wood = (wood as f32 * gather).round() as u32;
                 self.spawn_drop_id("wood", wood, sx, sy);
                 if name.starts_with("pine") {
                     let rv = self.rng.below(3);
@@ -654,6 +753,21 @@ impl Game {
                 let (dx, dy) = ((z.x - x) / d.max(1.0), (z.y - y) / d.max(1.0));
                 self.hurt_zombie(zi, dmg * k, false, dx, dy, false, true);
             }
+        }
+        // patlama yakındaki ağaç ve kayaları parçalar, uzaktakileri sarsar
+        self.world.query(x - r, y - r, x + r, y + r, &mut self.scratch);
+        let hit: Vec<(usize, f32)> = self
+            .scratch
+            .iter()
+            .filter_map(|&i| {
+                let s = &self.world.statics[i as usize];
+                let d = (s.x - x).hyp(s.y - y);
+                (matches!(s.kind, Kind::Tree | Kind::Rock) && !s.broken && d < r).then_some((i as usize, d / r))
+            })
+            .collect();
+        for (i, k) in hit {
+            let side = if self.world.statics[i].x >= x { 1.0 } else { -1.0 };
+            self.strike_tree(i, crate::world::TREE_HP * 1.8 * (1.0 - k), Fell::Shatter, side, dmg);
         }
     }
 
@@ -1039,6 +1153,9 @@ impl Game {
         }
     }
 }
+
+/// Kopan gövdenin yere varması (sn); çizim aynı süreyi kullanır (Effects.kt FALL)
+const FALL_TIME: f32 = 0.78;
 
 /// Vuruşun değeceği gövde: patronlar iridir
 fn body_radius(z: &Zombie) -> f32 {
@@ -2488,5 +2605,39 @@ mod tests {
         assert!(g.player.counter_t > 0.0);
         assert!(g.roll_crit());
         assert!(g.player.counter_t == 0.0);
+    }
+
+    /// Önünde zombi, arkasında ağaç: verilen seviyede bir savuruş
+    fn fell(level: u32, weapon: &str) -> (bool, usize) {
+        let mut g = arena();
+        g.progress.level = level;
+        g.progress.eq.weapon = weapon.into();
+        let (px, py) = (g.player.x, g.player.y);
+        g.player.dir = 2;
+        let (fx, fy) = dir_vec(2);
+        let z = g.make_zombie(ZKind::Walker, level, px + fx * 60.0, py + fy * 60.0);
+        g.zombies.push(z);
+        g.world.push("oak0", crate::world::Kind::Tree, px + fx * 110.0, py + fy * 110.0, crate::world::Shape::Circle(18.0), 500.0, 0.0);
+        g.world.build_grid();
+        let tree = g.world.statics.len() - 1;
+        g.melee_hit(20.0, m(2.0), 0.9, 0.0);
+        (g.world.statics[tree].broken, g.falling.len())
+    }
+
+    /// Güçlü kahraman dövüşürken ağaçları biçer, yeni başlayan yalnız sarsar; devrilen gövde altındakini ezer
+    #[test]
+    fn a_strong_hero_fells_trees_in_a_fight() {
+        assert_eq!(fell(3, "w_katana"), (false, 0), "yeni başlayan ağaç devirdi");
+        assert_eq!(fell(40, "w_katana"), (true, 1), "kılıç ağacı biçmedi");
+        let mut g = arena();
+        let (x, y) = (g.player.x, g.player.y);
+        for dx in [150.0, -150.0] {
+            let z = g.make_zombie(ZKind::Walker, 1, x + dx, y);
+            g.zombies.push(z);
+        }
+        let hp = g.zombies[1].hp;
+        g.falling.push(crate::game::Falling { x, y, d: 1.0, t: 0.1, dmg: 500.0 });
+        g.update_falling(0.2);
+        assert!(g.zombies[0].state == ZState::Dead && g.zombies[1].hp == hp, "gövde yanlış yere düştü");
     }
 }

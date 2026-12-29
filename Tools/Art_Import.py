@@ -5,6 +5,8 @@
   python3 Tools/Art_Import.py sprite    <resim> <anahtar> [ölçek] oyun içi görsel (atlas), örn. props/tree_0
   python3 Tools/Art_Import.py ground    <resim> <Bölge> <sıra>    bölge zemini: 0 ana, 1 ikinci, 2 yol, 3 boşluk
   python3 Tools/Art_Import.py sheet     <resim> <Sayfa>           Art_Sheets.json'daki sayfayı böler, her çizimi yerine koyar
+  python3 Tools/Art_Import.py views     <resim> <Sayfa> <klasör>  dört görünüşlü sayfayı böler: Front, Right, Back, Top (aynı boy, aynı ayak)
+  python3 Tools/Art_Import.py turns     <klasör>                  dönmüş dört çaprazla birlikte 8 yönü dizer, boyunu ve rengini eşitler, ölçer
   python3 Tools/Art_Import.py document                            Art_Sheets.json'dan Documents/Art_List.md yazar
   python3 Tools/Art_Import.py drop      <anahtar>…                kullanılmayan görselleri atlastan çıkarır
   python3 Tools/Art_Import.py list      [parça]                   atlastaki anahtarlar ve boyları
@@ -404,6 +406,73 @@ def sheet(src, name):
     atlas.save()
 
 
+# 8 yön: 0 ön, saat yönünün tersine 45 derecelik adımlar (2 sağa, 4 arka, 6 sola). Çaprazlar ön ve arka görünüşün yarım dönüşüdür.
+TURNS = {1: ("Front", 45), 3: ("Back", -45), 5: ("Back", 45), 7: ("Front", -45)}
+GREY = (200, 200, 200)
+
+
+def views(src, name, folder):
+    """Ön ve arka, dönüş için 1024'lük gri kareye konur; hepsi aynı boyda, ayakları aynı çizgide durur."""
+    s = next(x for part in table()["parts"] for x in part["sheets"] if x["name"] == name)
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    parts = dict(zip(("Front", "Right", "Back", "Top"), split(cut(native(Image.open(src)), s["back"], False), 2, 2)))
+    tall = max(parts[k].height for k in ("Front", "Right", "Back"))
+    for view, im in parts.items():
+        im.save(folder / f"{view}.png")
+        if view == "Top":
+            continue
+        if abs(im.height - tall) > tall * 0.06:
+            print(f"UYARI: {view} boyu {im.height}, öbürleri {tall}: görünüşler aynı ölçekte değil")
+        k = max(1, min(880 // tall, 880 // im.width))
+        square = Image.new("RGB", (1024, 1024), GREY)
+        big = im.resize((im.width * k, im.height * k), 0)
+        square.paste(big, ((1024 - big.width) // 2, 952 - big.height), big)
+        square.save(folder / f"{view}_Square.png")
+    for turn, (view, angle) in TURNS.items():
+        print(f"yön {turn}: {view}_Square.png kamerası {angle:+d} derece dönsün, sonuç Turn_{turn}.png")
+
+
+def lift(im):
+    """Dönmüş resmi düz zemininden ayırır: köşeden başlayıp zemine benzeyen her yeri siler."""
+    p = np.asarray(im.convert("RGB")).astype(np.float32)
+    far = np.abs(p - np.median(p[:24, :24].reshape(-1, 3), 0)).max(2)
+    alpha = np.where(reach(far < 26), 0, 255).astype(np.uint8)
+    out = Image.fromarray(np.dstack([p.astype(np.uint8), alpha]), "RGBA")
+    return out.crop(out.getbbox())
+
+
+def match(im, tone):
+    """Dönüşte kayan rengi aslına çeker: her kanalın ortalaması ve yayılımı eşitlenir."""
+    a, b = (np.asarray(x).astype(np.float32) for x in (im, tone))
+    p, q = a[a[..., 3] > 0][:, :3], b[b[..., 3] > 0][:, :3]
+    a[..., :3] = np.clip((a[..., :3] - p.mean(0)) * np.clip(q.std(0) / (p.std(0) + 1), 0.8, 1.25) + q.mean(0), 0, 255)
+    return Image.fromarray(a.round().astype(np.uint8), "RGBA")
+
+
+def turns(folder):
+    folder = Path(folder)
+    own = {k: Image.open(folder / f"{k}.png").convert("RGBA") for k in ("Front", "Right", "Back")}
+    tall = own["Front"].height
+    out = {0: own["Front"], 2: own["Right"], 4: own["Back"], 6: own["Right"].transpose(Image.FLIP_LEFT_RIGHT)}
+    # çaprazda beklenen en: ön en ile yan derinliğin 45 derecedeki izi
+    wide = (own["Front"].width + own["Right"].width) * 0.7071
+    for turn, (view, _) in TURNS.items():
+        one = match(lift(Image.open(next(folder.glob(f"Turn_{turn}.*")))), own[view])
+        one = one.resize((max(1, round(one.width * tall / one.height)), tall), Image.BOX)
+        a = np.asarray(one).copy()
+        a[..., 3] = np.where(a[..., 3] > 127, 255, 0)
+        out[turn] = Image.fromarray(a, "RGBA")
+        k = one.width / wide
+        print(f"yön {turn}: en beklenenin %{k * 100:.0f}'i", "" if 0.6 < k < 1.15 else "UYARI: siluet tutmuyor, yeniden döndür")
+    cell = max(o.width for o in out.values()) + 8
+    board = Image.new("RGBA", (cell * 8, tall + 8))
+    for turn, im in sorted(out.items()):
+        im.save(folder / f"Way_{turn}.png")
+        board.paste(im, (cell * turn + (cell - im.width) // 2, 4 + tall - im.height), im)
+    board.save(folder / "Eight.png")
+
+
 def list_(part=""):
     for k, v in sorted(Atlas().m["sprites"].items()):
         if part in k:
@@ -418,7 +487,7 @@ def drop(*keys):
 
 
 if __name__ == "__main__":
-    jobs = {"drop": drop, "interface": interface, "sprite": sprite, "ground": ground, "sheet": sheet, "document": document, "list": list_}
+    jobs = {"drop": drop, "interface": interface, "sprite": sprite, "ground": ground, "sheet": sheet, "document": document, "views": views, "turns": turns, "list": list_}
     if len(sys.argv) < 2 or sys.argv[1] not in jobs:
         sys.exit(__doc__)
     jobs[sys.argv[1]](*sys.argv[2:])

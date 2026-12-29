@@ -113,15 +113,34 @@ impl Grove {
         match self {
             Oak => (0.40, &["grass0", "grass1", "grass2", "grass0", "grass1", "bush4", "bush3", "d_forest_4", "rock_small2"]),
             Birch => (0.38, &["grass0", "grass1", "grass3", "grass1", "flower_daisy", "bush3", "bush4", "rock_small2"]),
-            Pine => (0.30, &["grass1", "grass2", "grass2", "mushrooms0", "bush2", "rock_small1", "d_forest_6"]),
-            Old => (0.42, &["mushrooms0", "mushrooms1", "grass1", "grass1", "d_bswamp_0", "d_forest_0", "bush2", "d_forest_1"]),
+            Pine => (0.30, &["grass1", "grass2", "grass2", "mushrooms0", "bush2", "rock_small1"]),
+            Old => (0.34, &["mushrooms0", "mushrooms1", "grass1", "grass1", "grass2", "bush2", "grass1"]),
             Meadow => (0.62, &["grass0", "grass1", "grass3", "grass0", "grass1", "d_forest_5"]),
             Farm => (0.46, &["grass0", "grass3", "grass1", "grass3", "bush4"]),
-            Mire => (0.44, &["reeds", "reeds0", "grass1", "d_bswamp_0", "reeds1", "grass2", "d_bswamp_7", "mushrooms1"]),
-            High => (0.34, &["rock_small1", "rock_small2", "grass1", "grass2", "rock_small1", "d_forest_6"]),
+            Mire => (0.42, &["reeds", "reeds0", "grass1", "grass2", "reeds1", "grass2", "mushrooms1"]),
+            High => (0.34, &["rock_small1", "rock_small2", "grass1", "grass2", "rock_small1"]),
         }
     }
 }
+
+/// Çitli avlu: sol üst köşesi, enine ve boyuna parça sayısı, güneyde açık kalan parça (kapı)
+struct Pen {
+    at: (f32, f32),
+    wide: usize,
+    deep: usize,
+    gate: usize,
+}
+const PENS: &[Pen] = &[
+    // Köpek Barınağı'nın avlusu
+    Pen { at: (232.6, 282.2), wide: 5, deep: 4, gate: 2 },
+    // eski çiftliğin bostanı
+    Pen { at: (227.4, 313.2), wide: 4, deep: 3, gate: 0 },
+];
+/// Çit parçasının eni ve yandan görünen parçanın boyu (karo)
+const FENCE: (f32, f32) = (2.14, 1.86);
+
+/// Ezilmiş toprak: çadırların ve işliklerin altı (orta, yarıçaplar)
+const YARDS: &[(f32, f32, f32, f32)] = &[(172.4, 305.2, 4.6, 4.4), (186.6, 306.6, 3.6, 2.6), (125.0, 276.6, 6.2, 3.2), (231.6, 316.0, 4.4, 2.8), (147.2, 240.2, 2.6, 2.6)];
 
 /// Küçük köşe: ortası, ağaçsız yarıçapı ve parçaları (çizim, kayma)
 struct Corner {
@@ -134,20 +153,25 @@ const fn corner(x: f32, y: f32, clear: f32, parts: &'static [(&'static str, f32,
 }
 /// Yerler ve yol üstü hikâyeleri
 const CORNERS: &[Corner] = &[
-    // Sahra Hastanesi
+    // Kamp: batıda ateşe sırtını dönmeyen iki sıra çadır, ateşin güneyinde oturma yeri, güneydoğuda köpek kulübesi
+    corner(180.0, 300.0, 0.0, &[
+        ("tent_olive", -9.0, 3.4), ("tent_patched", -6.0, 3.4), ("tent_patched", -9.0, 6.4), ("tent_olive", -6.0, 6.4), ("d_home_6", -7.5, 3.7), ("d_forest_7", -7.5, 6.6),
+        ("log", 0.0, 3.3), ("stump", -2.1, 2.2), ("stump", 2.1, 2.2), ("kennel", 5.4, 6.4), ("d_home_6", 3.9, 6.3),
+    ]),
+    // Sahra Hastanesi: çadırlar ateşin arkasında yarım halka, sedyeler çadırların önünde
     corner(125.0, 280.0, 7.5, &[
-        ("med_station", 0.0, -1.2), ("med_tent", -3.4, -1.6), ("med_tent", 3.4, -1.6), ("med_tent", 0.0, -4.4), ("campfire", 0.0, 1.9), ("sandbags", -4.6, 3.6), ("sandbags", 4.8, 3.6),
-        ("bed", -5.4, 0.6), ("d_front_5", 5.2, 0.8), ("d_home_4", -5.6, -4.2), ("rain_barrel", 1.7, -2.4), ("d_home_6", -2.3, 3.2), ("d_home_6", 2.7, 3.0), ("d_forest_7", 6.0, -0.6),
+        ("med_station", 1.9, -0.9), ("med_tent", -3.9, -1.7), ("med_tent", 4.3, -1.7), ("med_tent", 0.0, -3.5), ("campfire", -2.6, 2.4), ("log", -2.6, 3.9), ("sandbags", -6.0, 3.0), ("sandbags", 5.8, 3.0),
+        ("bed", -4.6, 0.1), ("d_front_5", 4.8, 0.1), ("rain_barrel", 2.0, -3.4), ("d_home_6", -2.0, -2.0), ("d_home_6", 2.3, 2.9), ("d_forest_7", 3.4, 0.0),
     ]),
-    // Köpek Barınağı
+    // Köpek Barınağı: kulübeler çitin dibinde sıralı, eğitim alanı kapının önünde (çit PENS'te)
     corner(238.0, 286.0, 7.0, &[
-        ("kennel", -3.6, -1.4), ("kennel", -1.2, -2.0), ("kennel", 1.2, -2.0), ("kennel", 3.6, -1.4), ("fence_wood", -5.2, -3.4), ("fence_wood", -2.9, -3.8), ("fence_wood", -0.6, -4.0),
-        ("fence_wood", 1.7, -3.8), ("fence_wood", 4.0, -3.4), ("rain_barrel", 5.2, 0.2), ("d_home_3", -4.8, 1.8), ("train_dummy", 4.6, 3.2), ("d_home_6", -2.6, 2.8), ("log", 2.4, 4.2),
+        ("kennel", -3.9, -2.0), ("kennel", -1.3, -2.0), ("kennel", 1.3, -2.0), ("kennel", 3.9, -2.0), ("rain_barrel", 4.5, 1.0), ("d_home_3", -3.9, 1.5), ("d_home_6", -1.5, 4.6), ("d_home_6", 1.6, 4.6),
+        ("train_dummy", 5.0, 6.6), ("train_dummy", 6.6, 6.0),
     ]),
-    // Benzin İstasyonu: yol kenarı, terk edilmiş araçlar
+    // Benzin İstasyonu: pompalar binanın önünde, hurdalar iki yanda, Viktor açık kaputun başında
     corner(184.0, 203.0, 8.5, &[
-        ("gas_station", 0.0, -3.0), ("fuel_pump", -2.6, 0.8), ("fuel_pump", -0.9, 0.8), ("fuel_pump", 0.9, 0.8), ("fuel_pump", 2.6, 0.8), ("wreck0", -6.4, -0.6), ("wreck1", 6.6, -1.6),
-        ("barricade", -7.2, 5.4), ("charger", 4.6, 0.9), ("d_city_7", -4.4, -3.0), ("gas_can", 3.9, -1.4), ("billboard", 5.4, -4.6), ("barrel", -4.0, -1.2), ("barrel", -4.8, -1.6), ("cone_pile", 7.0, 5.0),
+        ("gas_station", 0.0, -3.0), ("fuel_pump", -1.3, 0.0), ("fuel_pump", 1.3, 0.0), ("wreck0", -6.4, -0.6), ("wreck1", 6.4, -1.0), ("barricade", -7.2, 5.4), ("charger", 3.1, -1.5),
+        ("d_city_7", 8.6, -2.2), ("gas_can", 4.0, -1.7), ("billboard", -5.6, -4.8), ("barrel", -3.2, -1.8), ("barrel", -3.9, -2.2), ("cone_pile", 7.0, 5.0),
     ]),
     // Gizemli Ağaç: mantar halkası ve parlayan bitkiler
     corner(161.0, 243.0, 6.5, &[
@@ -162,29 +186,29 @@ const CORNERS: &[Corner] = &[
     // Suskun Açıklık: kuru ağaç halkası; patron burada uyanır
     corner(123.0, 218.0, 9.5, &[
         ("dead0", -7.8, -2.4), ("dead1", -5.6, -5.6), ("dead0", -1.4, -7.4), ("dead1", 3.6, -6.8), ("dead0", 7.2, -4.0), ("dead1", -8.0, 2.2), ("d_forest_0", 0.0, 0.6), ("d_bswamp_4", -3.4, -2.8),
-        ("d_bswamp_4", 4.2, 1.6), ("mushrooms0", -2.0, -1.4), ("mushrooms1", 2.4, -1.8), ("d_burnt_4", 5.0, 5.0), ("rock_small1", -5.0, 4.4), ("d_forest_1", 5.6, -2.0),
+        ("d_bswamp_4", 4.2, 1.6), ("mushrooms0", -2.0, -1.4), ("mushrooms1", 2.4, -1.8), ("d_burnt_4", 5.0, 5.0), ("rock_small1", -5.0, 4.4), ("stump", 7.3, -2.1), ("d_forest_1", 5.6, -2.0),
     ]),
     // kampın yanındaki Kök Kapısı (kapının kendisi Game.rs'de konur)
     corner(168.0, 304.0, 4.0, &[("rock_big0", -2.6, -1.2), ("rock_big1", 2.7, -1.3), ("d_bswamp_0", -1.9, 1.3), ("d_bswamp_0", 2.0, 1.4), ("d_home_6", 3.2, 1.8)]),
     // kayıp kampçı
-    corner(147.0, 240.0, 4.0, &[("tent_patched", -0.6, -1.2), ("campfire", 1.6, 1.2), ("log", 1.6, 2.6), ("d_forest_7", -2.4, 0.8), ("d_home_3", 3.4, -0.4)]),
+    corner(147.0, 240.0, 4.0, &[("tent_patched", 0.0, -1.3), ("campfire", 0.2, 1.1), ("log", 0.2, 2.6), ("d_forest_7", 1.7, -0.9)]),
     // yoldan çıkan araba
     corner(150.0, 206.6, 3.6, &[("wreck1", 0.4, 0.4), ("cone_pile", -3.6, -1.2), ("d_city_7", 3.6, 0.8), ("d_forest_7", 2.2, 2.0)]),
     // kuzeybatı gözcü kulesi
     corner(136.0, 194.0, 5.0, &[("watchtower", 0.0, 0.0), ("sandbags", -3.0, 1.6), ("sandbags", 3.2, 1.4), ("d_front_3", 1.8, 2.6), ("hq_flag", -2.0, -0.6), ("barrel", 2.4, -0.4)]),
-    // eski çiftlik
+    // eski çiftlik: ev, kuyu, odunluk ve çitli bostan (çit PENS'te)
     corner(229.0, 313.0, 8.5, &[
-        ("house2", 1.6, -4.4), ("d_home_1", -4.0, 0.8), ("d_home_0", 1.0, 2.0), ("d_home_0", 3.4, 2.0), ("d_home_0", 1.0, 3.6), ("d_home_0", 3.4, 3.6), ("train_dummy", 2.2, 2.7), ("fence_wood", -0.8, 5.0),
-        ("fence_wood", 1.5, 5.2), ("fence_wood", 3.8, 5.0), ("d_home_5", -5.6, -2.0), ("log", -6.4, -0.6), ("d_home_2", -2.8, -1.4), ("d_home_4", 6.4, 1.0),
+        ("house2", 1.6, -4.4), ("d_home_1", -4.2, -0.4), ("d_home_0", 0.4, 1.6), ("d_home_0", 2.7, 1.6), ("d_home_0", 5.0, 1.6), ("d_home_0", 5.0, 3.1), ("d_home_0", 2.7, 4.3), ("train_dummy", 2.7, 3.0),
+        ("d_home_5", -5.4, -3.4), ("log", -6.8, -2.9), ("log", -6.7, -3.3), ("d_home_2", -2.6, -2.2), ("d_home_4", 7.4, -1.6),
     ]),
-    // çayırdaki piknik yeri
-    corner(206.0, 292.0, 4.5, &[("d_home_3", -1.4, -0.4), ("d_home_7", 0.6, -0.8), ("d_home_7", -3.2, -0.6), ("d_forest_5", 2.4, 0.6), ("d_forest_5", -2.8, 1.8), ("oak0", 3.4, -2.4)]),
+    // çayırdaki tek meşe ve altındaki bank
+    corner(206.0, 292.0, 4.5, &[("oak0", 0.0, -1.4), ("d_home_3", 0.0, 0.2), ("d_forest_5", -1.9, 0.3), ("d_forest_5", 1.9, 0.4)]),
     // yolcu ateşi: kavşakta dinlenme yeri
     corner(172.0, 228.0, 5.0, &[("l_forest_1", -0.4, -1.4), ("hq_sign", 4.2, 0.4), ("barrel", -4.0, 0.6)]),
     // adsız askerin mezarı
     corner(170.0, 212.0, 3.0, &[("d_front_7", 0.0, 0.0), ("flower_poppy", -0.9, 0.5), ("flower_poppy", 0.8, 0.6), ("flower_poppy", 0.1, 1.0), ("flower_poppy", -0.4, -0.5), ("rock_small1", 1.6, -0.3)]),
-    // devrilmiş devler
-    corner(135.0, 246.0, 4.0, &[("d_forest_1", -1.8, -0.6), ("d_forest_1", 1.4, 0.8), ("log", 0.2, -2.0), ("d_forest_2", 3.0, -1.4), ("mushrooms0", -0.4, 1.4), ("mushrooms1", 2.6, 1.9)]),
+    // fırtınada devrilen iki ağaç: kütük kendi dibinin yanında yatar
+    corner(135.0, 246.0, 4.0, &[("stump", -2.6, -0.5), ("d_forest_1", -1.0, -0.6), ("stump", 2.8, 1.2), ("log", 1.4, 1.1), ("mushrooms0", -1.0, 0.3), ("mushrooms1", 1.2, 1.7)]),
     // yıkık duvar
     corner(106.8, 264.0, 0.0, &[]),
     corner(119.0, 262.0, 4.0, &[("wall_x", 0.6, -1.6), ("rock_small1", -3.2, -0.8), ("d_forest_6", 3.8, -0.6), ("d_forest_4", 2.2, 0.8), ("d_burnt_4", -1.4, 1.2)]),
@@ -193,7 +217,7 @@ const CORNERS: &[Corner] = &[
     // yayladaki telsiz direği
     corner(243.0, 210.0, 5.0, &[("hq_radio_mast", 0.0, 0.0), ("radar_dish", 3.2, 0.8), ("d_front_3", -2.6, 1.0), ("sandbags", 0.4, 3.0), ("barrel", -3.4, -0.2)]),
     // oduncunun yeri
-    corner(195.0, 314.0, 5.5, &[("d_home_5", 0.0, 0.0), ("stump", -2.4, -1.6), ("stump", 2.2, -2.0), ("stump", 3.4, 0.8), ("stump", -3.6, 1.2), ("d_forest_2", 0.6, 2.8), ("log", -1.8, 1.4), ("log", -1.4, 2.0), ("tent_olive", 0.4, -3.6)]),
+    corner(195.0, 314.0, 5.5, &[("d_home_5", 0.0, 0.0), ("stump", -2.4, -1.6), ("campfire", 2.2, -1.4), ("stump", 3.4, 0.6), ("stump", -3.6, 1.2), ("d_forest_2", 0.8, 3.0), ("log", -2.0, 1.5), ("log", -1.9, 1.9), ("log", -2.0, 2.3), ("tent_olive", 0.4, -3.4)]),
     // geyik iskeleti
     corner(214.0, 200.0, 3.0, &[("d_burnt_2", 0.0, 0.0), ("grass1", 1.8, 0.8), ("rock_small2", -1.8, 0.4)]),
     // göl manzarası
@@ -226,6 +250,7 @@ fn body(name: &str) -> (Kind, Shape) {
         "bed" | "d_front_5" => (Kind::Prop, rect(0.6, 0.3)),
         "kennel" => (Kind::Prop, rect(0.55, 0.4)),
         "fence_wood" => (Kind::Prop, rect(1.1, 0.15)),
+        "fence_side" => (Kind::Prop, rect(0.12, 0.95)),
         "gas_station" => (Kind::Building, rect(1.9, 1.1)),
         "house2" => (Kind::Building, rect(3.6, 1.6)),
         "fuel_pump" | "charger" => (Kind::Prop, rect(0.3, 0.25)),
@@ -419,6 +444,7 @@ pub fn place(w: &mut World) {
             let n = fbm(seed ^ 0x9A0D, tx / 7.0, ty / 7.0);
             let worn = (value_noise(seed ^ 0x77A, tx / 4.0, ty / 4.0) - 0.5) * 1.1;
             let bare = CORNERS.iter().any(|c| c.clear > 5.9 && (tx + 0.5 - c.at.0).hyp((ty + 0.5 - c.at.1) * 1.25) < c.clear * 0.52 + worn);
+            let bare = bare || YARDS.iter().any(|y| ((tx + 0.5 - y.0) / (y.2 + worn)).hyp((ty + 0.5 - y.1) / (y.3 + worn)) < 1.0);
             let m = if camp < 6.4 + worn || bare || trail[j * SIDE + i] < worn * 0.55 {
                 ground::R_PATH
             } else if rim(seed, x, y) > -0.6 * TILE || n > 1.0 - g.shade() * 0.86 {
@@ -439,14 +465,32 @@ pub fn place(w: &mut World) {
             w.push(name, kind, (c.at.0 + dx) * TILE, (c.at.1 + dy) * TILE, shape, 0.0, dx + dy);
         }
     }
-    let gas = CORNERS[2].at;
-    w.vehicle_spawns.push((1, (gas.0 + 1.5) * TILE, (gas.1 + 5.4) * TILE, 0.0));
+    for p in PENS {
+        let (fence, side) = (body("fence_wood"), body("fence_side"));
+        for k in 0..p.wide {
+            let x = p.at.0 + (k as f32 + 0.5) * FENCE.0;
+            w.push("fence_wood", fence.0, x * TILE, p.at.1 * TILE, fence.1, 0.0, 0.0);
+            if k != p.gate {
+                w.push("fence_wood", fence.0, x * TILE, (p.at.1 + p.deep as f32 * FENCE.1) * TILE, fence.1, 0.0, 0.0);
+            }
+        }
+        for k in 0..p.deep {
+            for x in [p.at.0 - 0.03, p.at.0 + p.wide as f32 * FENCE.0 + 0.03] {
+                w.push("fence_side", side.0, x * TILE, (p.at.1 + (k as f32 + 0.5) * FENCE.1 - 0.06) * TILE, side.1, 0.0, 0.0);
+            }
+        }
+    }
+    // çağrılan aracın durağı benzinliğin önü
+    let gas = crate::world::landmark("gas").pos();
+    w.vehicle_spawns.push((1, gas.0 + 1.5 * TILE, gas.1 + 5.4 * TILE, 0.0));
     // boş mu: su, köprü başı, köşe, kamp ve göl kıyısı
     let open = |w: &World, tx: f32, ty: f32, shore: f32, corner: f32| {
         let (x, y) = (tx * TILE, ty * TILE);
         w.water(x, y) < -shore * TILE
             && bridge(x, y) > shore * TILE
             && (x - CAMP.0).hyp(y - CAMP.1) > (11.0 + corner) * TILE
+            // güneydeki ağacın tepesi avluyu örtmesin
+            && YARDS.iter().all(|r| ((tx - r.0) / (r.2 + 1.0)).hyp((ty - r.1 - 1.8) / (r.3 + 2.4)) > corner)
             && CORNERS.iter().all(|c| (tx - c.at.0).hyp((ty - c.at.1 - 0.9) * 1.05) > c.clear * corner)
     };
     // ana yolların kenarında fenerler
@@ -470,6 +514,7 @@ pub fn place(w: &mut World) {
         }
     }
     // ---- ağaçlar, çalılar, kayalar
+    let mut trunks: Vec<(f32, f32, Grove)> = Vec::new();
     let step = 1.75;
     let n = (FOREST.2 / step) as i32;
     for gy in 0..n {
@@ -510,12 +555,39 @@ pub fn place(w: &mut World) {
                 (one(if matches!(g, Pine | Old | Mire) { &["bush2", "bush2", "d_forest_4"] } else { &["bush3", "bush4", "d_forest_4"] }), Kind::Bush)
             } else if roll < dense + if g == High { 0.17 } else { 0.072 } {
                 (one(&["rock_big0", "rock_big1"]), Kind::Rock)
-            } else if roll < dense + 0.082 {
-                (one(&["log", "d_forest_1", "d_forest_2", "stump"]), Kind::Prop)
             } else {
                 continue;
             };
+            if kind == Kind::Tree {
+                trunks.push((tx, ty, g));
+            }
             w.push(name, kind, x, y, body(name).1, 0.0, phase);
+        }
+    }
+    // ---- devrilen ağaçlar: kütük yalnız sık koruda, dibinin yanında yatar; iki devrik ağacın arası en az on bir karodur
+    let mut fallen: Vec<(f32, f32)> = Vec::new();
+    for &(bx, by, g) in &trunks {
+        let (roll, side, phase) = (rng.f32(), if rng.chance(0.5) { 1.0 } else { -1.0 }, rng.range(0.0, std::f32::consts::TAU));
+        let wet = matches!(g, Old | Mire);
+        // parlayan mantar ağacın dibinde biter
+        if wet && roll < 0.2 {
+            w.push("d_bswamp_0", Kind::Deco, (bx + side * 0.9) * TILE, (by + 0.35) * TILE, Shape::None, 0.0, phase);
+        }
+        if matches!(g, Meadow | Farm | High) || roll < 0.4 || fallen.iter().any(|f| (f.0 - bx).hyp(f.1 - by) < 11.0) {
+            continue;
+        }
+        let (sx, sy) = (bx + side * 1.9, by + 1.5);
+        let (lx, ly) = (sx + side * 1.45, sy + 0.1);
+        let near = |x: f32, y: f32| trunks.iter().map(|t| (t.0 - x).hyp(t.1 - y)).fold(f32::MAX, f32::min);
+        let crowd = trunks.iter().filter(|t| (t.0 - sx).hyp(t.1 - sy) < 6.0).count();
+        if crowd < 3 || near(sx, sy) < 1.3 || near(lx, ly) < 1.3 || trail_at(sx, sy) < 1.4 || trail_at(lx, ly) < 1.8 || !open(w, lx, ly, 1.6, 1.05) || !open(w, sx, sy, 1.6, 1.05) {
+            continue;
+        }
+        fallen.push((lx, ly));
+        let trunk = if wet { "d_forest_1" } else { "log" };
+        for (name, x, y) in [("stump", sx, sy), (trunk, lx, ly), (if wet { "mushrooms0" } else { "grass1" }, lx + side * 0.3, ly + 0.6)] {
+            let (kind, shape) = body(name);
+            w.push(name, kind, x * TILE, y * TILE, shape, 0.0, phase);
         }
     }
     // şelalenin iki yanındaki kayalık sırt
@@ -543,6 +615,13 @@ pub fn place(w: &mut World) {
             }
             let depth = w.water(x, y) / TILE;
             if depth > -0.5 || bridge(x, y) < 0.8 * TILE || CORNERS.iter().any(|c| (tx - c.at.0).hyp(ty - c.at.1) < c.clear * 0.55) {
+                continue;
+            }
+            // bitki eşyanın üstünde, çadırın altında ve çitin içinde bitmez
+            if YARDS.iter().any(|r| ((tx - r.0) / (r.2 + 0.3)).hyp((ty - r.1) / (r.3 + 0.3)) < 1.0)
+                || PENS.iter().any(|p| (-0.4..p.wide as f32 * FENCE.0 + 0.4).contains(&(tx - p.at.0)) && (-0.3..p.deep as f32 * FENCE.1 + 0.6).contains(&(ty - p.at.1)))
+                || CORNERS.iter().filter(|c| (tx - c.at.0).abs() < 13.0 && (ty - c.at.1).abs() < 11.0).any(|c| c.parts.iter().any(|q| (tx - c.at.0 - q.1).hyp((ty - c.at.1 - q.2) * 1.3) < 1.1))
+            {
                 continue;
             }
             let g = grove(seed, tx, ty);

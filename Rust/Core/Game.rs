@@ -101,6 +101,30 @@ pub struct Input {
     pub charging: bool,
 }
 
+/// Ağacın nasıl gittiği: 0 dibinden devrildi, 1 ortasından biçildi, 2 parçalandı
+#[derive(Serialize, Clone, Copy, Debug, PartialEq)]
+#[serde(into = "u8")]
+pub enum Fell {
+    Axe,
+    Cut,
+    Shatter,
+}
+impl From<Fell> for u8 {
+    fn from(f: Fell) -> u8 {
+        f as u8
+    }
+}
+
+/// Devrilmekte olan gövde: yere varınca altındakini ezer
+#[derive(Clone, Debug)]
+pub struct Falling {
+    pub x: f32,
+    pub y: f32,
+    pub d: f32,
+    pub t: f32,
+    pub dmg: f32,
+}
+
 #[derive(Serialize, Clone, Debug)]
 #[serde(tag = "t")]
 pub enum Event {
@@ -170,7 +194,14 @@ pub enum Event {
     #[serde(rename = "pvp")]
     PvpHit { k: u32, v: f32, crit: bool },
     #[serde(rename = "treefall")]
-    TreeFall { x: f32, y: f32 },
+    /// i = nesne sırası, s = devrilenin çizimi, d = devrildiği yan (-1 sol, 1 sağ), how = Fell
+    TreeFall { x: f32, y: f32, i: u32, s: u16, d: f32, how: Fell },
+    /// devrilen gövde yere çarptı (y: gövdenin ortası)
+    #[serde(rename = "treeland")]
+    TreeLand { x: f32, y: f32 },
+    /// savaşta ağaca inen vuruş: gövde sarsılır, kıymık ve yaprak saçılır
+    #[serde(rename = "treehit")]
+    TreeHit { x: f32, y: f32, d: f32, how: Fell },
     #[serde(rename = "kill")]
     Kill { x: f32, y: f32, z: u8 },
     #[serde(rename = "died")]
@@ -540,6 +571,7 @@ pub struct Game {
     pub drops: Vec<Drop>,
     pub projectiles: Vec<Projectile>,
     pub areas: Vec<Area>,
+    pub falling: Vec<Falling>,
     pub vehicles: Vec<Vehicle>,
     pub npcs: Vec<Npc>,
     pub drone: Drone,
@@ -674,7 +706,7 @@ impl Game {
             if forest {
                 // büyücü kampta, ateşin doğusunda: kişisel üsse ve keşfedilen karakollara ışınlar
                 spots.push((7, mx + m(9.0), my + m(2.4)));
-                for (kind, id, ox, oy) in [(3u8, "clinic", 0.0, 0.6), (4, "gas", 0.0, 2.2), (5, "kennel", 0.0, 0.8)] {
+                for (kind, id, ox, oy) in [(3u8, "clinic", 0.0, 0.6), (4, "gas", 4.0, 1.1), (5, "kennel", 0.0, 0.8)] {
                     let (lx, ly) = world::landmark(id).pos();
                     spots.push((kind, lx + m(ox), ly + m(oy)));
                 }
@@ -753,6 +785,7 @@ impl Game {
             drops: Vec::new(),
             projectiles: Vec::new(),
             areas: Vec::new(),
+            falling: Vec::new(),
             vehicles,
             npcs,
             drone: Drone {
@@ -1025,6 +1058,7 @@ impl Game {
         self.update_npcs(dt);
         self.update_drops(dt);
         self.update_statics(dt);
+        self.update_falling(dt);
         self.update_spawning(dt);
         self.update_bases(dt);
         self.update_training(dt);

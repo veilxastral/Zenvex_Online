@@ -245,7 +245,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** piksel sanat (kahraman): yumuşatmasız, keskin pikseller */
     private val pixelPaint = Ink(smooth = false)
     private val alphaPaint = Ink()
-    private val flashPaint = Ink().apply { tint = 0xB0FFFFFF.toInt() }
+    /** İsabet parlaması: ilk karede güçlü, hemen söner; gövdenin çizgileri altında görünür kalır */
+    private val flashPaint = Ink()
+    private fun struck(k: Float): Ink { flashPaint.tint = ((0x24 + 0x5C * k * k).toInt() shl 24) or 0xFFF0DC; return flashPaint }
     private val tintPaint = Ink()
     private val fill = Ink()
     private val stroke = Ink(line = true)
@@ -824,6 +826,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         weaponFx.density = Settings.current.fxScale.coerceAtMost(1f)
         weaponFx.followX = hud[Native.PX]; weaponFx.followY = hud[Native.PY] - 30f
         weaponFx.update(dt, 62.5f)
+        if (felled.isNotEmpty()) felled.values.removeAll { it.t += dt; it.t > 2f }
         whiteFlash = max(0f, whiteFlash - dt * 3f)
         heat = max(0f, heat - dt * 0.30f)
         synchronized(chatLines) { chatLines.replaceAll { it.first to it.second - dt }; chatLines.removeAll { it.second <= 0 } }
@@ -988,7 +991,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     Audio.play(when (k) { 0 -> "heal"; 1 -> "shield"; 2 -> "groan0"; else -> "rage" }, near(x, y) * 0.6f, if (k == 2) 1.7f else 1.2f)
                 }
                 "charged" -> { chargedAt = time; Audio.play("reload", 0.35f, 1.8f); vibrate(15, 90) }
-                "heavy" -> { fx("shockwave", x, y, 170f); fx("dust", x, y, 150f); feel(BIG, x, y); Audio.play("hit_heavy", 1f, 0.75f) }
+                "heavy" -> { weaponFx.heavy(x, y, 62.5f); flashes += Light(x, y - 20f, 300f, 0xFFFFB060.toInt(), 0.22f, 0.22f); feel(BIG, x, y); Audio.play("hit_heavy", 1f, 0.75f) }
                 "slip" -> {
                     slowT = 0.45f; feel(MEDIUM, x, y); Audio.play("spirit", 0.8f, 1.5f)
                     floaters += Floater(x, y - 150, "TAM ZAMANINDA", 0xFF7AF4FF.toInt(), 22f, 1.4f, 1.4f)
@@ -1083,8 +1086,23 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     if (!armedHit && kind == 0) burst(x, y + 40, 8, 0xFFB08A50.toInt(), 110f, 4f)
                     feel(SMALL, x, y)
                 }
-                "treefall" -> { Audio.play("treefall", near(x, y)); weaponFx.treeFall(x, y, 62.5f) }
+                "treefall" -> {
+                    val how = e.optInt("how"); val d = e.optDouble("d", 1.0).toFloat()
+                    felled[e.optInt("i")] = Felled(e.optInt("s"), how, d)
+                    Audio.play("treefall", near(x, y), if (how == SHATTER) 1.25f else 1f)
+                    when (how) {
+                        CUT -> { weaponFx.cut(x, y - 40f, -0.32f * d, 150f, 0xFFFFE0A0.toInt(), 0xFFFFFFFF.toInt(), 0.26f); Audio.play("hit_blade", near(x, y), 0.8f); feel(MEDIUM, x, y) }
+                        SHATTER -> { weaponFx.splinter(x, y, 62.5f, d); Audio.play("hit_heavy", near(x, y), 0.8f); feel(MEDIUM, x, y) }
+                    }
+                    weaponFx.treeFall(x, y, 62.5f)
+                }
+                "treeland" -> { weaponFx.land(x, y, 62.5f); Audio.play("hit_heavy", near(x, y) * 0.8f, 0.55f); shake(7f * near(x, y), 0.22f) }
+                "treehit" -> {
+                    weaponFx.chopHit(x, y - 52f, 62.5f, y, e.optDouble("d", 1.0).toFloat()); nature.shake(x, y)
+                    Audio.play("chop", near(x, y) * 0.8f, 0.8f + Math.random().toFloat() * 0.2f)
+                }
                 "kill" -> {
+                    weaponFx.fell(x, y, lastAtkX, lastAtkY, heldWeapon in BLADES, 62.5f)
                     fx("blood", x, y - 40, 150f)
                     if (Settings.current.particles) { if (pools.size > 30) pools.removeAt(0); pools += Pool(x, y, 95f) }
                     Audio.play("zdeath", near(x, y), 0.9f + Math.random().toFloat() * 0.2f)
@@ -1545,6 +1563,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         } else if (!scenery.draw(c, atlas, si, sp, x, y, sx, sy, scale, paint, phase, time, nature, px, py, lightSources)) atlas.draw(c, sp, sx, sy, scale, paint)
         if (si == fallIndex) nature.cascade(c, sp, x, y)
         if (si == portalIndex && hud[Native.OPENING] > 0f) gateLight(c, x, y, sx, sy - 14f * scale, sp.w * sp.k * scale, 1.8f)
+        if (kind == 0 && felled.isNotEmpty()) felled[drawBuf[o + 4].toInt()]?.let { drawFelled(c, it, x, y, sx, sy, phase) }
         val hp = drawBuf[o + 8]
         if (hp >= 0) bar(c, sx, sy - sp.ay * sp.k * scale * 0.55f, 46 * density, hp, 0xFFE0C060.toInt())
         // tezgâh: yakındayken yerde nabız gibi atan halka ve üstünde çekiçli rozet (dokununca üretim açılır)
@@ -1587,6 +1606,56 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     55f + Math.random().toFloat() * 45, life, life, 0xFFFFD060.toInt(), 1.6f + Math.random().toFloat(), 4)
             }
         }
+    }
+
+    /** Devrilmekte olan ağaç: çizimi, nasıl gittiği (0 dibinden, 1 biçildi, 2 parçalandı), devrildiği yan */
+    private class Felled(val sprite: Int, val how: Int, val d: Float) { var t = 0f }
+    private val felled = HashMap<Int, Felled>()
+
+    /** Gövde önce ters yana gerilir, sonra kendi ağırlığıyla hızlanarak yatar, yerde bir kez seker ve silinir; parçalanan ağaç dağılır */
+    private fun drawFelled(c: Painter, f: Felled, x: Float, y: Float, sx: Float, sy: Float, phase: Float) {
+        val sp = staticSprites.getOrNull(f.sprite) ?: return
+        val k = sp.k * scale; val w = sp.w * k; val h = sp.ay * k
+        val gone = if (f.how == SHATTER) 1.0f else FALL + 0.45f
+        val fade = (1f - (f.t - gone) / 0.45f).coerceIn(0f, 1f)
+        var ink: Ink = alphaPaint
+        if (nature.painted) {
+            plantInk.plant = nature.plant(staticGreen[f.sprite], staticCover[f.sprite], phase, staticBroad[f.sprite]); plantInk.smooth = false; ink = plantInk
+        }
+        ink.alpha = (255 * fade).toInt()
+        if (f.how == SHATTER) {
+            // gövde ve taç on beş parçaya ayrılır; alttakiler hızlı, üsttekiler geç düşer
+            for (row in 0 until 5) for (col in 0 until 3) {
+                val s = Math.floorMod(row * 131 + col * 57 + f.sprite * 17, 97) / 97f
+                val high = (4.5f - row) / 5f * h
+                val vx = (f.d * (90f + 190f * s) + (col - 1) * 85f) * scale; val vy = -(60f + 210f * (1f - s)) * scale
+                val ground = sy + (s - 0.4f) * 34f * scale
+                val px = sx + (col - 1) / 3f * w + vx * min(f.t, 0.9f); val py = min(sy - high + vy * f.t + 0.5f * 760f * scale * f.t * f.t, ground)
+                val rest = py >= ground
+                c.save(); c.translate(px, py); c.rotate(f.d * (120f + 260f * s) * min(f.t, 0.55f + 0.3f * s) * (if (col == 1) 1f else -0.7f))
+                if (rest) c.scale(1f, 0.7f)
+                atlas.drawPart(c, sp, col / 3f, row / 5f * (sp.ay / sp.h), (col + 1) / 3f, (row + 1) / 5f * (sp.ay / sp.h), -w / 6f, -h / 10f, w / 6f, h / 10f, ink)
+                c.restore()
+            }
+            return
+        }
+        val stem = if (f.how == CUT) 30f * scale else 0f
+        val u = (f.t / FALL).coerceIn(0f, 1f)
+        val back = -3.5f * sin(min(u / 0.3f, 1f) * PI.toFloat())
+        val over = f.t - FALL
+        val hop = if (over > 0f) 6f * abs(sin(over * 16f)) * kotlin.math.exp(-over * 9f) else 0f
+        val turn = f.d * (back + 86f * u * u * u - hop)
+        val slip = if (f.how == CUT) f.d * 11f * scale * min(1f, f.t / 0.14f) else 0f
+        // yere düşen gölgesi gövdeyle uzar
+        fill.color = alphaC(0xFF000000.toInt(), 0.26f * u * fade)
+        val far = h * u * u * f.d
+        c.drawOval(min(sx, sx + far), sy - h * 0.09f, max(sx, sx + far), sy + h * 0.09f, fill)
+        c.save(); c.translate(sx + slip, sy - stem); c.rotate(turn)
+        // yatan taç yukarıdan görünür: eni basıklaşır
+        c.scale(1f - 0.30f * u * u, 1f)
+        val foot = (sp.ay - stem / k) / sp.h
+        atlas.drawPart(c, sp, 0f, 0f, 1f, foot, -sp.ax * k, -h + stem, w - sp.ax * k, 0f, ink)
+        c.restore()
     }
 
     /** Yanan yer: alev, çevresine vuran kızıl ışık ve havada titreyen kıvılcım */
@@ -1837,7 +1906,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (who == -1f) { heroFrame = fr; heroK = k }
         val skin = when { who == -1f -> Skins.char; who >= 0f -> Online.lastSkins.getOrNull(who.toInt()) ?: ""; else -> "" }
         val paint = when {
-            flash == 1f -> flashPaint
+            flash == 1f -> struck(0.55f)
             flash == 2f -> { tintPaint.tint = 0x66FFD34A; tintPaint }
             skin.isNotEmpty() -> skinPaint(skin, false)
             else -> bmpPaint
@@ -2149,7 +2218,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 meshVerts[i++] = vx; meshVerts[i++] = vy
             }
         }
-        val paint = when { dead -> deadPaint; fxf == 1 -> flashPaint; !hostile -> friendPaint; else -> pixelPaint }
+        val paint = when { dead -> deadPaint; fxf == 1 -> struck(0.7f); !hostile -> friendPaint; else -> pixelPaint }
         if (!dead) castShadow(c, sx + ox, sy + oy, w * 0.55f) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, p) }
         c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, paint)
         // tüfek: omuzdan nişan yönüne (V8 karelerde tüfek çizimin içinde; yalnız namlu ucu hesaplanır)
@@ -2209,7 +2278,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (!dead) castShadow(c, sx, sy, sp.w * sp.k * scale * 0.55f) { p -> atlas.draw(c, sp, sx, sy, scale, p, flip) }
         val paint = when {
             dead -> { deadPaint.alpha = (255 * (1f - ((extra - 3f) / 3f).coerceIn(0f, 1f))).toInt(); deadPaint }
-            fxf == 1 -> flashPaint
+            fxf == 1 -> struck(0.7f)
             !hostile -> friendPaint
             else -> pixelPaint
         }
@@ -2368,11 +2437,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     /** dövüş hararetlendikçe 1'e çıkar, ara verince söner: aura onunla büyür */
     private var heat = 0f
-    /** Kahramanın enerjisi: dururken bileklerinde, dövüşte başının üstünde; kademesi arttıkça güçlenir */
+    /** Kahramanın enerjisi: dururken ayağında ince bir parıltı, dövüşte yükselen dil; kademesi arttıkça güçlenir. Gövde hep görünür */
     private fun drawAura(c: Painter, hero: Int, sx: Float, sy: Float, tier: Int) {
-        val power = (0.12f + 0.13f * tier + 0.50f * heat).coerceIn(0f, 1f)
+        val power = (0.03f + 0.035f * tier + (0.42f + 0.13f * tier) * heat).coerceIn(0f, 1f)
         val h = (92f + 14f * power) * scale; val w = (60f + 10f * power) * scale
-        val a = ((0.42f + 0.50f * power) * 255).toInt() shl 24
+        val a = ((0.30f + 0.55f * power) * 255).toInt() shl 24
         c.effect(sx, sy + 10f * scale - h, w, h, 0.31f + hero * 1.7f, 0, power, 0f, a or (Aura.tone(hero) and 0xFFFFFF), a or (Aura.hot(hero) and 0xFFFFFF))
         auraGlow = power; auraTone = Aura.tone(hero)
         if (Settings.current.particles && Math.random() < 0.05f + 0.35f * power) {
@@ -2419,7 +2488,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val flip = viewFlip
         val sp = atlas[spriteKey(pre, anim, vd, f)] ?: atlas[spriteKey(pre, "idle", 0, 0)] ?: atlas[spriteKey("z/dog", "idle", 0, 0)]
         if (sp == null) { placeholder(c, sx, sy, 0xFFC08A40.toInt()); return }
-        val paint = if (drawBuf[o + 7] > 0) flashPaint else pixelPaint
+        val paint = if (drawBuf[o + 7] > 0) struck(0.7f) else pixelPaint
         atlas.draw(c, sp, sx, sy, scale, paint, flip)
         plates += Plate(sx, sy - sp.ay * sp.k * scale + 2 * density, "Köpek Sv ${drawBuf[o + 9].toInt()}", 0xFF9BE07A.toInt(), drawBuf[o + 8], false, null)
     }
@@ -2503,7 +2572,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             drawTexRing(c, sx, sy, sp.w * sp.k * scale * (0.5f + 0.06f * sin(time * 3f)), col, if (kind == 7) 0.55f else 0.4f)
         }
         val paint = when {
-            flash > 0 -> flashPaint
+            flash > 0 -> struck(flash)
             alpha < 0.99f -> { alphaPaint.alpha = (alpha * 255).toInt().coerceIn(0, 255); alphaPaint }
             enraged -> { tintPaint.tint = 0x55FF2010; tintPaint }
             pix -> pixelPaint
@@ -4573,6 +4642,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
 // vuruş hissi kademeleri
 private const val SMALL = 0
+/** Gövdenin yere varması (sn); Combat.rs FALL_TIME ile aynı */
+private const val FALL = 0.78f
+private const val CUT = 1
+private const val SHATTER = 2
 private val AID_COLORS = intArrayOf(0xFF7AE07A.toInt(), 0xFF7AB8FF.toInt(), 0xFFE8D8A0.toInt(), 0xFFFF6A3A.toInt())
 private const val MEDIUM = 1
 private const val BIG = 2

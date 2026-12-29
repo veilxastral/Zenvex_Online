@@ -223,10 +223,14 @@ impl Game {
         // gövdesi yazılmayan patron Titan'ın çizimini taşır
         let body = data::SPECIES.iter().position(|s| s.id == b.body);
         // geldiği yeri açar: ağaç ve kayalar devrilir
-        for st in self.world.statics.iter_mut().filter(|st| !st.broken && matches!(st.kind, Kind::Tree | Kind::Rock)) {
+        for (i, st) in self.world.statics.iter_mut().enumerate().filter(|(_, st)| !st.broken && matches!(st.kind, Kind::Tree | Kind::Rock)) {
             if (st.x - x).hyp(st.y - y) < m(9.0) {
                 st.broken = true;
                 st.respawn = 600.0;
+                if st.kind == Kind::Tree {
+                    let d = if st.x >= x { 1.0 } else { -1.0 };
+                    self.events.push(Event::TreeFall { x: st.x, y: st.y, i: i as u32, s: st.sprite, d, how: Fell::Shatter });
+                }
             }
         }
         self.zombies.retain(|z| z.boss || (z.x - x).hyp(z.y - y) > m(12.0));
