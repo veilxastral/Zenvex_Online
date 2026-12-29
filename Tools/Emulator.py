@@ -243,18 +243,6 @@ class Oyun:
         self.kutu = [(int(m[1]) + int(m[3])) / 2 / self.W, (int(m[2]) + int(m[4])) / 2 / self.H] if m else (0.42, 0.84)
         return "<node" not in x or "EditText" in x
 
-    def isim_eski(self):
-        """0.8.31 ve öncesi: ad lobide sorulur"""
-        time.sleep(40)
-        for _ in range(5):
-            if "Application Not Responding" in sh("dumpsys", "window", "windows"):
-                baslaticiyi_kapat(); time.sleep(3)
-            self.dok(0.42, 0.6); time.sleep(4); sh("input", "text", "Deneme"); time.sleep(3)
-            sh("input", "keyevent", "66"); time.sleep(8)
-            if self.lobide() or not self.ad_soruluyor():
-                break
-        self.bekle("lobi", self.lobide)
-
     # sahnede ekranın altı ve üstü kapkara banttır
     def sahnede(self):
         r = self.bak(); return all(r(x, y) == (0, 0, 0) for x in (0.3, 0.5, 0.7) for y in (0.02, 0.98))
@@ -559,20 +547,14 @@ def update(apk):
     ag(False)
     if not hazirla("/tmp/Eski.apk"):
         return
-    o = Oyun(); o.sahne_goruldu = True
-    yeni_yer, yeni_can = o.OYNA, o.CAN
-    o.CAN = (0.12, 0.069)
-    if "_0.7." in eski:   # 0.8 öncesinde OYNA başka yerdeydi
-        o.OYNA = (0.93, 0.66)
-    o.ac(); o.isim_eski(); o.an("eski_lobi"); o.dok(*((0.85, 0.632) if o.OYNA != yeni_yer else (0.82, 0.84))); time.sleep(15)
-    o.bekle("eski oyun", o.oyunda, bas=(0.5, 0.81))
+    o = Oyun()
+    o.ac(); o.isim(); o.an("eski_lobi"); o.gir()
     for i in range(6):
         o.yuru(i)
     o.an("eski_oyun"); sh("input", "keyevent", "3"); time.sleep(8); sh("am", "force-stop", PKT)
     r = adb("install", "-r", "-g", str(apk), t=150); yaz("üstüne kurulum: " + r.strip()[-120:])
     if "Success" not in r:
         hata.append("yayındaki sürümün üstüne kurulmadı: " + r[-200:]); return
-    o.OYNA, o.CAN = yeni_yer, yeni_can
     o.ac(); o.bekle("yeni lobi: ad yeniden sorulmaz", o.lobide); o.an("yeni_lobi")
     o.gir(); o.an("yeni_oyun"); o.gunluk_bak()
 
