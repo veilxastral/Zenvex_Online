@@ -139,6 +139,7 @@ jobs:
       MEMORY: ${{ matrix.memory }}
       IMAGE: ${{ matrix.image || 'google_apis' }}
       LOCALE: ${{ matrix.locale || 'tr-TR' }}
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with: { sparse-checkout: "Tools\nRust/Core" }

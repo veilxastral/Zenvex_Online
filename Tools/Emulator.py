@@ -541,7 +541,9 @@ def long(apk):
 def update(apk):
     """yayındaki sürüm kurulup oynanır, sonra yeni APK silmeden üstüne kurulur: ad, altın ve seviye yerinde kalmalı"""
     sayfa = "https://api.github.com/repos/veilxastral/Zenvex_Online/releases/tags/latest"
-    with urllib.request.urlopen(sayfa, timeout=60) as r:
+    # anahtarsız istek, sunucunun ortak adresinde saatlik sınıra takılabiliyor
+    anahtar = {"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"} if os.environ.get("GITHUB_TOKEN") else {}
+    with urllib.request.urlopen(urllib.request.Request(sayfa, headers=anahtar), timeout=60) as r:
         eski = next(a["browser_download_url"] for a in json.load(r)["assets"] if a["name"].startswith("Zenvex_Online_"))
     urllib.request.urlretrieve(eski, "/tmp/Eski.apk"); yaz("yayındaki sürüm: " + eski.rsplit("/", 1)[1])
     ag(False)
