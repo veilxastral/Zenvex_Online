@@ -259,8 +259,6 @@ class Oyun:
         """açılışın sonundaki soru: ad yazılır, bugüne uyanılır"""
         self.an("ad_sorusu")
         for tur in range(4):   # klavye geç açılırsa harfler boşa gider: ad görünene kadar silinip yeniden yazılır, soru kapanana kadar sürer
-            if tur:   # Android 9'un klavyesi komutla gelen harfleri yutabiliyor: klavyesiz yazılır
-                for k in sh("ime", "list", "-s").split(): sh("ime", "disable", k)
             self.dok(*self.kutu); time.sleep(8 + 6 * tur); x = ""
             for _ in range(4):
                 sh("input", "text", "Deneme")
