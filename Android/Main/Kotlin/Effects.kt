@@ -408,6 +408,17 @@ class WeaponEffects {
         }
     }
 
+    /** Çöken taç yere vurur: yapraklar her yana fışkırır, dallar kırılır */
+    fun crown(x: Float, y: Float, unit: Float) {
+        dust(x, y, 6, unit * 0.6f, unit * 2.6f)
+        if (!enabled) return
+        repeat(26) {
+            val a = rnd.nextFloat() * PI.toFloat(); val sp = unit * (1.5f + rnd.nextFloat() * 3.5f)
+            ps += P(x + cos(a) * unit * 0.8f, y - unit * rnd.nextFloat() * 1.8f, cos(a) * sp, -sin(a) * sp, 1.6f + rnd.nextFloat() * 0.8f, 2.4f, if (rnd.nextFloat() < 0.5f) 0xFF5C9A3A.toInt() else 0xFF8AB040.toInt(), unit * 0.07f, K.LEAF, y + (rnd.nextFloat() - 0.3f) * unit * 0.8f, rnd.nextFloat() * 6f)
+        }
+        repeat(8) { ps += P(x + (rnd.nextFloat() - 0.5f) * unit * 2f, y - unit * 0.4f, (rnd.nextFloat() - 0.5f) * unit * 4f, -unit * (1.5f + rnd.nextFloat() * 2f), 1.1f, 1.1f, WOOD[rnd.nextInt(WOOD.size)], unit * 0.05f, K.SPLINTER, y + (rnd.nextFloat() - 0.3f) * unit * 0.6f, rnd.nextFloat() * 6f) }
+    }
+
     /** Devrilen gövde yere çarpar: boyunca toz kalkar, dallar kırılır */
     fun land(x: Float, y: Float, unit: Float) {
         for (i in -2..2) puff(x + i * unit * 0.85f, y + (rnd.nextFloat() - 0.4f) * unit * 0.5f, i * unit * 0.6f, -unit * (0.5f + rnd.nextFloat() * 0.5f), unit * (0.62f + rnd.nextFloat() * 0.25f), 0.8f + rnd.nextFloat() * 0.3f, wait = rnd.nextFloat() * 0.05f)
@@ -826,7 +837,11 @@ class WeaponEffects {
                     if (p.kind == K.SHELL || p.kind == K.SHARD) p.rot += dt * 14f
                     if (p.kind == K.CHUNK) p.rot += dt * (6f + p.vx * 0.01f)
                 }
-                K.LEAF -> { p.vx = sin(p.life * 3.2f + p.rot) * unit * 0.9f; p.vy = unit * (0.9f + 0.3f * sin(p.life * 5f + p.rot)); p.rot += dt * 4f }
+                K.LEAF -> {
+                    // fırlayan yaprak havada yavaşlar, sonra salınarak iner
+                    val calm = min(1f, dt * 4.5f)
+                    p.vx += (sin(p.life * 3.2f + p.rot) * unit * 0.9f - p.vx) * calm; p.vy += (unit * (0.9f + 0.3f * sin(p.life * 5f + p.rot)) - p.vy) * calm; p.rot += dt * 4f
+                }
                 K.BLAST -> { p.vx *= 1f - 4f * dt; p.vy *= 1f - 4f * dt }
                 K.STAR -> { p.vy -= unit * 0.15f * dt; p.vx *= 1f - 1.2f * dt; p.vy *= 1f - 0.8f * dt; p.rot += dt * 2f }
                 K.BUBBLE -> { p.vx = sin(p.life * 5f + p.rot) * unit * 0.25f; p.vy -= unit * 0.35f * dt }

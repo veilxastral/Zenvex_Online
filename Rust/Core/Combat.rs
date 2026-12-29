@@ -2540,8 +2540,8 @@ mod tests {
         for (level, at, list) in grounds {
             let mut bare = 0.0;
             for w in list {
-                // ilk seviyelerde av çabuk ölür, farkı yol belirler: ortalama daha çok koşudan alınır
-                let tries = if level < 10 { 10 } else { 4 };
+                // ilk seviyelerde av çabuk ölür, farkı yol belirler: ortalama çok koşudan alınır
+                let tries = if level < 10 { 30 } else { 4 };
                 let (k, h) = (0..tries).map(|s| hunt(s, level, w, at)).fold((0.0, 0.0), |a, r| (a.0 + r.0 / tries as f32, a.1 + r.1 / tries as f32));
                 if w.is_empty() {
                     bare = k;

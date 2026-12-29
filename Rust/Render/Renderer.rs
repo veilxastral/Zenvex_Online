@@ -460,11 +460,12 @@ void main() {
     // sıcaklık: içi beyaza yakın, kenarı ve zamanı ilerledikçe kızıl, sonunda is
     float heat = clamp(1.02 - age * 1.75 + (body.z - 0.55) * 0.42 + (0.5 - lit) * 0.38 + grain * 0.5, 0.0, 1.0);
     heat = floor(heat * 7.0 + 0.5) / 7.0;
-    vec3 soot = mix(vec3(0.07, 0.06, 0.06), vec3(0.27, 0.24, 0.23), lit);
+    vec3 soot = mix(vec3(0.10, 0.09, 0.09), vec3(0.36, 0.32, 0.30), lit);
     vec3 fire = mix(vec3(0.62, 0.10, 0.03), vColor.rgb, smoothstep(0.18, 0.55, heat));
     fire = mix(fire, vTint.rgb, smoothstep(0.62, 0.98, heat));
     float burn = smoothstep(0.04, 0.22, heat);
-    float a = solid * vColor.a;
+    // is havada seyrelir: son parçalar kara taş gibi durmaz
+    float a = solid * vColor.a * (1.0 - 0.75 * smoothstep(0.50, 0.95, age) * (1.0 - burn));
     gl_FragColor = vec4(mix(soot, fire, burn) * a, a * (1.0 - 0.35 * burn));
     return;
   } else {

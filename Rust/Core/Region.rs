@@ -490,6 +490,7 @@ pub fn place(w: &mut World) {
             && bridge(x, y) > shore * TILE
             && (x - CAMP.0).hyp(y - CAMP.1) > (11.0 + corner) * TILE
             // güneydeki ağacın tepesi avluyu örtmesin
+            && PENS.iter().all(|p| !((-1.4 - corner..p.wide as f32 * FENCE.0 + 1.4 + corner).contains(&(tx - p.at.0)) && (-0.6..p.deep as f32 * FENCE.1 + 3.4 + corner).contains(&(ty - p.at.1))))
             && YARDS.iter().all(|r| ((tx - r.0) / (r.2 + 1.0)).hyp((ty - r.1 - 1.8) / (r.3 + 2.4)) > corner)
             && CORNERS.iter().all(|c| (tx - c.at.0).hyp((ty - c.at.1 - 0.9) * 1.05) > c.clear * corner)
     };

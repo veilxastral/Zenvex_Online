@@ -1609,14 +1609,14 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** Devrilmekte olan ağaç: çizimi, nasıl gittiği (0 dibinden, 1 biçildi, 2 parçalandı), devrildiği yan */
-    private class Felled(val sprite: Int, val how: Int, val d: Float) { var t = 0f }
+    private class Felled(val sprite: Int, val how: Int, val d: Float) { var t = 0f; var landed = false }
     private val felled = HashMap<Int, Felled>()
 
-    /** Gövde önce ters yana gerilir, sonra kendi ağırlığıyla hızlanarak yatar, yerde bir kez seker ve silinir; parçalanan ağaç dağılır */
+    /** Gövde önce ters yana gerilir, sonra kendi ağırlığıyla hızlanarak yatar, yerde bir kez seker ve silinir; parçalanan ağacın tacı çöker */
     private fun drawFelled(c: Painter, f: Felled, x: Float, y: Float, sx: Float, sy: Float, phase: Float) {
         val sp = staticSprites.getOrNull(f.sprite) ?: return
         val k = sp.k * scale; val w = sp.w * k; val h = sp.ay * k
-        val gone = if (f.how == SHATTER) 1.0f else FALL + 0.45f
+        val gone = if (f.how == SHATTER) 0.75f else FALL + 0.45f
         val fade = (1f - (f.t - gone) / 0.45f).coerceIn(0f, 1f)
         var ink: Ink = alphaPaint
         if (nature.painted) {
@@ -1624,22 +1624,21 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         ink.alpha = (255 * fade).toInt()
         if (f.how == SHATTER) {
-            // gövde ve taç on beş parçaya ayrılır; alttakiler hızlı, üsttekiler geç düşer
-            for (row in 0 until 5) for (col in 0 until 3) {
-                val s = Math.floorMod(row * 131 + col * 57 + f.sprite * 17, 97) / 97f
-                val high = (4.5f - row) / 5f * h
-                val vx = (f.d * (90f + 190f * s) + (col - 1) * 85f) * scale; val vy = -(60f + 210f * (1f - s)) * scale
-                val ground = sy + (s - 0.4f) * 34f * scale
-                val px = sx + (col - 1) / 3f * w + vx * min(f.t, 0.9f); val py = min(sy - high + vy * f.t + 0.5f * 760f * scale * f.t * f.t, ground)
-                val rest = py >= ground
-                c.save(); c.translate(px, py); c.rotate(f.d * (120f + 260f * s) * min(f.t, 0.55f + 0.3f * s) * (if (col == 1) 1f else -0.7f))
-                if (rest) c.scale(1f, 0.7f)
-                atlas.drawPart(c, sp, col / 3f, row / 5f * (sp.ay / sp.h), (col + 1) / 3f, (row + 1) / 5f * (sp.ay / sp.h), -w / 6f, -h / 10f, w / 6f, h / 10f, ink)
-                c.restore()
-            }
+            // gövdenin alt yarısı kıymık olur, taç bütün hâlde aşağı çöker, yere vurunca basılıp dağılır
+            val bare = h * 0.36f
+            val drop = 0.5f * 1700f * scale * f.t * f.t
+            val down = min(drop, bare); val hit = drop >= bare
+            if (hit && !f.landed) { f.landed = true; weaponFx.crown(x + f.d * 46f, y, 62.5f); nature.shake(x + f.d * 46f, y); shake(5f * near(x, y), 0.16f); Audio.play("treefall", near(x, y) * 0.6f, 1.4f) }
+            val u = down / bare; val rest = if (hit) (f.t - sqrt(2f * bare / (1700f * scale))) else 0f
+            val press = if (hit) 0.16f * kotlin.math.exp(-rest * 10f) * kotlin.math.cos(rest * 26f) else -0.05f * u
+            fill.color = alphaC(0xFF000000.toInt(), 0.24f * u * fade)
+            c.drawOval(sx + f.d * 46f * scale - w * 0.42f, sy - h * 0.07f, sx + f.d * 46f * scale + w * 0.42f, sy + h * 0.07f, fill)
+            c.save(); c.translate(sx + f.d * 46f * u * scale, sy - bare + down); c.rotate(f.d * 17f * u * u); c.scale(1f + press, 1f - press)
+            atlas.drawPart(c, sp, 0f, 0f, 1f, (h - bare) / k / sp.h, -sp.ax * k, -h + bare, w - sp.ax * k, 0f, ink)
+            c.restore()
             return
         }
-        val stem = if (f.how == CUT) 30f * scale else 0f
+        val stem = (if (f.how == CUT) 30f else 14f) * scale
         val u = (f.t / FALL).coerceIn(0f, 1f)
         val back = -3.5f * sin(min(u / 0.3f, 1f) * PI.toFloat())
         val over = f.t - FALL
