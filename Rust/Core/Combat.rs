@@ -1810,12 +1810,15 @@ pub(crate) mod zombies {
                             z.anim_t = 0.0;
                             z.hit_done = false;
                             z.dir = dir_from_vec(dx, dy);
-                        } else if dist >= reach * 0.8 {
+                        } else if dist >= reach * 0.8 || z.boss && dx.abs() < dist * 0.7 {
                             let mut sp = def.chase * sp_speed * if z.enraged { 1.4 } else if z.fury_t > 0.0 { 1.3 } else { 1.0 };
                             if z.kind == ZKind::Runner && dist < 260.0 {
                                 sp *= 1.35; // atılma
                             }
-                            self.move_zombie(&mut z, dx / dist, dy / dist, dt, sp);
+                            // dev gövde oyuncunun arkasında ya da üstünde değil yanında durur: dövüş yüz yüze görünür
+                            let gx = if z.boss { dx - if dx < 0.0 { -1.0 } else { 1.0 } * reach * 0.7 } else { dx };
+                            let far = gx.hyp(dy).max(1e-3);
+                            self.move_zombie(&mut z, gx / far, dy / far, dt, sp);
                             if z.anim != Z_WALK {
                                 z.anim = Z_WALK;
                                 z.anim_t = 0.0;

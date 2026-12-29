@@ -278,6 +278,10 @@ impl Game {
             z.hidden = (z.hidden - dt).max(0.0);
             z.alpha = if z.hidden > 0.0 { 0.0 } else { (z.alpha + dt * 5.0).min(1.0) };
             z.special_cd -= dt;
+            // atılıştan sonra oyuncunun içinde kalmaz, yana açılır
+            if z.hidden <= 0.0 && d < m(b.keep) * 0.7 && z.kx.hyp(z.ky) < 60.0 {
+                self.move_zombie(&mut z, if dx > 0.0 { -1.0 } else { 1.0 }, 0.0, dt, 3.0);
+            }
             if z.state == ZState::Attack {
                 z.timer -= dt;
                 if z.timer <= 0.0 {
@@ -426,8 +430,16 @@ impl Game {
                         z.kx = a.a.cos() * a.len * 7.0;
                         z.ky = a.a.sin() * a.len * 7.0;
                     } else {
-                        z.x = a.x;
-                        z.y = a.y;
+                        // oyuncunun üstünde değil, işaretin içinde yanı başında belirir
+                        let near = m(BOSSES[z.lord.max(1) as usize - 1].keep);
+                        let (px, py) = (self.player.x, self.player.y);
+                        (z.x, z.y) = (a.x, a.y);
+                        if (px - a.x).hyp(py - a.y) < near * 0.8 {
+                            let side = if z.home_x < px { -1.0 } else { 1.0 };
+                            let open = [side, -side].into_iter().find(|s| !self.world.blocked(px + s * near, py, 18.0, &mut self.scratch));
+                            z.x = px + open.unwrap_or(side) * near;
+                            z.y = py;
+                        }
                         z.hidden = 0.0;
                     }
                 }

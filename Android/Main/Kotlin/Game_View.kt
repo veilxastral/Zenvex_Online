@@ -1534,8 +1534,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
     }
 
-    /** kahramanı örtebilen: ağaç, bina, kule ve belden yüksek çalı ile kaya */
-    private fun tall(sp: Sprite, kind: Int) = kind == 0 || kind == 4 || kind == 11 || kind in 1..3 && sp.ay * sp.k > 55f
+    /** kahramanı örtebilen: ağaç, bina, kule ve belden yüksek çalı, kaya, tabela */
+    private fun tall(sp: Sprite, kind: Int) = kind == 0 || kind == 4 || kind == 11 || (kind in 1..3 || kind == 5) && sp.ay * sp.k > 55f
 
     /** ağaç tacının kenarı boştur; bina kenarı doludur, oyuncu kenarda da tamamen gizlenir */
     private fun veils(sp: Sprite, kind: Int, x: Float, y: Float, x0: Float, y0: Float, ext: Float): Boolean {
@@ -1563,7 +1563,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val veh = inVehicleNow()
             val ext = if (veh) 110f else 0f
             if (py < y - 10 && veils(sp, kind, x, y, px, py, ext) || lordNear && lordY < y - 10 && veils(sp, kind, x, y, lordX, lordY, ext)) {
-                alphaPaint.alpha = if (kind == 4 || kind in 1..3) 120 else if (veh) 48 else 72; paint = alphaPaint
+                alphaPaint.alpha = if (kind in 1..5) 120 else if (veh) 48 else 72; paint = alphaPaint
             }
         }
         if (nature.painted) {

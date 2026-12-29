@@ -285,8 +285,13 @@ class Oyun:
         while time.time() < son:
             if "Application Not Responding" in sh("dumpsys", "window", "windows"):
                 baslaticiyi_kapat(); time.sleep(3)
+            # sistem hazır değilken yazılan ayar boşa gider: "tam ekran" bilgi kutusu oyunun üstünü kapatmasın
+            sh("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
             self.basili(0.5, 0.45); time.sleep(1); self.dok(0.94, 0.065); time.sleep(4)
             x = self.ad_soruluyor()
+            if "Anladım" in (t := self.agac()) or "Got it" in t:
+                b = re.search(r'text="(?:Anladım|Got it)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', t)
+                if b: self.dok((int(b[1]) + int(b[3])) / 2 / self.W, (int(b[2]) + int(b[4])) / 2 / self.H); time.sleep(2)
             if x:
                 break
         else:
