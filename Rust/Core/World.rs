@@ -848,7 +848,8 @@ impl World {
         for (name, ox, oy, w, h) in [
             ("quest_board", 2.6, -0.2, 0.6, 0.2),
             ("med_station", -2.6, -0.1, 0.4, 0.25),
-            ("kennel", -5.6, 1.9, 0.55, 0.4),
+            // kervanın park yerinin dışında, çadırın yanında
+            ("kennel", -2.0, 4.1, 0.55, 0.4),
             // yakıt ve şarj tezgâhın sağında: ateşin üstüne ve önüne binmez
             ("fuel_pump", 9.8, -0.5, 0.3, 0.3),
             ("charger", 11.0, -0.2, 0.35, 0.25),

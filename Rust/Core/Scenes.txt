@@ -73,7 +73,7 @@ sahne kapı
 
 sahne uyanış
 0    karart 1 0
-0    ışık 0.46 0.54 0.86 0
+0    ışık 0.56 0.62 0.90 0
 0    kamera ağaç 0 0 7 0
 0    kişi kahraman hero ağaç 0.9 1.1 0
 0    poz kahraman yat
