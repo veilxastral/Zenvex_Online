@@ -1528,11 +1528,14 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (drawBuf[o + 3] > py + 1100f) break
             if (drawBuf[o].toInt() != Native.D_STATIC) continue
             val kind = drawBuf[o + 5].toInt()
-            if (kind != 0 && kind != 4 && kind != 11 || drawBuf[o + 3] <= py + 10f) continue
             val sp = staticSprites.getOrNull(drawBuf[o + 1].toInt()) ?: continue
+            if (!tall(sp, kind) || drawBuf[o + 3] <= py + 10f) continue
             if (veils(sp, kind, drawBuf[o + 2], drawBuf[o + 3], px, py, 0f)) { thinned += j; drawStatic(c, o, px, py) }
         }
     }
+
+    /** kahramanı örtebilen: ağaç, bina, kule ve belden yüksek çalı ile kaya */
+    private fun tall(sp: Sprite, kind: Int) = kind == 0 || kind == 4 || kind == 11 || kind in 1..3 && sp.ay * sp.k > 55f
 
     /** ağaç tacının kenarı boştur; bina kenarı doludur, oyuncu kenarda da tamamen gizlenir */
     private fun veils(sp: Sprite, kind: Int, x: Float, y: Float, x0: Float, y0: Float, ext: Float): Boolean {
@@ -1555,12 +1558,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         var paint: Ink = pixelPaint
         // ağaç / bina arkasında kalan oyuncuyu göstermek için saydamlaştır
         val lordNear = time - lordSeen < 0.5f
-        if (Settings.current.treeFade && (kind == 0 || kind == 4 || kind == 11) && (py < y - 10 || lordNear && lordY < y - 10)) {
+        if (Settings.current.treeFade && tall(sp, kind) && (py < y - 10 || lordNear && lordY < y - 10)) {
             // araçtayken ağaç hem daha çok saydamlaşır hem daha geniş alanda (araç uzun): araba/motor ağaç yaprağının altında silik kalmasın
             val veh = inVehicleNow()
             val ext = if (veh) 110f else 0f
             if (py < y - 10 && veils(sp, kind, x, y, px, py, ext) || lordNear && lordY < y - 10 && veils(sp, kind, x, y, lordX, lordY, ext)) {
-                alphaPaint.alpha = if (kind == 4) 120 else if (veh) 48 else 72; paint = alphaPaint
+                alphaPaint.alpha = if (kind == 4 || kind in 1..3) 120 else if (veh) 48 else 72; paint = alphaPaint
             }
         }
         if (nature.painted) {

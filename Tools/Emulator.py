@@ -917,7 +917,7 @@ def battle(apk):
     metin = (kaynak / "Story.rs").read_text(encoding="utf-8")
     sira = re.findall(r'^    q!\("(\w+)"', metin[metin.index("pub const MAIN"):metin.index("/// Perdeler")], re.M)
     ini = re.search(r'Landmark \{ id: "hollow".*?tx: ([\d.]+), ty: ([\d.]+)', (kaynak / "World.rs").read_text(encoding="utf-8"))
-    for silah, x, y in (("w_katana", 128.5, 252.0), ("ev_titan_weapon", 158.0, 226.0), ("w_bat", 190.0, 305.0), ("w_handaxe", float(ini[1]) + 4.5, float(ini[2]) + 3.0)):
+    for silah, x, y in (("w_katana", 128.5, 252.0), ("ev_titan_weapon", 158.0, 226.0), ("w_bat", 168.0, 320.0), ("w_handaxe", float(ini[1]) + 4.5, float(ini[2]) + 3.0)):
         k["eq"]["weapon"] = silah; k["last_pos"] = [x * 64, y * 64]
         if silah == "w_handaxe":   # Fısıldayan'a karşı: yardakçıları ve ağaçlarıyla gerçek bir dövüş
             k["level"] = 40; k["story"].update(main=sira.index("a_whisper"), main_on=True, main_n=0)

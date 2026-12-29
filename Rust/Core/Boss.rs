@@ -298,8 +298,12 @@ impl Game {
                     z.anim_t = 0.0;
                     z.timer = busy;
                     z.special_cd = busy + [2.0, 1.6, 1.2][phase as usize];
-                } else if d > m(b.keep) {
-                    self.move_zombie(&mut z, dx / d, dy / d, dt, b.speed);
+                } else if d > m(b.keep) * 1.15 || dx.abs() < d * 0.75 {
+                    // oyuncunun üstüne ya da tam arkasına değil yanına gelir: ikisi de görünür, dövüş yüz yüze olur
+                    let side = if dx.abs() > 8.0 { dx.signum() } else if z.step % 2 == 0 { 1.0 } else { -1.0 };
+                    let (gx, gy) = (dx - side * m(b.keep), dy);
+                    let g = gx.hyp(gy).max(1e-3);
+                    self.move_zombie(&mut z, gx / g, gy / g, dt, b.speed);
                     if z.anim != Z_WALK {
                         z.anim = Z_WALK;
                         z.anim_t = 0.0;
