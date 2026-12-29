@@ -73,7 +73,7 @@ sahne kapı
 
 sahne uyanış
 0    karart 1 0
-0    ışık 0.34 0.42 0.78 0
+0    ışık 0.46 0.54 0.86 0
 0    kamera ağaç 0 0 7 0
 0    kişi kahraman hero ağaç 0.9 1.1 0
 0    poz kahraman yat
@@ -86,6 +86,7 @@ sahne uyanış
 5.0  söz - 3.0 Kökler parmaklarını birer birer bırakıyor.
 7.6  poz kahraman kalk
 8.2  poz kahraman dur
+8.4  ışık 0.80 0.70 0.74 12
 8.6  kişi silas npc2 ağaç 9 3.4 6
 9.0  yürü silas ağaç 2.8 1.8 4.2
 9.2  kamera ağaç 1.6 0.8 9 3
@@ -103,10 +104,11 @@ sahne uyanış
 26.8 git kahraman
 26.8 kişi silas npc2 ateş -1.6 0.5 2
 26.8 kişi kahraman hero ateş 1.5 0.6 6
-26.8 ışık 0.52 0.50 0.72 0
+26.8 ışık 0.92 0.76 0.68 0
 26.8 kamera ateş 0 0 8 0
 27.2 karart 0 1.4
 28.0 kamera ateş 0 -0.4 11 8
+28.0 ışık 1.0 0.92 0.84 9
 28.6 söz Yaşlı Silas 3.4 Burası kamp. Işık sönmediği sürece kökler yaklaşamaz.
 32.4 söz Yaşlı Silas 3.4 Uyuyamazsan ağacın sesini dinleme. Seni adınla çağırır.
 36.0 ses spirit 0.6 1.3

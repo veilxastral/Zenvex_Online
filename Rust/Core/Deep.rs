@@ -6,7 +6,7 @@ use crate::boss::BOSSES;
 use crate::data::{self, ZKind};
 use crate::game::*;
 use crate::rpg::Bonus;
-use crate::world::{Kind, Shape, World, TILE};
+use crate::world::{ground, Kind, Shape, World, TILE};
 use crate::{Hyp, Progress};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -23,16 +23,17 @@ const WEEK: i64 = 604_800;
 struct Cave {
     name: &'static str,
     area: &'static str,
-    ground: u8,
+    /// düz toprak ve üstüne serpilen desenli doku
+    ground: (u8, u8),
     wall: [&'static str; 3],
     block: [&'static str; 3],
 }
 
 const CAVES: [Cave; 4] = [
-    Cave { name: "Islak Damarlar", area: "bswamp", ground: crate::world::ground::SWAMP, wall: ["moss_tree", "dead0", "moss_tree"], block: ["d_bswamp_0", "moss_tree", "log"] },
-    Cave { name: "Donmuş Kökler", area: "harbor", ground: crate::world::ground::SNOW_DOCK, wall: ["snow_pine", "rock_snow0", "ice_boulder"], block: ["ice_boulder", "rock_snow0", "d_harbor_0"] },
-    Cave { name: "Kor Boğazı", area: "burnt", ground: crate::world::ground::ASH, wall: ["burnt_tree", "burnt_pine", "burnt_tree"], block: ["burnt_stump", "d_burnt_0", "burnt_tree"] },
-    Cave { name: "Kemik Kuyusu", area: "desert", ground: crate::world::ground::BASE_DIRT, wall: ["rock_sand0", "dead1", "rock_sand1"], block: ["rock_sand0", "dead0", "rock_sand1"] },
+    Cave { name: "Islak Damarlar", area: "bswamp", ground: (ground::MUD, ground::SWAMP), wall: ["moss_tree", "dead0", "moss_tree"], block: ["d_bswamp_0", "moss_tree", "log"] },
+    Cave { name: "Donmuş Kökler", area: "harbor", ground: (ground::GRAVEL, ground::SNOW_DOCK), wall: ["snow_pine", "rock_snow0", "ice_boulder"], block: ["ice_boulder", "rock_snow0", "d_harbor_0"] },
+    Cave { name: "Kor Boğazı", area: "burnt", ground: (ground::MUD, ground::ASH), wall: ["burnt_tree", "burnt_pine", "burnt_tree"], block: ["burnt_stump", "d_burnt_0", "burnt_tree"] },
+    Cave { name: "Kemik Kuyusu", area: "desert", ground: (ground::DIRT, ground::BASE_DIRT), wall: ["rock_sand0", "dead1", "rock_sand1"], block: ["rock_sand0", "dead0", "rock_sand1"] },
 ];
 
 /// On engel dizilişi (karo, odanın ortasına göre); dört mağarayla birlikte kırk ayrı oda eder
@@ -143,10 +144,12 @@ pub(crate) fn ground_at(fx: f32, fy: f32) -> u8 {
         let (x, y) = centre(i);
         let (dx, dy) = ((fx + 0.5 - x / TILE) / (HALF.0 + 1.0), (fy + 0.5 - y / TILE) / (HALF.1 + 1.0));
         if dx * dx + dy * dy < 1.0 {
-            return c.ground;
+            // desenli doku öbek öbek serpilir: her yere döşenince tekrarı göze batıyordu
+            let patch = (fx * 0.71).sin() + (fy * 0.93).cos() + ((fx + 1.7 * fy) * 0.37).sin() > 0.95;
+            return if patch { c.ground.1 } else { c.ground.0 };
         }
     }
-    crate::world::ground::R_VOID
+    ground::R_VOID
 }
 
 /// Mağara duvarları: iç içe geçen kökler ve kayalar
