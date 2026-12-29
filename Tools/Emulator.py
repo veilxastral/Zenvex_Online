@@ -259,6 +259,8 @@ class Oyun:
         """açılışın sonundaki soru: ad yazılır, bugüne uyanılır"""
         self.an("ad_sorusu")
         for tur in range(4):   # klavye geç açılırsa harfler boşa gider: ad görünene kadar silinip yeniden yazılır, soru kapanana kadar sürer
+            if tur:   # Android 9'un klavyesi komutla gelen harfleri yutabiliyor: klavyesiz yazılır
+                for k in sh("ime", "list", "-s").split(): sh("ime", "disable", k)
             self.dok(*self.kutu); time.sleep(8 + 6 * tur); x = ""
             for _ in range(4):
                 sh("input", "text", "Deneme")
@@ -633,7 +635,12 @@ def yerlesim(o, g):
             o.an("yerlesim_once")
             for x0, y0, x1, y1 in ((0.88, 0.80, 0.80, 0.66), (0.12, 0.80, 0.20, 0.66)):
                 sh("input", "swipe", *(str(int(v)) for v in (o.W * x0, o.H * y0, o.W * x1, o.H * y1, 900))); time.sleep(1)
-        o.an(f"yerlesim_{ad}"); g.bas("Kaydet"); time.sleep(1); o.an(f"yerlesim_{ad}_oyun")
+        o.an(f"yerlesim_{ad}")
+        for _ in range(4):
+            g.bas("Kaydet"); time.sleep(2)
+            acik = g.dugmeler()
+            if acik and not any("Vazgeç" in d[0] for d in acik): break
+        o.an(f"yerlesim_{ad}_oyun")
 
 
 def tour(apk):
