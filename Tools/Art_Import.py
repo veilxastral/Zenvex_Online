@@ -149,13 +149,35 @@ def table():
     return json.loads((ROOT / "Tools/Art_Sheets.json").read_text())
 
 
+REAL = "realistic adult proportions, about seven and a half heads tall, believable anatomy, a readable human face where it is not covered"
+BUILD = {
+    "person": REAL,
+    "giant": "realistic heavy proportions, about seven heads tall, a real person inside real armor plates",
+    "child": "realistic proportions of a real child of that age",
+    "vehicle": "realistic proportions of a real vehicle, every part has a purpose",
+}
+
+
+def turnaround(subject, kind):
+    """Dört görünüş: ön, sağ ve arka oyunun kendi kamerasından çizilir, üst görünüş derinliği verir. Çaprazlar bunlardan kodla çıkar."""
+    car = kind == "vehicle"
+    pose = "wheels straight" if car else "calm neutral stance, feet a little apart, arms slightly away from the body, exactly the same pose in all four views"
+    base = "wheels" if car else "feet"
+    side = "its right side toward the viewer" if car else "the right shoulder toward the viewer"
+    skin = "scratched painted metal, rubber, dusty glass, rust" if car else "worn cloth with folds, scratched metal, creased leather"
+    return (f"One square picture, a model turnaround sheet with exactly four views of one and the same subject in 2 rows and 2 columns, equal cells, one view centered in "
+            f"each cell, wide empty gaps, nothing touches, nothing is cut off. The subject: {subject}. Body: {BUILD[kind]}. Materials look real: {skin}, "
+            f"not a toy, not a doll, not chibi. Pose: {pose}. Top left cell: front view, facing the viewer. Top right cell: exact right "
+            f"side view, turned 90 degrees, facing the right edge of the picture, {side}. Bottom left cell: exact back view, facing away. Bottom right cell: top view, seen "
+            f"straight down from directly above, its front pointing to the bottom edge of the picture. The first three views share one camera: slightly from above at a "
+            f"three-quarter angle, no perspective, no tilt to the left or right. All four views have the same scale: identical height and {base} on the same line in the first "
+            f"three, identical width in the front, back and top views. Every item, strap, color and scar stays on the same side of the body in every view.")
+
+
 def prompt(s):
     r, c, cells = s["rows"], s["columns"], s["cells"]
-    if "five times" in s["view"]:
-        angle, turns = s["view"].split(", the same subject five times in one row, ")
-        feet, turns = turns.split(": ")
-        head = (f"One wide picture showing the same subject exactly five times side by side in one row, identical design, colors and proportions every time, "
-                f"{feet}, wide empty gaps, nothing touches. The subject: {cells[0][2]}. The five views from left to right: {turns}. Camera: {angle}.")
+    if s["view"].startswith("turnaround: "):
+        head = turnaround(cells[0][2], s["view"][12:])
     elif len(cells) == 1:
         head = f"One picture with one drawing: {cells[0][2]}. View: {s['view']}."
     else:
