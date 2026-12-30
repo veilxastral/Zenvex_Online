@@ -222,6 +222,8 @@ def prompt(s):
         items = "; ".join(f"{i}) {x[2]}" for i, x in enumerate(cells, 1))
         head = (f"One picture with exactly {len(cells)} separate drawings in {shape}, equal cells, one drawing centered in each cell, wide empty gaps, "
                 f"nothing touches. In reading order: {items}. View of every drawing: {s['view']}.")
+    if "panoramic" in s["view"]:
+        return f"{head} {STYLE} No text, no letters, no numbers, no watermark. A flat solid #FF00FF magenta gap between the three pictures."
     return (f"{head} {STYLE} No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. "
             f"Background: flat solid {BACK[s['back']][0]} {s['back']} everywhere.")
 
