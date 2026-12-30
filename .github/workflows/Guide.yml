@@ -1,0 +1,38 @@
+name: Probe_Guide
+on: { push: { branches: [Probe_Guide] } }
+permissions: { contents: write, actions: read }
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: G17k, api: "37.2", image: google_apis_ps16k }
+          - { name: G17, api: "37.2", image: google_apis }
+          - { name: G14, api: "34", image: google_apis }
+    env: { API: "${{ matrix.api }}", CPU: x86_64, MEMORY: "4096", IMAGE: "${{ matrix.image }}", LOCALE: tr-TR }
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: "Tools\nRust/Core" }
+      - run: mkdir -p Package && curl -sfL -o Package/Zenvex.apk https://github.com/${{ github.repository }}/releases/download/latest/Zenvex_Online_0.8.58.apk && ls -l Package
+      - run: python3 Tools/Emulator.py guide 'Package/*.apk'
+      - run: mkdir -p Results Shots && mv Results Shots/${{ matrix.name }}
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "shots-${{ matrix.name }}", path: Shots/ }
+  shots:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: Tools }
+      - uses: actions/download-artifact@v8
+        with: { pattern: "shots-*", path: Shots, merge-multiple: true }
+      - run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
+          find Shots -name '*.png' | xargs -P 4 -I{} sh -c 'convert "$1" -resize 1200x -quality 82 "${1%.png}.jpg"; rm -f "$1"' _ {}
+          GITHUB_TOKEN="${{ github.token }}" python3 Tools/Emulator.py publish Shots Probe_Guide_Shots

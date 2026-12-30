@@ -551,6 +551,50 @@ def long(apk):
     o.an("uzun_son"); o.olc(); o.gunluk_bak()
 
 
+def guide(apk):
+    """Yeni oyuncunun yolu: bandaj gerçekten üretilir, oyun kapatılıp açılır; sonra rehberin ve ana görevlerin her adımında oyun açılıp oynanır"""
+    ag(False)
+    if not hazirla(apk):
+        return
+    adb("root"); time.sleep(5); adb("wait-for-device")
+    adb("logcat", "-b", "all", "-c")
+    o = Oyun(); o.ac(); o.isim(); o.gir()
+    metin = Path("Rust/Core/Story.rs").read_text(encoding="utf-8")
+    rehber = re.findall(r'q!\("([^"]+)", N_', metin[metin.index("pub const GUIDE"):metin.index("pub const MAIN")])
+    ana = len(re.findall(r'q!\("([^"]+)", N_', metin[metin.index("pub const MAIN"):]))
+    k = o.kaydi_al(); g = Gezgin(o.W, o.H)
+    k["story"].update(guide=rehber.index("g4"), guide_on=False, guide_n=0)
+
+    def saglam(ad, once):
+        o.an(ad); p = o.surec()
+        if once and p != once:
+            hata.append(f"{ad}: oyun kendi kendine kapandı"); o.gunluk_bak(); adb("logcat", "-b", "all", "-c")
+        return p
+
+    o.kayitla_ac(k); time.sleep(15); o.bekle("oyun", o.oyunda); p = saglam("bandaj_1_oyun", "")
+    for i, ad in enumerate(("Çanta", "Üret", "Bandaj", "Üret")):
+        if not g.bas(ad):
+            yaz("düğmeler: " + " | ".join(d[0] for d in g.dugmeler())); hata.append(f"bandaj: {ad} bulunamadı")
+        time.sleep(3); saglam(f"bandaj_{i + 2}_{ad}", p)
+    time.sleep(8); saglam("bandaj_6_sonra", p)
+    for i in range(3):
+        sh("input", "keyevent", "BACK"); time.sleep(3)
+        if o.oyunda(): break
+    saglam("bandaj_7_oyunda", p); time.sleep(20); saglam("bandaj_8_bekledi", p)
+    sh("input", "keyevent", "3"); time.sleep(6)
+    yaz("kayıt: " + sh("cat", o.DOSYA)[:3000])
+    sh("am", "force-stop", PKT); time.sleep(2); o.ac(); o.bekle("lobi", o.lobide); p = saglam("bandaj_9_lobi", "")
+    o.dok(0.82, 0.84); time.sleep(20); saglam("bandaj_10_yeniden_oyun", p)
+    # her adım kayıttan açılır: kabul, sürüyor, bitti
+    adim = [("guide", i, ad) for i, ad in enumerate(rehber)] + [("main", i, str(i)) for i in range(0, ana, 4)]
+    for tur, i, ad in adim:
+        if tur == "main": k["story"].update(guide=99, guide_on=False)
+        k["story"].update({tur: i, tur + "_on": True, tur + "_n": 0})
+        o.kayitla_ac(k); p = o.surec(); time.sleep(14)
+        o.yuru(i); saglam(f"{tur}_{i:02d}_{ad}", p)
+    o.gunluk_bak()
+
+
 def update(apk):
     """yayındaki sürüm kurulup oynanır, sonra yeni APK silmeden üstüne kurulur: ad, altın ve seviye yerinde kalmalı"""
     sayfa = "https://api.github.com/repos/veilxastral/Zenvex_Online/releases/tags/latest"
@@ -999,7 +1043,7 @@ def story(apk, son=False):
 
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "opening", "tour", "nature", "maps", "forest", "forest_end", "story", "story_end", "battle", "deep", "long", "update", "publish"):
+    if is_ not in ("play", "opening", "tour", "nature", "maps", "forest", "forest_end", "story", "story_end", "battle", "deep", "long", "update", "guide", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))
