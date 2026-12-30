@@ -1,5 +1,5 @@
 {
- "intro": "# Görsel istemleri\n\n**{sheets} istem, {cells} çizim.** Hepsi aynı elden çıkmış gibi dursun diye her istem aynı stil satırını taşır.\n\n## Nasıl yapılır\n\n1. [Örnek resmi](Pictures/Style_Reference.png) indir. Oyunun kendi çizimlerinden; piksel boyu, renk ve kenar kalınlığı oradan alınır.\n2. Görsel aracında **her istemle birlikte bu resmi de ekle**. Aynı piksel boyunu tutturan şey bu.\n3. İstemi kutunun sağındaki düğmeyle kopyala. En büyük boyu seç, kare olsun (yan yana dizilenlerde yatay olabilir).\n4. Çıkan resmi sayfanın adıyla (örneğin `Icons_Main`) buraya gönder. Bir sayfada birden çok çizim var; ben ayırırım.\n\nBen gelen her çizimi keser, zeminini siler, aynı piksel ızgarasına ve aynı kenar çizgisine indirir, oyuna koyarım. Böylece biri iri, biri ince\npikselli kalmaz. Yazı çıkarsa ya da çizim sayısı eksikse o sayfayı yeniden ürettir.\n\n**Sırada ne var:** 1-71 geldi ve oyunda. Şimdi 72 ve sonrası. Acelesi olan 117-121 (açılış gecesi ve Kök Kapısı), sonra 105-108 (kahramanlar) ve 122-128 (karakterler). Kişi ve araç sayfalarının hepsi artık dört görünüş ister: ön, sağ, arka, üst.\n\n**Neden yeniden:** ölçtüm, haritadaki çizimlerde bir pikselin boyu 0,2 ile 4 arasında değişiyor; yani en iri pikselli çizim en incesinden neredeyse 20 kat kaba.",
+ "intro": "# Görsel istemleri\n\n**{sheets} resim, {cells} çizim kaldı.** Eksik olan her şey ve değişmesi gereken her şey burada; daha önce gönderdiklerin yeniden istenmiyor.\n\n## Nasıl yapılır\n\n1. [Örnek resmi](Pictures/Style_Reference.png) indir ve **her istemle birlikte ekle**. Piksel boyunu, rengi ve kenar çizgisini tutturan şey bu.\n2. İstemi kutunun sağındaki düğmeyle kopyala. En büyük boyu seç. Kare olsun; yalnız haber bülteni ve açılış resimleri yatay 16:9.\n3. Çıkan resmi sayfanın adıyla (örneğin `Zombie_Sleeper_Man`) gönder. Bir resimde birden çok çizim varsa ben ayırırım.\n\n**Yürüme, koşma ve vuruş karelerini çizmene gerek yok.** İki ayaklıları dört görünüşlerinden ben canlandırıyorum; Kael'in 54 hareketi böyle çıktı. Bunun için kolların ve bacakların gövdeden ayrı görünmesi şart, istemlerde yazıyor. Dört ayaklılar tek resimde üç yönün koşusunu ister.\n\n**Neyi yeniden ürettir:** kol gövdeye yapışıksa, dört görünüşten biri başka bir kişi gibiyse, resimde yazı çıktıysa ya da çizim sayısı eksikse.",
  "parts": [
   {
    "title": "Arayüz simgeleri",
@@ -860,7 +860,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Eşyalar",
@@ -1594,7 +1595,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Harita nesneleri",
@@ -2091,7 +2093,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Binalar",
@@ -2367,7 +2370,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Büyük menü parçaları",
@@ -2788,7 +2792,8 @@
      ],
      "size": 170
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Ağaçların dört mevsimi",
@@ -3039,7 +3044,8 @@
      "group": "trees",
      "anchor": 0.985
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Göl ve balıklar",
@@ -3513,7 +3519,8 @@
      "size": 144,
      "group": "fishing"
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Kamp binaları",
@@ -3760,7 +3767,8 @@
      "group": "camp",
      "anchor": 0.93
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Patronlar",
@@ -3892,7 +3900,8 @@
      "group": "bosses",
      "anchor": 0.95
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Kahramanlar",
@@ -3976,7 +3985,8 @@
      "group": "people",
      "anchor": 0.99
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Araçlar ve kanatlar",
@@ -4102,7 +4112,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Açılış ve Kök Kapısı",
@@ -4221,7 +4232,8 @@
      "group": "people",
      "spill": true
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Karakterler, dört görünüş",
@@ -4352,7 +4364,8 @@
      "group": "people",
      "spill": true
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Yollar ve köprüler",
@@ -4509,7 +4522,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "done": true
   },
   {
    "title": "Bölge simgeleri",
@@ -4721,8 +4735,1925 @@
      ],
      "spill": true
     }
+   ],
+   "done": true
+  },
+  {
+   "title": "Uyuyanlar: her yerde görülen zombiler",
+   "about": "Kök insanları onarmaya çalışır. Birinci aşama hâlâ insana benzer, gözleri kapalı yürür; ikincide gözler açılır; üçüncüde beden ağaca döner. Aynı hastalığın üç yaşı bir bakışta anlaşılmalı.",
+   "new": true,
+   "sheets": [
+    {
+     "name": "Zombie_Sleeper_Man",
+     "title": "Uyuyan, erkek (1. aşama)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Zombie_Sleeper_Man",
+       "Uyuyan, erkek (1. aşama)",
+       "a sleepwalking infected man in his forties, EYES CLOSED, calm slack face, pale greenish skin, thin faintly glowing green root veins under the skin of the neck and hands, torn grey office shirt with rolled sleeves, loose tie, dirty dark trousers, one shoe missing"
+      ]
+     ]
+    },
+    {
+     "name": "Zombie_Sleeper_Woman",
+     "title": "Uyuyan, kadın (1. aşama)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Zombie_Sleeper_Woman",
+       "Uyuyan, kadın (1. aşama)",
+       "a sleepwalking infected woman in her thirties, EYES CLOSED, calm slack face, pale greenish skin, thin faintly glowing green root veins on neck and arms, messy dark ponytail, faded mustard cardigan over a stained dress to the knee, bare feet with small roots between the toes"
+      ]
+     ]
+    },
+    {
+     "name": "Zombie_Sleeper_Old",
+     "title": "Uyuyan, yaşlı (1. aşama)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Zombie_Sleeper_Old",
+       "Uyuyan, yaşlı (1. aşama)",
+       "a sleepwalking infected old man, EYES CLOSED, long white beard with moss in it, pale greenish skin, thin faintly glowing green root veins, striped pyjama trousers and an open brown coat, back slightly bent"
+      ]
+     ]
+    },
+    {
+     "name": "Zombie_Woken_Man",
+     "title": "Uyanık, erkek (2. aşama, koşan)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Zombie_Woken_Man",
+       "Uyanık, erkek (2. aşama, koşan)",
+       "a lean fast infected man, EYES WIDE OPEN glowing pale green, mouth open, roots breaking through the skin along the spine and forearms like thorns, torn dark red tracksuit top, ripped jeans, bare clawed feet"
+      ]
+     ]
+    },
+    {
+     "name": "Zombie_Woken_Woman",
+     "title": "Uyanık, kadın (2. aşama, koşan)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Zombie_Woken_Woman",
+       "Uyanık, kadın (2. aşama, koşan)",
+       "a lean fast infected woman, EYES WIDE OPEN glowing pale green, short wild hair, roots breaking through the skin along the shoulders and forearms like thorns, torn cycling jersey in faded teal, black shorts, bandaged knee, bare clawed feet"
+      ]
+     ]
+    },
+    {
+     "name": "Zombie_Rooted",
+     "title": "Köklü (3. aşama, iri)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: hulk",
+     "cells": [
+      [
+       "new/Zombie_Rooted",
+       "Köklü (3. aşama, iri)",
+       "a huge infected man half turned into a tree, heavy bark plates over chest and shoulders, right arm swollen into a tree trunk club that hangs clear of the leg, left arm still human, small green glow in the cracks of the bark, torn work overalls, thick legs with root feet"
+      ]
+     ]
+    },
+    {
+     "name": "Zombie_Sap",
+     "title": "Özsulu (zehirli)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Zombie_Sap",
+       "Özsulu (zehirli)",
+       "an infected factory worker whose body is swollen with toxic tree sap, three translucent amber-green sacs on the neck, shoulder and belly glowing softly, sticky sap running down, cracked rubber gloves and boots, dirty olive work overalls"
+      ]
+     ]
+    },
+    {
+     "name": "Zombie_Night",
+     "title": "Gece Yürüyen (karanlık)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Zombie_Night",
+       "Gece Yürüyen (karanlık)",
+       "a tall gaunt infected figure that only walks at night, skin like charred black wood, two dim violet eyes, a short ragged collar of dead black roots around the shoulders ending above the waist, very long thin arms, bare legs clearly visible"
+      ]
+     ]
+    },
+    {
+     "name": "Zombie_Scientist",
+     "title": "Zenvex Araştırmacısı (gizemli)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Zombie_Scientist",
+       "Zenvex Araştırmacısı (gizemli)",
+       "an infected research scientist, a cracked yellow-white protective suit without any logo, broken round helmet visor with green light and leaves pressing against the glass from inside, a cut air hose, roots growing out of one sleeve instead of a hand"
+      ]
+     ]
+    },
+    {
+     "name": "Zombie_Hound",
+     "title": "Köksüz Köpek",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "moves: beast",
+     "cells": [
+      [
+       "new/Zombie_Hound",
+       "Köksüz Köpek",
+       "a starved infected stray dog, patchy brown fur, ribs of twisted roots visible through the side, glowing pale green eyes, thorny roots along the back"
+      ]
+     ]
+    },
+    {
+     "name": "Zombie_Titan",
+     "title": "Titan (Kök'ün bağışıklığı)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: hulk",
+     "cells": [
+      [
+       "new/Zombie_Titan",
+       "Titan (Kök'ün bağışıklığı)",
+       "a colossal guardian made of living roots, broken concrete, car parts and stone woven together, a hollow chest with a bright green glowing heart inside, small head without a face, two massive arms clear of the body, short thick legs"
+      ]
+     ]
+    },
+    {
+     "name": "Zombie_Titan_Elder",
+     "title": "Kadim Titan",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: hulk",
+     "cells": [
+      [
+       "new/Zombie_Titan_Elder",
+       "Kadim Titan",
+       "the oldest colossal guardian, a body of petrified pale wood and stone, antlers of dead branches, a hollow chest with a bright violet-white glowing heart, hanging moss, cracked arms clear of the body, short thick legs"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bölgelerin mutasyonları",
+   "about": "Kök bedenleri o bölgede ne bulursa onunla onarır: ormanda ağaçla, şehirde betonla, yangında kömürle, çölde kumla, bataklıkta çamurla, limanda buzla. Her yaratığın gövdesinde kendi bölgesinin malzemesi görünmeli.",
+   "new": true,
+   "sheets": [
+    {
+     "name": "Forest_Lumberjack",
+     "title": "Orman: Oduncu",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Forest_Lumberjack",
+       "Orman: Oduncu",
+       "an infected lumberjack, EYES CLOSED, red plaid shirt, suspenders, an old axe head grown into the bark of his right forearm, half of the face covered with bark and small green leaves, heavy boots"
+      ]
+     ]
+    },
+    {
+     "name": "Forest_Bloom",
+     "title": "Orman: Çiçekli (iyileştiren)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Forest_Bloom",
+       "Orman: Çiçekli (iyileştiren)",
+       "an infected gardener woman whose back and shoulders carry a glowing cluster of white and yellow flowers and drooping leaves, soft healing light, dirty apron, green skin veins, open empty hands"
+      ]
+     ]
+    },
+    {
+     "name": "Forest_Wolf",
+     "title": "Orman: Kuduz Kurt",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "moves: beast",
+     "cells": [
+      [
+       "new/Forest_Wolf",
+       "Orman: Kuduz Kurt",
+       "a large infected grey wolf, moss and small branches growing out of its shoulders, glowing amber eyes, scarred muzzle"
+      ]
+     ]
+    },
+    {
+     "name": "City_Clerk",
+     "title": "Şehir: Memur",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/City_Clerk",
+       "Şehir: Memur",
+       "an infected office clerk, EYES CLOSED, white shirt, a face half covered with grey concrete and rusty rebar growing out of the shoulder, dust everywhere, dark trousers"
+      ]
+     ]
+    },
+    {
+     "name": "City_Riot",
+     "title": "Şehir: Çevik Kuvvet",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: giant",
+     "cells": [
+      [
+       "new/City_Riot",
+       "Şehir: Çevik Kuvvet",
+       "an infected riot policeman, dark navy armor fused with slabs of broken concrete, cracked helmet with one green eye glowing behind the visor, the left arm is a wide slab of concrete and rebar used as a shield, held clear of the body"
+      ]
+     ]
+    },
+    {
+     "name": "City_Wire",
+     "title": "Şehir: Kablolu (çağıran)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/City_Wire",
+       "Şehir: Kablolu (çağıran)",
+       "a thin infected electrician wrapped in torn black cables that grow out of the skin, a broken street loudspeaker fused to the chest, small sparks, long arms, orange work trousers"
+      ]
+     ]
+    },
+    {
+     "name": "Burnt_Coal",
+     "title": "Yanık Orman: Kömür",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Burnt_Coal",
+       "Yanık Orman: Kömür",
+       "an infected forest fighter burnt to black charcoal, orange embers glowing in deep cracks, remains of a firefighter jacket, smoke-black hands"
+      ]
+     ]
+    },
+    {
+     "name": "Burnt_Hound",
+     "title": "Yanık Orman: Kor Tazısı",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "moves: beast",
+     "cells": [
+      [
+       "new/Burnt_Hound",
+       "Yanık Orman: Kor Tazısı",
+       "a lean hound made of black charcoal with bright orange embers in the cracks, a low mane of small flames along the spine"
+      ]
+     ]
+    },
+    {
+     "name": "Burnt_Ash",
+     "title": "Yanık Orman: Kül (koruyan)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Burnt_Ash",
+       "Yanık Orman: Kül (koruyan)",
+       "an infected woman made of packed grey ash, slowly crumbling at the elbows and shoulders, two orange ember eyes, a torn grey blanket around the shoulders ending above the waist, legs clearly visible"
+      ]
+     ]
+    },
+    {
+     "name": "Desert_Dry",
+     "title": "Çöl: Kurumuş",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Desert_Dry",
+       "Çöl: Kurumuş",
+       "an infected desert traveller, dried brown leather skin tight on the bones, strips of faded cloth around head and arms, sand pouring out of a hole in the chest, sandals"
+      ]
+     ]
+    },
+    {
+     "name": "Desert_Biker",
+     "title": "Çöl: Motorcu (öfkelendiren)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: hulk",
+     "cells": [
+      [
+       "new/Desert_Biker",
+       "Çöl: Motorcu (öfkelendiren)",
+       "an infected biker, black leather vest, half of the body grown together with rusty motorcycle parts, a chrome headlight glowing in the shoulder, a chain wrapped around the right forearm, dusty boots"
+      ]
+     ]
+    },
+    {
+     "name": "Desert_Scorpion",
+     "title": "Çöl: Akrep",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "moves: crawler",
+     "cells": [
+      [
+       "new/Desert_Scorpion",
+       "Çöl: Akrep",
+       "a scorpion as big as a dog, sand-colored cracked shell with small cactus thorns, two heavy claws, raised tail with an amber glowing sting"
+      ]
+     ]
+    },
+    {
+     "name": "Swamp_Bloat",
+     "title": "Bataklık: Şişkin",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: hulk",
+     "cells": [
+      [
+       "new/Swamp_Bloat",
+       "Bataklık: Şişkin",
+       "a bloated infected fisherman, waterlogged grey-green skin, belly full of glowing green swamp gas, reeds and duckweed hanging from the shoulders, torn rubber waders"
+      ]
+     ]
+    },
+    {
+     "name": "Swamp_Mud",
+     "title": "Bataklık: Çamur Dev",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: hulk",
+     "cells": [
+      [
+       "new/Swamp_Mud",
+       "Bataklık: Çamur Dev",
+       "a big infected man buried in wet dark mud and moss, a rotten tree stump grown on the back, dripping arms like shovels clear of the body, two small green eyes"
+      ]
+     ]
+    },
+    {
+     "name": "Swamp_Healer",
+     "title": "Bataklık: Otacı (iyileştiren)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Swamp_Healer",
+       "Bataklık: Otacı (iyileştiren)",
+       "an infected old herb woman, long wet grey hair, a crown of reeds, jars of glowing green water tied to the belt, thin arms with leeches, a patched dress to the knee, bare muddy legs"
+      ]
+     ]
+    },
+    {
+     "name": "Harbor_Sailor",
+     "title": "Donmuş Liman: Denizci",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: undead",
+     "cells": [
+      [
+       "new/Harbor_Sailor",
+       "Donmuş Liman: Denizci",
+       "an infected frozen sailor, dark blue pea coat covered with frost, icicles on beard and elbows, pale blue glowing eyes, the right hand is a long shard of ice"
+      ]
+     ]
+    },
+    {
+     "name": "Harbor_Docker",
+     "title": "Donmuş Liman: Rıhtımcı (koruyan)",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: hulk",
+     "cells": [
+      [
+       "new/Harbor_Docker",
+       "Donmuş Liman: Rıhtımcı (koruyan)",
+       "a huge infected dock worker, orange safety vest, the whole back and shoulders covered by a thick block of blue ice, a rusty ship chain frozen around the left arm, heavy boots"
+      ]
+     ]
+    },
+    {
+     "name": "Harbor_Crab",
+     "title": "Donmuş Liman: Buz Yengeci",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "moves: crawler",
+     "cells": [
+      [
+       "new/Harbor_Crab",
+       "Donmuş Liman: Buz Yengeci",
+       "a crab as big as a dog, shell of blue-white ice with frozen seaweed, one claw much bigger than the other"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Askerler",
+   "about": "Bugünkü askerlerde yalnız birkaç kare var. Silahı çizme: eline oyunun kendi silahlarını ben koyuyorum.",
+   "new": true,
+   "sheets": [
+    {
+     "name": "Soldier_Rifle",
+     "title": "Asker",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: person",
+     "cells": [
+      [
+       "new/Soldier_Rifle",
+       "Asker",
+       "a government soldier, olive-brown uniform, dented steel helmet, black gas mask pushed down on the neck, ammunition vest, worn boots, empty hands"
+      ]
+     ]
+    },
+    {
+     "name": "Soldier_Sniper",
+     "title": "Nişancı",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: person",
+     "cells": [
+      [
+       "new/Soldier_Sniper",
+       "Nişancı",
+       "a government sniper, hooded short camouflage cape ending above the waist, face scarf, light uniform, knee pads, empty hands"
+      ]
+     ]
+    },
+    {
+     "name": "Soldier_Shield",
+     "title": "Kalkanlı asker",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: giant",
+     "cells": [
+      [
+       "new/Soldier_Shield",
+       "Kalkanlı asker",
+       "a heavy government soldier in thick dark olive armor plates, closed steel helmet with a narrow visor, the shield is NOT drawn, empty hands clear of the body"
+      ]
+     ]
+    },
+    {
+     "name": "Soldier_Flame",
+     "title": "Alev makineli asker",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: giant",
+     "cells": [
+      [
+       "new/Soldier_Flame",
+       "Alev makineli asker",
+       "a heavy government soldier with a round gas mask, scorched dark brown fireproof suit, two fuel tanks on the back, the flamethrower is NOT drawn, empty hands clear of the body"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Patronların dört görünüşü",
+   "about": "Tek görünüşünü çizmiştin (98-104). Yürüyüp dönebilmeleri için aynı patronun dört görünüşü gerekiyor; istemle birlikte kendi çizimini de ekle.",
+   "new": true,
+   "sheets": [
+    {
+     "name": "Boss_Whisperer_Directions",
+     "title": "Fısıldayan",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: hulk",
+     "cells": [
+      [
+       "new/Boss_Whisperer_Directions",
+       "Fısıldayan",
+       "the same creature as in the attached character image: a tall thin forest creature made of twisted roots and a deer skull, glowing amber eyes, moss on its shoulders"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Siren_Directions",
+     "title": "Sirenci",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: hulk",
+     "cells": [
+      [
+       "new/Boss_Siren_Directions",
+       "Sirenci",
+       "the same creature as in the attached character image: a bloated female city zombie fused with broken loudspeakers and cables, red emergency light on her chest"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Ember_Directions",
+     "title": "Kor Ana",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: hulk",
+     "cells": [
+      [
+       "new/Boss_Ember_Directions",
+       "Kor Ana",
+       "the same creature as in the attached character image: a burnt giant woman of cracked charcoal skin with glowing lava veins and burning hair"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Bog_Directions",
+     "title": "Bataklık Devi",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: hulk",
+     "cells": [
+      [
+       "new/Boss_Bog_Directions",
+       "Bataklık Devi",
+       "the same creature as in the attached character image: a hunched mud giant with tree trunks for arms, dripping green water"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Varga_Directions",
+     "title": "General Varga",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: person",
+     "cells": [
+      [
+       "new/Boss_Varga_Directions",
+       "General Varga",
+       "the same character as in the attached character image: a general in a torn uniform fused with a huge pulsing root heart, ice crystals and roots growing from his body"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Scorpion_Moves",
+     "title": "Kum Akrebi",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "moves: crawler",
+     "cells": [
+      [
+       "new/Boss_Scorpion_Moves",
+       "Kum Akrebi",
+       "the same creature as in the attached character image: a truck-sized armored scorpion with rusted car parts grown into its shell"
+      ]
+     ]
+    },
+    {
+     "name": "Boss_Iron_Moves",
+     "title": "Demir Titan",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "moves: crawler",
+     "cells": [
+      [
+       "new/Boss_Iron_Moves",
+       "Demir Titan",
+       "the same machine as in the attached character image: a four-legged military walker, riveted olive steel, four glowing reactors on its back, twin cannons"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Köpekler ve eksik kişiler",
+   "about": "Köpeğin bugün yalnız yandan görünüyor, bu yüzden yukarı ve aşağı giderken de yan duruyor.",
+   "new": true,
+   "sheets": [
+    {
+     "name": "Dog_Plain",
+     "title": "Köpek",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "moves: beast",
+     "cells": [
+      [
+       "new/Dog_Plain",
+       "Köpek",
+       "a loyal brown and black shepherd dog with a dark red scarf"
+      ]
+     ]
+    },
+    {
+     "name": "Dog_Harness",
+     "title": "Köpek, koşumlu (5. seviye)",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "moves: beast",
+     "cells": [
+      [
+       "new/Dog_Harness",
+       "Köpek, koşumlu (5. seviye)",
+       "the same loyal brown and black shepherd dog with a dark red scarf, wearing a brown leather harness with small side bags"
+      ]
+     ]
+    },
+    {
+     "name": "Dog_Armor",
+     "title": "Köpek, zırhlı (10. seviye)",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "moves: beast",
+     "cells": [
+      [
+       "new/Dog_Armor",
+       "Köpek, zırhlı (10. seviye)",
+       "the same loyal brown and black shepherd dog with a dark red scarf, wearing dark steel armor plates on back and chest"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Nadya_Directions",
+     "title": "Balıkçı Nadya",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: person",
+     "cells": [
+      [
+       "new/Figure_Nadya_Directions",
+       "Balıkçı Nadya",
+       "an elderly cheerful fisherwoman, yellow raincoat to the hip, dark trousers, wool hat, grey braid, rubber boots, empty hands"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Boy",
+     "title": "Kampın küçük oğlanı",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: child",
+     "cells": [
+      [
+       "new/Figure_Boy",
+       "Kampın küçük oğlanı",
+       "a six year old boy, oversized green sweater, short trousers, a wooden toy plane on a string around his neck, untidy dark hair"
+      ]
+     ]
+    },
+    {
+     "name": "Figure_Girl_Older",
+     "title": "Kampın büyük kızı",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "turnaround: child",
+     "cells": [
+      [
+       "new/Figure_Girl_Older",
+       "Kampın büyük kızı",
+       "an eleven year old girl, blue raincoat, black braid, a small lantern on her belt, serious face"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Haber bülteni ve açılış resimleri",
+   "about": "Bunlar oyunun içindeki küçük çizimler değil, tam ekran sinema resimleri. **Yatay 16:9 al, en büyük boyda: 3840 x 2160, olmuyorsa 2560 x 1440.** Zemin rengi yok, resmin tamamı dolu. Beğendiğin resmi gönderince altındaki tabloyla katmanlarını ayırırız.",
+   "new": true,
+   "sheets": [
+    {
+     "name": "News_Studio",
+     "title": "1. Akşam bülteni",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "scene",
+     "cells": [
+      [
+       "new/News_Studio",
+       "1. Akşam bülteni",
+       "a small regional television news studio thirty years ago, a woman news presenter in her forties in a dark green blazer sits behind a curved desk looking straight at the viewer, papers in her hands, behind her a big screen with a healthy green forest at sunrise, warm studio lamps, camera cables on the floor, calm hopeful mood"
+      ]
+     ]
+    },
+    {
+     "name": "News_Miracle",
+     "title": "2. Ormanın mucizesi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "scene",
+     "cells": [
+      [
+       "new/News_Miracle",
+       "2. Ormanın mucizesi",
+       "a field report in front of a huge forest that has just turned green again, faint green light runs through roots in the soil, five scientists in plain grey jackets and one young forester smile and plant a small sapling, dead grey trees far away on the left, morning light, hopeful mood"
+      ]
+     ]
+    },
+    {
+     "name": "News_Hospital",
+     "title": "3. Uyumayan şehir",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "scene",
+     "cells": [
+      [
+       "new/News_Hospital",
+       "3. Uyumayan şehir",
+       "a crowded hospital corridor at night, many beds in two rows, people of every age lie asleep with thin glowing green root veins on their hands and necks, two tired nurses with masks, one flickering ceiling lamp, wet floor reflections, worried silent mood"
+      ]
+     ]
+    },
+    {
+     "name": "News_Road",
+     "title": "4. Uyuyanlar yürüyor",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "scene",
+     "cells": [
+      [
+       "new/News_Road",
+       "4. Uyuyanlar yürüyor",
+       "a highway at night, hundreds of ordinary people in nightclothes walk slowly in the same direction with closed eyes toward a dark forest that glows green on the horizon, stopped cars with headlights on, a police officer stands alone in the middle with lowered hands, light rain, eerie mood"
+      ]
+     ]
+    },
+    {
+     "name": "News_Change",
+     "title": "5. Değişim",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "scene",
+     "cells": [
+      [
+       "new/News_Change",
+       "5. Değişim",
+       "a damaged subway tunnel lit by one fallen flashlight, a man slowly rises from the rubble, half of his body rebuilt out of concrete, rusty rebar and green glowing roots, his human hand still reaches toward the viewer, dust in the light beam, frightening and sad mood"
+      ]
+     ]
+    },
+    {
+     "name": "News_General",
+     "title": "6. Arınma emri",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "scene",
+     "cells": [
+      [
+       "new/News_General",
+       "6. Arınma emri",
+       "a military press stand in heavy rain at night, a stern general with grey hair and a long coat speaks behind microphones, rows of soldiers with fuel tanks on their backs and trucks behind him, orange fire glow in the clouds over a forest far away, threatening mood"
+      ]
+     ]
+    },
+    {
+     "name": "News_Silence",
+     "title": "7. Yayının sonu",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "scene",
+     "cells": [
+      [
+       "new/News_Silence",
+       "7. Yayının sonu",
+       "the same small television studio, now almost dark, the news presenter stands up behind the desk and holds a sheet of paper torn in half, the big screen behind her shows only grey noise, green roots grow through the ceiling and around a studio lamp, brave quiet mood"
+      ]
+     ]
+    },
+    {
+     "name": "Story_Camp",
+     "title": "8. Kampın son akşamı",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "scene",
+     "cells": [
+      [
+       "new/Story_Camp",
+       "8. Kampın son akşamı",
+       "a survivors camp in a forest clearing at dusk, a night guard in a hooded dark coat and a seven year old girl with two red-brown braids and a khaki coat sit together by a small fire watching an old portable television with grey noise on its screen, patched tents, a wooden tree house with lit windows, pink evening sky, warm safe mood"
+      ]
+     ]
+    },
+    {
+     "name": "Story_Fire",
+     "title": "9. Yangın gecesi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "scene",
+     "cells": [
+      [
+       "new/Story_Fire",
+       "9. Yangın gecesi",
+       "the same forest camp at night in flames, tents and the tree house burn, soldiers with flamethrowers are dark shapes in the smoke, in the foreground the hooded night guard is seen from behind, the little girl with braids and khaki coat runs toward him, embers everywhere, red sky, desperate mood"
+      ]
+     ]
+    },
+    {
+     "name": "Story_Gate",
+     "title": "10. Kök Kapısı",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "scene",
+     "cells": [
+      [
+       "new/Story_Gate",
+       "10. Kök Kapısı",
+       "the hooded night guard stands alone before a giant gate of living roots in a black dead forest, bright green light and floating leaves pour out of the gate, his cape blows toward it, roots reach gently around his boots, silent wonder"
+      ]
+     ]
+    },
+    {
+     "name": "Story_Dawn",
+     "title": "11. Otuz yıl sonra",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "scene",
+     "cells": [
+      [
+       "new/Story_Dawn",
+       "11. Otuz yıl sonra",
+       "dawn thirty years later over a wide valley, the hooded figure stands on a hill beside an old oak, below him a small camp with one fire, behind it a ruined city covered with green roots and far away a frozen harbor with one ship, golden light through mist, lonely but hopeful mood"
+      ]
+     ]
+    }
+   ],
+   "after": "### Katmanlar (resmi beğendikten sonra)\n\nKameranın resmin içinde gezinmesi için derinlik gerekiyor. Beğendiğin resmi araca geri ver ve tablodaki her parça için bu istemi bir kez kullan; `PART` yerine parçanın İngilizcesini yaz. Dosya adına parçayı ekle: `News_Studio_Presenter`.\n\n```\nUse the attached picture. Keep only PART, exactly where it is, at exactly the same size, colors and pixels. Everything else becomes flat solid #FF00FF magenta. Same canvas size, do not move, redraw or crop anything.\n```\n\nEn arkadaki parça için şu istemi kullan; dosya adı `_Back` ile biter:\n\n```\nUse the attached picture. Remove PART and paint what would be behind it, in the same style, light and pixels. Keep everything else exactly the same. Same canvas size.\n```\n\n| Resim | Ayrılacak parçalar (`PART`) |\n|---|---|\n| `News_Studio` | the presenter · the desk with everything on it |\n| `News_Miracle` | the people and the sapling · the front row of trees |\n| `News_Hospital` | the two nurses · the nearest beds with the people in them |\n| `News_Road` | the police officer · the walking crowd · the cars |\n| `News_Change` | the man · the rubble in front |\n| `News_General` | the general and the microphones · the soldiers |\n| `News_Silence` | the presenter · the desk · the roots |\n| `Story_Camp` | the guard, the girl and the fire · the tents and the tree house |\n| `Story_Fire` | the guard in front · the girl · the burning tents |\n| `Story_Gate` | the guard · the gate of roots |\n| `Story_Dawn` | the figure and the oak · the hill with the camp |"
+  },
+  {
+   "title": "Yaprak, dal ve kabuk",
+   "about": "Ağaca vurunca vurduğun yerden bunlar düşecek, sonbaharda da rüzgârla savrulacak. Şimdilik kendi ağaçlarının yapraklarından kesip kullanıyorum; bunlar gelince yerlerine geçer.",
+   "new": true,
+   "sheets": [
+    {
+     "name": "Leaves",
+     "title": "Yapraklar",
+     "rows": 3,
+     "columns": 4,
+     "back": "magenta",
+     "view": "one single leaf or petal seen from above, flat, large and clear",
+     "cells": [
+      [
+       "new/Leaf_Oak_Summer",
+       "Meşe, yaz",
+       "a green oak leaf"
+      ],
+      [
+       "new/Leaf_Oak_Autumn",
+       "Meşe, güz",
+       "a red-orange oak leaf"
+      ],
+      [
+       "new/Leaf_Oak_Dry",
+       "Meşe, kuru",
+       "a curled dry brown oak leaf"
+      ],
+      [
+       "new/Petal_Oak",
+       "Meşe çiçeği",
+       "a small pale cream blossom petal"
+      ],
+      [
+       "new/Leaf_Birch_Summer",
+       "Huş, yaz",
+       "a small green birch leaf"
+      ],
+      [
+       "new/Leaf_Birch_Autumn",
+       "Huş, güz",
+       "a small yellow birch leaf"
+      ],
+      [
+       "new/Leaf_Willow_Summer",
+       "Söğüt, yaz",
+       "a long thin green willow leaf"
+      ],
+      [
+       "new/Leaf_Willow_Autumn",
+       "Söğüt, güz",
+       "a long thin golden willow leaf"
+      ],
+      [
+       "new/Needles_Pine",
+       "Çam iğnesi",
+       "a small bundle of green pine needles"
+      ],
+      [
+       "new/Needles_Pine_Dry",
+       "Kuru çam iğnesi",
+       "a small bundle of rusty brown pine needles"
+      ],
+      [
+       "new/Leaf_Burnt",
+       "Yanık yaprak",
+       "a black burnt leaf with a glowing orange edge"
+      ],
+      [
+       "new/Snow_Clump",
+       "Kar topağı",
+       "a small falling clump of snow"
+      ]
+     ]
+    },
+    {
+     "name": "Branches",
+     "title": "Dallar ve kabuk",
+     "rows": 3,
+     "columns": 3,
+     "back": "magenta",
+     "view": "one single broken piece of a tree, side view",
+     "cells": [
+      [
+       "new/Twig_Bare",
+       "Çıplak ince dal",
+       "a thin bare twig with a fresh broken end"
+      ],
+      [
+       "new/Twig_Leafy",
+       "Yapraklı ince dal",
+       "a thin twig with five green leaves"
+      ],
+      [
+       "new/Twig_Autumn",
+       "Güz dalı",
+       "a thin twig with four red-orange leaves"
+      ],
+      [
+       "new/Twig_Pine",
+       "Çam dalı",
+       "a short pine twig with green needles"
+      ],
+      [
+       "new/Twig_Snow",
+       "Karlı dal",
+       "a thin bare twig carrying snow"
+      ],
+      [
+       "new/Branch_Thick",
+       "Kalın dal",
+       "a thick broken branch with pale fresh wood at the break"
+      ],
+      [
+       "new/Bark_Piece",
+       "Kabuk",
+       "a curved piece of tree bark"
+      ],
+      [
+       "new/Splinter",
+       "Kıymık",
+       "a long sharp pale wood splinter"
+      ],
+      [
+       "new/Cone",
+       "Kozalak",
+       "a brown pine cone"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Zeminler",
+   "about": "Bugünkü zeminler tekrar ettiğini belli ediyor, limanın karı ve çölün kızıl lekeleri çizimlerinle uyuşmuyor. Her resimde dört kare zemin var; kenarlarını ben birleştiririm.",
+   "new": true,
+   "sheets": [
+    {
+     "name": "Ground_Forest",
+     "title": "Orman zemini",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "ground",
+     "cells": [
+      [
+       "new/Ground_Forest_1",
+       "Çim",
+       "short forest grass with small clover"
+      ],
+      [
+       "new/Ground_Forest_2",
+       "Orman tabanı",
+       "dark soil with old leaves, moss and thin roots"
+      ],
+      [
+       "new/Ground_Forest_3",
+       "Patika",
+       "trodden brown dirt path with small stones"
+      ],
+      [
+       "new/Ground_Forest_4",
+       "Dere kıyısı",
+       "wet dark soil with pebbles"
+      ]
+     ]
+    },
+    {
+     "name": "Ground_City",
+     "title": "Şehir zemini",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "ground",
+     "cells": [
+      [
+       "new/Ground_City_1",
+       "Asfalt",
+       "cracked dark asphalt with grass in the cracks"
+      ],
+      [
+       "new/Ground_City_2",
+       "Kaldırım",
+       "worn small concrete paving slabs, some broken"
+      ],
+      [
+       "new/Ground_City_3",
+       "Beton",
+       "stained concrete floor with rubble dust"
+      ],
+      [
+       "new/Ground_City_4",
+       "Bahçe",
+       "dry overgrown city lawn"
+      ]
+     ]
+    },
+    {
+     "name": "Ground_Burnt",
+     "title": "Yanık orman zemini",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "ground",
+     "cells": [
+      [
+       "new/Ground_Burnt_1",
+       "Kül",
+       "soft grey ash ground"
+      ],
+      [
+       "new/Ground_Burnt_2",
+       "Kömür toprak",
+       "black burnt soil with tiny embers"
+      ],
+      [
+       "new/Ground_Burnt_3",
+       "Kuru çatlak",
+       "pale dry cracked earth"
+      ],
+      [
+       "new/Ground_Burnt_4",
+       "İlk yeşil",
+       "ash ground with first small green sprouts"
+      ]
+     ]
+    },
+    {
+     "name": "Ground_Desert",
+     "title": "Çöl zemini",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "ground",
+     "cells": [
+      [
+       "new/Ground_Desert_1",
+       "Kum",
+       "fine wind-rippled sand"
+      ],
+      [
+       "new/Ground_Desert_2",
+       "Sert toprak",
+       "hard pale desert soil with small stones"
+      ],
+      [
+       "new/Ground_Desert_3",
+       "Otoyol",
+       "sun-bleached broken highway asphalt with sand on it"
+      ],
+      [
+       "new/Ground_Desert_4",
+       "Kayalık",
+       "flat reddish-brown rock ground"
+      ]
+     ]
+    },
+    {
+     "name": "Ground_Swamp",
+     "title": "Bataklık zemini",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "ground",
+     "cells": [
+      [
+       "new/Ground_Swamp_1",
+       "Çamur",
+       "wet dark mud with footprints and puddles"
+      ],
+      [
+       "new/Ground_Swamp_2",
+       "Yosun",
+       "thick green moss over soft ground"
+      ],
+      [
+       "new/Ground_Swamp_3",
+       "Sığ su",
+       "shallow murky green swamp water seen from above with duckweed"
+      ],
+      [
+       "new/Ground_Swamp_4",
+       "Kuru ada",
+       "brown soil with reeds roots"
+      ]
+     ]
+    },
+    {
+     "name": "Ground_Front",
+     "title": "Cephe zemini",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "ground",
+     "cells": [
+      [
+       "new/Ground_Front_1",
+       "Savaş toprağı",
+       "churned brown battlefield soil with tyre marks"
+      ],
+      [
+       "new/Ground_Front_2",
+       "Çakıl",
+       "grey military gravel"
+      ],
+      [
+       "new/Ground_Front_3",
+       "Siper tahtası",
+       "muddy wooden planks laid side by side"
+      ],
+      [
+       "new/Ground_Front_4",
+       "Ölü çim",
+       "sparse dead yellow grass on soil"
+      ]
+     ]
+    },
+    {
+     "name": "Ground_Harbor",
+     "title": "Liman zemini",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "ground",
+     "cells": [
+      [
+       "new/Ground_Harbor_1",
+       "Kar",
+       "clean soft snow with faint wind lines"
+      ],
+      [
+       "new/Ground_Harbor_2",
+       "Buz",
+       "thick frozen sea ice with white cracks and snow dust"
+      ],
+      [
+       "new/Ground_Harbor_3",
+       "Rıhtım",
+       "old concrete quay with snow in the joints"
+      ],
+      [
+       "new/Ground_Harbor_4",
+       "Kirli kar",
+       "trampled dirty snow with gravel"
+      ]
+     ]
+    },
+    {
+     "name": "Ground_Home",
+     "title": "Kişisel üs zemini",
+     "rows": 2,
+     "columns": 2,
+     "back": "magenta",
+     "view": "ground",
+     "cells": [
+      [
+       "new/Ground_Home_1",
+       "Bahçe çimi",
+       "well kept short grass"
+      ],
+      [
+       "new/Ground_Home_2",
+       "Tarla",
+       "brown garden soil with neat furrows"
+      ],
+      [
+       "new/Ground_Home_3",
+       "Taş yol",
+       "old round paving stones with grass between"
+      ],
+      [
+       "new/Ground_Home_4",
+       "Avlu",
+       "packed light brown yard soil"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Önden görünen binalar",
+   "about": "Haritaya sonradan konmuş gibi durmalarının asıl nedeni bu: yollar ve çitler düz, binalar ise köşesi sana dönük çizilmiş. Köşeli açıyı ben istemiştim, hata benim. Bu sayfalar aynı binaları önden istiyor.",
+   "new": true,
+   "sheets": [
+    {
+     "name": "Front_Apartment_Brick",
+     "title": "Tuğla apartman",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Apartment_Brick",
+       "Tuğla apartman",
+       "an abandoned five-storey brick apartment block, broken windows, a fire escape, roots growing out of one corner"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Apartment_Balcony",
+     "title": "Balkonlu apartman",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Apartment_Balcony",
+       "Balkonlu apartman",
+       "an abandoned five-storey pale concrete apartment block with small balconies, laundry lines and a collapsed top corner"
+      ]
+     ]
+    },
+    {
+     "name": "Front_House_Ivy",
+     "title": "Sarmaşıklı ev",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_House_Ivy",
+       "Sarmaşıklı ev",
+       "a ruined two-storey wooden family house with a porch, broken roof tiles and ivy"
+      ]
+     ]
+    },
+    {
+     "name": "Front_House_Chimney",
+     "title": "Bacalı ev",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_House_Chimney",
+       "Bacalı ev",
+       "a ruined one-storey brick house with a stone chimney and a boarded door"
+      ]
+     ]
+    },
+    {
+     "name": "Front_House_Farm",
+     "title": "Çiftlik evi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_House_Farm",
+       "Çiftlik evi",
+       "an old wooden farm house with a tin roof and a small porch"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Police",
+     "title": "Karakol",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Police",
+       "Karakol",
+       "an abandoned two-storey police station with a blue stripe, barred windows, blank sign"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Shop_Yellow",
+     "title": "Sarı tenteli dükkân",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Shop_Yellow",
+       "Sarı tenteli dükkân",
+       "an abandoned small shop with a torn yellow awning and a broken display window, blank sign"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Shop_Red",
+     "title": "Kırmızı tenteli dükkân",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Shop_Red",
+       "Kırmızı tenteli dükkân",
+       "an abandoned pharmacy with a red and white striped awning, blank sign"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Gas_Station",
+     "title": "Benzin istasyonu",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Gas_Station",
+       "Benzin istasyonu",
+       "an abandoned gas station, flat rusty canopy on two posts, two old pumps under it, a small shop behind, blank sign"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Hospital",
+     "title": "Hastane",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Hospital",
+       "Hastane",
+       "an abandoned three-storey hospital entrance with a red cross and wide stairs"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Hangar",
+     "title": "Hangar",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Hangar",
+       "Hangar",
+       "a rusty military hangar with a round roof and a big half open sliding door"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Bunker",
+     "title": "Sığınak",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Bunker",
+       "Sığınak",
+       "a low concrete bunker with sandbags, a steel door and narrow slits"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Swamp_Shack",
+     "title": "Bataklık kulübesi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Swamp_Shack",
+       "Bataklık kulübesi",
+       "a crooked wooden shack on stilts over mud, a tin roof, a ladder"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Swamp_House",
+     "title": "Fenerli kulübe",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Swamp_House",
+       "Fenerli kulübe",
+       "a mossy wooden house on stilts with one lit window and a lantern"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Church",
+     "title": "Batık kilise",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Church",
+       "Batık kilise",
+       "a small stone church tower half sunk into a swamp, leaning slightly, a broken window, vines"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Containers",
+     "title": "Liman konteynerleri",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Containers",
+       "Liman konteynerleri",
+       "six stacked shipping containers in faded red, blue and green with snow on top"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Motel",
+     "title": "Motel",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Motel",
+       "Motel",
+       "an abandoned one-floor desert motel, a row of five doors, faded turquoise wall, sand piled against it, a tall blank sign post"
+      ]
+     ]
+    },
+    {
+     "name": "Front_House_Burnt",
+     "title": "Yanmış ev",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_House_Burnt",
+       "Yanmış ev",
+       "a burnt down wooden house, half of the roof gone, black beams, a few embers"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Lake_Cabin",
+     "title": "Göl kulübesi",
+     "rows": 1,
+     "columns": 1,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture",
+     "cells": [
+      [
+       "new/Front_Lake_Cabin",
+       "Göl kulübesi",
+       "a small cosy wooden fishing cabin with a tin roof, a porch and hanging fish nets"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Home",
+     "title": "Kişisel üs evi",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture, the same building every time at the same size",
+     "cells": [
+      [
+       "new/Front_Home_1",
+       "1. aşama",
+       "a small sturdy survivor cabin of logs and sheet metal with a porch, only the stone foundation and a wooden frame"
+      ],
+      [
+       "new/Front_Home_2",
+       "2. aşama",
+       "a small sturdy survivor cabin of logs and sheet metal with a porch, half built with open walls"
+      ],
+      [
+       "new/Front_Home_3",
+       "3. aşama",
+       "a small sturdy survivor cabin of logs and sheet metal with a porch, finished, warm light in the windows"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Camp_Kitchen",
+     "title": "Mutfak",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture, the same building every time at the same size",
+     "cells": [
+      [
+       "new/Front_Camp_Kitchen_1",
+       "1. aşama",
+       "an open camp kitchen shed with a big hanging pot and a brick stove, only the stone foundation and a wooden frame"
+      ],
+      [
+       "new/Front_Camp_Kitchen_2",
+       "2. aşama",
+       "an open camp kitchen shed with a big hanging pot and a brick stove, half built with open walls"
+      ],
+      [
+       "new/Front_Camp_Kitchen_3",
+       "3. aşama",
+       "an open camp kitchen shed with a big hanging pot and a brick stove, finished, warm light in the windows"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Camp_Dock",
+     "title": "Rıhtım",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture, the same building every time at the same size",
+     "cells": [
+      [
+       "new/Front_Camp_Dock_1",
+       "1. aşama",
+       "a small wooden boat house with a short pier in front, only the stone foundation and a wooden frame"
+      ],
+      [
+       "new/Front_Camp_Dock_2",
+       "2. aşama",
+       "a small wooden boat house with a short pier in front, half built with open walls"
+      ],
+      [
+       "new/Front_Camp_Dock_3",
+       "3. aşama",
+       "a small wooden boat house with a short pier in front, finished, warm light in the windows"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Camp_Workshop",
+     "title": "Atölye",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture, the same building every time at the same size",
+     "cells": [
+      [
+       "new/Front_Camp_Workshop_1",
+       "1. aşama",
+       "a repair workshop shed with an anvil and a forge, only the stone foundation and a wooden frame"
+      ],
+      [
+       "new/Front_Camp_Workshop_2",
+       "2. aşama",
+       "a repair workshop shed with an anvil and a forge, half built with open walls"
+      ],
+      [
+       "new/Front_Camp_Workshop_3",
+       "3. aşama",
+       "a repair workshop shed with an anvil and a forge, finished, warm light in the windows"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Camp_Clinic",
+     "title": "Klinik",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture, the same building every time at the same size",
+     "cells": [
+      [
+       "new/Front_Camp_Clinic_1",
+       "1. aşama",
+       "a small clinic cabin with a red cross cloth, only the stone foundation and a wooden frame"
+      ],
+      [
+       "new/Front_Camp_Clinic_2",
+       "2. aşama",
+       "a small clinic cabin with a red cross cloth, half built with open walls"
+      ],
+      [
+       "new/Front_Camp_Clinic_3",
+       "3. aşama",
+       "a small clinic cabin with a red cross cloth, finished, warm light in the windows"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Camp_Kennel",
+     "title": "Köpek evi",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture, the same building every time at the same size",
+     "cells": [
+      [
+       "new/Front_Camp_Kennel_1",
+       "1. aşama",
+       "a low dog kennel house with two round doors, only the stone foundation and a wooden frame"
+      ],
+      [
+       "new/Front_Camp_Kennel_2",
+       "2. aşama",
+       "a low dog kennel house with two round doors, half built with open walls"
+      ],
+      [
+       "new/Front_Camp_Kennel_3",
+       "3. aşama",
+       "a low dog kennel house with two round doors, finished, warm light in the windows"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Camp_Radio",
+     "title": "Telsiz kulesi",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture, the same building every time at the same size",
+     "cells": [
+      [
+       "new/Front_Camp_Radio_1",
+       "1. aşama",
+       "a tall narrow wooden radio tower with a small cabin and an antenna on top, only the stone foundation and a wooden frame"
+      ],
+      [
+       "new/Front_Camp_Radio_2",
+       "2. aşama",
+       "a tall narrow wooden radio tower with a small cabin and an antenna on top, half built with open walls"
+      ],
+      [
+       "new/Front_Camp_Radio_3",
+       "3. aşama",
+       "a tall narrow wooden radio tower with a small cabin and an antenna on top, finished, warm light in the windows"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Camp_Greenhouse",
+     "title": "Sera",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture, the same building every time at the same size",
+     "cells": [
+      [
+       "new/Front_Camp_Greenhouse_1",
+       "1. aşama",
+       "a small greenhouse of old windows with plants inside, only the stone foundation and a wooden frame"
+      ],
+      [
+       "new/Front_Camp_Greenhouse_2",
+       "2. aşama",
+       "a small greenhouse of old windows with plants inside, half built with open walls"
+      ],
+      [
+       "new/Front_Camp_Greenhouse_3",
+       "3. aşama",
+       "a small greenhouse of old windows with plants inside, finished, warm light in the windows"
+      ]
+     ]
+    },
+    {
+     "name": "Front_Camp_Tree_House",
+     "title": "Ağaç ev",
+     "rows": 1,
+     "columns": 3,
+     "back": "magenta",
+     "view": "building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture, the same building every time at the same size",
+     "cells": [
+      [
+       "new/Front_Camp_Tree_House_1",
+       "1. aşama",
+       "a tree house built into one thick old tree with a rope ladder, only the stone foundation and a wooden frame"
+      ],
+      [
+       "new/Front_Camp_Tree_House_2",
+       "2. aşama",
+       "a tree house built into one thick old tree with a rope ladder, half built with open walls"
+      ],
+      [
+       "new/Front_Camp_Tree_House_3",
+       "3. aşama",
+       "a tree house built into one thick old tree with a rope ladder, finished, warm light in the windows"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Harita kapıları ve etkinlik resimleri",
+   "about": "Büyücünün haritasındaki uçan mor adalar ve kızıl aylı etkinlik resimleri başka bir oyundan gibi duruyor; hikâyedeki Kök'e göre yenileri.",
+   "new": true,
+   "sheets": [
+    {
+     "name": "Region_Gates",
+     "title": "Bölge kapıları",
+     "rows": 2,
+     "columns": 4,
+     "back": "magenta",
+     "view": "a round miniature landscape framed by a ring of living brown roots with a soft green glow, seen from the front at a slight high angle",
+     "cells": [
+      [
+       "new/Island_Forest",
+       "Orman",
+       "a green forest with a river and a small camp fire"
+      ],
+      [
+       "new/Island_City",
+       "Şehir",
+       "a ruined city street with roots on the houses"
+      ],
+      [
+       "new/Island_Burnt",
+       "Yanık orman",
+       "black burnt trees and embers"
+      ],
+      [
+       "new/Island_Desert",
+       "Çöl",
+       "a desert highway with a wrecked car"
+      ],
+      [
+       "new/Island_Swamp",
+       "Bataklık",
+       "a foggy swamp with a shack on stilts"
+      ],
+      [
+       "new/Island_Front",
+       "Cephe",
+       "trenches and a military flag"
+      ],
+      [
+       "new/Island_Harbor",
+       "Liman",
+       "a frozen harbor with a ship in the ice"
+      ],
+      [
+       "new/Island_Home",
+       "Kişisel üs",
+       "a small log cabin with a garden"
+      ]
+     ]
+    },
+    {
+     "name": "Event_Pictures_1",
+     "title": "Etkinlik resimleri 1",
+     "rows": 3,
+     "columns": 1,
+     "back": "magenta",
+     "view": "a very wide panoramic scene, about four times wider than tall, completely filled, no empty background inside the picture",
+     "cells": [
+      [
+       "new/Event_Base",
+       "Üs fırtınası",
+       "soldiers defend a walled military base in a storm at night, searchlights"
+      ],
+      [
+       "new/Event_Blood",
+       "Kanlı ay",
+       "sleepwalkers walk through a dark forest under a red moon"
+      ],
+      [
+       "new/Event_Breath",
+       "Kök'ün nefesi",
+       "green glowing mist pours out of a giant root gate"
+      ]
+     ]
+    },
+    {
+     "name": "Event_Pictures_2",
+     "title": "Etkinlik resimleri 2",
+     "rows": 3,
+     "columns": 1,
+     "back": "magenta",
+     "view": "a very wide panoramic scene, about four times wider than tall, completely filled, no empty background inside the picture",
+     "cells": [
+      [
+       "new/Event_Pack",
+       "Sürü",
+       "a pack of infected wolves on a snowy ridge at dusk"
+      ],
+      [
+       "new/Event_Scrap",
+       "Hurda",
+       "survivors collect car parts in a scrapyard at sunset"
+      ],
+      [
+       "new/Event_Titan",
+       "Titan",
+       "a colossal root titan rises behind a burning town"
+      ]
+     ]
+    }
    ]
   }
  ],
- "after": "## Kahraman hareketleri\n\nDört görünüşü (105-108) beğenince yap. Her satır ayrı görsel: örnek resmin yanına kahramanın dört görünüşlü görselini de ekle, `POSE` yerine tablodakini yaz.\nÖnce sağ yan, sonra ön ve arka. Öbür kahramanlarda dosya adındaki `Kael` değişir.\n\n```\nThe same character as in the attached character image, identical outfit, colors and proportions. POSE. Frames in one row with equal spacing, right side view, feet on the same line. STYLE No text, no watermark, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.\n```\n\n| Dosya adı | `POSE` | Kare |\n|---|---|---|\n| `Figure_Kael_Walk` | walk cycle, empty hands | 8 |\n| `Figure_Kael_Run` | fast run cycle, leaning forward | 8 |\n| `Figure_Kael_Slash` | one-handed sword slash: wind-up, strike, follow-through, the sword itself is NOT drawn, hand closed around an invisible handle | 6 |\n| `Figure_Kael_Heavy` | two-handed overhead hammer smash: lift, swing, impact, the hammer is NOT drawn | 6 |\n| `Figure_Kael_Aim` | aiming a rifle forward with both hands, the rifle is NOT drawn: aim, recoil, reload | 3 |\n| `Figure_Kael_Roll` | dodge roll: dive, tuck, roll, stand up | 6 |\n| `Figure_Kael_Hurt` | hit reaction and falling dead on the back | 6 |\n| `Figure_Kael_Fish` | casting a fishing rod, waiting, pulling hard, holding up a fish, the rod is NOT drawn | 6 |\n"
+ "after": "## Gelenler\n\nBunların hepsi bende, yeniden çizme. Köşesi dönük binalar önden görünen çizimleri gelene kadar oyunda kalır."
 }

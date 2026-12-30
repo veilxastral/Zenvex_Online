@@ -158,6 +158,8 @@ REAL = "realistic adult proportions, about seven and a half heads tall, believab
 BUILD = {
     "person": REAL,
     "giant": "realistic heavy proportions, about seven heads tall, a real person inside real armor plates",
+    "hulk": "heavy powerful proportions, about six and a half heads tall, believable weight and muscles, built from real materials",
+    "undead": REAL + ", real human anatomy under the infection, sad and disturbing, never funny, no blood fountains, no exposed organs",
     "child": "realistic proportions of a real child of that age",
     "vehicle": "realistic proportions of a real vehicle, every part has a purpose",
 }
@@ -166,10 +168,10 @@ BUILD = {
 def turnaround(subject, kind):
     """Dört görünüş: ön, sağ ve arka oyunun kendi kamerasından çizilir, üst görünüş derinliği verir. Çaprazlar bunlardan kodla çıkar."""
     car = kind == "vehicle"
-    pose = "wheels straight" if car else "calm neutral stance, feet a little apart, arms slightly away from the body, exactly the same pose in all four views"
+    pose = "wheels straight" if car else "calm neutral stance, feet a little apart, both arms hanging slightly away from the body so that background is visible between arms, body and legs, nothing covers the legs, exactly the same pose in all four views"
     base = "wheels" if car else "feet"
     side = "its right side toward the viewer" if car else "the right shoulder toward the viewer"
-    skin = "scratched painted metal, rubber, dusty glass, rust" if car else "worn cloth with folds, scratched metal, creased leather"
+    skin = "scratched painted metal, rubber, dusty glass, rust" if car else "worn cloth with folds, skin, bark, stone, scratched metal and creased leather, each clearly different"
     return (f"One square picture, a model turnaround sheet with exactly four views of one and the same subject in 2 rows and 2 columns, equal cells, one view centered in "
             f"each cell, wide empty gaps, nothing touches, nothing is cut off. The subject: {subject}. Body: {BUILD[kind]}. Materials look real: {skin}, "
             f"not a toy, not a doll, not chibi. Pose: {pose}. Top left cell: front view, facing the viewer. Top right cell: exact right "
@@ -179,10 +181,40 @@ def turnaround(subject, kind):
             f"three, identical width in the front, back and top views. Every item, strap, color and scar stays on the same side of the body in every view.")
 
 
+GAIT = {
+    "beast": "Column 1: standing calm. Column 2: running, all four legs gathered under the body. Column 3: running at full stretch, front legs far forward and back legs far back. Column 4: landing from the leap, front legs down, mouth open",
+    "crawler": "Column 1: standing calm. Column 2: walking step with every second leg lifted. Column 3: walking step with the other legs lifted. Column 4: attacking, claws or weapons raised toward the direction it faces",
+}
+
+
+def moves(subject, kind):
+    """Dört ayaklılar ve çok bacaklılar: üç yönde dört kare. Aradaki kareleri ve çaprazları kod üretir."""
+    return (f"One picture, an animation sheet of one and the same subject with exactly 12 drawings in 3 rows and 4 columns, equal cells, one drawing centered in each cell, "
+            f"wide empty gaps, nothing touches, nothing is cut off. The subject: {subject}. Realistic anatomy and proportions, real materials, not a toy, not cute. "
+            f"Row 1: exact right side view, facing the right edge of the picture. Row 2: front view, facing the viewer. Row 3: back view, facing away. {GAIT[kind]}. "
+            f"One camera for all: slightly from above at a three-quarter angle, no tilt. The same scale, the same colors and the same marks in all 12 drawings, feet on the same line in each row.")
+
+
+SCENE = (
+    "Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art "
+    "for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, "
+    "believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame."
+)
+
+
 def prompt(s):
     r, c, cells = s["rows"], s["columns"], s["cells"]
+    if s["view"] == "scene":
+        return f"One single picture: {cells[0][2]}. {SCENE}"
+    if s["view"] == "ground":
+        items = "; ".join(f"{i}) {x[2]}" for i, x in enumerate(cells, 1))
+        return (f"One picture with exactly 4 square ground textures in 2 rows and 2 columns, each texture fills its whole square, a thin flat solid #FF00FF magenta gap between the squares. "
+                f"In reading order: {items}. Every texture is seen straight down from directly above, completely flat, evenly lit without shadows or light spots, no single big object that "
+                f"would repeat, quiet and low contrast so that characters stand out on it, usable as a seamless tile. {STYLE.replace('light from the top-left, ', '')} No text, no watermark.")
     if s["view"].startswith("turnaround: "):
         head = turnaround(cells[0][2], s["view"][12:])
+    elif s["view"].startswith("moves: "):
+        head = moves(cells[0][2], s["view"][7:])
     elif len(cells) == 1:
         head = f"One picture with one drawing: {cells[0][2]}. View: {s['view']}."
     else:
@@ -195,22 +227,28 @@ def prompt(s):
 
 
 def document():
-    """Astral'ın kopyalayacağı liste: istemler tablodan üretilir, stil satırı hepsinde aynı kalır."""
+    """Astral'ın kopyalayacağı liste: istemler tablodan üretilir, stil satırı hepsinde aynı kalır. Gelen sayfalar yalnız adıyla durur."""
     data = table()
-    sheets = [s for part in data["parts"] for s in part["sheets"]]
-    out = [data["intro"].format(sheets=len(sheets), cells=sum(len(s["cells"]) for s in sheets)), "", "## Sıra", ""]
-    n = 1
-    for i, part in enumerate(data["parts"], 1):
-        out.append(f"{i}. **{part['title']}:** {n}-{n + len(part['sheets']) - 1}")
-        n += len(part["sheets"])
-    n = 0
-    for part in data["parts"]:
-        out += ["", f"## {part['title']}", "", part["about"]]
+    parts = data["parts"]
+    numbers, n = {}, 0
+    for part in parts:
         for s in part["sheets"]:
             n += 1
+            numbers[s["name"]] = n
+    left = [p for p in parts if not p.get("done")]
+    sheets = [s for p in left for s in p["sheets"]]
+    span = lambda p: f"{numbers[p['sheets'][0]['name']]}-{numbers[p['sheets'][-1]['name']]}"
+    out = [data["intro"].format(sheets=len(sheets), cells=sum(len(s["cells"]) for s in sheets)), "", "## Çizim sırası", ""]
+    out += [f"{i}. **{p['title']}:** {span(p)} ({len(p['sheets'])} resim)" for i, p in enumerate(left, 1)]
+    for part in left:
+        out += ["", f"## {part['title']}", "", part["about"]]
+        for s in part["sheets"]:
             names = ", ".join(x[1] for x in s["cells"]) if len(s["cells"]) > 1 else ""
-            out += ["", f"### {n}. {s['title']} (`{s['name']}`)", ""] + ([names, ""] if names else []) + ["```", prompt(s), "```"]
-    out += ["", data["after"].replace("STYLE", STYLE)]
+            out += ["", f"### {numbers[s['name']]}. {s['title']} (`{s['name']}`)", ""] + ([names, ""] if names else []) + ["```", prompt(s), "```"]
+        if part.get("after"):
+            out += ["", part["after"]]
+    out += ["", data["after"], ""]
+    out += [f"- **{p['title']}:** {span(p)}" for p in parts if p.get("done")]
     (ROOT / "Documents/Art_List.md").write_text("\n".join(out) + "\n")
     print(f"Documents/Art_List.md: {len(sheets)} istem")
 
