@@ -37,73 +37,71 @@ pub struct Fish {
     pub weather: u8,
     /// sevdiği yem
     pub bait: u8,
-    /// gövde, karın ve desen rengi (geçici çizim)
-    pub paint: [u32; 3],
 }
 
 macro_rules! fish {
-    ($n:expr, $w:expr, $r:expr, $lo:expr, $hi:expr, $s:expr, $h:expr, $a:expr, $b:expr, $p:expr) => {
-        Fish { name: $n, water: $w, rarity: $r, grams: ($lo, $hi), season: $s, hour: $h, weather: $a, bait: $b, paint: $p }
+    ($n:expr, $w:expr, $r:expr, $lo:expr, $hi:expr, $s:expr, $h:expr, $a:expr, $b:expr) => {
+        Fish { name: $n, water: $w, rarity: $r, grams: ($lo, $hi), season: $s, hour: $h, weather: $a, bait: $b }
     };
 }
 
 pub const FISH: &[Fish] = &[
     // Ayna Gölü (Başlangıç Ormanı)
-    fish!("Gümüş Sazan", 0, 0, 400, 2600, 0, 0, 0, 0, [0x8FA6B2, 0xDCE8EC, 0x5E7683]),
-    fish!("Kızılkanat", 0, 0, 120, 700, SPRING | SUMMER | AUTUMN, DAYTIME | TWILIGHT, 0, 1, [0xA9B08A, 0xE9E4C4, 0xD2502E]),
-    fish!("Gece Yayını", 0, 1, 1500, 9000, 0, NIGHT, 0, 4, [0x4A4636, 0xA79C74, 0x2C2A20]),
-    fish!("Altın Alabalık", 0, 2, 500, 3200, SPRING | AUTUMN, TWILIGHT, 0, 3, [0xC78E32, 0xF3DE9A, 0x7A3E1E]),
-    fish!("Buz Turnası", 0, 3, 2000, 11000, WINTER, 0, 0, 5, [0x7FB6CE, 0xE6F6FF, 0x3E7490]),
-    fish!("Ay Sazanı", 0, 4, 3000, 14000, 0, FULL_MOON, 0, 6, [0xB9C8F2, 0xFFFFFF, 0x7E8FE0]),
+    fish!("Gümüş Sazan", 0, 0, 400, 2600, 0, 0, 0, 0),
+    fish!("Kızılkanat", 0, 0, 120, 700, SPRING | SUMMER | AUTUMN, DAYTIME | TWILIGHT, 0, 1),
+    fish!("Gece Yayını", 0, 1, 1500, 9000, 0, NIGHT, 0, 4),
+    fish!("Altın Alabalık", 0, 2, 500, 3200, SPRING | AUTUMN, TWILIGHT, 0, 3),
+    fish!("Buz Turnası", 0, 3, 2000, 11000, WINTER, 0, 0, 5),
+    fish!("Ay Sazanı", 0, 4, 3000, 14000, 0, FULL_MOON, 0, 6),
     // Park Göleti (Yıkık Şehir)
-    fish!("Beton Kayası", 1, 0, 90, 480, 0, 0, 0, 0, [0x7C7C78, 0xC4C2B8, 0x4C4C48]),
-    fish!("Süs Koisi", 1, 1, 600, 4200, 0, DAYTIME, 0, 2, [0xE8E2D8, 0xFFFFFF, 0xE0582C]),
-    fish!("Kanal Kefali", 1, 0, 300, 1900, 0, 0, 0, 1, [0x6E8088, 0xD2DADA, 0x46565E]),
-    fish!("Neon Tetra", 1, 2, 20, 120, 0, NIGHT, 0, 6, [0x2C8FD8, 0x8CF0FF, 0xFF3A6A]),
-    fish!("Yağmur Zıpkını", 1, 3, 900, 5200, 0, 0, RAIN | STORM, 5, [0x4C6C9C, 0xC0D4EC, 0x26406A]),
-    fish!("Metro Yılanbalığı", 1, 4, 1800, 8000, 0, NIGHT, FOG | RAIN | SNOW, 4, [0x3A3A46, 0x9A9AAC, 0xE8C83A]),
+    fish!("Beton Kayası", 1, 0, 90, 480, 0, 0, 0, 0),
+    fish!("Süs Koisi", 1, 1, 600, 4200, 0, DAYTIME, 0, 2),
+    fish!("Kanal Kefali", 1, 0, 300, 1900, 0, 0, 0, 1),
+    fish!("Neon Tetra", 1, 2, 20, 120, 0, NIGHT, 0, 6),
+    fish!("Yağmur Zıpkını", 1, 3, 900, 5200, 0, 0, RAIN | STORM, 5),
+    fish!("Metro Yılanbalığı", 1, 4, 1800, 8000, 0, NIGHT, FOG | RAIN | SNOW, 4),
     // Kül Gölü (Yanık Orman)
-    fish!("Kül Levreği", 2, 0, 200, 1300, 0, 0, 0, 1, [0x6A625E, 0xBDB2AA, 0x3A3432]),
-    fish!("Kömür Balığı", 2, 0, 150, 900, 0, 0, 0, 0, [0x3C3836, 0x8A807A, 0x201E1C]),
-    fish!("Köz Karnı", 2, 1, 400, 2400, SUMMER | AUTUMN, 0, 0, 3, [0x54403A, 0xF08A3A, 0x2C1E1A]),
-    fish!("Duman Vatozu", 2, 2, 1200, 6500, 0, TWILIGHT | NIGHT, 0, 4, [0x7A7680, 0xD0CCD8, 0x4A4650]),
-    fish!("Lav Mürenası", 2, 3, 2500, 10000, 0, NIGHT, 0, 4, [0x7A2214, 0xFFB03A, 0x2E0C08]),
-    fish!("Anka Alabalığı", 2, 4, 1800, 7200, 0, TWILIGHT, 0, 7, [0xE0481E, 0xFFE08A, 0x8A1A0C]),
+    fish!("Kül Levreği", 2, 0, 200, 1300, 0, 0, 0, 1),
+    fish!("Kömür Balığı", 2, 0, 150, 900, 0, 0, 0, 0),
+    fish!("Köz Karnı", 2, 1, 400, 2400, SUMMER | AUTUMN, 0, 0, 3),
+    fish!("Duman Vatozu", 2, 2, 1200, 6500, 0, TWILIGHT | NIGHT, 0, 4),
+    fish!("Lav Mürenası", 2, 3, 2500, 10000, 0, NIGHT, 0, 4),
+    fish!("Anka Alabalığı", 2, 4, 1800, 7200, 0, TWILIGHT, 0, 7),
     // Vaha (Çöl Otoyolu)
-    fish!("Kum Dili", 3, 0, 150, 1100, 0, 0, 0, 0, [0xC8A872, 0xF0E0B8, 0x94763E]),
-    fish!("Vaha Çiprası", 3, 0, 200, 1500, 0, DAYTIME, 0, 2, [0xB8B090, 0xF4ECD0, 0xD8A030]),
-    fish!("Bakır Pul", 3, 1, 500, 2600, 0, DAYTIME, 0, 5, [0xB0683A, 0xF0C08C, 0x74401E]),
-    fish!("Akrep Balığı", 3, 2, 300, 1800, 0, NIGHT, 0, 4, [0x8A4A2C, 0xE0B080, 0x3C1E10]),
-    fish!("Serap Mercanı", 3, 3, 800, 4600, SUMMER, DAYTIME, 0, 5, [0xF08C9C, 0xFFE4E0, 0xC04A6A]),
-    fish!("Güneş Kralı", 3, 4, 2600, 12000, 0, DAYTIME, STORM, 7, [0xF6C02C, 0xFFF4B8, 0xD0701A]),
+    fish!("Kum Dili", 3, 0, 150, 1100, 0, 0, 0, 0),
+    fish!("Vaha Çiprası", 3, 0, 200, 1500, 0, DAYTIME, 0, 2),
+    fish!("Bakır Pul", 3, 1, 500, 2600, 0, DAYTIME, 0, 5),
+    fish!("Akrep Balığı", 3, 2, 300, 1800, 0, NIGHT, 0, 4),
+    fish!("Serap Mercanı", 3, 3, 800, 4600, SUMMER, DAYTIME, 0, 5),
+    fish!("Güneş Kralı", 3, 4, 2600, 12000, 0, DAYTIME, STORM, 7),
     // Kara Su (Kara Bataklık)
-    fish!("Çamur Zıpzıpı", 4, 0, 60, 380, 0, 0, 0, 0, [0x6A5C3E, 0xB4A47A, 0x3E3420]),
-    fish!("Yosun Sazanı", 4, 0, 500, 3400, 0, 0, 0, 2, [0x5C7040, 0xB4C486, 0x36461E]),
-    fish!("Kurbağa Balığı", 4, 1, 700, 3800, SPRING | SUMMER, 0, 0, 3, [0x4E7A3C, 0xD8E09C, 0x2A4A1E]),
-    fish!("Sis Kılıcı", 4, 2, 900, 5400, 0, 0, FOG, 5, [0x8C9C98, 0xE0ECE8, 0x5A6C68]),
-    fish!("Zehir Dikeni", 4, 3, 1100, 6200, 0, NIGHT, 0, 4, [0x5A3C78, 0xA8E05A, 0x301C46]),
-    fish!("Batak Ejderi", 4, 4, 5000, 26000, 0, NIGHT, RAIN | FOG, 7, [0x24402E, 0x86C46A, 0xD84A2A]),
+    fish!("Çamur Zıpzıpı", 4, 0, 60, 380, 0, 0, 0, 0),
+    fish!("Yosun Sazanı", 4, 0, 500, 3400, 0, 0, 0, 2),
+    fish!("Kurbağa Balığı", 4, 1, 700, 3800, SPRING | SUMMER, 0, 0, 3),
+    fish!("Sis Kılıcı", 4, 2, 900, 5400, 0, 0, FOG, 5),
+    fish!("Zehir Dikeni", 4, 3, 1100, 6200, 0, NIGHT, 0, 4),
+    fish!("Batak Ejderi", 4, 4, 5000, 26000, 0, NIGHT, RAIN | FOG, 7),
     // Buz Koyu (Donmuş Liman)
-    fish!("Donmuş Hamsi", 5, 0, 30, 160, 0, 0, 0, 0, [0x7C94AC, 0xE4F0F8, 0x4A6078]),
-    fish!("Kutup Morinası", 5, 0, 900, 6000, 0, 0, 0, 1, [0x8A8C78, 0xE4E4D4, 0x5A5C48]),
-    fish!("Kar Pisisi", 5, 1, 400, 2800, 0, DAYTIME, 0, 4, [0xD4DCE4, 0xFFFFFF, 0x9CA8B8]),
-    fish!("Fener Balığı", 5, 2, 1400, 7600, 0, NIGHT, 0, 6, [0x3A3450, 0x7A6E98, 0xFFE46A]),
-    fish!("Tipi Orkinosu", 5, 3, 8000, 42000, 0, 0, SNOW, 5, [0x2E5A8A, 0xD4E8F6, 0x183A5E]),
-    fish!("Aurora Mersini", 5, 4, 9000, 48000, 0, NIGHT, 0, 7, [0x3AA88C, 0xB4FFE4, 0x8A5AE0]),
+    fish!("Donmuş Hamsi", 5, 0, 30, 160, 0, 0, 0, 0),
+    fish!("Kutup Morinası", 5, 0, 900, 6000, 0, 0, 0, 1),
+    fish!("Kar Pisisi", 5, 1, 400, 2800, 0, DAYTIME, 0, 4),
+    fish!("Fener Balığı", 5, 2, 1400, 7600, 0, NIGHT, 0, 6),
+    fish!("Tipi Orkinosu", 5, 3, 8000, 42000, 0, 0, SNOW, 5),
+    fish!("Aurora Mersini", 5, 4, 9000, 48000, 0, NIGHT, 0, 7),
     // Krater Gölü (Cephe Hattı)
-    fish!("Miğfer Balığı", 6, 0, 250, 1500, 0, 0, 0, 1, [0x5E6844, 0xB0B88C, 0x3A4228]),
-    fish!("Kovan Zarganası", 6, 0, 120, 800, 0, 0, 0, 0, [0xB08C3C, 0xF0DC98, 0x745A1E]),
-    fish!("Siper Yayını", 6, 1, 1600, 9600, 0, TWILIGHT | NIGHT, 0, 4, [0x5A4C3A, 0xB4A484, 0x342A1E]),
-    fish!("Torpido Levreği", 6, 2, 1500, 8200, 0, DAYTIME, 0, 5, [0x4A5A66, 0xB8C8D0, 0xD04030]),
-    fish!("Fırtına Yayını", 6, 3, 4000, 21000, 0, 0, STORM | RAIN | SNOW, 4, [0x3C4470, 0xA8B4F0, 0xF0F060]),
-    fish!("Nişancı Turnası", 6, 4, 5000, 24000, 0, TWILIGHT, 0, 7, [0x4C5C38, 0xDCE4B8, 0xE04A3A]),
+    fish!("Miğfer Balığı", 6, 0, 250, 1500, 0, 0, 0, 1),
+    fish!("Kovan Zarganası", 6, 0, 120, 800, 0, 0, 0, 0),
+    fish!("Siper Yayını", 6, 1, 1600, 9600, 0, TWILIGHT | NIGHT, 0, 4),
+    fish!("Torpido Levreği", 6, 2, 1500, 8200, 0, DAYTIME, 0, 5),
+    fish!("Fırtına Yayını", 6, 3, 4000, 21000, 0, 0, STORM | RAIN | SNOW, 4),
+    fish!("Nişancı Turnası", 6, 4, 5000, 24000, 0, TWILIGHT, 0, 7),
     // Kamp Göleti (kişisel üs)
-    fish!("Bahçe Sazanı", 7, 0, 300, 1800, 0, 0, 0, 0, [0xB08A4C, 0xF0DCA4, 0x745628]),
-    fish!("Japon Balığı", 7, 0, 40, 300, 0, DAYTIME, 0, 2, [0xF07A2C, 0xFFD8A0, 0xFFF4E8]),
-    fish!("Nilüfer Levreği", 7, 1, 250, 1400, SPRING | SUMMER, 0, 0, 3, [0x6A9A6A, 0xE4F4D0, 0xF090B8]),
-    fish!("Fener Ciklet", 7, 2, 200, 1100, 0, NIGHT, 0, 6, [0x3A78B8, 0xB8E8FF, 0xFFD84A]),
-    fish!("Yaprak Alabalığı", 7, 3, 600, 3000, AUTUMN, 0, 0, 3, [0xB85A24, 0xF4D08C, 0x7A8A2C]),
-    fish!("Köken Balığı", 7, 4, 2200, 9900, 0, NIGHT, 0, 7, [0x1E8C94, 0xA4FFF4, 0xE85AFF]),
+    fish!("Bahçe Sazanı", 7, 0, 300, 1800, 0, 0, 0, 0),
+    fish!("Japon Balığı", 7, 0, 40, 300, 0, DAYTIME, 0, 2),
+    fish!("Nilüfer Levreği", 7, 1, 250, 1400, SPRING | SUMMER, 0, 0, 3),
+    fish!("Fener Ciklet", 7, 2, 200, 1100, 0, NIGHT, 0, 6),
+    fish!("Yaprak Alabalığı", 7, 3, 600, 3000, AUTUMN, 0, 0, 3),
+    fish!("Köken Balığı", 7, 4, 2200, 9900, 0, NIGHT, 0, 7),
 ];
 
 pub const RARITY: [&str; 5] = ["Yaygın", "Sıradışı", "Nadir", "Destansı", "Efsane"];

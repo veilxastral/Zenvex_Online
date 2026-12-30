@@ -28,6 +28,7 @@ TR = "çğıöşüâîûÇĞİÖŞÜÂÎÛ"
 SKIP = {
     "%.1f ms", "ekran kartı açılamadı", "uygun çizim düzeni yok", "çizim bağlamı kurulamadı", "çizim yüzeyi açılamadı",
     "Öğretici kapatıldı", "ilk kare çizilemedi", "yüzey kapatılamadı", "Çizim sayfası açılamadı: {0}",
+    "Zenvex Online {0} · Android {1} ({2}) · {3} {4} · {5}", "low memory", "native crash", "not responding", "resource limit", "stopped by the system", "could not start", "{0}\n{1} · {2} ({3}/{4}) · {5} MB, {6} MB\n{7}\n{8}{9}",
     "Türkçe", "English", "Español", "Português (Brasil)", "Русский", "Deutsch", "Français", "Italiano",
     "Bahasa Indonesia", "العربية", "Authorization", "Bearer {0}", "%.2f Mr", "Zenvex Online", "Zenvex",
     "Material", "Consumable", "Ammo", "Weapon", "Helmet", "Jacket", "Boots", "Bag", "Cloak", "Ring", "Necklace",

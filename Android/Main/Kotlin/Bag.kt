@@ -909,13 +909,22 @@ fun CampScreen(close: () -> Unit) {
             val b = list.getOrNull(pick)
             if (b != null) PxPanel(Modifier.weight(1.2f).fillMaxHeight(), pad = 12.dp) {
                 val stage = b.optInt("stage")
-                PT(b.optString("name"), 20.sp, Px.Orange)
-                PT(b.optString("gain"), 13.sp, if (stage == 3) Px.Name else Px.Text, maxLines = 3)
+                // çizim: biten yapı büyük, sıradaki aşama siluetinden belli olur, yarım kalan bugünkü haliyle durur
+                val look = b.optJSONArray("look")
+                val art = look?.let { "s/" + it.optString((if (pick == now) stage else stage - 1).coerceIn(0, 2)) }
+                Row {
+                    Column(Modifier.weight(1f)) {
+                        PT(b.optString("name"), 20.sp, Px.Orange)
+                        PT(b.optString("gain"), 13.sp, if (stage == 3) Px.Name else Px.Text, maxLines = 3)
+                    }
+                    if (art != null && stage < 3) AtlasPicture(art, Modifier.size(116.dp, 78.dp), known = stage > 0 || pick == now)
+                }
+                if (art != null && stage == 3) AtlasPicture(art, Modifier.fillMaxWidth().weight(1f))
                 Spacer(Modifier.height(8.dp))
                 if (stage == 3) {
                     PT("Bu yapı kampında ayakta.", 13.sp, Px.Sub)
                     if (pick == 8 && data.optBoolean("harvest")) {
-                        Spacer(Modifier.weight(1f))
+                        Spacer(Modifier.height(6.dp))
                         PxButton("Serayı Topla", Modifier.fillMaxWidth(), color = Px.Green, height = 48.dp, size = 16.sp) { act("harvest") }
                     }
                 } else {
@@ -949,8 +958,13 @@ fun CampScreen(close: () -> Unit) {
 
 /** Balık resmi; henüz tutulmadıysa siluet */
 @Composable
-private fun FishPicture(id: Int, modifier: Modifier, known: Boolean = true) {
-    val img = remember(id) { com.zenvex.online.game.FishArt.bitmap(id)?.asImageBitmap() } ?: return
+private fun FishPicture(id: Int, modifier: Modifier, known: Boolean = true) = AtlasPicture("i/fish_$id", modifier, known)
+
+/** Atlastaki bir çizim (olta, yem, kamp yapısı), kutusuna sığdırılır */
+@Composable
+private fun AtlasPicture(key: String, modifier: Modifier, known: Boolean = true) {
+    val ctx = LocalContext.current
+    val img = remember(key) { com.zenvex.online.game.Atlas.get(ctx).extract(key)?.asImageBitmap() } ?: return
     Canvas(modifier) {
         val k = minOf(size.width / img.width, size.height / img.height); val w = img.width * k; val h = img.height * k
         drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(((size.width - w) / 2).toInt(), ((size.height - h) / 2).toInt()), IntSize(w.toInt(), h.toInt()),
@@ -1032,12 +1046,14 @@ private fun TackleTab(data: org.json.JSONObject, act: (String, Int?) -> Unit) {
         Column(Modifier.weight(0.9f).fillMaxHeight().pxPanel(Px.PanelDark).padding(10.dp).verticalScroll(rememberScrollState())) {
             val r = rods.getOrNull(rod) ?: return@Column
             PT(r.optString("name"), 18.sp, Px.Orange)
+            AtlasPicture("i/rod_${rod + 1}", Modifier.fillMaxWidth().height(34.dp))
             RodLine("Misina", r.optDouble("line") / 1.9); RodLine("Sarma", r.optDouble("reel") / 1.6); RodLine("Şans", r.optDouble("luck") / 0.6)
             val next = rods.getOrNull(rod + 1)
             Spacer(Modifier.height(8.dp))
             if (next == null) PT("En iyi olta sende.", 13.sp, Px.Name)
             else {
                 PT("Sıradaki: ${next.optString("name")}", 14.sp, Px.Text)
+                AtlasPicture("i/rod_${rod + 2}", Modifier.fillMaxWidth().height(26.dp))
                 val parts = next.optJSONArray("parts").objs()
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     for (p in parts) {
@@ -1055,6 +1071,8 @@ private fun TackleTab(data: org.json.JSONObject, act: (String, Int?) -> Unit) {
             data.optJSONArray("baits").objs().forEachIndexed { i, b ->
                 val on = data.optInt("bait") == i; val n = b.optInt("n"); val free = b.optInt("gold") == 0
                 Row(Modifier.fillMaxWidth().pxPanel(if (on) Px.Dark else Px.PanelDark).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AtlasPicture("i/bait_${i + 1}", Modifier.size(40.dp))
+                    Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {
                         PT(b.optString("name"), 14.sp, if (on) Px.Orange else Px.Text)
                         PT(if (free) "Bitmez" else "$n tane", 11.sp, Px.Sub)

@@ -142,11 +142,15 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val blazeIndex: Int
     private val staticNames: Array<String>
     private val staticSprites: Array<Sprite?>
+    /** dört mevsimi ayrı çizilmiş ağaçlar: ilkbahar, yaz, sonbahar, kış (öbürlerinde null, yeşili boyayla döner) */
+    private val staticTurns: Array<Array<Sprite?>?>
     private val scenery: Scenery
     private val fallIndex: Int
     private val portalIndex: Int
     private val staticGreen: FloatArray
     private val staticCover: FloatArray
+    /** karı üstüne değil her yanına tutan: ot, çiçek, yere yatık parça */
+    private val staticSoft: BooleanArray
     private val staticBroad: BooleanArray
     /** kendi parlayan yeri olan ve yere yatık duran (gölgesiz) nesneler */
     private val staticGlow: BooleanArray
@@ -162,8 +166,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val lordName: Array<String>
     private val lordScale: FloatArray
     private val lordColor: IntArray
+    private val lordArt: Array<String>
     private val zombieColor: IntArray
-    private val vehicleIds: Array<String>
     private val weaponSprites: Array<String>
     /** silah dizini → çizim adı ("" yumruk) */
     private val weaponFigures: Array<String>
@@ -185,26 +189,31 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         FishArt.load(w)
         val n = w.getJSONArray("names")
         staticNames = Array(n.length()) { n.getString(it) }
-        staticSprites = Array(n.length()) { atlas["s/" + staticNames[it]] }
+        // küçük çam ve tek huş, dört mevsimi çizilmiş kardeşlerinin çizimiyle durur
+        val drawn = Array(n.length()) { "s/" + when (staticNames[it]) { "birch0" -> "birch1"; "pine0" -> "pine1"; else -> staticNames[it] } }
+        staticSprites = Array(n.length()) { atlas[drawn[it]] }
+        staticTurns = Array(n.length()) { i -> if (atlas.has(drawn[i] + "_winter")) arrayOf(atlas[drawn[i] + "_spring"], staticSprites[i], atlas[drawn[i] + "_autumn"], atlas[drawn[i] + "_winter"]) else null }
         // mevsim: hangi görselin yeşili döner, hangisi kar tutar
         staticGreen = FloatArray(n.length()) { i -> val s = staticNames[i]; when {
+            staticTurns[i] != null -> 0f
             s.startsWith("pine") -> 0.14f
             s.startsWith("oak") || s.startsWith("birch") || s.startsWith("bush") || s.startsWith("grass") || s.startsWith("reeds") || s == "moss_tree" -> 1f
             s == "waterfall" || s.startsWith("d_forest") || s.startsWith("d_bswamp") || s.startsWith("d_home") || s.startsWith("d_city") -> 0.85f
             else -> 0f
         } }
         staticCover = FloatArray(n.length()) { i -> val s = staticNames[i]; when {
-            s == "campfire" || s == "lamp" || s == "portal" || s == "stove" || s.startsWith("snow") || s.contains("harbor") || s.contains("desert") -> 0f
+            s == "campfire" || s == "lamp" || s.startsWith("root_gate") || s.startsWith("night_door") || s == "stove" || s.startsWith("snow") || s.contains("harbor") || s.contains("desert") -> 0f
             s.startsWith("grass") || s.startsWith("flower") || s.startsWith("reeds") -> 0.8f
             else -> 0.92f
         } }
+        val flat = setOf("helipad", "toxic_puddle", "front_crater", "front_trench", "d_front_0", "d_front_6", "d_home_0", "d_forest_0", "train_target", "lake_plants", "waterfall", "bridge_across", "bridge_along")
+        staticSoft = BooleanArray(n.length()) { i -> val s = staticNames[i]; staticTurns[i] != null || s.startsWith("grass") || s.startsWith("flower") || s.startsWith("reeds") || s in flat }
         scenery = Scenery(staticNames)
         fallIndex = staticNames.indexOf("waterfall")
-        portalIndex = staticNames.indexOf("portal")
+        portalIndex = staticNames.indexOf("root_gate")
         blazeIndex = staticNames.indexOf("blaze")
-        staticBroad = BooleanArray(n.length()) { i -> val s = staticNames[i]; s.startsWith("oak") || s.startsWith("birch") }
+        staticBroad = BooleanArray(n.length()) { i -> val s = staticNames[i]; s.startsWith("oak") || s.startsWith("birch") || s == "willow" }
         staticGlow = BooleanArray(n.length()) { atlas.glows("s/" + staticNames[it]) }
-        val flat = setOf("helipad", "toxic_puddle", "front_crater", "front_trench", "d_front_0", "d_front_6", "d_home_0", "d_forest_0", "train_target", "portal", "waterfall", "bridge_across", "bridge_along")
         staticFlat = BooleanArray(n.length()) { staticNames[it] in flat }
         val z = w.getJSONArray("zombies")
         zombieName = Array(z.length()) { z.getJSONArray(it).getString(0) }
@@ -216,9 +225,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         lordName = Array(lords.length()) { lords.getJSONArray(it).getString(0) }
         lordScale = FloatArray(lords.length()) { lords.getJSONArray(it).getDouble(1).toFloat() }
         lordColor = IntArray(lords.length()) { lords.getJSONArray(it).getInt(2) or 0xFF000000.toInt() }
+        lordArt = Array(lords.length()) { "b/" + lords.getJSONArray(it).getString(3) }
         zombieColor = IntArray(z.length()) { z.getJSONArray(it).getLong(2).toInt() }
-        val v = w.getJSONArray("vehicles")
-        vehicleIds = Array(v.length()) { v.getJSONArray(it).getString(0) }
         val wp = w.getJSONArray("weapons")
         weaponSprites = Array(wp.length()) { wp.getJSONArray(it).getString(1) }
         weaponFigures = Array(wp.length()) { Figures.itemFigure(wp.getJSONArray(it).getString(0)) }
@@ -1443,10 +1451,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             for (i in 0 until drawN) {
                 val o = i * Native.STRIDE
                 if (drawBuf[o].toInt() != Native.D_STATIC) continue
-                val si = drawBuf[o + 1].toInt(); val sp = staticSprites.getOrNull(si) ?: continue
+                val si = drawBuf[o + 1].toInt(); val sp = shape(si, drawBuf[o + 6]) ?: continue
                 if (sp.h * sp.k < 34f) continue
                 val page = atlas.page(sp, c) ?: continue
-                nature.reflect(c, page, sp, drawBuf[o + 2], drawBuf[o + 3], if (nature.painted) nature.plant(staticGreen[si], staticCover[si], drawBuf[o + 6], staticBroad[si]) else null)
+                nature.reflect(c, page, sp, drawBuf[o + 2], drawBuf[o + 3], if (nature.painted) coat(si, drawBuf[o + 6]) else null)
             }
             reflectHero(c)
             c.endMirror()
@@ -1528,7 +1536,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (drawBuf[o + 3] > py + 1100f) break
             if (drawBuf[o].toInt() != Native.D_STATIC) continue
             val kind = drawBuf[o + 5].toInt()
-            val sp = staticSprites.getOrNull(drawBuf[o + 1].toInt()) ?: continue
+            val sp = shape(drawBuf[o + 1].toInt(), drawBuf[o + 6]) ?: continue
             if (!tall(sp, kind) || drawBuf[o + 3] <= py + 10f) continue
             if (veils(sp, kind, drawBuf[o + 2], drawBuf[o + 3], px, py, 0f)) { thinned += j; drawStatic(c, o, px, py) }
         }
@@ -1543,14 +1551,22 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         return x0 > l + edge - ext && x0 < l + w - edge + ext && y0 > t + 20 - ext * 0.5f && y0 < y + ext * 0.3f
     }
 
+    /** Sabit nesnenin bugünkü çizimi: dört mevsimlik ağaç sırası gelince döner */
+    private fun shape(si: Int, phase: Float): Sprite? = staticTurns.getOrNull(si)?.get(nature.turn(phase)) ?: staticSprites.getOrNull(si)
+    /** Mevsim boyası; kış çiziminin karı üstündedir, ikinci kez karlanmaz */
+    private fun coat(si: Int, phase: Float): FloatArray {
+        val own = staticTurns[si] != null
+        return nature.plant(staticGreen[si], if (own && nature.turn(phase) == Nature.WINTER) 0f else staticCover[si], phase, staticBroad[si] && !own, staticGreen[si] != 1f && !own && !staticSoft[si])
+    }
+
     private fun drawStatic(c: Painter, o: Int, px: Float, py: Float) {
         val si = drawBuf[o + 1].toInt()
         if (si == blazeIndex) { drawBlaze(c, drawBuf[o + 2], drawBuf[o + 3], drawBuf[o + 6]); return }
-        val sp = staticSprites.getOrNull(si) ?: return
+        val phase = drawBuf[o + 6]
+        val sp = shape(si, phase) ?: return
         val x = drawBuf[o + 2] + drawBuf[o + 7]
         val y = drawBuf[o + 3]
         val kind = drawBuf[o + 5].toInt()
-        val phase = drawBuf[o + 6]
         val sx = wx(x); val sy = wy(y)
         val w = sp.w * scale; val h = sp.h * scale
         // ekran dışı ise atla
@@ -1567,7 +1583,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             }
         }
         if (nature.painted) {
-            val plant = nature.plant(staticGreen[si], staticCover[si], phase, staticBroad[si])
+            val plant = coat(si, phase)
             if (plant[0] > 0f || plant[1] > 0f) {
                 plantInk.plant = plant; plantInk.alpha = paint.alpha; plantInk.smooth = paint.smooth; paint = plantInk
             }
@@ -1579,7 +1595,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             atlas.draw(c, sp, sx, sy, scale, paint, lean = -sway * 0.012f * h * sp.k)
         } else if (!scenery.draw(c, atlas, si, sp, x, y, sx, sy, scale, paint, phase, time, nature, px, py, lightSources)) atlas.draw(c, sp, sx, sy, scale, paint)
         if (si == fallIndex) nature.cascade(c, sp, x, y)
-        if (si == portalIndex && hud[Native.OPENING] > 0f) gateLight(c, x, y, sx, sy - 14f * scale, sp.w * sp.k * scale, 1.8f)
+        if (si == portalIndex) gateLight(c, x, y, sx, sy, sp.w * sp.k * scale)
         if (kind == 0 && felled.isNotEmpty()) felled[drawBuf[o + 4].toInt()]?.let { drawFelled(c, it, x, y, sx, sy, phase) }
         val hp = drawBuf[o + 8]
         if (hp >= 0) bar(c, sx, sy - sp.ay * sp.k * scale * 0.55f, 46 * density, hp, 0xFFE0C060.toInt())
@@ -1631,13 +1647,13 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
 
     /** Gövde önce ters yana gerilir, sonra kendi ağırlığıyla hızlanarak yatar, yerde bir kez seker ve silinir; parçalanan ağacın tacı çöker */
     private fun drawFelled(c: Painter, f: Felled, x: Float, y: Float, sx: Float, sy: Float, phase: Float) {
-        val sp = staticSprites.getOrNull(f.sprite) ?: return
+        val sp = shape(f.sprite, phase) ?: return
         val k = sp.k * scale; val w = sp.w * k; val h = sp.ay * k
         val gone = if (f.how == SHATTER) 0.75f else FALL + 0.45f
         val fade = (1f - (f.t - gone) / 0.45f).coerceIn(0f, 1f)
         var ink: Ink = alphaPaint
         if (nature.painted) {
-            plantInk.plant = nature.plant(staticGreen[f.sprite], staticCover[f.sprite], phase, staticBroad[f.sprite]); plantInk.smooth = false; ink = plantInk
+            plantInk.plant = coat(f.sprite, phase); plantInk.smooth = false; ink = plantInk
         }
         ink.alpha = (255 * fade).toInt()
         if (f.how == SHATTER) {
@@ -1764,9 +1780,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (who == -1f && !stage && inputArr[5] > 0f && !inVehicleNow()) {
             // ağır vuruş doluyor: ayak dibinde kapanan halka, dolunca parlar
             val full = time - chargedAt < 5f && charge >= 1f
-            val r = (if (full) 34f + 2f * sin(time * 12f) else 58f - 24f * charge) * scale
-            stroke.color = alphaC(if (full) 0xFFFFE04A.toInt() else Color.WHITE, 0.3f + 0.55f * charge); stroke.strokeWidth = (if (full) 3.4f else 2f) * scale
-            c.drawOval(sx - r, sy - r * 0.5f, sx + r, sy + r * 0.5f, stroke)
+            val r = (if (full) 62f else 74f - 12f * charge) * scale
+            c.effect(sx, sy, r, r * 0.5f, 0.37f, 8, if (full) 1f else charge * 0.79f, 0f, alphaC(if (full) 0xFFFFC23A.toInt() else 0xFFE8D8B0.toInt(), 0.45f + 0.55f * charge), 0xFFFFFBE8.toInt())
         }
         if (who == -1f && hud[Native.DEAD] < 0.5f && !cinema.on) {
             val tier = Aura.tierOf(hud[Native.LEVEL].toInt(), hud[Native.CHAR_LEVEL].toInt())
@@ -1786,7 +1801,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     plates += Plate(sx, top - 4 * density, localName, 0xFFFFFFFF.toInt(), -1f, false, localClan.ifEmpty { null }, CLAN_COLOR,
                         t?.optString("name")?.ifEmpty { null }, t?.optInt("rank") ?: 0, self = true, person = true)
                 }
-                if (hud[Native.SHIELD] > 0) drawFxSprite(c, "shield", x, y - 62, 175f, time)
+                if (hud[Native.SHIELD] > 0) shell(c, sx, sy - 62f * scale, 78f * scale, 86f * scale, 0f)
                 if (Settings.current.particles && hud[Native.POISON] > 0 && Math.random() < 0.2)
                     particles += Particle(x, y, 60f, 0f, 0f, 40f, 0.8f, 0.8f, 0xFF9AFF40.toInt(), 4f, 3)
             }
@@ -1908,7 +1923,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 val rv = riderVel.getOrPut(id) { floatArrayOf(x, y, 0f) }
                 val sp = hypot(x - rv[0], y - rv[1]) / frameDt.coerceAtLeast(1e-3f)
                 rv[0] = x; rv[1] = y; rv[2] += (sp.coerceAtMost(1500f) - rv[2]) * min(1f, frameDt * 5f)
-                if (drawRide(c, vk, "r$id", x, y, sx, sy, yaw, rv[2], ch, 1f, false, dir)) return true
+                if (vk == 1) { if (drawRide(c, "r$id", x, y, sx, sy, yaw, rv[2], ch, 1f, false, dir)) return true }
+                else atlas["x8/car/$dir"]?.let { drawBody(c, it, "r$id", x, y, sx, sy, rv[2], ch, 1f, false, dir, 2); return true }
             }
         }
         val pxPerM = 62.5f * scale
@@ -1986,9 +2002,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     // ------------------------------------------------------------------ V6 NPC'ler
-    // rehber (tür 6) şimdilik asker görseliyle
-    // V11 komutan (tür 8): kendi görseli gelene dek asker görseliyle ("npc/commander" atlasa girince o kullanılır)
-    private val npc6Names = arrayOf("soldier", "merchant", "quest", "doctor", "mechanic", "trainer", "soldier", "wizard", "commander", "trainer")
+    private val npc6Names = arrayOf("guard", "merchant", "quest", "doctor", "mechanic", "trainer", "guard", "wizard", "commander", "fisher", "mira")
     private val npc6Plate = arrayOf(null, "Tüccar Marco" to "Tüccar", "Yaşlı Silas" to "Görevci", "Doktor Elena" to "Doktor",
         "Tamirci Viktor" to "Tamirci", "Eğitmen Jack" to "Köpek Eğitmeni", "Rehber" to "Öğretici", "Büyücü Aldric" to "Işınlanma",
         "Komutan Diana" to "Komutan", "Balıkçı Nadya" to "Balıkçı")
@@ -2060,12 +2074,12 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var nearNpc = -1
     private var nearNpcD = Float.MAX_VALUE
 
-    /** Kök Kapısı'nın yeşil alevi, yerdeki halkası ve çevresine düşen ışık; [k] boyu (açılış yolunun sonunda büyüktür) */
-    private fun gateLight(c: Painter, x: Float, y: Float, sx: Float, sy: Float, w: Float, k: Float) {
+    /** Kök Kapısı'nın kemerinin içindeki yeşil alev ve çevresine düşen ışık; [w] kapının ekrandaki eni */
+    private fun gateLight(c: Painter, x: Float, y: Float, sx: Float, sy: Float, w: Float) {
         val beat = 0.62f + 0.10f * sin(time * 1.7f)
-        c.effect(sx, sy + 4f * scale - w * 0.52f * k, w * 0.40f * k, w * 0.60f * k, 0.77f, 0, beat, 0f, 0xB02FD8B8.toInt(), 0xC0D8FFF2.toInt())
-        c.effect(sx, sy - 2f * scale, w * 0.62f * k, w * 0.30f * k, 0.4f, 3, (time * 0.35f) % 1f, 0f, 0xA02FD8B8.toInt(), 0xC0B8FFE8.toInt())
-        lightSources += floatArrayOf(x, y - 60f * k, 400f * k, 3f, (0.40f + 0.05f * sin(time * 1.7f)) * k)
+        c.effect(sx, sy - w * 0.34f, w * 0.24f, w * 0.36f, 0.77f, 0, beat, 0f, 0xB02FD8B8.toInt(), 0xC0D8FFF2.toInt())
+        c.effect(sx, sy + w * 0.02f, w * 0.34f, w * 0.16f, 0.4f, 3, (time * 0.35f) % 1f, 0f, 0xA02FD8B8.toInt(), 0xC0B8FFE8.toInt())
+        lightSources += floatArrayOf(x, y - 90f, 460f, 3f, 0.48f + 0.05f * sin(time * 1.7f))
     }
 
     /**
@@ -2074,44 +2088,31 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
      */
     private fun drawNpc6(c: Painter, ch: Int, x: Float, y: Float, sx: Float, sy: Float, dir: Int, t: Float, size: Float = 1f, walking: Boolean = false): Boolean {
         val name = npc6Names.getOrNull(ch - 4) ?: return false
-        val key = "npc/$name"
         // Aldric yalnız kamptadır; bölgelerde onun yerine Kök Kapısı durur
         val gate = ch == 11 && !cinema.on && hypot(x - STAGE_X, y - 300f * 64f) > 700f
-        // V13 Gezgin Tüccar Marco: 5 yönlü bekleme animasyonu (batı yanı doğunun aynası)
-        val marco = if (ch == 5) {
-            val f = frameOf(atlas.anims("n/marco", atlas.zombieAnims), "idle", t + ch * 0.37f)
-            val (d5, fl) = if (dir >= 5) (8 - dir) to true else dir to false
-            atlas["n/marco/idle_${d5}_$f"]?.let { it to fl }
-        } else null
+        val child = size < 1f
         val w: Float; val top: Float
         if (gate) {
-            val sp = atlas["s/portal"] ?: return false
-            w = sp.w * sp.k * scale; top = sy - w * 0.95f
-            atlas.draw(c, sp, sx, sy + 26f * scale, scale, pixelPaint)
-            gateLight(c, x, y, sx, sy, w, 1f)
-        } else if (size < 1f) {
-            val fr = Figures.hero("child", "kael", "", if (walking) 1 else 0, t * 1.4f, dir * 45f, painter = c) ?: return false
-            val k = 62.5f * scale / fr.density * size * 1.12f
-            w = fr.width * k; top = sy - fr.top * k * 0.88f
-            castShadow(c, sx, sy, w * 0.7f, rim = true) { p -> fr.small(c, sx, sy, k, p, p) }
-            fr.small(c, sx, sy, k, childPaint, bmpPaint)
-        } else if (marco != null) {
-            val (msp, fl) = marco
-            val k = msp.k * scale
-            w = msp.w * k; top = sy - msp.ay * k
-            castShadow(c, sx, sy, w * 0.6f, rim = hud[Native.OPENING] > 0f) { p -> atlas.draw(c, msp, sx, sy, scale, p, fl) }
-            atlas.draw(c, msp, sx, sy, scale, pixelPaint, fl)
+            val sp = atlas["s/root_gate"] ?: return false
+            w = sp.w * sp.k * scale * 0.72f; top = sy - w * 0.95f
+            castShadow(c, sx, sy, w * 0.5f) { p -> atlas.draw(c, sp, sx, sy + 26f * scale, scale * 0.72f, p) }
+            atlas.draw(c, sp, sx, sy + 26f * scale, scale * 0.72f, pixelPaint)
+            gateLight(c, x, y, sx, sy + 10f * scale, w)
         } else {
+            // çizimler önden, sağdan ve arkadan; sol yan sağın aynasıdır, çapraz bakan yana döner
+            val who = if (child) "girl" else name
+            val way = when (dir) { 0 -> 0; 4 -> 4; else -> 2 }
+            val key = if (atlas.has("npc/${who}_$way")) "npc/${who}_$way" else "npc/$who"
+            val flip = dir in 5..7
             val sp = atlas[key] ?: return false
             val bmp = npc6Bmp.getOrPut(key) { atlas.extract(key) } ?: return false
-            val k = sp.k * scale * size
+            val k = sp.k * scale * (if (child) 1f else size)
             w = sp.w * k; val h = sp.h * k
             // yürüyen kişi adım attıkça yükselip alçalır ve gittiği yana eğilir
             val pace = if (walking) t * (8.5f / size.coerceAtLeast(0.7f)) else 0f
             val hop = if (walking) abs(sin(pace)) * h * 0.045f else 0f
             val lean = if (walking) w * (0.05f + 0.045f * sin(pace)) else 0f
             val left = sx - sp.ax * k; top = sy - sp.ay * k - hop
-            val flip = dir in 5..7
             val ph = ch * 1.7f
             val breath = sin(t * 2.1f + ph)
             val sway = sin(t * 1.05f + ph * 0.6f)
@@ -2121,7 +2122,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 val up = ((0.62f - v) / 0.62f).coerceIn(0f, 1f)
                 for (q in 0..meshW) {
                     val u = q.toFloat() / meshW
-                    var vx = left + u * w + (u - 0.5f) * w * 0.014f * breath * up + sway * w * 0.012f * (1 - v) * (1 - v) + (if (flip) -1f else 1f) * (if (dir == 0 || dir == 4) 0f else -lean) * (1 - v)
+                    var vx = left + u * w + (u - 0.5f) * w * 0.014f * breath * up + sway * w * 0.012f * (1 - v) * (1 - v) + (if (dir == 0 || dir == 4) 0f else lean) * (1 - v)
                     val vy = top + v * h - h * 0.006f * (breath + 1f) * up
                     if (flip) vx = 2 * sx - vx
                     meshVerts[i++] = vx; meshVerts[i++] = vy
@@ -2131,8 +2132,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, pixelPaint)
         }
         // çocuğun elinde küçük bir fener: gecenin içinde izlenir
-        if (size < 1f) lightSources += floatArrayOf(x, y - 34f, 270f, 2f, 0.85f)
-        if (size < 1f || cinema.on) return true
+        if (child) lightSources += floatArrayOf(x, y - 34f, 270f, 2f, 0.85f)
+        if (child || cinema.on) return true
         // büyücü: çevresinde yükselen mavi-mor kıvılcımlar
         if (ch == 11 && Settings.current.particles && Math.random() < 0.25)
             particles += Particle(x + ((Math.random() - 0.5) * 70).toFloat(), y - 20f, 10f, 0f, 0f, 90f, 1.1f, 1.1f,
@@ -2154,8 +2155,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     // ------------------------------------------------------------------ V8 devlet üsleri
-    /** kırmızı kukuletalı küçük kız: yangının külünde, taş yolda uzaktan seçilir */
-    private val childPaint = Ink(smooth = false).apply { skin = floatArrayOf(2.3f, 0.60f, 0.52f, 0.45f, 0.07f, 0.005f, 0.005f) }
     private val friendPaint = Ink(smooth = false).apply { skin = floatArrayOf(0.78f, 0.86f, 1f, 0f, 0.03f, 0.08f, 0.16f) }
     private val deadPaint = Ink(smooth = false)
     @Volatile private var baseNear: JSONObject? = null
@@ -2269,7 +2268,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         c.restore()
         if (!dead) {
-            if (fxf == 2) drawFxSprite(c, "shield", x, y - 62 - (if (tower) 235f else 0f), 175f, time)
+            if (fxf == 2) shell(c, sx, sy - (62f + if (tower) 235f else 0f) * scale, 78f * scale, 86f * scale, 0f)
             val label = "Sv $lv " + if (sniper) "Keskin Nişancı" else "M4 Askeri"
             plates += Plate(sx, top - 4 * density, label, if (hostile) 0xFFFF7A6A.toInt() else 0xFF8AD8FF.toInt(), hp, false, null)
         }
@@ -2300,7 +2299,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         atlas.draw(c, sp, sx, sy, scale, paint, flip)
         if (!dead) {
-            if (fxf == 2) drawFxSprite(c, "shield", x, y - 62, 175f, time)
+            if (fxf == 2) shell(c, sx, sy - 62f * scale, 78f * scale, 86f * scale, 0f)
             val top = sy - sp.ay * sp.k * scale
             val label = "Sv $lv " + if (kind == 2) "Kalkanlı Asker" else "Alev Makineli Asker"
             plates += Plate(sx, top - 4 * density, label, if (hostile) 0xFFFF7A6A.toInt() else 0xFF8AD8FF.toInt(), hp, false, null)
@@ -2322,41 +2321,28 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val sh2 = (1f - alt / 700f).coerceIn(0.35f, 1f)
         groundBlob(c, gx, gy, 90 * s * sh2, 26 * s * sh2, 0.35f * sh2)
         val hy = gy - alt * s
-        val body = atlas["x/heli"]
-        if (body != null) {
-            // V8 gövde görseli (burnu sola); sağa giderken aynalanır, hafif yatış
-            val right = cos(ang) > 0f
-            c.save(); c.rotate((if (right) 1f else -1f) * 4f * sin(t * 1.3f), gx, hy)
-            atlas.draw(c, body, gx, hy, s, pixelPaint, right)
-            c.restore()
-        } else {
-        c.save(); c.translate(gx, hy); c.rotate(Math.toDegrees(ang.toDouble()).toFloat())
-        val r = RectF()
-        fill.color = 0xFF1A1C14.toInt(); r.set(-142 * s, -9 * s, -50 * s, 9 * s); c.drawRoundRect(r, 6 * s, 6 * s, fill)
-        fill.color = 0xFF3E4628.toInt(); r.set(-140 * s, -6 * s, -52 * s, 6 * s); c.drawRoundRect(r, 4 * s, 4 * s, fill)
-        fill.color = 0xFF2A301C.toInt(); r.set(-148 * s, -18 * s, -132 * s, 18 * s); c.drawRoundRect(r, 3 * s, 3 * s, fill)
-        fill.color = 0xFF15160F.toInt(); r.set(-70 * s, -30 * s, 58 * s, 30 * s); c.drawRoundRect(r, 26 * s, 26 * s, fill)
-        fill.color = 0xFF4A5530.toInt(); r.set(-66 * s, -26 * s, 54 * s, 26 * s); c.drawRoundRect(r, 22 * s, 22 * s, fill)
-        fill.color = 0xFF5E6A3C.toInt(); r.set(-60 * s, -22 * s, 40 * s, -6 * s); c.drawRoundRect(r, 10 * s, 10 * s, fill)
-        fill.color = 0xFF8AB8CC.toInt(); r.set(22 * s, -18 * s, 50 * s, 18 * s); c.drawRoundRect(r, 14 * s, 14 * s, fill)
-        fill.color = 0x60FFFFFF; r.set(28 * s, -14 * s, 40 * s, -4 * s); c.drawRoundRect(r, 4 * s, 4 * s, fill)
-        stroke.color = 0xFF101010.toInt(); stroke.strokeWidth = 4 * s
-        c.drawLine(-46 * s, -36 * s, 36 * s, -36 * s, stroke); c.drawLine(-46 * s, 36 * s, 36 * s, 36 * s, stroke)
+        val body = atlas["x/heli"] ?: return
+        // burnu sağa çizilidir; sola giderken aynalanır. Havada hafifçe yalpalar, ilerlerken burnunu eğer
+        val side = if (cos(ang) >= 0f) 1f else -1f
+        val k = body.k * s
+        c.save(); c.translate(gx, hy); c.rotate(side * (3f + 2.5f * sin(t * 1.3f)))
+        atlas.draw(c, body, 0f, 0f, s, pixelPaint, side < 0f)
         // kuyruk pervanesi
-        val ta = t * 40f
-        stroke.color = 0xA0202020.toInt(); stroke.strokeWidth = 3 * s
-        c.drawLine(-140 * s + cos(ta) * 14 * s, sin(ta) * 14 * s + 0f, -140 * s - cos(ta) * 14 * s, -sin(ta) * 14 * s, stroke)
+        val tx = side * (0.052f * body.w - body.ax) * k; val ty = 0.117f * body.h * k - body.ay * k
+        fill.color = 0x38101010; c.drawCircle(tx, ty, 26f * s, fill)
+        stroke.color = 0x90181818.toInt(); stroke.strokeWidth = 3.5f * s
+        for (q in 0 until 3) { val a = -t * 31f + q * PI.toFloat() / 3f; c.drawLine(tx - cos(a) * 25f * s, ty - sin(a) * 25f * s, tx + cos(a) * 25f * s, ty + sin(a) * 25f * s, stroke) }
+        // ana pervane: yandan görülen yassı disk; kanatlar öne gelince kalın ve parlak, arkaya geçince ince ve koyudur
+        val ry = 0.075f * body.h * k - body.ay * k; val wide = 0.62f * body.w * k
+        fill.color = 0x26101010; c.drawOval(-wide, ry - wide * 0.13f, wide, ry + wide * 0.13f, fill)
+        for (trail in 2 downTo 0) for (q in 0 until 5) {
+            val a = t * 24f - trail * 0.10f + q * 2f * PI.toFloat() / 5f
+            val near = 0.5f + 0.5f * sin(a)
+            stroke.color = alphaC(if (near > 0.6f) 0xFF4A4C3A.toInt() else 0xFF1C1D16.toInt(), if (trail == 0) 0.85f else 0.30f)
+            stroke.strokeWidth = (4f + 4f * near) * s
+            c.drawLine(cos(a) * 10f * s, ry + sin(a) * 2f * s, cos(a) * wide, ry + sin(a) * wide * 0.13f, stroke)
+        }
         c.restore()
-        }
-        // ana pervane: bulanık disk + dört kanat
-        fill.color = 0x22000000; c.drawCircle(gx, hy - 4 * s, 120 * s, fill)
-        stroke.color = 0xB0181818.toInt(); stroke.strokeWidth = 5 * s
-        val ra = t * 22f
-        for (q in 0 until 4) {
-            val a = ra + q * (PI.toFloat() / 2f)
-            c.drawLine(gx, hy - 4 * s, gx + cos(a) * 118 * s, hy - 4 * s + sin(a) * 46 * s, stroke)
-        }
-        fill.color = 0xFF202020.toInt(); c.drawCircle(gx, hy - 4 * s, 7 * s, fill)
         if (alt < 150f && Settings.current.particles && Math.random() < 0.12)
             burst(x + ((Math.random() - 0.5) * 200).toFloat(), y, 1, 0xFFA89878.toInt(), 160f, 4f, 0, 0.7f, 30f)
         // iniş tozu: pervane rüzgârı iki yana yerden toz kaldırır (seyrek, küçük; eski dar kare büyütülünce kutu gibiydi)
@@ -2518,6 +2504,73 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** patronun son yeri: önündeki ağaç da saydamlaşır, hamlesi gizli kalmaz */
     private var lordX = 0f; private var lordY = 0f; private var lordSeen = -9f
 
+    /** Kalkan küresi; [hit]: vuruş anında çakar */
+    private fun shell(c: Painter, x: Float, y: Float, w: Float, h: Float, hit: Float) =
+        c.effect(x, y, w, h, 0.5f, 15, hit, 0f, 0xFF58B4FF.toInt(), 0xFFEAF8FF.toInt())
+
+    /** patronun duruşu: 0 rahat, 1 vuruşa gerilmiş; eksi: vuruş indi, gövde ezik */
+    private var lordPose = 0f; private var lordLean = 0f
+
+    /**
+     * Patron kendi tek çiziminden oynar: nefes alır, yürürken ağırlığını bir yandan öbürüne atar, vuruştan önce gerilip
+     * yükselir, işaret dolduğu an yere iner, ölünce dizlerinin üstüne çöker. [t]: saldırıda vuruşa kalan saniye.
+     */
+    private fun drawLord(c: Painter, i: Int, x: Float, y: Float, sx: Float, sy: Float, anim: String, t: Float, flash: Float, hp: Float, alpha: Float,
+                         guarded: Boolean, maxHp: Int, lvl: Int): Boolean {
+        val key = lordArt.getOrNull(i) ?: return false
+        val sp = atlas[key] ?: return false
+        val bmp = npc6Bmp.getOrPut(key) { atlas.extract(key) } ?: return false
+        val tone = lordColor[i]; val dead = anim == "death"
+        val k = sp.k * scale; val w = sp.w * k; val h = sp.h * k
+        val away = if (x >= hud[Native.PX]) 1f else -1f
+        val goal = when { anim != "attack" -> 0f; t > 0f -> ((1.15f - t) / 0.7f).coerceIn(0f, 1f); else -> -1f }
+        lordPose += (goal - lordPose) * min(1f, frameDt * if (goal < 0f) 26f else 7f)
+        lordLean += ((if (anim == "attack") -away * lordPose else 0f) - lordLean) * min(1f, frameDt * 14f)
+        val fall = if (dead) (t / 0.85f).coerceIn(0f, 1f).let { it * it } else 0f
+        val walk = if (anim == "walk") sin(t * 5.2f) else 0f
+        val step = if (anim == "walk") abs(cos(t * 5.2f)) else 0f
+        val breath = sin(time * 1.9f)
+        val rage = if (lordPose > 0.55f) sin(time * 47f) * 2.2f * scale * (lordPose - 0.55f) else 0f
+        // gerilince uzar, inince yassılır; ölürken çöker
+        val tall = (1f + 0.012f * breath + 0.02f * step + (if (lordPose > 0f) 0.07f * lordPose else 0.11f * lordPose) - 0.06f * flash) * (1f - 0.72f * fall)
+        val wide = 1f - (tall - 1f) * (if (dead) 0.35f else 0.7f)
+        var n = 0
+        for (j in 0..meshH) {
+            val v = j.toFloat() / meshH; val up = (sp.ay / sp.h - v).coerceAtLeast(-0.05f)
+            val chest = sin(((0.75f - v) / 0.75f).coerceIn(0f, 1f) * PI.toFloat())
+            for (q in 0..meshW) {
+                val u = q.toFloat() / meshW - sp.ax / sp.w
+                meshVerts[n++] = sx + rage * up + away * 8f * scale * flash * up + u * w * wide * (1f + 0.022f * breath * chest) +
+                    up * h * (0.055f * walk + 0.16f * lordLean + 0.30f * fall * away)
+                meshVerts[n++] = sy - up * h * tall - h * 0.018f * step
+            }
+        }
+        if (alpha > 0.3f && !dead) {
+            drawTexRing(c, sx, sy, w * 0.62f, tone, 0.42f + 0.16f * sin(time * 3f) + 0.3f * max(0f, lordPose))
+            castShadow(c, sx, sy, w * 0.72f, alpha) { p -> c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, p) }
+            lightSources += floatArrayOf(x, y - 60f, 330f + 120f * max(0f, lordPose), 2f, 0.5f)
+        }
+        val paint = when {
+            flash > 0 -> struck(flash)
+            alpha < 0.99f -> { alphaPaint.alpha = (alpha * 255).toInt().coerceIn(0, 255); alphaPaint }
+            lordPose > 0.05f -> { tintPaint.tint = alphaC(tone, 0.26f * lordPose); tintPaint }
+            else -> pixelPaint
+        }
+        c.drawBitmapMesh(bmp, meshW, meshH, meshVerts, paint)
+        if (Settings.current.particles && alpha > 0.3f && Math.random() < if (dead) 0.8 else 0.22 + 0.4 * max(0f, lordPose)) {
+            val side = (Math.random().toFloat() - 0.5f) * sp.w * sp.k * 0.8f; val high = Math.random().toFloat() * sp.h * sp.k * if (dead) 0.25f else 0.8f
+            particles += Particle(x + side, y + 3f, high, 0f, 0f, 34f + Math.random().toFloat() * 46f, 1f, 1f, tone, if (key == "b/ember" || key == "b/iron") 7f else 4f, if (key == "b/ember" || key == "b/iron") 6 else 3)
+        }
+        if (dead) return true
+        if (guarded) {
+            val r = h * 0.55f; val cy = sy - r * 0.86f
+            shell(c, sx, cy, w * 0.62f, r, flash)
+        }
+        if (alpha > 0.35f) plates += Plate(sx, sy - sp.ay * k + 4 * density, lordName[i], tone, if (hp >= 0f) hp else 1f, true, null, lvl = lvl.coerceAtLeast(1),
+            hpCur = if (hp >= 0f && maxHp > 0) (hp * maxHp).roundToInt().coerceAtLeast(if (hp > 0f) 1 else 0) else -1, hpMax = maxHp)
+        return true
+    }
+
     private fun drawZombie(c: Painter, o: Int) {
         val code = drawBuf[o + 1].toInt()
         val kind = code % 8
@@ -2541,7 +2594,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (sx < -400 || sx > sw + 400 || sy < -200 || sy > sh + 700) return
         if (lord > 0 && !drawingLord) {
             lordX = x; lordY = y; lordSeen = time
-            // patron, ödünç gövdesiyle ayağından büyütülür
+            if (drawLord(c, lord - 1, x, y, sx, sy, anim, t, flash, hp, alpha, guarded, maxHp, lvl)) return
+            // kendi çizimi olmayan patron Titan'ın gövdesiyle ayağından büyütülür
             val k = lordScale.getOrElse(lord - 1) { 1.6f }
             drawTexRing(c, sx, sy, 62f * k * scale, lordColor.getOrElse(lord - 1) { -1 }, 0.5f + 0.15f * sin(time * 3f))
             drawingLord = true
@@ -2607,8 +2661,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (guarded && anim != "death") {
             // destekçinin kalkanı: gövdeyi saran mavi kabuk
             val h = sp.ay * sp.k * scale * 0.56f; val w = h * 0.62f; val cy = sy - h * 0.82f
-            fill.color = alphaC(AID_COLORS[1], 0.14f + 0.05f * sin(time * 5f)); c.drawOval(sx - w, cy - h, sx + w, cy + h, fill)
-            stroke.color = alphaC(0xFFBFE0FF.toInt(), 0.75f); stroke.strokeWidth = 2f * scale; c.drawOval(sx - w, cy - h, sx + w, cy + h, stroke)
+            shell(c, sx, cy, w, h, flash)
         }
         val boss0 = kind == 7 || lord > 0
         val elite0 = kind == 5 || kind == 6
@@ -2738,16 +2791,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val wreck = drawBuf[o + 9] > 0
         val sx = wx(x); val sy = wy(y)
         if (sx < -400 || sx > sw + 400 || sy < -300 || sy > sh + 300) return
-        val id = vehicleIds.getOrElse(kind) { "car" }
-                // motosiklet (sürücüsüyle) ve araba: Figures; gezgin tüccarın kamyoneti atlasta 8 yön
-        val ride = (kind == 1 || kind == 2) && drawRide(c, kind, "v" + drawBuf[o + 10].toInt(), x, y, sx, sy, drawBuf[o + 5], speed, driver, hp, wreck, dir)
-        if (!ride) {
-            val sp = atlas["x8/truck/$dir"] ?: return
-            val vib = if (speed > 5 && !wreck) sin(time * 50f) * 0.6f * density else 0f
-            val paint = if (wreck) { tintPaint.tint = 0x90201810.toInt(); tintPaint } else bmpPaint
-            atlas.draw(c, sp, sx, sy + vib, scale, paint)
-            if (hp < 0.999f && !wreck) bar(c, sx, sy - sp.ay * sp.k * scale - 6 * density, 56 * density, hp, 0xFF60D0FF.toInt())
-            if (driver >= 0 && speed > 20 && !wreck) surfaceFx(x, y, dir, speed, kind)
+        val key = "v" + drawBuf[o + 10].toInt()
+        if (kind != 1 || !drawRide(c, key, x, y, sx, sy, drawBuf[o + 5], speed, driver, hp, wreck, dir)) {
+            // gezgin tüccar kamyonla, yolu bozuk bölgelere ciple gelir
+            val sp = atlas["x8/${if (kind == 2) "car" else if (drawBuf[o + 11] > 0f) "suv" else "truck"}/$dir"] ?: return
+            drawBody(c, sp, key, x, y, sx, sy, speed, driver, hp, wreck, dir, kind)
         }
         // Araç arkası: tek efekt kaynağı. Tekerlek tozu + iz = surfaceFx (gövde + iz); egzoz yalnız ivmelenirken (ayrı iş);
         // far ışığı ayrı katman. Eski `road_*`, `dust` ve `exhaust` sprite'ları aynı işi ikinci kez yapıyordu.
@@ -2768,31 +2816,59 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private class VehState(var wheel: Float = 0f, var lastSpeed: Float = 0f, var tilt: Float = 0f, var acc: Float = 0f)
     private val vehState = HashMap<String, VehState>()
 
-    /**
-     * Araç: tekerlekler hızla döner, hızlanırken arka çöker / frende burun iner, yolda hafif sarsılır; motosiklette
-     * sürücü eyerde.
-     */
-    private fun drawRide(c: Painter, kind: Int, id: String, x: Float, y: Float, sx: Float, sy: Float, angle: Float, speed: Float,
-                              driver: Int, hp: Float, wreck: Boolean, dir: Int): Boolean {
-        if (!Figures.ready) return false
-        val name = if (kind == 1) "night_stalker" else "hellhound"
+    /** Hızı izler; ivme (dünya birimi/sn²) gövdeyi eğer: hızlanınca arka çöker (eksi), frende arka kalkar (artı) */
+    private fun vehicleState(id: String, speed: Float): VehState {
         if (vehState.size > 40) vehState.clear()
         val st = vehState.getOrPut(id) { VehState(lastSpeed = speed) }
         val dt = frameDt.coerceAtLeast(1e-3f)
-        val r = if (kind == 1) 0.33f else 0.41f
-        if (!wreck) st.wheel = (st.wheel + Math.toDegrees((speed / 62.5f / r * dt).toDouble()).toFloat()) % 360f
-        val acc = (speed - st.lastSpeed) / dt
-        st.acc = acc
+        st.acc = (speed - st.lastSpeed) / dt
         st.lastSpeed = speed
-        // ivme (dünya birimi/sn²) → gövde eğimi: hızlanınca arka çöker (−), frende arka kalkar (+)
-        st.tilt += ((-acc / 62.5f * 0.5f).coerceIn(-4f, 4f) - st.tilt) * min(1f, dt * 6f)
+        st.tilt += ((-st.acc / 62.5f * 0.5f).coerceIn(-4f, 4f) - st.tilt) * min(1f, dt * 6f)
+        return st
+    }
+
+    private fun vehiclePaint(x: Float, y: Float, driver: Int, wreck: Boolean): Ink = when {
+        wreck -> { tintPaint.tint = 0x90201810.toInt(); tintPaint }
+        driver >= 0 && hypot(x - hud[Native.PX], y - hud[Native.PY]) < 8f && Skins.vehicle.isNotEmpty() -> skinPaint(Skins.vehicle, false)
+        else -> bmpPaint
+    }
+
+    /** Dört tekerlekli araç: sekiz yönlü çizim; gövde ivmeyle yaylanır, yolda sarsılır, motoru çalışırken titrer, hızlanınca egzoz alevi atar */
+    private fun drawBody(c: Painter, sp: Sprite, id: String, x: Float, y: Float, sx: Float, sy: Float, speed: Float, driver: Int, hp: Float, wreck: Boolean, dir: Int, kind: Int) {
+        val st = vehicleState(id, speed)
+        val a = dir * PI.toFloat() / 4f; val fx = sin(a); val fy = cos(a) * 0.55f
+        castShadow(c, sx, sy, 0f) { atlas.draw(c, sp, sx, sy, scale, it) }
+        // gövdenin altındaki koyu yer
+        val half = sp.w * sp.k * scale * 0.47f; val deep = (22f + 26f * abs(fy)) * scale
+        fill.color = alphaC(0xFF000000.toInt(), 0.34f)
+        rect.set(sx - half, sy - deep, sx + half, sy + deep * 0.45f); c.drawRoundRect(rect, deep * 0.7f, deep * 0.7f, fill)
+        val go = (speed / 500f).coerceIn(0f, 1f)
+        val shake = if (wreck) 0f else (if (speed > 5f) sin(time * 23f + x * 0.01f) * 1.1f * go + sin(time * 41f) * 0.5f * go else if (driver >= 0) sin(time * 50f) * 0.35f else 0f) * scale
+        c.save(); c.rotate(st.tilt * sin(a), sx, sy)
+        // öne ya da arkaya bakarken yaylanma eğim değil, çöküştür
+        atlas.draw(c, sp, sx, sy - shake + abs(st.tilt * cos(a)) * 0.6f * scale, scale, vehiclePaint(x, y, driver, wreck))
+        c.restore()
+        if (hp < 0.999f && !wreck) bar(c, sx, sy - sp.ay * sp.k * scale - 6 * density, 56 * density, hp, 0xFF60D0FF.toInt())
+        if (driver >= 0 && speed > 20 && !wreck) surfaceFx(x, y, dir, speed, kind)
+        if (kind == 2 && driver >= 0 && st.acc > 250f && speed > 60f && Math.random() < 0.6) {
+            val far = hypot(fx, fy)
+            weaponFx.muzzle(x - fx * 128f, y - fy * 90f - 14f, -fx / far, -fy / far, WeaponEffects.RPG, 62.5f, y)
+        }
+    }
+
+    /** Motosiklet: tekerlekler hızla döner, hızlanırken arka çöker, frende burun iner, yolda hafif sarsılır; sürücü eyerdedir. */
+    private fun drawRide(c: Painter, id: String, x: Float, y: Float, sx: Float, sy: Float, angle: Float, speed: Float,
+                              driver: Int, hp: Float, wreck: Boolean, dir: Int): Boolean {
+        if (!Figures.ready) return false
+        val st = vehicleState(id, speed)
+        if (!wreck) st.wheel = (st.wheel + Math.toDegrees((speed / 62.5f / 0.33f * frameDt).toDouble()).toFloat()) % 360f
         val bounce = if (wreck || speed < 5f) 0f else sin(time * 23f + x * 0.01f) * 0.012f * (speed / 500f).coerceIn(0f, 1f)
-        val rider = if (kind == 1 && driver >= 0) Figures.HEROES.getOrElse(driver) { "" } else ""
+        val rider = if (driver >= 0) Figures.HEROES.getOrElse(driver) { "" } else ""
         val pxPerM = 62.5f * scale
-        val fr = Figures.vehicle(id, name, rider, angle, st.wheel) ?: return false
+        val fr = Figures.vehicle(id, "night_stalker", rider, angle, st.wheel) ?: return false
         val k = pxPerM / fr.density
         // gölge: kare siluetinin kendisi (şasi, tekerlek, sürücü); altında aracın boyuna yönünde koyu temas lekesi
-        val L = if (kind == 1) 2.3f else 4.4f; val W = if (kind == 1) 0.8f else 2.1f
+        val L = 2.3f; val W = 0.8f
         val a = Math.toRadians(angle.toDouble()).toFloat()
         val fx = sin(a); val fy = cos(a) * 0.375f
         val flen = hypot(fx, fy); val plen = hypot(cos(a), sin(a) * 0.375f)
@@ -2802,27 +2878,14 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         fill.color = alphaC(0xFF000000.toInt(), 0.30f)
         rect.set(-hl, -hw, hl, hw); c.drawRoundRect(rect, hw, hw, fill)
         c.restore()
-        val mine = driver >= 0 && hypot(x - hud[Native.PX], y - hud[Native.PY]) < 8f && Skins.vehicle.isNotEmpty()
-        val paint = when {
-            wreck -> { tintPaint.tint = 0x90201810.toInt(); tintPaint }
-            mine -> skinPaint(Skins.vehicle, false)
-            else -> bmpPaint
-        }
         // yol sarsıntısı: karenin dikey kayması 
         // ivmelenince arka çöker, frende burun iner: kare tekerlek çizgisinde birkaç derece yatar
         val lean = st.tilt * (if (angle % 360f in 20f..160f) 1f else if (angle % 360f in 200f..340f) -1f else 0f)
         c.save(); c.rotate(lean, sx, sy)
-        fr.draw(c, sx, sy - bounce * pxPerM, k, paint)
+        fr.draw(c, sx, sy - bounce * pxPerM, k, vehiclePaint(x, y, driver, wreck))
         c.restore()
         if (hp < 0.999f && !wreck) bar(c, sx, sy - fr.top * k - 6 * density, 56 * density, hp, 0xFF60D0FF.toInt())
-        if (driver >= 0 && speed > 20 && !wreck) surfaceFx(x, y, dir, speed, kind)
-        // Hellhound sert hızlanınca egzozdan nitro alevi
-        if (kind == 2 && driver >= 0 && acc > 250f && speed > 60f && Math.random() < 0.6) {
-            val p = fr.pts
-            val ex = camX + (sx + p[8] * k - sw / 2f) / scale
-            val ey = camY + (sy + p[9] * k - sh / 2f) / scale
-            weaponFx.muzzle(ex, ey, -fx / flen, -fy / flen, WeaponEffects.RPG, 62.5f, y)
-        }
+        if (driver >= 0 && speed > 20 && !wreck) surfaceFx(x, y, dir, speed, 1)
         return true
     }
 
@@ -3112,57 +3175,51 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val lifeF = drawBuf[o + 8]
         val sx = wx(x); val sy = wy(y)
         if (sx + r < 0 || sx - r > sw || sy + r < 0 || sy - r > sh) return
-        val fade = min(1f, lifeF * 3f)
+        // tohum yerinden gelir: her göl, her kor yığını kendi biçiminde durur
+        val seed = (x * 0.0137f + y * 0.0071f).let { it - floor(it) }; val done = 1f - lifeF
+        fun mote(chance: Float, wide: Float, z: Float, rise: Float, life: Float, color: Int, size: Float, look: Int) {
+            if (!Settings.current.particles || Math.random() > chance * (drawBuf[o + 7] / 100f).coerceIn(0.5f, 2f)) return
+            val a = Math.random().toFloat() * 6.283f; val far = sqrt(Math.random().toFloat()) * drawBuf[o + 7] * 0.8f
+            particles += Particle(x + cos(a) * far, y + sin(a) * far * wide, z, 0f, 0f, rise, life, life, color, size, look)
+        }
         when (kind) {
-            6, 7 -> { // patronun bıraktığı yer: yanan ya da donmuş
-                val hot = kind == 6
-                g3[0] = alphaC(if (hot) 0xFFFFB040.toInt() else 0xFFD8F4FF.toInt(), 0.55f * fade); g3[1] = alphaC(if (hot) 0xFFE04810.toInt() else 0xFF70B8F0.toInt(), 0.42f * fade); g3[2] = 0
-                fill.alpha = 255; fill.gradient = radial(sx, sy, r, g3, pos3a); c.drawCircle(sx, sy, r, fill); fill.gradient = null
-                if (Settings.current.particles && Math.random() < 0.25) particles += Particle(x + (Math.random().toFloat() - 0.5f) * r / scale * 1.5f, y + (Math.random().toFloat() - 0.5f) * r / scale * 1.5f, 0f, 0f, 0f, if (hot) 70f else 25f, 0.8f, 0.8f, if (hot) 0xFFFFA040.toInt() else 0xFFD0F0FF.toInt(), 4f, if (hot) 6 else 3)
-            }
             10, 11, 12 -> drawMark(c, o, kind, sx, sy, r)
-            0 -> { // zehir birikintisi
-                g3[0] = alphaC(0xFF8AE030.toInt(), 0.75f * fade); g3[1] = alphaC(0xFF5AA020.toInt(), 0.5f * fade); g3[2] = 0
-                fill.alpha = 255; fill.gradient = radial(sx, sy, r, g3, pos3a)
-                c.save(); c.scale(1f, 0.6f, sx, sy); c.drawCircle(sx, sy, r, fill); c.restore(); fill.gradient = null
-                if (Settings.current.particles && Math.random() < 0.15) particles += Particle(x + (Math.random().toFloat() - 0.5f) * r / scale, y + (Math.random().toFloat() - 0.5f) * r / scale * 0.5f, 0f, 0f, 0f, 30f, 0.8f, 0.8f, 0xFFB0FF60.toInt(), 3f, 3)
+            6 -> { // patronun bıraktığı kor
+                c.effect(sx, sy, r * 1.14f, r * 1.14f, seed, 12, done, 0f, 0xFFFF7A20.toInt(), 0xFFFFE9A0.toInt())
+                if (lifeF > 0.2f) { mote(0.30f, 1f, 4f, 78f, 0.7f, 0xFFFF9A30.toInt(), 7f, 6); mote(0.10f, 1f, 10f, 60f, 1.1f, 0xFFFFD070.toInt(), 2.6f, 3) }
+                lightSources += floatArrayOf(x, y, drawBuf[o + 7] * 2.6f, 2f, 0.6f * min(1f, lifeF * 3f))
             }
-            1 -> { // zehir bulutu
-                drawFxSprite(c, "toxic", x, y + 10, drawBuf[o + 7] * 0.9f, age, alpha = (200 * fade).toInt())
-                for (k in 0..4) {
-                    val a = age * 0.6f + k * 1.3f
-                    val cx = sx + cos(a) * r * 0.35f; val cy = sy - 40 * scale + sin(a * 1.3f) * r * 0.2f
-                    fill.alpha = 255; fill.gradient = radial(cx, cy, r * 0.7f, alphaC(0xFF90E040.toInt(), 0.35f * fade), 0)
-                    c.drawCircle(cx, cy, r * 0.7f, fill)
+            7 -> { // donmuş yer
+                c.effect(sx, sy, r * 1.20f, r * 1.20f, seed, 13, done, 0f, 0xFF8AD0F4.toInt(), 0xFFF4FCFF.toInt())
+                mote(0.12f, 1f, 6f, 22f, 1.3f, 0xFFE4F6FF.toInt(), 3f, 3)
+            }
+            0 -> { // zehir birikintisi
+                c.effect(sx, sy, r * 1.16f, r * 0.72f, seed, 11, done, 0f, 0xFF6AB82A.toInt(), 0xFFD8FF8A.toInt())
+                mote(0.12f, 0.6f, 0f, 34f, 0.8f, 0xFFB0FF60.toInt(), 3.5f, 3)
+            }
+            1 -> { // zehir bulutu: yerdeki göl, üstünde kabarıp dağılan sis topları
+                c.effect(sx, sy, r * 1.05f, r * 0.64f, seed, 11, done, 0f, 0xD06AB82A.toInt(), 0xFFD8FF8A.toInt())
+                for (k in 0..5) {
+                    val u = (age * 0.30f + k * 0.1667f).let { it - floor(it) }; val a = k * 2.4f + seed * 6f
+                    val w = r * (0.34f + 0.26f * u)
+                    val v = ((1f - abs(u * 2f - 1f)) * 1.6f).coerceAtMost(1f) * min(1f, lifeF * 3f)
+                    c.effect(sx + cos(a) * r * 0.48f, sy + sin(a) * r * 0.24f - (14f + 58f * u) * scale, w, w * 0.84f, seed + k * 0.17f, 4, 0.12f + 0.62f * u, 0f,
+                        alphaC(0xFFB4E05A.toInt(), 0.66f * v), alphaC(0xFF2F4A1C.toInt(), 0.66f * v))
                 }
-                fill.gradient = null
+                mote(0.14f, 0.6f, 20f, 40f, 1f, 0xFFC8FF70.toInt(), 3f, 3)
             }
             2 -> { // şifa alanı
-                drawFxSprite(c, "heal", x, y + 8, drawBuf[o + 7] * 0.7f, age, alpha = (230 * fade).toInt())
-                stroke.color = alphaC(0xFF60FF90.toInt(), 0.8f * fade); stroke.strokeWidth = 3 * density
-                c.save(); c.scale(1f, 0.55f, sx, sy)
-                c.drawCircle(sx, sy, r, stroke)
-                fill.alpha = 255; fill.gradient = radial(sx, sy, r, alphaC(0xFF60FF90.toInt(), 0.25f * fade), 0)
-                c.drawCircle(sx, sy, r, fill); fill.gradient = null
-                c.restore()
-                if (Settings.current.particles && Math.random() < 0.3) particles += Particle(x + (Math.random().toFloat() - 0.5f) * r / scale * 1.4f, y + (Math.random().toFloat() - 0.5f) * r / scale * 0.6f, 10f, 0f, 0f, 70f, 1f, 1f, 0xFF80FFA0.toInt(), 4f, 3)
+                c.effect(sx, sy, r, r * 0.56f, seed, 14, done, 0f, 0xFF50E888.toInt(), 0xFFEFFFE8.toInt())
+                mote(0.30f, 0.56f, 6f, 62f, 1.1f, 0xFF90FFB0.toInt(), 4f, 3)
+                lightSources += floatArrayOf(x, y, drawBuf[o + 7] * 2f, 2f, 0.4f * min(1f, lifeF * 3f))
             }
-            3 -> {
-                stroke.color = alphaC(0xFF70C8FF.toInt(), fade); stroke.strokeWidth = 4 * density
-                c.save(); c.scale(1f, 0.55f, sx, sy); c.drawCircle(sx, sy, r * (1.2f - lifeF * 0.2f), stroke); c.restore()
-            }
-            4 -> { // şok dalgası
-                val k = 1f - lifeF
-                stroke.color = alphaC(0xFFFFD0A0.toInt(), lifeF); stroke.strokeWidth = 10 * density * lifeF
-                c.save(); c.scale(1f, 0.55f, sx, sy); c.drawCircle(sx, sy, r * (0.2f + 0.8f * k), stroke); c.restore()
-            }
-            5 -> { // patlama
-                val k = 1f - lifeF
-                g3[0] = alphaC(0xFFFFF0C0.toInt(), lifeF); g3[1] = alphaC(0xFFFF8020.toInt(), lifeF * 0.8f); g3[2] = 0
-                fill.alpha = 255; fill.gradient = radial(sx, sy - 30 * scale, r * (0.4f + k), g3, pos3b)
-                c.drawCircle(sx, sy - 30 * scale, r * (0.4f + k), fill); fill.gradient = null
-                fill.color = alphaC(0xFF1A1410.toInt(), 0.5f * lifeF)
-                c.save(); c.scale(1f, 0.5f, sx, sy); c.drawCircle(sx, sy, r * 0.9f, fill); c.restore()
+            3 -> c.effect(sx, sy, r * 1.25f, r * 0.72f, seed, 3, done, 0f, 0xFF58B0F0.toInt(), 0xFFE8F8FF.toInt())
+            4 -> c.effect(sx, sy, r * 1.08f, r * 0.62f, seed, 3, done, 0f, 0xFFE09A50.toInt(), 0xFFFFF0D0.toInt())
+            5 -> { // patlama: yer yarılır, ateş topu kabarıp ise döner, ilk anda beyaz çakar
+                c.effect(sx, sy, r * 0.95f, r * 0.54f, seed, 6, done, 0f, 0xE0140F0C.toInt(), 0xFFFF9A40.toInt())
+                c.effect(sx, sy, r * 1.2f, r * 0.68f, seed, 3, done, 0f, 0xFFFF9A40.toInt(), 0xFFFFF4D8.toInt())
+                c.effect(sx, sy - r * 0.42f, r * 0.95f, r * 0.86f, seed, 5, done, 0f, 0xFFFF9A30.toInt(), 0xFFFFF0B0.toInt())
+                if (done < 0.3f) c.effect(sx, sy - r * 0.35f, r, r, seed, 2, done / 0.3f, 0f, 0xFFFFB050.toInt(), 0xFFFFFFF0.toInt())
             }
         }
     }
@@ -3171,31 +3228,16 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private fun drawMark(c: Painter, o: Int, kind: Int, sx: Float, sy: Float, r: Float) {
         val k = drawBuf[o + 8]
         val len = drawBuf[o + 5] * scale
-        val base = drawBuf[o + 9].toInt() or 0xFF000000.toInt()
-        val hot = k > 0.82f
-        val edge = if (hot) 0xFFFFFFFF.toInt() else base
-        stroke.color = alphaC(edge, 0.55f + 0.4f * k); stroke.strokeWidth = (if (hot) 4f else 2.5f) * density
+        val base = drawBuf[o + 9].toInt() or 0xFF000000.toInt(); val hot = 0xFFFFF6E4.toInt()
         when (kind) {
-            10 -> {
-                fill.color = alphaC(base, 0.16f); c.drawCircle(sx, sy, r, fill)
-                fill.color = alphaC(base, 0.30f); c.drawCircle(sx, sy, r * k, fill)
-                c.drawCircle(sx, sy, r, stroke)
-            }
+            10 -> c.effect(sx, sy, r, r, 0.37f, 8, k, 0f, base, hot)
             11 -> {
                 c.save(); c.translate(sx, sy); c.rotate(Math.toDegrees(drawBuf[o + 4].toDouble()).toFloat())
-                fill.color = alphaC(base, 0.16f); c.drawRect(-r, -r, len, r, fill)
-                fill.color = alphaC(base, 0.30f); c.drawRect(-r, -r, -r + (len + r) * k, r, fill)
-                c.drawLine(-r, -r, len, -r, stroke); c.drawLine(-r, r, len, r, stroke); c.drawLine(len, -r, len, r, stroke)
+                c.effect((len - r) / 2f, 0f, (len + r) / 2f, r, 0.37f, 9, k, 0f, base, hot)
                 c.restore()
             }
-            else -> {
-                // halka: kalın çember; ortası ve dışı güvenlidir
-                val w = r - len
-                stroke.color = alphaC(base, 0.18f); stroke.strokeWidth = w; c.drawCircle(sx, sy, len + w / 2f, stroke)
-                stroke.color = alphaC(base, 0.28f); stroke.strokeWidth = w * k; c.drawCircle(sx, sy, len + w * k / 2f, stroke)
-                stroke.color = alphaC(edge, 0.55f + 0.4f * k); stroke.strokeWidth = (if (hot) 4f else 2.5f) * density
-                c.drawCircle(sx, sy, len, stroke); c.drawCircle(sx, sy, r, stroke)
-            }
+            // halka: ortası ve dışı güvenlidir
+            else -> c.effect(sx, sy, r, r, 0.37f, 10, k, len / r, base, hot)
         }
     }
 
@@ -3209,8 +3251,6 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private val linearCache = GradientCache()
     private val g2 = IntArray(2)
     private val g3 = IntArray(3)
-    private val pos3a = floatArrayOf(0f, 0.7f, 1f)
-    private val pos3b = floatArrayOf(0f, 0.45f, 1f)
     private val pos3c = floatArrayOf(0f, 0.6f, 1f)
     private val pos3d = floatArrayOf(0f, 0.55f, 1f)
     private fun qa(c: Int): Int {
@@ -3419,11 +3459,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         for (b in bombs) {
             val f = (b.t / b.dur).coerceIn(0f, 1f)
             val sx = wx(b.x); val sy = wy(b.y)
-            // hedef halkası (yanıp söner) ve büyüyen gölge
-            val pulse = 0.5f + 0.5f * sin(time * 14f)
-            stroke.color = alphaC(0xFFFF3020.toInt(), 0.5f + 0.5f * pulse); stroke.strokeWidth = 3f * density
-            val rr = (260f - 120f * f) * scale
-            c.drawOval(sx - rr, sy - rr * 0.45f, sx + rr, sy + rr * 0.45f, stroke)
+            // hedef işareti ve büyüyen gölge
+            c.effect(sx, sy, 200f * scale, 90f * scale, 0.37f, 8, f, 0f, 0xFFFF4A30.toInt(), 0xFFFFF0D8.toInt())
             fill.color = alphaC(0xFF000000.toInt(), 0.15f + 0.4f * f)
             val sr = (20f + 70f * f) * scale
             c.drawOval(sx - sr, sy - sr * 0.4f, sx + sr, sy + sr * 0.4f, fill)
@@ -3556,7 +3593,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         for (i in 0 until drawN) {
             val o = i * Native.STRIDE
             if (drawBuf[o].toInt() != Native.D_STATIC) continue
-            val si = drawBuf[o + 1].toInt(); val sp = staticSprites.getOrNull(si) ?: continue
+            val si = drawBuf[o + 1].toInt(); val sp = shape(si, drawBuf[o + 6]) ?: continue
             val k = sp.k * scale; val h = sp.h * k; val w = sp.w * k
             if (sp.h * sp.k < 30f || staticFlat[si]) continue
             val sx = wx(drawBuf[o + 2]); val sy = wy(drawBuf[o + 3])
@@ -3987,7 +4024,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         }
         // kenar karartması
         g3[0] = 0; g3[1] = 0; g3[2] = 0x90000000.toInt()
-        fill.alpha = 255; fill.gradient = radial(cx, cy, r, g3, pos3a)
+        fill.alpha = 255; fill.gradient = radial(cx, cy, r, g3, floatArrayOf(0f, 0.7f, 1f))
         c.drawCircle(cx, cy, r, fill); fill.gradient = null
         for (i in 0 until radarN) {
             val x = radarBuf[i * 3]; val y = radarBuf[i * 3 + 1]; val t = radarBuf[i * 3 + 2].toInt()
@@ -4557,9 +4594,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         // yerde renkli halka + yarı saydam tezgâh
         val gx = wx(buildX); val gy = wy(buildY)
         val pulse = 0.75f + 0.25f * sin(time * 5f)
-        fill.color = alphaC(col, 0.28f * pulse); c.drawOval(gx - 46 * d, gy - 16 * d, gx + 46 * d, gy + 16 * d, fill)
-        stroke.color = alphaC(col, 0.9f); stroke.strokeWidth = 2.5f * d
-        c.drawOval(gx - 46 * d, gy - 16 * d, gx + 46 * d, gy + 16 * d, stroke)
+        c.effect(gx, gy, 52 * d, 22 * d, 0.37f, 8, 0.5f * pulse, 0f, col, 0xFFFFFFFF.toInt())
         atlas["s/workbench"]?.let { atlas.draw(c, it, gx, gy, scale, buildPaint) }
         // üst bilgi ve ✓ / ✕
         // bilgi ve tuşlar alt ortada (inşa modunda Compose HUD gizli; joystick'lerle çakışmaz)

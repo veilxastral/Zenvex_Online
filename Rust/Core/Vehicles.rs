@@ -326,7 +326,7 @@ pub mod caravan {
     fn stop_points(w: &world::World, area: usize) -> Vec<(f32, f32)> {
         let mut v: Vec<(f32, f32)> = w.merchants.iter().copied().filter(|&(x, y)| areas::area_at(x, y) == area).collect();
         for l in world::LANDMARKS.iter().filter(|l| l.safe) {
-            let (x, y) = (l.tx * TILE, (l.ty + 3.0) * TILE);
+            let (x, y) = (l.tx * TILE, (l.ty + 5.6) * TILE);
             if areas::area_at(x, y) == area && !v.iter().any(|&(a, b)| (a - x).hyp(b - y) < 20.0 * TILE) {
                 v.push((x, y));
             }
@@ -421,11 +421,11 @@ pub mod caravan {
                 c.angle = dx.atan2(dy);
                 c.parked = u >= 1.0;
                 c.speed = if c.parked { 0.0 } else { ROAD / DRIVE };
-                // tüccar park edince kamyonetin solunda iner; yoldayken görünmez
+                // tüccar park edince kamyonetin önünde durur; yoldayken görünmez
                 if let Some(n) = self.npcs.get_mut(c.npc) {
                     if c.parked {
-                        n.x = park.0 - 2.6 * TILE;
-                        n.y = park.1 - 0.5 * TILE;
+                        n.x = park.0 - 1.7 * TILE;
+                        n.y = park.1 + 0.6 * TILE;
                     } else {
                         n.x = -10_000.0;
                         n.y = -10_000.0;

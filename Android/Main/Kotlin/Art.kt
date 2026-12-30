@@ -107,20 +107,6 @@ object Figures {
             if (wingsFront) spread(c, ink)
             c.restore()
         }
-        /** Küçük çocuk: gövde kısa, kukuletalı baş büyük; pelerin [cloak], çizmeler [boots] boyasıyla */
-        fun small(c: Painter, x: Float, y: Float, k: Float, cloak: Ink, boots: Ink) {
-            val b = body ?: return
-            val t = sheets?.get(b.sheet, c) ?: return
-            val r = b.src; val neck = (r.height() * 0.175f).roundToInt(); val hem = (r.height() * 0.70f).roundToInt()
-            fun part(from: Int, to: Int, top: Float, foot: Float, wide: Float, ink: Ink) =
-                c.draw(t, r.left.toFloat(), (r.top + from).toFloat(), r.right.toFloat(), (r.top + to).toFloat(), -b.ax * wide, top, (r.width() - b.ax) * wide, foot, ink)
-            fun at(row: Int) = (row - b.ay) * 0.76f
-            c.save(); c.translate(x, y); c.scale(if (flip) -k else k, k)
-            part(hem, r.height(), at(hem), at(r.height()), 1f, boots)
-            part(neck, hem, at(neck), at(hem), 1f, cloak)
-            part(0, neck, at(neck) + 1f - neck * 1.42f, at(neck) + 1f, 1.42f, cloak)
-            c.restore()
-        }
         private fun spread(c: Painter, ink: Ink) {
             val w = wings ?: return
             c.save(); c.translate(wingX, wingY); c.scale(density / DENSITY, density / DENSITY); put(c, w, ink); c.restore()
@@ -430,7 +416,7 @@ object Figures {
 
     /** Aracın yarı yandan görüntüsü (çanta, mağaza) */
     fun vehiclePicture(name: String): Bitmap? = pictures[name] ?: synchronized(pictureLock) {
-        pictures[name] ?: picture("$name/empty/drive", 5)?.first?.also { pictures[name] = it }
+        pictures[name] ?: (if (name == "car") Atlas.peek()?.extract("x8/car/1") else picture("$name/empty/drive", 5)?.first)?.also { pictures[name] = it }
     }
 }
 
@@ -558,10 +544,9 @@ class Atlas private constructor(ctx: Context) {
 
     /** Ekran dışı resimler (bölge haritası) için çizimin küçültülmüş kopyası; yarı yarıya inildiği için küçükken de pütürlü durmaz */
     fun shrink(sp: Sprite, scale: Float): Bitmap? = synchronized(softPages) {
-        val page = softPages[sp.page] ?: runCatching { am.open("Atlas/" + pageFiles[sp.page]).use { BitmapFactory.decodeStream(it, null, softOpts) } }
-            .getOrNull()?.also { softPages[sp.page] = it } ?: return@synchronized null
+        val page = soft(sp.page) ?: return@synchronized null
         val w = (sp.w * scale).roundToInt().coerceAtLeast(1); val h = (sp.h * scale).roundToInt().coerceAtLeast(1)
-        var b = Bitmap.createBitmap(page, sp.src.left, sp.src.top, sp.w, sp.h)
+        var b = slice(page, sp)
         fun to(nw: Int, nh: Int) { val n = Bitmap.createScaledBitmap(b, nw, nh, true); if (n !== b) b.recycle(); b = n }
         while (b.width > w * 2 && b.height > h * 2) to(b.width / 2, b.height / 2)
         if (b.width != w || b.height != h) to(w, h)
@@ -577,12 +562,14 @@ class Atlas private constructor(ctx: Context) {
     /** Tek bir görseli ayrı Bitmap olarak keser (Compose arayüzü için). */
     fun extract(key: String): Bitmap? {
         val sp = get(key) ?: return null
-        val page = synchronized(softPages) {
-            softPages[sp.page] ?: runCatching { am.open("Atlas/" + pageFiles[sp.page]).use { BitmapFactory.decodeStream(it, null, softOpts) } }
-                .getOrNull()?.also { softPages[sp.page] = it } ?: return null
-        }
-        return Bitmap.createBitmap(page, sp.src.left, sp.src.top, sp.w, sp.h)
+        // kesim de kilidin içindedir: harita işçisi o sırada yeni sayfa açıp bu sayfayı bırakamaz
+        return synchronized(softPages) { soft(sp.page)?.let { slice(it, sp) } }
     }
+
+    private fun soft(i: Int): Bitmap? = softPages[i] ?: runCatching { am.open("Atlas/" + pageFiles[i]).use { BitmapFactory.decodeStream(it, null, softOpts) } }
+        .getOrNull()?.also { softPages[i] = it }
+    /** Bütün sayfa istenince Android sayfanın kendisini verir; o zaman kopyası çıkarılır */
+    private fun slice(page: Bitmap, sp: Sprite): Bitmap = Bitmap.createBitmap(page, sp.src.left, sp.src.top, sp.w, sp.h).let { if (it === page) page.copy(Bitmap.Config.ARGB_8888, false) else it }
 
     /** Arayüz için yazılımsal sayfa önbelleği (en fazla 3 sayfa). */
     private val softPages = object : LinkedHashMap<Int, Bitmap>(8, 0.75f, true) {
@@ -601,7 +588,8 @@ class Atlas private constructor(ctx: Context) {
 }
 
 private val GLOWING = setOf("campfire", "rock_big2", "d_burnt_0", "d_burnt_1", "d_burnt_7", "toxic_puddle", "mystery_tree", "tent_olive", "lamp", "l_bswamp_1",
-    "d_bswamp_0", "d_bswamp_2", "d_home_6", "l_forest_1", "l_forest_2", "l_burnt_1", "portal", "hq_sign").mapTo(HashSet()) { "s/$it" }
+    "d_bswamp_0", "d_bswamp_2", "d_home_6", "l_forest_1", "l_forest_2", "l_burnt_1", "root_gate", "hq_sign", "lake_cabin", "lake_pier", "cave_mouth",
+    "camp_kitchen_3", "camp_dock_3", "camp_workshop_3", "camp_clinic_3", "camp_kennel_3", "camp_greenhouse_3", "camp_tree_house_3").mapTo(HashSet()) { "s/$it" }
 
 /** Görseli henüz çizilmemiş V11 eşyaları: kendi simgesi atlasa girene dek yakın bir simge (istemler: Documents/Art_List.md) */
 private val ITEM_STANDIN = mapOf(

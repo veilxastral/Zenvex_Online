@@ -148,6 +148,7 @@ void main() {
 
 /// Mevsim boyalı görsel (Core/Nature.rs Look::paint ile aynı hesap)
 // vShape: yeşilin ve karın gücü, ağacın kendi tonu, çiçek açma; vBlend: dünyaya bağlı gürültü yeri
+// vTint.y: katı eşyada karın kalınlığı (sayfada, 32 katı); o zaman vShape.w çizimin üst kenarıdır ve kar yalnız üste yığılır
 const PLANT: &str = "\
 precision mediump float;
 uniform sampler2D page; uniform sampler2D noise; uniform vec3 leafA; uniform vec3 leafB; uniform vec3 bloom;
@@ -158,9 +159,15 @@ void main() {
   float n = mix(texture2D(noise, vBlend).r, vShape.z, 0.6);
   float luma = dot(c.rgb, vec3(0.299, 0.587, 0.114));
   float leaf = clamp((c.g - max(c.r * 0.92, c.b)) * 9.0, 0.0, 1.0) * vShape.x;
-  vec3 tone = mix(mix(leafA, leafB, n), bloom, vShape.w * smoothstep(0.35, 0.6, texture2D(noise, vBlend * 3.0).g));
+  float solid = step(0.001, vTint.y);
+  vec3 tone = mix(mix(leafA, leafB, n), bloom, vShape.w * (1.0 - solid) * smoothstep(0.35, 0.6, texture2D(noise, vBlend * 3.0).g));
   vec3 g = mix(c.rgb, tone * luma * 2.1, leaf);
   float cover = clamp((luma * 1.5 + n * 0.55 - 0.62 + vShape.y * 0.45) * 4.0, 0.0, 1.0) * vShape.y;
+  if (solid > 0.5) {
+    float thick = vTint.y / 32.0; vec2 up = vPlace - vec2(0.0, thick); vec2 near = vPlace - vec2(0.0, thick * 0.4);
+    float open = 1.0 - 0.5 * (texture2D(page, up).a * step(vShape.w, up.y) + texture2D(page, near).a * step(vShape.w, near.y));
+    cover = max(cover * 0.30, smoothstep(0.25, 0.60, open + (n - 0.5) * 0.5) * vShape.y);
+  }
   vec3 snow = (vec3(0.80, 0.86, 0.95) + vec3(0.20, 0.14, 0.05) * luma) * min(0.62 + 0.55 * luma, 1.0);
   g = mix(g, snow * c.a, cover);
 #ifdef RELIEF
@@ -486,6 +493,138 @@ void main() {
   gl_FragColor = vec4(mix(vColor.rgb, vTint.rgb, hot) * clamp(k, 0.0, 1.0), 0.0);
 }";
 
+/// Yerdeki alanlar: patronun vuracağı yer (8 daire, 9 şerit, 10 halka) ve yerde kalan izler (11 zehir gölü, 12 kor, 13 buz, 14 şifa); 15 gövdeyi saran kalkan.
+/// vShape: tohum, tür (kesri varsa ışık katmanı: yalnız parlayan yanı), an (0-1), halkanın iç oranı; vBlend: ekrandaki en ve boy
+const GROUND_LIGHT: &str = "\
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D noise; uniform vec4 clock;
+varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vTint; varying vec4 vShape;
+float tone(float v, float n, float d) { return floor(clamp(v, 0.0, 1.0) * n + d) / n; }
+// parça parça yüzey: en yakın parçaya ve kenarına uzaklık, parçanın iki rastgele sayısı ve ortası
+vec4 near; vec2 heart;
+void cells(vec2 p) {
+  vec2 base = floor(p); near = vec4(9.0, 9.0, 0.0, 0.0);
+  for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) {
+    vec2 c = base + vec2(float(i), float(j));
+    vec2 h = fract(sin(vec2(dot(c, vec2(12.99, 78.23)), dot(c, vec2(39.35, 11.14)))) * vec2(43.7, 57.3));
+    vec2 o = c + 0.5 + 0.8 * (h - 0.5); float d = length(o - p);
+    if (d < near.x) { near = vec4(d, near.x, h); heart = o; } else near.y = min(near.y, d);
+  }
+}
+void main() {
+  vec2 grid = vBlend / 1.7; vec2 cell = floor(vPlace * grid);
+  vec2 p = (cell + 0.5) / grid * 2.0 - 1.0; vec2 size = vBlend * 0.5; vec2 q = p * size;
+  float seed = vShape.x; float kind = floor(vShape.y); float age = vShape.z; float t = clock.x;
+  float d = (mod(cell.x + cell.y, 2.0) * 2.0 + mod(cell.y, 2.0)) * 0.25 + 0.125;
+  float flow = texture2D(noise, q / 267.0 + vec2(seed + t * 0.02, -t * 0.03)).r * 0.55 + texture2D(noise, q / 104.0 + vec2(-seed - t * 0.05, t * 0.02)).g * 0.45;
+  vec3 low = vColor.rgb; vec3 hot = vTint.rgb; vec3 e = vec3(0.0); float a = 0.0;
+  if (kind < 10.5) {
+    // işaret: sınırı keskin bir çift çizgi, içi dolan enerji; dolan yüz parlar, son anda bütünü çakar
+    float edge; float ahead; float along; float arrow = 0.0; float extra = 0.0;
+    if (kind < 8.5) {
+      // yatık basılınca çizgiler de yere yatar
+      float far = size.x; float r = length(p) * far; float th = atan(p.y, p.x);
+      edge = far - r; ahead = far * age - r; along = th * far;
+      // dört ok kenardan içeriyi gösterir
+      float turn = mod(th + t * 0.35, 1.5708) - 0.7854; float deep = far - r - 20.0;
+      extra = step(0.0, deep) * step(deep, min(16.0, far * 0.2)) * step(abs(r * sin(turn)), (16.0 - deep) * 0.62) * 1.6;
+    } else if (kind < 9.5) {
+      edge = min(size.y - abs(q.y), size.x - abs(q.x)); ahead = size.x * (2.0 * age - 1.0) - q.x; along = q.x;
+      arrow = step(0.74, fract((q.x + abs(q.y) * 0.75) / 54.0 - t * 1.4));
+    } else {
+      float r = length(q); float inner = size.y * vShape.w;
+      edge = min(size.y - r, r - inner); ahead = inner + (size.y - inner) * age - r; along = atan(q.y, q.x) * size.y;
+      arrow = step(0.80, fract((r - inner) / 46.0 - t * 1.1)) * 0.8;
+    }
+    float inside = step(0.0, edge); float last = smoothstep(0.80, 0.92, age); float beat = 0.5 + 0.5 * sin(t * 26.0);
+    float rim = inside * (1.0 - step(4.2, edge));
+    float dash = inside * step(9.0, edge) * (1.0 - step(12.6, edge)) * step(0.42, fract(along / 30.0 - t * 0.5));
+    float full = inside * step(0.0, ahead); float front = full * exp(-max(ahead, 0.0) / 12.0);
+    // geniş alanın içi seyrelir, altındaki yer görünür kalır
+    float thin = kind > 8.5 && kind < 9.5 ? 1.0 : 1.0 - 0.55 * smoothstep(90.0, 260.0, size.y);
+    float line = smoothstep(0.90, 0.98, 1.0 - abs(flow * 2.0 - 1.0)) * full;
+    float level = (inside * (0.04 + 0.12 * flow) + full * (0.05 + 0.26 * smoothstep(0.42, 0.66, flow) + 0.10 * age)) * thin
+      + inside * 0.24 * exp(-max(edge, 0.0) / 16.0) + front * 0.45 + arrow * inside * (0.10 + 0.14 * full) + extra * inside * 0.34;
+    level = tone(level, 8.0, d);
+    float white = clamp(rim * (0.35 + 0.65 * last * beat) + line * (0.10 + 0.70 * age * last) + front * step(0.45, front) * 0.35 + dash * 0.25, 0.0, 1.0);
+    float k = clamp(max(max(level, rim * 0.95), max(dash * 0.75, line * (0.45 + 0.40 * age))) + inside * last * beat * 0.22 * thin, 0.0, 1.0);
+    e = mix(low, hot, white) * k;
+    a = clamp(inside * (0.22 + 0.12 * full) + rim * 0.7 + dash * 0.4 + line * 0.3, 0.0, 1.0);
+  } else if (kind < 11.5) {
+    // zehir gölü: koyu kıyı, köpüklü kenar, dipte dolaşan ışık, kabarıp patlayan baloncuklar
+    float r = length(p); vec2 way = p / max(r, 0.01);
+    r += (texture2D(noise, way * 0.17 + seed).r - 0.5) * 0.30 + (texture2D(noise, way * 0.42 - seed).g - 0.5) * 0.18;
+    float edge = (0.86 * smoothstep(0.0, 0.10, 1.0 - age) - r) * size.x;
+    float inside = step(0.0, edge); float rim = inside * (1.0 - step(3.4, edge)); float shore = inside * step(3.4, edge) * (1.0 - step(9.0, edge + flow * 6.0));
+    float lum = tone(0.34 + 0.75 * (flow - 0.5) + 0.22 * smoothstep(30.0, 0.0, edge) - 0.10 * p.y, 5.0, d);
+    vec3 c = mix(low * 0.30, low, lum); c = mix(c, hot, clamp(shore * 0.55 + smoothstep(0.66, 0.74, flow) * 0.5, 0.0, 1.0));
+    cells(q / vec2(40.0, 26.0));
+    float life = fract(t * (0.35 + 0.4 * near.z) + near.w); float some = step(0.35, near.z);
+    float wide = 0.30 * smoothstep(0.0, 0.7, life) * some; float pop = step(0.93, life);
+    float ball = step(near.x, wide) * (1.0 - pop);
+    c = c * (1.0 - 0.25 * ball) + hot * (ball * step(wide - 0.10, near.x) * 0.55 + pop * some * (1.0 - step(0.05, abs(near.x - 0.36))) * 0.7);
+    c = mix(c, low * 0.12, rim);
+    a = inside * 0.92; e = c * a;
+    if (fract(vShape.y) > 0.1) e *= 0.35;
+  } else if (kind < 12.5) {
+    // kor: çatlayan kömür kabuğu, aralarından taşan ateş, üstünde dolaşan alev; süresi doldukça soğur
+    float r = length(p); vec2 way = p / max(r, 0.01);
+    r += (texture2D(noise, way * 0.17 + seed).r - 0.5) * 0.40 + (texture2D(noise, way * 0.42 - seed).g - 0.5) * 0.24;
+    float edge = (0.90 - r) * size.x; float inside = step(0.0, edge); float heat = smoothstep(1.0, 0.65, age);
+    // çatlaklar eğri büğrüdür ve her yeri aynı yanmaz
+    cells(q / vec2(52.0, 40.0) + (vec2(texture2D(noise, q / 90.0 + vec2(0.3, 0.0)).r, texture2D(noise, q / 90.0 + vec2(0.0, 0.6)).g) - 0.5) * 0.9);
+    float gap = near.y - near.x; float beat = 0.62 + 0.38 * sin(t * 2.2 + near.z * 6.28); float vein = smoothstep(0.30, 0.62, flow);
+    float crack = 1.0 - smoothstep(0.015, 0.05 + 0.10 * vein, gap); float middle = smoothstep(1.0, 0.25, r);
+    float lick = smoothstep(0.62, 0.90, texture2D(noise, q / vec2(110.0, 70.0) + vec2(seed, t * 0.55)).b) * smoothstep(6.0, 34.0, edge);
+    float h = tone((crack * (0.40 + 0.45 * vein + 0.15 * middle) + (1.0 - smoothstep(0.0, 0.34, gap)) * beat * (0.25 + 0.75 * vein) * (0.30 + 0.25 * middle) + lick * 0.45) * heat, 7.0, d);
+    vec3 coal = vec3(0.075, 0.055, 0.05) * (1.0 + near.w); float warm = smoothstep(0.05, 0.38, h);
+    vec3 glow = mix(mix(low * vec3(0.62, 0.26, 0.14), low, smoothstep(0.34, 0.68, h)), hot, smoothstep(0.78, 1.0, h)) * warm;
+    float burn = inside * (1.0 - step(4.0, edge)) * heat * step(0.52, flow);
+    glow = mix(glow, low, burn * 0.8);
+    float solid = inside * (0.50 + 0.38 * smoothstep(0.0, 24.0, edge)) * smoothstep(1.0, 0.85, age);
+    a = solid; e = (fract(vShape.y) > 0.1 ? glow * 0.8 : coal * (1.0 - warm) + glow) * solid;
+  } else if (kind < 13.5) {
+    // buz: her biri başka eğimli kristal levhalar, aralarında parlak dikişler, gezinen pırıltı
+    vec2 cut = vec2(1.0, 1.25) / 38.0; cells(q * cut);
+    float r = length(heart / cut / size); float inside = step(r, 0.80 * smoothstep(1.0, 0.88, age) + (near.z - 0.5) * 0.12);
+    float slope = dot(vec2(cos(near.z * 6.28), sin(near.z * 6.28)), q * cut - heart);
+    float lum = tone(0.42 + 0.5 * (near.w - 0.5) + slope * 0.9 - 0.12 * r, 5.0, d);
+    vec3 c = mix(low * vec3(0.28, 0.42, 0.60), low, lum); c = mix(c, hot, smoothstep(0.62, 0.95, lum) * 0.8);
+    float glint = smoothstep(0.92, 1.0, sin(t * 1.7 + near.z * 40.0)) * step(near.x, 0.16);
+    c = mix(c, hot, clamp((1.0 - step(0.07, near.y - near.x)) * 0.75 + glint, 0.0, 1.0));
+    a = inside * 0.84 * smoothstep(1.0, 0.88, age); e = c * a;
+    if (fract(vShape.y) > 0.1) e *= 0.35;
+  } else if (kind > 14.5) {
+    // kalkan: kenarı parlayan cam küre, altıgen örgü, üstünden geçen ışık; an: vuruşun parlaması
+    float r = length(p); vec2 h = p * (1.0 + 0.45 * r * r) * size / 15.0; h.y += t * 0.35;
+    vec2 cut = vec2(1.0, 1.732); vec2 one = mod(h, cut) - cut * 0.5; vec2 two = mod(h - cut * 0.5, cut) - cut * 0.5;
+    vec2 at = abs(dot(one, one) < dot(two, two) ? one : two);
+    float web = smoothstep(0.40, 0.48, max(at.x, dot(at, vec2(0.5, 0.866))));
+    float inside = step(r, 1.0); float rim = smoothstep(0.58, 0.98, r); float sweep = exp(-abs(fract(p.y * 0.35 + p.x * 0.18 - t * 0.33) - 0.5) * 11.0);
+    float gleam = smoothstep(0.24, 0.0, length((p - vec2(-0.42, -0.56)) * vec2(1.0, 1.7)));
+    float k = inside * (tone(0.07 + 0.50 * rim * rim + 0.30 * sweep * (0.4 + rim) + 0.5 * age, 8.0, d) + web * (0.10 + 0.32 * rim + 0.38 * sweep) + step(0.955, r) * 0.55 + gleam * 0.5);
+    e = mix(low, hot, clamp(gleam + step(0.955, r) * 0.45 + web * sweep * 0.6 + age * 0.5, 0.0, 1.0)) * clamp(k, 0.0, 1.0);
+    a = inside * (0.10 + 0.22 * rim);
+  } else {
+    // şifa: ortadan açılan dalgalar, dönen yaprak halkası, yumuşak yeşil ışık
+    float r = length(p); float edge = (1.0 - r) * size.x; float th = atan(p.y, p.x) / 6.2832; float inside = step(0.0, edge);
+    float rim = inside * (1.0 - step(3.4, edge)); float dash = inside * step(9.0, edge) * (1.0 - step(13.0, edge)) * step(0.4, fract(th * 16.0 + t * 0.12));
+    float side = abs(fract(th * 10.0 - t * 0.05) - 0.5); float off = (r - 0.70) / 0.11;
+    float leaf = step(side * 2.6 + off * off, 0.8); float open = fract(t * 0.45);
+    float wave = exp(-abs(r - open) * 14.0) * (1.0 - open); float live = smoothstep(1.0, 0.85, age);
+    float level = tone(inside * (0.12 + 0.24 * smoothstep(0.45, 0.70, flow) + 0.25 * exp(-max(edge, 0.0) / 22.0) + 0.45 * wave + 0.18 * smoothstep(0.45, 0.0, r)), 8.0, d);
+    float k = max(max(level, rim * 0.95), max(dash * 0.6, leaf * 0.6)) * live;
+    e = mix(low, hot, clamp(rim * 0.4 + leaf * step(side, 0.03) * 0.6 + wave * step(0.5, wave) * 0.5, 0.0, 1.0)) * k;
+    a = clamp(inside * 0.16 + rim * 0.5 + leaf * 0.3, 0.0, 1.0) * live;
+  }
+  if (fract(vShape.y) > 0.1) a = 0.0;
+  gl_FragColor = vec4(e * vColor.a, a * vColor.a);
+}";
+
 /// Sürü: taneler ekran kartında hesaplanır, işlemci yalnız ayarları verir (yağmur, kar, kıvılcım, serpinti, buhar, polen).
 // köşe: position = köşe (-1..1), place + blend = dört rastgele sayı, color = tanenin sırası (0-1)
 const SWARM_VERTEX: &str = "\
@@ -650,8 +789,9 @@ enum Kind {
     Glow,
     Swarm,
     Effect,
+    Ground,
 }
-const KINDS: usize = 10;
+const KINDS: usize = 11;
 
 /// Çizimin gittiği yüzey
 #[derive(Clone, Copy, PartialEq)]
@@ -1006,6 +1146,7 @@ impl Renderer {
             program(VERTEX, GLOW)?,
             program(SWARM_VERTEX, SWARM_FRAGMENT)?,
             program(VERTEX, EFFECT_LIGHT)?,
+            program(VERTEX, GROUND_LIGHT)?,
         ];
         let swarm_places = [c"swarm", c"form"].map(|n| glGetUniformLocation(programs[Kind::Swarm as usize].id, n.as_ptr()));
         let mut buffers = [0u32; 5];
@@ -1303,6 +1444,14 @@ impl Renderer {
                 paint[0] = 255;
             }
         }
+        // katı eşya: 2 eklenmiş kar gücü; kar 22 dünya pikseli kalınlığında üst kenara yığılır
+        if plant && form[1] >= 2.0 {
+            form[1] -= 2.0;
+            form[3] = s[1].min(s[3]);
+            let tall = (d[3] - d[1]).abs().max(1.0);
+            let thick = (tall * 0.28).min(22.0) * (s[3] - s[1]).abs() / tall;
+            paint[1] = (thick * 32.0 * 255.0).clamp(1.0, 255.0) as u8;
+        }
         if flags & 32 != 0 {
             kind = Kind::Glow;
         }
@@ -1392,7 +1541,7 @@ impl Renderer {
             tint: hot,
             shape: [seed, kind, age, turn],
         });
-        self.add(self.state(Kind::Effect, 0, true), &corners, &[0, 1, 2, 0, 2, 3]);
+        self.add(self.state(if kind < 8.0 { Kind::Effect } else { Kind::Ground }, 0, true), &corners, &[0, 1, 2, 0, 2, 3]);
     }
 
     /// Sürü ayarları gölgelendiricideki sırayla gelir; yer ve boylar o anki dönüşümle ekrana çevrilir

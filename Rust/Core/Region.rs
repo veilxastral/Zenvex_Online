@@ -91,7 +91,7 @@ impl Grove {
             Old => (0.60, &["oak1", "oak0", "oak1", "moss_tree", "dead0"]),
             Meadow => (0.16, &["oak0", "birch1", "oak2"]),
             Farm => (0.20, &["oak2", "oak0", "birch0"]),
-            Mire => (0.40, &["moss_tree", "dead0", "dead1", "moss_tree", "birch0"]),
+            Mire => (0.40, &["moss_tree", "willow", "dead1", "moss_tree", "willow"]),
             High => (0.46, &["pine1", "pine0", "pine2"]),
         }
     }
@@ -185,7 +185,7 @@ const CORNERS: &[Corner] = &[
     ]),
     // Suskun Açıklık: kuru ağaç halkası; patron burada uyanır
     corner(123.0, 218.0, 9.5, &[
-        ("dead0", -7.8, -2.4), ("dead1", -5.6, -5.6), ("dead0", -1.4, -7.4), ("dead1", 3.6, -6.8), ("dead0", 7.2, -4.0), ("dead1", -8.0, 2.2), ("d_forest_0", 0.0, 0.6), ("d_bswamp_4", -3.4, -2.8),
+        ("dead0", -7.8, -2.4), ("dead1", -5.6, -5.6), ("cave_mouth", -0.4, -6.2), ("dead1", 4.4, -6.8), ("dead0", 7.2, -4.0), ("dead1", -8.0, 2.2), ("d_forest_0", 0.0, 0.6), ("d_bswamp_4", -3.4, -2.8),
         ("d_bswamp_4", 4.2, 1.6), ("mushrooms0", -2.0, -1.4), ("mushrooms1", 2.4, -1.8), ("d_burnt_4", 5.0, 5.0), ("rock_small1", -5.0, 4.4), ("stump", 7.3, -2.1), ("d_forest_1", 5.6, -2.0),
     ]),
     // kampın yanındaki Kök Kapısı (kapının kendisi Game.rs'de konur)
@@ -195,7 +195,7 @@ const CORNERS: &[Corner] = &[
     // yoldan çıkan araba
     corner(150.0, 206.6, 3.6, &[("wreck1", 0.4, 0.4), ("cone_pile", -3.6, -1.2), ("d_city_7", 3.6, 0.8), ("d_forest_7", 2.2, 2.0)]),
     // kuzeybatı gözcü kulesi
-    corner(136.0, 194.0, 5.0, &[("watchtower", 0.0, 0.0), ("sandbags", -3.0, 1.6), ("sandbags", 3.2, 1.4), ("d_front_3", 1.8, 2.6), ("hq_flag", -2.0, -0.6), ("barrel", 2.4, -0.4)]),
+    corner(136.0, 194.0, 5.0, &[("fire_tower", 0.0, 0.0), ("sandbags", -3.0, 1.6), ("sandbags", 3.2, 1.4), ("d_front_3", 1.8, 2.6), ("hq_flag", -2.0, -0.6), ("barrel", 2.4, -0.4)]),
     // eski çiftlik: ev, kuyu, odunluk ve çitli bostan (çit PENS'te)
     corner(229.0, 313.0, 8.5, &[
         ("house2", 1.6, -4.4), ("d_home_1", -4.2, -0.4), ("d_home_0", 0.4, 1.6), ("d_home_0", 2.7, 1.6), ("d_home_0", 5.0, 1.6), ("d_home_0", 5.0, 3.1), ("d_home_0", 2.7, 4.3), ("train_dummy", 2.7, 3.0),
@@ -236,7 +236,7 @@ fn body(name: &str) -> (Kind, Shape) {
     let rect = |w: f32, h: f32| Shape::Rect(w * TILE, h * TILE);
     let ring = |r: f32| Shape::Circle(r * TILE);
     match name {
-        n if n.starts_with("oak") || n.starts_with("pine") => (Kind::Tree, ring(0.3)),
+        n if n.starts_with("oak") || n.starts_with("pine") || n == "willow" => (Kind::Tree, ring(0.3)),
         n if n.starts_with("birch") || n.starts_with("dead") => (Kind::Tree, ring(0.21)),
         "moss_tree" => (Kind::Tree, ring(0.3)),
         "bush0" | "bush1" | "bush2" | "bush3" | "bush4" => (Kind::Bush, Shape::None),
@@ -261,6 +261,8 @@ fn body(name: &str) -> (Kind, Shape) {
         "swamp_shack" => (Kind::Building, rect(1.8, 0.9)),
         "mystery_tree" => (Kind::Deco, ring(0.7)),
         "watchtower" => (Kind::Building, rect(1.0, 0.7)),
+        "fire_tower" => (Kind::Building, rect(1.4, 0.8)),
+        "cave_mouth" => (Kind::Building, rect(2.0, 1.0)),
         "hq_radio_mast" => (Kind::Prop, rect(0.6, 0.4)),
         "wall_x" => (Kind::Prop, rect(2.4, 0.4)),
         "d_home_1" => (Kind::Prop, ring(0.55)),
@@ -488,7 +490,7 @@ pub fn place(w: &mut World) {
         let (x, y) = (tx * TILE, ty * TILE);
         w.water(x, y) < -shore * TILE
             && bridge(x, y) > shore * TILE
-            && (x - CAMP.0).hyp(y - CAMP.1) > (11.0 + corner) * TILE
+            && (x - CAMP.0).hyp(y - CAMP.1) > (13.6 + corner) * TILE
             // güneydeki ağacın tepesi avluyu örtmesin
             && PENS.iter().all(|p| !((-1.4 - corner..p.wide as f32 * FENCE.0 + 1.4 + corner).contains(&(tx - p.at.0)) && (-0.6..p.deep as f32 * FENCE.1 + 3.4 + corner).contains(&(ty - p.at.1))))
             && YARDS.iter().all(|r| ((tx - r.0) / (r.2 + 1.0)).hyp((ty - r.1 - 1.8) / (r.3 + 2.4)) > corner)

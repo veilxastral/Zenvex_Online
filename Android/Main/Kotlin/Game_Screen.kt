@@ -1928,7 +1928,7 @@ fun GuideBubble() {
             .alpha(a), verticalAlignment = Alignment.Top) {
             if (diana) {
                 Box(Modifier.size(58.dp, 64.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xD8141310)).border(1.5.dp, Color(0xFF6A5A3A), RoundedCornerShape(6.dp))) {
-                    ArtImage("commander_portrait", Modifier.fillMaxSize())
+                    FaceImage("npc/commander_0", 24f, 17f, 42f, Modifier.fillMaxSize())
                 }
                 androidx.compose.foundation.layout.Spacer(Modifier.width(4.dp))
             }
@@ -1943,7 +1943,7 @@ fun GuideBubble() {
 
 /** NPC portre görseli (atlas npc/<ad>) */
 fun npcSprite(kind: Int) = when (kind) {
-    1 -> "npc/merchant"; 2 -> "npc/quest"; 3 -> "npc/doctor"; 4 -> "npc/mechanic"; 5, 9 -> "npc/trainer"; 7 -> "npc/wizard"; else -> "npc/soldier"
+    1 -> "npc/merchant_0"; 2 -> "npc/quest_0"; 3 -> "npc/doctor_0"; 4 -> "npc/mechanic_0"; 5 -> "npc/trainer_0"; 7 -> "npc/wizard_0"; 8 -> "npc/commander_0"; 9 -> "npc/fisher"; else -> "npc/guard_0"
 }
 
 /** Oyun içinde NPC'ye dokununca: konuşma (Rust talk komutu). */
@@ -2119,7 +2119,7 @@ fun TutPulseWide(modifier: Modifier = Modifier) {
 }
 
 /** Araç eşyasının çizimi */
-fun vehicleFigure(id: String): String = if (id == "veh_car") "hellhound" else "night_stalker"
+fun vehicleFigure(id: String): String = if (id == "veh_car") "car" else "night_stalker"
 
 /** Araç görüntüsü hazır olana dek yoklar (model yüklenip çizilene kadar) */
 @Composable
@@ -2208,10 +2208,12 @@ fun VehRideButton(size: Dp = 50.dp) {
     val cd = v.optInt("cd")
     val hp = v.optInt("hp", 100)
     var busy by remember { mutableStateOf(false) }
+    val label = com.zenvex.online.game.I18n.t("Araç")
     Box(
         Modifier.size(size).clip(CircleShape)
             .background(if (riding) Color(0xE0305A2A) else Color(0xCC2A2620))
             .border(2.dp, if (riding) Px.GreenHi else Px.Clan, CircleShape)
+            .semantics { contentDescription = label; role = Role.Button }
             .clickable {
                 if (busy) return@clickable
                 busy = true

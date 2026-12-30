@@ -274,9 +274,11 @@ sahne ember_bitiş
 0.2  karart 0 1
 1.0  yürü silas kiln 0.4 0.8 4
 1.4  söz - 2.8 Kor sönüyor. Altından bir kadının yüzü çıkıyor.
+4.2  kişi mira npc10 kiln 0.2 -1.2 0
 5.4  söz Yaşlı Silas 3.0 Kapı açık, Mira. Çocuklar dışarıda. Hepsi dışarıda.
 8.8  efekt glow kiln 0 0 300
 8.8  ses spirit 0.7 1.4
+9.0  git mira
 9.0  söz - 2.4 Kül, rüzgârla göğe karışıyor.
 11.8 karart 1 1
 13.0 bitir

@@ -10,19 +10,17 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
-/** Balık türünün geçici piksel çizimi: gövde, karın, desen rengi ve türe göre değişen biçim (son çizimler Documents/Art_List.md'de) */
+/** Balıkların adı, nadirliği ve çizimi (atlas: i/fish_<sıra>); oltalar i/rod_1..5 */
 object FishArt {
-    const val W = 30
-    const val H = 16
-    private class Kind(val name: String, val rarity: Int, val back: Int, val belly: Int, val mark: Int)
+    private class Kind(val name: String, val rarity: Int)
     @Volatile private var kinds: List<Kind> = emptyList()
     @Volatile private var letters: List<String> = emptyList()
-    private val cache = java.util.concurrent.ConcurrentHashMap<Int, Bitmap>()
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Bitmap>()
 
-    /** Tür adları ve renkleri oyunun açılış kaydından gelir (Rust world_json) */
+    /** Tür adları oyunun açılış kaydından gelir (Rust world_json) */
     fun load(world: org.json.JSONObject) {
         val f = world.optJSONArray("fish") ?: return
-        kinds = List(f.length()) { i -> f.getJSONArray(i).let { Kind(it.getString(0), it.getInt(1), it.getInt(2), it.getInt(3), it.getInt(4)) } }
+        kinds = List(f.length()) { i -> f.getJSONArray(i).let { Kind(it.getString(0), it.getInt(1)) } }
         val l = world.optJSONArray("letters") ?: return
         letters = List(l.length()) { l.getString(it) }
     }
@@ -30,49 +28,9 @@ object FishArt {
     fun rarity(id: Int) = kinds.getOrNull(id)?.rarity ?: 0
     fun letter(id: Int) = letters.getOrNull(id).orEmpty()
 
-    fun bitmap(id: Int): Bitmap? = cache[id] ?: kinds.getOrNull(id)?.let { k -> draw(id, k.back, k.belly, k.mark, k.rarity).also { cache[id] = it } }
-
-    private fun shade(c: Int, k: Float) = Color.rgb((Color.red(c) * k).toInt().coerceAtMost(255), (Color.green(c) * k).toInt().coerceAtMost(255), (Color.blue(c) * k).toInt().coerceAtMost(255))
-
-    private fun draw(id: Int, back: Int, belly: Int, mark: Int, rarity: Int): Bitmap {
-        val px = IntArray(W * H)
-        val long = 8.5f + (id * 7 % 5) * 0.55f; val tall = 3.4f + (id * 5 % 4) * 0.62f
-        val cx = 17f; val cy = 8f
-        fun put(x: Int, y: Int, c: Int) { if (x in 0 until W && y in 0 until H) px[y * W + x] = c or 0xFF000000.toInt() }
-        // kuyruk ve sırt yüzgeci
-        val fork = id % 3
-        for (x in 0..7) { val h = (7 - x) * 0.62f + 0.8f; for (y in 0 until H) { val d = abs(y + 0.5f - cy); if (d < h && !(fork == 0 && x < 3 && d < 1.6f - x * 0.4f)) put(x + 2, y, shade(mark, if (y % 2 == 0) 1f else 0.82f)) } }
-        val fin = 3 + id % 4
-        for (i in 0..fin + 2) for (j in 0..2) if (j < 3 - i / 3) put((cx - 1).toInt() + i - 2, (cy - tall - 1.2f).toInt() + 2 - j, shade(mark, 0.95f))
-        for (y in 0 until H) for (x in 0 until W) {
-            val u = (x + 0.5f - cx) / long; val v = (y + 0.5f - cy) / (tall * (1f - 0.28f * max(0f, -u)))
-            val r = u * u + v * v
-            if (r >= 1f) continue
-            var c = if (v > 0.25f) belly else if (v > -0.15f) mix(back, belly, 0.35f) else back
-            val pattern = when (id % 4) {
-                0 -> x % 5 == 1 && v < 0.3f
-                1 -> (x * 3 + y * 5) % 11 == 0 && v < 0.35f
-                2 -> abs(v + 0.05f) < 0.14f
-                else -> (x + y) % 7 == 0 && v < 0f
-            }
-            if (pattern && u < 0.55f) c = mark
-            if (v < -0.62f) c = shade(c, 1.18f)
-            if (r > 0.78f && v > 0f) c = shade(c, 0.8f)
-            put(x, y, c)
-        }
-        // solungaç, yan yüzgeç, göz
-        for (y in -2..2) put((cx + long * 0.48f).toInt(), (cy + y).toInt(), shade(back, 0.68f))
-        for (i in 0..2) put((cx + 1 - i).toInt(), (cy + 1 + i).toInt(), shade(mark, 1.05f))
-        val ex = (cx + long * 0.66f).toInt()
-        put(ex, (cy - 1).toInt(), 0x101010); put(ex + 1, (cy - 1).toInt(), 0x101010); put(ex, (cy - 2).toInt(), 0xFFFFFF); put(ex + 1, (cy - 2).toInt(), 0x101010)
-        // koyu kenar çizgisi
-        val out = px.copyOf()
-        for (y in 0 until H) for (x in 0 until W) if (px[y * W + x] == 0) {
-            val near = (x > 0 && px[y * W + x - 1] != 0) || (x < W - 1 && px[y * W + x + 1] != 0) || (y > 0 && px[(y - 1) * W + x] != 0) || (y < H - 1 && px[(y + 1) * W + x] != 0)
-            if (near) out[y * W + x] = if (rarity >= 4) 0xFF7A5A10.toInt() else 0xFF14181E.toInt()
-        }
-        return Bitmap.createBitmap(out, W, H, Bitmap.Config.ARGB_8888)
-    }
+    fun bitmap(id: Int): Bitmap? = cut("i/fish_$id")
+    fun rod(level: Int): Bitmap? = cut("i/rod_${level + 1}")
+    private fun cut(key: String): Bitmap? = cache[key] ?: Atlas.peek()?.extract(key)?.also { cache[key] = it }
 
     fun mix(a: Int, b: Int, k: Float) = Color.rgb((Color.red(a) + (Color.red(b) - Color.red(a)) * k).toInt(), (Color.green(a) + (Color.green(b) - Color.green(a)) * k).toInt(), (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * k).toInt())
 }
@@ -158,11 +116,7 @@ class Angler(private val say: (Painter, String, Float, Float, Float, Int) -> Uni
         val back = if (phase == READY) now[4] * 46f else 0f
         val ex = wx(px + side * 30f + dx / d * (44f + bend * 26f) - dx / d * back * 1.6f); val ey = wy(py - 118f + bend * 40f + dy / d * 18f - back * 0.2f)
         val mx = (hx + ex) / 2 - side * 4f * k; val my = min(hy, ey) + abs(hy - ey) * 0.22f - bend * 10f * k
-        val rod = RODS[now[19].toInt().coerceIn(0, 4)]
-        path.reset(); path.moveTo(hx, hy); path.quadTo(mx, my, ex, ey)
-        line.color = 0xFF1A120C.toInt(); line.strokeWidth = 5.2f * k; c.drawPath(path, line)
-        line.color = rod; line.strokeWidth = 3f * k; c.drawPath(path, line)
-        fill.color = 0xFF2A2A30.toInt(); c.drawCircle(hx + side * 3f * k, hy + 2f * k, 4.4f * k, fill)
+        rod(c, hx, hy, mx, my, ex, ey, k)
         if (phase == READY) {
             if (now[4] > 0.25f) aim(c, wx, wy, k, px, py)
             return
@@ -199,6 +153,24 @@ class Angler(private val say: (Painter, String, Float, Float, Float, Int) -> Uni
         }
     }
 
+    /** Olta çizimi, elden uca giden eğri boyunca bükülerek döşenir */
+    private fun rod(c: Painter, hx: Float, hy: Float, mx: Float, my: Float, ex: Float, ey: Float, k: Float) {
+        val b = FishArt.rod(now[19].toInt().coerceIn(0, 4)) ?: return
+        var x = hx; var y = hy
+        var long = 0f
+        for (i in 1..BENDS) { val u = i / BENDS.toFloat(); val nx = curve(hx, mx, ex, u); val ny = curve(hy, my, ey, u); long += hypot(nx - x, ny - y); x = nx; y = ny }
+        val half = b.height * 0.5f * max(long / b.width, 0.42f * k)
+        val up = if (ex < hx) -1f else 1f
+        x = hx; y = hy; picture.alpha = 255
+        for (i in 1..BENDS) {
+            val u = i / BENDS.toFloat(); val nx = curve(hx, mx, ex, u); val ny = curve(hy, my, ey, u)
+            c.save(); c.translate(x, y); c.rotate(kotlin.math.atan2(ny - y, nx - x) * 180f / PI.toFloat()); c.scale(1f, up)
+            c.drawBitmap(b, b.width * (i - 1f) / BENDS, 0f, b.width * u, b.height.toFloat(), 0f, -half, hypot(nx - x, ny - y) + 0.6f, half, picture)
+            c.restore(); x = nx; y = ny
+        }
+    }
+    private fun curve(a: Float, m: Float, b: Float, u: Float) = (1f - u) * (1f - u) * a + 2f * u * (1f - u) * m + u * u * b
+
     private fun aim(c: Painter, wx: (Float) -> Float, wy: (Float) -> Float, k: Float, px: Float, py: Float) {
         val d = 90f + 380f * now[4]
         for (i in 1..11) {
@@ -219,8 +191,7 @@ class Angler(private val say: (Painter, String, Float, Float, Float, Int) -> Uni
         val cy = y - rise + sin(time * 2.6f) * 3f * k
         if (held == 0f) {
             val b = FishArt.bitmap(now[10].toInt()) ?: return
-            val size = (2.2f + 0.8f * min(1f, now[11] / 6000f)) * k
-            val w = FishArt.W * size; val h = FishArt.H * size
+            val w = (66f + 26f * min(1f, now[11] / 6000f)) * k; val h = w * b.height / b.width
             for (i in 0..7) {
                 val a = i * PI.toFloat() / 4 + time * 0.5f
                 line.color = 0x40FFF0B0; line.strokeWidth = 5f * k
@@ -228,7 +199,7 @@ class Angler(private val say: (Painter, String, Float, Float, Float, Int) -> Uni
             }
             c.save(); c.rotate(sin(time * 9f) * 7f * (1f - min(1f, jump / 2f)), x, cy)
             picture.alpha = 255
-            c.drawBitmap(b, 0f, 0f, FishArt.W.toFloat(), FishArt.H.toFloat(), x - w / 2, cy - h / 2, x + w / 2, cy + h / 2, picture)
+            c.drawBitmap(b, 0f, 0f, b.width.toFloat(), b.height.toFloat(), x - w / 2, cy - h / 2, x + w / 2, cy + h / 2, picture)
             c.restore()
         } else {
             val glow = if (held == 3f) 0xFFFFC83A.toInt() else 0xFFE8DCC0.toInt()
@@ -304,7 +275,7 @@ class Angler(private val say: (Painter, String, Float, Float, Float, Int) -> Uni
         const val SHADOWS = 7
         const val OFF = 0; const val READY = 1; const val FLY = 2; const val WAIT = 3; const val BITE = 4; const val FIGHT = 5; const val SHOW = 6
         val RARITY = intArrayOf(0xFFE8E8E8.toInt(), 0xFF7AE07A.toInt(), 0xFF5AB4FF.toInt(), 0xFFC07AFF.toInt(), 0xFFFFC83A.toInt())
-        private val RODS = intArrayOf(0xFF8A6238.toInt(), 0xFFB8A050.toInt(), 0xFF3A6AA8.toInt(), 0xFF8A2E3A.toInt(), 0xFF2EB0A8.toInt())
+        private const val BENDS = 7
         fun weight(grams: Int) = if (grams < 1000) "$grams g" else "%.2f kg".format(java.util.Locale.ROOT, grams / 1000f)
     }
 }

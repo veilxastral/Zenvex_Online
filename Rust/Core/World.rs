@@ -122,7 +122,7 @@ pub const STATIC_NAMES: &[&str] = &[
     "med_tent",
     "mystery_tree",
     "gas_station", // 73-75 (V7 piksel yer işaretleri)
-    "portal", // 76 (V8 kişisel üs dönüş kapısı)
+    "root_gate", // Kök Kapısı
     // 77+ V8 kullanıcı görselleri (art/v8/props): bölge simge yapıları, üs yapıları, kişisel üs eşyaları
     "burnt_tree", "burnt_stump", "desert_wreck", "swamp_shack", "harbor_containers", "hangar", "bunker", "watchtower",
     "helipad", "chest_iron", "bed", "stove", "fence_wood", "base_gate", "weapon_rack", "rain_barrel",
@@ -157,6 +157,14 @@ pub const STATIC_NAMES: &[&str] = &[
     "bridge_across", "bridge_along",
     // çitin yandan görünen parçası
     "fence_side",
+    // söğüt, göl kıyısı, mağara ağzı, yangın kulesi
+    "willow", "lake_pier", "lake_cabin", "lake_boat", "lake_plants", "cave_mouth", "fire_tower",
+    // yangın gecesinin kilitli kapısı
+    "night_door_shut", "night_door_cracked", "night_door_open",
+    // kampın yapıları, üçer aşama (Camp.rs)
+    "camp_kitchen_1", "camp_kitchen_2", "camp_kitchen_3", "camp_dock_1", "camp_dock_2", "camp_dock_3", "camp_workshop_1", "camp_workshop_2", "camp_workshop_3",
+    "camp_clinic_1", "camp_clinic_2", "camp_clinic_3", "camp_kennel_1", "camp_kennel_2", "camp_kennel_3", "camp_radio_1", "camp_radio_2", "camp_radio_3",
+    "camp_greenhouse_1", "camp_greenhouse_2", "camp_greenhouse_3", "camp_tree_house_1", "camp_tree_house_2", "camp_tree_house_3",
 ];
 pub fn sprite(name: &str) -> u16 {
     STATIC_NAMES.iter().position(|n| *n == name).unwrap_or(0) as u16
@@ -833,13 +841,36 @@ impl World {
             if area != crate::areas::FOREST {
                 continue;
             }
+            // kıyıda dalları suya sarkan söğütler ve nilüferli köşeler (şelalenin, iskelenin ve köprünün uzağında)
+            let (fx, fy) = self.falls();
+            let (mut willows, mut lilies): (Vec<(f32, f32)>, Vec<(f32, f32)>) = Default::default();
+            for _ in 0..1400 {
+                let (x, y) = (rng.range(x0, x1), rng.range(y0, y1));
+                let d = self.water(x, y);
+                let far = |l: &[(f32, f32)], r: f32| l.iter().all(|p| (p.0 - x).hyp(p.1 - y) > r * TILE);
+                if !far(&[(hx, hy)], 7.5) || !far(&[(fx, fy)], 9.0) || crate::region::bridge(x, y) < 3.0 * TILE || (x - l.isle.0 * TILE).hyp(y - l.isle.1 * TILE) < 4.5 * TILE {
+                    continue;
+                }
+                if (-58.0..-34.0).contains(&d) && willows.len() < 6 && far(&willows, 6.0) {
+                    willows.push((x, y));
+                } else if (4.0..26.0).contains(&d) && lilies.len() < 5 && far(&lilies, 5.0) {
+                    lilies.push((x, y));
+                }
+            }
+            for &(x, y) in &willows {
+                self.statics.retain(|s| (s.x - x).hyp(s.y - y) > if s.kind == Kind::Tree { 3.0 } else { 1.0 } * TILE);
+                self.push("willow", Kind::Tree, x, y, Shape::Circle(0.3 * TILE), TREE_HP, x);
+            }
+            for &(x, y) in &lilies {
+                self.push("lake_plants", Kind::Deco, x, y, Shape::None, 0.0, x);
+            }
             // batı kıyısında (kampa bakan yan) balıkçının yeri: kulübe, ateş, kütük
-            self.push("swamp_shack", Kind::Prop, hx - 2.2 * TILE, hy - 1.6 * TILE, Shape::Rect(1.0 * TILE, 0.6 * TILE), 0.0, 0.0);
+            self.push("lake_cabin", Kind::Building, hx - 3.0 * TILE, hy - 1.7 * TILE, Shape::Rect(1.7 * TILE, 0.8 * TILE), 0.0, 0.0);
             self.push("campfire", Kind::Fire, hx - 0.6 * TILE, hy + 1.7 * TILE, Shape::Circle(0.4 * TILE), 0.0, 0.0);
             self.push("log", Kind::Prop, hx - 2.3 * TILE, hy + 1.9 * TILE, Shape::Rect(0.6 * TILE, 0.2 * TILE), 0.0, 0.0);
-            self.push("d_bswamp_1", Kind::Prop, hx + 0.4 * TILE, hy - 2.6 * TILE, Shape::Rect(0.9 * TILE, 0.35 * TILE), 0.0, 0.0);
+            self.push("lake_pier", Kind::Deco, hx + 3.0 * TILE, hy + 0.7 * TILE, Shape::None, 0.0, 0.0);
+            self.push("lake_boat", Kind::Prop, hx + 3.9 * TILE, hy - 1.9 * TILE, Shape::None, 0.0, 0.0);
             // kuzey kıyısında büyük şelale; arkasında suyun geldiği sırtı örten çamlar
-            let (fx, fy) = self.falls();
             let (foot, deep) = (fy + 44.0, 3.4 * TILE);
             self.statics.retain(|s| (s.x - fx).abs() > 7.2 * TILE || s.y < foot - 8.4 * TILE || s.y > foot + 1.2 * TILE);
             for (k, dx) in [-5.6f32, -4.6, -3.6, 3.4, 4.4, 5.4].iter().enumerate() {

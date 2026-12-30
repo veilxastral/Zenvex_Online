@@ -50,10 +50,10 @@ class Atlas:
         page = self.m["sprites"][key][0]
         return next(g for g, ids in self.m["groups"].items() if page in ids)
 
-    def set(self, key, im, k, group="props", foot=None):
+    def set(self, key, im, k, group="props", foot=None, side=None):
         old = self.m["sprites"].get(key)
         ax, ay = (old[5] / old[3], old[6] / old[4]) if old else (0.5, 1.0)
-        self.fresh[key] = (im, ax, foot or ay, k, self.group(key) if old else group)
+        self.fresh[key] = (im, side or ax, foot or ay, k, self.group(key) if old else group)
 
     def drop(self, key):
         self.fresh[key] = None
@@ -64,7 +64,7 @@ class Atlas:
         pages = {}
         for g in sorted(touched):
             all_ = {}
-            for key in [k for k in s if s[k][0] in groups[g]]:
+            for key in [k for k in s if s[k][0] in groups.get(g, ())]:
                 v = s[key]
                 if key not in self.fresh:
                     if v[0] not in pages:
@@ -72,7 +72,10 @@ class Atlas:
                     all_[key] = (pages[v[0]].crop((v[1], v[2], v[1] + v[3], v[2] + v[4])), v[5] / v[3], v[6] / v[4], v[7] if len(v) > 7 else 1)
                 del s[key]
             all_.update({k: v[:4] for k, v in self.fresh.items() if v and v[4] == g})
-            self.lay(g, all_)
+            if all_:
+                self.lay(g, all_)
+            else:
+                groups.pop(g, None)
         used = sorted({v[0] for v in s.values()})
         # boşalan sayfaların numarası kalmasın
         place = {old: new for new, old in enumerate(used)}
@@ -248,8 +251,8 @@ def reach(free):
         seen = more
 
 
-def cut(p, back, glass, weeds=False):
-    """Düz zemini saydam yapar, kenara karışan zemin rengini ayırır; [glass]: zeminin göründüğü camlar yarı saydam olur."""
+def cut(p, back, glass, weeds=False, spill=False):
+    """Düz zemini saydam yapar, kenara karışan zemin rengini ayırır; [glass]: zeminin göründüğü camlar yarı saydam olur; [spill]: içeride kalan lekeler de silinir."""
     r, g, b = p[..., 0], p[..., 1], p[..., 2]
     stain = np.clip((np.minimum(r, b) - g if back == "magenta" else g - np.maximum(r, b)) / 255, 0, 0.95)
     ground = np.array(BACK[back][1], np.float32)
@@ -263,7 +266,10 @@ def cut(p, back, glass, weeds=False):
     clean = np.clip((p - stain[..., None] * ground) / (1 - stain[..., None]), 0, 255)
     alpha = np.where(out | (edge & (stain > 0.5)), 0.0, 1.0)
     pane = ~out & ~edge & (stain > (0.14 if glass else 0.45))
-    p = np.where((edge | pane)[..., None], clean, p)
+    stray = ~out & ~edge & (stain > 0.08) & (np.abs(r - b) < 0.45 * np.maximum(r, b)) if spill else np.zeros_like(out)
+    alpha[stray & (stain > 0.5)] = 0
+    pane &= ~(stray & (stain > 0.5)) | bool(glass)
+    p = np.where((edge | pane | stray)[..., None], clean, p)
     if glass:
         p[pane] = p[pane] * 0.55 + np.array([150, 176, 190]) * 0.45
     alpha[pane] = np.maximum(0.35, 1 - stain[pane] * 1.3)
@@ -380,28 +386,62 @@ SMALL = 96  # simge ve eşya çizimlerinin uzun kenarı
 DENSE = 1.12  # haritada bir dünya birimine düşen piksel
 
 
+WAYS = (0, 2, 4)  # dört görünüşlü sayfanın yönleri: ön, sağ, arka (üst görünüş oyuna girmez)
+
+
+def trunk(im):
+    """Gövdenin yere değdiği yer (0-1): mevsim değişince ağaç yerinden oynamaz"""
+    a = np.asarray(im)[..., 3] > 0
+    return float(np.flatnonzero(a[-max(2, len(a) // 14):].any(0)).mean() / a.shape[1])
+
+
 def sheet(src, name):
     s = next(x for part in table()["parts"] for x in part["sheets"] if x["name"] == name)
-    im = cut(native(Image.open(src)), s["back"], s.get("glass", False), s.get("weeds", False))
+    im = cut(native(Image.open(src)), s["back"], s.get("glass", False), s.get("weeds", False), s.get("spill", False))
+    if s["view"].startswith("turnaround"):
+        key, title, _, tall = s["cells"][0]
+        views = list(split(im, 2, 2))[:3]
+        atlas = Atlas()
+        most = max(v.height for v in views)
+        for way, one in zip(WAYS, views):
+            put = fit(one, tall * max(one.size) / most * DENSE)
+            atlas.set(f"{key}_{way}", put, tall * one.height / most / put.height, s.get("group", "props"), 0.99, trunk(one))
+        atlas.save()
+        print(f"{key}: {title}, üç yön yerine kondu")
+        return
     atlas = Atlas()
-    for (key, title, *rest), one in zip(s["cells"], split(im, s["rows"], s["columns"])):
+    ones = list(split(im, s["rows"], s["columns"]))
+    # "even": hücreler aynı ölçekte çizildi, boyları ilk ölçüsü yazılı olandan çıkar
+    even = next((c[3] / one.height for c, one in zip(s["cells"], ones) if len(c) > 3), None) if s.get("even") else None
+    for (key, title, *rest), one in zip(s["cells"], ones):
         if one is None:
             print(f"BOŞ: {title} ({key})")
             continue
+        if key in s.get("mirror", {}):
+            one = ones[[c[0] for c in s["cells"]].index(s["mirror"][key])].transpose(Image.FLIP_LEFT_RIGHT)
         if key in s.get("level", ()):
             one = level(one)
         if "trim" in s:
             one = trim(one, s["trim"])
+        if key in s.get("glow", {}):
+            # zemine karışan ışık halesi kendi rengine döner, yarı saydam kalır
+            a = np.asarray(one).copy()
+            pink = (a[..., 3] > 0) & (a[..., 0] > a[..., 1]) & (a[..., 2] > a[..., 1] * 0.72) & (a[..., :3].max(2) > 150)
+            a[pink] = (*s["glow"][key], 110)
+            one = Image.fromarray(a, "RGBA")
         kind, name = key.split("/", 1)
+        if kind == "new":
+            print(f"{key}: {title} yerini bekliyor")
+            continue
         if kind == "ui":
             for old in (ASSETS / "Interface").glob(f"{name}.*"):
                 old.unlink()
             fit(one, s.get("size", SMALL)).save(ASSETS / "Interface" / f"{name}.webp", lossless=True, quality=100, method=6)
-        elif kind in ("s", "i"):
+        else:
             old = atlas.m["sprites"].get(key)
-            tall = rest[1] if len(rest) > 1 else old[4] * (old[7] if len(old) > 7 else 1)
-            put = fit(one, max(8, tall * DENSE * max(one.size) / one.height) if kind == "s" else s.get("size", SMALL))
-            atlas.set(key, put, tall / put.height, foot=s.get("anchor"))
+            tall = even * one.height if even else rest[1] if len(rest) > 1 else old[4] * (old[7] if len(old) > 7 else 1) if old else 48 * one.height / max(one.size)
+            put = fit(one, max(8, tall * DENSE * max(one.size) / one.height) if kind != "i" else s.get("size", SMALL))
+            atlas.set(key, put, tall / put.height, s.get("group", "props"), s.get("anchor"), trunk(one) if s.get("trunk") else None)
         print(f"{key}: {title} yerine kondu")
     atlas.save()
 

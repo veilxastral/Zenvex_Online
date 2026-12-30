@@ -168,13 +168,16 @@ class Nature {
     /** Mevsim boyası gerekiyor mu (yazın görseller olduğu gibi çizilir) */
     val painted get() = sky[19] > 0f || snow > 0f
 
-    /** Sabit nesnenin mevsim boyası; [green] yeşilinin ne kadarı değişir, [cover] kar tutar mı */
-    fun plant(green: Float, cover: Float, phase: Float, blooms: Boolean): FloatArray {
+    /** Sabit nesnenin mevsim boyası; [green] yeşilinin ne kadarı değişir, [cover] kar tutar mı; [solid] çadır, kaya, araç gibi katı eşyada kar yalnız üste yığılır */
+    fun plant(green: Float, cover: Float, phase: Float, blooms: Boolean, solid: Boolean): FloatArray {
         val hue = phase * 0.6180339f + phase * phase * 0.137f
-        plant[0] = green * sky[19]; plant[1] = cover * snow; plant[2] = hue - floor(hue)
+        plant[0] = green * sky[19]; plant[1] = cover * snow + if (solid && cover * snow > 0f) 2f else 0f; plant[2] = hue - floor(hue)
         plant[3] = if (blooms && season == SPRING && plant[2] > 0.55f) 1f - sky[22] else 0f
         return plant
     }
+
+    /** Ağacın bugünkü mevsimi: mevsim dönerken ağaçlar birer birer değişir */
+    fun turn(phase: Float): Int { val hue = phase * 0.6180339f + phase * phase * 0.137f; return if (hue - floor(hue) < sky[22]) (season + 1) % 4 else season }
 
     /** Görünen yapraklı ağaç: yapraklar buradan kopar */
     fun tree(x: Float, y: Float, height: Float, hue: Float) {
@@ -619,8 +622,8 @@ object Ambience {
  * çalı topağı yuvarlanır. Hangi süsün ne yaptığı aşağıdaki tabloda; yeni çizim gelince yalnız tablodaki yerler değişir.
  */
 class Scenery(names: Array<String>) {
-    /** [area]: çizimin içindeki kutu (0-1: sol, üst, sağ, alt); [spot]: ışığın, dumanın ya da ateşin yeri ve boyu */
-    private class Life(val move: Int, val amount: Float = 0f, val area: FloatArray? = null, val spot: FloatArray? = null, val tone: Int = 0)
+    /** [area]: çizimin içindeki kutu (0-1: sol, üst, sağ, alt); [spot]: ışığın ya da ateşin yeri ve boyu; [vent]: tüten bacanın yeri */
+    private class Life(val move: Int, val amount: Float = 0f, val area: FloatArray? = null, val spot: FloatArray? = null, val tone: Int = 0, val vent: FloatArray? = null)
     private val life = Array(names.size) { TABLE[names[it]] }
     private val dot = Ink()
 
@@ -668,12 +671,8 @@ class Scenery(names: Array<String>) {
                 val a = time * 0.7f; lights += floatArrayOf(lx + cos(a) * i * 190f, ly + 150f + sin(a) * i * 95f, 90f + i * 48f, l.tone.toFloat(), 0.75f - i * 0.12f)
             }
             if (!Settings.current.particles) return@at
-            if (l.move == SMOKE || l.move == BURN) for (i in 0..4) {
-                val u = (time * 0.22f + i * 0.2f + phase) % 1f; val r = (2.5f + 6f * u) * scale
-                val bx = sx + (lx - x + sin(u * 5f + i) * 5f + u * 34f * nature.wind) * scale; val by = sy + (ly - y - 58f * u) * scale
-                dot.color = 0xFF9A948C.toInt(); dot.alpha = (92 * (1f - u) * min(1f, u * 6f)).toInt()
-                c.drawRect(bx - r, by - r, bx + r, by + r, dot)
-            }
+            if (l.move == SMOKE || l.move == BURN) smoke(c, sx + (lx - x) * scale, sy + (ly - y) * scale, scale, phase, time, nature.wind)
+            l.vent?.let { v -> smoke(c, sx + (sp.w * v[0] - sp.ax) * k * scale, sy + (sp.h * v[1] - sp.ay) * k * scale, scale, phase, time, nature.wind) }
             if (l.move == BURN || l.move == MOTES) for (i in 0..5) {
                 val u = (time * (if (l.move == BURN) 0.75f else 0.16f) + i * 0.171f + phase) % 1f; val r = 1.4f * scale
                 val wide = if (l.move == BURN) 22f else 240f
@@ -689,6 +688,16 @@ class Scenery(names: Array<String>) {
             }
         }
         return true
+    }
+
+    /** Bacadan ya da kordan yükselen, rüzgârla savrulup açılan duman */
+    private fun smoke(c: Painter, sx: Float, sy: Float, scale: Float, phase: Float, time: Float, wind: Float) {
+        for (i in 0..6) {
+            val u = (time * 0.17f + i / 7f + phase) % 1f; val r = (2.5f + 8f * u) * scale
+            val bx = sx + (sin(u * 5f + i) * 5f + u * u * 74f * (0.25f + wind)) * scale; val by = sy - 76f * u * scale
+            dot.color = if (i % 2 == 0) 0xFF9A948C.toInt() else 0xFF837E78.toInt(); dot.alpha = (84 * (1f - u) * min(1f, u * 6f)).toInt()
+            c.drawCircle(bx, by, r, dot)
+        }
     }
 
     /** Kumaş kutusu dilim dilim salınır, kalan çizim yerinde durur */
@@ -737,7 +746,19 @@ class Scenery(names: Array<String>) {
             put("d_city_1", Life(BLINK, spot = at(0.60f, 0.58f, 130f), tone = AMBER))
             put("hq_radio_mast", Life(BLINK, spot = at(0.50f, 0.01f, 170f), tone = RED))
             put("d_harbor_1", Life(BLINK, spot = at(0.50f, 0.04f, 190f), tone = RED))
-            put("l_harbor_1", Life(BEAM, spot = at(0.50f, 0.13f, 300f), tone = LAMP))
+            put("l_harbor_1", Life(BEAM, spot = at(0.38f, 0.13f, 300f), tone = LAMP))
+            put("lake_cabin", Life(STILL, spot = at(0.81f, 0.52f, 260f), tone = LAMP, vent = at(0.86f, 0.12f)))
+            put("lake_pier", Life(STILL, spot = at(0.23f, 0.22f, 230f), tone = LAMP))
+            put("cave_mouth", Life(STILL, spot = at(0.58f, 0.46f, 210f), tone = LAMP))
+            put("fire_tower", Life(BLINK, spot = at(0.66f, 0.014f, 170f), tone = RED))
+            put("camp_kitchen_3", Life(STILL, spot = at(0.50f, 0.62f, 320f), tone = FLAME, vent = at(0.50f, 0.02f)))
+            put("camp_dock_3", Life(STILL, spot = at(0.62f, 0.55f, 230f), tone = LAMP, vent = at(0.68f, 0.03f)))
+            put("camp_workshop_3", Life(STILL, spot = at(0.47f, 0.56f, 320f), tone = FLAME, vent = at(0.42f, 0.07f)))
+            put("camp_clinic_3", Life(STILL, spot = at(0.44f, 0.60f, 240f), tone = LAMP))
+            put("camp_kennel_3", Life(STILL, spot = at(0.26f, 0.56f, 150f), tone = LAMP))
+            put("camp_radio_3", Life(BLINK, spot = at(0.61f, 0.09f, 180f), tone = RED))
+            put("camp_greenhouse_3", Life(STILL, spot = at(0.55f, 0.55f, 340f), tone = LAMP))
+            put("camp_tree_house_3", Life(STILL, spot = at(0.50f, 0.40f, 280f), tone = LAMP, vent = at(0.65f, 0.05f)))
             put("d_bswamp_0", Life(MOTES, spot = at(0.50f, 0.35f, 170f), tone = TEAL))
             put("l_forest_2", Life(MOTES, spot = at(0.50f, 0.45f, 460f), tone = TEAL))
             put("d_burnt_0", Life(SMOKE, spot = at(0.45f, 0.35f, 130f), tone = FLAME))

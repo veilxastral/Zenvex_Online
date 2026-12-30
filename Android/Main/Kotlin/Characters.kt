@@ -293,14 +293,14 @@ data class AvatarDef(val key: String, val name: String, val crop: Float, val pic
 
 val AVATARS = listOf(
     AvatarDef("l/kaan/0_0", "Savaşçı", 0.42f, false),
-    AvatarDef("npc/merchant", "Tüccar", 0.4f, fx = 51f, fy = 29f), AvatarDef("npc/quest", "Görevci", 0.4f, fx = 24f, fy = 21f),
-    AvatarDef("npc/doctor", "Doktor", 0.4f, fx = 37f, fy = 16f),
-    AvatarDef("npc/mechanic", "Tamirci", 0.4f, fx = 29f, fy = 18f), AvatarDef("npc/trainer", "Eğitmen", 0.4f, fx = 37f, fy = 16f),
-    AvatarDef("npc/soldier", "Muhafız", 0.4f, false),
+    AvatarDef("npc/merchant_0", "Tüccar", 0.4f, fx = 46f, fy = 17f), AvatarDef("npc/quest_0", "Görevci", 0.4f, fx = 25f, fy = 20f),
+    AvatarDef("npc/doctor_0", "Doktor", 0.4f, fx = 25f, fy = 18f),
+    AvatarDef("npc/mechanic_0", "Tamirci", 0.4f, fx = 35f, fy = 17f), AvatarDef("npc/trainer_0", "Eğitmen", 0.4f, fx = 22f, fy = 19f),
+    AvatarDef("npc/guard_0", "Muhafız", 0.4f, false),
     AvatarDef("p/dog0/idle_0_0", "Yavru Köpek", 1f, false), AvatarDef("p/dog5/idle_0_0", "Kurt Köpeği", 1f, false), AvatarDef("p/dog10/idle_0_0", "Alfa", 1f, false),
     AvatarDef("z/walker/idle_0_0", "Aylak", 0.5f, false), AvatarDef("z/runner/idle_0_0", "Koşucu", 0.5f, false), AvatarDef("z/toxic/idle_0_0", "Zehirli", 0.5f, false),
     AvatarDef("z/dark/idle_0_0", "Karanlık", 0.5f, false), AvatarDef("z/dog/idle_0_0", "Kuduz", 1f, false), AvatarDef("z/titan/idle_0_0", "Titan", 0.45f, false),
-    AvatarDef("npc/wizard", "Büyücü Aldric", 0.4f, fx = 30f, fy = 20f),
+    AvatarDef("npc/wizard_0", "Büyücü Aldric", 0.4f, fx = 34f, fy = 20f),
 )
 
 // =========================================================================== cihazdan fotoğraf
@@ -409,6 +409,18 @@ fun frameUnlocked(id: String, p: JSONObject): Boolean {
     return (0 until a.length()).any { a.optString(it) == id }
 }
 
+/** Yüz merkezli kırpım: yüz biraz yukarıda, baş ve omuzlar görünür (bütün kişiler aynı oranda) */
+@Composable
+fun FaceImage(key: String, fx: Float, fy: Float, side: Float, modifier: Modifier) {
+    val ctx = LocalContext.current
+    val img = remember(key) { SpriteCache.get(ctx, key) } ?: return
+    Canvas(modifier) {
+        val w = side.coerceAtMost(img.width.toFloat()); val h = (w * size.height / size.width).coerceAtMost(img.height.toFloat())
+        drawImage(img, IntOffset((fx - w / 2).coerceIn(0f, img.width - w).toInt(), (fy - h * 0.42f).coerceIn(0f, img.height - h).toInt()), IntSize(w.toInt(), h.toInt()),
+            IntOffset.Zero, IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.None)
+    }
+}
+
 /**
  * Profil fotoğrafı + efektli çerçeve (çizim tamamen kodla, bkz. drawFrame). NPC resimleri yüz merkezli kırpılır.
  */
@@ -441,14 +453,7 @@ fun ProfileAvatar(avatar: Int, frame: String, size: Dp, modifier: Modifier = Mod
                 drawImage(port, IntOffset.Zero, IntSize(port.width, port.height), IntOffset.Zero,
                     IntSize(this.size.width.toInt(), this.size.height.toInt()), filterQuality = FilterQuality.Medium)
             }
-            else if (img != null && def.fx >= 0f) Canvas(Modifier.fillMaxSize()) {
-                // yüz merkezli kare: yüz biraz yukarıda, baş ve omuzlar görünür (tüm NPC'ler aynı oranda)
-                val side = def.side.coerceAtMost(minOf(img.width, img.height).toFloat())
-                val sx = (def.fx - side / 2).coerceIn(0f, img.width - side).toInt()
-                val sy = (def.fy - side * 0.42f).coerceIn(0f, img.height - side).toInt()
-                drawImage(img, IntOffset(sx, sy), IntSize(side.toInt(), side.toInt()), IntOffset.Zero,
-                    IntSize(this.size.width.toInt(), this.size.height.toInt()), filterQuality = FilterQuality.None)
-            }
+            else if (img != null && def.fx >= 0f) FaceImage(def.key, def.fx, def.fy, def.side, Modifier.fillMaxSize())
             else if (img != null) Canvas(Modifier.fillMaxSize()) {
                 val srcH = (img.height * def.crop).toInt().coerceAtLeast(1)
                 val k = minOf(this.size.width / img.width, this.size.height / srcH) * (if (def.crop < 1f) 1.35f else 0.95f)

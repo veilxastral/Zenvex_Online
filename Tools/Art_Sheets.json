@@ -2810,7 +2810,8 @@
       [
        "s/oak0",
        "Yaz",
-       "a wide old oak tree with a thick trunk in summer, dense deep green leaves"
+       "a wide old oak tree with a thick trunk in summer, dense deep green leaves",
+       326
       ],
       [
        "s/oak0_autumn",
@@ -2822,7 +2823,11 @@
        "Kış",
        "a wide old oak tree with a thick trunk in winter, bare branches with snow"
       ]
-     ]
+     ],
+     "even": true,
+     "trunk": true,
+     "group": "trees",
+     "anchor": 0.985
     },
     {
      "name": "Tree_Oak_Leaning",
@@ -2840,7 +2845,8 @@
       [
        "s/oak1",
        "Yaz",
-       "a leaning gnarled oak tree in summer, dense deep green leaves"
+       "a leaning gnarled oak tree in summer, dense deep green leaves",
+       378
       ],
       [
        "s/oak1_autumn",
@@ -2852,7 +2858,11 @@
        "Kış",
        "a leaning gnarled oak tree in winter, bare branches with snow"
       ]
-     ]
+     ],
+     "even": true,
+     "trunk": true,
+     "group": "trees",
+     "anchor": 0.985
     },
     {
      "name": "Tree_Oak_Young",
@@ -2870,7 +2880,8 @@
       [
        "s/oak2",
        "Yaz",
-       "a slim young oak tree in summer, dense deep green leaves"
+       "a slim young oak tree in summer, dense deep green leaves",
+       373
       ],
       [
        "s/oak2_autumn",
@@ -2882,7 +2893,11 @@
        "Kış",
        "a slim young oak tree in winter, bare branches with snow"
       ]
-     ]
+     ],
+     "even": true,
+     "trunk": true,
+     "group": "trees",
+     "anchor": 0.985
     },
     {
      "name": "Tree_Pine",
@@ -2900,7 +2915,8 @@
       [
        "s/pine2",
        "Yaz",
-       "a dense pine tree, green in every season with snow only in winter in summer, dense deep green leaves"
+       "a dense pine tree, green in every season with snow only in winter in summer, dense deep green leaves",
+       409
       ],
       [
        "s/pine2_autumn",
@@ -2912,7 +2928,11 @@
        "Kış",
        "a dense pine tree, green in every season with snow only in winter in winter, bare branches with snow"
       ]
-     ]
+     ],
+     "even": true,
+     "trunk": true,
+     "group": "trees",
+     "anchor": 0.985
     },
     {
      "name": "Tree_Pine_Old",
@@ -2930,7 +2950,8 @@
       [
        "s/pine1",
        "Yaz",
-       "a tall thin half-dead pine tree, green in every season with snow only in winter in summer, dense deep green leaves"
+       "a tall thin half-dead pine tree, green in every season with snow only in winter in summer, dense deep green leaves",
+       406
       ],
       [
        "s/pine1_autumn",
@@ -2942,7 +2963,11 @@
        "Kış",
        "a tall thin half-dead pine tree, green in every season with snow only in winter in winter, bare branches with snow"
       ]
-     ]
+     ],
+     "even": true,
+     "trunk": true,
+     "group": "trees",
+     "anchor": 0.985
     },
     {
      "name": "Tree_Birch",
@@ -2960,7 +2985,8 @@
       [
        "s/birch1",
        "Yaz",
-       "a birch tree with two white trunks in summer, dense deep green leaves"
+       "a birch tree with two white trunks in summer, dense deep green leaves",
+       297
       ],
       [
        "s/birch1_autumn",
@@ -2972,7 +2998,11 @@
        "Kış",
        "a birch tree with two white trunks in winter, bare branches with snow"
       ]
-     ]
+     ],
+     "even": true,
+     "trunk": true,
+     "group": "trees",
+     "anchor": 0.985
     },
     {
      "name": "Tree_Willow",
@@ -2983,26 +3013,31 @@
      "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground, the same tree four times with exactly the same trunk and branches, only the leaves change",
      "cells": [
       [
-       "new/Willow_0",
+       "s/willow_spring",
        "İlkbahar",
        "a weeping willow with long hanging branches in spring, pale green"
       ],
       [
-       "new/Willow_1",
+       "s/willow",
        "Yaz",
-       "a weeping willow with long hanging branches in summer, deep green"
+       "a weeping willow with long hanging branches in summer, deep green",
+       400
       ],
       [
-       "new/Willow_2",
+       "s/willow_autumn",
        "Sonbahar",
        "a weeping willow with long hanging branches in autumn, yellow"
       ],
       [
-       "new/Willow_3",
+       "s/willow_winter",
        "Kış",
        "a weeping willow with long hanging branches in winter, bare with snow"
       ]
-     ]
+     ],
+     "even": true,
+     "trunk": true,
+     "group": "trees",
+     "anchor": 0.985
     }
    ]
   },
@@ -3019,26 +3054,31 @@
      "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
      "cells": [
       [
-       "new/Lake_Pier",
+       "s/lake_pier",
        "İskele",
        "an old wooden fishing pier with rope-wrapped posts, a hanging lantern and a bucket of fish"
       ],
       [
-       "new/Lake_Cabin",
+       "s/lake_cabin",
        "Balıkçı kulübesi",
-       "a tiny fisherman cabin on stilts with a smoking chimney, nets and dried fish hanging outside, warm light in the window"
+       "a tiny fisherman cabin on stilts with a smoking chimney, nets and dried fish hanging outside, warm light in the window",
+       330
       ],
       [
-       "new/Lake_Boat",
+       "s/lake_boat",
        "Kayık",
        "a small worn wooden rowing boat with two oars"
       ],
       [
-       "new/Lake_Plants",
+       "s/lake_plants",
        "Kıyı bitkileri",
        "reeds, lily pads with a white flower and wet mossy stones"
       ]
-     ]
+     ],
+     "even": true,
+     "spill": true,
+     "group": "lake",
+     "anchor": 0.86
     },
     {
      "name": "Rods",
@@ -3049,31 +3089,33 @@
      "view": "fishing rod lying perfectly horizontal, handle on the left, pure side view",
      "cells": [
       [
-       "new/Rod_1",
+       "i/rod_1",
        "Dal Olta",
        "a simple tree branch with a string"
       ],
       [
-       "new/Rod_2",
+       "i/rod_2",
        "Kamış Olta",
        "a reed rod with a cloth grip"
       ],
       [
-       "new/Rod_3",
+       "i/rod_3",
        "Fiber Olta",
        "a black fiber rod with a reel"
       ],
       [
-       "new/Rod_4",
+       "i/rod_4",
        "Usta Oltası",
        "a polished wooden rod with brass rings"
       ],
       [
-       "new/Rod_5",
+       "i/rod_5",
        "Kök Olta",
        "a rod grown from glowing teal roots"
       ]
-     ]
+     ],
+     "size": 230,
+     "group": "fishing"
     },
     {
      "name": "Baits",
@@ -3084,46 +3126,56 @@
      "view": "game inventory icon, single object, slight three-quarter angle",
      "cells": [
       [
-       "new/Bait_1",
+       "i/bait_1",
        "Ekmek",
        "a piece of bread"
       ],
       [
-       "new/Bait_2",
+       "i/bait_2",
        "Solucan",
        "a wriggling earthworm"
       ],
       [
-       "new/Bait_3",
+       "i/bait_3",
        "Mısır",
        "a yellow corn kernel"
       ],
       [
-       "new/Bait_4",
+       "i/bait_4",
        "Çekirge",
        "a green grasshopper"
       ],
       [
-       "new/Bait_5",
+       "i/bait_5",
        "Et",
        "a chunk of raw meat"
       ],
       [
-       "new/Bait_6",
+       "i/bait_6",
        "Kaşık",
        "a shiny metal spoon lure"
       ],
       [
-       "new/Bait_7",
+       "i/bait_7",
        "Ateşböceği",
        "a glowing firefly"
       ],
       [
-       "new/Bait_8",
+       "i/bait_8",
        "Kök Tozu",
        "a pinch of glowing teal dust"
       ]
-     ]
+     ],
+     "size": 96,
+     "group": "fishing",
+     "spill": true,
+     "glow": {
+      "i/bait_7": [
+       176,
+       255,
+       96
+      ]
+     }
     },
     {
      "name": "Fish_Mirror_Lake",
@@ -3134,36 +3186,38 @@
      "view": "fish icon, full side view facing right",
      "cells": [
       [
-       "new/Fish_Mirror_Lake_1",
+       "i/fish_0",
        "Balık 1",
        "a common silver carp with grey-blue scales"
       ],
       [
-       "new/Fish_Mirror_Lake_2",
+       "i/fish_1",
        "Balık 2",
        "a slim olive rudd with bright red fins"
       ],
       [
-       "new/Fish_Mirror_Lake_3",
+       "i/fish_2",
        "Balık 3",
        "a dark broad-headed night catfish with long whiskers"
       ],
       [
-       "new/Fish_Mirror_Lake_4",
+       "i/fish_3",
        "Balık 4",
        "a golden trout with brown spots"
       ],
       [
-       "new/Fish_Mirror_Lake_5",
+       "i/fish_4",
        "Balık 5",
        "a long icy pale-blue pike with frost on its back"
       ],
       [
-       "new/Fish_Mirror_Lake_6",
+       "i/fish_5",
        "Balık 6",
        "a glowing pale lavender moon carp with a crescent mark"
       ]
-     ]
+     ],
+     "size": 144,
+     "group": "fishing"
     },
     {
      "name": "Fish_Park_Pond",
@@ -3174,36 +3228,38 @@
      "view": "fish icon, full side view facing right",
      "cells": [
       [
-       "new/Fish_Park_Pond_1",
+       "i/fish_6",
        "Balık 1",
        "a flat grey concrete-textured goby"
       ],
       [
-       "new/Fish_Park_Pond_2",
+       "i/fish_7",
        "Balık 2",
        "a white ornamental koi with orange patches"
       ],
       [
-       "new/Fish_Park_Pond_3",
+       "i/fish_8",
        "Balık 3",
        "a grey-blue canal mullet"
       ],
       [
-       "new/Fish_Park_Pond_4",
+       "i/fish_9",
        "Balık 4",
        "a tiny neon blue tetra with a hot pink stripe"
       ],
       [
-       "new/Fish_Park_Pond_5",
+       "i/fish_10",
        "Balık 5",
        "a sleek dark blue garfish with a harpoon snout"
       ],
       [
-       "new/Fish_Park_Pond_6",
+       "i/fish_11",
        "Balık 6",
        "a black subway eel with yellow hazard stripes"
       ]
-     ]
+     ],
+     "size": 144,
+     "group": "fishing"
     },
     {
      "name": "Fish_Ash_Lake",
@@ -3214,36 +3270,38 @@
      "view": "fish icon, full side view facing right",
      "cells": [
       [
-       "new/Fish_Ash_Lake_1",
+       "i/fish_12",
        "Balık 1",
        "an ash-grey bass"
       ],
       [
-       "new/Fish_Ash_Lake_2",
+       "i/fish_13",
        "Balık 2",
        "a coal-black stubby fish"
       ],
       [
-       "new/Fish_Ash_Lake_3",
+       "i/fish_14",
        "Balık 3",
        "a dark fish with a glowing orange ember belly"
       ],
       [
-       "new/Fish_Ash_Lake_4",
+       "i/fish_15",
        "Balık 4",
        "a smoky grey stingray"
       ],
       [
-       "new/Fish_Ash_Lake_5",
+       "i/fish_16",
        "Balık 5",
        "a dark red moray eel with glowing lava cracks"
       ],
       [
-       "new/Fish_Ash_Lake_6",
+       "i/fish_17",
        "Balık 6",
        "a flaming red-orange phoenix trout with feather-like fins"
       ]
-     ]
+     ],
+     "size": 144,
+     "group": "fishing"
     },
     {
      "name": "Fish_Oasis",
@@ -3254,36 +3312,38 @@
      "view": "fish icon, full side view facing right",
      "cells": [
       [
-       "new/Fish_Oasis_1",
+       "i/fish_18",
        "Balık 1",
        "a flat sandy sole"
       ],
       [
-       "new/Fish_Oasis_2",
+       "i/fish_19",
        "Balık 2",
        "a pale tilapia with golden fins"
       ],
       [
-       "new/Fish_Oasis_3",
+       "i/fish_20",
        "Balık 3",
        "a shiny copper-scaled fish"
       ],
       [
-       "new/Fish_Oasis_4",
+       "i/fish_21",
        "Balık 4",
        "a spiny brown scorpionfish"
       ],
       [
-       "new/Fish_Oasis_5",
+       "i/fish_22",
        "Balık 5",
        "a pink shimmering sea bream"
       ],
       [
-       "new/Fish_Oasis_6",
+       "i/fish_23",
        "Balık 6",
        "a large radiant golden sun fish with a crown-like dorsal fin"
       ]
-     ]
+     ],
+     "size": 144,
+     "group": "fishing"
     },
     {
      "name": "Fish_Black_Water",
@@ -3294,36 +3354,38 @@
      "view": "fish icon, full side view facing right",
      "cells": [
       [
-       "new/Fish_Black_Water_1",
+       "i/fish_24",
        "Balık 1",
        "a small brown mudskipper with big eyes on top"
       ],
       [
-       "new/Fish_Black_Water_2",
+       "i/fish_25",
        "Balık 2",
        "a mossy green carp"
       ],
       [
-       "new/Fish_Black_Water_3",
+       "i/fish_26",
        "Balık 3",
        "a green frog-faced fish"
       ],
       [
-       "new/Fish_Black_Water_4",
+       "i/fish_27",
        "Balık 4",
        "a pale grey blade-shaped ribbon fish"
       ],
       [
-       "new/Fish_Black_Water_5",
+       "i/fish_28",
        "Balık 5",
        "a purple spiny fish with toxic green spikes"
       ],
       [
-       "new/Fish_Black_Water_6",
+       "i/fish_29",
        "Balık 6",
        "a huge dark green swamp dragon fish with red eyes"
       ]
-     ]
+     ],
+     "size": 144,
+     "group": "fishing"
     },
     {
      "name": "Fish_Ice_Cove",
@@ -3334,36 +3396,38 @@
      "view": "fish icon, full side view facing right",
      "cells": [
       [
-       "new/Fish_Ice_Cove_1",
+       "i/fish_30",
        "Balık 1",
        "a tiny frosted silver anchovy"
       ],
       [
-       "new/Fish_Ice_Cove_2",
+       "i/fish_31",
        "Balık 2",
        "a grey-green polar cod with a chin barbel"
       ],
       [
-       "new/Fish_Ice_Cove_3",
+       "i/fish_32",
        "Balık 3",
        "a white snow flounder"
       ],
       [
-       "new/Fish_Ice_Cove_4",
+       "i/fish_33",
        "Balık 4",
        "a dark violet anglerfish with a glowing yellow lantern"
       ],
       [
-       "new/Fish_Ice_Cove_5",
+       "i/fish_34",
        "Balık 5",
        "a powerful deep-blue tuna with snow markings"
       ],
       [
-       "new/Fish_Ice_Cove_6",
+       "i/fish_35",
        "Balık 6",
        "an armored teal sturgeon glowing with violet aurora light"
       ]
-     ]
+     ],
+     "size": 144,
+     "group": "fishing"
     },
     {
      "name": "Fish_Crater_Lake",
@@ -3374,36 +3438,38 @@
      "view": "fish icon, full side view facing right",
      "cells": [
       [
-       "new/Fish_Crater_Lake_1",
+       "i/fish_36",
        "Balık 1",
        "an army-green fish with a helmet-shaped head"
       ],
       [
-       "new/Fish_Crater_Lake_2",
+       "i/fish_37",
        "Balık 2",
        "a slim brass-colored garfish like a bullet casing"
       ],
       [
-       "new/Fish_Crater_Lake_3",
+       "i/fish_38",
        "Balık 3",
        "a muddy brown trench catfish"
       ],
       [
-       "new/Fish_Crater_Lake_4",
+       "i/fish_39",
        "Balık 4",
        "a steel-grey torpedo-shaped bass with red tail"
       ],
       [
-       "new/Fish_Crater_Lake_5",
+       "i/fish_40",
        "Balık 5",
        "a dark blue catfish crackling with yellow lightning"
       ],
       [
-       "new/Fish_Crater_Lake_6",
+       "i/fish_41",
        "Balık 6",
        "a camouflaged green pike with a red eye like a laser sight"
       ]
-     ]
+     ],
+     "size": 144,
+     "group": "fishing"
     },
     {
      "name": "Fish_Camp_Pond",
@@ -3414,36 +3480,38 @@
      "view": "fish icon, full side view facing right",
      "cells": [
       [
-       "new/Fish_Camp_Pond_1",
+       "i/fish_42",
        "Balık 1",
        "a tan garden carp"
       ],
       [
-       "new/Fish_Camp_Pond_2",
+       "i/fish_43",
        "Balık 2",
        "a round orange goldfish"
       ],
       [
-       "new/Fish_Camp_Pond_3",
+       "i/fish_44",
        "Balık 3",
        "a green perch with pink lily-colored fins"
       ],
       [
-       "new/Fish_Camp_Pond_4",
+       "i/fish_45",
        "Balık 4",
        "a blue cichlid with a small glowing yellow forehead light"
       ],
       [
-       "new/Fish_Camp_Pond_5",
+       "i/fish_46",
        "Balık 5",
        "an autumn-leaf orange and green trout"
       ],
       [
-       "new/Fish_Camp_Pond_6",
+       "i/fish_47",
        "Balık 6",
        "a mysterious teal fish with glowing cyan root patterns and magenta fins"
       ]
-     ]
+     ],
+     "size": 144,
+     "group": "fishing"
     }
    ]
   },
@@ -3460,21 +3528,26 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
      "cells": [
       [
-       "new/Camp_Kitchen_1",
+       "s/camp_kitchen_1",
        "1. aşama",
        "a camp kitchen with a big pot, only a wooden scaffold and foundation"
       ],
       [
-       "new/Camp_Kitchen_2",
+       "s/camp_kitchen_2",
        "2. aşama",
        "a camp kitchen with a big pot, half built"
       ],
       [
-       "new/Camp_Kitchen_3",
+       "s/camp_kitchen_3",
        "3. aşama",
-       "a camp kitchen with a big pot, finished with warm light inside"
+       "a camp kitchen with a big pot, finished with warm light inside",
+       250
       ]
-     ]
+     ],
+     "even": true,
+     "spill": true,
+     "group": "camp",
+     "anchor": 0.86
     },
     {
      "name": "Camp_Dock",
@@ -3485,21 +3558,26 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
      "cells": [
       [
-       "new/Camp_Dock_1",
+       "s/camp_dock_1",
        "1. aşama",
        "a small river dock, only a wooden scaffold and foundation"
       ],
       [
-       "new/Camp_Dock_2",
+       "s/camp_dock_2",
        "2. aşama",
        "a small river dock, half built"
       ],
       [
-       "new/Camp_Dock_3",
+       "s/camp_dock_3",
        "3. aşama",
-       "a small river dock, finished with warm light inside"
+       "a small river dock, finished with warm light inside",
+       270
       ]
-     ]
+     ],
+     "even": true,
+     "spill": true,
+     "group": "camp",
+     "anchor": 0.86
     },
     {
      "name": "Camp_Workshop",
@@ -3510,21 +3588,26 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
      "cells": [
       [
-       "new/Camp_Workshop_1",
+       "s/camp_workshop_1",
        "1. aşama",
        "a workshop with a forge, only a wooden scaffold and foundation"
       ],
       [
-       "new/Camp_Workshop_2",
+       "s/camp_workshop_2",
        "2. aşama",
        "a workshop with a forge, half built"
       ],
       [
-       "new/Camp_Workshop_3",
+       "s/camp_workshop_3",
        "3. aşama",
-       "a workshop with a forge, finished with warm light inside"
+       "a workshop with a forge, finished with warm light inside",
+       280
       ]
-     ]
+     ],
+     "even": true,
+     "spill": true,
+     "group": "camp",
+     "anchor": 0.86
     },
     {
      "name": "Camp_Clinic",
@@ -3535,21 +3618,26 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
      "cells": [
       [
-       "new/Camp_Clinic_1",
+       "s/camp_clinic_1",
        "1. aşama",
        "a field clinic tent with a white cross, only a wooden scaffold and foundation"
       ],
       [
-       "new/Camp_Clinic_2",
+       "s/camp_clinic_2",
        "2. aşama",
        "a field clinic tent with a white cross, half built"
       ],
       [
-       "new/Camp_Clinic_3",
+       "s/camp_clinic_3",
        "3. aşama",
-       "a field clinic tent with a white cross, finished with warm light inside"
+       "a field clinic tent with a white cross, finished with warm light inside",
+       215
       ]
-     ]
+     ],
+     "even": true,
+     "spill": true,
+     "group": "camp",
+     "anchor": 0.86
     },
     {
      "name": "Camp_Kennel",
@@ -3560,21 +3648,26 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
      "cells": [
       [
-       "new/Camp_Kennel_1",
+       "s/camp_kennel_1",
        "1. aşama",
        "a large dog kennel, only a wooden scaffold and foundation"
       ],
       [
-       "new/Camp_Kennel_2",
+       "s/camp_kennel_2",
        "2. aşama",
        "a large dog kennel, half built"
       ],
       [
-       "new/Camp_Kennel_3",
+       "s/camp_kennel_3",
        "3. aşama",
-       "a large dog kennel, finished with warm light inside"
+       "a large dog kennel, finished with warm light inside",
+       150
       ]
-     ]
+     ],
+     "even": true,
+     "spill": true,
+     "group": "camp",
+     "anchor": 0.86
     },
     {
      "name": "Camp_Radio",
@@ -3585,21 +3678,26 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
      "cells": [
       [
-       "new/Camp_Radio_1",
+       "s/camp_radio_1",
        "1. aşama",
        "a radio tower, only a wooden scaffold and foundation"
       ],
       [
-       "new/Camp_Radio_2",
+       "s/camp_radio_2",
        "2. aşama",
        "a radio tower, half built"
       ],
       [
-       "new/Camp_Radio_3",
+       "s/camp_radio_3",
        "3. aşama",
-       "a radio tower, finished with warm light inside"
+       "a radio tower, finished with warm light inside",
+       600
       ]
-     ]
+     ],
+     "even": true,
+     "spill": true,
+     "group": "camp",
+     "anchor": 0.94
     },
     {
      "name": "Camp_Greenhouse",
@@ -3610,21 +3708,27 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
      "cells": [
       [
-       "new/Camp_Greenhouse_1",
+       "s/camp_greenhouse_1",
        "1. aşama",
        "a small glass greenhouse, only a wooden scaffold and foundation"
       ],
       [
-       "new/Camp_Greenhouse_2",
+       "s/camp_greenhouse_2",
        "2. aşama",
        "a small glass greenhouse, half built"
       ],
       [
-       "new/Camp_Greenhouse_3",
+       "s/camp_greenhouse_3",
        "3. aşama",
-       "a small glass greenhouse, finished with warm light inside"
+       "a small glass greenhouse, finished with warm light inside",
+       240
       ]
-     ]
+     ],
+     "even": true,
+     "spill": true,
+     "group": "camp",
+     "anchor": 0.86,
+     "glass": true
     },
     {
      "name": "Camp_Tree_House",
@@ -3635,21 +3739,26 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, the same building three times at the same size",
      "cells": [
       [
-       "new/Camp_Tree_House_1",
+       "s/camp_tree_house_1",
        "1. aşama",
        "a tree house on a thick tree, only a wooden scaffold and foundation"
       ],
       [
-       "new/Camp_Tree_House_2",
+       "s/camp_tree_house_2",
        "2. aşama",
        "a tree house on a thick tree, half built"
       ],
       [
-       "new/Camp_Tree_House_3",
+       "s/camp_tree_house_3",
        "3. aşama",
-       "a tree house on a thick tree, finished with warm light inside"
+       "a tree house on a thick tree, finished with warm light inside",
+       390
       ]
-     ]
+     ],
+     "even": true,
+     "spill": true,
+     "group": "camp",
+     "anchor": 0.93
     }
    ]
   },
@@ -3666,11 +3775,14 @@
      "view": "full body, seen from above at a three-quarter angle",
      "cells": [
       [
-       "new/Boss_Whisperer",
+       "b/whisperer",
        "Fısıldayan",
-       "a tall thin forest creature made of twisted roots and a deer skull, glowing amber eyes, moss and mushrooms on its shoulders"
+       "a tall thin forest creature made of twisted roots and a deer skull, glowing amber eyes, moss and mushrooms on its shoulders",
+       235
       ]
-     ]
+     ],
+     "group": "bosses",
+     "anchor": 0.95
     },
     {
      "name": "Boss_Siren",
@@ -3681,11 +3793,14 @@
      "view": "full body, seen from above at a three-quarter angle",
      "cells": [
       [
-       "new/Boss_Siren",
+       "b/siren",
        "Sirenci",
-       "a bloated female city zombie fused with broken loudspeakers and cables, screaming, red emergency light on her chest"
+       "a bloated female city zombie fused with broken loudspeakers and cables, screaming, red emergency light on her chest",
+       215
       ]
-     ]
+     ],
+     "group": "bosses",
+     "anchor": 0.95
     },
     {
      "name": "Boss_Ember_Mother",
@@ -3696,11 +3811,14 @@
      "view": "full body, seen from above at a three-quarter angle",
      "cells": [
       [
-       "new/Boss_Ember_Mother",
+       "b/ember",
        "Kor Ana",
-       "a burnt giant woman of cracked charcoal skin with glowing lava veins, burning hair, ash falling from her"
+       "a burnt giant woman of cracked charcoal skin with glowing lava veins, burning hair, ash falling from her",
+       225
       ]
-     ]
+     ],
+     "group": "bosses",
+     "anchor": 0.95
     },
     {
      "name": "Boss_Sand_Scorpion",
@@ -3711,11 +3829,14 @@
      "view": "full body, seen from above at a three-quarter angle",
      "cells": [
       [
-       "new/Boss_Sand_Scorpion",
+       "b/scorpion",
        "Kum Akrebi",
-       "a truck-sized armored scorpion with rusted car parts grown into its shell, sand pouring off"
+       "a truck-sized armored scorpion with rusted car parts grown into its shell, sand pouring off",
+       330
       ]
-     ]
+     ],
+     "group": "bosses",
+     "anchor": 0.95
     },
     {
      "name": "Boss_Bog_Giant",
@@ -3726,11 +3847,14 @@
      "view": "full body, seen from above at a three-quarter angle",
      "cells": [
       [
-       "new/Boss_Bog_Giant",
+       "b/giant",
        "Bataklık Devi",
-       "a hunched mud giant with tree trunks for arms, dripping green toxic water, tiny frogs on its back"
+       "a hunched mud giant with tree trunks for arms, dripping green toxic water, tiny frogs on its back",
+       235
       ]
-     ]
+     ],
+     "group": "bosses",
+     "anchor": 0.95
     },
     {
      "name": "Boss_Iron_Titan",
@@ -3741,11 +3865,14 @@
      "view": "full body, seen from above at a three-quarter angle",
      "cells": [
       [
-       "new/Boss_Iron_Titan",
+       "b/iron",
        "Demir Titan",
-       "a four-legged military walker machine, riveted olive steel, four glowing reactors on its back, twin cannons"
+       "a four-legged military walker machine, riveted olive steel, four glowing reactors on its back, twin cannons",
+       250
       ]
-     ]
+     ],
+     "group": "bosses",
+     "anchor": 0.95
     },
     {
      "name": "Boss_Heart",
@@ -3756,11 +3883,14 @@
      "view": "full body, seen from above at a three-quarter angle",
      "cells": [
       [
-       "new/Boss_Heart",
+       "b/varga",
        "General Varga",
-       "a general in a torn uniform fused with a huge pulsing root heart, icy crystals and roots growing from his body"
+       "a general in a torn uniform fused with a huge pulsing root heart, icy crystals and roots growing from his body",
+       215
       ]
-     ]
+     ],
+     "group": "bosses",
+     "anchor": 0.95
     }
    ]
   },
@@ -3837,11 +3967,14 @@
      "view": "full body, seen from above at a three-quarter angle",
      "cells": [
       [
-       "new/Figure_Nadya",
+       "npc/fisher",
        "Nadya",
-       "an elderly cheerful fisherwoman with a yellow raincoat, wool hat, grey braid, holding a fishing rod"
+       "an elderly cheerful fisherwoman with a yellow raincoat, wool hat, grey braid, holding a fishing rod",
+       108
       ]
-     ]
+     ],
+     "group": "people",
+     "anchor": 0.99
     }
    ]
   },
@@ -3984,16 +4117,20 @@
      "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
      "cells": [
       [
-       "new/Root_Gate_Asleep",
+       "s/root_gate_asleep",
        "Uyuyan kapı",
-       "a huge natural arch grown from thick twisted tree roots, moss and small mushrooms on it, the inside of the arch is empty and dark, a few dim jade-green runes carved in the bark"
+       "a huge natural arch grown from thick twisted tree roots, moss and small mushrooms on it, the inside of the arch is empty and dark, a few dim jade-green runes carved in the bark",
+       300
       ],
       [
-       "new/Root_Gate_Awake",
+       "s/root_gate",
        "Açık kapı",
        "exactly the same root arch, now awake: the runes and the cracks between the roots glow bright jade green, tiny glowing seeds float around the edge, the inside of the arch is empty and dark"
       ]
-     ]
+     ],
+     "even": true,
+     "group": "people",
+     "anchor": 0.86
     },
     {
      "name": "Night_Door",
@@ -4004,21 +4141,31 @@
      "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
      "cells": [
       [
-       "new/Night_Door_Shut",
+       "s/night_door_shut",
        "Kilitli",
-       "a heavy wooden double gate of a refugee camp, barred from outside with nailed planks and an iron chain"
+       "a heavy wooden double gate of a refugee camp, barred from outside with nailed planks and an iron chain",
+       250
       ],
       [
-       "new/Night_Door_Cracked",
+       "s/night_door_cracked",
        "Çatlak",
        "exactly the same gate, two planks broken, long cracks, chain bent"
       ],
       [
-       "new/Night_Door_Open",
+       "s/night_door_open",
        "Kırık",
        "exactly the same gate smashed open, one wing hanging from its hinge, broken planks on the ground"
       ]
-     ]
+     ],
+     "even": true,
+     "level": [
+      "s/night_door_shut",
+      "s/night_door_cracked",
+      "s/night_door_open"
+     ],
+     "spill": true,
+     "group": "lake",
+     "anchor": 0.95
     },
     {
      "name": "Figure_Guard",
@@ -4029,11 +4176,14 @@
      "view": "turnaround: person",
      "cells": [
       [
-       "new/Figure_Guard",
+       "npc/guard",
        "Nöbetçi",
-       "a young camp guard of the old days, dark green uniform coat with soot stains, rolled sleeves, short messy hair, leather gloves, empty hands, brave tired face"
+       "a young camp guard of the old days, dark green uniform coat with soot stains, rolled sleeves, short messy hair, leather gloves, empty hands, brave tired face",
+       112
       ]
-     ]
+     ],
+     "group": "people",
+     "spill": true
     },
     {
      "name": "Figure_Elena_Child",
@@ -4044,11 +4194,14 @@
      "view": "turnaround: child",
      "cells": [
       [
-       "new/Figure_Elena_Child",
+       "npc/girl",
        "Küçük Elena",
-       "a seven year old girl, red-brown hair in two braids, a white nightgown under an oversized khaki coat, muddy boots, holding a small cloth rabbit, child proportions"
+       "a seven year old girl, red-brown hair in two braids, a white nightgown under an oversized khaki coat, muddy boots, holding a small cloth rabbit, child proportions",
+       74
       ]
-     ]
+     ],
+     "group": "people",
+     "spill": true
     },
     {
      "name": "Figure_Mira",
@@ -4059,11 +4212,14 @@
      "view": "turnaround: person",
      "cells": [
       [
-       "new/Figure_Mira",
+       "npc/mira",
        "Mira",
-       "a woman in her thirties with the same red-brown hair tied back, a nurse apron over a dark dress, a red cross armband, soot on her face, determined"
+       "a woman in her thirties with the same red-brown hair tied back, a nurse apron over a dark dress, a red cross armband, soot on her face, determined",
+       110
       ]
-     ]
+     ],
+     "group": "people",
+     "spill": true
     }
    ]
   },
@@ -4080,11 +4236,14 @@
      "view": "turnaround: person",
      "cells": [
       [
-       "new/Figure_Elena_Directions",
+       "npc/doctor",
        "Doktor Elena",
-       "a calm woman doctor in her late thirties, red-brown hair in a bun, long white coat over a green field shirt, stethoscope, medical bag"
+       "a calm woman doctor in her late thirties, red-brown hair in a bun, long white coat over a green field shirt, stethoscope, medical bag",
+       110
       ]
-     ]
+     ],
+     "group": "people",
+     "spill": true
     },
     {
      "name": "Figure_Silas_Directions",
@@ -4095,11 +4254,14 @@
      "view": "turnaround: person",
      "cells": [
       [
-       "new/Figure_Silas_Directions",
+       "npc/quest",
        "Yaşlı Silas",
-       "an old bearded man with a wooden walking stick, grey hooded cloak, lantern on the belt"
+       "an old bearded man with a wooden walking stick, grey hooded cloak, lantern on the belt",
+       110
       ]
-     ]
+     ],
+     "group": "people",
+     "spill": true
     },
     {
      "name": "Figure_Aldric_Directions",
@@ -4110,11 +4272,13 @@
      "view": "turnaround: person",
      "cells": [
       [
-       "new/Figure_Aldric_Directions",
+       "npc/wizard",
        "Büyücü Aldric",
-       "an old wizard with a long white beard, deep purple hooded robe with small gold root patterns, a gnarled staff with a jade seed"
+       "an old wizard with a long white beard, deep purple hooded robe with small gold root patterns, a gnarled staff with a jade seed",
+       116
       ]
-     ]
+     ],
+     "group": "people"
     },
     {
      "name": "Figure_Diana_Directions",
@@ -4125,11 +4289,14 @@
      "view": "turnaround: person",
      "cells": [
       [
-       "new/Figure_Diana_Directions",
+       "npc/commander",
        "Komutan Diana",
-       "a strong woman commander, dark blue armored vest, short black hair, scar on the cheek, rifle on the back"
+       "a strong woman commander, dark blue armored vest, short black hair, scar on the cheek, rifle on the back",
+       110
       ]
-     ]
+     ],
+     "group": "people",
+     "spill": true
     },
     {
      "name": "Figure_Viktor_Directions",
@@ -4140,11 +4307,14 @@
      "view": "turnaround: person",
      "cells": [
       [
-       "new/Figure_Viktor_Directions",
+       "npc/mechanic",
        "Tamirci Viktor",
-       "a big mechanic with a brown beard, orange work overalls stained with oil, tool belt, a wrench in one hand"
+       "a big mechanic with a brown beard, orange work overalls stained with oil, tool belt, a wrench in one hand",
+       114
       ]
-     ]
+     ],
+     "group": "people",
+     "spill": true
     },
     {
      "name": "Figure_Jack_Directions",
@@ -4155,11 +4325,14 @@
      "view": "turnaround: person",
      "cells": [
       [
-       "new/Figure_Jack_Directions",
+       "npc/trainer",
        "Köpekçi Jack",
-       "a thin smiling man with a wide hat, brown vest, dog leashes and a whistle around his neck"
+       "a thin smiling man with a wide hat, brown vest, dog leashes and a whistle around his neck",
+       112
       ]
-     ]
+     ],
+     "group": "people",
+     "spill": true
     },
     {
      "name": "Figure_Marco_Directions",
@@ -4170,11 +4343,14 @@
      "view": "turnaround: person",
      "cells": [
       [
-       "new/Figure_Marco_Directions",
+       "npc/merchant",
        "Gezgin Tüccar Marco",
-       "a round cheerful merchant with a curled moustache, a green travel coat, a huge backpack full of goods"
+       "a round cheerful merchant with a curled moustache, a green travel coat, a huge backpack full of goods",
+       114
       ]
-     ]
+     ],
+     "group": "people",
+     "spill": true
     }
    ]
   },
@@ -4211,16 +4387,19 @@
      "view": "seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends",
      "cells": [
       [
-       "new/Bridge_Wood_Across",
+       "s/bridge_across",
        "Yatay",
-       "a wooden plank bridge with rope railings and round posts, running from left to right"
+       "a wooden plank bridge with rope railings and round posts, running from left to right",
+       343
       ],
       [
-       "new/Bridge_Wood_Along",
+       "s/bridge_along",
        "Dikey",
-       "the same wooden plank bridge with rope railings and round posts, running from top to bottom"
+       "the same wooden plank bridge with rope railings and round posts, running from top to bottom",
+       577
       ]
-     ]
+     ],
+     "spill": true
     },
     {
      "name": "Boardwalk",
@@ -4261,7 +4440,7 @@
      "view": "seen from above at a three-quarter angle, a straight piece whose two cut ends are perfectly flat so copies can be placed end to end without a visible seam, same thickness at both ends",
      "cells": [
       [
-       "new/Trench_Across",
+       "s/front_trench",
        "Yatay",
        "a military trench with sandbag edges and wooden wall boards, dark muddy floor, running from left to right"
       ],
@@ -4280,7 +4459,10 @@
        "Uç",
        "the same trench ending on the right with a small wooden ladder and sandbags, flat end at the left"
       ]
-     ]
+     ],
+     "mirror": {
+      "new/Trench_Along": "s/front_trench"
+     }
     },
     {
      "name": "Curb",
@@ -4342,11 +4524,14 @@
      "view": "map object seen from above at a three-quarter angle, front and top both visible, sits on the ground",
      "cells": [
       [
-       "new/Cave_Mouth",
+       "s/cave_mouth",
        "Mağara ağzı",
-       "the entrance of a dark cave in a mossy grey rock face, wooden mine beams around the opening, an old lantern, the inside is black"
+       "the entrance of a dark cave in a mossy grey rock face, wooden mine beams around the opening, an old lantern, the inside is black",
+       300
       ]
-     ]
+     ],
+     "group": "lake",
+     "anchor": 0.86
     },
     {
      "name": "Fire_Tower",
@@ -4357,11 +4542,15 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground",
      "cells": [
       [
-       "new/Fire_Tower",
+       "s/fire_tower",
        "Yangın kulesi",
-       "a very tall wooden fire lookout tower with crossed legs, a stair, a small cabin with glass windows and a red signal lamp on top"
+       "a very tall wooden fire lookout tower with crossed legs, a stair, a small cabin with glass windows and a red signal lamp on top",
+       470
       ]
-     ]
+     ],
+     "group": "lake",
+     "anchor": 0.95,
+     "spill": true
     },
     {
      "name": "Willow_Giant",
@@ -4432,11 +4621,13 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground",
      "cells": [
       [
-       "new/Motel",
+       "s/l_desert_2",
        "Motel",
-       "an abandoned roadside desert motel, one floor, a row of doors, a faded turquoise wall, a tall broken neon sign with no letters, sand piled against the walls"
+       "an abandoned roadside desert motel, one floor, a row of doors, a faded turquoise wall, a tall broken neon sign with no letters, sand piled against the walls",
+       330
       ]
-     ]
+     ],
+     "spill": true
     },
     {
      "name": "House_Burnt",
@@ -4447,16 +4638,19 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground",
      "cells": [
       [
-       "new/House_Burnt_1",
+       "s/l_burnt_1",
        "1",
-       "a burnt down wooden family house, half of the roof collapsed, black beams, orange embers between the planks"
+       "a burnt down wooden family house, half of the roof collapsed, black beams, orange embers between the planks",
+       290
       ],
       [
-       "new/House_Burnt_2",
+       "s/l_burnt_2",
        "2",
-       "a burnt out stone village house without a roof, black window holes, ash heaps, one wall fallen"
+       "a burnt out stone village house without a roof, black window holes, ash heaps, one wall fallen",
+       276
       ]
-     ]
+     ],
+     "spill": true
     },
     {
      "name": "Wind_Turbine",
@@ -4502,11 +4696,13 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground",
      "cells": [
       [
-       "new/Lighthouse",
+       "s/l_harbor_1",
        "Deniz feneri",
-       "a tall stone lighthouse covered with ice and icicles, faded red stripes, a glass lamp room on top, a small keeper hut at its foot"
+       "a tall stone lighthouse covered with ice and icicles, faded red stripes, a glass lamp room on top, a small keeper hut at its foot",
+       420
       ]
-     ]
+     ],
+     "spill": true
     },
     {
      "name": "Harbor_Crane",
@@ -4517,11 +4713,13 @@
      "view": "building seen from above at a three-quarter isometric angle, left and right walls and the roof visible, sits on the ground",
      "cells": [
       [
-       "new/Harbor_Crane",
+       "s/l_harbor_2",
        "Liman vinci",
-       "a giant rusty yellow harbor gantry crane with a hanging container, snow on its beams"
+       "a giant rusty yellow harbor gantry crane with a hanging container, snow on its beams",
+       430
       ]
-     ]
+     ],
+     "spill": true
     }
    ]
   }

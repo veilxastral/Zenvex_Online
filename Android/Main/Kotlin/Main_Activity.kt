@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT < 30) @Suppress("DEPRECATION") window.decorView.setOnSystemUiVisibilityChangeListener { v ->
             if (v and android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION == 0) window.decorView.postDelayed(::hideBarsAfterKeyboard, 600)
         }
+        com.zenvex.online.game.Closing.init(this)
         com.zenvex.online.game.Integrity.check(this)
         Settings.load(this)
         com.zenvex.online.game.Thermal.init(this)
@@ -69,6 +70,17 @@ class MainActivity : ComponentActivity() {
             var screen by remember { mutableStateOf(Screen.Splash) }
             var settingsFrom by remember { mutableStateOf(Screen.Lobby) }
             var epoch by remember { mutableIntStateOf(0) }
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            LaunchedEffect(screen) {
+                val closing = com.zenvex.online.game.Closing
+                if (screen == Screen.Loading && closing.entering()) {
+                    Settings.save(ctx, Settings.current.withPreset(0))
+                    Toaster.warn("Oyun iki kez kapandığı için grafik düşük ayarda açılıyor. Ayarlar'dan yeniden yükseltebilirsin.")
+                } else if (screen == Screen.Lobby) {
+                    closing.settled()
+                    if (closing.seen()) Toaster.warn("Oyun son seferinde kendiliğinden kapandı. Nedenini Ayarlar > Performans'tan kopyalayıp gönderebilirsin.")
+                }
+            }
             val go: (Screen) -> Unit = {
                 if (it == Screen.Settings) settingsFrom = screen
                 if (it == Screen.Lobby) epoch++
@@ -122,6 +134,7 @@ class MainActivity : ComponentActivity() {
         if (asked) { asked = false; window.removeOnFrameMetricsAvailableListener(frameSeen) }
         com.zenvex.online.game.Frames.pause()
         com.zenvex.online.game.Notifier.foreground = false
+        com.zenvex.online.game.Closing.settled()
         GameSession.save(cloud = true)
         GameSession.flush()
         Audio.pauseMusic()

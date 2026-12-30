@@ -2211,7 +2211,8 @@ pub(crate) mod draw {
                         z.y,
                         z.dir as f32,
                         z.anim as f32,
-                        z.anim_t,
+                        // patron saldırırken geçen süre değil vuruşa kalan süre: gövdesi vuruşla aynı anda iner
+                        if z.lord > 0 && z.lord as usize <= crate::boss::LORDS && z.state == ZState::Attack { z.timer - 0.3 } else { z.anim_t },
                         flash,
                         hp,
                         z.level as f32,
@@ -2279,9 +2280,11 @@ pub(crate) mod draw {
                 if c.x < x0 || c.x > x1 || c.y < y0 || c.y > y1 {
                     continue;
                 }
+                // yolu bozuk bölgelere (kül, çöl, bataklık) kamyonla değil ciple gelir
+                let rough = if (2..=crate::areas::SWAMP).contains(&c.area) { 1.0 } else { 0.0 };
                 self.draw_tmp.push((
                     c.y,
-                    [D_VEHICLE, crate::caravan::TRUCK as f32, c.x, c.y, Game::vehicle_dir(c.angle) as f32, c.angle.to_degrees(), c.speed, -1.0, 1.0, 0.0, -1.0, 0.0],
+                    [D_VEHICLE, crate::caravan::TRUCK as f32, c.x, c.y, Game::vehicle_dir(c.angle) as f32, c.angle.to_degrees(), c.speed, -1.0, 1.0, 0.0, -1.0, rough],
                 ));
             }
             for n in &self.npcs {

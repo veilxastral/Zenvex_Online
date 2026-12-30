@@ -265,14 +265,16 @@ impl Game {
     /// Gecenin değişken parçaları: kırılana dek kapı, kök yolunda da kapının kendisi
     pub(crate) fn opening_blocks(&self) -> Vec<(&'static str, f32, f32, f32, f32)> {
         let Some(o) = &self.opening else { return Vec::new() };
-        if o.act <= 5 {
-            let (x, y) = at(DOOR.0, DOOR.1);
-            vec![("barricade", x, y, 1.0, 0.35)]
-        } else if o.act >= 7 {
-            let (x, y) = root(ROOT_GATE + 1.0);
-            vec![("portal", x, y - 0.4 * TILE, 0.0, 0.0)]
-        } else {
-            Vec::new()
+        let (x, y) = at(DOOR.0, DOOR.1);
+        match o.act {
+            // kapı her ağır vuruşta biraz daha dağılır
+            0..=4 => vec![("night_door_shut", x, y, 1.4, 0.35)],
+            5 => vec![(if o.n == 0 { "night_door_shut" } else { "night_door_cracked" }, x, y, 1.4, 0.35)],
+            6 => vec![("night_door_open", x, y, 0.0, 0.0)],
+            _ => {
+                let (x, y) = root(ROOT_GATE + 1.0);
+                vec![("root_gate", x, y - 0.4 * TILE, 0.0, 0.0)]
+            }
         }
     }
 
@@ -288,6 +290,7 @@ impl Game {
         self.events.push(Event::Effect { name: "shockwave", x: dx, y: dy, size: 300.0 });
         self.events.push(Event::Quake { v: 7.0 });
         if n < BLOWS {
+            self.raise_camp();
             self.opening_say("Küçük Kız", if n == 1 { "Çatladı! Bir daha!" } else { "Açılıyor! Son bir kez!" }, 2.0);
             return;
         }

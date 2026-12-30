@@ -229,6 +229,17 @@ private fun ColumnScope.PerformancePanel() {
                 for (i in 1 until line.size) drawLine(Px.Clan, Offset(size.width * (i - 1) / (line.size - 1), y(line[i - 1])), Offset(size.width * i / (line.size - 1), y(line[i])), 2.5f.dp.toPx())
             }
             PT("Turuncu çizgi 40 °C. Bu ölçümler yalnız bu telefonda kalır.", 12.sp, Px.Sub, maxLines = 2)
+            val closing = com.zenvex.online.game.Closing.text
+            if (closing.isNotEmpty()) {
+                val ctx = LocalContext.current
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        PT("Son Kapanma", 13.sp, Px.Hard)
+                        PT(closing.lineSequence().drop(1).firstOrNull().orEmpty(), 11.sp, Px.Sub, maxLines = 1, raw = true)
+                    }
+                    PxButton("Kopyala", Modifier.width(120.dp), height = 40.dp, size = 14.sp) { copy(ctx, closing); Toaster.show("Kopyalandı") }
+                }
+            }
         }
     }
 }

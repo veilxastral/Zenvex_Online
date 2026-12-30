@@ -79,7 +79,7 @@ pub fn world_json(g: &Game) -> String {
         .iter()
         .map(|i| json!([i.id, i.name, i.rarity as u8]))
         .collect();
-    let fish: Vec<_> = fishing::FISH.iter().map(|f| json!([f.name, f.rarity, f.paint[0], f.paint[1], f.paint[2]])).collect();
+    let fish: Vec<_> = fishing::FISH.iter().map(|f| json!([f.name, f.rarity])).collect();
     let zombies: Vec<_> = data::ZOMBIES
         .iter()
         .map(|z| json!([z.name, z.sprite, z.color]))
@@ -124,7 +124,7 @@ pub fn world_json(g: &Game) -> String {
         "zones": zones,
         "chars": chars,
         // V13 bölge yaratıkları: [kimlik (z/<kimlik> görselleri), ad]
-        "bosses": boss::BOSSES.iter().map(|b| json!([b.name, b.scale, b.color & 0xFFFFFF])).collect::<Vec<_>>(),
+        "bosses": boss::BOSSES.iter().map(|b| json!([b.name, b.scale, b.color & 0xFFFFFF, b.id])).collect::<Vec<_>>(),
         "species": data::SPECIES.iter().map(|s| json!([s.id, s.name])).collect::<Vec<_>>(),
         "city_level": progress::CITY_LEVEL,
         // V12 bölgeler: ad ve dünya pikseli dikdörtgenleri (oyun ekranı bölge dışını karartır, harita bölgeye sınırlanır)

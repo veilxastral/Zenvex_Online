@@ -131,10 +131,13 @@ fun LiveScene(
         if (value.isEmpty()) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { loadZombies() }
     }
     // oyunun kendi arabası (çizim sayfası açılınca belirir)
+    val car by androidx.compose.runtime.produceState<ImageBitmap?>(null) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { SpriteCache.get(ctx, "x8/car/1") }.getOrNull() }
+    }
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
             val t = still ?: ts.floatValue
-            drawScene(world, kind, t, fx, zombies, Figures.vehicle("scene_car", "hellhound", "", 112f, 0f), if (fx >= 1) shaders else null, if (whole) WARM_DONE else warm.intValue)
+            drawScene(world, kind, t, fx, zombies, car, if (fx >= 1) shaders else null, if (whole) WARM_DONE else warm.intValue)
             if (dim > 0f) drawRect(Color.Black.copy(alpha = dim))
         }
         content()
@@ -504,7 +507,7 @@ private fun DrawScope.drawLight(l: FloatArray, offX: Float, t: Float, k: SceneKi
     }
 }
 
-private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombies: List<List<ImageBitmap>> = emptyList(), car: Figures.Frame? = null, sh: SceneShaders? = null, stage: Int = WARM_DONE) {
+private fun DrawScope.drawScene(w: World, k: SceneKind, t: Float, fx: Int, zombies: List<List<ImageBitmap>> = emptyList(), car: ImageBitmap? = null, sh: SceneShaders? = null, stage: Int = WARM_DONE) {
     val W = size.width; val H = size.height
     if (W < 16f || H < 16f) return
     val bk = w.baked?.takeIf { it.w == W.toInt() && it.h == H.toInt() } ?: bakeWorld(w, k, W, H).also { w.baked = it }
@@ -747,7 +750,7 @@ private fun DrawScope.drawZombie(x: Float, y: Float, hgt: Float, ph: Float, col:
     drawLine(col, Offset(x + lean * 0.6f, bodyTop + hgt * 0.20f), Offset(x + hgt * 0.27f, bodyTop + hgt * 0.30f - sw * 0.4f), hgt * 0.05f)
 }
 
-private fun DrawScope.drawForeground(k: SceneKind, t: Float, W: Float, H: Float, groundTop: Float, fx: Int, car: Figures.Frame? = null, sh: SceneShaders? = null) {
+private fun DrawScope.drawForeground(k: SceneKind, t: Float, W: Float, H: Float, groundTop: Float, fx: Int, car: ImageBitmap? = null, sh: SceneShaders? = null) {
     val dark = Color(0xFF07050A)
     val fx0 = W * 0.30f; val fy0 = H * 0.93f
     val flick = 0.82f + 0.18f * sin(t * 13f) * sin(t * 7.3f)
@@ -769,15 +772,15 @@ private fun DrawScope.drawForeground(k: SceneKind, t: Float, W: Float, H: Float,
         drawLine(Color.Black.copy(alpha = 0.5f), Offset(sx + W * 0.008f, sy + H * 0.025f), Offset(sx + W * 0.038f, sy + H * 0.025f), density)
     }
     drawRect(dark, Offset(W * 0.74f, H * 0.95f), Size(W * 0.26f, H * 0.05f))
-    // oyunun arabası (Hellhound): sokağın ortasında, gün batımı tonunda, kamp ateşinin ışığı yanına vurur
+    // oyunun arabası: sokağın ortasında, gün batımı tonunda, kamp ateşinin ışığı yanına vurur
     val cyy = groundTop + H * 0.12f
     if (car != null) {
         val wid = W * 0.21f
-        val k2 = wid / car.width.coerceAtLeast(1f)
-        val hgt = car.top * k2
+        val hgt = wid * car.height / car.width
         val fx1 = W * 0.46f
         drawOval(rg(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent), Offset(fx1, cyy), wid * 0.55f), Offset(fx1 - wid * 0.55f, cyy - H * 0.025f), Size(wid * 1.1f, H * 0.06f))
-        drawContext.canvas.nativeCanvas.let { car.draw(it, fx1, cyy, k2, duskPaint) }
+        drawImage(car, IntOffset.Zero, IntSize(car.width, car.height), IntOffset((fx1 - wid / 2).toInt(), (cyy + hgt * 0.16f - hgt).toInt()), IntSize(wid.toInt(), hgt.toInt()),
+            colorFilter = DUSK, filterQuality = FilterQuality.None)
         // farlar: sönük, titrek; ıslak asfaltta uzun yansıma
         val fl = 0.5f + 0.5f * sin(t * 3.1f) * sin(t * 1.7f)
         val hl = Offset(fx1 + wid * 0.44f, cyy - hgt * 0.32f)
@@ -1144,7 +1147,7 @@ half4 main(float2 fc) {
 
 private val figurePaint = android.graphics.Paint()
 /** gün batımında duran araba */
-private val duskPaint = android.graphics.Paint().apply { colorFilter = android.graphics.LightingColorFilter(0xFF8E7F96.toInt(), 0) }
+private val DUSK = ColorFilter.lighting(Color(0xFF8E7F96), Color.Black)
 /** kilitli kahraman: karanlık siluet */
 private val lockedPaint = android.graphics.Paint().apply { colorFilter = android.graphics.LightingColorFilter(0xFF1F1F26.toInt(), 0) }
 

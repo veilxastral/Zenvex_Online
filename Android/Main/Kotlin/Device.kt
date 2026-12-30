@@ -704,6 +704,93 @@ object Notifier {
  * Isınma koruması: cihaz ısındıkça (Android termal durumu) kare sınırını ve parçacık yoğunluğunu kademeli düşürür. Soğuyunca
  * eski değerlere döner. Sistem kendi kısmadan önce davranıldığı için takılma yerine akıcı ama biraz daha az kare görülür.
  */
+/**
+ * Beklenmedik kapanma: nedeni telefonda saklanır, oyuncu Ayarlar > Performans'tan kopyalayıp gönderebilir; hiçbir yere kendiliğinden gitmez.
+ * Dünyaya girer girmez iki kez üst üste kapanan oyun, üçüncü girişte düşük grafikle açılır.
+ */
+object Closing {
+    /** son kapanmanın metni; boşsa yoktur */
+    var text by androidx.compose.runtime.mutableStateOf("")
+        private set
+    /** bu açılıştan önceki oturum kendi kendine kapandı */
+    var fresh = false
+        private set
+    private lateinit var file: File
+    private lateinit var prefs: android.content.SharedPreferences
+    private val hand = android.os.Handler(android.os.Looper.getMainLooper())
+    private val steady = Runnable { settled() }
+
+    fun init(ctx: Context) {
+        val app = ctx.applicationContext
+        file = File(app.filesDir, "Last_Closing.txt"); prefs = app.getSharedPreferences("closing", Context.MODE_PRIVATE)
+        val old = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            quiet { file.writeText(head() + "\n" + t.name + "\n" + android.util.Log.getStackTraceString(e).take(12_000)); prefs.edit().putBoolean("thrown", true).commit() }
+            old?.uncaughtException(t, e)
+        }
+        fresh = prefs.getBoolean("thrown", false)
+        if (fresh) prefs.edit().remove("thrown").apply()
+        if (Build.VERSION.SDK_INT >= 30) quiet { system(app) }
+        text = if (file.exists()) runCatching { file.readText() }.getOrDefault("") else ""
+    }
+
+    private fun head() = "Zenvex Online ${com.zenvex.online.BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL} · ${Build.SUPPORTED_ABIS.firstOrNull()}"
+
+    @androidx.annotation.RequiresApi(30)
+    private fun nameOf(e: android.app.ApplicationExitInfo): String? = when (e.reason) {
+        android.app.ApplicationExitInfo.REASON_CRASH -> "crash"
+        android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "native crash"
+        android.app.ApplicationExitInfo.REASON_ANR -> "not responding"
+        android.app.ApplicationExitInfo.REASON_LOW_MEMORY -> "low memory"
+        android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "resource limit"
+        android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "could not start"
+        android.app.ApplicationExitInfo.REASON_SIGNALED, android.app.ApplicationExitInfo.REASON_OTHER ->
+            if (e.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE) "stopped by the system" else null
+        else -> null
+    }
+
+    /** Sistemin kendi kaydı: yerel kod çökmesi, bellek sınırı ve yanıt vermeme burada görünür */
+    @androidx.annotation.RequiresApi(30)
+    private fun system(app: Context) {
+        val am = app.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        // güncellemeden önceki sürümün kapanması da burada durur: en yeni çökme aranır
+        val all = am.getHistoricalProcessExitReasons(app.packageName, 0, 16); val seen = prefs.getLong("seen", 0L)
+        val last = all.firstOrNull { it.timestamp > seen && nameOf(it) != null } ?: return
+        // on beş dakika içinde iki çökme: ilk giriş de düşük grafikle denenir
+        val before = all.firstOrNull { it.timestamp > seen && it.timestamp < last.timestamp && nameOf(it) != null }
+        prefs.edit().putLong("seen", last.timestamp).apply { if (before != null && last.timestamp - before.timestamp < 900_000L) putInt("entering", 2) }.apply()
+        val name = nameOf(last)
+        val trace = if (last.reason == android.app.ApplicationExitInfo.REASON_CRASH) "" else
+            runCatching { last.traceInputStream?.use { readable(it.readBytes()) } }.getOrNull().orEmpty()
+        val stack = if (fresh && file.exists()) file.readText().substringAfter("\n") else ""
+        file.writeText("${head()}\n${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(last.timestamp)} · $name (${last.reason}/${last.status}) · ${last.pss / 1024} MB, ${last.rss / 1024} MB\n${last.description.orEmpty()}\n$stack$trace".take(16_000))
+        fresh = true
+    }
+
+    /** Yerel çökmenin kaydı ikilidir: içindeki okunur satırlar (işlev adları, neden) yeter */
+    private fun readable(b: ByteArray): String {
+        val out = StringBuilder(); val line = StringBuilder()
+        for (x in b) {
+            val ch = x.toInt().toChar()
+            if (ch in ' '..'~') line.append(ch) else { if (line.length >= 6) out.append(line).append('\n'); line.setLength(0) }
+            if (out.length > 12_000) break
+        }
+        return out.toString()
+    }
+
+    /** Dünyaya giriliyor. Son iki giriş hemen kapandıysa true: çağıran düşük grafikle açar */
+    fun entering(): Boolean {
+        val n = prefs.getInt("entering", 0)
+        prefs.edit().putInt("entering", if (n >= 2) 1 else n + 1).commit()
+        hand.removeCallbacks(steady); hand.postDelayed(steady, 40_000)
+        return n >= 2
+    }
+    /** Kapanma haberi bir kez verilir */
+    fun seen(): Boolean { val f = fresh; fresh = false; return f }
+    /** Oyun yerinde duruyor ya da oyuncu kendisi çıktı */
+    fun settled() { hand.removeCallbacks(steady); if (::prefs.isInitialized) prefs.edit().putInt("entering", 0).apply() }
+}
+
 object Thermal {
     @Volatile private var status = 0
     /** öngörülen durum (Android 11+ ısınma payı tahmini): sistem kısmadan, cihaz ısınmadan önce hafifçe yavaşla */

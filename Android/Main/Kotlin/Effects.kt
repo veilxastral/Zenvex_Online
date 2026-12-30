@@ -1404,21 +1404,6 @@ class FxLoop {
     fun draw(c: Painter, name: String, x: Float, y: Float, s: Float, t: Float, a: Float, f: Float = 0f): Boolean {
         val u = max(1f, s / 64f) // efektin piksel boyu
         when (name) {
-            "shield" -> {
-                // enerji kubbesi: nefes alan halka + yüzeyde dönen parlak yaylar + yükselen kıvılcımlar
-                val pulse = 0.5f + 0.5f * sin(t * 4.2f)
-                tex(c, FxTex.puffs[3], x, y, s * 0.98f, 0xFF2A7CC8.toInt(), true, a * (0.16f + 0.05f * pulse), t * 9f)
-                tex(c, FxTex.ring, x, y, s * (1.02f + 0.02f * pulse), 0xFF3AB8FF.toInt(), true, a * (0.75f + 0.2f * pulse), t * 14f)
-                tex(c, FxTex.ring, x, y, s * 0.90f, 0xFF1E6CB0.toInt(), true, a * 0.4f, -t * 20f)
-                for (arc in 0..2) for (k in 0..9) {
-                    val an = t * 1.9f + arc * tau / 3f + k * 0.075f
-                    dot(c, x + cos(an) * s * 0.43f, y + sin(an) * s * 0.43f, u * 1.6f, 0xFFDDF6FF.toInt(), a * (1f - k / 10f), true)
-                }
-                for (i in 0..4) {
-                    val p = fr(t * 0.55f + i / 5f); val an = hash(i) * tau + t * 0.4f
-                    tex(c, FxTex.sparkle, x + cos(an) * s * 0.34f, y + s * (0.34f - 0.7f * p), u * 5f, 0xFFA8E6FF.toInt(), true, a * sin(p * PI.toFloat()))
-                }
-            }
             "capture" -> {
                 // yerde 24 dilimli halka: ele geçirme ilerledikçe altın dilimler dolar, sıradaki dilim yanıp söner
                 val n = 24; val done = f.coerceIn(0f, 1f) * n

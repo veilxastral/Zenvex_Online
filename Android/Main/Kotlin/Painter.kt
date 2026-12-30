@@ -562,7 +562,7 @@ class Painter {
     }
     /**
      * Enerji ve vuruş ışığı: orta, yarı en, yarı boy, tohum, tür (0 aura, 1 savuruş hilali, 2 temas, 3 yer halkası, 4 toz, 5 ateş topu,
-     * 6 yer yarığı, 7 kesik), an ya da güç (0-1), yön. Işıklı türler ışık katmanında [shine] ile yinelenir: kendi yerini aydınlatır, gece de parlar.
+     * 6 yer yarığı, 7 kesik; yerdeki alanlar: 8 daire, 9 şerit ve 10 halka işareti, 11 zehir, 12 kor, 13 buz, 14 şifa, 15 kalkan), an ya da güç (0-1), yön. Işıklı türler ışık katmanında [shine] ile yinelenir: kendi yerini aydınlatır, gece de parlar.
      */
     fun effect(x: Float, y: Float, w: Float, h: Float, seed: Float, kind: Int, age: Float, turn: Float, color: Int, hot: Int) {
         matrix(); room(11); put(EFFECT)
@@ -579,7 +579,7 @@ class Painter {
         for (i in 0 until n step 10) {
             matrix(); room(11); put(EFFECT)
             for (k in 0..4) put(shineAt[i + k])
-            put(shineAt[i + 7].toFloat()); put(shineAt[i + 5]); put(shineAt[i + 6]); put(shineAt[i + 8]); put(shineAt[i + 9])
+            put(shineAt[i + 7] + if (shineAt[i + 7] > 7) 0.25f else 0f); put(shineAt[i + 5]); put(shineAt[i + 6]); put(shineAt[i + 8]); put(shineAt[i + 9])
         }
     }
     /** Ekran kartında uçan taneler; ayarlar [Swarm] içindedir */

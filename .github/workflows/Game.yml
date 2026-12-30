@@ -131,6 +131,7 @@ jobs:
           - { name: Battle, mode: battle, api: "34", cpu: x86_64, memory: "4096" }
           - { name: Maps, mode: maps, api: "30", cpu: x86_64, memory: "4096" }
           - { name: Long, mode: long, api: "29", cpu: x86, memory: "4096" }
+          - { name: Guide, mode: guide, api: "37.2", cpu: x86_64, memory: "4096", image: google_apis }
           - { name: Update, mode: update, api: "33", cpu: x86_64, memory: "4096" }
           - { name: Tour_English, mode: tour, api: "24", cpu: x86, memory: "2048", locale: en-US }
           - { name: Tour_Arabic, mode: tour, api: "35", cpu: x86_64, memory: "4096", locale: ar-SA }
@@ -197,12 +198,13 @@ jobs:
 
           **Bu sürümde yeni:**
 
-          - Güçlü vuruşlar ağaçları kesip devirir, ağır silahlar gövdeyi parçalar; kütüğü yerinde kalır.
-          - Çadır, kütük, varil ve çitler ormanda ait oldukları yere toplandı.
-          - Yeni ateş, toz, yer yarığı, kesik ışığı ve şok halkası efektleri. Telefon ısınırsa efektler kendiliğinden hafifler.
-          - Patronlar kahramanın üstünde değil yanında dövüşür, zombiler engele takılmaz, çevresinden dolanır.
-          - Kahraman ağaç ve çalıların arkasında da görünür; bahar yeşili yumuşadı, kışın çadır ve kar ışıkta beyaza boğulmaz.
-          - Derin Kök'te seyrek görülen, odanın bitmemesi hatası giderildi.
+          - Ağaçlar artık dört mevsimde ayrı çizimle durur: baharda çiçek, sonbaharda kızıl yaprak, kışın kar.
+          - Yedi bölge patronunun kendi çizimi var; vuruştan önce gerilir, işaret dolunca iner.
+          - Kamptakiler dört yöne döner, sekiz kamp yapısı aşama aşama büyür, göl kenarında balıkçı evi ve iskele var.
+          - 48 balığın, beş oltanın ve sekiz yemin gerçek çizimleri.
+          - Araba, tüccarın kamyonu ve cipi sekiz yöne yeni çizimleriyle döner; askerî helikopter de yenilendi. Kar eşyayı ağartmaz, üstüne yığılır.
+          - Patronun vuruş işaretleri, zehir, kor, buz, şifa, kalkan ve patlama baştan yazıldı.
+          - Oyun kendiliğinden kapanırsa nedeni telefonda kalır: Ayarlar > Performans'tan kopyalanır. İki kez üst üste kapanırsa düşük grafikle açılır.
 
           Kaydın yeni sürümde de açılır, güncellemek için eskisini silme.
 
