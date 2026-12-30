@@ -1,9 +1,0 @@
-Rust/target/
-Android/.gradle/
-Android/.kotlin/
-Android/build/
-Android/src/
-Android/local.properties
-Results/
-Package/
-__pycache__/

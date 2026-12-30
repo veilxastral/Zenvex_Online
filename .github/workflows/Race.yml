@@ -1,0 +1,22 @@
+name: Probe_Race
+on: { push: { branches: [Probe_Race] } }
+permissions: { contents: read }
+jobs:
+  race:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { api: ["34", "37.2"] } }
+    env: { API: "${{ matrix.api }}", CPU: x86_64, MEMORY: "3072", IMAGE: google_apis, LOCALE: tr-TR }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          J=$(ls -d $ANDROID_HOME/platforms/android-* | sort -V | tail -1)/android.jar; D=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/d8
+          javac -source 17 -target 17 -cp $J -d out Race.java && $D --min-api 26 --output . out/*.class && ls -la classes.dex
+      - run: |
+          python3 - <<'P'
+          import sys; sys.path.insert(0,'Tools'); import Emulator as E, subprocess
+          E.emulator_ac(); E.adb('push','classes.dex','/data/local/tmp/r.dex')
+          for m in ('eski','eski','safe'):
+              E.adb('logcat','-c'); r=subprocess.run(['adb','shell','CLASSPATH=/data/local/tmp/r.dex app_process / Race '+m+'; echo cikis=$?'],capture_output=True,text=True,timeout=200)
+              print('==',m,r.stdout[-400:],r.stderr[-300:]); print(subprocess.run("adb logcat -d -b crash,main | grep -iE 'freed bitmap|free.d bitmap|Abort message|Fatal signal|invalid/free' | head -5",shell=True,capture_output=True,text=True).stdout,flush=True)
+          P

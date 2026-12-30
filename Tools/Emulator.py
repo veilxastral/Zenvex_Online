@@ -7,6 +7,7 @@
   python3 Tools/Emulator.py maps <apk>                bütün bölgelerin süsleri ve büyük şelale
   python3 Tools/Emulator.py forest <apk>              Başlangıç Ormanı'nın her yeri, köprüden geçiş, harita
   python3 Tools/Emulator.py nature <apk>              emülatörün saatini değiştirip dört mevsimi, geceyi, havayı ve gölü görüntüler
+  python3 Tools/Emulator.py guide <apk>               yeni oyuncunun yolu: bandaj üretilir, oyun kapatılıp açılır, rehberin adımları oynanır
   python3 Tools/Emulator.py story <apk>               her patronun ve hikâye sahnesinin olduğu yerde oyuna girer, dövüşür, görüntüler
   python3 Tools/Emulator.py long <apk>                yarım saat aralıksız oynar; bellek büyüyorsa ya da oyun kapanıyorsa durur
   python3 Tools/Emulator.py update <apk>              yayındaki sürümü kurup oynar, üstüne yenisini kurar: kayıt açılmalı
@@ -551,6 +552,52 @@ def long(apk):
     o.an("uzun_son"); o.olc(); o.gunluk_bak()
 
 
+def guide(apk):
+    """Yeni oyuncunun yolu: bandaj gerçekten üretilir, oyun kapatılıp açılır; sonra rehberin ve ana görevlerin adımlarında oyun açılıp oynanır"""
+    ag(False)
+    if not hazirla(apk):
+        return
+    adb("root"); time.sleep(5); adb("wait-for-device")
+    adb("logcat", "-b", "all", "-c")
+    o = Oyun(); o.ac(); o.isim(); o.gir()
+    metin = Path("Rust/Core/Story.rs").read_text(encoding="utf-8")
+    rehber = re.findall(r'q!\("([^"]+)", N_', metin[metin.index("pub const GUIDE"):metin.index("pub const MAIN")])
+    ana = len(re.findall(r'q!\("([^"]+)", N_', metin[metin.index("pub const MAIN"):]))
+    k = o.kaydi_al(); g = Gezgin(o.W, o.H)
+    k["story"].update(guide=rehber.index("g4"), guide_on=False, guide_n=0)
+
+    def saglam(ad, once):
+        o.an(ad); p = o.surec()
+        # Android 17 bu iki sayının toplamına sınır koyar
+        yaz("bellek " + ad + ": " + " · ".join(re.findall(r"(?:RssAnon|VmSwap):\s+\d+ kB", sh("cat", f"/proc/{p}/status"))))
+        if once and p != once:
+            hata.append(f"{ad}: oyun kendi kendine kapandı"); o.gunluk_bak(); adb("logcat", "-b", "all", "-c")
+        return p
+
+    o.kayitla_ac(k); time.sleep(15); o.bekle("oyun", o.oyunda); p = saglam("bandaj_1_oyun", "")
+    for i, ad in enumerate(("Çanta", "Üret", "Bandaj", "Üret")):
+        if not g.bas(ad):
+            yaz("düğmeler: " + " | ".join(d[0] for d in g.dugmeler())); hata.append(f"bandaj: {ad} bulunamadı")
+        time.sleep(3); saglam(f"bandaj_{i + 2}_{ad}", p)
+    time.sleep(8); saglam("bandaj_6_sonra", p)
+    for i in range(3):
+        sh("input", "keyevent", "BACK"); time.sleep(3)
+        if o.oyunda(): break
+    saglam("bandaj_7_oyunda", p); time.sleep(20); saglam("bandaj_8_bekledi", p)
+    sh("input", "keyevent", "3"); time.sleep(6)
+    yaz("kayıt: " + sh("cat", o.DOSYA)[:3000])
+    sh("am", "force-stop", PKT); time.sleep(2); o.ac(); o.bekle("lobi", o.lobide); p = saglam("bandaj_9_lobi", "")
+    o.dok(0.82, 0.84); time.sleep(20); saglam("bandaj_10_yeniden_oyun", p)
+    # her adım kayıttan açılır: kabul, sürüyor, bitti
+    adim = [("guide", i, ad) for i, ad in enumerate(rehber) if i % 3 == 1] + [("main", i, str(i)) for i in range(0, ana, 12)]
+    for tur, i, ad in adim:
+        if tur == "main": k["story"].update(guide=99, guide_on=False)
+        k["story"].update({tur: i, tur + "_on": True, tur + "_n": 0})
+        o.kayitla_ac(k); p = o.surec(); time.sleep(14)
+        o.yuru(i); saglam(f"{tur}_{i:02d}_{ad}", p)
+    o.gunluk_bak()
+
+
 def update(apk):
     """yayındaki sürüm kurulup oynanır, sonra yeni APK silmeden üstüne kurulur: ad, altın ve seviye yerinde kalmalı"""
     sayfa = "https://api.github.com/repos/veilxastral/Zenvex_Online/releases/tags/latest"
@@ -636,7 +683,7 @@ def yerlesim(o, g):
                 break
         else:
             hata.append("Düğme yerleşimi açılmadı"); o.an(f"menu_yok_{ad}"); return
-        for _ in range(5):   # pencere gelmeden sürüklenirse oyun oynanmış olur
+        for _ in range(10):   # pencere gelmeden sürüklenirse oyun oynanmış olur
             if any("Kaydet" in d[0] for d in g.dugmeler()):
                 break
             time.sleep(2)
@@ -940,6 +987,15 @@ def battle(apk):
         cekim.wait(); time.sleep(1); OUT.mkdir(parents=True, exist_ok=True); adb("pull", "/sdcard/k.mp4", str(OUT / f"{ad}.mp4"))
         subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(OUT / f"{ad}.mp4"), "-vf", "mpdecimate,scale=1000:-2", "-vsync", "vfr", "-q:v", "3", str(OUT / f"{ad}_%03d.jpg")]); (OUT / f"{ad}.mp4").unlink(missing_ok=True)
         o.an(f"{ad}_son")
+    # araba: yuvadaki tuşla çağrılır, dört yana sürülür
+    k["story"].update(main=99, main_on=False); k["veh_eq"] = "veh_car"; k["last_pos"] = [128.5 * 64, 252.0 * 64]
+    o.kayitla_ac(k); time.sleep(9); o.bekle("araba", o.oyunda, bas=(0.5, 0.45)); o.an("araba_yok")
+    if Gezgin(o.W, o.H).bas("Araç"):
+        for n, (a, b) in enumerate(((0.07, 0), (0.05, 0.1), (0, 0.13), (-0.05, 0.1), (-0.07, 0), (-0.05, -0.1), (0, -0.13), (0.05, -0.1))):
+            surus = subprocess.Popen(["adb", "shell", "input", "swipe", *(str(int(v)) for v in (o.W * 0.12, o.H * 0.76, o.W * (0.12 + a), o.H * (0.76 + b), 3000))])
+            time.sleep(1.8); o.an(f"araba_{n}"); surus.wait()
+    else:
+        hata.append("Araç tuşu bulunamadı")
     o.gunluk_bak()
 
 
@@ -999,7 +1055,7 @@ def story(apk, son=False):
 
 if __name__ == "__main__":
     is_, *a = sys.argv[1:] or [""]
-    if is_ not in ("play", "opening", "tour", "nature", "maps", "forest", "forest_end", "story", "story_end", "battle", "deep", "long", "update", "publish"):
+    if is_ not in ("play", "opening", "tour", "nature", "maps", "forest", "forest_end", "story", "story_end", "battle", "deep", "long", "update", "guide", "publish"):
         sys.exit(__doc__)
     if is_ == "publish":
         sys.exit(publish(*a))
