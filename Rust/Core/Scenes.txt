@@ -1,35 +1,37 @@
 # Oyun içi sahneler. Her satır: saniye komut … ; yerler: kamp, ağaç, göl, ateş, oyuncu ya da LANDMARKS kimliği, ardından metre olarak kayma.
 # kamera yer dx dy genişlik(m) süre | kişi ad tür yer dx dy yön | yürü ad yer dx dy süre | poz ad anim | git ad | söz ad süre metin
 # başlık süre metin | kapı, gece: açılış gecesinin yerleri; çocuk: küçük kız | ışık r g b süre | karart miktar süre | ses ad güç hız | efekt ad yer dx dy boy | sars güç | bitir
+# resim ad süre: katmanlı büyük resim dünyanın önünü kaplar (Android/Main/Assets/Opening; düzeni Cinema.kt PICTURES)
 
 sahne o_gece
 0    karart 1 0
 0    ışık 0.46 0.36 0.42 0
 0    kamera kapı 1 -2 19 0
-0.2  ses groan0 0.25 0.5
-0.6  başlık 3.0 OTUZ YIL ÖNCE
-1.4  ses explosion 0.25 0.5
-3.4  söz Hoparlör 3.4 Dikkat. Kamp boşaltılmıştır. Tekrar ediyorum: kamp boşaltılmıştır.
-4.0  karart 0 1.8
-4.0  kamera kapı -4 -1 13 6
-7.4  sars 4
-7.4  ses explosion 0.6 0.7
-7.6  söz Bir Kadın 2.6 Yalan! Buradayız! Kapıyı açın!
-10.4 karart 1 0.5
-11.0 kişi kahraman hero gece 0 0 2
-11.0 poz kahraman yat
-11.0 kamera gece 1 -0.4 6 0
-11.4 karart 0 1.2
-11.8 kişi kız çocuk gece 9 0.6 6
-11.8 yürü kız gece 1.3 0.5 2.2
-11.8 kamera gece 0.7 -0.4 5.2 4
-14.2 söz Küçük Kız 2.4 Abi! Kalk! Ne olur kalk!
-15.6 poz kahraman kalk
-16.4 poz kahraman dur
-16.8 söz Küçük Kız 2.8 Annem içeride kaldı. Kapıyı dışarıdan kilitlediler!
-20.0 söz Küçük Kız 1.8 Sen nöbetçisin. Sen açarsın.
-20.6 yürü kız gece 3 0.2 0.8
-22.2 bitir
+0    resim Camp 9.0
+0.8  başlık 3.0 OTUZ YIL ÖNCE
+4.2  söz Küçük Kız 2.6 Abi, yarın bana balık tutmayı öğretir misin?
+7.4  ses groan0 0.35 0.5
+8.4  ses explosion 0.8 0.5
+8.4  sars 12
+8.7  resim Fire 7.6
+9.4  söz Hoparlör 3.4 Dikkat. Kamp boşaltılmıştır. Tekrar ediyorum: kamp boşaltılmıştır.
+12.8 sars 5
+12.8 ses explosion 0.6 0.7
+13.0 söz Bir Kadın 2.6 Yalan! Buradayız! Kapıyı açın!
+16.4 kişi kahraman hero gece 0 0 2
+16.4 poz kahraman yat
+16.4 kamera gece 1 -0.4 6 0
+16.6 karart 0 1.2
+17.0 kişi kız çocuk gece 9 0.6 6
+17.0 yürü kız gece 1.3 0.5 2.2
+17.0 kamera gece 0.7 -0.4 5.2 4
+19.4 söz Küçük Kız 2.4 Abi! Kalk! Ne olur kalk!
+20.8 poz kahraman kalk
+21.6 poz kahraman dur
+22.0 söz Küçük Kız 2.8 Annem içeride kaldı. Kapıyı dışarıdan kilitlediler!
+25.2 söz Küçük Kız 1.8 Sen nöbetçisin. Sen açarsın.
+25.8 yürü kız gece 3 0.2 0.8
+27.4 bitir
 
 sahne kapı
 0    ışık 0.50 0.38 0.40 0
@@ -65,11 +67,12 @@ sahne kapı
 14.8 sars 18
 14.8 ses explosion 1.0 0.5
 14.9 karart 1 0.12
+16.4 resim Gate 12.4
 17.0 söz - 3.4 O gece kampta yüz kırk kişi vardı. Raporda sıfır yazdı.
 21.0 söz - 2.8 Kökler hepsini tek tek saydı.
 24.4 başlık 3.4 ZENVEX ONLINE
 24.4 ses spirit 0.9 0.6
-28.4 bitir
+28.8 bitir
 
 sahne uyanış
 0    karart 1 0
@@ -100,21 +103,22 @@ sahne uyanış
 22.0 yürü kahraman ağaç 11 6.6 5.2
 22.0 kamera ağaç 5 3 11 4
 25.4 karart 1 1.2
-26.8 git silas
-26.8 git kahraman
-26.8 kişi silas npc2 ateş -1.6 0.5 2
-26.8 kişi kahraman hero ateş 1.5 0.6 6
-26.8 ışık 0.92 0.76 0.68 0
-26.8 kamera ateş 0 0 8 0
-27.2 karart 0 1.4
-28.0 kamera ateş 0 -0.4 11 8
-28.0 ışık 1.0 0.92 0.84 9
-28.6 söz Yaşlı Silas 3.4 Burası kamp. Işık sönmediği sürece kökler yaklaşamaz.
-32.4 söz Yaşlı Silas 3.4 Uyuyamazsan ağacın sesini dinleme. Seni adınla çağırır.
-36.0 ses spirit 0.6 1.3
-36.2 söz - 2.8 Uzakta, yaprakların arasında biri adını söylüyor.
-39.0 karart 1 0.8
-39.8 bitir
+26.4 resim Dawn 6.8
+27.8 söz Yaşlı Silas 3.6 Burası kamp. Işık sönmediği sürece kökler yaklaşamaz.
+33.0 git silas
+33.0 git kahraman
+33.0 kişi silas npc2 ateş -1.6 0.5 2
+33.0 kişi kahraman hero ateş 1.5 0.6 6
+33.0 ışık 0.92 0.76 0.68 0
+33.0 kamera ateş 0 0 8 0
+33.4 karart 0 1.4
+34.2 kamera ateş 0 -0.4 11 8
+34.2 ışık 1.0 0.92 0.84 9
+35.8 söz Yaşlı Silas 3.4 Uyuyamazsan ağacın sesini dinleme. Seni adınla çağırır.
+39.4 ses spirit 0.6 1.3
+39.6 söz - 2.8 Uzakta, yaprakların arasında biri adını söylüyor.
+42.4 karart 1 0.8
+43.2 bitir
 
 sahne fısıltı
 0    karart 1 0

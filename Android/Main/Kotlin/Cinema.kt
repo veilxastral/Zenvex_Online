@@ -7,7 +7,7 @@ import kotlin.math.min
  * Oyun içi sahnenin görüntüsü: sinema bandı, karartma, konuşma satırı ve atlama halkası.
  * Kamera, kişiler ve zaman çizelgesi Rust'tadır (Scene.rs, Scenes.txt).
  */
-class Cinema {
+class Cinema(private val assets: android.content.res.AssetManager) {
     private val now = FloatArray(9)
     private val fill = Ink()
     private val ring = Ink(line = true)
@@ -33,7 +33,7 @@ class Cinema {
     fun poll(handle: Long, dt: Float): Boolean {
         Native.scene(handle, now)
         band += ((if (on) 1f else 0f) - band) * min(1f, dt * 5f)
-        shown += dt; headT += dt
+        shown += dt; headT += dt; stillT += dt
         age = if (on) age + dt else 0f
         if (!on) { hold = 0f; holding = false; if (band < 0.02f) band = 0f; return false }
         hold = if (holding) hold + dt else (hold - dt * 3f).coerceAtLeast(0f)
@@ -48,11 +48,97 @@ class Cinema {
     private var headFor = 0f
     /** Perdenin ortasında büyük yazı: yerinden oynamadan belirir ve söner */
     fun title(line: String, seconds: Float) { head = I18n.t(line); headT = 0f; headFor = seconds }
-    fun end() { time = 0f; headFor = 0f }
+    fun end() { time = 0f; headFor = 0f; stillFor = 0f }
+
+    // ------------------------------------------------------------------ katmanlı resimler
+    private var still: Still? = null
+    private var stillT = 0f
+    private var stillFor = 0f
+    private val sheets = Sheets(assets, STILLS.flatMap { s -> s.layers.map { "Opening/${s.name}_${it.first}.webp" } }) { IntArray(0) }
+    private fun first(s: Still) = STILLS.takeWhile { it !== s }.sumOf { it.layers.size }
+    val pictured get() = on && still != null && stillT < stillFor
+    /** Resmi açar; sıradaki resim arka planda hazırlanır */
+    fun picture(name: String, seconds: Float) { still = STILLS.firstOrNull { it.name == name }; stillT = 0f; stillFor = seconds }
+
+    private val inkSharp = Ink(smooth = false)
+    private val inkSoft = Ink()
+    private val lamp = Ink(add = true)
+    private val flame = FloatArray(8)
+
+    /**
+     * Katmanlar uzaktan yakına çizilir; kamera süzülürken yakın katman daha çok kayar, aralarına alev, duman, kıvılcım ve sis girer.
+     * Ölçüler katman birimindedir: resmin eni 1160, boyu 580; dosya istenen büyüklükte olabilir.
+     */
+    fun drawPicture(c: Painter, sw: Float, sh: Float, nature: Nature) {
+        val s = still ?: return
+        val from = first(s); val pages = s.layers.indices.map { sheets.get(from + it, c) }
+        STILLS.getOrNull(STILLS.indexOf(s) + 1)?.let { n -> val f = first(n); if (stillFor - stillT < 4f) n.layers.indices.forEach { sheets.get(f + it, c) } }
+        if (pages.any { it == null }) { fill.color = 0xFF000000.toInt(); c.drawRect(0f, 0f, sw, sh, fill); return }
+        val still = Settings.current.reduceMotion
+        val p = if (still) 0.5f else (stillT / stillFor).let { it * it * (3f - 2f * it) * 0.7f + it * 0.3f }
+        val unit = max(sw / 1060f, sh / 540f); val zoom = s.zoom[0] + (s.zoom[1] - s.zoom[0]) * p
+        val panX = s.pan[0] + (s.pan[1] - s.pan[0]) * p; val panY = s.pan[2] + (s.pan[3] - s.pan[2]) * p
+        // geniş ekranda resmin altı görünür kalır
+        val low = 560f - sh / unit / 2f
+        fun k(d: Float) = unit * (1f + (zoom - 1f) * (0.3f + 0.7f * d))
+        fun x(v: Float, d: Float) = sw / 2f + (v - 580f - panX * d) * k(d)
+        fun y(v: Float, d: Float) = sh / 2f + (v - low - panY * d) * k(d)
+        val rich = Settings.current.fxScale.coerceIn(0f, 1.4f); val now = stillT + 40f
+        fun effects(after: Int) {
+            for (e in s.effects) if (e.after == after) {
+                val k = k(e.depth); val ex = x(e.x, e.depth); val ey = y(e.y, e.depth)
+                if (e.kind == FLAME) {
+                    val l = ex - e.w / 2 * k; val r = ex + e.w / 2 * k; val t = ey - e.h * k
+                    flame[0] = l; flame[1] = t; flame[2] = r; flame[3] = t; flame[4] = r; flame[5] = ey; flame[6] = l; flame[7] = ey
+                    c.fall(flame, e.w, e.h, (e.x * 0.013f + e.y * 0.007f) % 7f, 3f, 0.96f)
+                }
+                if (rich <= 0f) continue
+                c.save(); c.translate(ex, ey); c.scale(k, k)
+                val w = nature.swarm
+                when (e.kind) {
+                    FLAME -> {
+                        c.swarm(w.at(0f, -e.h * 0.4f, e.w * 0.5f, e.h * 0.3f).burst(26f, -96f, -22f, 22f, 2.4f, 14f).size(1.5f, 0.5f).color(0xFFB840, 0xFF400D, 1f).of((e.w * 0.16f * rich).toInt() + 3, now, add = true))
+                        c.swarm(w.at(0f, -e.h * 0.8f, e.w * 0.4f, e.h * 0.2f).burst(20f, -52f, -5f, 26f, 4.2f, 8f).size(e.w * 0.16f, e.w * 0.5f).color(0x292121, 0x1A1A1F, 0.26f).of((8 * rich).toInt(), now, soft = true))
+                    }
+                    EMBER -> c.swarm(w.at(0f, 0f, e.w, e.h).burst(30f, -58f, -10f, 24f, 5.2f, 18f).size(1.9f, 0.6f).color(e.color, e.last, 1f).of((e.count * rich).toInt(), now, add = true))
+                    MOTE -> c.swarm(w.at(0f, 0f, e.w, e.h).burst(9f, -7f, 0f, 5f, 7f, 12f).size(1.2f, 0.7f).color(e.color, e.last, 0.8f).of((e.count * rich).toInt(), now, add = true))
+                    SMOKE -> c.swarm(w.at(0f, 0f, e.w, e.h).burst(10f, -26f, -2f, 12f, 6f, 6f).size(6f, 30f).color(e.color, e.last, 0.30f).of(e.count, now, soft = true))
+                    HAZE -> c.swarm(w.at(0f, 0f, e.w, e.h).burst(6f, 0f, 0f, 8f, 11f, 4f).size(90f, 130f).color(e.color, e.last, 0.13f).of(e.count, now, soft = true))
+                }
+                c.restore()
+            }
+        }
+        fill.color = 0xFF000000.toInt(); c.drawRect(0f, 0f, sw, sh, fill)
+        for ((i, page) in pages.withIndex()) {
+            page ?: continue
+            val d = s.layers[i].second
+            // piksel çizim keskin, ekrandan büyük resim yumuşak küçülür
+            c.draw(page, 0f, 0f, page.width.toFloat(), page.height.toFloat(), x(0f, d), y(0f, d), x(1160f, d), y(580f, d), if (page.width < sw) inkSharp else inkSoft)
+            effects(i)
+        }
+        c.beginLight(0xFF000000.toInt() or ((s.light[0] * 255).toInt() shl 16) or ((s.light[1] * 255).toInt() shl 8) or (s.light[2] * 255).toInt())
+        for (e in s.effects) if (e.glow > 0f) {
+            val live = if (e.kind == FLAME) 0.80f + 0.14f * kotlin.math.sin(stillT * 8.3f + e.x) * kotlin.math.sin(stillT * 5.1f + e.y) else 0.92f + 0.08f * kotlin.math.sin(stillT * 1.7f + e.x)
+            val r = e.glow * k(e.depth) * (0.8f + 0.2f * live); val gx = x(e.x, e.depth); val gy = y(e.y - e.h * 0.4f, e.depth)
+            lamp.color = -1; lamp.alpha = 255
+            lamp.gradient = (tones.getOrPut(e.color) { Gradient(true, intArrayOf((0xB0 shl 24) or e.color, (0x38 shl 24) or e.color, e.color), floatArrayOf(0f, 0.45f, 1f)) }).at(gx, gy, r)
+            c.drawCircle(gx, gy, r, lamp)
+        }
+        val look = nature.look(0f, 0f)
+        look[12] = if (Settings.current.reduceFlash) 0.35f else 0.70f; look[13] = if (Settings.current.fx >= 1) s.shafts else 0f; look[15] = 0.42f
+        look[23] = now; look[30] = if (still || Settings.current.fx < 1) 0f else s.heat; look[31] = 0.30f; look[32] = 0.45f
+        c.compose(look)
+        look[30] = 0f
+        // açılırken karanlıktan gelir, kapanırken karanlığa gider
+        val dark = 1f - min(stillT / 0.9f, (stillFor - stillT) / 0.6f).coerceIn(0f, 1f)
+        if (dark > 0f) { fill.color = (dark * 255).toInt() shl 24; c.drawRect(0f, 0f, sw, sh, fill) }
+        sheets.trim(6000, c) { it in from until from + s.layers.size }
+    }
+    private val tones = HashMap<Int, Gradient>()
 
     /** [say]: yazı, sol başı, taban, boy, renk, büyük yazı tipi mi. Yazı satırın son yerinde durur, soldan sağa açılır; kaymaz. */
     fun draw(c: Painter, sw: Float, sh: Float, d: Float, font: android.graphics.Typeface, display: android.graphics.Typeface, say: (String, Float, Float, Float, Int, Boolean) -> Unit) {
-        if (on && now[4] > 0.003f) { fill.color = (now[4] * 255).toInt().coerceIn(0, 255) shl 24; c.drawRect(0f, 0f, sw, sh, fill) }
+        if (on && !pictured && now[4] > 0.003f) { fill.color = (now[4] * 255).toInt().coerceIn(0, 255) shl 24; c.drawRect(0f, 0f, sw, sh, fill) }
         val h = sh * 0.115f * band
         if (band > 0f) { fill.color = 0xFF000000.toInt(); c.drawRect(0f, 0f, sw, h, fill); c.drawRect(0f, sh - h, sw, sh, fill) }
         if (shown < time) {
@@ -109,5 +195,46 @@ class Cinema {
         return out + row
     }
 
-    private companion object { const val HOLD = 0.8f }
+    /** Resmin içindeki canlı şey: [after]. katmandan sonra çizilir; [glow]: çevresini aydınlattığı yarıçap */
+    private class Live(val kind: Int, val after: Int, val depth: Float, val x: Float, val y: Float, val w: Float, val h: Float, val color: Int, val glow: Float = 0f, val count: Int = 0, val last: Int = color)
+    /** [layers]: dosya adı ve yakınlık (0 gök, 1 en ön); [zoom]: ilk ve son büyütme; [pan]: sağa ve aşağı ilk ve son kayma */
+    private class Still(val name: String, val layers: List<Pair<String, Float>>, val zoom: FloatArray, val pan: FloatArray, val light: FloatArray, val shafts: Float, val heat: Float, val effects: List<Live>)
+
+    private companion object {
+        const val HOLD = 0.8f
+        const val FLAME = 0; const val EMBER = 1; const val MOTE = 2; const val SMOKE = 3; const val HAZE = 4; const val LAMP = 5
+        const val FIRE = 0xFF8A3A; const val GREEN = 0x4CF0A8
+
+        /** Açılışın resimleri, sırasıyla: son sakin akşam, yangın, Kök Kapısı, bugünün şafağı */
+        val STILLS = listOf(
+            Still("Camp", listOf("Sky" to 0f, "Far" to 0.18f, "Mid" to 0.42f, "Camp" to 0.68f, "Near" to 1f), floatArrayOf(1f, 1.07f), floatArrayOf(-34f, 30f, 0f, 0f), floatArrayOf(0.86f, 0.80f, 0.86f), 0.10f, 0f, listOf(
+                Live(HAZE, 1, 0.3f, 600f, 470f, 900f, 40f, 0x9A6A80, count = 9),
+                Live(SMOKE, 2, 0.42f, 443f, 172f, 6f, 4f, 0x8A7888, count = 9, last = 0x4A4058),
+                Live(FLAME, 3, 0.68f, 560f, 540f, 46f, 54f, FIRE, 300f),
+                Live(LAMP, 3, 0.68f, 272f, 460f, 0f, 0f, 0xFFB060, 90f), Live(LAMP, 3, 0.42f, 372f, 290f, 0f, 0f, 0xFFC070, 120f), Live(LAMP, 3, 0.42f, 466f, 280f, 0f, 0f, 0xFFC070, 100f),
+                Live(MOTE, 3, 0.8f, 600f, 420f, 900f, 200f, 0xFFD890, count = 46),
+            )),
+            Still("Fire", listOf("Sky" to 0f, "Far" to 0.18f, "Mid" to 0.42f, "Camp" to 0.68f, "Near" to 1f), floatArrayOf(1.02f, 1.10f), floatArrayOf(26f, -20f, 0f, 0f), floatArrayOf(0.74f, 0.62f, 0.62f), 0f, 0.012f, listOf(
+                Live(FLAME, 1, 0.18f, 210f, 470f, 110f, 120f, FIRE), Live(FLAME, 1, 0.18f, 560f, 476f, 130f, 140f, FIRE, 260f), Live(FLAME, 1, 0.18f, 800f, 474f, 120f, 130f, FIRE, 240f), Live(FLAME, 1, 0.18f, 980f, 470f, 100f, 110f, FIRE),
+                Live(FLAME, 2, 0.42f, 392f, 224f, 150f, 150f, FIRE, 330f), Live(FLAME, 2, 0.42f, 462f, 330f, 90f, 110f, FIRE), Live(FLAME, 2, 0.42f, 700f, 470f, 90f, 130f, FIRE),
+                Live(FLAME, 3, 0.68f, 252f, 470f, 110f, 120f, FIRE, 300f), Live(FLAME, 3, 0.68f, 830f, 452f, 140f, 150f, FIRE, 340f), Live(FLAME, 3, 0.68f, 930f, 528f, 80f, 90f, FIRE, 200f),
+                Live(EMBER, 3, 0.85f, 580f, 520f, 1100f, 160f, 0xFFC050, count = 190, last = 0xFF3A10),
+                Live(EMBER, 4, 1.2f, 580f, 600f, 1200f, 120f, 0xFFA040, count = 60, last = 0xFF3A10),
+            )),
+            Still("Gate", listOf("Sky" to 0f, "Far" to 0.25f, "Gate" to 0.5f, "Hero" to 0.72f, "Near" to 1f), floatArrayOf(1f, 1.12f), floatArrayOf(0f, 0f, 0f, 10f), floatArrayOf(0.70f, 0.76f, 0.76f), 0f, 0.004f, listOf(
+                Live(HAZE, 1, 0.3f, 580f, 440f, 900f, 60f, 0x2E8A6A, count = 11),
+                Live(LAMP, 2, 0.5f, 590f, 300f, 0f, 0f, GREEN, 420f), Live(LAMP, 2, 0.5f, 590f, 330f, 0f, 0f, 0xC8FFE8, 170f),
+                Live(EMBER, 2, 0.5f, 590f, 470f, 220f, 40f, 0xB0FFD8, count = 90, last = 0x20A070),
+                Live(MOTE, 3, 0.85f, 580f, 360f, 1000f, 380f, 0x9AFFD8, count = 80, last = 0x2AA878),
+                Live(HAZE, 3, 0.8f, 580f, 556f, 1000f, 20f, 0x3A9A78, count = 10),
+            )),
+            Still("Dawn", listOf("Sky" to 0f, "Hills" to 0.12f, "Far" to 0.28f, "Camp" to 0.5f, "Near" to 1f), floatArrayOf(1.08f, 1f), floatArrayOf(34f, -28f, 0f, 0f), floatArrayOf(0.92f, 0.86f, 0.88f), 0.24f, 0f, listOf(
+                Live(HAZE, 1, 0.2f, 700f, 420f, 1000f, 30f, 0xFFE0C8, count = 12), Live(HAZE, 2, 0.4f, 640f, 474f, 1000f, 26f, 0xF0DCD0, count = 12),
+                Live(LAMP, 0, 0f, 730f, 372f, 0f, 0f, 0xFFE0A0, 420f),
+                Live(SMOKE, 3, 0.5f, 478f, 322f, 4f, 3f, 0xE8DCD8, count = 8, last = 0xB8B0B8), Live(SMOKE, 3, 0.5f, 700f, 486f, 5f, 3f, 0xE0D4D0, count = 9, last = 0xB0A8B0),
+                Live(LAMP, 3, 0.5f, 700f, 486f, 0f, 0f, 0xFFA050, 60f),
+                Live(MOTE, 4, 1f, 580f, 380f, 1000f, 320f, 0xFFF0B8, count = 70),
+            )),
+        )
+    }
 }

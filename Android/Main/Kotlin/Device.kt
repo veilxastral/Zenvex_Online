@@ -734,7 +734,7 @@ object Closing {
         text = if (file.exists()) runCatching { file.readText() }.getOrDefault("") else ""
     }
 
-    private fun head() = "Zenvex Online ${com.zenvex.online.BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL} · ${Build.SUPPORTED_ABIS.firstOrNull()}"
+    private fun head() = "Zenvex Online ${com.zenvex.online.BuildConfig.VERSION_NAME} (${com.zenvex.online.BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL} · ${Build.SUPPORTED_ABIS.firstOrNull()}"
 
     @androidx.annotation.RequiresApi(30)
     private fun nameOf(e: android.app.ApplicationExitInfo): String? = when (e.reason) {

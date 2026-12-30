@@ -981,6 +981,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     burst(x, y, 10, 0xFF9A8A70.toInt(), 160f, 4f)
                     Audio.play("swing", 0.6f, 0.8f); vibrate(20, 80)
                 }
+                "picture" -> cinema.picture(e.optString("name"), e.optDouble("time").toFloat())
                 "title" -> cinema.title(e.optString("text"), e.optDouble("time").toFloat())
                 "name" -> ui.onOpen("name")
                 "say" -> cinema.say(e.optString("who"), e.optString("text"), e.optDouble("time").toFloat())
@@ -1319,6 +1320,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             c.translate((sin(time * 61f) + sin(time * 97f + 1.7f)) * 0.5f * a, (sin(time * 71f + 0.6f) + sin(time * 107f + 2.9f)) * 0.5f * a)
         }
         if (abs(kickX) + abs(kickY) > 0.1f) c.translate(-kickX * density, -kickY * density)
+        if (cinema.pictured) { cinema.drawPicture(c, sw.toFloat(), sh.toFloat(), nature); c.restore(); captions(c); return }
         drawGround(c)
         // varışta dünya örtülü: çizilmez ki zemin bütün gücüyle hazırlansın
         if (arriving) { c.restore(); fill.gradient = null; fill.color = 0xFF0A0908.toInt(); c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill); if (cinema.on) captions(c); return }
@@ -4539,7 +4541,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     val cinematic = androidx.compose.runtime.mutableStateOf(false)
     /** açılış gecesinin perdesi (1-9), yoksa 0: göstergeler oyuncu öğrendikçe tek tek gelir */
     val opening = androidx.compose.runtime.mutableIntStateOf(0)
-    private val cinema = Cinema()
+    private val cinema = Cinema(context.assets)
     private var buildX = 0f
     private var buildY = 0f
     private var buildOk = false

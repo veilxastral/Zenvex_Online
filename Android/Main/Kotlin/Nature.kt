@@ -195,7 +195,7 @@ class Nature {
     val sightX get() = fallX
     val sightY get() = fallY - 250f
 
-    private val swarm = Swarm()
+    internal val swarm = Swarm()
     private val corners = FloatArray(8)
 
     /** Canlı alev: tabanı ([x], [y]), eni [wide] (dünya pikseli); kıvılcımı ve dumanı rüzgârla savrulur */
@@ -434,7 +434,7 @@ class Nature {
     val shadeY get() = 0.20f + 0.16f * sunY
     /** Gölgenin koyuluğu: açık havada tam, kapalı havada ve ışıksız gecede silik */
     val shade get() = mood?.let { 0.4f } ?: ((0.42f * sun + 0.26f * moon) * (1f - 0.7f * (if (weather == CLEAR) 0f else strength)) + 0.10f)
-    private val finish = FloatArray(30)
+    private val finish = FloatArray(34)
 
     /** Son geçiş ([Painter.compose]): güneş ve göğün rengi, parıltı, huzme, sisin ışığı, renk ayarı. [rush]: hız izi (ekran oranı) */
     fun look(rushX: Float, rushY: Float): FloatArray {

@@ -47,6 +47,7 @@ enum Cue {
     Leave(&'static str),
     Say(&'static str, f32, &'static str),
     Title(f32, &'static str),
+    Picture(&'static str, f32),
     Light([f32; 3], f32),
     Fade(f32, f32),
     Sound(&'static str, f32, f32),
@@ -121,6 +122,7 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
                 num(word()?)?,
                 line.split_once("başlık ").and_then(|r| r.1.trim_start().split_once(' ')).map(|r| r.1.trim()).ok_or_else(|| bad("başlık boş"))?,
             ),
+            "resim" => Cue::Picture(word()?, num(word()?)?),
             "söz" => {
                 // ad birden çok sözcük olabilir: süreye kadar olan her şey addır
                 let rest = line.split_once("söz ").map(|r| r.1.trim_start()).unwrap_or("");
@@ -318,6 +320,7 @@ impl Game {
                 }
                 Cue::Leave(name) => s.actors.retain(|a| a.name != *name),
                 Cue::Say(who, time, text) => self.events.push(Event::Say { who, text, time: *time }),
+                Cue::Picture(name, time) => self.events.push(Event::Picture { name, time: *time }),
                 Cue::Title(time, text) => self.events.push(Event::Title { text, time: *time }),
                 Cue::Light(c, time) => s.light.go(*c, *time),
                 Cue::Fade(v, time) => s.fade.go([*v], *time),

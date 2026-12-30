@@ -451,8 +451,8 @@ fun PxDialog(title: String, close: () -> Unit, width: Dp = 480.dp, content: @Com
 @Composable
 fun TopDialog(close: () -> Unit) = BoardDialog(close)
 
-/** Ekranlarda görünen sürüm: "Beta 0.3.12" */
-fun appVersion(): String = "Beta " + BuildConfig.VERSION_NAME.substringBefore("-")
+/** Ekranlarda görünen sürüm: "1.0.0" */
+fun appVersion(): String = BuildConfig.VERSION_NAME
 
 /** Haberler: oyunun amacı, nasıl oynanır, ilerleme ve bu sürümdeki yenilikler. */
 @Composable
@@ -472,7 +472,7 @@ fun NewsDialog(start: Int = 0, close: () -> Unit) {
                 PT(head, 16.sp, Px.Clan)
                 PT(body, 14.sp, Px.Text, maxLines = 8)
             }
-            if (tab == 3) PT(appVersion() + if (Mode.online) " · Bu bir Beta sürümüdür: hataları ayarlardan ya da sohbetten bildir." else " · Bu bir Beta sürümüdür.", 12.sp, Px.Sub, maxLines = 2)
+            if (tab == 3) PT(appVersion(), 12.sp, Px.Sub)
         }
     }
 }

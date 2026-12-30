@@ -144,6 +144,9 @@ pub enum Event {
     /// perdenin ortasında büyük yazı
     #[serde(rename = "title")]
     Title { text: &'static str, time: f32 },
+    /// katmanlı büyük resim: dünyanın önünü kaplar (Assets/Opening)
+    #[serde(rename = "picture")]
+    Picture { name: &'static str, time: f32 },
     /// açılışın sonunda ad sorulur
     #[serde(rename = "name")]
     Name,

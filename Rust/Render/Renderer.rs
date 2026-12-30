@@ -23,7 +23,7 @@ const SWARM: i32 = 14;
 const NATURE_SIZE: usize = 41;
 const NOISE_SIZE: usize = 64;
 /// SCREEN komutundaki sayı adedi (Kotlin tarafındaki Painter.compose ile aynı sıra)
-const LOOK_SIZE: usize = 30;
+const LOOK_SIZE: usize = 34;
 /// SWARM komutundaki sayı adedi (Painter.swarm)
 const SWARM_SIZE: usize = 24;
 /// Tek sürüdeki en çok tane
@@ -717,20 +717,26 @@ precision highp float;
 precision mediump float;
 #endif
 uniform sampler2D page; uniform sampler2D light; uniform sampler2D spill; uniform sampler2D noise;
-uniform vec4 look[4];
+uniform vec4 look[5];
 varying vec2 vPlace;
 //TAME
 void main() {
   // look[0]: parıltı, ışık huzmesi, sisin ışığı, kenar karartma; [1]: hız izi (x, y), doygunluk, en boy oranı
   // [2]: gölgelerin rengi, an; [3]: parlak yerlerin rengi, gürültünün kayması
+  // [4]: sıcak havanın titreşimi, başladığı yükseklik, söndüğü aralık
+  vec2 at = vPlace;
+#ifdef HEAT
+  vec2 air = texture2D(noise, vec2(vPlace.x * 2.2, vPlace.y * 1.3 - look[2].w * 0.10)).rg - 0.5;
+  at += air * look[4].x * (1.0 - smoothstep(look[4].y, look[4].y + look[4].z, vPlace.y));
+#endif
 #ifdef STREAK
   vec3 c = vec3(0.0);
-  for (int i = 0; i < 5; i++) c += texture2D(page, vPlace + look[1].xy * (float(i) * 0.25 - 0.5)).rgb;
+  for (int i = 0; i < 5; i++) c += texture2D(page, at + look[1].xy * (float(i) * 0.25 - 0.5)).rgb;
   c *= 0.2;
 #else
-  vec3 c = texture2D(page, vPlace).rgb;
+  vec3 c = texture2D(page, at).rgb;
 #endif
-  vec3 l = texture2D(light, vPlace).rgb * 2.0;
+  vec3 l = texture2D(light, at).rgb * 2.0;
   c = tame(c, l);
 #ifdef BLOOM
   vec3 halo = texture2D(spill, vPlace).rgb * 2.0;
@@ -874,7 +880,7 @@ pub struct Renderer {
     programs: [Program; KINDS],
     relief: Vec<Option<Program>>,
     /// son geçişin türleri, ilk gerektiğinde kurulur: parıltı 1, huzme 2, hız izi 4
-    compose: [Option<Pass>; 8],
+    compose: [Option<Pass>; 16],
     bright: Pass,
     blur: Pass,
     cover: u32,
@@ -1912,10 +1918,10 @@ impl Renderer {
     unsafe fn finish(&mut self) {
         let look = &self.look;
         let bloom = look[12] > 0.01;
-        let kind = usize::from(bloom) | usize::from(bloom && look[13] > 0.01) << 1 | usize::from(look[16].abs() + look[17].abs() > 1e-4) << 2;
+        let kind = usize::from(bloom) | usize::from(bloom && look[13] > 0.01) << 1 | usize::from(look[16].abs() + look[17].abs() > 1e-4) << 2 | usize::from(look[30] > 1e-5) << 3;
         if self.compose[kind].is_none() {
             let mut text = String::new();
-            for (bit, name) in ["BLOOM", "SHAFTS", "STREAK"].iter().enumerate() {
+            for (bit, name) in ["BLOOM", "SHAFTS", "STREAK", "HEAT"].iter().enumerate() {
                 if kind >> bit & 1 != 0 {
                     text += &format!("#define {name}\n");
                 }
@@ -1953,7 +1959,7 @@ impl Renderer {
         };
         if let Some(p) = &self.compose[kind] {
             glUseProgram(p.id);
-            glUniform4fv(p.look, 4, self.look[12..].as_ptr());
+            glUniform4fv(p.look, 5, self.look[12..].as_ptr());
             self.sweep(p, self.scene.texture, &screen, [0.0; 4]);
         }
         glEnable(BLEND);
