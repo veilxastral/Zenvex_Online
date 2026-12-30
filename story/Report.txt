@@ -1,0 +1,79 @@
+Android 9 (API 28) işlemci x86_64,x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1600 · TotalTime: 1600 · WaitTime: 2154 · Complete
+[ad_sorusu] süreç 6125 · görüntü 2011 KB
+[ad_yazildi] süreç 6125 · görüntü 1016 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[lobi] geldi
+[oyun] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 2409 · TotalTime: 2746 · WaitTime: 2552 · Complete
+[lobi] geldi
+[Fısıldayan_giriş_1] süreç 6942 · görüntü 33 KB
+[Fısıldayan_giriş_2] süreç 6942 · görüntü 2020 KB
+[Fısıldayan dövüşü] geldi
+[Fısıldayan_dövüş_1] süreç 6942 · görüntü 4304 KB
+[Fısıldayan_dövüş_2] süreç 6942 · görüntü 4301 KB
+[Fısıldayan_dövüş_3] süreç 6942 · görüntü 4271 KB
+[Fısıldayan_dövüş_4] süreç 6942 · görüntü 4378 KB
+[Fısıldayan_dövüş_5] süreç 6942 · görüntü 461 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 2295 · TotalTime: 2681 · WaitTime: 2575 · Complete
+[lobi] geldi
+[Fısıldayan yeniden] geldi
+[Fısıldayan_dövüş_6] süreç 7698 · görüntü 4285 KB
+[Fısıldayan_dövüş_7] süreç 7698 · görüntü 4288 KB
+[Fısıldayan_dövüş_8] süreç 7698 · görüntü 4357 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1800 · TotalTime: 2275 · WaitTime: 2112 · Complete
+[lobi] geldi
+[Sirenci_giriş_1] süreç 8282 · görüntü 2438 KB
+[Sirenci_giriş_2] süreç 8282 · görüntü 2180 KB
+[Sirenci dövüşü] geldi
+[Sirenci_dövüş_1] süreç 8282 · görüntü 3841 KB
+[Sirenci_dövüş_2] süreç 8282 · görüntü 3711 KB
+[Sirenci_dövüş_3] süreç 8282 · görüntü 4086 KB
+[Sirenci_dövüş_4] süreç 8282 · görüntü 3704 KB
+[Sirenci_dövüş_5] süreç 8282 · görüntü 4138 KB
+[Sirenci_dövüş_6] süreç 8282 · görüntü 3883 KB
+[Sirenci_dövüş_7] süreç 8282 · görüntü 3722 KB
+[Sirenci_dövüş_8] süreç 8282 · görüntü 3844 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 2110 · TotalTime: 2777 · WaitTime: 2459 · Complete
+[lobi] geldi
+[Kor_Ana_giriş_1] süreç 9179 · görüntü 2728 KB
+[Kor_Ana_giriş_2] süreç 9179 · görüntü 3793 KB
+[Kor_Ana dövüşü] geldi
+[Kor_Ana_dövüş_1] süreç 9179 · görüntü 3874 KB
+[Kor_Ana_dövüş_2] süreç 9179 · görüntü 3890 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1756 · TotalTime: 2691 · WaitTime: 2443 · Complete
+[lobi] geldi
+[Kor_Ana yeniden] geldi
+[Kor_Ana_dövüş_3] süreç 9694 · görüntü 3913 KB
+[Kor_Ana_dövüş_4] süreç 9694 · görüntü 3926 KB
+[Kor_Ana_dövüş_5] süreç 9694 · görüntü 3918 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1568 · TotalTime: 1879 · WaitTime: 1698 · Complete
+[lobi] geldi
+[Kor_Ana yeniden] geldi
+[Kor_Ana_dövüş_6] süreç 10221 · görüntü 3840 KB
+[Kor_Ana_dövüş_7] süreç 10221 · görüntü 3909 KB
+[Kor_Ana_dövüş_8] süreç 10221 · görüntü 2236 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1912 · TotalTime: 2434 · WaitTime: 2192 · Complete
+[lobi] geldi
+[Kum_Akrebi_giriş_1] süreç 10772 · görüntü 2440 KB
+[Kum_Akrebi_giriş_2] süreç 10772 · görüntü 2330 KB
+[Kum_Akrebi dövüşü] geldi
+[Kum_Akrebi_dövüş_1] süreç 10772 · görüntü 3382 KB
+[Kum_Akrebi_dövüş_2] süreç 10772 · görüntü 3357 KB
+[Kum_Akrebi_dövüş_3] süreç 10772 · görüntü 3258 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1411 · TotalTime: 1782 · WaitTime: 1586 · Complete
+[lobi] geldi
+[Kum_Akrebi yeniden] geldi
+[Kum_Akrebi_dövüş_4] süreç 11309 · görüntü 3402 KB
+[Kum_Akrebi_dövüş_5] süreç 11309 · görüntü 3377 KB
+[Kum_Akrebi_dövüş_6] süreç 11309 · görüntü 3354 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1893 · TotalTime: 2275 · WaitTime: 2071 · Complete
+[lobi] geldi
+[Kum_Akrebi yeniden] geldi
+[Kum_Akrebi_dövüş_7] süreç 11852 · görüntü 3381 KB
+[Kum_Akrebi_dövüş_8] süreç 11852 · görüntü 3372 KB
+SONUÇ: temiz
