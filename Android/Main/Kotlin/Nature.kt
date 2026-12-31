@@ -878,19 +878,18 @@ class Scenery(names: Array<String>) {
         c.save(); c.rotate(roll, sx, sy - sp.h * k * 0.25f)
         atlas.draw(c, sp, sx, sy - lift * scale, scale, ink)
         c.restore()
-        // köpük: su çizgisini izleyen yumuşak, kopuk kabarcık dizileri; altta sönük geniş iz, üstte parlak taneler, dalga kalkınca çoğalır
+        // köpük: su çizgisini izleyen yumuşak kabarcıklar: altta sönük geniş iz, üstte parlak taneler, dalga kalkınca çoğalır
         if (!ice) {
-            val cell = 1.7f * scale
-            for (coat in 0..1) for (i in 0 until n - 1) for (j in 0 until 8) {
-                val id = i * 8 + j; val live = sin(time * (1.1f + id % 5 * 0.17f) + id * 2.4f) + 0.35f * rough
-                val fade = ((live - 0.05f) * 1.1f).coerceIn(0f, 1f)
-                if (fade <= 0f) continue
-                dot.color = if (coat == 0) 0xFF8CC4D6.toInt() else 0xFFF2FBFF.toInt(); dot.alpha = ((if (coat == 0) 58 else 190) * fade).toInt()
-                for (q in 0 until if (coat == 0) 2 else 4) {
-                    val e = (j + q / (if (coat == 0) 2f else 4f)) / 8f; val seed = (id * 5 + q * 3) % 7
-                    val bx = px(hull[i * 2] + (hull[i * 2 + 2] - hull[i * 2]) * e); val by = py(hull[i * 2 + 1] + (hull[i * 2 + 3] - hull[i * 2 + 1]) * e) + (1.4f + seed * 0.45f - lift * 0.4f) * scale
-                    c.drawCircle(bx, by, if (coat == 0) cell * 1.7f else cell * (0.34f + seed * 0.07f), dot)
-                }
+            // parlaklık su çizgisi boyunca gezinen üç dalganın toplamıdır: eşit aralık oluşmaz, köpük bir yerde toplanıp dağılır
+            for (coat in 0..1) for (i in 0 until n - 1) for (j in 0 until 14) {
+                val id = i * 14 + j; val u = id * 0.31f
+                val foam = sin(u + time * 0.55f) * 0.5f + sin(u * 2.3f - time * 0.8f + 1.3f) * 0.3f + sin(u * 5.1f + time * 1.7f) * 0.2f
+                val fade = (foam * 0.9f + 0.12f + 0.16f * rough).coerceIn(0f, 1f)
+                if (fade < 0.04f) continue
+                val seed = sin(id * 12.99f) * 43758.55f; val grain = seed - floor(seed); val e = (j + grain * 0.8f) / 14f
+                val bx = px(hull[i * 2] + (hull[i * 2 + 2] - hull[i * 2]) * e); val by = py(hull[i * 2 + 1] + (hull[i * 2 + 3] - hull[i * 2 + 1]) * e) + (0.8f + grain * grain * 6f - lift * 0.4f) * scale
+                dot.color = if (coat == 0) 0xFF8CC4D6.toInt() else 0xFFEAF6FA.toInt(); dot.alpha = ((if (coat == 0) 52 else 175) * fade).toInt()
+                c.drawCircle(bx, by, (if (coat == 0) 3.4f else 0.6f + 1.1f * fade * (1f - grain * 0.6f)) * scale, dot)
             }
         }
         // bağ ipi: kayık uzaklaşınca gerilir, yaklaşınca sarkar
