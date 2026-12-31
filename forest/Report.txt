@@ -1,0 +1,58 @@
+Android 9 (API 28) işlemci x86_64,x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1415 · TotalTime: 1852 · WaitTime: 1758 · Complete
+[ad_sorusu] süreç 6757 · görüntü 2199 KB
+[ad_yazildi] süreç 6757 · görüntü 1130 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[lobi] geldi
+[oyun] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1621 · TotalTime: 1858 · WaitTime: 1714 · Complete
+[lobi] geldi
+[kök_kapısı] geldi
+[kök_kapısı] süreç 7611 · görüntü 4172 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1448 · TotalTime: 1977 · WaitTime: 1830 · Complete
+[lobi] geldi
+[hastane] geldi
+[hastane] süreç 7978 · görüntü 4241 KB
+[hastane_gece] süreç 7978 · görüntü 3809 KB
+[hastane_güz] süreç 7978 · görüntü 4305 KB
+[hastane_kış] süreç 7978 · görüntü 4248 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1219 · TotalTime: 1512 · WaitTime: 1383 · Complete
+[lobi] geldi
+[köprü_batı] geldi
+[köprü_batı] süreç 8431 · görüntü 4073 KB
+[köprü_geçiş_0] süreç 8431 · görüntü 4025 KB
+[köprü_geçiş_1] süreç 8431 · görüntü 3966 KB
+[köprü_geçiş_2] süreç 8431 · görüntü 3969 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1557 · TotalTime: 1930 · WaitTime: 1771 · Complete
+[lobi] geldi
+[kaynak] geldi
+[kaynak] süreç 8860 · görüntü 3447 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1558 · TotalTime: 1815 · WaitTime: 1667 · Complete
+[lobi] geldi
+[açıklık] geldi
+[açıklık] süreç 9216 · görüntü 4056 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1451 · TotalTime: 1860 · WaitTime: 1675 · Complete
+[lobi] geldi
+[gözcü] geldi
+[gözcü] süreç 9579 · görüntü 4017 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1736 · TotalTime: 2010 · WaitTime: 1901 · Complete
+[lobi] geldi
+[benzinlik] geldi
+[benzinlik] süreç 9944 · görüntü 3817 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1113 · TotalTime: 1440 · WaitTime: 1304 · Complete
+[lobi] geldi
+[gizemli_ağaç] geldi
+[gizemli_ağaç] süreç 10301 · görüntü 4084 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1519 · TotalTime: 1786 · WaitTime: 1647 · Complete
+[lobi] geldi
+[yolcu_ateşi] geldi
+[yolcu_ateşi] süreç 10653 · görüntü 4316 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1245 · TotalTime: 1533 · WaitTime: 1439 · Complete
+[lobi] geldi
+[köprü_orta] geldi
+[köprü_orta] süreç 11009 · görüntü 3795 KB
+SONUÇ: temiz
