@@ -598,12 +598,13 @@ void main() {
   vec3 e = vec3(0.0); float a = 0.0;
   if (kind < 16.5) {
     // alev: yakıt dipten kopar, iki katman gürültü dilleri büker; ucu kopup yükselir, dibi mavidir
-    // dibi düz değil yuvarlaktır: yanlar daha yüksekten başlar, taban her an kıpırdar
-    float up = (1.0 - p.y) * 0.5 - 0.44 * p.x * p.x - 0.05 * (texture2D(noise, vec2(p.x * 0.9 + seed, t * 0.55)).b); up = up < 0.0 ? up * 3.0 : up; float beat = 0.93 + 0.07 * sin(t * 9.0 + seed * 40.0) * sin(t * 5.3 + seed * 17.0);
+    // dibi düz değil yuvarlaktır: yanlar daha yüksekten başlar, taban lime lime ve yarı saydamdır, her an kıpırdar
+    float hem = texture2D(noise, vec2(p.x * 0.55 + seed, t * 0.40)).b * 0.6 + texture2D(noise, vec2(p.x * 1.60 - seed, t * 0.75)).r * 0.4;
+    float up = (1.0 - p.y) * 0.5 - 0.40 * p.x * p.x - 0.10 * smoothstep(0.30, 0.72, hem); float root = up; up = up < 0.0 ? up * 3.0 : up; float beat = 0.93 + 0.07 * sin(t * 9.0 + seed * 40.0) * sin(t * 5.3 + seed * 17.0);
     float slow = texture2D(noise, vec2(p.x * 0.20 + seed, up * 0.26 - t * 0.42)).r - 0.5;
     float quick = texture2D(noise, vec2(p.x * 0.52 - seed, up * 0.50 - t * 0.95)).g - 0.5;
     float x = p.x + (slow * 1.30 + quick * 0.45) * up * (0.5 + up) - vShape.w * up * up;
-    float fuel = -0.45;
+    float fuel = -0.45; float mass = 0.0;
     // beş dil: ortadaki uzun, yandakiler kısa ve kendi vaktinde uzar
     for (int i = 0; i < 5; i++) {
       float f = float(i) - 2.0; float live = 0.5 + 0.5 * sin(t * (3.1 + abs(f)) + f * 2.4 + seed * 30.0);
@@ -611,18 +612,26 @@ void main() {
       float k = up / max(tall, 0.05);
       float wide = (0.36 - abs(f) * 0.05) * sqrt(max(1.0 - k, 0.0)) * (0.62 + 0.9 * min(k * 2.2, 1.0) * (1.0 - k * 0.55));
       float body = 1.0 - abs(x - f * 0.19 * (1.0 - 0.55 * k)) / max(wide, 0.001);
-      if (k < 1.0) fuel = max(fuel, max(body, -0.45) * (1.12 - k * 0.72));
+      if (k < 1.0) { float b = max(body, -0.45) * (1.12 - k * 0.72); fuel = max(fuel, b); b = max(b, 0.0); mass += b * b; }
     }
+    // diller birbirine kaynar: kızgın yer tek gövdedir, tarak gibi ayrılmaz
+    fuel = mix(fuel, 0.80 * sqrt(mass) / (0.40 + 0.66 * sqrt(mass)), step(0.0, fuel) * 0.75);
     // kopan alev dilleri
     float torn = texture2D(noise, vec2(p.x * 0.75 + seed, up * 0.62 - t * 0.80)).b;
     fuel -= smoothstep(0.30, 1.0, up) * (0.95 - torn * 1.35);
     fuel += (quick + slow) * 0.55 * smoothstep(0.02, 0.25, up);
-    fuel *= smoothstep(-0.02, 0.07, up) * smoothstep(-1.0, -0.86, p.y);
+    // büyük alevin içi de dillenir: yükselen koyu lifler ve aralıklar, boyu büyüdükçe belirginleşir
+    float large = smoothstep(55.0, 170.0, size.y); vec2 inner = vec2(x * size.x / 105.0 + seed * 3.0, up * size.y / 190.0 - t * 0.85);
+    float strand = texture2D(noise, inner * vec2(0.9, 0.5)).g * 0.6 + texture2D(noise, inner * vec2(2.1, 0.9) + 0.4).r * 0.4 - 0.5;
+    fuel += strand * large * (0.75 + 0.55 * up);
+    fuel *= smoothstep(-0.02, 0.10, up) * smoothstep(-1.0, -0.62, p.y);
+    // en kızgın yer dibin biraz üstüdür, dipte alev incelip yakıta karışır
+    fuel *= 0.62 + 0.38 * smoothstep(0.02, 0.24, up);
     float h = tone(fuel * 1.02, 7.0, d * 0.8);
     vec3 red = vec3(0.66, 0.13, 0.04); vec3 orange = vColor.rgb; vec3 pale = vTint.rgb;
     e = mix(red, orange, smoothstep(0.10, 0.42, h)); e = mix(e, vec3(1.0, 0.78, 0.26), smoothstep(0.42, 0.68, h)); e = mix(e, pale, smoothstep(0.84, 1.0, h) * (1.0 - up * 0.6));
     e = mix(e, vec3(0.22, 0.38, 0.95), (1.0 - smoothstep(0.02, 0.10, up)) * (1.0 - smoothstep(0.30, 0.7, h)) * 0.22);
-    float on = step(0.12, h); e *= on; a = on * mix(0.42, 0.92, smoothstep(0.12, 0.6, h));
+    float on = step(0.12, h); float thin = 0.35 + 0.65 * smoothstep(0.0, 0.13, root); e *= on * thin; a = on * thin * mix(0.42, 0.92, smoothstep(0.12, 0.6, h));
     // çevresine taşan sıcaklık
     float halo = max(0.0, 1.0 - length(vec2(p.x * 1.05, (up - 0.34) * 1.75))); e += orange * halo * halo * 0.16 * (1.0 - on);
   } else if (kind < 17.5) {
@@ -754,8 +763,11 @@ void main() {
     vec3 fit = mix(vec3(0.03, 0.12, 0.10), vColor.rgb * 0.62, depth); fit = mix(fit, vTint.rgb, core * 0.85); fit += vColor.rgb * dots * 0.20;
     // hücrenin içine örülen maden: yontulmuş bir kömür kristali, kenarı parlak
     float turn = id.x * 6.3; vec2 k = q - heart + vec2(0.13, -0.10); k = vec2(k.x * cos(turn) - k.y * sin(turn), k.x * sin(turn) + k.y * cos(turn)) * vec2(1.0, 1.7);
-    float shard = 0.20 - abs(k.x) - abs(k.y); vec3 face = mix(vec3(0.05, 0.06, 0.07), vec3(0.36, 0.42, 0.43), tone(0.45 + k.x * 2.6 - k.y * 1.4 + step(0.0, k.y) * 0.25, 4.0, d));
-    fit = mix(fit, mix(vec3(0.80, 0.92, 0.88), face, step(0.022, shard)), step(0.0, shard) * step(0.35, id.x));
+    float shard = 0.30 - abs(k.x) - abs(k.y) - 0.10 * abs(texture2D(noise, k * 0.9 + id).r - 0.5);
+    // üç yüzü ayrı ışık alır; dışına koyu gölge, üst kenarına ince parıltı düşer
+    float facet = k.y > 0.055 ? 0.18 : (k.x + k.y * 0.8 > 0.0 ? 0.46 : 0.82); facet += (texture2D(noise, k * 2.2 + id).g - 0.5) * 0.35;
+    vec3 face = mix(vec3(0.03, 0.04, 0.05), vec3(0.34, 0.40, 0.42), tone(facet, 5.0, 0.5)); face += vec3(0.40, 0.50, 0.48) * step(shard, 0.030) * step(k.y, -0.01);
+    float ore = step(0.62, id.x); fit *= 1.0 - 0.55 * ore * smoothstep(-0.10, 0.0, shard); fit = mix(fit, face, step(0.0, shard) * ore);
     e = mix(ill, fit, cured);
     float thread = max(line(texture2D(noise, p * 0.62 + 0.1).r - texture2D(noise, p * 0.62 + 0.5).g, 0.030), skin * 0.8) * smoothstep(-0.02, 0.10, front);
     e = mix(e, mix(vec3(0.02, 0.07, 0.05), vTint.rgb, tone(exp(-abs(front - 0.06) * 6.0) + 0.25 + 0.2 * sin(t * 2.0 + p.x * 9.0), 5.0, d)), thread);

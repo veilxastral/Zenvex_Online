@@ -7,9 +7,9 @@ use crate::game::*;
 use crate::world::{ground, Kind, Shape, World, TILE};
 use crate::{Hyp, Progress};
 
-/// Yolun ortası (karo, alanın köşesine göre) ve oyuncunun yürüyebildiği şerit (sol, üst, alt)
+/// Yolun ortası (karo, alanın köşesine göre) ve oyuncunun yürüyebildiği şerit (sol, üst, alt): yol kıyısındaki evin ve çadırın ardına girilmez
 const PATH: f32 = 18.0;
-const LANE: (f32, f32, f32) = (5.0, 13.6, 22.4);
+const LANE: (f32, f32, f32) = (5.0, 15.2, 21.4);
 const START: (f32, f32) = (7.0, 18.0);
 /// Yolu kesen alevli ağaç: yalnız yuvarlanarak geçilir
 const FIRE: f32 = 31.0;

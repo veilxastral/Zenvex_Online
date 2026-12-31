@@ -161,6 +161,9 @@ class Outline {
     fun close() { if (parts > 0) closed[parts - 1] = true }
 }
 
+/** Yazı sayfasının eni ve boyu */
+private const val PAGE = 1024
+
 /** Küçük görselleri tek sayfada toplar: aynı sayfadaki çizimler tek çağrıda gider */
 private class Shelf(val size: Int) {
     val id: Int = newTexture(size, size)
@@ -498,15 +501,16 @@ class Painter {
         pen.getTextBounds(s, 0, s.length, bounds)
         if (bounds.isEmpty) return null
         val pad = 2 + (if (ink.line) ceil(ink.strokeWidth).toInt() else 0)
+        if (bounds.width() + pad * 2 > PAGE) return null
         val b = Bitmap.createBitmap(bounds.width() + pad * 2, bounds.height() + pad * 2, Bitmap.Config.ARGB_8888)
         Canvas(b).drawText(s, (pad - bounds.left).toFloat(), (pad - bounds.top).toFloat(), pen)
-        var page = shelves[shelf] ?: Shelf(1024).also { shelves[shelf] = it }
+        var page = shelves[shelf] ?: Shelf(PAGE).also { shelves[shelf] = it }
         var t = page.place(b.width, b.height)
         if (t == null) {
             // sayfa doldu: öteki sayfa boşaltılıp kullanılır, bu karede çizilenler bozulmaz
             shelf = 1 - shelf
             words.values.removeAll { it.shelf == shelf }
-            page = shelves[shelf]?.also { it.clear() } ?: Shelf(1024).also { shelves[shelf] = it }
+            page = shelves[shelf]?.also { it.clear() } ?: Shelf(PAGE).also { shelves[shelf] = it }
             t = page.place(b.width, b.height)
         }
         if (t != null) fill(t, b)
@@ -517,7 +521,7 @@ class Painter {
     private val textInk = Ink()
     fun drawText(s: String, x: Float, y: Float, ink: Ink) {
         if (s.isEmpty() || ink.alpha == 0) return
-        val w = word(s, ink) ?: return
+        val w = word(s, ink) ?: return pieces(s, x, y, ink)
         val left = (if (ink.centered) x - ink.measureText(s) / 2 else x) + w.x
         val t = w.texture; val g = ink.gradient
         textInk.filter = ink.color; textInk.alpha = ink.alpha; textInk.add = ink.add; textInk.smooth = true
@@ -533,6 +537,22 @@ class Painter {
             textInk.filter = g.colorAt(left + (a + b) / 2, y + w.y + t.height / 2f)
             draw(t, a, 0f, b, t.height.toFloat(), left + a, y + w.y, left + b, y + w.y + t.height, textInk)
         }
+    }
+
+    /** Yazı sayfasına sığmayan uzun satır (geniş ekranda alt yazı) kelime arasından bölünür, parçalar yan yana çizilir */
+    private fun pieces(s: String, x: Float, y: Float, ink: Ink) {
+        val wide = ink.measureText(s); if (wide < PAGE / 2) return
+        var cut = -1
+        for (i in 1 until s.length - 1) if (s[i] == ' ' && (cut < 0 || ink.measureText(s.substring(0, i)) < min(PAGE * 0.85f, wide * 0.7f))) cut = i
+        if (cut < 0) cut = s.length / 2
+        val centered = ink.centered; val left = if (centered) x - wide / 2 else x
+        val head = s.substring(0, cut); val tail = s.substring(cut)
+        // sağdan sola dilde ilk parça sağda durur
+        val back = I18n.rtl
+        ink.centered = false
+        if (back) { drawText(tail, left, y, ink); drawText(head, left + ink.measureText(tail), y, ink) }
+        else { drawText(head, left, y, ink); drawText(tail, left + ink.measureText(head), y, ink) }
+        ink.centered = centered
     }
 
     private fun Gradient.colorAt(x: Float, y: Float): Int {
