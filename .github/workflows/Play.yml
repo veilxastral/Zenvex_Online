@@ -1,0 +1,111 @@
+# Oyunun tamamı: çekirdek ve sunucu denetimi, imzalı release APK, Android 7-17 emülatörlerinde o APK'nın kendisiyle oynama.
+# main dalında hepsi geçerse APK yayın sayfasına konur. Görüntüler ve özetler "Shots" dalında.
+name: Probe_Play_3
+
+on:
+  push:
+    branches: [Probe_Play_3]
+    paths-ignore: ["Documents/**", "**/*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: game-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # sürüm adı sabit; her derlemede yalnız sürüm kodu artar, telefon güncellemeyi ondan tanır
+  VERSION_NAME: 1.0.0
+  JAVA: "25"
+  GRADLE: "9.9.4"
+  SDK: ndk;30.0.16248370 platforms;android-37.2 build-tools;37.0.0
+
+jobs:
+  # Telefona inecek APK: küçültülmüş, Zenvex_Online.p12 ile imzalı (V2 + V3), dört işlemci türü
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "${{ env.JAVA }}" }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: Rust }
+      - name: Android derleme araçları
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" $SDK > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+      - run: cargo install cargo-ndk --locked
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: "${{ env.GRADLE }}" }
+      # eklenti deposu ara sıra yanıt vermiyor: derlemeden önce eklentiler indirilir, olmazsa yeniden denenir
+      - run: for i in 1 2 3 4; do (cd Android && gradle help -q) && exit 0; sleep 30; done; exit 1
+      - name: Derle ve imzala
+        working-directory: Android
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/Zenvex_Online.p12
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] || { echo "KEYSTORE_BASE64 ya da KEYSTORE_PASSWORD gizli değeri yok"; exit 1; }
+          printf %s "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$KEYSTORE_FILE"
+          # önceki sürümlerin kodu 2016'ya kadar çıktı; numara düşerse telefon güncellemeyi kabul etmez
+          export VERSION_CODE=$((2000 + GITHUB_RUN_NUMBER))
+          gradle assembleRelease --console=plain
+          rm -f "$KEYSTORE_FILE"
+          mkdir -p ../Package && cp build/outputs/apk/release/*.apk "../Package/Zenvex_Online_$VERSION_NAME.apk"
+      - name: Paketi denetle
+        run: |
+          B="$ANDROID_HOME/build-tools/37.0.0"; A=$(ls Package/*.apk); ls -l "$A"
+          "$B/apksigner" verify --verbose --print-certs "$A" | tee /tmp/sign
+          grep -q "v2 scheme (APK Signature Scheme v2): true" /tmp/sign
+          grep -q "v3 scheme (APK Signature Scheme v3): true" /tmp/sign
+          grep -q "certificate DN: CN=Eaquel, O=Eaquel_Studios, C=TR" /tmp/sign
+          unzip -l "$A" | grep '\.so$'; "$B/zipalign" -c -P 16 -v 4 "$A" | tail -1
+          # bulut hizmeti, 3D dosya ya da hata ayıklama izni pakete girmesin
+          mkdir /tmp/dex && unzip -qo "$A" '*.dex' -d /tmp/dex
+          ! grep -aoE "com/google/(firebase|android/gms|android/datatransport)/[A-Za-z]+|supabase" /tmp/dex/*.dex | sort | uniq -c | head | grep .
+          ! unzip -l "$A" | grep -iE '\.(model|glb|gltf|obj|fbx)$|firebase|google-services'
+          ! "$B/aapt2" dump badging "$A" | grep application-debuggable
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: Package/ }
+  play:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { kez: [1, 2, 3, 4] } }
+    env: { API: "29", CPU: x86, MEMORY: "3072", IMAGE: google_apis, LOCALE: tr-TR }
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: "Tools\nRust/Core" }
+      - uses: actions/download-artifact@v8
+        with: { name: apk, path: Package }
+      - run: python3 Tools/Emulator.py play 'Package/*.apk'
+      - run: mkdir -p Results Shots && mv Results Shots/${{ matrix.kez }}
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "shots-${{ matrix.kez }}", path: Shots/ }
+      - if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
+          find Shots -name '*.png' | xargs -P 4 -I{} sh -c 'convert "$1" -resize 1200x -quality 82 "${1%.png}.jpg"; rm -f "$1"' _ {}
+          GITHUB_TOKEN="${{ github.token }}" python3 Tools/Emulator.py publish Shots Probe_Shots_${{ matrix.kez }}
+  shots:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: Tools }
+      - uses: actions/download-artifact@v8
+        with: { pattern: "shots-*", path: Shots, merge-multiple: true }
+      - run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
+          find Shots -name '*.png' | xargs -P 4 -I{} sh -c 'convert "$1" -resize 1200x -quality 82 "${1%.png}.jpg"; rm -f "$1"' _ {}
+          GITHUB_TOKEN="${{ github.token }}" python3 Tools/Emulator.py publish Shots Probe_Shots

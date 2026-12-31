@@ -694,6 +694,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             val spent = SystemClock.elapsedRealtimeNanos() - now
             if (!covered) { Performance.frame(dt, spent / 1e6f); Performance.draws = painter?.draws ?: 0 }
             if (spent < target) Thread.sleep((target - spent) / 1_000_000L, ((target - spent) % 1_000_000L).toInt())
+            // ekran kartı boğulmuşsa (saniyede 10 karenin altı) arayüzün kendi karesine de sıra kalsın: yoksa dokunuş saniyelerce bekler
+            else if (spent > 100_000_000L) Thread.sleep((spent / 4_000_000L).coerceAtMost(150L))
         }
     }
 
