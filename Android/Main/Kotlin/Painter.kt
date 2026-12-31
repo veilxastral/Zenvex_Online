@@ -102,6 +102,7 @@ class Sheets(private val assets: android.content.res.AssetManager, private val f
         if (owner !== painter) { owner = painter; textures.fill(null) }
         used[i] = android.os.SystemClock.uptimeMillis()
         textures[i]?.let { return it }
+        if (painter.full) return null
         decoded.remove(i)?.let { b -> asked -= i; return painter.load(b.page, b.relief).also { textures[i] = it } }
         if (asked.add(i)) LOADER.execute { decode(i) }
         return null
@@ -199,6 +200,10 @@ class Painter {
     private var data = IntArray(48 * 1024)
     private var n = 0
     private val native = Native.painterCreate()
+    /** Gölgelendiricilerin hepsi derlendi: bundan önce kare çizilmez */
+    var ready = false; private set
+    /** Hazırlığın bir adımı (Renderer.rs prepare); adımların arasında arayüz kendi karesini çizer */
+    fun prepare() { val s = Settings.current; ready = Native.painterPrepare(native, if (s.relief) 1 else 0, if (s.fx >= 1) 1 else 0) != 0 }
     private var frame = 0
     /** son karenin çizim çağrısı ve köşe sayısı */
     var draws = 0; private set
@@ -399,8 +404,13 @@ class Painter {
     /** Zemin sayfasındaki yerin yüzey yönü; sayfanın dokusu ilk gelişte açılır */
     fun fillRelief(t: Texture, relief: java.nio.ByteBuffer) = upload(t, relief, t.left / 2, t.top / 2, t.width / 2, t.height / 2)
 
+    /** bu karede yüklenen sayfaların nokta sayısı: büyük sayfalar kare başına birer ikişer gider, hepsi tek kareyi bekletmez */
+    private var loaded = 0
+    val full get() = loaded > 3_000_000
+
     /** Görseli kendi sayfasına yükler ve yazılım kopyasını bırakır */
     fun load(b: Bitmap, relief: java.nio.ByteBuffer? = null): Texture {
+        loaded += b.width * b.height
         val t = Texture(newTexture(0, 0), b.width, b.height, 0, 0, b.width, b.height)
         GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, b, 0)
         if (relief != null) { t.relief = newTexture(b.width / 2, b.height / 2); upload(t, relief, 0, 0, b.width / 2, b.height / 2) }
@@ -628,7 +638,7 @@ class Painter {
     }
 
     fun begin() {
-        n = 0; depth = 0; changed = false; lit = true; frame++
+        n = 0; depth = 0; changed = false; lit = true; frame++; loaded = 0
         m.fill(0f); m[0] = 1f; m[3] = 1f; m[6] = 1f
         if (frame % 600 == 0) sweep()
     }

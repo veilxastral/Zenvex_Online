@@ -667,7 +667,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             // ekran kartı o an meşgulse yüzey açılmayabilir: ekran boş kalmaz, yarım saniyede bir yeniden denenir
             if (c == null && Frames.active && SystemClock.uptimeMillis() - tried > 500L) { c = attach(); tried = SystemClock.uptimeMillis() }
             try {
-                if (Frames.active || Mode.online) update(dt)   // tek kişilik oyun arka planda ilerlemez
+                if (Frames.active && c?.ready != false || Mode.online) update(dt)   // tek kişilik oyun arka planda ve hazırlıkta ilerlemez
                 val guncel = SystemClock.elapsedRealtimeNanos()
                 // atlas: kullanım saati; 5 sn'de bir 45 sn'dir görünmeyen yaratık sayfaları boşaltılır
                 Thermal.poll(SystemClock.uptimeMillis())
@@ -677,7 +677,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     c?.let { atlas.trim(45_000L, it); Figures.trimTextures(45_000L, it) } }
                 if (!covered) Frames.draw {
                     val p = c
-                    if (p != null) {
+                    if (p != null && !p.ready) p.prepare()
+                    else if (p != null) {
                         p.begin()
                         render(p, dt)
                         p.end(sw, sh, 0xFF203018.toInt())
@@ -692,10 +693,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             if (appliedRes != Settings.current.resolution) post { applyResolution() }
             val target = 1_000_000_000L / (if (covered) 20 else Settings.current.effectiveFps)
             val spent = SystemClock.elapsedRealtimeNanos() - now
-            if (!covered) { Performance.frame(dt, spent / 1e6f); Performance.draws = painter?.draws ?: 0 }
+            if (!covered && c?.ready == true) { Performance.frame(dt, spent / 1e6f); Performance.draws = painter?.draws ?: 0 }
             if (spent < target) Thread.sleep((target - spent) / 1_000_000L, ((target - spent) % 1_000_000L).toInt())
             // ekran kartı boğulmuşsa (saniyede 10 karenin altı) arayüzün kendi karesine de sıra kalsın: yoksa dokunuş saniyelerce bekler
-            else if (spent > 100_000_000L) Thread.sleep((spent / 4_000_000L).coerceAtMost(150L))
+            else if (spent > 100_000_000L || c?.ready == false) Thread.sleep((spent / 4_000_000L).coerceIn(8L, 150L))
         }
     }
 

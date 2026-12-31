@@ -1230,7 +1230,9 @@ struct Surface {
 
 pub struct Renderer {
     /// [`Kind`] sırasıyla, ardından aynı sırayla kabartmalı eşleri (yalnız görsel, kaplama ve bitki)
-    programs: [Program; KINDS],
+    programs: Vec<Program>,
+    /// hazırlığın kaçıncı adımında ([`Renderer::prepare`])
+    step: usize,
     relief: Vec<Option<Program>>,
     /// son geçişin türleri, ilk gerektiğinde kurulur: parıltı 1, huzme 2, hız izi 4
     compose: [Option<Pass>; 16],
@@ -1322,6 +1324,7 @@ unsafe fn shader(kind: u32, text: &str) -> Result<u32, String> {
 }
 
 /// Ekranı kaplayan geçişin programı ve sayılarının yerleri
+#[derive(Default)]
 struct Pass {
     id: u32,
     step: i32,
@@ -1516,25 +1519,6 @@ impl Renderer {
     /// # Safety
     /// Çizim bağlamı bu iş parçacığında etkin olmalıdır; bütün öteki çağrılar da aynı iş parçacığından yapılır.
     pub unsafe fn new() -> Result<Self, String> {
-        let plain = |fragment: &str| raised(fragment, false);
-        let programs = [
-            program(VERTEX, &plain(SPRITE))?,
-            program(VERTEX, FORM)?,
-            program(VERTEX, &plain(SKIN))?,
-            program(VERTEX, &plain(PLANT))?,
-            program(VERTEX, LAKE)?,
-            program(VERTEX, VEIL)?,
-            program(VERTEX, CASCADE)?,
-            program(VERTEX, GLOW)?,
-            program(SWARM_VERTEX, SWARM_FRAGMENT)?,
-            program(VERTEX, EFFECT_LIGHT)?,
-            program(VERTEX, GROUND_LIGHT)?,
-            program(VERTEX, SWASH_LIGHT)?,
-            program(VERTEX, FLOW_LIGHT)?,
-            program(VERTEX, NEWS_LIGHT)?,
-        ];
-        let swarm_places = [c"swarm", c"form"]
-            .map(|n| glGetUniformLocation(programs[Kind::Swarm as usize].id, n.as_ptr()));
         let mut buffers = [0u32; 5];
         glGenBuffers(5, buffers.as_mut_ptr());
         let send = |kind: u32, buffer: u32, size: usize, data: *const c_void| {
@@ -1584,14 +1568,15 @@ impl Renderer {
         glTexParameteri(TEXTURE_2D, WRAP_T, REPEAT);
         glActiveTexture(TEXTURE_0);
         Ok(Self {
-            programs,
+            programs: Vec::with_capacity(KINDS),
+            step: 0,
             relief: vec![None, None, None, None],
             compose: Default::default(),
-            bright: cover_pass(BRIGHT)?,
-            blur: cover_pass(BLUR)?,
+            bright: Pass::default(),
+            blur: Pass::default(),
             cover: buffers[3],
             swarm_grains: [buffers[2], buffers[4]],
-            swarm_places,
+            swarm_places: [-1; 2],
             swarms: Vec::new(),
             look: [0.0; LOOK_SIZE],
             composed: false,
@@ -1627,6 +1612,155 @@ impl Renderer {
             area: 0.0,
             counters: Counters::default(),
         })
+    }
+
+    /// Hazırlığın bir adımı: bir gölgelendiriciyi kurar ve küçük bir yüzeye bir kez çizdirir; hepsi bitince doğru döner.
+    /// Ekran kartı bir gölgelendiriciyi ilk çizimde derler ve o sürede arayüz de bekler: hepsi ilk kareye yığılınca
+    /// yavaş telefonda ekran saniyelerce donuyordu. Adımların arasında arayüz kendi karesini çizer.
+    /// [raise]: kabartma açık, [glow]: parıltı açık (son geçişin hangi türleri hazırlanacak)
+    ///
+    /// # Safety
+    /// [`Renderer::new`] ile aynı koşul.
+    pub unsafe fn prepare(&mut self, raise: bool, glow: bool) -> Result<bool, String> {
+        const RAISED: [(usize, &str); 3] = [(0, SPRITE), (2, SKIN), (3, PLANT)];
+        // son geçişin yürürken, savrulurken ve güneş huzmesinde kullanılan türleri
+        let finals: &[usize] = if glow { &[1, 3, 5, 7] } else { &[0, 4] };
+        let step = self.step;
+        self.step += 1;
+        match step {
+            0..KINDS => {
+                let text = match step {
+                    0 => SPRITE,
+                    1 => FORM,
+                    2 => SKIN,
+                    3 => PLANT,
+                    4 => LAKE,
+                    5 => VEIL,
+                    6 => CASCADE,
+                    7 => GLOW,
+                    8 => SWARM_FRAGMENT,
+                    9 => EFFECT_LIGHT,
+                    10 => GROUND_LIGHT,
+                    11 => SWASH_LIGHT,
+                    12 => FLOW_LIGHT,
+                    _ => NEWS_LIGHT,
+                };
+                let swarm = step == Kind::Swarm as usize;
+                let p = program(
+                    if swarm { SWARM_VERTEX } else { VERTEX },
+                    &raised(text, false),
+                )?;
+                if swarm {
+                    self.swarm_places =
+                        [c"swarm", c"form"].map(|n| glGetUniformLocation(p.id, n.as_ptr()));
+                }
+                let id = p.id;
+                self.programs.push(p);
+                self.taste(id, swarm);
+            }
+            _ if step < KINDS + 3 => {
+                let (i, text) = RAISED[step - KINDS];
+                if raise {
+                    let p = program(VERTEX, &raised(text, true))?;
+                    let id = p.id;
+                    self.relief[i] = Some(p);
+                    self.taste(id, false);
+                }
+            }
+            _ if step < KINDS + 5 => {
+                let first = step == KINDS + 3;
+                let p = cover_pass(if first { BRIGHT } else { BLUR })?;
+                self.taste_cover(&p);
+                if first {
+                    self.bright = p;
+                } else {
+                    self.blur = p;
+                }
+            }
+            _ if step < KINDS + 5 + finals.len() => {
+                let kind = finals[step - KINDS - 5];
+                self.build_final(kind);
+                if let Some(p) = &self.compose[kind] {
+                    self.taste_cover(p);
+                }
+            }
+            _ => return Ok(true),
+        }
+        Ok(false)
+    }
+
+    /// Yeni gölgelendiriciyi küçük bir yüzeye bir kez çizdirir
+    unsafe fn taste(&mut self, id: u32, swarm: bool) {
+        self.glow[0].fit(8, 8);
+        glBindFramebuffer(FRAMEBUFFER, self.glow[0].frame);
+        glViewport(0, 0, 8, 8);
+        glEnable(BLEND);
+        glBlendFunc(ONE, ONE_MINUS_SRC_ALPHA);
+        for unit in [4, 5, 3, 0] {
+            glActiveTexture(TEXTURE_0 + unit);
+            glBindTexture(TEXTURE_2D, self.noise);
+        }
+        for i in 0..6 {
+            glEnableVertexAttribArray(i);
+        }
+        if swarm {
+            let mut v = [0.0; SWARM_SIZE];
+            v[19] = 1.0 / SWARM_LIMIT as f32;
+            self.fly(&v);
+        } else {
+            glUseProgram(id);
+            // tanelerin köşeleri -1 ile 1 arasındadır: ilk ikisi yüzeyi kaplayan iki üçgen verir
+            glBindBuffer(ARRAY_BUFFER, self.swarm_grains[0]);
+            glBindBuffer(INDEX_BUFFER, self.swarm_grains[1]);
+            glUniform4f(
+                glGetUniformLocation(id, c"screen".as_ptr()),
+                1.0,
+                1.0,
+                0.0,
+                0.0,
+            );
+            self.layout(0);
+            glDrawElements(TRIANGLES, 6, UNSIGNED_SHORT, std::ptr::null());
+        }
+        glFinish();
+    }
+
+    unsafe fn taste_cover(&self, pass: &Pass) {
+        self.cover_shape();
+        glActiveTexture(TEXTURE_0 + 6);
+        glBindTexture(TEXTURE_2D, self.noise);
+        glActiveTexture(TEXTURE_0);
+        self.sweep(pass, self.noise, &self.glow[0], [0.0; 4]);
+        glFinish();
+    }
+
+    /// Ekranı kaplayan geçişlerin köşe düzeni: karışım kapalı, tek köşe dizisi
+    unsafe fn cover_shape(&self) {
+        glDisable(SCISSOR_TEST);
+        glDisable(BLEND);
+        glBindBuffer(ARRAY_BUFFER, self.cover);
+        glEnableVertexAttribArray(0);
+        for i in 1..6 {
+            glDisableVertexAttribArray(i);
+        }
+        glVertexAttribPointer(0, 2, FLOAT, 0, 8, std::ptr::null());
+    }
+
+    /// Son geçişin istenen türü yoksa kurar
+    unsafe fn build_final(&mut self, kind: usize) {
+        if self.compose[kind].is_some() {
+            return;
+        }
+        let mut text = String::new();
+        for (bit, name) in ["BLOOM", "SHAFTS", "STREAK", "HEAT"].iter().enumerate() {
+            if kind >> bit & 1 != 0 {
+                text += &format!("#define {name}\n");
+            }
+        }
+        match cover_pass(&(text + COMPOSE)) {
+            Ok(p) => self.compose[kind] = Some(p),
+            Err(e) => eprintln!("son geçiş kurulamadı: {e}"),
+        }
     }
 
     /// Bir kareyi çizer.
@@ -2356,25 +2490,8 @@ impl Renderer {
             | usize::from(bloom && look[13] > 0.01) << 1
             | usize::from(look[16].abs() + look[17].abs() > 1e-4) << 2
             | usize::from(look[30] > 1e-5) << 3;
-        if self.compose[kind].is_none() {
-            let mut text = String::new();
-            for (bit, name) in ["BLOOM", "SHAFTS", "STREAK", "HEAT"].iter().enumerate() {
-                if kind >> bit & 1 != 0 {
-                    text += &format!("#define {name}\n");
-                }
-            }
-            match cover_pass(&(text + COMPOSE)) {
-                Ok(p) => self.compose[kind] = Some(p),
-                Err(e) => eprintln!("son geçiş kurulamadı: {e}"),
-            }
-        }
-        glDisable(SCISSOR_TEST);
-        glDisable(BLEND);
-        glBindBuffer(ARRAY_BUFFER, self.cover);
-        for i in 1..6 {
-            glDisableVertexAttribArray(i);
-        }
-        glVertexAttribPointer(0, 2, FLOAT, 0, 8, std::ptr::null());
+        self.build_final(kind);
+        self.cover_shape();
         if bloom {
             for g in &mut self.glow {
                 g.fit(self.width / 6, self.height / 6);

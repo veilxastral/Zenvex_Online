@@ -578,6 +578,7 @@ object Native {
     external fun netApply(h: Long, data: FloatArray, count: Int)
     // ekran kartı çizicisi (Rust/Render); çizim iş parçacığından çağrılır
     external fun painterCreate(): Long
+    external fun painterPrepare(h: Long, raise: Int, glow: Int): Int
     external fun painterDraw(h: Long, data: IntArray, count: Int, width: Int, height: Int, lightDivide: Int, background: Int): Long
     external fun painterDestroy(h: Long)
     external fun relief(page: java.nio.ByteBuffer, width: Int, height: Int, pieces: IntArray, out: java.nio.ByteBuffer)

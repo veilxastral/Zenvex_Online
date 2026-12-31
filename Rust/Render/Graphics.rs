@@ -60,6 +60,7 @@ graphics! {
     glClear(mask: u32);
     glViewport(x: i32, y: i32, width: i32, height: i32);
     glScissor(x: i32, y: i32, width: i32, height: i32);
+    glFinish();
 }
 
 pub const TRIANGLES: u32 = 4;

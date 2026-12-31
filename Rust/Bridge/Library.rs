@@ -690,6 +690,27 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_painterCreate<'l>(
     })
 }
 
+/// Çizicinin hazırlığından bir adım atar; hepsi bitince doğru döner (bitmeden kare çizilmez).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_painterPrepare<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+    raise: jint,
+    glow: jint,
+) -> jint {
+    call(env, |_| {
+        if h == 0 {
+            return 0;
+        }
+        // SAFETY: tutamaç `painterCreate` ile oluşturuldu; yalnız çizim iş parçacığı kullanır ve bağlam etkindir.
+        match unsafe { (*(h as *mut Renderer)).prepare(raise != 0, glow != 0) } {
+            Ok(done) => done as jint,
+            Err(note) => panic!("çizici hazırlanamadı: {note}"),
+        }
+    })
+}
+
 /// Bir kareyi çizer; üst 32 bit çizim çağrısı, alt 32 bit köşe sayısıdır.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_zenvex_online_game_Native_painterDraw<'l>(
