@@ -1,0 +1,57 @@
+Android 9 (API 28) işlemci x86_64,x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1868 · TotalTime: 2379 · WaitTime: 2143 · Complete
+[ad_sorusu] süreç 6744 · görüntü 2206 KB
+[ad_yazildi] süreç 6744 · görüntü 1121 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[lobi_Yaz_öğle] süreç 6744 · görüntü 2562 KB
+[lobi_Sonbahar_akşam] süreç 6744 · görüntü 2519 KB
+[lobi_Kış_gece] süreç 6744 · görüntü 2434 KB
+[lobi_İlkbahar_öğle] süreç 6744 · görüntü 2352 KB
+[lobi_Kış_öğle] süreç 6744 · görüntü 2658 KB
+[lobi] geldi
+[oyun] geldi
+[kamp_İlkbahar] süreç 6744 · görüntü 3725 KB
+[kamp_Yaz] süreç 6744 · görüntü 3637 KB
+[kamp_Sonbahar] süreç 6744 · görüntü 3710 KB
+[kamp_Kış] süreç 6744 · görüntü 3752 KB
+[kamp_kış_gece] süreç 6744 · görüntü 3409 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1176 · TotalTime: 1533 · WaitTime: 1349 · Complete
+[lobi] geldi
+[göl] geldi
+[kıyı_0] süreç 7826 · görüntü 3567 KB
+[kıyı_1] süreç 7826 · görüntü 3435 KB
+[kıyı_2] süreç 7826 · görüntü 3438 KB
+[göl_İlkbahar] süreç 7826 · görüntü 3559 KB
+[göl_İlkbahar_gece] süreç 7826 · görüntü 3133 KB
+[göl_Yaz] süreç 7826 · görüntü 3373 KB
+[göl_Yaz_gece] süreç 7826 · görüntü 3064 KB
+[göl_Sonbahar] süreç 7826 · görüntü 3447 KB
+[göl_Sonbahar_gece] süreç 7826 · görüntü 2991 KB
+[göl_Kış] süreç 7826 · görüntü 3290 KB
+[göl_Kış_gece] süreç 7826 · görüntü 3088 KB
+[göl_Yaz_akşam_açık] süreç 7826 · görüntü 3396 KB
+[göl_İlkbahar_öğle_yağmur] süreç 7826 · görüntü 3336 KB
+[göl_Yaz_gece_fırtına] süreç 7826 · görüntü 3013 KB
+[göl_Sonbahar_öğle_sis] süreç 7826 · görüntü 3498 KB
+[göl_Kış_öğle_kar] süreç 7826 · görüntü 3187 KB
+[göl_Kış_öğle_tipi] süreç 7826 · görüntü 3217 KB
+[olta_hazır] süreç 7826 · görüntü 3422 KB
+[olta_suda] süreç 7826 · görüntü 3430 KB
+balık: hiç ısırık yakalanamadı
+işlemci: çekirdek başına %67
+kare: Total frames rendered: 3
+kare: 50th percentile: 450ms
+kare: 90th percentile: 550ms
+kare: 99th percentile: 550ms
+bellek: Native Heap   323117 · Dalvik Heap    72081 · TOTAL   423327 · Native Heap:   323020 · Graphics:        0 · TOTAL:   423327
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1213 · TotalTime: 1928 · WaitTime: 1585 · Complete
+[lobi] geldi
+[kamp_bitmiş] süreç 9920 · görüntü 3841 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1205 · TotalTime: 1535 · WaitTime: 1368 · Complete
+[lobi] geldi
+[lobi_kamp_bitmiş] süreç 10268 · görüntü 2558 KB
+SONUÇ: temiz
