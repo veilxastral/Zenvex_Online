@@ -982,7 +982,7 @@ def battle(apk):
     kaynak = Path(__file__).parent.parent / "Rust/Core"
     metin = (kaynak / "Story.rs").read_text(encoding="utf-8")
     sira = re.findall(r'^    q!\("(\w+)"', metin[metin.index("pub const MAIN"):metin.index("/// Perdeler")], re.M)
-    ini = re.search(r'Landmark \{ id: "hollow".*?tx: ([\d.]+), ty: ([\d.]+)', (kaynak / "World.rs").read_text(encoding="utf-8"))
+    ini = re.search(r'Landmark \{\s*id: "hollow".*?tx: ([\d.]+),\s*ty: ([\d.]+)', (kaynak / "World.rs").read_text(encoding="utf-8"), re.S)
     for silah, x, y in (("w_katana", 128.5, 252.0), ("ev_titan_weapon", 158.0, 226.0), ("w_bat", 168.0, 320.0), ("w_handaxe", float(ini[1]) + 4.5, float(ini[2]) + 3.0)):
         k["eq"]["weapon"] = silah; k["last_pos"] = [x * 64, y * 64]
         if silah == "w_handaxe":   # Fısıldayan'a karşı: yardakçıları ve ağaçlarıyla gerçek bir dövüş
@@ -1022,7 +1022,7 @@ def story(apk, son=False):
     kaynak = (Path(__file__).parent.parent / "Rust/Core")
     metin = (kaynak / "Story.rs").read_text(encoding="utf-8")
     sira = re.findall(r'^    q!\("(\w+)"', metin[metin.index("pub const MAIN"):metin.index("/// Perdeler")], re.M)
-    yerler = {m[0]: (float(m[1]), float(m[2])) for m in re.findall(r'Landmark \{ id: "(\w+)".*?tx: ([\d.]+), ty: ([\d.]+)', (kaynak / "World.rs").read_text(encoding="utf-8"))}
+    yerler = {m[0]: (float(m[1]), float(m[2])) for m in re.findall(r'Landmark \{\s*id: "(\w+)".*?tx: ([\d.]+),\s*ty: ([\d.]+)', (kaynak / "World.rs").read_text(encoding="utf-8"), re.S)}
     kare = float(re.search(r"pub const TILE: f32 = ([\d.]+)", (kaynak / "World.rs").read_text(encoding="utf-8"))[1])
     o = Oyun(); o.sahne_goruldu = True
     o.ac(); o.isim(); o.gir(); time.sleep(5)

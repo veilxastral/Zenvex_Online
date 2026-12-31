@@ -1813,7 +1813,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         val top = wy(y) - 1.95f * 62.5f * this.scale
         when {
             who == -1f -> {
-                if (localName.isNotEmpty()) {
+                // açılışta adını henüz söylemedi: başının üstünde yazı durmaz
+                if (localName.isNotEmpty() && hud[Native.OPENING] <= 0f) {
                     val t = Account.profile.value.optJSONObject("title")
                     plates += Plate(sx, top - 4 * density, localName, 0xFFFFFFFF.toInt(), -1f, false, localClan.ifEmpty { null }, CLAN_COLOR,
                         t?.optString("name")?.ifEmpty { null }, t?.optInt("rank") ?: 0, self = true, person = true)
