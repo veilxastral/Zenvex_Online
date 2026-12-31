@@ -878,15 +878,19 @@ class Scenery(names: Array<String>) {
         c.save(); c.rotate(roll, sx, sy - sp.h * k * 0.25f)
         atlas.draw(c, sp, sx, sy - lift * scale, scale, ink)
         c.restore()
-        // köpük: su çizgisinde kısa, kopuk iplikler; dalga kalkınca çoğalır
+        // köpük: su çizgisini izleyen yumuşak, kopuk kabarcık dizileri; altta sönük geniş iz, üstte parlak taneler, dalga kalkınca çoğalır
         if (!ice) {
-            val cell = 1.8f * scale
-            for (i in 0 until n - 1) for (j in 0 until 9) {
-                val e = j / 9f; val id = i * 9 + j; val live = sin(time * (1.1f + id % 5 * 0.17f) + id * 2.4f) + 0.25f * rough
-                if (live < 0.15f) continue
-                val bx = px(hull[i * 2] + (hull[i * 2 + 2] - hull[i * 2]) * e); val by = py(hull[i * 2 + 1] + (hull[i * 2 + 3] - hull[i * 2 + 1]) * e) + (1.5f + (id * 7 % 5) * 0.8f - lift * 0.4f) * scale
-                dot.color = if (id % 3 == 0) 0xFFF2FBFF.toInt() else 0xFFA9D6E4.toInt(); dot.alpha = (190 * (live - 0.15f)).coerceAtMost(215f).toInt()
-                val wide = cell * (1 + id * 5 % 4); c.drawRect(bx - wide * 0.5f, by, bx + wide * 0.5f, by + cell, dot)
+            val cell = 1.7f * scale
+            for (coat in 0..1) for (i in 0 until n - 1) for (j in 0 until 8) {
+                val id = i * 8 + j; val live = sin(time * (1.1f + id % 5 * 0.17f) + id * 2.4f) + 0.35f * rough
+                val fade = ((live - 0.05f) * 1.1f).coerceIn(0f, 1f)
+                if (fade <= 0f) continue
+                dot.color = if (coat == 0) 0xFF8CC4D6.toInt() else 0xFFF2FBFF.toInt(); dot.alpha = ((if (coat == 0) 58 else 190) * fade).toInt()
+                for (q in 0 until if (coat == 0) 2 else 4) {
+                    val e = (j + q / (if (coat == 0) 2f else 4f)) / 8f; val seed = (id * 5 + q * 3) % 7
+                    val bx = px(hull[i * 2] + (hull[i * 2 + 2] - hull[i * 2]) * e); val by = py(hull[i * 2 + 1] + (hull[i * 2 + 3] - hull[i * 2 + 1]) * e) + (1.4f + seed * 0.45f - lift * 0.4f) * scale
+                    c.drawCircle(bx, by, if (coat == 0) cell * 1.7f else cell * (0.34f + seed * 0.07f), dot)
+                }
             }
         }
         // bağ ipi: kayık uzaklaşınca gerilir, yaklaşınca sarkar

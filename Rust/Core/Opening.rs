@@ -521,7 +521,8 @@ impl Game {
                 self.opening_act(1);
                 self.opening_say("Küçük Kız", "Bu taraftan, abi! Koş!", 2.4);
             }
-            1 if near => {
+            // yolun kenarından koşup kızı geçen de aynı yere varmış sayılır
+            1 if near || px > c.to.0 => {
                 self.opening_act(2);
                 self.opening_send(13.4, 20.4);
                 for (tx, ty) in [(24.5, 17.0), (26.0, 19.6)] {
@@ -739,6 +740,21 @@ mod tests {
     }
 
     /// Eski kayıt geceye geri atılmaz
+    #[test]
+    fn running_past_the_child_still_wakes_the_dead() {
+        let mut g = Game::new(5, Progress::default(), 1);
+        g.command("{\"cmd\":\"scene\",\"do\":\"enter\"}");
+        while g.scene_on() {
+            g.step(1.0 / 30.0, Input::default());
+        }
+        let (x, y) = at(LANE.0, LANE.1); // yolun üst kenarı: kız uzakta kalır
+        (g.player.x, g.player.y) = (x, y);
+        for _ in 0..240 {
+            walk(&mut g, x + 40.0 * TILE, y, false);
+        }
+        assert!(g.opening.as_ref().is_some_and(|o| o.act == 2) && !g.zombies.is_empty());
+    }
+
     #[test]
     fn an_old_save_never_sees_the_night() {
         let mut p = Progress::default();
