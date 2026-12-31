@@ -600,7 +600,7 @@ void main() {
     // alev: yakıt dipten kopar, iki katman gürültü dilleri büker; ucu kopup yükselir, dibi mavidir
     // dibi düz değil yuvarlaktır: yanlar daha yüksekten başlar, taban lime lime ve yarı saydamdır, her an kıpırdar
     float hem = texture2D(noise, vec2(p.x * 0.55 + seed, t * 0.40)).b * 0.6 + texture2D(noise, vec2(p.x * 1.60 - seed, t * 0.75)).r * 0.4;
-    float up = (1.0 - p.y) * 0.5 - 0.40 * p.x * p.x - 0.10 * smoothstep(0.30, 0.72, hem); float root = up; up = up < 0.0 ? up * 3.0 : up; float beat = 0.93 + 0.07 * sin(t * 9.0 + seed * 40.0) * sin(t * 5.3 + seed * 17.0);
+    float up = (1.0 - p.y) * 0.5 - 0.40 * p.x * p.x - 0.07 * smoothstep(0.30, 0.72, hem); float root = up; up = up < 0.0 ? up * 3.0 : up; float beat = 0.93 + 0.07 * sin(t * 9.0 + seed * 40.0) * sin(t * 5.3 + seed * 17.0);
     float slow = texture2D(noise, vec2(p.x * 0.20 + seed, up * 0.26 - t * 0.42)).r - 0.5;
     float quick = texture2D(noise, vec2(p.x * 0.52 - seed, up * 0.50 - t * 0.95)).g - 0.5;
     float x = p.x + (slow * 1.30 + quick * 0.45) * up * (0.5 + up) - vShape.w * up * up;
@@ -615,13 +615,13 @@ void main() {
       if (k < 1.0) { float b = max(body, -0.45) * (1.12 - k * 0.72); fuel = max(fuel, b); b = max(b, 0.0); mass += b * b; }
     }
     // diller birbirine kaynar: kızgın yer tek gövdedir, tarak gibi ayrılmaz
-    fuel = mix(fuel, 0.80 * sqrt(mass) / (0.40 + 0.66 * sqrt(mass)), step(0.0, fuel) * 0.75);
+    fuel = mix(fuel, 0.80 * sqrt(mass) / (0.40 + 0.66 * sqrt(mass)), step(0.0, fuel) * 0.58);
     // kopan alev dilleri
     float torn = texture2D(noise, vec2(p.x * 0.75 + seed, up * 0.62 - t * 0.80)).b;
     fuel -= smoothstep(0.30, 1.0, up) * (0.95 - torn * 1.35);
     fuel += (quick + slow) * 0.55 * smoothstep(0.02, 0.25, up);
     // büyük alevin içi de dillenir: yükselen koyu lifler ve aralıklar, boyu büyüdükçe belirginleşir
-    float large = smoothstep(55.0, 170.0, size.y); vec2 inner = vec2(x * size.x / 105.0 + seed * 3.0, up * size.y / 190.0 - t * 0.85);
+    float large = smoothstep(24.0, 120.0, size.y); vec2 inner = vec2(x * size.x / 105.0 + seed * 3.0, up * size.y / 190.0 - t * 0.85);
     float strand = texture2D(noise, inner * vec2(0.9, 0.5)).g * 0.6 + texture2D(noise, inner * vec2(2.1, 0.9) + 0.4).r * 0.4 - 0.5;
     fuel += strand * large * (0.75 + 0.55 * up);
     fuel *= smoothstep(-0.02, 0.10, up) * smoothstep(-1.0, -0.62, p.y);
