@@ -1,0 +1,340 @@
+Android 10 (API 29) işlemci x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · TotalTime: 619 · WaitTime: 298 · Complete
+[ad_sorusu] süreç 8171 · görüntü 2202 KB
+[ad_yazildi] süreç 8171 · görüntü 1122 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+TUR 0 lobi 4.8 oyun 12.3 geldi canli True
+09:05:47.598 W/zenvex  ( 8936): olcum arayuz 818 esle 1 komut 191 takas 2 ciz 1 bekle 593
+09:05:47.847 W/zenvex  ( 8936): olcum bagla 100 boya 4
+09:05:48.003 W/zenvex  ( 8936): olcum adim 130
+09:05:48.495 W/zenvex  ( 8936): olcum adim 442
+09:05:48.718 W/zenvex  ( 8936): olcum adim 113
+09:05:49.226 W/zenvex  ( 8936): olcum adim 477
+09:05:49.463 W/zenvex  ( 8936): olcum adim 115
+09:05:49.823 W/zenvex  ( 8936): olcum adim 318
+09:05:50.245 W/zenvex  ( 8936): olcum adim 300
+09:05:50.635 W/zenvex  ( 8936): olcum adim 305
+09:05:51.143 W/zenvex  ( 8936): olcum adim 432
+09:05:51.628 W/zenvex  ( 8936): olcum adim 376
+09:05:51.875 W/zenvex  ( 8936): olcum adim 153
+09:05:52.252 W/zenvex  ( 8936): olcum adim 339
+09:05:52.513 W/zenvex  ( 8936): olcum adim 177
+09:05:52.801 W/zenvex  ( 8936): olcum adim 243
+09:05:52.861 W/zenvex  ( 8936): olcum adim 0
+09:05:55.971 W/zenvex  ( 8936): olcum kare kur 879 ciz 1419 goster 695 yukle 102 mp 7.347958 sahne false fps 4.5316243
+09:05:58.295 W/zenvex  ( 8936): olcum kare kur 3 ciz 0 goster 175 yukle 0 mp 0.0 sahne false fps 4.518181
+09:06:00.028 W/zenvex  ( 8936): olcum kare kur 2 ciz 838 goster 128 yukle 0 mp 0.0 sahne false fps 4.35443
+09:06:04.247 W/zenvex  ( 8936): olcum kare kur 2 ciz 3 goster 171 yukle 0 mp 0.0 sahne false fps 4.520568
+TUR 1 lobi 7.0 oyun 12.0 geldi canli True
+09:06:13.640 W/zenvex  ( 9287): olcum arayuz 711 esle 0 komut 159 takas 5 ciz 1 bekle 498
+09:06:14.392 W/zenvex  ( 9287): olcum bagla 35 boya 3
+09:06:14.786 W/zenvex  ( 9287): olcum adim 394
+09:06:15.236 W/zenvex  ( 9287): olcum adim 350
+09:06:15.535 W/zenvex  ( 9287): olcum adim 210
+09:06:15.804 W/zenvex  ( 9287): olcum adim 215
+09:06:16.242 W/zenvex  ( 9287): olcum adim 383
+09:06:16.459 W/zenvex  ( 9287): olcum adim 121
+09:06:16.829 W/zenvex  ( 9287): olcum adim 339
+09:06:17.475 W/zenvex  ( 9287): olcum adim 559
+09:06:18.070 W/zenvex  ( 9287): olcum adim 457
+09:06:18.786 W/zenvex  ( 9287): olcum adim 602
+09:06:19.170 W/zenvex  ( 9287): olcum adim 234
+09:06:19.566 W/zenvex  ( 9287): olcum adim 326
+09:06:19.900 W/zenvex  ( 9287): olcum adim 238
+09:06:20.274 W/zenvex  ( 9287): olcum adim 310
+09:06:20.351 W/zenvex  ( 9287): olcum adim 0
+09:06:23.693 W/zenvex  ( 9287): olcum kare kur 667 ciz 1556 goster 906 yukle 101 mp 7.347413 sahne false fps 4.0
+09:06:24.837 W/zenvex  ( 9287): olcum kare kur 54 ciz 408 goster 104 yukle 3 mp 0.020499 sahne false fps 5.804688
+09:06:27.589 W/zenvex  ( 9287): olcum kare kur 12 ciz 642 goster 114 yukle 2 mp 3.710421 sahne false fps 4.8645062
+09:06:32.085 W/zenvex  ( 9287): olcum kare kur 2 ciz 0 goster 149 yukle 2 mp 0.020274 sahne false fps 4.335043
+TUR 2 lobi 5.7 oyun 12.4 geldi canli True
+09:06:41.298 W/zenvex  ( 9645): olcum arayuz 707 esle 18 komut 179 takas 9 ciz 1 bekle 457
+09:06:42.152 W/zenvex  ( 9645): olcum bagla 123 boya 2
+09:06:42.385 W/zenvex  ( 9645): olcum adim 233
+09:06:42.786 W/zenvex  ( 9645): olcum adim 337
+09:06:43.087 W/zenvex  ( 9645): olcum adim 200
+09:06:43.627 W/zenvex  ( 9645): olcum adim 488
+09:06:43.903 W/zenvex  ( 9645): olcum adim 150
+09:06:44.112 W/zenvex  ( 9645): olcum adim 169
+09:06:44.514 W/zenvex  ( 9645): olcum adim 359
+09:06:44.997 W/zenvex  ( 9645): olcum adim 392
+09:06:45.536 W/zenvex  ( 9645): olcum adim 398
+09:06:46.111 W/zenvex  ( 9645): olcum adim 466
+09:06:46.472 W/zenvex  ( 9645): olcum adim 243
+09:06:46.748 W/zenvex  ( 9645): olcum adim 209
+09:06:46.975 W/zenvex  ( 9645): olcum adim 176
+09:06:47.264 W/zenvex  ( 9645): olcum adim 245
+09:06:47.325 W/zenvex  ( 9645): olcum adim 0
+09:06:50.547 W/zenvex  ( 9645): olcum kare kur 672 ciz 1567 goster 850 yukle 101 mp 7.347349 sahne false fps 4.172719
+09:06:52.753 W/zenvex  ( 9645): olcum kare kur 21 ciz 0 goster 144 yukle 0 mp 0.0 sahne false fps 4.1504517
+09:06:54.455 W/zenvex  ( 9645): olcum kare kur 1 ciz 564 goster 92 yukle 0 mp 0.0 sahne false fps 4.2650375
+09:06:58.977 W/zenvex  ( 9645): olcum kare kur 2 ciz 1 goster 167 yukle 0 mp 0.0 sahne false fps 4.691929
+TUR 3 lobi 5.6 oyun 12.5 geldi canli True
+09:07:07.985 W/zenvex  ( 9997): olcum bagla 111 boya 2
+09:07:08.176 W/zenvex  ( 9997): olcum arayuz 1015 esle 0 komut 295 takas 22 ciz 0 bekle 665
+09:07:08.184 W/zenvex  ( 9997): olcum adim 192
+09:07:08.362 W/zenvex  ( 9997): olcum adim 129
+09:07:08.580 W/zenvex  ( 9997): olcum adim 184
+09:07:08.991 W/zenvex  ( 9997): olcum adim 366
+09:07:09.201 W/zenvex  ( 9997): olcum adim 118
+09:07:09.452 W/zenvex  ( 9997): olcum adim 221
+09:07:09.695 W/zenvex  ( 9997): olcum adim 146
+09:07:10.038 W/zenvex  ( 9997): olcum adim 307
+09:07:10.473 W/zenvex  ( 9997): olcum adim 358
+09:07:11.096 W/zenvex  ( 9997): olcum adim 533
+09:07:11.137 W/zenvex  ( 9997): olcum arayuz 874 esle 10 komut 483 takas 37 ciz 0 bekle 261
+09:07:11.413 W/zenvex  ( 9997): olcum adim 183
+09:07:11.888 W/zenvex  ( 9997): olcum adim 429
+09:07:12.215 W/zenvex  ( 9997): olcum adim 220
+09:07:12.662 W/zenvex  ( 9997): olcum adim 388
+09:07:12.759 W/zenvex  ( 9997): olcum adim 0
+09:07:15.128 W/zenvex  ( 9997): olcum arayuz 766 esle 0 komut 733 takas 31 ciz 0 bekle 0
+09:07:15.993 W/zenvex  ( 9997): olcum kare kur 657 ciz 1520 goster 894 yukle 102 mp 7.347958 sahne false fps 4.0
+09:07:17.158 W/zenvex  ( 9997): olcum kare kur 5 ciz 399 goster 123 yukle 2 mp 0.020274 sahne false fps 5.8053207
+09:07:19.869 W/zenvex  ( 9997): olcum kare kur 27 ciz 557 goster 103 yukle 2 mp 4.953088 sahne false fps 4.0630374
+09:07:24.436 W/zenvex  ( 9997): olcum kare kur 2 ciz 0 goster 156 yukle 0 mp 0.0 sahne false fps 4.5378323
+TUR 4 lobi 5.9 oyun 11.9 geldi canli True
+09:07:34.278 W/zenvex  (10344): olcum bagla 150 boya 31
+09:07:34.374 W/zenvex  (10344): olcum adim 94
+09:07:34.547 W/zenvex  (10344): olcum arayuz 1165 esle 0 komut 474 takas 8 ciz 1 bekle 672
+09:07:34.679 W/zenvex  (10344): olcum adim 280
+09:07:34.797 W/zenvex  (10344): olcum arayuz 716 esle 0 komut 45 takas 12 ciz 104 bekle 468
+09:07:34.944 W/zenvex  (10344): olcum adim 193
+09:07:35.353 W/zenvex  (10344): olcum adim 354
+09:07:35.609 W/zenvex  (10344): olcum adim 157
+09:07:35.852 W/zenvex  (10344): olcum adim 201
+09:07:36.137 W/zenvex  (10344): olcum adim 232
+09:07:36.766 W/zenvex  (10344): olcum adim 570
+09:07:37.327 W/zenvex  (10344): olcum adim 417
+09:07:37.982 W/zenvex  (10344): olcum adim 535
+09:07:38.262 W/zenvex  (10344): olcum adim 140
+09:07:38.527 W/zenvex  (10344): olcum adim 229
+09:07:38.927 W/zenvex  (10344): olcum adim 343
+09:07:39.345 W/zenvex  (10344): olcum adim 332
+09:07:39.428 W/zenvex  (10344): olcum adim 0
+09:07:42.009 W/zenvex  (10344): olcum arayuz 1380 esle 0 komut 275 takas 1080 ciz 0 bekle 23
+09:07:42.840 W/zenvex  (10344): olcum kare kur 835 ciz 1598 goster 808 yukle 101 mp 7.347733 sahne false fps 4.441945
+09:07:43.988 W/zenvex  (10344): olcum kare kur 7 ciz 447 goster 105 yukle 2 mp 0.020274 sahne false fps 5.6964025
+09:07:46.747 W/zenvex  (10344): olcum kare kur 17 ciz 616 goster 109 yukle 4 mp 6.033319 sahne false fps 4.773613
+09:07:51.203 W/zenvex  (10344): olcum kare kur 1 ciz 0 goster 148 yukle 0 mp 0.0 sahne false fps 4.881475
+TUR 5 lobi 8.6 oyun 9.0 geldi canli True
+09:07:59.832 W/zenvex  (10701): olcum bagla 3 boya 174
+09:07:59.980 W/zenvex  (10701): olcum adim 148
+09:08:00.146 W/zenvex  (10701): olcum arayuz 1167 esle 0 komut 464 takas 30 ciz 0 bekle 548
+09:08:00.281 W/zenvex  (10701): olcum adim 264
+09:08:00.742 W/zenvex  (10701): olcum adim 393
+09:08:01.042 W/zenvex  (10701): olcum adim 201
+09:08:01.421 W/zenvex  (10701): olcum adim 326
+09:08:01.705 W/zenvex  (10701): olcum adim 204
+09:08:01.999 W/zenvex  (10701): olcum adim 240
+09:08:02.641 W/zenvex  (10701): olcum adim 582
+09:08:03.030 W/zenvex  (10701): olcum adim 241
+09:08:03.624 W/zenvex  (10701): olcum adim 534
+09:08:04.336 W/zenvex  (10701): olcum adim 563
+09:08:05.105 W/zenvex  (10701): olcum adim 629
+09:08:05.708 W/zenvex  (10701): olcum adim 442
+09:08:06.242 W/zenvex  (10701): olcum adim 423
+09:08:06.348 W/zenvex  (10701): olcum adim 0
+09:08:09.684 W/zenvex  (10701): olcum kare kur 780 ciz 1711 goster 827 yukle 44 mp 6.027914 sahne false fps 4.0
+09:08:10.112 W/zenvex  (10701): olcum arayuz 872 esle 0 komut 167 takas 248 ciz 6 bekle 441
+09:08:11.886 W/zenvex  (10701): olcum kare kur 0 ciz 760 goster 96 yukle 0 mp 0.0 sahne false fps 7.759078
+09:08:16.304 W/zenvex  (10701): olcum kare kur 5 ciz 4 goster 187 yukle 2 mp 0.013278 sahne false fps 4.3895254
+TUR 6 lobi 7.7 oyun 9.3 geldi canli True
+09:08:26.683 W/zenvex  (11051): olcum bagla 118 boya 3
+09:08:26.829 W/zenvex  (11051): olcum adim 146
+09:08:26.922 W/zenvex  (11051): olcum arayuz 1093 esle 2 komut 324 takas 34 ciz 5 bekle 709
+09:08:27.210 W/zenvex  (11051): olcum adim 344
+09:08:27.485 W/zenvex  (11051): olcum adim 185
+09:08:27.753 W/zenvex  (11051): olcum adim 222
+09:08:27.947 W/zenvex  (11051): olcum adim 139
+09:08:28.270 W/zenvex  (11051): olcum adim 288
+09:08:28.552 W/zenvex  (11051): olcum adim 206
+09:08:29.046 W/zenvex  (11051): olcum adim 443
+09:08:29.606 W/zenvex  (11051): olcum adim 425
+09:08:30.214 W/zenvex  (11051): olcum adim 500
+09:08:30.215 W/zenvex  (11051): olcum arayuz 835 esle 0 komut 110 takas 420 ciz 0 bekle 265
+09:08:30.511 W/zenvex  (11051): olcum adim 171
+09:08:30.878 W/zenvex  (11051): olcum adim 325
+09:08:31.431 W/zenvex  (11051): olcum adim 472
+09:08:31.910 W/zenvex  (11051): olcum adim 324
+09:08:31.995 W/zenvex  (11051): olcum adim 0
+09:08:35.217 W/zenvex  (11051): olcum kare kur 851 ciz 1615 goster 738 yukle 44 mp 6.027914 sahne false fps 4.207344
+09:08:35.217 W/zenvex  (11051): olcum arayuz 2104 esle 0 komut 249 takas 1840 ciz 4 bekle 1
+09:08:35.682 W/zenvex  (11051): olcum arayuz 2552 esle 0 komut 189 takas 275 ciz 2 bekle 95
+09:08:35.682 W/zenvex  (11051): olcum ana durdu 2459
+09:08:35.746 W/zenvex  (11051): olcum arayuz 2517 esle 0 komut 25 takas 38 ciz 0 bekle 2026
+09:08:37.482 W/zenvex  (11051): olcum kare kur 1 ciz 763 goster 64 yukle 0 mp 0.0 sahne false fps 9.801877
+09:08:38.209 W/zenvex  (11051): olcum kare kur 146 ciz 274 goster 155 yukle 57 mp 2.234249 sahne false fps 9.801877
+09:08:42.888 W/zenvex  (11051): olcum kare kur 1 ciz 1 goster 167 yukle 0 mp 0.0 sahne false fps 5.0472364
+TUR 7 lobi 5.9 oyun 12.2 geldi canli True
+09:08:51.789 W/zenvex  (11402): olcum bagla 8 boya 4
+09:08:52.023 W/zenvex  (11402): olcum adim 234
+09:08:52.376 W/zenvex  (11402): olcum adim 287
+09:08:52.469 W/zenvex  (11402): olcum arayuz 1321 esle 2 komut 689 takas 2 ciz 0 bekle 619
+09:08:52.618 W/zenvex  (11402): olcum adim 170
+09:08:52.623 W/zenvex  (11402): olcum arayuz 843 esle 0 komut 60 takas 94 ciz 0 bekle 1
+09:08:52.657 W/zenvex  (11402): olcum arayuz 861 esle 0 komut 22 takas 12 ciz 0 bekle 674
+09:08:52.904 W/zenvex  (11402): olcum adim 245
+09:08:53.286 W/zenvex  (11402): olcum adim 283
+09:08:53.722 W/zenvex  (11402): olcum adim 366
+09:08:54.542 W/zenvex  (11402): olcum adim 716
+09:08:55.003 W/zenvex  (11402): olcum adim 309
+09:08:55.578 W/zenvex  (11402): olcum adim 496
+09:08:56.279 W/zenvex  (11402): olcum adim 577
+09:08:56.650 W/zenvex  (11402): olcum adim 225
+09:08:57.117 W/zenvex  (11402): olcum adim 411
+09:08:57.439 W/zenvex  (11402): olcum adim 219
+09:08:57.739 W/zenvex  (11402): olcum adim 245
+09:08:57.800 W/zenvex  (11402): olcum adim 0
+09:09:00.198 W/zenvex  (11402): olcum arayuz 886 esle 0 komut 882 takas 2 ciz 0 bekle 0
+09:09:00.981 W/zenvex  (11402): olcum kare kur 693 ciz 1594 goster 775 yukle 102 mp 7.347574 sahne false fps 4.0
+09:09:03.158 W/zenvex  (11402): olcum kare kur 3 ciz 1 goster 172 yukle 2 mp 0.020274 sahne false fps 4.3788795
+09:09:05.101 W/zenvex  (11402): olcum kare kur 22 ciz 637 goster 121 yukle 4 mp 7.599276 sahne false fps 4.5014462
+09:09:09.582 W/zenvex  (11402): olcum kare kur 1 ciz 1 goster 176 yukle 0 mp 0.0 sahne false fps 4.471983
+TUR 8 lobi 6.3 oyun 11.5 geldi canli True
+09:09:19.404 W/zenvex  (11763): olcum bagla 72 boya 36
+09:09:19.500 W/zenvex  (11763): olcum adim 94
+09:09:19.751 W/zenvex  (11763): olcum adim 227
+09:09:20.102 W/zenvex  (11763): olcum adim 291
+09:09:20.636 W/zenvex  (11763): olcum adim 460
+09:09:20.985 W/zenvex  (11763): olcum adim 179
+09:09:21.212 W/zenvex  (11763): olcum adim 181
+09:09:21.527 W/zenvex  (11763): olcum adim 270
+09:09:22.099 W/zenvex  (11763): olcum adim 505
+09:09:22.566 W/zenvex  (11763): olcum adim 340
+09:09:23.375 W/zenvex  (11763): olcum adim 725
+09:09:23.813 W/zenvex  (11763): olcum adim 287
+09:09:24.054 W/zenvex  (11763): olcum adim 171
+09:09:24.489 W/zenvex  (11763): olcum adim 393
+09:09:24.863 W/zenvex  (11763): olcum adim 276
+09:09:24.932 W/zenvex  (11763): olcum adim 0
+09:09:27.893 W/zenvex  (11763): olcum arayuz 1579 esle 0 komut 1538 takas 33 ciz 0 bekle 0
+09:09:27.894 W/zenvex  (11763): olcum kare kur 627 ciz 1526 goster 690 yukle 101 mp 7.347733 sahne false fps 4.209291
+09:09:30.377 W/zenvex  (11763): olcum kare kur 30 ciz 3 goster 153 yukle 1 mp 1.048576 sahne false fps 4.2583776
+09:09:31.858 W/zenvex  (11763): olcum kare kur 1 ciz 731 goster 101 yukle 0 mp 0.0 sahne false fps 4.0
+09:09:36.334 W/zenvex  (11763): olcum kare kur 3 ciz 1 goster 188 yukle 2 mp 0.020274 sahne false fps 4.7212296
+TUR 9 lobi 7.5 oyun 10.9 geldi canli True
+09:09:45.657 W/zenvex  (12107): olcum arayuz 705 esle 2 komut 151 takas 4 ciz 1 bekle 498
+09:09:45.884 W/zenvex  (12107): olcum bagla 5 boya 62
+09:09:46.003 W/zenvex  (12107): olcum adim 119
+09:09:46.326 W/zenvex  (12107): olcum adim 292
+09:09:46.809 W/zenvex  (12107): olcum adim 409
+09:09:47.332 W/zenvex  (12107): olcum adim 412
+09:09:47.629 W/zenvex  (12107): olcum adim 189
+09:09:47.875 W/zenvex  (12107): olcum adim 198
+09:09:48.082 W/zenvex  (12107): olcum adim 155
+09:09:48.402 W/zenvex  (12107): olcum adim 276
+09:09:48.736 W/zenvex  (12107): olcum adim 261
+09:09:48.741 W/zenvex  (12107): olcum arayuz 762 esle 0 komut 76 takas 234 ciz 2 bekle 152
+09:09:49.503 W/zenvex  (12107): olcum adim 701
+09:09:50.106 W/zenvex  (12107): olcum adim 453
+09:09:50.490 W/zenvex  (12107): olcum adim 271
+09:09:50.962 W/zenvex  (12107): olcum adim 405
+09:09:51.437 W/zenvex  (12107): olcum adim 374
+09:09:51.531 W/zenvex  (12107): olcum adim 0
+09:09:54.077 W/zenvex  (12107): olcum arayuz 1130 esle 0 komut 31 takas 1097 ciz 0 bekle 0
+09:09:54.990 W/zenvex  (12107): olcum kare kur 799 ciz 1581 goster 912 yukle 102 mp 7.347958 sahne false fps 4.0
+09:09:54.993 W/zenvex  (12107): olcum arayuz 1047 esle 0 komut 888 takas 28 ciz 0 bekle 0
+09:09:57.025 W/zenvex  (12107): olcum kare kur 5 ciz 0 goster 151 yukle 0 mp 0.0 sahne false fps 4.0
+09:09:58.983 W/zenvex  (12107): olcum kare kur 21 ciz 809 goster 103 yukle 2 mp 4.57281 sahne false fps 4.539466
+09:10:03.365 W/zenvex  (12107): olcum kare kur 2 ciz 0 goster 171 yukle 2 mp 0.020274 sahne false fps 4.8260465
+TUR 10 lobi 5.7 oyun 11.7 geldi canli True
+09:10:12.356 W/zenvex  (12455): olcum arayuz 702 esle 0 komut 575 takas 2 ciz 0 bekle 115
+09:10:12.591 W/zenvex  (12455): olcum arayuz 806 esle 4 komut 149 takas 2 ciz 0 bekle 578
+09:10:12.864 W/zenvex  (12455): olcum bagla 99 boya 36
+09:10:13.154 W/zenvex  (12455): olcum adim 288
+09:10:13.496 W/zenvex  (12455): olcum adim 252
+09:10:13.761 W/zenvex  (12455): olcum adim 200
+09:10:14.120 W/zenvex  (12455): olcum adim 295
+09:10:14.434 W/zenvex  (12455): olcum adim 241
+09:10:14.854 W/zenvex  (12455): olcum adim 359
+09:10:15.197 W/zenvex  (12455): olcum adim 253
+09:10:15.648 W/zenvex  (12455): olcum adim 374
+09:10:16.083 W/zenvex  (12455): olcum adim 333
+09:10:16.711 W/zenvex  (12455): olcum adim 545
+09:10:17.074 W/zenvex  (12455): olcum adim 227
+09:10:17.324 W/zenvex  (12455): olcum adim 193
+09:10:17.550 W/zenvex  (12455): olcum adim 179
+09:10:17.849 W/zenvex  (12455): olcum adim 254
+09:10:17.915 W/zenvex  (12455): olcum adim 0
+09:10:20.758 W/zenvex  (12455): olcum arayuz 941 esle 0 komut 268 takas 672 ciz 0 bekle 0
+09:10:20.785 W/zenvex  (12455): olcum kare kur 773 ciz 1269 goster 709 yukle 102 mp 7.347958 sahne false fps 4.196857
+09:10:21.502 W/zenvex  (12455): olcum kare kur 32 ciz 377 goster 156 yukle 3 mp 3.778146 sahne false fps 5.8050475
+09:10:24.820 W/zenvex  (12455): olcum kare kur 16 ciz 617 goster 116 yukle 4 mp 7.599276 sahne false fps 4.5833397
+09:10:29.326 W/zenvex  (12455): olcum kare kur 5 ciz 0 goster 191 yukle 0 mp 0.0 sahne false fps 4.4600077
+TUR 11 lobi 7.1 oyun 11.3 geldi canli True
+09:10:38.355 W/zenvex  (12802): olcum arayuz 826 esle 11 komut 172 takas 6 ciz 1 bekle 595
+09:10:38.670 W/zenvex  (12802): olcum bagla 3 boya 197
+09:10:38.860 W/zenvex  (12802): olcum adim 173
+09:10:39.243 W/zenvex  (12802): olcum adim 335
+09:10:39.712 W/zenvex  (12802): olcum adim 376
+09:10:40.247 W/zenvex  (12802): olcum adim 434
+09:10:40.526 W/zenvex  (12802): olcum adim 169
+09:10:40.920 W/zenvex  (12802): olcum adim 300
+09:10:41.163 W/zenvex  (12802): olcum adim 163
+09:10:41.558 W/zenvex  (12802): olcum adim 345
+09:10:42.006 W/zenvex  (12802): olcum adim 362
+09:10:42.605 W/zenvex  (12802): olcum adim 510
+09:10:42.909 W/zenvex  (12802): olcum adim 175
+09:10:43.179 W/zenvex  (12802): olcum adim 227
+09:10:43.562 W/zenvex  (12802): olcum adim 328
+09:10:43.892 W/zenvex  (12802): olcum adim 248
+09:10:43.954 W/zenvex  (12802): olcum adim 0
+09:10:46.516 W/zenvex  (12802): olcum arayuz 820 esle 0 komut 817 takas 1 ciz 0 bekle 0
+09:10:47.389 W/zenvex  (12802): olcum kare kur 776 ciz 1611 goster 871 yukle 102 mp 7.347638 sahne false fps 4.1746554
+09:10:49.411 W/zenvex  (12802): olcum kare kur 67 ciz 0 goster 168 yukle 2 mp 0.019954 sahne false fps 4.299893
+09:10:51.220 W/zenvex  (12802): olcum kare kur 3 ciz 810 goster 93 yukle 0 mp 0.0 sahne false fps 4.5831943
+09:10:55.638 W/zenvex  (12802): olcum kare kur 1 ciz 1 goster 162 yukle 0 mp 0.0 sahne false fps 4.619359
+TUR 12 lobi 7.4 oyun 8.6 geldi canli True
+09:11:04.539 W/zenvex  (13151): olcum bagla 19 boya 57
+09:11:04.661 W/zenvex  (13151): olcum adim 121
+09:11:04.914 W/zenvex  (13151): olcum adim 223
+09:11:05.116 W/zenvex  (13151): olcum adim 130
+09:11:05.442 W/zenvex  (13151): olcum adim 291
+09:11:05.563 W/zenvex  (13151): olcum arayuz 1826 esle 0 komut 1129 takas 14 ciz 1 bekle 670
+09:11:05.641 W/zenvex  (13151): olcum arayuz 1229 esle 0 komut 66 takas 11 ciz 1 bekle 43
+09:11:05.642 W/zenvex  (13151): olcum ana durdu 1224
+09:11:05.685 W/zenvex  (13151): olcum arayuz 1206 esle 0 komut 29 takas 13 ciz 0 bekle 1084
+09:11:05.835 W/zenvex  (13151): olcum adim 319
+09:11:06.127 W/zenvex  (13151): olcum adim 210
+09:11:06.447 W/zenvex  (13151): olcum adim 265
+09:11:06.893 W/zenvex  (13151): olcum adim 377
+09:11:07.476 W/zenvex  (13151): olcum adim 488
+09:11:08.472 W/zenvex  (13151): olcum adim 875
+09:11:09.174 W/zenvex  (13151): olcum adim 547
+09:11:09.615 W/zenvex  (13151): olcum adim 304
+09:11:10.009 W/zenvex  (13151): olcum adim 318
+09:11:10.362 W/zenvex  (13151): olcum adim 270
+09:11:10.431 W/zenvex  (13151): olcum adim 0
+09:11:14.178 W/zenvex  (13151): olcum kare kur 1144 ciz 1702 goster 882 yukle 73 mp 6.343409 sahne false fps 4.0
+09:11:16.102 W/zenvex  (13151): olcum kare kur 0 ciz 759 goster 42 yukle 0 mp 0.0 sahne false fps 9.431765
+09:11:17.103 W/zenvex  (13151): olcum kare kur 64 ciz 300 goster 138 yukle 11 mp 1.185364 sahne false fps 8.709159
+TUR 13 lobi 5.7 oyun 12.2 geldi canli True
+09:11:30.434 W/zenvex  (13500): olcum arayuz 772 esle 0 komut 637 takas 5 ciz 1 bekle 122
+09:11:30.588 W/zenvex  (13500): olcum bagla 4 boya 11
+09:11:30.825 W/zenvex  (13500): olcum adim 237
+09:11:31.003 W/zenvex  (13500): olcum arayuz 1191 esle 0 komut 424 takas 2 ciz 6 bekle 742
+09:11:31.217 W/zenvex  (13500): olcum adim 333
+09:11:31.524 W/zenvex  (13500): olcum adim 221
+09:11:31.961 W/zenvex  (13500): olcum adim 382
+09:11:32.231 W/zenvex  (13500): olcum adim 172
+09:11:32.489 W/zenvex  (13500): olcum adim 214
+09:11:32.816 W/zenvex  (13500): olcum adim 273
+09:11:33.565 W/zenvex  (13500): olcum adim 651
+09:11:34.310 W/zenvex  (13500): olcum adim 593
+09:11:35.099 W/zenvex  (13500): olcum adim 640
+09:11:35.459 W/zenvex  (13500): olcum adim 196
+09:11:35.751 W/zenvex  (13500): olcum adim 243
+09:11:36.274 W/zenvex  (13500): olcum adim 460
+09:11:36.655 W/zenvex  (13500): olcum adim 266
+09:11:36.721 W/zenvex  (13500): olcum adim 0
+09:11:39.297 W/zenvex  (13500): olcum arayuz 1135 esle 0 komut 1131 takas 3 ciz 0 bekle 0
+09:11:40.055 W/zenvex  (13500): olcum kare kur 736 ciz 1751 goster 730 yukle 101 mp 7.347733 sahne false fps 4.0
+09:11:42.122 W/zenvex  (13500): olcum kare kur 6 ciz 0 goster 166 yukle 0 mp 0.0 sahne false fps 4.0
+09:11:43.946 W/zenvex  (13500): olcum kare kur 7 ciz 655 goster 93 yukle 2 mp 1.080231 sahne false fps 4.4427733
+09:11:48.408 W/zenvex  (13500): olcum kare kur 10 ciz 1 goster 171 yukle 2 mp 0.020274 sahne false fps 4.917063
+SONUÇ: temiz
