@@ -692,7 +692,7 @@ def yerlesim(o, g):
                 break
         else:
             hata.append("Düğme yerleşimi açılmadı"); o.an(f"menu_yok_{ad}"); return
-        for _ in range(10):   # pencere gelmeden sürüklenirse oyun oynanmış olur
+        for _ in range(24):   # pencere gelmeden sürüklenirse oyun oynanmış olur
             if any("Kaydet" in d[0] for d in g.dugmeler()):
                 break
             time.sleep(2)

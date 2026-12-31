@@ -1356,6 +1356,11 @@ impl World {
                 0.0,
                 0.0,
             );
+            // iskelenin ve kayığın yerinde kıyı taşı ile saz kalmaz
+            self.statics.retain(|s| {
+                let (dx, dy) = ((s.x - hx) / TILE, (s.y - hy) / TILE);
+                !(0.6..7.0).contains(&dx) || !(-5.0..1.5).contains(&dy)
+            });
             self.push(
                 "lake_pier",
                 Kind::Deco,
@@ -1368,8 +1373,8 @@ impl World {
             self.push(
                 "lake_boat",
                 Kind::Prop,
-                hx + 3.9 * TILE,
-                hy - 1.9 * TILE,
+                hx + 4.5 * TILE,
+                hy - 2.4 * TILE,
                 Shape::None,
                 0.0,
                 0.0,
@@ -1507,8 +1512,8 @@ impl World {
             hp
         };
         let sort_off = match shape {
-            // zemine yatık yapılar (helikopter pisti) her şeyin altında çizilir
-            _ if name == "helipad" || name.starts_with("bridge_") => -1.0e7,
+            // üstünde yürünenler (pist, köprü, iskele) her şeyin altında çizilir
+            _ if name == "helipad" || name == "lake_pier" || name.starts_with("bridge_") => -1.0e7,
             Shape::Rect(_, hh) if kind == Kind::Building => hh,
             _ => 0.0,
         };

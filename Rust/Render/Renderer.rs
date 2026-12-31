@@ -823,16 +823,19 @@ void main() {
     float rim = inside * (1.0 - step(4.2, edge));
     float dash = inside * step(9.0, edge) * (1.0 - step(12.6, edge)) * step(0.42, fract(along / 30.0 - t * 0.5));
     float full = inside * step(0.0, ahead); float front = full * exp(-max(ahead, 0.0) / 12.0);
-    // geniş alanın içi seyrelir, altındaki yer görünür kalır
-    float lane = kind > 8.5 && kind < 9.5 ? 1.0 : 0.0; float thin = mix(1.0 - 0.55 * smoothstep(90.0, 260.0, size.y), 0.46, lane);
-    float line = smoothstep(0.90, 0.98, 1.0 - abs(flow * 2.0 - 1.0)) * full;
-    float level = (inside * (0.04 + 0.12 * flow) + full * (0.05 + 0.26 * smoothstep(0.42, 0.66, flow) + 0.10 * age)) * thin
-      + inside * 0.24 * exp(-max(edge, 0.0) / 16.0) + front * 0.45 + arrow * inside * (0.10 + 0.14 * full) + extra * inside * 0.34;
+    // içi boyanmaz: altındaki yer görünür kalır. Dolan yüzün ardında yer ağ gibi çatlar, vuruşa yakın çatlaklar akkor olur
+    float lane = kind > 8.5 && kind < 9.5 ? 1.0 : 0.0;
+    cells(q / 34.0 + (vec2(texture2D(noise, q / 120.0 + seed).r, texture2D(noise, q / 120.0 - seed).g) - 0.5) * 1.5);
+    float gap = near.y - near.x; float live = 0.45 + 0.55 * smoothstep(0.38, 0.62, flow);
+    float line = full * (1.0 - smoothstep(0.03, 0.07 + 0.08 * live, gap)) * mix(0.35 + 0.65 * live, 1.0, last);
+    float bleed = full * exp(-gap * 9.0) * live;
+    float level = inside * (0.03 + 0.05 * flow) + bleed * (0.10 + 0.16 * age) + inside * 0.34 * exp(-max(edge, 0.0) / 11.0)
+      + front * 0.50 + arrow * inside * (0.08 + 0.10 * full) + extra * inside * 0.34;
     level = tone(level, 8.0, d);
-    float white = clamp(rim * (0.35 + 0.65 * last * beat) + line * (0.10 + 0.70 * age * last) + front * step(0.45, front) * 0.35 + dash * 0.25, 0.0, 1.0);
-    float k = clamp(max(max(level, rim * 0.95), max(dash * 0.75, line * (0.45 + 0.40 * age))) + inside * last * beat * 0.22 * thin, 0.0, 1.0);
+    float white = clamp(rim * (0.35 + 0.65 * last * beat) + line * (0.10 + 0.75 * age * age) + front * step(0.45, front) * 0.40 + dash * 0.25, 0.0, 1.0);
+    float k = clamp(max(max(level, rim * 0.95), max(dash * 0.75, line * (0.40 + 0.50 * age))) + inside * last * beat * 0.10, 0.0, 1.0);
     e = mix(low, hot, white) * k;
-    a = clamp(inside * (0.22 + 0.12 * full) * (1.0 - 0.60 * lane) + rim * 0.7 + dash * 0.4 + line * 0.3, 0.0, 1.0);
+    a = clamp(inside * (0.14 + 0.08 * full) * (1.0 - 0.40 * lane) + rim * 0.7 + dash * 0.4 + line * 0.5, 0.0, 1.0);
     // yelpaze gibi açılan şeritler başladıkları yerde üst üste binip parlamaz
     float start = mix(1.0, smoothstep(20.0, 150.0, q.x + size.x), lane); e *= start; a *= start;
   } else if (kind < 11.5) {

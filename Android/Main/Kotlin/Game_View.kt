@@ -165,6 +165,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     /** kendi parlayan yeri olan ve yere yatık duran (gölgesiz) nesneler */
     private val staticGlow: BooleanArray
     private val staticFlat: BooleanArray
+    /** üstünde yürünen köprü ve iskele: oyuncunun önünde sayılmaz, saydamlaşmaz */
+    private val staticDeck: BooleanArray
     private val nature = Nature()
     private val plantInk = Ink()
     private val zombieSprite: Array<String>
@@ -227,6 +229,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         staticBroad = BooleanArray(n.length()) { i -> val s = staticNames[i]; s.startsWith("oak") || s.startsWith("birch") || s == "willow" }
         staticGlow = BooleanArray(n.length()) { atlas.glows("s/" + staticNames[it]) }
         staticFlat = BooleanArray(n.length()) { staticNames[it] in flat }
+        staticDeck = BooleanArray(n.length()) { staticNames[it].startsWith("bridge_") || staticNames[it] == "lake_pier" }
         val z = w.getJSONArray("zombies")
         zombieName = Array(z.length()) { z.getJSONArray(it).getString(0) }
         zombieSprite = Array(z.length()) { z.getJSONArray(it).getString(1) }
@@ -1607,7 +1610,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         var paint: Ink = pixelPaint
         // ağaç / bina arkasında kalan oyuncuyu göstermek için saydamlaştır
         val lordNear = time - lordSeen < 0.5f
-        if (Settings.current.treeFade && tall(sp, kind) && (py < y - 10 || lordNear && lordY < y - 10)) {
+        if (Settings.current.treeFade && !staticDeck[si] && tall(sp, kind) && (py < y - 10 || lordNear && lordY < y - 10)) {
             // araçtayken ağaç hem daha çok saydamlaşır hem daha geniş alanda (araç uzun): araba/motor ağaç yaprağının altında silik kalmasın
             val veh = inVehicleNow()
             val ext = if (veh) 110f else 0f
