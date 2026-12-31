@@ -213,6 +213,9 @@ class Oyun:
         d = min((d for d in Gezgin(self.W, self.H).dugmeler() if any(a and a in d[0] for a in ad)), key=lambda d: len(d[0]), default=None)
         if d:
             sh("input", "tap", str(d[1]), str(d[2]))
+        else:   # Android 7 hiç durmayan ekranın düğme listesini vermez: düğme ortadaki pencerenin en altındadır
+            nokta = float(re.findall(r"\d+", sh("wm", "density"))[-1]) / 160
+            sh("input", "tap", str(self.W // 2), str(int(self.H / 2 + 65 * nokta)))
 
     def bekle(self, ad, uygun, sure=150, bas=None):
         son = time.time() + sure
