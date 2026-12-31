@@ -130,8 +130,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
-        window.decorView.removeCallbacks(surfaceCheck)
-        if (asked) { asked = false; window.removeOnFrameMetricsAvailableListener(frameSeen) }
+        if (watching) { watching = false; window.decorView.removeCallbacks(surfaceCheck); watchSurface(false) }
         com.zenvex.online.game.Frames.pause()
         com.zenvex.online.game.Notifier.foreground = false
         com.zenvex.online.game.Closing.settled()
@@ -175,41 +174,37 @@ class MainActivity : ComponentActivity() {
         com.zenvex.online.game.Frames.resume()
         com.zenvex.online.game.Notifier.foreground = true
         Audio.resumeMusic()
-        if (Build.VERSION.SDK_INT == 29) window.decorView.postDelayed(surfaceCheck, 6000)
+        if (Build.VERSION.SDK_INT == 29) window.decorView.post { if (!watching && com.zenvex.online.game.Frames.active) { watching = true; watchSurface(true); surfaceCheck.run() } }
     }
 
     /**
-     * Android 10 yoğun anda pencerenin çizim yüzeyini düşürüp geri vermeyebiliyor: oyun ve dokunma sürer, arayüz son karede donuk kalır.
-     * On saniyede bir tek kare istenir; on altı saniye boyunca hiçbiri ekrana çıkmazsa yüzey yeniden açtırılır (ana ekrana gidip dönmek gibi).
-     * Yavaş telefon geç de olsa kare çıkarır, ona dokunulmaz; her açılıştan sonra dünyanın yüklenmesi için uzayan bir ara verilir.
+     * Android 10'da ekran kartı bir an meşgul kalırsa sistem pencerenin çizim yüzeyini bırakır ve geri almaz: oyun ve dokunma sürer,
+     * arayüz son karede donuk kalır. Donuk pencerede çizim istekleri beklemeden geçer ama hiçbiri ekrana çıkmaz; yavaş telefonda ise
+     * her istek geç de olsa bir kare verir. Saniyede bir kare istenir, üst üste beşi boşa giderse yüzey yeniden açtırılır.
      */
-    private var painted = true
-    private var asked = false
-    private var waited = 0
-    private var reopened = 0
-    private val frameSeen = android.view.Window.OnFrameMetricsAvailableListener { _, _, _ -> painted = true }
+    private var watching = false
+    private var asked = 0
+    private var shownAt = 0L
+    private val frameAsked = android.view.ViewTreeObserver.OnDrawListener { asked++ }
+    private val frameSeen = android.view.Window.OnFrameMetricsAvailableListener { _, _, _ -> asked = 0; shownAt = android.os.SystemClock.uptimeMillis() }
     private val surfaceCheck = object : Runnable {
         override fun run() {
             val root = window.decorView
-            var next = 4000L
-            if (!asked) {
-                asked = true; painted = false; waited = 0
-                window.addOnFrameMetricsAvailableListener(frameSeen, root.handler)
-                root.invalidate()
-            } else if (!painted && root.hasWindowFocus() && ++waited < 4) {
-                root.invalidate()
-            } else {
-                asked = false; next = 6000L
-                window.removeOnFrameMetricsAvailableListener(frameSeen)
-                if (waited >= 4) {
-                    android.util.Log.w("zenvex", "arayüzün yüzeyi yeniden açılıyor")
-                    root.visibility = android.view.View.INVISIBLE
-                    root.postDelayed({ root.visibility = android.view.View.VISIBLE }, 300L shl reopened)
-                    next = 30_000L shl reopened
-                    reopened = (reopened + 1).coerceAtMost(2)
-                }
-            }
+            var next = 1000L
+            if (asked >= 5 && root.hasWindowFocus() && android.os.SystemClock.uptimeMillis() - shownAt > 4000L) {
+                android.util.Log.w("zenvex", "arayüzün yüzeyi yeniden açılıyor")
+                root.visibility = android.view.View.INVISIBLE
+                root.postDelayed({ root.visibility = android.view.View.VISIBLE }, 300L)
+                watchSurface(false); watchSurface(true)
+                next = 5000L
+            } else root.invalidate()
             root.postDelayed(this, next)
         }
+    }
+    private fun watchSurface(on: Boolean) {
+        val root = window.decorView
+        asked = 0; shownAt = android.os.SystemClock.uptimeMillis()
+        if (on) { window.addOnFrameMetricsAvailableListener(frameSeen, root.handler); root.viewTreeObserver.addOnDrawListener(frameAsked) }
+        else { window.removeOnFrameMetricsAvailableListener(frameSeen); root.viewTreeObserver.removeOnDrawListener(frameAsked) }
     }
 }

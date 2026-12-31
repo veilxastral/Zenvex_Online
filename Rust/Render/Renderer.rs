@@ -466,7 +466,7 @@ void main() {
   vec2 p = (floor(vPlace * grid) + 0.5) / grid * 2.0 - 1.0;
   float seed = vShape.x; float age = vShape.z; float t = clock.x;
   float k = 0.0; float hot = 0.0;
-  if (vShape.y < 0.5) {
+  if (KIND < 0.5) {
     // aura: gövdenin çevresinde boş, kenarda parlak bir kabuk; dilleri yukarı akar
     float up = (1.0 - p.y) * 0.5; float x = p.x;
     float a = texture2D(noise, vec2(x * 0.42 + seed, up * 0.55 - t * 0.55)).r;
@@ -483,7 +483,7 @@ void main() {
     k += (1.0 - smoothstep(0.0, 1.0, length(vec2(p.x / 0.62, (up - 0.07) / 0.07)))) * 0.30;
     hot = smoothstep(0.62, 1.0, k);
     k = floor(k * 6.0 + 0.5) / 6.0;
-  } else if (vShape.y < 1.5) {
+  } else if (KIND < 1.5) {
     // hilal: bıçağın ucu önden gider, izi arkasında incelerek söner
     float turn = seed < 0.0 ? -1.0 : 1.0;
     float c = cos(vShape.w); float s = sin(vShape.w);
@@ -502,7 +502,7 @@ void main() {
     float rim = smoothstep(edge - 0.075, edge - 0.035, r) * step(r, edge) * tail * fade;
     hot = clamp(rim * 1.25 + smoothstep(0.90, 1.0, 1.0 - back) * body * step(0.0, back), 0.0, 1.0);
     k = max(k, rim);
-  } else if (vShape.y < 2.5) {
+  } else if (KIND < 2.5) {
     // temas: beyaz çekirdek, vuruş yönüne uzayan ışınlar, dışa kaçan ince halka
     float r = length(p); float th = atan(p.y, p.x);
     float turn = th / 6.2832 * 11.0 + seed * 7.0;
@@ -517,7 +517,7 @@ void main() {
     float ring = (1.0 - smoothstep(0.0, 0.07, abs(r - open * 0.80))) * (1.0 - age) * 0.55;
     k = max(max(beam, core), ring) * (1.0 - smoothstep(0.55, 1.0, age));
     hot = clamp(core * 1.4 + beam * (1.0 - age), 0.0, 1.0);
-  } else if (vShape.y > 6.5) {
+  } else if (KIND > 6.5) {
     // kesik: bir anda açılıp ucundan incelen keskin ışık çizgisi
     float c = cos(vShape.w); float s = sin(vShape.w);
     vec2 q = vec2(c * p.x + s * p.y, c * p.y - s * p.x);
@@ -528,7 +528,7 @@ void main() {
     float halo = (1.0 - smoothstep(0.0, thick * 3.2 + 0.02, abs(q.y))) * lens * 0.42 * (1.0 - age);
     k = max(line * step(0.004, thick), halo);
     hot = line;
-  } else if (vShape.y > 5.5) {
+  } else if (KIND > 5.5) {
     // yarık: çarpmanın yerde açtığı kırıklar; önce kızgın, sonra karanlık kalıp silinir
     float r = length(p); float th = atan(p.y, p.x) / 6.2832;
     float turn = th * 8.0 + seed * 5.0;
@@ -546,15 +546,15 @@ void main() {
     float dark = max(crack * 0.86, bowl) * fade;
     gl_FragColor = vec4(vColor.rgb * dark * 0.25 + vTint.rgb * ember * vTint.a, dark * vColor.a);
     return;
-  } else if (vShape.y > 3.5) {
+  } else if (KIND > 3.5) {
     // toz ve ateş topu: üstten aydınlanan, içi oyuk oyuk, erirken delinerek dağılan gövde
-    vec3 body = vShape.y < 4.5 ? haze(p, seed, age) : puff(p, seed, age);
+    vec3 body = KIND < 4.5 ? haze(p, seed, age) : puff(p, seed, age);
     float grain = texture2D(noise, p * 0.40 + seed * 2.0).b - 0.5;
     float lit = clamp(0.50 - body.x * 0.26 - body.y * 0.52 + grain * 0.35, 0.0, 1.0);
     lit = floor(lit * 4.0 + 0.5) / 4.0;
     float melt = mix(0.0, 1.15, pow(age, 1.7)) + grain * smoothstep(0.1, 0.6, age) * 0.9;
     float solid = smoothstep(melt, melt + 0.05, body.z);
-    if (vShape.y < 4.5) {
+    if (KIND < 4.5) {
       // toz yumuşaktır: kenarı incelir, altı koyulaşır, eridikçe seyrelir
       float even = (mod(floor(vPlace.x * grid.x) + floor(vPlace.y * grid.y), 2.0) - 0.5) * 0.5;
       float soft = smoothstep(melt * 0.8 - 0.05, melt * 0.8 + 1.45, body.z);
@@ -618,10 +618,10 @@ float tone(float v, float n, float d) { return floor(clamp(v, 0.0, 1.0) * n + d)
 void main() {
   vec2 grid = vBlend / 1.7; vec2 cell = floor(vPlace * grid);
   vec2 p = (cell + 0.5) / grid * 2.0 - 1.0; vec2 size = vBlend * 0.5;
-  float seed = vShape.x; float kind = floor(vShape.y + 0.01); float age = vShape.z; float t = clock.x;
+  float seed = vShape.x; float age = vShape.z; float t = clock.x;
   float d = (mod(cell.x + cell.y, 2.0) * 2.0 + mod(cell.y, 2.0)) * 0.25 + 0.125;
   vec3 e = vec3(0.0); float a = 0.0;
-  if (kind < 16.5) {
+  if (KIND < 16.5) {
     // alev: yakıt dipten kopar, iki katman gürültü dilleri büker; ucu kopup yükselir, dibi mavidir
     // dibi düz değil yuvarlaktır: yanlar daha yüksekten başlar, taban lime lime ve yarı saydamdır, her an kıpırdar
     float hem = texture2D(noise, vec2(p.x * 0.55 + seed, t * 0.40)).b * 0.6 + texture2D(noise, vec2(p.x * 1.60 - seed, t * 0.75)).r * 0.4;
@@ -659,7 +659,7 @@ void main() {
     float on = step(0.12, h); float thin = 0.35 + 0.65 * smoothstep(0.0, 0.13, root); e *= on * thin; a = on * thin * mix(0.42, 0.92, smoothstep(0.12, 0.6, h));
     // çevresine taşan sıcaklık
     float halo = max(0.0, 1.0 - length(vec2(p.x * 1.05, (up - 0.34) * 1.75))); e += orange * halo * halo * 0.16 * (1.0 - on);
-  } else if (kind < 17.5) {
+  } else if (KIND < 17.5) {
     // namlu ateşi: öne fışkıran koni, iki yana ince diller, beyaz çekirdek, arkasında açılan gaz halkası
     float c = cos(vShape.w); float s = sin(vShape.w); vec2 q = vec2(c * p.x + s * p.y, c * p.y - s * p.x);
     float open = 1.0 - pow(1.0 - age, 3.0); float fade = 1.0 - smoothstep(0.25, 1.0, age);
@@ -680,7 +680,7 @@ void main() {
     float r = length(q); float core = 1.0 - smoothstep(0.0, 0.20 * (1.1 - age), r);
     float h = tone(clamp(max(max(jet, side * 0.9), core) * fade * 1.15, 0.0, 1.0), 7.0, d);
     float hot = smoothstep(0.62, 1.0, h); e = mix(mix(vColor.rgb * vec3(0.95, 0.42, 0.22), vColor.rgb, smoothstep(0.15, 0.55, h)), vTint.rgb, hot) * min(h * 1.35, 1.0); a = 0.55 * h;
-  } else if (kind < 18.5) {
+  } else if (KIND < 18.5) {
     // su tacı: kenardan yükselip geri düşen sıçramalar, ortasında geri tepen sütun, dağılan damlalar
     float foot = 0.62; float rise = age * (1.0 - age) * 4.0; float open = 1.0 - pow(1.0 - age, 2.0);
     float rad = 0.16 + 0.46 * open; float g = 0.0; float white = 0.0;
@@ -762,10 +762,10 @@ float line(float v, float w) { return 1.0 - smoothstep(0.0, w, abs(v)); }
 void main() {
   float fine = max(2.0, vBlend.y / 300.0); vec2 grid = vBlend / fine; vec2 cell = floor(vPlace * grid);
   vec2 u = (cell + 0.5) / grid; vec2 p = (u * 2.0 - 1.0) * vec2(vBlend.x / vBlend.y, 1.0);
-  float seed = vShape.x; float kind = floor(vShape.y + 0.01); float age = vShape.z; float t = clock.x;
+  float seed = vShape.x; float age = vShape.z; float t = clock.x;
   float d = (mod(cell.x + cell.y, 2.0) * 2.0 + mod(cell.y, 2.0)) * 0.25 + 0.125;
   vec3 e; float a = 1.0;
-  if (kind < 24.5) {
+  if (KIND < 24.5) {
     // kara, kıyı, dağların gölgesi, nehirler; ortadan yayılan kök damarları ve tutulan kentler
     float land = texture2D(noise, p * 0.17 + 0.21).r * 0.62 + texture2D(noise, p * 0.46 + 0.6).g * 0.28 + texture2D(noise, p * 1.3).b * 0.10;
     land += 0.17 - 0.12 * dot(p * vec2(0.55, 0.8), p * vec2(0.55, 0.8));
@@ -789,7 +789,7 @@ void main() {
       float lost = step(length(c - core), (0.05 + 1.35 * age) * 0.62); vec3 mark = mix(vec3(0.80, 0.88, 0.86), vec3(1.0, 0.30, 0.18), lost);
       e = mix(e, mark, step(far, 0.012) + step(abs(far - 0.026), 0.004) * (0.4 + 0.6 * lost * step(0.5, fract(t * 1.6 + f * 0.3))));
     }
-  } else if (kind < 25.5) {
+  } else if (KIND < 25.5) {
     // mikroskop: önce soluk ve kırık hücreler; Kök lifleri aralarına girer, hücreyi onarır, içine bulduğu madeni ve kömürü örer
     float r = length(p); vec2 q = p * 2.9 + vec2(t * 0.05, seed * 9.0); q += (vec2(texture2D(noise, q * 0.10).r, texture2D(noise, q * 0.10 + 0.4).g) - 0.5) * 0.9;
     vec2 base = floor(q); float one = 9.0; float two = 9.0; vec2 id = vec2(0.0); vec2 heart = vec2(0.0);
@@ -854,21 +854,21 @@ void cells(vec2 p) {
 void main() {
   vec2 grid = vBlend / 1.7; vec2 cell = floor(vPlace * grid);
   vec2 p = (cell + 0.5) / grid * 2.0 - 1.0; vec2 size = vBlend * 0.5; vec2 q = p * size;
-  float seed = vShape.x; float kind = floor(vShape.y); float age = vShape.z; float t = clock.x;
+  float seed = vShape.x; float age = vShape.z; float t = clock.x;
   float d = (mod(cell.x + cell.y, 2.0) * 2.0 + mod(cell.y, 2.0)) * 0.25 + 0.125;
   float flow = texture2D(noise, q / 267.0 + vec2(seed + t * 0.02, -t * 0.03)).r * 0.55 + texture2D(noise, q / 104.0 + vec2(-seed - t * 0.05, t * 0.02)).g * 0.45;
   vec3 low = vColor.rgb; vec3 hot = vTint.rgb; vec3 e = vec3(0.0); float a = 0.0;
-  if (kind < 10.5) {
+  if (KIND < 10.5) {
     // işaret: sınırı keskin bir çift çizgi, içi dolan enerji; dolan yüz parlar, son anda bütünü çakar
     float edge; float ahead; float along; float arrow = 0.0; float extra = 0.0;
-    if (kind < 8.5) {
+    if (KIND < 8.5) {
       // yatık basılınca çizgiler de yere yatar
       float far = size.x; float r = length(p) * far; float th = atan(p.y, p.x);
       edge = far - r; ahead = far * age - r; along = th * far;
       // dört ok kenardan içeriyi gösterir
       float turn = mod(th + t * 0.35, 1.5708) - 0.7854; float deep = far - r - 20.0;
       extra = step(0.0, deep) * step(deep, min(16.0, far * 0.2)) * step(abs(r * sin(turn)), (16.0 - deep) * 0.62) * 1.6;
-    } else if (kind < 9.5) {
+    } else if (KIND < 9.5) {
       edge = min(size.y - abs(q.y), size.x - abs(q.x)); ahead = size.x * (2.0 * age - 1.0) - q.x; along = q.x;
       arrow = step(0.74, fract((q.x + abs(q.y) * 0.75) / 54.0 - t * 1.4));
     } else {
@@ -881,7 +881,7 @@ void main() {
     float dash = inside * step(9.0, edge) * (1.0 - step(12.6, edge)) * step(0.42, fract(along / 30.0 - t * 0.5));
     float full = inside * step(0.0, ahead); float front = full * exp(-max(ahead, 0.0) / 12.0);
     // içi boyanmaz: altındaki yer görünür kalır. Dolan yüzün ardında yer ağ gibi çatlar, vuruşa yakın çatlaklar akkor olur
-    float lane = kind > 8.5 && kind < 9.5 ? 1.0 : 0.0;
+    float lane = KIND > 8.5 && KIND < 9.5 ? 1.0 : 0.0;
     cells(q / 34.0 + (vec2(texture2D(noise, q / 120.0 + seed).r, texture2D(noise, q / 120.0 - seed).g) - 0.5) * 1.5);
     float gap = near.y - near.x; float live = 0.45 + 0.55 * smoothstep(0.38, 0.62, flow);
     float line = full * (1.0 - smoothstep(0.03, 0.07 + 0.08 * live, gap)) * mix(0.35 + 0.65 * live, 1.0, last);
@@ -895,7 +895,7 @@ void main() {
     a = clamp(inside * (0.14 + 0.08 * full) * (1.0 - 0.40 * lane) + rim * 0.7 + dash * 0.4 + line * 0.5, 0.0, 1.0);
     // yelpaze gibi açılan şeritler başladıkları yerde üst üste binip parlamaz
     float start = mix(1.0, smoothstep(20.0, 150.0, q.x + size.x), lane); e *= start; a *= start;
-  } else if (kind < 11.5) {
+  } else if (KIND < 11.5) {
     // zehir gölü: koyu kıyı, köpüklü kenar, dipte dolaşan ışık, kabarıp patlayan baloncuklar
     float r = length(p); vec2 way = p / max(r, 0.01);
     r += (texture2D(noise, way * 0.17 + seed).r - 0.5) * 0.30 + (texture2D(noise, way * 0.42 - seed).g - 0.5) * 0.18;
@@ -911,7 +911,7 @@ void main() {
     c = mix(c, low * 0.12, rim);
     a = inside * 0.92; e = c * a;
     if (fract(vShape.y) > 0.1) e *= 0.35;
-  } else if (kind < 12.5) {
+  } else if (KIND < 12.5) {
     // kor: çatlayan kömür kabuğu, aralarından taşan ateş, üstünde dolaşan alev; süresi doldukça soğur
     float r = length(p); vec2 way = p / max(r, 0.01);
     r += (texture2D(noise, way * 0.17 + seed).r - 0.5) * 0.40 + (texture2D(noise, way * 0.42 - seed).g - 0.5) * 0.24;
@@ -928,7 +928,7 @@ void main() {
     glow = mix(glow, low, burn * 0.8);
     float solid = inside * (0.50 + 0.38 * smoothstep(0.0, 24.0, edge)) * smoothstep(1.0, 0.85, age);
     a = solid; e = (fract(vShape.y) > 0.1 ? glow * 0.8 : coal * (1.0 - warm) + glow) * solid;
-  } else if (kind < 13.5) {
+  } else if (KIND < 13.5) {
     // buz: her biri başka eğimli kristal levhalar, aralarında parlak dikişler, gezinen pırıltı
     vec2 cut = vec2(1.0, 1.25) / 38.0; cells(q * cut);
     float r = length(heart / cut / size); float inside = step(r, 0.80 * smoothstep(1.0, 0.88, age) + (near.z - 0.5) * 0.12);
@@ -939,7 +939,7 @@ void main() {
     c = mix(c, hot, clamp((1.0 - step(0.07, near.y - near.x)) * 0.75 + glint, 0.0, 1.0));
     a = inside * 0.84 * smoothstep(1.0, 0.88, age); e = c * a;
     if (fract(vShape.y) > 0.1) e *= 0.35;
-  } else if (kind > 14.5) {
+  } else if (KIND > 14.5) {
     // kalkan: kenarı parlayan cam küre, altıgen örgü, üstünden geçen ışık; an: vuruşun parlaması
     float r = length(p); vec2 h = p * (1.0 + 0.45 * r * r) * size / 15.0; h.y += t * 0.35;
     vec2 cut = vec2(1.0, 1.732); vec2 one = mod(h, cut) - cut * 0.5; vec2 two = mod(h - cut * 0.5, cut) - cut * 0.5;
@@ -1141,13 +1141,61 @@ enum Kind {
     Cascade,
     Glow,
     Swarm,
-    Effect,
-    Ground,
     Swash,
-    Flow,
-    News,
+    /// [`State::form`] numaralı efekt
+    Effect,
 }
-const KINDS: usize = 14;
+
+/// Efekt sayısı: 0-7 vuruş ve enerji, 8-15 yerdeki alanlar, 16-19 akan ateş ve su, 24-26 haber yayını
+const EFFECTS: usize = 27;
+/// Gölgelendirici yuvaları: efektin her türü ayrı ve küçük bir gölgelendiricidir
+const SLOTS: usize = Kind::Effect as usize + EFFECTS;
+/// Dünyanın ilk karesinden önce hazır olanlar
+const FIRST: [Kind; 7] = [
+    Kind::Sprite,
+    Kind::Form,
+    Kind::Skin,
+    Kind::Plant,
+    Kind::Veil,
+    Kind::Glow,
+    Kind::Swarm,
+];
+
+/// Oyun sürerken kurulma sırası, sondan başa: önce alev, göl ve kıyı, sonra toz, vuruş ve yerdeki alanlar.
+/// Haber yayınınınkiler yalnız istenince kurulur.
+const LATER: [usize; 23] = [
+    25, 24, 23, 22, 21, 19, 18, 29, 20, 15, 10, 16, 17, 13, 27, 28, 11, 12, 6, 14, 9, 4, 26,
+];
+
+/// Yuvanın parça gölgelendiricisi
+fn fragment(slot: usize) -> String {
+    let form = slot.wrapping_sub(Kind::Effect as usize);
+    let text = match slot {
+        0 => SPRITE,
+        1 => FORM,
+        2 => SKIN,
+        3 => PLANT,
+        4 => LAKE,
+        5 => VEIL,
+        6 => CASCADE,
+        7 => GLOW,
+        8 => SWARM_FRAGMENT,
+        9 => SWASH_LIGHT,
+        _ => match form {
+            0..=7 => EFFECT_LIGHT,
+            8..=15 => GROUND_LIGHT,
+            16..=23 => FLOW_LIGHT,
+            _ => NEWS_LIGHT,
+        },
+    };
+    let text = raised(text, false);
+    if form < EFFECTS {
+        // koşullar derlenirken çözülür: ekran kartına yalnız bu türün satırları gider
+        format!("#define KIND {form}.0\n{text}")
+    } else {
+        text
+    }
+}
 
 /// Çizimin gittiği yüzey
 #[derive(Clone, Copy, PartialEq)]
@@ -1161,6 +1209,8 @@ enum Target {
 #[derive(Clone, Copy, PartialEq)]
 struct State {
     kind: Kind,
+    /// efektin numarası (öteki türlerde sıfır)
+    form: u8,
     texture: u32,
     /// yüzey yönü dokusu; sıfırsa düz çizilir
     relief: u32,
@@ -1171,6 +1221,12 @@ struct State {
     swarm: usize,
     /// ışık katmanındaki karışım (BLOCK): 0 olduğu gibi; ışığın önü saydamlık kanalında tutulur, 1 açar, 2 kapatır; 3 ışığı yalnız açık yere düşürür
     mix: u8,
+}
+
+impl State {
+    fn slot(&self) -> usize {
+        self.kind as usize + self.form as usize
+    }
 }
 
 struct Batch {
@@ -1229,10 +1285,13 @@ struct Surface {
 }
 
 pub struct Renderer {
-    /// [`Kind`] sırasıyla, ardından aynı sırayla kabartmalı eşleri (yalnız görsel, kaplama ve bitki)
-    programs: Vec<Program>,
+    /// yuva sırasıyla ([`State::slot`]); boş olan ilk gerektiğinde ya da sırası gelince kurulur
+    programs: Vec<Option<Program>>,
     /// hazırlığın kaçıncı adımında ([`Renderer::prepare`])
     step: usize,
+    /// oyun sürerken aralıklarla kurulacak yuvalar, sondan başa
+    later: Vec<usize>,
+    /// görselin, kaplamanın ve bitkinin kabartmalı eşleri
     relief: Vec<Option<Program>>,
     /// son geçişin türleri, ilk gerektiğinde kurulur: parıltı 1, huzme 2, hız izi 4
     compose: [Option<Pass>; 16],
@@ -1568,8 +1627,9 @@ impl Renderer {
         glTexParameteri(TEXTURE_2D, WRAP_T, REPEAT);
         glActiveTexture(TEXTURE_0);
         Ok(Self {
-            programs: Vec::with_capacity(KINDS),
+            programs: (0..SLOTS).map(|_| None).collect(),
             step: 0,
+            later: LATER.to_vec(),
             relief: vec![None, None, None, None],
             compose: Default::default(),
             bright: Pass::default(),
@@ -1622,44 +1682,16 @@ impl Renderer {
     /// # Safety
     /// [`Renderer::new`] ile aynı koşul.
     pub unsafe fn prepare(&mut self, raise: bool, glow: bool) -> Result<bool, String> {
+        const N: usize = FIRST.len();
         const RAISED: [(usize, &str); 3] = [(0, SPRITE), (2, SKIN), (3, PLANT)];
-        // son geçişin yürürken, savrulurken ve güneş huzmesinde kullanılan türleri
-        let finals: &[usize] = if glow { &[1, 3, 5, 7] } else { &[0, 4] };
+        // son geçişin düz ve huzmeli türü; hız izi ve sıcak hava ilk gerektiğinde kurulur
+        let finals: &[usize] = if glow { &[1, 3] } else { &[0] };
         let step = self.step;
         self.step += 1;
         match step {
-            0..KINDS => {
-                let text = match step {
-                    0 => SPRITE,
-                    1 => FORM,
-                    2 => SKIN,
-                    3 => PLANT,
-                    4 => LAKE,
-                    5 => VEIL,
-                    6 => CASCADE,
-                    7 => GLOW,
-                    8 => SWARM_FRAGMENT,
-                    9 => EFFECT_LIGHT,
-                    10 => GROUND_LIGHT,
-                    11 => SWASH_LIGHT,
-                    12 => FLOW_LIGHT,
-                    _ => NEWS_LIGHT,
-                };
-                let swarm = step == Kind::Swarm as usize;
-                let p = program(
-                    if swarm { SWARM_VERTEX } else { VERTEX },
-                    &raised(text, false),
-                )?;
-                if swarm {
-                    self.swarm_places =
-                        [c"swarm", c"form"].map(|n| glGetUniformLocation(p.id, n.as_ptr()));
-                }
-                let id = p.id;
-                self.programs.push(p);
-                self.taste(id, swarm);
-            }
-            _ if step < KINDS + 3 => {
-                let (i, text) = RAISED[step - KINDS];
+            _ if step < FIRST.len() => self.build(FIRST[step] as usize)?,
+            _ if step < N + 3 => {
+                let (i, text) = RAISED[step - N];
                 if raise {
                     let p = program(VERTEX, &raised(text, true))?;
                     let id = p.id;
@@ -1667,8 +1699,8 @@ impl Renderer {
                     self.taste(id, false);
                 }
             }
-            _ if step < KINDS + 5 => {
-                let first = step == KINDS + 3;
+            _ if step < N + 5 => {
+                let first = step == N + 3;
                 let p = cover_pass(if first { BRIGHT } else { BLUR })?;
                 self.taste_cover(&p);
                 if first {
@@ -1677,8 +1709,8 @@ impl Renderer {
                     self.blur = p;
                 }
             }
-            _ if step < KINDS + 5 + finals.len() => {
-                let kind = finals[step - KINDS - 5];
+            _ if step < N + 5 + finals.len() => {
+                let kind = finals[step - N - 5];
                 self.build_final(kind);
                 if let Some(p) = &self.compose[kind] {
                     self.taste_cover(p);
@@ -1687,6 +1719,46 @@ impl Renderer {
             _ => return Ok(true),
         }
         Ok(false)
+    }
+
+    /// Yuvanın gölgelendiricisini kurar ve ekran kartına derletir
+    unsafe fn build(&mut self, slot: usize) -> Result<(), String> {
+        let swarm = slot == Kind::Swarm as usize;
+        let vertex = if swarm { SWARM_VERTEX } else { VERTEX };
+        let p = program(vertex, &fragment(slot))?;
+        if swarm {
+            self.swarm_places = [c"swarm", c"form"].map(|n| glGetUniformLocation(p.id, n.as_ptr()));
+        }
+        let id = p.id;
+        self.programs[slot] = Some(p);
+        self.taste(id, swarm);
+        Ok(())
+    }
+
+    /// Eksik gölgelendiricileri kare başına en çok bir tane kurar: önce bu karenin istediğini, yoksa arada bir sıradakini.
+    /// Gölgelendiricisi henüz hazır olmayan çizim o karede atlanır.
+    unsafe fn catch_up(&mut self) {
+        let wanted = self
+            .batches
+            .iter()
+            .map(|b| b.state.slot())
+            .find(|&i| self.programs[i].is_none());
+        let next = wanted.or_else(|| {
+            if self.frame % 12 != 0 {
+                return None;
+            }
+            while let Some(i) = self.later.pop() {
+                if self.programs[i].is_none() {
+                    return Some(i);
+                }
+            }
+            None
+        });
+        if let Some(i) = next {
+            if let Err(e) = self.build(i) {
+                eprintln!("gölgelendirici {i} kurulamadı: {e}");
+            }
+        }
     }
 
     /// Yeni gölgelendiriciyi küçük bir yüzeye bir kez çizdirir
@@ -1946,6 +2018,7 @@ impl Renderer {
     fn state(&self, kind: Kind, texture: u32, smooth: bool) -> State {
         State {
             kind,
+            form: 0,
             texture,
             relief: 0,
             smooth,
@@ -2094,19 +2167,10 @@ impl Renderer {
                 shape: [seed, kind, age, turn],
             });
         self.add(
-            self.state(
-                if kind < 8.0 {
-                    Kind::Effect
-                } else if kind < 16.0 {
-                    Kind::Ground
-                } else if kind < 24.0 {
-                    Kind::Flow
-                } else {
-                    Kind::News
-                },
-                0,
-                true,
-            ),
+            State {
+                form: (kind + 0.01).clamp(0.0, EFFECTS as f32 - 1.0) as u8,
+                ..self.state(Kind::Effect, 0, true)
+            },
             &corners,
             &[0, 1, 2, 0, 2, 3],
         );
@@ -2396,6 +2460,7 @@ impl Renderer {
 
     /// Bütün köşeleri tek seferde gönderir ve yüzeyleri sırayla çizer: ışık, suyun aynası, sahne, parıltı, son geçiş, göstergeler.
     unsafe fn send(&mut self, background: i32, light: Option<i32>) {
+        self.catch_up();
         self.joined.clear();
         for b in &self.batches {
             self.joined.extend_from_slice(&b.indices);
@@ -2550,7 +2615,7 @@ impl Renderer {
         }
         // ekranda y aşağı doğru artar
         let (sx, sy) = (2.0 / self.width as f32, -2.0 / self.height as f32);
-        for p in self.programs.iter().chain(self.relief.iter().flatten()) {
+        for p in self.programs.iter().chain(&self.relief).flatten() {
             glUseProgram(p.id);
             glUniform4f(p.screen, sx, sy, -1.0, 1.0);
             for (&place, (_, start, size, count)) in p.nature.iter().zip(NATURE_FIELDS) {
@@ -2572,6 +2637,9 @@ impl Renderer {
                 continue;
             }
             let s = b.state;
+            let Some(plain) = &self.programs[s.slot()] else {
+                continue;
+            };
             if last.is_none_or(|l| l.clip != s.clip) {
                 match s.clip {
                     Some(c) if target != Target::Light => {
@@ -2610,10 +2678,10 @@ impl Renderer {
                         .get(s.kind as usize)
                         .is_some_and(|p| p.is_some())
             };
-            if last.is_none_or(|l| l.kind != s.kind || raised(l) != raised(s)) {
+            if last.is_none_or(|l| l.slot() != s.slot() || raised(l) != raised(s)) {
                 let p = match self.relief.get(s.kind as usize) {
                     Some(Some(p)) if raised(s) => p,
-                    _ => &self.programs[s.kind as usize],
+                    _ => plain,
                 };
                 glUseProgram(p.id);
             }
@@ -2643,7 +2711,9 @@ impl Renderer {
 
     /// Sürüyü çizer: köşeler ekran kartında durur, her karede yalnız 24 sayı gider
     unsafe fn fly(&self, v: &[f32; SWARM_SIZE]) {
-        let p = &self.programs[Kind::Swarm as usize];
+        let Some(p) = &self.programs[Kind::Swarm as usize] else {
+            return;
+        };
         glUseProgram(p.id);
         glUniform4fv(self.swarm_places[0], 6, v.as_ptr());
         let mode = v[23] as i32;
