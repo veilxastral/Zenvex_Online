@@ -550,12 +550,22 @@ void main() {
       gl_FragColor = vec4(tone * a, a);
       return;
     }
+    // karnabahar gibi kaynar: her topun üstünde küçük topaklar kabarır, ateş aralarındaki yarıklardan bakar
+    float boil = 0.0; float turnUp = 0.0; vec2 flow = body.xy * 0.34 + vec2(seed * 5.0, seed * 3.0 + age * 0.25);
+    for (int i = 0; i < 2; i++) {
+      float big = i == 0 ? 1.0 : 2.4; float here = abs(texture2D(noise, flow * big).g * 2.0 - 1.0); float there = abs(texture2D(noise, flow * big + vec2(-0.03, -0.05)).g * 2.0 - 1.0);
+      boil += here * (i == 0 ? 0.6 : 0.4); turnUp += (here - there) * (i == 0 ? 1.5 : 0.9);
+    }
+    float gap = 1.0 - smoothstep(0.05, 0.42, boil);
+    float step4 = (mod(floor(vPlace.x * grid.x), 2.0) * 0.5 + mod(floor(vPlace.y * grid.y) + floor(vPlace.x * grid.x), 2.0) * 0.25) - 0.375;
     // sıcaklık: içi beyaza yakın, kenarı ve zamanı ilerledikçe kızıl, sonunda is
-    float heat = clamp(1.02 - age * 1.75 + (body.z - 0.55) * 0.42 + (0.5 - lit) * 0.38 + grain * 0.5, 0.0, 1.0);
-    heat = floor(heat * 7.0 + 0.5) / 7.0;
-    vec3 soot = mix(vec3(0.10, 0.09, 0.09), vec3(0.36, 0.32, 0.30), lit);
-    vec3 fire = mix(vec3(0.62, 0.10, 0.03), vColor.rgb, smoothstep(0.18, 0.55, heat));
-    fire = mix(fire, vTint.rgb, smoothstep(0.62, 0.98, heat));
+    float heat = clamp(0.86 - age * 1.70 + (body.z - 0.55) * 0.34 + gap * (0.50 - 0.25 * age) - boil * 0.42 + turnUp * 0.35 - body.y * 0.10 + grain * 0.3, 0.0, 1.0);
+    heat = floor(heat * 9.0 + 0.5 + step4) / 9.0;
+    float day = clamp(lit + turnUp * 0.9, 0.0, 1.0); day = floor(day * 6.0 + 0.5 + step4) / 6.0;
+    vec3 soot = mix(vec3(0.07, 0.06, 0.07), vec3(0.42, 0.36, 0.33), day);
+    vec3 fire = mix(vec3(0.42, 0.05, 0.02), vec3(0.90, 0.26, 0.05), smoothstep(0.10, 0.36, heat));
+    fire = mix(fire, vColor.rgb, smoothstep(0.34, 0.62, heat));
+    fire = mix(fire, vTint.rgb, smoothstep(0.66, 0.98, heat));
     float burn = smoothstep(0.04, 0.22, heat);
     // is havada seyrelir: son parçalar kara taş gibi durmaz
     float a = solid * vColor.a * (1.0 - 0.75 * smoothstep(0.50, 0.95, age) * (1.0 - burn));
