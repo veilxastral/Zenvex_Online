@@ -684,6 +684,7 @@ def yerlesim(o, g):
     """Düğme yerleşimi: saldırı ve yürüme çemberi sürüklenir, kaydedilir, oyunda yerinde mi bakılır, sonra sıfırlanır"""
     if not os.environ.get("LOCALE", "tr").startswith("tr"):
         return   # düğmeler Türkçe adlarıyla aranır
+    yer = None
     for ad in ("kaydet", "sıfırla"):
         for tur in range(4):   # yavaş emülatörde bir önceki pencere geç kapanır: menü açılana kadar denenir
             if not any("Düğme Yerleşimi" in d[0] for d in g.dugmeler()):
@@ -705,10 +706,16 @@ def yerlesim(o, g):
             for x0, y0, x1, y1 in ((0.88, 0.80, 0.80, 0.66), (0.12, 0.80, 0.20, 0.66)):
                 sh("input", "swipe", *(str(int(v)) for v in (o.W * x0, o.H * y0, o.W * x1, o.H * y1, 900))); time.sleep(1)
         o.an(f"yerlesim_{ad}")
-        for _ in range(4):
-            g.bas("Kaydet"); time.sleep(2)
+        for _ in range(8):   # ekran hiç durmadığı için düğme listesi kimi kez boş gelir: yeri bilinen düğmeye doğrudan dokunulur
+            liste = [d for d in g.dugmeler() if "Kaydet" in d[0]]
+            if liste:
+                yer = min(liste, key=lambda d: len(d[0]))
+            if yer:
+                sh("input", "tap", str(yer[1]), str(yer[2])); time.sleep(3)
             acik = g.dugmeler()
             if acik and not any("Vazgeç" in d[0] for d in acik): break
+        else:
+            hata.append(f"Yerleşim penceresi kapanmadı ({ad})")
         o.an(f"yerlesim_{ad}_oyun")
 
 

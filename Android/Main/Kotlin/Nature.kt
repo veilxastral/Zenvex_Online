@@ -81,9 +81,10 @@ class Nature {
         put(13, 1.62f, 1.04f, 1.32f)                                                    // çiçek
         val g = sky[8]; val u = sun
         fun mix(a: Float, b: Float, k: Float) = a + (b - a) * k
-        put(16, mix(0.20f, 0.33f, u) + 0.12f * g, mix(0.36f, 0.56f, u) - 0.06f * g, mix(0.42f, 0.55f, u) - 0.08f * g)   // sığ
-        put(19, mix(0.05f, 0.09f, u) + 0.05f * g, mix(0.13f, 0.25f, u) - 0.04f * g, mix(0.21f, 0.33f, u) - 0.02f * g)   // derin
-        put(22, mix(0.35f, 0.55f, u) + 0.45f * g, mix(0.45f, 0.75f, u) - 0.15f * g, mix(0.65f, 0.85f, u) - 0.35f * g)   // gökyüzü
+        // gecenin ışığı zaten mavidir: su kendi renginde griye çalar, yoksa lacivert boya gibi yanar
+        put(16, mix(0.27f, 0.33f, u) + 0.12f * g, mix(0.39f, 0.56f, u) - 0.06f * g, mix(0.40f, 0.55f, u) - 0.08f * g)   // sığ
+        put(19, mix(0.080f, 0.09f, u) + 0.05f * g, mix(0.145f, 0.25f, u) - 0.04f * g, mix(0.175f, 0.33f, u) - 0.02f * g)   // derin
+        put(22, mix(0.47f, 0.55f, u) + 0.45f * g, mix(0.53f, 0.75f, u) - 0.15f * g, mix(0.60f, 0.85f, u) - 0.35f * g)   // gökyüzü
         if (lake != null) {
             // ay çok uzaktadır: kamera yürürken neredeyse seninle gelir ama gölün içinde kalır
             moonX = lake.cx + (camX - lake.cx) * 0.7f; moonY = lake.cy + (camY - lake.cy) * 0.7f
