@@ -178,33 +178,36 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Android 10'da ekran kartı bir an meşgul kalırsa sistem pencerenin çizim yüzeyini bırakır ve geri almaz: oyun ve dokunma sürer,
+     * Android 10'da ekran kartı bir saniye meşgul kalırsa sistem pencerenin çizim yüzeyini bırakır ve geri almaz: oyun ve dokunma sürer,
      * arayüz son karede donuk kalır. Donuk pencerede çizim istekleri beklemeden geçer ama hiçbiri ekrana çıkmaz; yavaş telefonda ise
-     * her istek geç de olsa bir kare verir. Saniyede bir kare istenir, üst üste beşi boşa giderse yüzey yeniden açtırılır.
+     * her istek geç de olsa bir kare verir. Saniyede bir kare istenir, üst üste dördü boşa giderse pencerenin yüzeyi yeniden istenir;
+     * yine gelmezse pencere bir an gizlenip açılır (ana ekrana gidip dönmek gibi).
      */
     private var watching = false
     private var asked = 0
     private var shownAt = 0L
-    private val frameAsked = android.view.ViewTreeObserver.OnDrawListener { asked++ }
-    private val frameSeen = android.view.Window.OnFrameMetricsAvailableListener { _, _, _ -> asked = 0; shownAt = android.os.SystemClock.uptimeMillis() }
+    private var again = false
+    private val frameAsked = android.view.ViewTreeObserver.OnPreDrawListener { asked++; true }
+    private val frameSeen = android.view.Window.OnFrameMetricsAvailableListener { _, _, _ -> asked = 0; again = false; shownAt = android.os.SystemClock.uptimeMillis() }
     private val surfaceCheck = object : Runnable {
         override fun run() {
             val root = window.decorView
-            var next = 1000L
-            if (asked >= 5 && root.hasWindowFocus() && android.os.SystemClock.uptimeMillis() - shownAt > 4000L) {
+            if (asked >= 4 && root.hasWindowFocus() && android.os.SystemClock.uptimeMillis() - shownAt > 3000L) {
                 android.util.Log.w("zenvex", "arayüzün yüzeyi yeniden açılıyor")
-                root.visibility = android.view.View.INVISIBLE
-                root.postDelayed({ root.visibility = android.view.View.VISIBLE }, 300L)
-                watchSurface(false); watchSurface(true)
-                next = 5000L
-            } else root.invalidate()
-            root.postDelayed(this, next)
+                if (again) {
+                    root.visibility = android.view.View.INVISIBLE
+                    root.postDelayed({ root.visibility = android.view.View.VISIBLE }, 300L)
+                } else windowManager.updateViewLayout(root, root.layoutParams)
+                again = !again; asked = 0; shownAt = android.os.SystemClock.uptimeMillis()
+            }
+            root.invalidate()
+            root.postDelayed(this, 1000L)
         }
     }
     private fun watchSurface(on: Boolean) {
         val root = window.decorView
         asked = 0; shownAt = android.os.SystemClock.uptimeMillis()
-        if (on) { window.addOnFrameMetricsAvailableListener(frameSeen, root.handler); root.viewTreeObserver.addOnDrawListener(frameAsked) }
-        else { window.removeOnFrameMetricsAvailableListener(frameSeen); root.viewTreeObserver.removeOnDrawListener(frameAsked) }
+        if (on) { window.addOnFrameMetricsAvailableListener(frameSeen, root.handler); root.viewTreeObserver.addOnPreDrawListener(frameAsked) }
+        else { window.removeOnFrameMetricsAvailableListener(frameSeen); root.viewTreeObserver.removeOnPreDrawListener(frameAsked) }
     }
 }
