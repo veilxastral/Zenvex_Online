@@ -454,6 +454,8 @@ class Oyun:
             if "FATAL EXCEPTION" in s or "Fatal signal" in s or "ANR in" in s or "UnsatisfiedLinkError" in s:
                 hata.append(s.strip()[:260])
                 yaz("çökme:\n" + "\n".join(x[:240] for x in satirlar[i:i + 60]))
+        if n := kayit.count("yüzeyi yeniden açılıyor"):
+            yaz(f"arayüz yüzeyi {n} kez yeniden açıldı")
         if hata:   # oyunun kendi uyarıları ve hangi iş parçacığının nerede beklediği
             yaz("oyunun günlüğü:\n" + "\n".join(x[:240] for x in satirlar if "/zenvex" in x or "E/libEGL" in x or "E/Adreno" in x)[-6000:])
             adb("root"); time.sleep(3); p = self.surec().split()
