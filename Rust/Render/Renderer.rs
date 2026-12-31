@@ -434,7 +434,7 @@ varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vTin
 // dumanın kabarıklığı: üst üste binen yedi top; xy yüzün bakışı, z dolgunluk
 vec3 puff(vec2 p, float seed, float age) {
   float n = texture2D(noise, p * 0.24 + seed).r - 0.5; float m = texture2D(noise, p * 0.62 - seed).g - 0.5;
-  p += vec2(n, m) * 0.11;
+  p = p * 1.16 + vec2(n, m) * 0.11;   // en dıştaki top bile çizim karesinin içinde kalır, kenarı düz kesilmez
   vec3 best = vec3(0.0, 0.0, -1.0); float top = -1.0;
   for (int i = 0; i < 7; i++) {
     float f = float(i); float turn = f * 2.399 + seed * 9.0 + age * 0.7;
@@ -447,6 +447,19 @@ vec3 puff(vec2 p, float seed, float age) {
   }
   best.z += (n + m) * 0.55;
   return best;
+}
+// tozun yoğunluğu: toplar birbirine karışır, kenarı tel tel dağılır; xy ışığa dönüklük, z yoğunluk
+vec3 haze(vec2 p, float seed, float age) {
+  vec2 warp = texture2D(noise, p * 0.30 + seed - vec2(0.0, age * 0.10)).rg - 0.5; vec2 fine = texture2D(noise, p * 0.85 - seed + vec2(age * 0.12, 0.0)).gb - 0.5;
+  p = p * 1.18 + warp * 0.34 + fine * 0.16;
+  vec3 all = vec3(0.0);
+  for (int i = 0; i < 6; i++) {
+    float f = float(i); float turn = f * 2.399 + seed * 9.0 + age * 0.7;
+    float far = (i == 0 ? 0.0 : 0.30 + 0.13 * sin(f * 5.1 + seed * 17.0)) * (0.70 + 0.45 * age);
+    vec2 d = (p - vec2(cos(turn), sin(turn) * 0.80) * far) / (0.34 + 0.08 * sin(f * 3.7 + seed * 23.0));
+    float h = max(1.0 - dot(d, d), 0.0); all += vec3(d * h, h);
+  }
+  return vec3(all.xy / max(all.z, 0.05), all.z + (fine.x + warp.y) * 0.7);
 }
 void main() {
   vec2 grid = vBlend / 1.7;
@@ -535,7 +548,7 @@ void main() {
     return;
   } else if (vShape.y > 3.5) {
     // toz ve ateş topu: üstten aydınlanan, içi oyuk oyuk, erirken delinerek dağılan gövde
-    vec3 body = puff(p, seed, age);
+    vec3 body = vShape.y < 4.5 ? haze(p, seed, age) : puff(p, seed, age);
     float grain = texture2D(noise, p * 0.40 + seed * 2.0).b - 0.5;
     float lit = clamp(0.50 - body.x * 0.26 - body.y * 0.52 + grain * 0.35, 0.0, 1.0);
     lit = floor(lit * 4.0 + 0.5) / 4.0;
@@ -543,10 +556,12 @@ void main() {
     float solid = smoothstep(melt, melt + 0.05, body.z);
     if (vShape.y < 4.5) {
       // toz yumuşaktır: kenarı incelir, altı koyulaşır, eridikçe seyrelir
-      float soft = smoothstep(melt - 0.02, melt + 0.55, body.z);
-      soft = floor(soft * 5.0 + 0.5) / 5.0;
-      vec3 tone = mix(vTint.rgb, vColor.rgb, clamp(0.60 - body.y * 0.42 - p.y * 0.25 + grain * 0.30, 0.0, 1.0));
-      float a = soft * vColor.a * (1.0 - 0.55 * age);
+      float even = (mod(floor(vPlace.x * grid.x) + floor(vPlace.y * grid.y), 2.0) - 0.5) * 0.5;
+      float soft = smoothstep(melt * 0.8 - 0.05, melt * 0.8 + 1.45, body.z);
+      soft = floor(soft * 8.0 + 0.5 + even) / 8.0;
+      float day = clamp(0.60 - body.y * 0.85 - body.x * 0.35 - p.y * 0.25 + grain * 1.10, 0.0, 1.0); day = floor(day * 7.0 + 0.5 + even) / 7.0;
+      vec3 tone = mix(vTint.rgb, vColor.rgb, day);
+      float a = soft * vColor.a * (0.92 - 0.50 * age);
       gl_FragColor = vec4(tone * a, a);
       return;
     }
