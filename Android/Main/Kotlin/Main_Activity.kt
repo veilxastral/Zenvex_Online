@@ -180,37 +180,36 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Android 10 yoğun anda pencerenin çizim yüzeyini düşürüp geri vermeyebiliyor: oyun ve dokunma sürer, arayüz son karede donuk kalır.
-     * On saniyede bir tek kare istenir; dörder saniyelik üst üste iki istek de ekrana çıkmazsa yüzey yeniden açtırılır (ana ekrana gidip dönmek gibi).
+     * On saniyede bir tek kare istenir; on altı saniye boyunca hiçbiri ekrana çıkmazsa yüzey yeniden açtırılır (ana ekrana gidip dönmek gibi).
+     * Yavaş telefon geç de olsa kare çıkarır, ona dokunulmaz; her açılıştan sonra dünyanın yüklenmesi için uzayan bir ara verilir.
      */
     private var painted = true
     private var asked = false
-    private var missed = 0
+    private var waited = 0
     private var reopened = 0
-    private var healthy = 0
     private val frameSeen = android.view.Window.OnFrameMetricsAvailableListener { _, _, _ -> painted = true }
     private val surfaceCheck = object : Runnable {
         override fun run() {
             val root = window.decorView
+            var next = 4000L
             if (!asked) {
-                painted = false
+                asked = true; painted = false; waited = 0
                 window.addOnFrameMetricsAvailableListener(frameSeen, root.handler)
                 root.invalidate()
+            } else if (!painted && root.hasWindowFocus() && ++waited < 4) {
+                root.invalidate()
             } else {
+                asked = false; next = 6000L
                 window.removeOnFrameMetricsAvailableListener(frameSeen)
-                missed = if (painted || !root.hasWindowFocus()) 0 else missed + 1
-                healthy = if (painted) healthy + 1 else 0
-                if (healthy > 5) reopened = 0   // donuk yüzey de iki üç kare alır: ancak bir dakika sağlıklı çizince iyileşmiş sayılır
+                if (waited >= 4) {
+                    android.util.Log.w("zenvex", "arayüzün yüzeyi yeniden açılıyor")
+                    root.visibility = android.view.View.INVISIBLE
+                    root.postDelayed({ root.visibility = android.view.View.VISIBLE }, 300L shl reopened)
+                    next = 30_000L shl reopened
+                    reopened = (reopened + 1).coerceAtMost(2)
+                }
             }
-            asked = !asked
-            if (missed >= 2) {
-                missed = 0
-                android.util.Log.w("zenvex", "arayüzün yüzeyi yeniden açılıyor")
-                root.visibility = android.view.View.INVISIBLE
-                // kısa gizlemede sistem eski yüzeyi bırakmadan geri alabilir: işe yaramadıkça gizleme uzar (150, 600, 2400 ms)
-                root.postDelayed({ root.visibility = android.view.View.VISIBLE }, 150L shl reopened * 2)
-                reopened = (reopened + 1).coerceAtMost(2)
-            }
-            root.postDelayed(this, if (asked) 4000 else if (missed > 0) 100 else 6000)
+            root.postDelayed(this, next)
         }
     }
 }
