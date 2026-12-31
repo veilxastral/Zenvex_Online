@@ -1,0 +1,44 @@
+Android 9 (API 28) işlemci x86_64,x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 2279 · TotalTime: 2934 · WaitTime: 3056 · Complete
+[ad_sorusu] süreç 6395 · görüntü 2197 KB
+[ad_yazildi] süreç 6395 · görüntü 1116 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[lobi] geldi
+[oyun] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 2017 · TotalTime: 2659 · WaitTime: 2673 · Complete
+[lobi] geldi
+[w_katana] geldi
+[w_katana_128] süreç 7366 · görüntü 4909 KB
+[w_katana_128_son] süreç 7366 · görüntü 4939 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1912 · TotalTime: 2360 · WaitTime: 2179 · Complete
+[lobi] geldi
+[ev_titan_weapon] geldi
+[ev_titan_weapon_158] süreç 8098 · görüntü 4494 KB
+[ev_titan_weapon_158_son] süreç 8098 · görüntü 4561 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1880 · TotalTime: 2489 · WaitTime: 2239 · Complete
+[lobi] geldi
+[w_bat] geldi
+[w_bat_168] süreç 8870 · görüntü 4779 KB
+[w_bat_168_son] süreç 8870 · görüntü 4764 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1608 · TotalTime: 2264 · WaitTime: 1840 · Complete
+[lobi] geldi
+[w_handaxe] geldi
+[w_handaxe_127] süreç 9572 · görüntü 4261 KB
+[w_handaxe_127_son] süreç 9572 · görüntü 4247 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1682 · TotalTime: 2101 · WaitTime: 1855 · Complete
+[lobi] geldi
+[araba] geldi
+[araba_yok] süreç 10337 · görüntü 4927 KB
+[araba_0] süreç 10337 · görüntü 4989 KB
+[araba_1] süreç 10337 · görüntü 4889 KB
+[araba_2] süreç 10337 · görüntü 4810 KB
+[araba_3] süreç 10337 · görüntü 4783 KB
+[araba_4] süreç 10337 · görüntü 4761 KB
+[araba_5] süreç 10337 · görüntü 4750 KB
+[araba_6] süreç 10337 · görüntü 4703 KB
+[araba_7] süreç 10337 · görüntü 4862 KB
+SONUÇ: temiz
