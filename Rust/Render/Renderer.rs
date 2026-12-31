@@ -689,12 +689,19 @@ void main() {
   } else {
     // element patlaması: yırtık, içi boşalan enerji kabuğu; önünden giden sivri parçalar; ortada bir an parlayan çekirdek
     float r = length(p); float th = atan(p.y, p.x); vec2 way = p / max(r, 0.01); float open = 1.0 - pow(1.0 - age, 3.0); float fade = 1.0 - smoothstep(0.30, 1.0, age);
-    float n = texture2D(noise, way * 0.45 + seed).r - 0.5; float m = texture2D(noise, p * 0.70 - way * age * 0.35 + seed).g; float w = texture2D(noise, p * 1.7 - way * age * 0.5 - seed).b;
+    float n = texture2D(noise, way * 0.45 + seed).r - 0.5; vec2 grown = p / (0.40 + 0.75 * open); float m = texture2D(noise, grown * 0.62 + seed).g; float w = texture2D(noise, grown * 1.5 - seed).b;
     float front = open * (0.60 + 0.55 * n) + 0.02; float hollow = front * smoothstep(0.05, 0.9, age);
     float inside = smoothstep(front + 0.02, front - 0.05, r); float body = inside * smoothstep(hollow - 0.22, hollow + 0.10, r);
     float vein = 1.0 - abs(m * 2.0 - 1.0) * 2.6; float torn = smoothstep(0.10 + 0.55 * age, 0.45 + 0.55 * age, m * 0.6 + w * 0.6);
     float rim = smoothstep(front - 0.12, front - 0.03, r) * inside;
-    float h = body * torn * (0.30 + 0.40 * w + 0.45 * max(vein, 0.0) + 0.35 * rim) * (0.45 + 0.75 * fade);
+    // kabuk kabaran kümelerden örülür: ışık üst soldan vurur, aralarında karanlık yarıklar kalır, damarları akkordur
+    vec2 roll = grown * 0.62 + seed * 3.0; float lift = 0.0; float shade = 0.0;
+    for (int i = 0; i < 2; i++) {
+      float big = i == 0 ? 1.0 : 2.1; float here = 1.0 - abs(texture2D(noise, roll * big).r * 2.0 - 1.0); float there = 1.0 - abs(texture2D(noise, roll * big + vec2(-0.035, -0.045)).r * 2.0 - 1.0);
+      lift += here * (i == 0 ? 0.62 : 0.38); shade += (here - there) * (i == 0 ? 2.6 : 1.6);
+    }
+    lift = smoothstep(0.35, 0.95, lift);
+    float h = body * mix(torn, 1.0, 0.35 * fade) * clamp(0.16 + 0.42 * lift + 0.55 * shade + 0.40 * max(vein, 0.0) * w + 0.22 * rim, 0.05, 1.0) * (0.55 + 0.65 * fade);
     // sivri parçalar: arkası incelen ışın, ucu parlak
     for (int i = 0; i < 2; i++) {
       float many = i == 0 ? 11.0 : 17.0; float turn = th / 6.2832 * many + seed * (9.0 + many); float f = floor(turn);
@@ -706,7 +713,7 @@ void main() {
     }
     float core = 1.0 - smoothstep(0.0, 0.38 * (1.0 - smoothstep(0.0, 0.45, age)) + 0.005, r); h = max(h, core * 1.1);
     h = tone(h * fade, 8.0, d);
-    e = mix(mix(vColor.rgb * vec3(0.40, 0.36, 0.44), vColor.rgb, smoothstep(0.08, 0.42, h)), vTint.rgb, smoothstep(0.55, 0.92, h)) * min(h * 1.5, 1.0); a = min(h * 1.2, 0.75);
+    e = mix(mix(vColor.rgb * vec3(0.40, 0.36, 0.44), vColor.rgb, smoothstep(0.08, 0.42, h)), vTint.rgb, smoothstep(0.62, 1.0, h)) * min(h * 1.6, 1.0); a = min(h * 1.6, 0.85);
   }
   if (fract(vShape.y) > 0.1) { a = 0.0; e *= 0.9; }
   gl_FragColor = vec4(e * vColor.a, a * vColor.a);
