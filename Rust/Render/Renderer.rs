@@ -196,6 +196,8 @@ precision mediump float;
 uniform sampler2D page; uniform sampler2D noise; uniform sampler2D mirror; uniform sampler2D waves;
 uniform vec4 clock; uniform vec4 pond; uniform vec3 shallow; uniform vec3 deep; uniform vec3 sky; uniform vec4 moon; uniform vec3 fire[4];
 varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec2 vScreen;
+// sırtın boyu: arkadan yavaş yükselir, gittiği yana dik iner
+float ridge(float f) { f = fract(f * 0.15915 + 0.62); return smoothstep(0.42, 0.93, f) * (1.0 - smoothstep(0.93, 1.0, f)); }
 void main() {
   vec3 bed = texture2D(page, vPlace).rgb;
   float depth = max(0.0, bed.r * 1.2 - 0.17647);
@@ -223,10 +225,12 @@ void main() {
   // yürüyen dalga: açıkta rüzgârın önünde uzun, kırık sırtlar; sığlıkta kıyıya paralel döner, dikleşir ve kırılır
   float gale = clock.w; float calm = 1.0 - race; vec3 lay = texture2D(noise, vec2(p.x * 0.62 - t * 0.006, p.y * 1.05 + t * 0.010)).rgb;
   float near = 1.0 - smoothstep(0.20, 0.80, depth);
-  float roll1 = sin(p.y * 40.0 - p.x * 9.0 - t * (1.05 + gale * 0.9) + (lay.r - 0.5) * 9.0 + a.b * 1.2);
-  float roll2 = sin(p.y * 67.0 + p.x * 17.0 - t * (1.5 + gale) + (lay.g - 0.5) * 11.0 + b.r * 1.4);
+  float long1 = p.y * 40.0 - p.x * 9.0 - t * (1.05 + gale * 0.9) + (lay.r - 0.5) * 9.0 + a.b * 1.2; float roll1 = sin(long1);
+  float long2 = p.y * 67.0 + p.x * 17.0 - t * (1.5 + gale) + (lay.g - 0.5) * 11.0 + b.r * 1.4; float roll2 = sin(long2);
+  float group1 = smoothstep(0.18, 0.52, lay.g + a.b * 0.25); float group2 = smoothstep(0.22, 0.56, lay.b + b.r * 0.25);
+  float top = max(ridge(long1) * group1, ridge(long2) * 0.62 * group2) * (1.0 - near) * calm;
   float shoalAt = depth * 27.0 + t * (1.25 + gale * 0.5) + (lay.b - 0.5) * 5.0 + a.g * 1.5; float shoal = sin(shoalAt);
-  float bed1 = mix(roll1 * smoothstep(0.18, 0.52, lay.g + a.b * 0.25) + roll2 * 0.55 * smoothstep(0.22, 0.56, lay.b + b.r * 0.25), shoal * 1.15, near) * calm;
+  float bed1 = mix(roll1 * group1 + roll2 * 0.55 * group2, shoal * 1.15, near) * calm;
   float swell = max(bed1, 0.0); swell = swell * swell * (0.55 + 0.75 * gale);
   float hollow = max(-bed1, 0.0) * (0.35 + 0.45 * gale);
   wave = mix(wave * 0.55, wave, race) + (swell * 0.42 - hollow * 0.14);
@@ -247,7 +251,7 @@ void main() {
   c = mix(c, c * 0.45 + m.rgb * 0.62, m.a * gleam);
   vec3 fine = texture2D(noise, vec2(p.x * 11.7 - p.y * 4.1 - t * 0.02, p.y * 14.3 + p.x * 3.7)).rgb;
   c *= 1.0 - hollow * 0.32;
-  c += sky * ((smoothstep(0.10, 0.60, swell) * 0.13 + smoothstep(0.42, 0.62, swell + (fine.r - 0.5) * 0.30) * 0.20) + smoothstep(0.10, 0.60, wave) * 0.07) * (1.0 - m.a * 0.7);
+  c += sky * (smoothstep(0.05, 0.75, swell) * 0.08 + top * top * (0.24 + 0.62 * fine.r * (0.5 + a.g)) + smoothstep(0.10, 0.60, wave) * 0.07) * (1.0 - m.a * 0.7);
   float foam; vec3 lace = texture2D(noise, vec2(p.x * 5.3 + p.y * 2.9 + t * 0.03, p.y * 8.1 - p.x * 2.3 - t * 0.02)).rgb;
   if (pond.z > 0.0) {
     // köpük yoğunken dolu, sönerken dantel gibi delinir; ince çizgi suyun kıyıya değdiği yerdir
@@ -263,21 +267,21 @@ void main() {
   float lipped = smoothstep(0.62, 0.98, swell + (fine.b - 0.5) * 0.55) * (0.35 + 0.65 * surf);
   float wake = smoothstep(0.10, 0.95, sin(shoalAt - 1.15)) * hole;
   foam = max(foam, (lipped * (0.50 + 0.50 * hole) + wake * 0.75) * surf * smoothstep(0.30, 0.55, lay.r + 0.18 + gale * 0.35) * near * (0.72 + 0.4 * gale));
-  float cap = swell * (0.30 + lay.r * 1.05) + (fine.b - 0.5) * 0.45 + (lace.b - 0.5) * 0.35;
-  foam = max(foam, max(smoothstep(1.05, 1.45, cap) * 0.95, smoothstep(0.50, 0.95, cap) * hole * 0.80) * (1.0 - near) * smoothstep(0.35, 0.95, gale) * calm);
+  float cap = top * (0.62 + lay.r * 0.75) + (fine.b - 0.5) * 0.55 + (lace.b - 0.5) * 0.30;
+  foam = max(foam, max(smoothstep(0.86, 1.06, cap), smoothstep(0.34, 0.90, cap) * hole * 0.75) * smoothstep(0.35, 0.95, gale));
   c = mix(c, vec3(0.90, 0.96, 0.98) * (0.55 + 0.75 * sky.b), clamp(foam, 0.0, 1.0) * 0.80 * (1.0 - clock.y));
   // akıntının taşıdığı köpük: suyun birleştiği yerlerde ince, kopuk iplikler
   float web = (1.0 - smoothstep(0.0, 0.075, abs(a.r - b.g * 0.5 - 0.27))) * smoothstep(0.36, 0.66, lace.r * 0.6 + b.b * 0.4) * 0.60;
   web = max(web, (1.0 - smoothstep(0.0, 0.05, abs(a.g - b.b))) * smoothstep(0.52, 0.74, lace.g) * 0.36);
   c = mix(c, vec3(0.86, 0.94, 0.97) * (0.45 + 0.60 * sky.b), race * web * smoothstep(0.05, 0.22, depth));
   // güneş kıvılcımları
-  c += vec3(1.0, 0.96, 0.84) * step(0.62, wave + a.b * 0.34) * smoothstep(0.10, 0.45, swell + race) * step(0.50, fine.r * 0.6 + a.g * 0.4) * clock.z * smoothstep(0.1, 0.3, depth);
+  c += vec3(1.0, 0.96, 0.84) * step(0.91, max(top, race * wave * 1.6) * 0.8 + a.b * 0.34) * step(0.55, fine.r * 0.6 + a.g * 0.4) * clock.z * smoothstep(0.1, 0.3, depth);
   // ay yolu: ayın altında gözlemciye doğru açılan, dalga sırtlarında parçalanan ışık; yuvarlağın kendisi de suda titrer
   vec2 q = p - moon.xy;
   float tail = clamp(q.y / 0.9, 0.0, 1.0);
   float width = moon.z * (0.55 + tail * 1.9);
   float ray = exp(-q.x * q.x / (width * width)) * step(-moon.z, q.y) * (1.0 - tail);
-  float crest = smoothstep(0.02, 0.30, wave + 0.10 * (1.0 - tail));
+  float crest = smoothstep(0.02, 0.30, wave * 0.7 + top * 0.30 + 0.10 * (1.0 - tail));
   float disc = 1.0 - smoothstep(moon.z * 0.55, moon.z * 0.95, length(vec2(q.x + slide.x * 2.2, q.y * 1.25)));
   c += vec3(0.74, 0.82, 0.96) * moon.w * (ray * crest * 0.85 + ray * 0.10 + disc * (0.55 + 0.45 * crest));
   for (int i = 0; i < 4; i++) {
