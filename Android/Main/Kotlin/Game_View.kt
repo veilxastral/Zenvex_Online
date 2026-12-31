@@ -220,7 +220,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             s.startsWith("grass") || s.startsWith("flower") || s.startsWith("reeds") -> 0.8f
             else -> 0.92f
         } }
-        val flat = setOf("helipad", "toxic_puddle", "front_crater", "front_trench", "d_front_0", "d_front_6", "d_home_0", "lake_plants", "waterfall", "bridge_across", "bridge_along")
+        val flat = setOf("helipad", "toxic_puddle", "front_crater", "front_trench", "d_front_0", "d_front_6", "d_home_0", "lake_plants", "lake_boat", "waterfall", "bridge_across", "bridge_along")
         staticSoft = BooleanArray(n.length()) { i -> val s = staticNames[i]; staticTurns[i] != null || s.startsWith("grass") || s.startsWith("flower") || s.startsWith("reeds") || s in flat }
         scenery = Scenery(staticNames)
         fallIndex = staticNames.indexOf("waterfall")
@@ -2169,15 +2169,34 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
         if (ch >= 5) npcBoxes += floatArrayOf(ch.toFloat(), sx - w * 0.4f, top, sx + w * 0.4f, sy, d)
         (if (gate) "Kök Kapısı" to "Işınlanma" else npc6Plate.getOrNull(ch - 4))?.let { (n, sub) -> plates += Plate(sx, top - 4 * density, n, 0xFFFFD34A.toInt(), -1f, false, sub) }
         questMarks[ch]?.let { m ->
-            // başın üstünde zıplayan görev işareti
-            val by = top - 34 * density + sin(time * 4f) * 4 * density
-            fill.color = 0xFF15140F.toInt(); c.drawRect(sx - 11 * density, by - 13 * density, sx + 11 * density, by + 11 * density, fill)
-            fill.color = if (m == "?") 0xFFFFD34A.toInt() else 0xFFFF9A2A.toInt()
-            c.drawRect(sx - 9 * density, by - 11 * density, sx + 9 * density, by + 9 * density, fill)
-            drawText(c, m, sx, by + 6 * density, 17 * density, 0xFF15140F.toInt(), true, fontBold)
+            questMark(c, if (m == "?") ASK else NEWS, sx, top - 30 * density + sin(time * 3.2f) * 3.5f * density)
         }
         return true
     }
+
+    /** Başın üstünde süzülen görev işareti: kutusuz, dövme altın; üstü ışık alır, altı koyulaşır, üstünden ara ara parıltı geçer */
+    private fun questMark(c: Painter, shape: Array<String>, cx: Float, bottom: Float) {
+        val u = max(1f, (2f * density).roundToInt().toFloat()); val wide = shape[0].length; val tall = shape.size
+        val x0 = (cx - wide * u / 2f).roundToInt().toFloat(); val y0 = (bottom - tall * u).roundToInt().toFloat()
+        val sweep = (time * 0.7f + cx * 0.001f) % 2.4f * 10f
+        for (pass in 0..1) for (j in 0 until tall) for (i in 0 until wide) {
+            if (shape[j][i] == ' ') continue
+            val x = x0 + i * u; val y = y0 + j * u
+            if (pass == 0) { fill.color = 0xFF1C0F07.toInt(); c.drawRect(x - u, y - u, x + 2 * u, y + 2.4f * u, fill); continue }
+            val edge = i == 0 || shape[j][i - 1] == ' ' || j == 0 || shape[j - 1][i] == ' '
+            val under = j == tall - 1 || shape[j + 1][i] == ' '
+            fill.color = when {
+                abs(i + j - sweep) < 1.1f -> 0xFFFFFFF0.toInt()
+                under -> 0xFFB4661A.toInt()
+                edge -> 0xFFFFF0A6.toInt()
+                j * 2 > tall -> 0xFFEFA22C.toInt()
+                else -> 0xFFFFC942.toInt()
+            }
+            c.drawRect(x, y, x + u, y + u, fill)
+        }
+    }
+    private val NEWS = arrayOf("####", "####", "####", "####", " ## ", " ## ", " ## ", "    ", " ## ", " ## ")
+    private val ASK = arrayOf(" ##### ", "#######", "##   ##", "     ##", "   ####", "   ### ", "   ##  ", "       ", "   ##  ", "   ##  ")
 
     // ------------------------------------------------------------------ V8 devlet üsleri
     private val friendPaint = Ink(smooth = false).apply { skin = floatArrayOf(0.78f, 0.86f, 1f, 0f, 0.03f, 0.08f, 0.16f) }

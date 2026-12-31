@@ -775,7 +775,7 @@ object Ambience {
  */
 class Scenery(names: Array<String>) {
     /** [area]: çizimin içindeki kutu (0-1: sol, üst, sağ, alt); [spot]: ışığın ya da ateşin yeri ve boyu; [vent]: tüten bacanın yeri */
-    private class Life(val move: Int, val amount: Float = 0f, val area: FloatArray? = null, val spot: FloatArray? = null, val tone: Int = 0, val vent: FloatArray? = null)
+    private class Life(val move: Int, val amount: Float = 0f, val area: FloatArray? = null, val spot: FloatArray? = null, val tone: Int = 0, val vent: FloatArray? = null, val feet: FloatArray? = null)
     private val life = Array(names.size) { TABLE[names[it]] }
     private val dot = Ink()
 
@@ -794,6 +794,7 @@ class Scenery(names: Array<String>) {
                 val push = if (near > 0f) (if (x < px) -1f else 1f) * near * 0.55f else 0f
                 atlas.draw(c, sp, sx, sy, scale, ink, lean = (gust * blow * l.amount + push * min(1f, l.amount * 9f)) * tall * scale)
             }
+            RIDE -> ride(c, atlas, sp, l, x, y, sx, sy, scale, ink, time, nature)
             CLOTH, BANNER -> cloth(c, atlas, sp, l, sx, sy, scale, ink, gust, blow, time, phase)
             ROLL -> {
                 // rüzgârla yuvarlanan çalı: yolunun başında belirir, sonunda kaybolur
@@ -808,6 +809,18 @@ class Scenery(names: Array<String>) {
                 c.restore(); ink.alpha = a
             }
             else -> atlas.draw(c, sp, sx, sy, scale, ink)
+        }
+        // suda duran direkler: diplerinde açılıp kapanan ince köpük halkası (yer ve yarı en, 0-1)
+        if (nature.snow <= 0.6f) l.feet?.let { f ->
+            val cell = 1.6f * scale
+            for (i in f.indices step 3) for (j in 0..13) {
+                val a = j / 14f * 6.2832f; if (sin(time * 1.4f + j * 2.1f + i) < -0.1f) continue
+                val wide = f[i + 2] * sp.w * k * (1.05f + 0.22f * sin(time * 1.1f + i)) * scale
+                val bx = sx + (sp.w * f[i] - sp.ax) * k * scale + cos(a) * wide; val by = sy + (sp.h * f[i + 1] - sp.ay) * k * scale + sin(a) * wide * 0.42f
+                if (sin(a) < -0.35f) continue   // direğin arkası görünmez
+                dot.color = if (j % 3 == 0) 0xFFF2FBFF.toInt() else 0xFFA9D6E4.toInt(); dot.alpha = 170
+                c.drawRect(bx - cell * (1 + j % 2), by - cell * 0.5f, bx + cell * (1 + j % 2), by + cell * 0.5f, dot)
+            }
         }
         val s = l.spot ?: return true
         val beat = when (l.move) {
@@ -840,6 +853,52 @@ class Scenery(names: Array<String>) {
             }
         }
         return true
+    }
+
+    /** Suda yüzen kayık: dalgayla kalkar, yana yatar; teknesi suyu karartır, su çizgisinde köpük belirip dağılır, ipi iskelenin direğine bağlıdır */
+    private fun ride(c: Painter, atlas: Atlas, sp: Sprite, l: Life, x: Float, y: Float, sx: Float, sy: Float, scale: Float, ink: Ink, time: Float, nature: Nature) {
+        val ice = nature.snow > 0.6f; val rough = if (ice) 0f else 1f + nature.wind * 2.2f
+        val lift = (sin(time * 1.25f) * 1.6f + sin(time * 0.71f + 1.7f) * 1.1f) * rough; val roll = (sin(time * 0.93f + 0.6f) * 0.7f + sin(time * 1.9f) * 0.25f) * rough
+        val k = sp.k * scale; val hull = l.area ?: return; val n = hull.size / 2
+        fun px(u: Float) = sx + (sp.w * u - sp.ax) * k
+        fun py(v: Float) = sy + (sp.h * v - sp.ay) * k
+        // teknenin sudaki gölgesi: su çizgisini izleyen iki koyu bant, dalgayla açılıp kapanır
+        for (band in 1 downTo 0) {
+            dot.color = 0xFF04161E.toInt(); dot.alpha = if (band == 1) 46 else 92
+            val drop = (5f + 9f * band + lift * 0.8f) * scale
+            for (i in 0 until n - 1) {
+                val steps = 6
+                for (j in 0 until steps) {
+                    val e = (j + 0.5f) / steps; val bx = px(hull[i * 2] + (hull[i * 2 + 2] - hull[i * 2]) * e); val by = py(hull[i * 2 + 1] + (hull[i * 2 + 3] - hull[i * 2 + 1]) * e)
+                    val half = (px(hull[i * 2 + 2]) - px(hull[i * 2])) / steps * 0.5f + 0.5f
+                    c.drawRect(bx - half, by - 6f * scale, bx + half, by + drop, dot)
+                }
+            }
+        }
+        c.save(); c.rotate(roll, sx, sy - sp.h * k * 0.25f)
+        atlas.draw(c, sp, sx, sy - lift * scale, scale, ink)
+        c.restore()
+        // köpük: su çizgisinde kısa, kopuk iplikler; dalga kalkınca çoğalır
+        if (!ice) {
+            val cell = 1.8f * scale
+            for (i in 0 until n - 1) for (j in 0 until 9) {
+                val e = j / 9f; val id = i * 9 + j; val live = sin(time * (1.1f + id % 5 * 0.17f) + id * 2.4f) + 0.25f * rough
+                if (live < 0.15f) continue
+                val bx = px(hull[i * 2] + (hull[i * 2 + 2] - hull[i * 2]) * e); val by = py(hull[i * 2 + 1] + (hull[i * 2 + 3] - hull[i * 2 + 1]) * e) + (1.5f + (id * 7 % 5) * 0.8f - lift * 0.4f) * scale
+                dot.color = if (id % 3 == 0) 0xFFF2FBFF.toInt() else 0xFFA9D6E4.toInt(); dot.alpha = (190 * (live - 0.15f)).coerceAtMost(215f).toInt()
+                val wide = cell * (1 + id * 5 % 4); c.drawRect(bx - wide * 0.5f, by, bx + wide * 0.5f, by + cell, dot)
+            }
+        }
+        // bağ ipi: kayık uzaklaşınca gerilir, yaklaşınca sarkar
+        val end = l.vent ?: return
+        val ax = px(0.022f) + roll * 0.6f * scale; val ay = py(0.60f) - lift * scale; val bx = sx + end[0] * scale; val by = sy + end[1] * scale
+        val sag = (24f - lift * 1.5f - roll * 3f).coerceIn(12f, 34f) * scale; val parts = 26
+        for (shade in 0..1) for (i in 0..parts) {
+            val e = i.toFloat() / parts; val hang = 4f * e * (1f - e); val rx = ax + (bx - ax) * e + hang * 9f * scale; val ry = ay + (by - ay) * e + sag * hang; val h = 1.2f * scale
+            dot.color = if (shade == 0) 0xFF2A1A0E.toInt() else if (i % 3 == 0) 0xFF8E6A3A.toInt() else 0xFFC49C60.toInt(); dot.alpha = 255
+            val g = if (shade == 0) h * 1.9f else h
+            c.drawRect(rx - g, ry - g, rx + g, ry + g, dot)
+        }
     }
 
     /** Bacadan ya da kordan yükselen, rüzgârla savrulup açılan duman */
@@ -875,7 +934,7 @@ class Scenery(names: Array<String>) {
     companion object {
         private const val STILL = 0; private const val BEND = 1; private const val CLOTH = 2; private const val BANNER = 3; private const val ROLL = 4
         private const val BLINK = 5; private const val FLICKER = 6; private const val BEAM = 7; private const val SMOKE = 8; private const val BURN = 9
-        private const val MOTES = 10; private const val BUBBLE = 11
+        private const val MOTES = 10; private const val BUBBLE = 11; private const val RIDE = 12
         const val LAMP = 1; const val FLAME = 2; private const val TEAL = 3; private const val RED = 4; private const val AMBER = 5; private const val GREEN = 6
         /** ışık türlerinin rengi (sıra yukarıdaki sayılar) */
         val TONES = intArrayOf(0, 0xFFFFE0A0.toInt(), 0xFFFFA040.toInt(), 0xFF5AE8D8.toInt(), 0xFFFF4A3A.toInt(), 0xFFFFB02A.toInt(), 0xFF9CE83A.toInt())
@@ -898,7 +957,9 @@ class Scenery(names: Array<String>) {
             put("d_harbor_1", Life(BLINK, spot = at(0.50f, 0.04f, 190f), tone = RED))
             put("l_harbor_1", Life(BEAM, spot = at(0.38f, 0.13f, 300f), tone = LAMP))
             put("lake_cabin", Life(STILL, spot = at(0.81f, 0.52f, 260f), tone = LAMP, vent = at(0.86f, 0.12f)))
-            put("lake_pier", Life(STILL, spot = at(0.23f, 0.22f, 230f), tone = LAMP))
+            // su çizgisi soldan sağa; ipin ucu iskelenin direği (kayığa göre)
+            put("lake_boat", Life(RIDE, area = at(0.007f, 0.627f, 0.046f, 0.774f, 0.113f, 0.884f, 0.199f, 0.905f, 0.331f, 0.874f, 0.464f, 0.820f, 0.596f, 0.753f, 0.712f, 0.669f, 0.811f, 0.569f, 0.894f, 0.479f, 0.960f, 0.344f), vent = at(-150f, 60f)))
+            put("lake_pier", Life(STILL, spot = at(0.23f, 0.22f, 230f), tone = LAMP, feet = at(0.66f, 0.792f, 0.036f, 0.91f, 0.62f, 0.036f)))
             put("cave_mouth", Life(STILL, spot = at(0.58f, 0.46f, 210f), tone = LAMP))
             put("fire_tower", Life(BLINK, spot = at(0.66f, 0.014f, 170f), tone = RED))
             put("camp_kitchen_3", Life(STILL, spot = at(0.50f, 0.62f, 320f), tone = FLAME, vent = at(0.50f, 0.02f)))

@@ -1359,7 +1359,7 @@ impl World {
             // iskelenin ve kayığın yerinde kıyı taşı ile saz kalmaz
             self.statics.retain(|s| {
                 let (dx, dy) = ((s.x - hx) / TILE, (s.y - hy) / TILE);
-                !(0.6..7.0).contains(&dx) || !(-5.0..1.5).contains(&dy)
+                !(0.6..10.0).contains(&dx) || !(-5.5..1.5).contains(&dy)
             });
             self.push(
                 "lake_pier",
@@ -1373,8 +1373,8 @@ impl World {
             self.push(
                 "lake_boat",
                 Kind::Prop,
-                hx + 4.5 * TILE,
-                hy - 2.4 * TILE,
+                hx + 7.3 * TILE,
+                hy - 2.1 * TILE,
                 Shape::None,
                 0.0,
                 0.0,
