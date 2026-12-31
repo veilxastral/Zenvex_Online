@@ -114,7 +114,6 @@ class WeaponEffects {
         const val RING = 9       // genişleyen halka
         const val SHARD = 10     // buz kırığı
         const val CHUNK = 11     // kaya / kabuk parçası: döner, yere seker
-        const val LEAF = 12      // yaprak: sallanarak düşer
         const val SPLINTER = 13  // kıymık: ince çizgi, yerçekimi
         const val BLAST = 14     // arka alev: sıcak gaz dili, hızla söner
         const val STAR = 15      // dört köşeli parıltı: titrer, yavaşça yükselir
@@ -198,7 +197,7 @@ class WeaponEffects {
     fun muzzle(x: Float, y: Float, dx: Float, dy: Float, weapon: Int, unit: Float, ground: Float) {
         val big = weapon == SNIPER || weapon == RPG
         val size = unit * (if (big) 0.95f else if (weapon == PISTOL) 0.5f else 0.7f)
-        flashes += Flash(x, y, dx, dy, size, 0.075f, 0.075f, if (weapon == RPG) 0xFFFF8A30.toInt() else 0xFFFFC860.toInt(), rnd.nextInt())
+        flow(x + dx * size * 0.30f, y + dy * size * 0.30f, size * 1.25f, 17, if (weapon == RPG) 0xFFFF7A20.toInt() else 0xFFFFA838.toInt(), 0xFFFFFFF0.toInt(), if (big) 0.13f else 0.09f, kotlin.math.atan2(dy, dx))
         if (!enabled) return
         // namlu dumanı
         repeat(if (big) 5 else 2) {
@@ -229,6 +228,15 @@ class WeaponEffects {
         if (strikes.size > 14) strikes.removeAt(0)
         strikes += Strike(x, y, kotlin.math.atan2(dy, dx), size, color, core, rnd.nextFloat(), time)
     }
+
+    /** Akan ateş, su ve element patlaması (Painter.effect 17-19) */
+    fun flow(x: Float, y: Float, size: Float, kind: Int, color: Int, core: Int, time: Float, turn: Float = 0f) {
+        if (strikes.size > 18) strikes.removeAt(0)
+        strikes += Strike(x, y, turn, size, color, core, rnd.nextFloat(), time, kind)
+    }
+
+    /** Suya düşen: taç yükselir, damlalar saçılır. [size] tacın yarı eni */
+    fun splash(x: Float, y: Float, size: Float) = flow(x, y - size * 0.62f, size, 18, 0xFF5C9CBC.toInt(), 0xFFF4FCFF.toInt(), 0.42f + size * 0.004f)
 
     /** Kesik: bıçağın geçtiği yerde bir an açılan keskin ışık çizgisi. [turn] radyan */
     fun cut(x: Float, y: Float, turn: Float, size: Float, color: Int, core: Int, time: Float = 0.20f) {
@@ -289,6 +297,9 @@ class WeaponEffects {
         if (!enabled || weapon !in 1..CHAINSAW) return
         val col = trailColor(weapon)
         strike(x, y, dx, dy, unit * (when (weapon) { MAGMA, STORM, CLUB -> 1.25f; KNIFE, CLAW -> 0.8f; else -> 1f }), col, coreColor(weapon))
+        // element silahı bir de kendi patlamasını açar
+        if (weapon == MAGMA || weapon == ICE || weapon == STORM || weapon == BLOOD || weapon == EFFIGY || weapon == CLAW)
+            flow(x, y, unit * (if (weapon == MAGMA || weapon == STORM) 1.3f else 1.05f), 19, col, coreColor(weapon), 0.42f)
         val n = when (weapon) { MAGMA, STORM -> 14; BLOOD, ICE, CLAW -> 11; else -> 6 }
         repeat(n) {
             val a = rnd.nextFloat() * 2f * PI.toFloat()
@@ -385,11 +396,6 @@ class WeaponEffects {
             val sp = unit * (3f + rnd.nextFloat() * 5f)
             ps += P(x, y, side * sp * (0.3f + rnd.nextFloat() * 0.8f), -unit * (1f + rnd.nextFloat() * 2.5f), 0.5f + rnd.nextFloat() * 0.3f, 0.8f, 0xFFD9B27A.toInt(), unit * 0.028f, K.SPLINTER, ground, rnd.nextFloat() * 6f)
         }
-        repeat(3) {
-            // yapraklar tacın altından (gövdenin ~2-3 m üstü) iner, gövdenin dibine yakın konar
-            ps += P(x + (rnd.nextFloat() - 0.5f) * unit * 1.2f, y - unit * (2.0f + rnd.nextFloat() * 1.2f), (rnd.nextFloat() - 0.5f) * 16f, unit * 0.4f, 2.0f + rnd.nextFloat(), 2.6f,
-                if (rnd.nextFloat() < 0.5f) 0xFF5C9A3A.toInt() else 0xFF8AB040.toInt(), unit * 0.07f, K.LEAF, ground, rnd.nextFloat() * 6f)
-        }
         puff(x, y + unit * 0.1f, side * unit * 0.5f, -unit * 0.25f, unit * 0.30f, 0.5f)
     }
 
@@ -412,10 +418,6 @@ class WeaponEffects {
     fun crown(x: Float, y: Float, unit: Float) {
         dust(x, y, 6, unit * 0.6f, unit * 2.6f)
         if (!enabled) return
-        repeat(26) {
-            val a = rnd.nextFloat() * PI.toFloat(); val sp = unit * (1.5f + rnd.nextFloat() * 3.5f)
-            ps += P(x + cos(a) * unit * 0.8f, y - unit * rnd.nextFloat() * 1.8f, cos(a) * sp, -sin(a) * sp, 1.6f + rnd.nextFloat() * 0.8f, 2.4f, if (rnd.nextFloat() < 0.5f) 0xFF5C9A3A.toInt() else 0xFF8AB040.toInt(), unit * 0.07f, K.LEAF, y + (rnd.nextFloat() - 0.3f) * unit * 0.8f, rnd.nextFloat() * 6f)
-        }
         repeat(8) { ps += P(x + (rnd.nextFloat() - 0.5f) * unit * 2f, y - unit * 0.4f, (rnd.nextFloat() - 0.5f) * unit * 4f, -unit * (1.5f + rnd.nextFloat() * 2f), 1.1f, 1.1f, WOOD[rnd.nextInt(WOOD.size)], unit * 0.05f, K.SPLINTER, y + (rnd.nextFloat() - 0.3f) * unit * 0.6f, rnd.nextFloat() * 6f) }
     }
 
@@ -428,19 +430,8 @@ class WeaponEffects {
         }
     }
 
-    /**
-     * Ağaç devrilince: yapraklar tacın yüksekliğinden (gövdenin 2-4 m üstü) sallanarak gövdenin çevresine iner ve
-     * yerde kısa süre kalıp söner; toz bulutu gövdenin dibinde. Eski radyal yeşil patlama yaprakları etrafa saçıyordu.
-     */
-    fun treeFall(x: Float, y: Float, unit: Float) {
-        if (!enabled) return
-        repeat(14) {
-            val ox = (rnd.nextFloat() - 0.5f) * unit * 2.2f
-            ps += P(x + ox, y - unit * (2.2f + rnd.nextFloat() * 1.8f), (rnd.nextFloat() - 0.5f) * 20f, unit * 0.3f, 2.2f + rnd.nextFloat() * 0.8f, 3.0f,
-                if (rnd.nextFloat() < 0.5f) 0xFF5C9A3A.toInt() else 0xFF8AB040.toInt(), unit * 0.07f, K.LEAF, y + ox * 0.15f, rnd.nextFloat() * 6f)
-        }
-        dust(x, y, 3, unit * 0.4f, unit * 1.2f)
-    }
+    /** Ağaç devrilince gövdenin dibinden kalkan toz; yaprakları ve dalları Nature savurur */
+    fun treeFall(x: Float, y: Float, unit: Float) { if (enabled) dust(x, y, 3, unit * 0.4f, unit * 1.2f) }
 
     /** Kayaya kazma: gri parçalar, parlak kıvılcımlar, toz ve çarpma ışığı */
     fun mineHit(x: Float, y: Float, unit: Float, ground: Float, dirX: Float) {
@@ -837,11 +828,6 @@ class WeaponEffects {
                     if (p.kind == K.SHELL || p.kind == K.SHARD) p.rot += dt * 14f
                     if (p.kind == K.CHUNK) p.rot += dt * (6f + p.vx * 0.01f)
                 }
-                K.LEAF -> {
-                    // fırlayan yaprak havada yavaşlar, sonra salınarak iner
-                    val calm = min(1f, dt * 4.5f)
-                    p.vx += (sin(p.life * 3.2f + p.rot) * unit * 0.9f - p.vx) * calm; p.vy += (unit * (0.9f + 0.3f * sin(p.life * 5f + p.rot)) - p.vy) * calm; p.rot += dt * 4f
-                }
                 K.BLAST -> { p.vx *= 1f - 4f * dt; p.vy *= 1f - 4f * dt }
                 K.STAR -> { p.vy -= unit * 0.15f * dt; p.vx *= 1f - 1.2f * dt; p.vy *= 1f - 0.8f * dt; p.rot += dt * 2f }
                 K.BUBBLE -> { p.vx = sin(p.life * 5f + p.rot) * unit * 0.25f; p.vy -= unit * 0.35f * dt }
@@ -857,7 +843,6 @@ class WeaponEffects {
                     // yere değen kırıntı kaymaz: sekmesi kısa, yatay hızı çoğu kesilir
                     K.SPARK, K.SHARD, K.SPLINTER -> { p.y = p.ground; p.vy = -p.vy * 0.25f; p.vx *= 0.2f; if (abs(p.vy) < unit * 0.4f) { p.vy = 0f; p.vx = 0f } }
                     K.CHUNK -> { p.y = p.ground; p.vy = -p.vy * 0.38f; p.vx *= 0.3f; if (abs(p.vy) < unit * 0.5f) { p.vy = 0f; p.vx = 0f } }
-                    K.LEAF -> { p.y = p.ground; p.vy = 0f; p.vx = 0f }
                 }
             }
         }
@@ -994,13 +979,6 @@ class WeaponEffects {
                     line.color = withAlpha(p.color, min(1f, k * 3f)); line.strokeWidth = max(1.2f, r * 0.9f)
                     val l = 0.03f
                     c.drawLine(sx, sy, sx - p.vx * l * scale, sy - p.vy * l * scale, line)
-                }
-                K.LEAF -> {
-                    c.save(); c.rotate(Math.toDegrees(p.rot.toDouble()).toFloat(), sx, sy)
-                    norm.color = withAlpha(p.color, min(1f, k * 2f))
-                    path.reset(); path.moveTo(sx - r, sy); path.quadTo(sx, sy - r * 0.8f, sx + r, sy); path.quadTo(sx, sy + r * 0.8f, sx - r, sy); path.close()
-                    c.drawPath(path, norm)
-                    c.restore()
                 }
                 K.BLAST -> {
                     val fl = FxTex.flames[((p.x * 5.1f).toInt() and 0x7FFF) % 6]

@@ -113,7 +113,8 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int, world: LiveWorld) {
         CodeLogo(58.dp, Modifier.align(Alignment.TopCenter).padding(top = 12.dp).enter(0f, -1f, 0))
         // ---- sol üst: profil → dokununca düzenleme
         val pp = if (Account.loggedIn) Account.profile.value else JSONObject().put("name", prof.optString("name")).put("level", prof.optInt("level", 1))
-        ProfileBadge(pp, !Account.loggedIn, Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 12.dp).enter(-1f, 0f, 0)) {
+        ProfileBadge(pp, !Account.loggedIn, Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 12.dp).enter(-1f, 0f, 0),
+            xp = prof.optInt("xp") / prof.optInt("xp_next", 1).toFloat().coerceAtLeast(1f)) {
             dialog = if (Account.loggedIn) "profile" else "welcome"
         }
         // ---- sağ üst: para ve ikincil işler
@@ -121,7 +122,6 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int, world: LiveWorld) {
             Purse("coin", prof.optLong("gold"), Pal.Gold); Purse("gem", prof.optLong("gems"), Color(0xFF7FD8FF))
             if (Mode.online) PxIcon("trophy", size = 48.dp, tint = Px.Clan) { dialog = "top" }
             PxIcon("mail", size = 48.dp) { panel = "mail" }
-            PxIcon("info", size = 48.dp) { dialog = "news" }
             PxIcon("gear", size = 48.dp) { go(Screen.Settings) }
         }
         // ---- sol alt: oyuncunun en sık açtıkları
@@ -130,8 +130,6 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int, world: LiveWorld) {
             Dock("bag", "Çanta", 2) { panel = "bag" }
             Dock("quest", "Görevler", 3) { panel = "quests" }
             Dock("magic", "Yetenekler", 4, badge = prof.optInt("points")) { panel = "skills" }
-            Dock("pass", "Sezon", 5) { panel = "pass" }
-            Dock("flame", "Kamp", 6) { dialog = "camp" }
         }
         // ---- sağ alt: sıradaki hedef ve OYNA
         Column(Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 16.dp).width(290.dp).enter(1f, 0f, 2), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -146,31 +144,25 @@ fun LobbyScreen(go: (Screen) -> Unit, epoch: Int, world: LiveWorld) {
                 Spacer(Modifier.height(6.dp))
             }
             PlayButton { if (Account.loggedIn) go(Screen.Loading) else dialog = "welcome" }
-            Spacer(Modifier.height(4.dp))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                PxBar(prof.optInt("xp") / prof.optInt("xp_next", 1).toFloat().coerceAtLeast(1f), Color(0xFFE8C840), Modifier.weight(1f), 9.dp)
-                if (prof.optInt("master") > 0) PT("Usta ${prof.optInt("master")}", 11.sp, Px.Clan, Modifier.padding(start = 8.dp))
-                // sürüm: 7 dokunuş yönetici panelini açar
-                PT(appVersion(), 11.sp, Px.Sub, Modifier.padding(start = 8.dp).clickable(remember { MutableInteractionSource() }, null) {
-                    if (Mode.online) devTaps++
-                    if (devTaps >= 7) { devTaps = 0; dialog = "dev" } else if (devTaps >= 4) Toaster.show("Yönetici paneline ${7 - devTaps} dokunuş")
-                })
-            }
+            if (prof.optInt("master") > 0) { Spacer(Modifier.height(4.dp)); PT("Usta ${prof.optInt("master")}", 11.sp, Px.Clan) }
         }
+        // sürüm: altta ortada, küçük; 7 dokunuş yönetici panelini açar
+        PT(appVersion(), 10.sp, Px.Sub.copy(alpha = 0.7f), Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp).clickable(remember { MutableInteractionSource() }, null) {
+            if (Mode.online) devTaps++
+            if (devTaps >= 7) { devTaps = 0; dialog = "dev" } else if (devTaps >= 4) Toaster.show("Yönetici paneline ${7 - devTaps} dokunuş")
+        })
 
         if (panel.isNotEmpty()) {
             Box(Modifier.fillMaxSize().background(Color(0xFF15140F)).clickable(remember { MutableInteractionSource() }, null) {})
             when (panel) {
                 "hero" -> CharactersScreen(shut); "bag" -> InventoryScreen(shut); "quests" -> QuestsScreen(shut)
-                "skills" -> TreeScreen(shut); "pass" -> PassScreen(shut); "mail" -> MailScreen(shut)
+                "skills" -> TreeScreen(shut); "mail" -> MailScreen(shut)
             }
         }
         when (dialog) {
             "welcome" -> if (Mode.online) AccountDialog(first = true) { dialog = if (Account.loggedIn) "" else "welcome"; tick++ }
                 else NameDialog { dialog = ""; tick++ }
             "top" -> TopDialog { dialog = "" }
-            "news" -> NewsDialog { dialog = "" }
-            "camp" -> CampScreen { dialog = ""; tick++ }
             "dev" -> DevMenu(onClose = { dialog = ""; tick++ })
             "profile" -> ProfileEditor({ dialog = "" }) { dialog = "rename" }
             "rename" -> RenameDialog { dialog = "profile" }
@@ -451,8 +443,8 @@ fun PxDialog(title: String, close: () -> Unit, width: Dp = 480.dp, content: @Com
 @Composable
 fun TopDialog(close: () -> Unit) = BoardDialog(close)
 
-/** Ekranlarda görünen sürüm: "Beta 0.3.12" */
-fun appVersion(): String = "Beta " + BuildConfig.VERSION_NAME.substringBefore("-")
+/** Ekranlarda görünen sürüm: "1.0.0" */
+fun appVersion(): String = BuildConfig.VERSION_NAME
 
 /** Haberler: oyunun amacı, nasıl oynanır, ilerleme ve bu sürümdeki yenilikler. */
 @Composable
@@ -472,7 +464,7 @@ fun NewsDialog(start: Int = 0, close: () -> Unit) {
                 PT(head, 16.sp, Px.Clan)
                 PT(body, 14.sp, Px.Text, maxLines = 8)
             }
-            if (tab == 3) PT(appVersion() + if (Mode.online) " · Bu bir Beta sürümüdür: hataları ayarlardan ya da sohbetten bildir." else " · Bu bir Beta sürümüdür.", 12.sp, Px.Sub, maxLines = 2)
+            if (tab == 3) PT(appVersion(), 12.sp, Px.Sub)
         }
     }
 }
@@ -500,15 +492,18 @@ private val NEWS: List<List<Pair<String, String>>> = listOf(
     ),
     listOf(
         "Seviye Ve Yetenekler" to "XP ile seviye atlarsın; her seviye +5 Can verir, silahların ve yumruğun daha sert vurur. Yetenek ağacında hasar, can, hız ve takla dallarındaki düğümleri elmasla aç. Ağacı sıfırlarsan harcadığın elmas kredi olarak kalır.",
-        "Eşya Üretimi" to "Ağaç, taş ve hurda topla; çalışma tezgâhında silah, ekipman, ilaç ve sandık üret.",
+        "Eşya Üretimi" to "Ağaç, taş ve hurda topla; çantadaki Üret düğmesinden silah, ekipman, ilaç ve sandık yap. Her yerde üretebilirsin.",
         "Köpek" to "Köpeğini barınaktaki eğitmenden alırsın. Köpeğin seninle savaşır, seviye atlar ve eğitmende geliştirilir.",
         "Devlet Üsleri" to "Haritada askerlerin koruduğu devlet üsleri var. Keşfettiğinde üssün vereceği ödülü ve kalan süreyi haritada görürsün. Klan olarak ele geçir, süre bitene kadar savun.",
         "Klan" to "Klan seviyesi arttıkça üye sınırı, güçlendirmeler ve klan ödülleri açılır. Ele geçirilen üsler klana dakikada XP kazandırır.",
     ),
     listOf(
-        "Yeni Bir Başlangıç" to "Oyun artık otuz yıl önceki yangın gecesiyle açılır: yürümeyi, vurmayı ve yuvarlanmayı oynarken öğrenirsin.",
-        "Yenilenen Orman" to "Başlangıç Ormanı baştan kuruldu: halka yol, akan nehir, dört köprü ve keşfedilecek yirmi iki köşe. Yorulma da kalktı, dilediğin kadar koş.",
-        "Işık Ve Su" to "Büyük şelale, suya düşen ay, sis, gölgeler ve vuruş efektleri yenilendi. Telefonun ısınırsa efektler kendiliğinden hafifler.",
+        "Haberle Açılan Hikâye" to "Oyun otuz yıl önceki son canlı yayınla açılır: yeşeren ormanlar, uyanmayan hastalar, yürüyenler ve yarıda kesilen haber.",
+        "Yaşayan Işık" to "Güneş, ateş ve fener her eşyanın gölgesini kendi yönüne düşürür; ateş titreştikçe gölge de oynar. Sesler geldikleri yandan duyulur.",
+        "Gerçek Su" to "Göllerin dalgası rüzgârla büyür, kıyıya vurunca köpürür, kuma tırmanıp çekilir. Suya düşen her şey halka açar.",
+        "Ağaçlar" to "Yapraklar mevsime göre dökülür. Ağaca vurunca yaprak ve dal vurduğun noktadan düşer, patlama yerdekileri savurur.",
+        "Tezgâh Kalktı" to "Her şeyi her yerde üretirsin. Kurduğun ve çantanda taşıdığın tezgâhların malzemesi sana geri verildi.",
+        "Yenilenen Üs" to "Kişisel Üs kulübesi, kuyusu, bahçesi ve ağaçlarıyla baştan kuruldu. Haritalardaki uyumsuz eşyalar kalktı.",
         "Baştan Sona Hikâye" to "Yedi perde, yedi büyük düşman ve iki son. Sahneler oyunun içinde oynar; biten sahneyi Hikâye Defteri'nden yeniden izlersin.",
         "Yaşayan Dünya" to "Gece, gündüz, ay, yağmur, sis ve dört mevsim gerçek saatle değişir. Sonbaharda yapraklar dökülür, kışın göller donar.",
         "Göl Kenarında Balık" to "Olta al, kıyıya geç ve 48 türü albümüne ekle. Bazı balıklar yalnız gece, yağmurda ya da tek mevsimde çıkar.",
@@ -518,7 +513,7 @@ private val NEWS: List<List<Pair<String, String>>> = listOf(
         "Her Ay Yeni Sezon" to "2027 boyunca her ayın ilk günü yeni bir sezon başlar: 30 kademelik bilet, sezona özel görev, karakter kaplaması ve araç boyası. Ay bitmeden ödüllerini al.",
         "Yılın Dört Etkinliği" to "Ocakta Üs Fırtınası, nisanda Sürü Lideri, temmuzda Titan Avı, ekimde Kan Ayı. Her biri 14 gün sürer; etkinlik ekranı sıradakine kalan süreyi gösterir.",
         "Klan Görevleri" to "Haftalık klan görevleri tamamlanınca klan XP'si, altın ve iksirler kendiliğinden klana eklenir.",
-        "Her Şeyin Canı Var" to "Silah, alet, zırh, yüzük ve kolye kullandıkça yıpranır (çantalar kırılmaz): yuvanın altındaki çubuk kalan canı, eşyaya dokununca yüzdesi görünür. Kırık eşya onarılana dek işe yaramaz; tezgâhta ya da Tamirci Viktor'da onar.",
+        "Her Şeyin Canı Var" to "Silah, alet, zırh, yüzük ve kolye kullandıkça yıpranır (çantalar kırılmaz): yuvanın altındaki çubuk kalan canı, eşyaya dokununca yüzdesi görünür. Kırık eşya onarılana dek işe yaramaz; güvenli bölgede ya da Tamirci Viktor'da onar.",
         "Araçların Canı" to "Araba 500, motosiklet 200 can. Sürerken araç hasarı üstlenir ve yavaşça aşınır; patlarsa araba 60, motosiklet 30 saniye sonra yeniden çağrılır.",
         "Güvenli Takas" to "Ekipman dayanıklılığıyla takas edilir; karşı teklif değişince onay 3 saniye bekler, onayından sonra teklif değişirse takas tamamlanmaz.",
     ),

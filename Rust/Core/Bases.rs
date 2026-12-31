@@ -8,11 +8,11 @@
 //! - Klan ele geçirince garnizon sıfırdan kurulur: dakikada 3 asker; dolduktan sonra ölen her asker için dakikada 1.
 //! - Klan üssünün askerleri klan üyelerine dosttur; diğer herkese (ve zombilere) ateş eder.
 //! - Askerler en yakın düşmana (oyuncu, köpek ya da zombi) sıkar; bazen ıskalar.
-#[allow(unused_imports)]
-use crate::Hyp;
 use crate::data;
 use crate::game::*;
 use crate::world::{self, Zone, TILE};
+#[allow(unused_imports)]
+use crate::Hyp;
 use serde_json::{json, Value};
 use std::f32::consts::TAU;
 use std::sync::OnceLock;
@@ -78,7 +78,11 @@ impl BaseDef {
         if self.id as usize == TRAIN_BASE {
             return "Eğitim Üssü".into();
         }
-        let r = if self.tx >= world::WORLD_TILES as f32 { "Doğu Cephesi" } else { "Güney Cephesi" };
+        let r = if self.tx >= world::WORLD_TILES as f32 {
+            "Doğu Cephesi"
+        } else {
+            "Güney Cephesi"
+        };
         format!("{r} Üssü {}", self.id + 1)
     }
 }
@@ -114,7 +118,11 @@ fn generate_defs() -> Vec<BaseDef> {
     let train_at = slots
         .iter()
         .enumerate()
-        .min_by(|a, b| (a.1 .0 - hq.tx).hyp(a.1 .1 - hq.ty).total_cmp(&(b.1 .0 - hq.tx).hyp(b.1 .1 - hq.ty)))
+        .min_by(|a, b| {
+            (a.1 .0 - hq.tx)
+                .hyp(a.1 .1 - hq.ty)
+                .total_cmp(&(b.1 .0 - hq.tx).hyp(b.1 .1 - hq.ty))
+        })
         .map(|(i, _)| i)
         .unwrap_or(0);
     let train = slots.remove(train_at);
@@ -125,10 +133,22 @@ fn generate_defs() -> Vec<BaseDef> {
         for _ in 0..n {
             let (tx, ty) = it.next().expect("üs yuvası");
             let id = out.len() as u16;
-            out.push(BaseDef { id, tx, ty, level: level + (id as u32 % 3), region: zone });
+            out.push(BaseDef {
+                id,
+                tx,
+                ty,
+                level: level + (id as u32 % 3),
+                region: zone,
+            });
         }
     }
-    out.push(BaseDef { id: TRAIN_BASE as u16, tx: train.0, ty: train.1, level: 10, region: Zone::Front });
+    out.push(BaseDef {
+        id: TRAIN_BASE as u16,
+        tx: train.0,
+        ty: train.1,
+        level: 10,
+        region: Zone::Front,
+    });
     out
 }
 
@@ -257,7 +277,9 @@ impl Game {
         }
         let mut n = 0;
         for b in v["bases"].as_array().map(|a| a.as_slice()).unwrap_or(&[]) {
-            let Some(i) = b["id"].as_u64().map(|i| i as usize).filter(|&i| i < BASE_N) else { continue };
+            let Some(i) = b["id"].as_u64().map(|i| i as usize).filter(|&i| i < BASE_N) else {
+                continue;
+            };
             let owner = b["owner"].as_i64().unwrap_or(0);
             let changed = self.bases[i].known && self.bases[i].owner != owner;
             {
@@ -281,7 +303,8 @@ impl Game {
 
     /// Sahip değişti: eski garnizon dağılır, yeni sahip için sıfırdan kurulur.
     fn on_base_owner_changed(&mut self, i: usize) {
-        self.soldiers.retain(|s| s.base as usize != i || s.dead_t > 0.0);
+        self.soldiers
+            .retain(|s| s.base as usize != i || s.dead_t > 0.0);
         for s in self.soldiers.iter_mut().filter(|s| s.base as usize == i) {
             s.dead_t = s.dead_t.max(0.01);
         }
@@ -306,9 +329,14 @@ impl Game {
     fn spawn_soldier(&mut self, i: usize, post: usize, at_post: bool) {
         let b = &base_defs()[i];
         let (px, py) = (b.tx + POSTS[post].0, b.ty + POSTS[post].1);
-        let (x, y) = if at_post { (px * TILE, py * TILE) } else {
+        let (x, y) = if at_post {
+            (px * TILE, py * TILE)
+        } else {
             let (hx, hy) = helipad(b);
-            (hx + self.rng.range(-50.0, 50.0), hy + self.rng.range(-30.0, 30.0))
+            (
+                hx + self.rng.range(-50.0, 50.0),
+                hy + self.rng.range(-30.0, 30.0),
+            )
         };
         let kind = post_kind(post);
         self.soldiers.push(Soldier {
@@ -317,7 +345,11 @@ impl Game {
             kind,
             x,
             y,
-            hp: if i == TRAIN_BASE { TRAIN_HP } else { SOLDIER_HP },
+            hp: if i == TRAIN_BASE {
+                TRAIN_HP
+            } else {
+                SOLDIER_HP
+            },
             level: b.level,
             inv_t: if at_post { 0.0 } else { SPAWN_INV },
             cd: self.rng.range(0.5, 2.5),
@@ -339,11 +371,19 @@ impl Game {
 
     fn free_post(&self, i: usize) -> Option<usize> {
         // keskin nişancı kuleleri önce dolar, sonra M4 mevzileri
-        (0..GARRISON).find(|&p| !self.soldiers.iter().any(|s| s.base as usize == i && s.post as usize == p && s.dead_t <= 0.0))
+        (0..GARRISON).find(|&p| {
+            !self
+                .soldiers
+                .iter()
+                .any(|s| s.base as usize == i && s.post as usize == p && s.dead_t <= 0.0)
+        })
     }
 
     fn alive_in(&self, i: usize) -> usize {
-        self.soldiers.iter().filter(|s| s.base as usize == i && s.dead_t <= 0.0).count()
+        self.soldiers
+            .iter()
+            .filter(|s| s.base as usize == i && s.dead_t <= 0.0)
+            .count()
     }
 
     fn respawn_interval(&self, i: usize) -> f32 {
@@ -374,7 +414,13 @@ impl Game {
         let n = if st.left_at > 0.0 {
             // ayrılırken kalan garnizon, uzakta geçen sürede kurallara göre dolar
             let gone = (now_s - st.left_at).max(0.0);
-            let int = if st.owner == 0 { STATE_RESPAWN } else if st.rebuild { REBUILD_RESPAWN } else { CLAN_RESPAWN };
+            let int = if st.owner == 0 {
+                STATE_RESPAWN
+            } else if st.rebuild {
+                REBUILD_RESPAWN
+            } else {
+                CLAN_RESPAWN
+            };
             (st.garrison as f32 + (gone / int).floor()).min(full)
         } else if st.owner == 0 {
             full
@@ -408,7 +454,13 @@ impl Game {
 
     pub fn update_bases(&mut self, dt: f32) {
         if self.bases.len() != base_defs().len() {
-            self.bases = vec![BaseState { left_at: -1.0, ..Default::default() }; base_defs().len()];
+            self.bases = vec![
+                BaseState {
+                    left_at: -1.0,
+                    ..Default::default()
+                };
+                base_defs().len()
+            ];
         }
         self.base_clock += dt as f64 * 1000.0;
         let (px, py) = (self.player.x, self.player.y);
@@ -447,11 +499,26 @@ impl Game {
                 st.spawn_t = 0.0;
                 st.rebuild = false;
             }
-            if self.bases[i].pending > 0 && !self.helis.iter().any(|h| h.base as usize == i && h.phase < 2) {
+            if self.bases[i].pending > 0
+                && !self
+                    .helis
+                    .iter()
+                    .any(|h| h.base as usize == i && h.phase < 2)
+            {
                 let (hx, hy) = helipad(b);
                 let a = self.rng.range(0.0, TAU);
                 let (sx, sy) = (hx + a.cos() * 1700.0, hy + a.sin() * 1100.0 - 400.0);
-                self.helis.push(Heli { base: i as u16, x: sx, y: sy, sx, sy, alt: 320.0, t: 0.0, phase: 0, dropped: false });
+                self.helis.push(Heli {
+                    base: i as u16,
+                    x: sx,
+                    y: sy,
+                    sx,
+                    sy,
+                    alt: 320.0,
+                    t: 0.0,
+                    phase: 0,
+                    dropped: false,
+                });
                 self.events.push(Event::Heli { x: hx, y: hy });
             }
         }
@@ -547,8 +614,16 @@ impl Game {
         match t {
             Target::None => None,
             Target::Player => (!self.player.dead).then_some((self.player.x, self.player.y)),
-            Target::Dog => self.dog.as_ref().filter(|d| d.dead_t <= 0.0).map(|d| (d.x, d.y)),
-            Target::Zombie(id) => self.zombies.iter().find(|z| z.id == id && z.state != ZState::Dead).map(|z| (z.x, z.y)),
+            Target::Dog => self
+                .dog
+                .as_ref()
+                .filter(|d| d.dead_t <= 0.0)
+                .map(|d| (d.x, d.y)),
+            Target::Zombie(id) => self
+                .zombies
+                .iter()
+                .find(|z| z.id == id && z.state != ZState::Dead)
+                .map(|z| (z.x, z.y)),
         }
     }
 
@@ -580,7 +655,9 @@ impl Game {
                 }
                 s.tgt = t;
             }
-            let tp = self.target_pos(s.tgt).filter(|&(x, y)| (x - s.x).hyp(y - s.y) < range * 1.15);
+            let tp = self
+                .target_pos(s.tgt)
+                .filter(|&(x, y)| (x - s.x).hyp(y - s.y) < range * 1.15);
             if tp.is_none() {
                 s.tgt = Target::None;
                 s.aim_t = 0.0;
@@ -588,7 +665,10 @@ impl Game {
             }
             // mevziye yürü (helikopterden inenler) ya da mevzide hafif yer değiştir
             let b = &base_defs()[s.base as usize];
-            let (mut hx, hy) = ((b.tx + POSTS[s.post as usize].0) * TILE, (b.ty + POSTS[s.post as usize].1) * TILE);
+            let (mut hx, hy) = (
+                (b.tx + POSTS[s.post as usize].0) * TILE,
+                (b.ty + POSTS[s.post as usize].1) * TILE,
+            );
             if s.kind != K_SNIPER && tp.is_some() {
                 hx += (s.anim_t * 0.7 + s.post as f32).sin() * 26.0;
             }
@@ -637,7 +717,8 @@ impl Game {
                         s.burst_t = if s.kind == K_FLAME { 0.15 } else { 0.11 };
                         shots.push((si, s.tgt));
                         if s.burst == 0 {
-                            s.cd = if s.kind == K_FLAME { FLAME_CD } else { M4_CD } + self.rng.range(0.0, 0.8);
+                            s.cd = if s.kind == K_FLAME { FLAME_CD } else { M4_CD }
+                                + self.rng.range(0.0, 0.8);
                         }
                     }
                 } else if s.cd <= 0.0 {
@@ -656,12 +737,24 @@ impl Game {
 
     fn soldier_fire(&mut self, si: usize, t: Target) {
         let s = self.soldiers[si].clone();
-        let Some((tx, ty)) = (if s.kind == K_SNIPER { Some((s.ax, s.ay)) } else { self.target_pos(t) }) else { return };
+        let Some((tx, ty)) = (if s.kind == K_SNIPER {
+            Some((s.ax, s.ay))
+        } else {
+            self.target_pos(t)
+        }) else {
+            return;
+        };
         let d = (tx - s.x).hyp(ty - s.y);
         let dm = d / PX_PER_M_F;
         let mut acc = match s.kind {
             K_SNIPER => 0.8 - 0.01 * dm,
-            K_FLAME => if dm < FLAME_RANGE { 0.9 } else { 0.0 },
+            K_FLAME => {
+                if dm < FLAME_RANGE {
+                    0.9
+                } else {
+                    0.0
+                }
+            }
             _ => 0.6 - 0.025 * dm,
         };
         if t == Target::Player {
@@ -679,12 +772,18 @@ impl Game {
         let acc = acc.clamp(0.0, 0.92);
         let hit = self.rng.chance(acc);
         let lvl = 1.0 + 0.012 * s.level as f32;
-        let train = if s.base as usize == TRAIN_BASE { 0.5 } else { 1.0 };
+        let train = if s.base as usize == TRAIN_BASE {
+            0.5
+        } else {
+            1.0
+        };
         let dmg = match s.kind {
             K_SNIPER => SNIPER_DMG,
             K_FLAME => FLAME_DMG,
             _ => M4_DMG,
-        } * lvl * train * self.rng.range(0.9, 1.1);
+        } * lvl
+            * train
+            * self.rng.range(0.9, 1.1);
         let (ix, iy) = if hit || s.kind == K_FLAME {
             (tx, ty - 50.0)
         } else {
@@ -693,7 +792,14 @@ impl Game {
             (tx + a.cos() * r, ty + a.sin() * r * 0.6 - 20.0)
         };
         let (mx, my) = (s.x + s.face.cos() * 46.0, s.y - 62.0 + s.face.sin() * 20.0);
-        self.events.push(Event::BotShot { x1: mx, y1: my, x2: ix, y2: iy, hit, k: s.kind });
+        self.events.push(Event::BotShot {
+            x1: mx,
+            y1: my,
+            x2: ix,
+            y2: iy,
+            hit,
+            k: s.kind,
+        });
         if let Some(sv) = self.soldiers.get_mut(si) {
             sv.recoil = 1.0;
         }
@@ -721,7 +827,9 @@ impl Game {
 
     /// Oyuncu/köpek hasarı. Doğuştan 5 sn ölümsüz. Ölünce XP ve küçük ganimet.
     pub fn hurt_soldier(&mut self, si: usize, dmg: f32, by_player: bool) -> bool {
-        let Some(s) = self.soldiers.get_mut(si) else { return false };
+        let Some(s) = self.soldiers.get_mut(si) else {
+            return false;
+        };
         if s.dead_t > 0.0 {
             return false;
         }
@@ -744,7 +852,12 @@ impl Game {
         if s.tgt == Target::None && by_player {
             s.tgt = Target::Player;
         }
-        self.events.push(Event::Damage { x, y: y - 110.0, v: dmg.round() as i32, crit: false });
+        self.events.push(Event::Damage {
+            x,
+            y: y - 110.0,
+            v: dmg.round() as i32,
+            crit: false,
+        });
         if s.hp <= 0.0 {
             s.hp = 0.0;
             s.dead_t = 0.01;
@@ -757,7 +870,11 @@ impl Game {
                 self.quests_done(done);
                 self.give_xp(x, y, 40 + lv);
                 if self.rng.chance(0.3) {
-                    let id = if self.rng.chance(0.3) { "medkit" } else { "bandage" };
+                    let id = if self.rng.chance(0.3) {
+                        "medkit"
+                    } else {
+                        "bandage"
+                    };
                     self.spawn_drop_id(id, 1, x, y);
                 }
                 // Cephe Hattı'nın özel malzemeleri (barut kesesi, devre kartı) askerlerden düşer
@@ -800,7 +917,10 @@ impl Game {
         let (px, py) = (self.player.x, self.player.y);
         let mut best: Option<(usize, f32)> = None;
         for (i, s) in self.soldiers.iter().enumerate() {
-            if s.dead_t > 0.0 || !self.base_hostile_to_me(s.base as usize) || (s.x - px).hyp(s.y - py) > m(6.0) {
+            if s.dead_t > 0.0
+                || !self.base_hostile_to_me(s.base as usize)
+                || (s.x - px).hyp(s.y - py) > m(6.0)
+            {
                 continue;
             }
             let d = (s.x - dx).hyp(s.y - dy);
@@ -894,22 +1014,74 @@ impl Game {
                 0.0
             };
             let tower = if s.post < 4 { 4.0 } else { 0.0 };
-            let fx = if s.inv_t > 0.0 { 2.0 } else if s.flash_t > 0.0 { 1.0 } else { 0.0 };
-            let extra = if s.dead_t > 0.0 { s.dead_t } else if s.kind == K_SNIPER && s.aim_t > 0.0 { s.aim_t / SNIPER_AIM } else { 0.0 };
+            let fx = if s.inv_t > 0.0 {
+                2.0
+            } else if s.flash_t > 0.0 {
+                1.0
+            } else {
+                0.0
+            };
+            let extra = if s.dead_t > 0.0 {
+                s.dead_t
+            } else if s.kind == K_SNIPER && s.aim_t > 0.0 {
+                s.aim_t / SNIPER_AIM
+            } else {
+                0.0
+            };
             // nişan noktası (lazer) ayrı kayıtta değil: açı + mesafe yeter
-            let aim_d = if s.kind == K_SNIPER && s.aim_t > 0.0 { (s.ax - s.x).hyp(s.ay - s.y) } else { 0.0 };
+            let aim_d = if s.kind == K_SNIPER && s.aim_t > 0.0 {
+                (s.ax - s.x).hyp(s.ay - s.y)
+            } else {
+                0.0
+            };
             self.draw_tmp.push((
                 s.y + if s.post < 4 { 40.0 } else { 0.0 },
-                [D_SOLDIER, s.kind as f32 + tower, s.x, s.y, s.face, state, s.anim_t, fx, s.hp / if s.base as usize == TRAIN_BASE { TRAIN_HP } else { SOLDIER_HP }, s.level as f32,
-                 if hostile { 1.0 } else { 0.0 } + aim_d.round() * 2.0, extra],
+                [
+                    D_SOLDIER,
+                    s.kind as f32 + tower,
+                    s.x,
+                    s.y,
+                    s.face,
+                    state,
+                    s.anim_t,
+                    fx,
+                    s.hp / if s.base as usize == TRAIN_BASE {
+                        TRAIN_HP
+                    } else {
+                        SOLDIER_HP
+                    },
+                    s.level as f32,
+                    if hostile { 1.0 } else { 0.0 } + aim_d.round() * 2.0,
+                    extra,
+                ],
             ));
         }
         for h in &self.helis {
             if h.x < x0 - 600.0 || h.x > x1 + 600.0 || h.y < y0 - 600.0 || h.y > y1 + 600.0 {
                 continue;
             }
-            let ang = if h.phase == 0 { (h.y - h.sy).atan2(h.x - h.sx) } else { (h.sy - h.y).atan2(h.sx - h.x) + std::f32::consts::PI };
-            self.draw_tmp.push((h.y + 2000.0, [D_HELI, h.phase as f32, h.x, h.y, h.alt, ang, self.time, 0.0, 0.0, 0.0, 0.0, 0.0]));
+            let ang = if h.phase == 0 {
+                (h.y - h.sy).atan2(h.x - h.sx)
+            } else {
+                (h.sy - h.y).atan2(h.sx - h.x) + std::f32::consts::PI
+            };
+            self.draw_tmp.push((
+                h.y + 2000.0,
+                [
+                    D_HELI,
+                    h.phase as f32,
+                    h.x,
+                    h.y,
+                    h.alt,
+                    ang,
+                    self.time,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                ],
+            ));
         }
         for (i, b) in base_defs().iter().enumerate() {
             let (bx, by) = b.pos();
@@ -917,11 +1089,34 @@ impl Game {
                 continue;
             }
             let st = &self.bases[i];
-            let who = if st.owner == 0 { 0.0 } else if self.my_clan > 0 && st.owner == self.my_clan { 2.0 } else { 1.0 };
-            let cap = if st.cap_sent { 1.0 } else { st.capture_t / CAPTURE_TIME };
+            let who = if st.owner == 0 {
+                0.0
+            } else if self.my_clan > 0 && st.owner == self.my_clan {
+                2.0
+            } else {
+                1.0
+            };
+            let cap = if st.cap_sent {
+                1.0
+            } else {
+                st.capture_t / CAPTURE_TIME
+            };
             self.draw_tmp.push((
                 by - 2.0,
-                [D_FLAG, i as f32, bx, by, (st.color & 0xFFFFFF) as f32, who, self.time, cap, self.alive_in(i) as f32, 0.0, 0.0, 0.0],
+                [
+                    D_FLAG,
+                    i as f32,
+                    bx,
+                    by,
+                    (st.color & 0xFFFFFF) as f32,
+                    who,
+                    self.time,
+                    cap,
+                    self.alive_in(i) as f32,
+                    0.0,
+                    0.0,
+                    0.0,
+                ],
             ));
         }
     }
@@ -955,10 +1150,14 @@ impl Game {
 
     /// HUD: içinde bulunulan üs (ele geçirme çubuğu, kalan asker, ödül)
     pub fn base_near_json(&self) -> Value {
-        let Some(i) = self.near_base() else { return json!({}) };
+        let Some(i) = self.near_base() else {
+            return json!({});
+        };
         let b = &base_defs()[i];
         let st = &self.bases[i];
-        let left = ((st.reward_end_ms - self.base_clock) / 1000.0).max(0.0).round();
+        let left = ((st.reward_end_ms - self.base_clock) / 1000.0)
+            .max(0.0)
+            .round();
         let alive = self.alive_in(i);
         json!({
             "id": i, "name": b.name(), "level": b.level, "x": b.pos().0, "y": b.pos().1, "ring": CAPTURE_R,
@@ -976,11 +1175,11 @@ const PX_PER_M_F: f32 = crate::data::PX_PER_M;
 pub(crate) mod home {
     //! Kişisel üs (büyücünün ışınladığı, duvarla kapalı güvenli bölge) ve büyücü ışınlanması.
     //! Her oyuncu üssünü yalnız kendisi görür: başka oyuncular üs alanında çizilmez, sandıklar kayıttan gelir.
+    use crate::areas;
+    use crate::game::*;
+    use crate::world::{self, TILE};
     #[allow(unused_imports)]
     use crate::Hyp;
-    use crate::game::*;
-    use crate::areas;
-    use crate::world::{self, TILE};
 
     /// Işınlanma bekleme süresi (sn); ücret bölgeye göre (World.rs)
     pub const WIZ_CD: f32 = 8.0;
@@ -1013,7 +1212,13 @@ pub(crate) mod home {
                 .filter(|&(i, a)| i != here && self.progress.level >= a.level)
                 .map(|(i, a)| {
                     let (x, y) = areas::hub(i);
-                    Dest { id: a.id, name: a.name, x, y, cost: self.progress.camp.travel(a.cost) }
+                    Dest {
+                        id: a.id,
+                        name: a.name,
+                        x,
+                        y,
+                        cost: self.progress.camp.travel(a.cost),
+                    }
                 })
                 .collect()
         }
@@ -1055,7 +1260,8 @@ pub(crate) mod home {
                 dg.x = x + 50.0;
                 dg.y = y + 30.0;
             }
-            self.zombies.retain(|z| (z.x - x).hyp(z.y - y) > 700.0 || z.boss);
+            self.zombies
+                .retain(|z| (z.x - x).hyp(z.y - y) > 700.0 || z.boss);
             self.wiz_cd = WIZ_CD;
             self.story_event(crate::story::Ev::Ping("tp"));
             Ok(format!("{} konumuna ışınlandın", d.name))

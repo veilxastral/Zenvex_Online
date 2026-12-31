@@ -205,6 +205,15 @@ class Oyun:
         return any(sum(all(abs(a - b) < 26 for a, b in zip(p, renk)) for p in L) >= 9 for renk in ((114, 142, 65), (93, 97, 65)))
     def oyunda(self): return (lambda r, g, b: r > 150 and g < 120 and b < 120)(*self.renk(*self.CAN))
 
+    def lobiye_don(self):
+        """yan menüyü açar, düğmeyi yazısından bulur: menü değişince yeri de değişir"""
+        self.dok(0.81, 0.083); time.sleep(3)
+        diller = Path("Android/Main/Assets/Languages").glob("*.json")
+        ad = ["Lobiye Dön"] + [json.loads(f.read_text(encoding="utf-8")).get("Lobiye Dön", "") for f in diller]
+        d = min((d for d in Gezgin(self.W, self.H).dugmeler() if any(a and a in d[0] for a in ad)), key=lambda d: len(d[0]), default=None)
+        if d:
+            sh("input", "tap", str(d[1]), str(d[2]))
+
     def bekle(self, ad, uygun, sure=150, bas=None):
         son = time.time() + sure
         while not uygun():
@@ -301,7 +310,7 @@ class Oyun:
         self.bekle("bugüne uyanış", self.oyunda, bas=(0.5, 0.81)); time.sleep(3)
         for _ in range(8):
             if self.oyunda():
-                self.dok(0.81, 0.083); time.sleep(3); self.dok(0.502, 0.756)
+                self.lobiye_don()
             # menünün yeri lobide posta kutusudur: lobi gelmeden bir daha dokunulmaz
             for _ in range(8):
                 time.sleep(3)
@@ -477,7 +486,7 @@ def play(apk, abi=""):
     # çizim yüzeyi her gidiş gelişte silinip yeniden açılır, kapanma en çok burada olur
     ilk = o.surec()
     for k in range(5):
-        o.dok(0.81, 0.083); time.sleep(2.5); o.dok(0.502, 0.756); time.sleep(1)
+        o.lobiye_don(); time.sleep(1)
         o.bekle(f"lobiye dönüş {k + 1}", o.lobide, 60)
         o.dok(0.82, 0.84); time.sleep(2)
         o.bekle(f"oyuna giriş {k + 1}", o.oyunda, 60); time.sleep(2)

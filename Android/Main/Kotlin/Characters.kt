@@ -767,7 +767,7 @@ fun TagRow(tags: JSONArray?, modifier: Modifier = Modifier) {
 
 // =========================================================================== lobi: sol üst kimlik kartı
 @Composable
-fun ProfileBadge(p: JSONObject, guest: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun ProfileBadge(p: JSONObject, guest: Boolean, modifier: Modifier = Modifier, xp: Float = -1f, onClick: () -> Unit) {
     Row(modifier.pxPanel(Color(0xE01E1D19)).clickable { onClick() }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
         ProfileAvatar(p.optInt("avatar"), p.optString("frame"), 58.dp, photo = p.optString("photo"), account = if (guest) -1 else p.optLong("id", -1))
         Spacer(Modifier.width(8.dp))
@@ -778,6 +778,8 @@ fun ProfileBadge(p: JSONObject, guest: Boolean, modifier: Modifier = Modifier, o
             if (!Mode.online) PT(if (guest) "Adını Seç" else "Sv ${p.optInt("level", 1)}", 12.sp, if (guest) Px.Clan else Px.Sub)
             else if (guest) PT("Hesap Aç · İlerlemen Kaybolmasın", 11.sp, Px.Clan)
             else PT("ID: ${fmtId(p.optLong("id"))}  ·  Sv ${p.optInt("level", 1)}", 12.sp, Px.Sub)
+            // sıradaki seviyeye kalan yol: adın altında ince çubuk
+            if (xp >= 0f) { Spacer(Modifier.height(4.dp)); PxBar(xp, Color(0xFFE8C840), Modifier.width(118.dp), 7.dp) }
             val tags = p.optJSONArray("tags")
             if (tags != null && tags.length() > 0) {
                 Spacer(Modifier.height(3.dp))

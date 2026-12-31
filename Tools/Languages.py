@@ -28,13 +28,15 @@ TR = "çğıöşüâîûÇĞİÖŞÜÂÎÛ"
 SKIP = {
     "%.1f ms", "ekran kartı açılamadı", "uygun çizim düzeni yok", "çizim bağlamı kurulamadı", "çizim yüzeyi açılamadı",
     "Öğretici kapatıldı", "ilk kare çizilemedi", "yüzey kapatılamadı", "Çizim sayfası açılamadı: {0}",
-    "Zenvex Online {0} · Android {1} ({2}) · {3} {4} · {5}", "low memory", "native crash", "not responding", "resource limit", "stopped by the system", "could not start", "{0}\n{1} · {2} ({3}/{4}) · {5} MB, {6} MB\n{7}\n{8}{9}",
+    "Zenvex Online {0} ({1}) · Android {2} ({3}) · {4} {5} · {6}", "low memory", "native crash", "not responding", "resource limit", "stopped by the system", "could not start", "{0}\n{1} · {2} ({3}/{4}) · {5} MB, {6} MB\n{7}\n{8}{9}",
     "Türkçe", "English", "Español", "Português (Brasil)", "Русский", "Deutsch", "Français", "Italiano",
     "Bahasa Indonesia", "العربية", "Authorization", "Bearer {0}", "%.2f Mr", "Zenvex Online", "Zenvex",
     "Material", "Consumable", "Ammo", "Weapon", "Helmet", "Jacket", "Boots", "Bag", "Cloak", "Ring", "Necklace",
     "Pants", "Chest", "Currency", "Tool",
     # sahne çizelgesinin komutları ve sınama yazıları
     "%.2f kg", "ateş", "ağaç", "göl", "kişi", "söz", "yürü", "ışık", "eksik sözcük", "arayüzün yüzeyi yeniden açılıyor", "çizim yüzeyi bağlanamadı", "çizimi olmayan nesne: {0}", "sahne adı yok", "sözün süresi yok", "zaman geri gidiyor", "başlık", "başlık boş", "kapı", "çocuk", "Gölü", "Şelale", "Eaquel Studios", "Presents",
+    # açılışın katman adları
+    "Camp", "Dawn", "Far", "Fire", "Gate", "Hero", "Hills", "Mid", "Near", "Sky", "Cells", "Cordon", "Green", "Hospital", "Map", "Walkers", "haberin iki satırı olmalı",
 }
 
 
@@ -338,6 +340,9 @@ def main():
         head = re.match(r"[\d.]+\s+başlık\s+[\d.]+\s+(.+)", line)
         if head and head[1].strip() != "ZENVEX ONLINE":
             extra.add(head[1].strip())
+        band = re.match(r"[\d.]+\s+haber\s+[\d.]+\s+(.+?)\s*\|\s*(.+)", line)
+        if band:
+            extra.update(t.strip() for t in band.groups())
         said = re.match(r"[\d.]+\s+söz\s+(.+?)\s+[\d.]+\s+(.+)", line)
         if said:
             extra.update(t.strip() for t in said.groups() if len(t.strip()) > 1)

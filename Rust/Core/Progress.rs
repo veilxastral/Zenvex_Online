@@ -6,7 +6,12 @@ use serde::{Deserialize, Serialize};
 pub const MAX_LEVEL: u32 = 50;
 /// Usta seviyesi: son seviyeden sonra sınırsız sürer, güç vermez; elmas ve unvan kazandırır
 pub const MASTER_GEMS: u32 = 5;
-pub const MASTER_TAGS: [(u32, &str); 4] = [(5, "tag_master"), (20, "tag_elder"), (50, "tag_ancient"), (100, "tag_eternal")];
+pub const MASTER_TAGS: [(u32, &str); 4] = [
+    (5, "tag_master"),
+    (20, "tag_elder"),
+    (50, "tag_ancient"),
+    (100, "tag_eternal"),
+];
 pub fn xp_to_master(master: u32) -> u32 {
     xp_to_next(MAX_LEVEL) + 400 * master.min(100)
 }
@@ -191,7 +196,9 @@ pub struct Equipment {
 
 impl Equipment {
     /// Tüm ekipman slotları (arayüz sırası: sol sütun, sağ sütun)
-    pub const KEYS: [&'static str; 8] = ["helmet", "jacket", "pants", "boots", "weapon", "bag", "ring", "necklace"];
+    pub const KEYS: [&'static str; 8] = [
+        "helmet", "jacket", "pants", "boots", "weapon", "bag", "ring", "necklace",
+    ];
 
     pub fn get(&self, key: &str) -> Option<&String> {
         Some(match key {
@@ -242,7 +249,10 @@ impl Equipment {
         if key != "bag" && self.broken(key) {
             return None;
         }
-        self.get(key).filter(|s| !s.is_empty()).and_then(|id| data::item_index(id)).map(|i| &ITEMS[i])
+        self.get(key)
+            .filter(|s| !s.is_empty())
+            .and_then(|id| data::item_index(id))
+            .map(|i| &ITEMS[i])
     }
 
     fn wear_idx(key: &str) -> Option<usize> {
@@ -251,12 +261,15 @@ impl Equipment {
 
     /// Kuşanılan eşyanın dayanıklılığı (binde)
     pub fn dur(&self, key: &str) -> u16 {
-        Self::wear_idx(key).map_or(crate::inventory::DUR_FULL, |i| crate::inventory::DUR_FULL.saturating_sub(self.wear[i]))
+        Self::wear_idx(key).map_or(crate::inventory::DUR_FULL, |i| {
+            crate::inventory::DUR_FULL.saturating_sub(self.wear[i])
+        })
     }
 
     pub fn set_dur(&mut self, key: &str, dur: u16) {
         if let Some(i) = Self::wear_idx(key) {
-            self.wear[i] = crate::inventory::DUR_FULL.saturating_sub(dur.min(crate::inventory::DUR_FULL));
+            self.wear[i] =
+                crate::inventory::DUR_FULL.saturating_sub(dur.min(crate::inventory::DUR_FULL));
         }
     }
 
@@ -267,8 +280,14 @@ impl Equipment {
 
     /// Aşındırır; eşya bu vuruşla kırıldıysa true
     pub fn wear(&mut self, key: &str, amount: u16) -> bool {
-        let durable = self.get(key).filter(|s| !s.is_empty()).and_then(|id| data::item_index(id)).is_some_and(crate::inventory::durable);
-        let Some(i) = Self::wear_idx(key) else { return false };
+        let durable = self
+            .get(key)
+            .filter(|s| !s.is_empty())
+            .and_then(|id| data::item_index(id))
+            .is_some_and(crate::inventory::durable);
+        let Some(i) = Self::wear_idx(key) else {
+            return false;
+        };
         if !durable || self.wear[i] >= crate::inventory::DUR_FULL {
             return false;
         }
@@ -392,7 +411,7 @@ pub struct Progress {
     pub chests: Vec<crate::chests::Chest>,
     /// V8: ölünce kişisel üste doğ (büyücüden seçilir)
     pub home_spawn: bool,
-    /// V12.1: kişisel üste kurulan kalıcı tezgâhlar (dünya pikseli)
+    /// Eski kayıtlardaki üs tezgâhları: oyuna girince malzemesine döner ([`Progress::unbench`])
     #[serde(default)]
     pub benches: Vec<(f32, f32)>,
     /// V12.2: gezgin tüccardan bu gelişte alınanlar (dilim, bölge, havuz sırası, adet)
@@ -459,9 +478,16 @@ impl Progress {
             return cx < 64 && self.fog.get(cy).is_some_and(|r| r >> cx & 1 == 1);
         }
         if self.fog.len() == FOG_N_V8 * FOG_W_V8 {
-            return cx < 128 && cy < FOG_N_V8 && self.fog.get(cy * FOG_W_V8 + cx / 64).is_some_and(|r| r >> (cx % 64) & 1 == 1);
+            return cx < 128
+                && cy < FOG_N_V8
+                && self
+                    .fog
+                    .get(cy * FOG_W_V8 + cx / 64)
+                    .is_some_and(|r| r >> (cx % 64) & 1 == 1);
         }
-        self.fog.get(cy * FOG_W + cx / 64).is_some_and(|r| r >> (cx % 64) & 1 == 1)
+        self.fog
+            .get(cy * FOG_W + cx / 64)
+            .is_some_and(|r| r >> (cx % 64) & 1 == 1)
     }
 
     /// Eski (60×1) keşif kaydını yeni düzene çevirir.
@@ -492,14 +518,21 @@ impl Progress {
                     if self.fog.len() == FOG_N * FOG_W {
                         self.fog[y * FOG_W + k]
                     } else if self.fog.len() == FOG_N_V8 * FOG_W_V8 {
-                        if y < FOG_N_V8 && k < FOG_W_V8 { self.fog[y * FOG_W_V8 + k] } else { 0 }
+                        if y < FOG_N_V8 && k < FOG_W_V8 {
+                            self.fog[y * FOG_W_V8 + k]
+                        } else {
+                            0
+                        }
                     } else if k == 0 {
                         self.fog.get(y).copied().unwrap_or(0)
                     } else {
                         0
                     }
                 };
-                (0..FOG_W).rev().map(|k| format!("{:016x}", w(k))).collect::<String>()
+                (0..FOG_W)
+                    .rev()
+                    .map(|k| format!("{:016x}", w(k)))
+                    .collect::<String>()
             })
             .collect()
     }
@@ -617,7 +650,8 @@ impl Progress {
     /// Eski kayıtlar: Savaşçı'nın XP ile kazanılmış seviyesi kart karşılığına çevrilir.
     pub fn sync_chars(&mut self) {
         if self.char_cards == [0; 4] {
-            self.char_cards[0] = 1 + self.char_level[0].saturating_sub(1).min(9) * data::CHAR_CARDS_PER_LEVEL;
+            self.char_cards[0] =
+                1 + self.char_level[0].saturating_sub(1).min(9) * data::CHAR_CARDS_PER_LEVEL;
         }
         self.char_cards[0] = self.char_cards[0].max(1);
         for i in 0..4 {
@@ -634,7 +668,10 @@ impl Progress {
         let c = self.character.min(3);
         let d = &mut self.char_daily;
         if d.day != day {
-            *d = CharDaily { day, ..Default::default() };
+            *d = CharDaily {
+                day,
+                ..Default::default()
+            };
         }
         d.kills[c] = d.kills[c].saturating_add(1);
     }
@@ -710,7 +747,11 @@ impl Progress {
     // ---- ekipman
     /// V8: kask + ceket + bot zırhı (hasar × 100 / (100 + zırh)).
     pub fn armor(&self) -> f32 {
-        ["helmet", "jacket", "pants", "boots"].iter().filter_map(|k| self.eq.def(k)).map(|d| d.armor).sum()
+        ["helmet", "jacket", "pants", "boots"]
+            .iter()
+            .filter_map(|k| self.eq.def(k))
+            .map(|d| d.armor)
+            .sum()
     }
 
     /// Ana çanta bölmesi: 20 slot, her 5 seviyede +2.
@@ -738,7 +779,12 @@ impl Progress {
     pub fn retire_items(&mut self) -> u32 {
         let map: Vec<(u16, usize)> = crate::data::RETIRE_INTO
             .iter()
-            .filter_map(|(a, b)| Some((crate::data::item_index(a)? as u16, crate::data::item_index(b)?)))
+            .filter_map(|(a, b)| {
+                Some((
+                    crate::data::item_index(a)? as u16,
+                    crate::data::item_index(b)?,
+                ))
+            })
             .collect();
         let mut n = 0u32;
         // kuşanılmış silah da dönüşür (El Baltası → Bıçak)
@@ -784,6 +830,42 @@ impl Progress {
         n
     }
 
+    /// Tezgâh oyundan kalktı: üste kurulu, çantada ve sandıkta duran her tezgâh yapıldığı malzemeye döner. Malzeme önce
+    /// çantaya, sığmazsa sandıklara girer; hiçbirine sığmayanın altını verilir. Dönen değer çevrilen tezgâh sayısıdır.
+    pub fn unbench(&mut self) -> u32 {
+        let Some(bench) = crate::data::item_index("workbench").map(|i| i as u16) else {
+            return 0;
+        };
+        let mut n = std::mem::take(&mut self.benches).len() as u32;
+        for slots in
+            std::iter::once(&mut self.inv.slots).chain(self.chests.iter_mut().map(|c| &mut c.slots))
+        {
+            for s in slots.iter_mut() {
+                if s.is_some_and(|c| c.item == bench) {
+                    n += s.take().map_or(0, |c| c.count as u32);
+                }
+            }
+        }
+        if n == 0 {
+            return 0;
+        }
+        let pockets = crate::inventory::POCKETS.min(self.inv.slots.len());
+        for &(id, each) in crate::data::BENCH_PARTS {
+            let Some(item) = crate::data::item_index(id) else {
+                continue;
+            };
+            let mut left =
+                crate::inventory::stack_into(&mut self.inv.slots[pockets..], item, each * n);
+            for ch in self.chests.iter_mut() {
+                left = crate::inventory::stack_into(&mut ch.slots, item, left);
+            }
+            self.gold = self
+                .gold
+                .saturating_add(left * crate::data::ITEMS[item].value);
+        }
+        n
+    }
+
     /// V15: oyundan tamamen kalkan eşyalar (ateşli silahlar, mermiler, pelerin, etkinlik kaskları) çantadan, sandıklardan
     /// ve kuşanılan slottan kaldırılır, karşılığı altın olarak verilir. Dönen değer verilen altındır.
     pub fn sell_off_retired(&mut self) -> u32 {
@@ -795,7 +877,9 @@ impl Progress {
                 if let Some(cur) = *s {
                     let it = &crate::data::ITEMS[cur.item as usize];
                     if gone(it.id) {
-                        gold = gold.saturating_add(crate::data::retired_refund(it.id).saturating_mul(cur.count as u32));
+                        gold = gold.saturating_add(
+                            crate::data::retired_refund(it.id).saturating_mul(cur.count as u32),
+                        );
                         *s = None;
                     }
                 }
@@ -881,7 +965,13 @@ impl Progress {
     /// Alet kademesi: 0 yok, 1 taş, 2 demir — yumruk animasyonunda hangi aletin görüneceğini belirler
     pub fn tool_tier(&self, prefix: &str) -> f32 {
         let b = self.tool_power(prefix);
-        if b >= 100.0 { 2.0 } else if b >= 50.0 { 1.0 } else { 0.0 }
+        if b >= 100.0 {
+            2.0
+        } else if b >= 50.0 {
+            1.0
+        } else {
+            0.0
+        }
     }
 
     pub fn gather_mult(&self) -> f32 {
@@ -891,7 +981,11 @@ impl Progress {
         0.06 * self.skill(10)
     }
     pub fn trade_bonus(&self) -> f32 {
-        if self.skills[11] > 0 { 0.15 } else { 0.0 }
+        if self.skills[11] > 0 {
+            0.15
+        } else {
+            0.0
+        }
     }
     pub fn damage_resist(&self) -> f32 {
         self.bonus().dmg_taken
@@ -929,7 +1023,11 @@ impl Progress {
         self.relayout_inv();
         if !old.is_empty() {
             // çıkan eşya canıyla çantaya döner (çıkar-giy canı yenilemez)
-            let back = crate::inventory::Slot { item: data::item_index(&old).unwrap_or(0) as u16, count: 1, dur: old_dur };
+            let back = crate::inventory::Slot {
+                item: data::item_index(&old).unwrap_or(0) as u16,
+                count: 1,
+                dur: old_dur,
+            };
             if self.inv.put(back) > 0 {
                 // yer kalmadıysa eski eşya son bölmeye eklenir (kaybolmaz)
                 let caps: Vec<usize> = self.inv.pages.iter().map(|&p| p as usize).collect();
@@ -951,11 +1049,17 @@ impl Progress {
             return Err("Bu cep dolu");
         }
         let id = self.eq.weapon.clone();
-        let i = data::item_index(&id).filter(|_| !id.is_empty()).ok_or("Elin zaten boş")?;
+        let i = data::item_index(&id)
+            .filter(|_| !id.is_empty())
+            .ok_or("Elin zaten boş")?;
         let dur = self.eq.dur("weapon");
         self.eq.weapon.clear();
         self.eq.set_dur("weapon", crate::inventory::DUR_FULL);
-        self.inv.slots[pocket] = Some(crate::inventory::Slot { item: i as u16, count: 1, dur });
+        self.inv.slots[pocket] = Some(crate::inventory::Slot {
+            item: i as u16,
+            count: 1,
+            dur,
+        });
         Ok(ITEMS[i].name)
     }
 
@@ -969,7 +1073,9 @@ impl Progress {
         }
         // çıkarınca sığacak mı (çanta çıkarılıyorsa yalnız ana bölme kalır)
         let room = if which == "bag" {
-            self.inv.page_range(0).map_or(0, |r| self.inv.slots[r].iter().filter(|s| s.is_none()).count())
+            self.inv.page_range(0).map_or(0, |r| {
+                self.inv.slots[r].iter().filter(|s| s.is_none()).count()
+            })
         } else {
             self.inv.free_slots()
         };
@@ -980,7 +1086,11 @@ impl Progress {
         *self.eq.get_mut(which).unwrap() = String::new();
         self.eq.set_dur(which, crate::inventory::DUR_FULL);
         self.relayout_inv();
-        self.inv.put(crate::inventory::Slot { item: data::item_index(&id).unwrap_or(0) as u16, count: 1, dur });
+        self.inv.put(crate::inventory::Slot {
+            item: data::item_index(&id).unwrap_or(0) as u16,
+            count: 1,
+            dur,
+        });
         Ok(())
     }
 
@@ -1004,13 +1114,33 @@ impl Progress {
         if self.quests.day != day || self.quests.daily.is_empty() {
             self.quests.day = day;
             let n = data::DAILY_POOL.len();
-            self.quests.daily = (0..5).map(|k| (data::DAILY_POOL[(day as usize * 7 + k * 3) % n].id.to_string(), 0, false)).collect();
+            self.quests.daily = (0..5)
+                .map(|k| {
+                    (
+                        data::DAILY_POOL[(day as usize * 7 + k * 3) % n]
+                            .id
+                            .to_string(),
+                        0,
+                        false,
+                    )
+                })
+                .collect();
         }
         let week = (day + 3) / 7;
         if self.quests.week != week || self.quests.weekly.is_empty() {
             self.quests.week = week;
             let n = data::WEEKLY_POOL.len();
-            self.quests.weekly = (0..4).map(|k| (data::WEEKLY_POOL[(week as usize * 3 + k * 2) % n].id.to_string(), 0, false)).collect();
+            self.quests.weekly = (0..4)
+                .map(|k| {
+                    (
+                        data::WEEKLY_POOL[(week as usize * 3 + k * 2) % n]
+                            .id
+                            .to_string(),
+                        0,
+                        false,
+                    )
+                })
+                .collect();
             self.quests.weekly.dedup_by(|a, b| a.0 == b.0);
         }
         self.fill_season_quests();
@@ -1019,12 +1149,26 @@ impl Progress {
     /// Sezonun görev listesi: eksik görev eklenir, kalkan görev silinir, ilerleme korunur.
     fn fill_season_quests(&mut self) {
         let ids = crate::seasons::quest_ids(self.pass.season);
-        if self.quests.season.len() == ids.len() && self.quests.season.iter().zip(&ids).all(|(q, id)| q.0 == *id) {
+        if self.quests.season.len() == ids.len()
+            && self
+                .quests
+                .season
+                .iter()
+                .zip(&ids)
+                .all(|(q, id)| q.0 == *id)
+        {
             return;
         }
         let old = std::mem::take(&mut self.quests.season);
-        self.quests.season =
-            ids.iter().map(|id| old.iter().find(|q| q.0 == *id).cloned().unwrap_or_else(|| (id.to_string(), 0, false))).collect();
+        self.quests.season = ids
+            .iter()
+            .map(|id| {
+                old.iter()
+                    .find(|q| q.0 == *id)
+                    .cloned()
+                    .unwrap_or_else(|| (id.to_string(), 0, false))
+            })
+            .collect();
     }
 
     /// Sunucudaki sezon değiştiyse bilet, ödüller ve sezon görevleri sıfırlanır.
@@ -1035,7 +1179,11 @@ impl Progress {
         let first = self.pass.season == 0;
         // ilk eşitlemede (sezon sistemi öncesi kayıt) kademe korunur; ödül tablosu değiştiği için alınanlar sıfırlanır
         let xp = if first { self.pass.xp } else { 0 };
-        self.pass = PassState { season, xp, ..Default::default() };
+        self.pass = PassState {
+            season,
+            xp,
+            ..Default::default()
+        };
         if !first {
             self.quests.season.clear();
         }
@@ -1049,14 +1197,26 @@ impl Progress {
         let mut bonus_xp = 0;
         let level = self.level;
         let find = |id: &str| -> Option<&'static data::QuestDef> {
-            data::DAILY_POOL.iter().chain(data::WEEKLY_POOL).find(|q| q.id == id).or_else(|| crate::seasons::season_quest(id))
+            data::DAILY_POOL
+                .iter()
+                .chain(data::WEEKLY_POOL)
+                .find(|q| q.id == id)
+                .or_else(|| crate::seasons::season_quest(id))
         };
-        let lists = [&mut self.quests.daily, &mut self.quests.weekly, &mut self.quests.season];
+        let lists = [
+            &mut self.quests.daily,
+            &mut self.quests.weekly,
+            &mut self.quests.season,
+        ];
         let mut gold = 0u32;
         let mut pass_xp = 0u32;
         for (which, list) in lists.into_iter().enumerate() {
             // panodan günde üç iş sayılır
-            let mut left = if which == 0 { data::DAILY_PICKS.saturating_sub(list.iter().filter(|q| q.2).count()) } else { usize::MAX };
+            let mut left = if which == 0 {
+                data::DAILY_PICKS.saturating_sub(list.iter().filter(|q| q.2).count())
+            } else {
+                usize::MAX
+            };
             for (id, prog, claimed) in list.iter_mut() {
                 if *claimed || left == 0 {
                     continue;
@@ -1092,7 +1252,9 @@ impl Progress {
     }
 
     pub fn pass_tier(&self) -> u32 {
-        (1..=data::PASS_TIERS).take_while(|&t| self.pass.xp >= crate::seasons::xp_for(self.pass.season, t)).count() as u32
+        (1..=data::PASS_TIERS)
+            .take_while(|&t| self.pass.xp >= crate::seasons::xp_for(self.pass.season, t))
+            .count() as u32
     }
 
     pub fn grant(&mut self, reward: &str) -> String {
@@ -1180,7 +1342,11 @@ pub mod inventory {
 
     impl Slot {
         pub fn new(item: u16, count: u16) -> Slot {
-            Slot { item, count, dur: DUR_FULL }
+            Slot {
+                item,
+                count,
+                dur: DUR_FULL,
+            }
         }
     }
 
@@ -1190,7 +1356,13 @@ pub mod inventory {
         d.stack <= 1
             && matches!(
                 d.kind,
-                ItemKind::Weapon | ItemKind::Helmet | ItemKind::Jacket | ItemKind::Boots | ItemKind::Pants | ItemKind::Ring | ItemKind::Necklace
+                ItemKind::Weapon
+                    | ItemKind::Helmet
+                    | ItemKind::Jacket
+                    | ItemKind::Boots
+                    | ItemKind::Pants
+                    | ItemKind::Ring
+                    | ItemKind::Necklace
             )
     }
 
@@ -1253,7 +1425,14 @@ pub mod inventory {
     pub fn take_from(slots: &mut [Option<Slot>], idx: usize, n: Option<u32>) -> Option<Slot> {
         let cur = (*slots.get(idx)?)?;
         let n = n.unwrap_or(cur.count as u32).clamp(1, cur.count as u32) as u16;
-        slots[idx] = if n < cur.count { Some(Slot { count: cur.count - n, ..cur }) } else { None };
+        slots[idx] = if n < cur.count {
+            Some(Slot {
+                count: cur.count - n,
+                ..cur
+            })
+        } else {
+            None
+        };
         Some(Slot { count: n, ..cur })
     }
 
@@ -1266,7 +1445,13 @@ pub mod inventory {
                 None => totals.push((s.item as usize, s.count as u32)),
             }
         }
-        totals.sort_by_key(|(i, _)| (kind_order(ITEMS[*i].kind), std::cmp::Reverse(ITEMS[*i].rarity), *i));
+        totals.sort_by_key(|(i, _)| {
+            (
+                kind_order(ITEMS[*i].kind),
+                std::cmp::Reverse(ITEMS[*i].rarity),
+                *i,
+            )
+        });
         for s in slots.iter_mut() {
             *s = None;
         }
@@ -1302,7 +1487,11 @@ pub mod inventory {
         /// Bölmenin slot aralığı (cepler hariç).
         pub fn page_range(&self, page: usize) -> Option<std::ops::Range<usize>> {
             let len = *self.pages.get(page)? as usize;
-            let start = POCKETS + self.pages[..page].iter().map(|&p| p as usize).sum::<usize>();
+            let start = POCKETS
+                + self.pages[..page]
+                    .iter()
+                    .map(|&p| p as usize)
+                    .sum::<usize>();
             Some(start..start + len)
         }
 
@@ -1337,7 +1526,13 @@ pub mod inventory {
             for s in spill {
                 let mut left = s.count as u32;
                 for v in pages.iter_mut() {
-                    left = put_slot(v, Slot { count: left as u16, ..s });
+                    left = put_slot(
+                        v,
+                        Slot {
+                            count: left as u16,
+                            ..s
+                        },
+                    );
                     if left == 0 {
                         break;
                     }
@@ -1346,7 +1541,10 @@ pub mod inventory {
                     if pages.is_empty() {
                         pages.push(Vec::new());
                     }
-                    pages.last_mut().unwrap().push(Some(Slot { count: left as u16, ..s }));
+                    pages.last_mut().unwrap().push(Some(Slot {
+                        count: left as u16,
+                        ..s
+                    }));
                 }
             }
             let pockets: Vec<Option<Slot>> = self.slots[..POCKETS.min(self.slots.len())].to_vec();
@@ -1360,7 +1558,8 @@ pub mod inventory {
 
         /// Bölmede eşya var mı
         pub fn page_used(&self, page: usize) -> usize {
-            self.page_range(page).map_or(0, |r| self.slots[r].iter().filter(|s| s.is_some()).count())
+            self.page_range(page)
+                .map_or(0, |r| self.slots[r].iter().filter(|s| s.is_some()).count())
         }
 
         /// Yığının bir kısmını aynı bölmedeki (yoksa herhangi bir) boş slota ayırır; yeni slotu döndürür.
@@ -1376,8 +1575,14 @@ pub mod inventory {
                 .find(|&i| self.slots[i].is_none())
                 .or_else(|| (POCKETS..self.slots.len()).find(|&i| self.slots[i].is_none()))
                 .ok_or("Çantada boş yer yok")?;
-            self.slots[from] = Some(Slot { count: s.count - n as u16, ..s });
-            self.slots[to] = Some(Slot { count: n as u16, ..s });
+            self.slots[from] = Some(Slot {
+                count: s.count - n as u16,
+                ..s
+            });
+            self.slots[to] = Some(Slot {
+                count: n as u16,
+                ..s
+            });
             Ok(to)
         }
 
@@ -1392,7 +1597,14 @@ pub mod inventory {
             if left == s.count as u32 {
                 return Err("Bölme dolu");
             }
-            self.slots[from] = if left > 0 { Some(Slot { count: left as u16, ..s }) } else { None };
+            self.slots[from] = if left > 0 {
+                Some(Slot {
+                    count: left as u16,
+                    ..s
+                })
+            } else {
+                None
+            };
             Ok(())
         }
 
@@ -1415,7 +1627,8 @@ pub mod inventory {
         /// Cebe konabilir mi: tüketilebilir, benzin; V20: silah ve alet de (boş cebe dokununca eldeki cebe girer, cebe
         /// dokununca yeniden ele alınır)
         pub fn pocket_ok(item: usize) -> bool {
-            matches!(ITEMS[item].kind, ItemKind::Consumable | ItemKind::Weapon) || ITEMS[item].id == "fuel"
+            matches!(ITEMS[item].kind, ItemKind::Consumable | ItemKind::Weapon)
+                || ITEMS[item].id == "fuel"
         }
 
         /// Sürükle-bırak: aynı eşyaysa yığını birleştirir, değilse yer değiştirir.
@@ -1436,8 +1649,18 @@ pub mod inventory {
                 if b.item == a.item {
                     let stack = ITEMS[a.item as usize].stack.max(1);
                     let put = (stack.saturating_sub(b.count)).min(a.count);
-                    self.slots[to] = Some(Slot { count: b.count + put, ..b });
-                    self.slots[from] = if a.count > put { Some(Slot { count: a.count - put, ..a }) } else { None };
+                    self.slots[to] = Some(Slot {
+                        count: b.count + put,
+                        ..b
+                    });
+                    self.slots[from] = if a.count > put {
+                        Some(Slot {
+                            count: a.count - put,
+                            ..a
+                        })
+                    } else {
+                        None
+                    };
                     return Ok(());
                 }
                 if Self::is_pocket(from) && !Self::pocket_ok(b.item as usize) {
@@ -1470,7 +1693,11 @@ pub mod inventory {
         }
 
         pub fn free_slots(&self) -> usize {
-            self.slots.iter().skip(POCKETS).filter(|s| s.is_none()).count()
+            self.slots
+                .iter()
+                .skip(POCKETS)
+                .filter(|s| s.is_none())
+                .count()
         }
 
         /// Ekler, sığmayan miktarı döndürür.
@@ -1523,7 +1750,9 @@ pub mod inventory {
                 match s {
                     None if k >= POCKETS => room += stack,
                     None => {}
-                    Some(s) if s.item as usize == item => room += stack.saturating_sub(s.count as u32),
+                    Some(s) if s.item as usize == item => {
+                        room += stack.saturating_sub(s.count as u32)
+                    }
                     _ => {}
                 }
             }
@@ -1572,7 +1801,14 @@ pub mod inventory {
         match k {
             ItemKind::Weapon => 0,
             ItemKind::Ammo | ItemKind::Tool => 1,
-            ItemKind::Helmet | ItemKind::Jacket | ItemKind::Pants | ItemKind::Boots | ItemKind::Bag | ItemKind::Cloak | ItemKind::Ring | ItemKind::Necklace => 2,
+            ItemKind::Helmet
+            | ItemKind::Jacket
+            | ItemKind::Pants
+            | ItemKind::Boots
+            | ItemKind::Bag
+            | ItemKind::Cloak
+            | ItemKind::Ring
+            | ItemKind::Necklace => 2,
             ItemKind::Consumable => 3,
             ItemKind::Chest | ItemKind::Bench => 4,
             ItemKind::Material => 5,
@@ -1667,27 +1903,67 @@ pub mod rpg {
     const DEFS: [BranchDef; 4] = [
         BranchDef {
             dir: (0.0, -1.0),
-            small: &[(Stat::MeleeFlat, 5.0), (Stat::FistPct, 0.03), (Stat::Crit, 0.01), (Stat::MeleeFlat, 5.0), (Stat::DmgPct, 0.02)],
+            small: &[
+                (Stat::MeleeFlat, 5.0),
+                (Stat::FistPct, 0.03),
+                (Stat::Crit, 0.01),
+                (Stat::MeleeFlat, 5.0),
+                (Stat::DmgPct, 0.02),
+            ],
             notable: ("Ağır El", Stat::FistPct, 0.08),
-            keys: [("Kan Emici", Stat::Lifesteal, 0.03), ("Sarsıcı Darbe", Stat::Stun, 0.15), ("Yıkım", Stat::DmgPct, 0.15)],
+            keys: [
+                ("Kan Emici", Stat::Lifesteal, 0.03),
+                ("Sarsıcı Darbe", Stat::Stun, 0.15),
+                ("Yıkım", Stat::DmgPct, 0.15),
+            ],
         },
         BranchDef {
             dir: (1.0, 0.0),
-            small: &[(Stat::BladePct, 0.05), (Stat::Reach, 0.04), (Stat::Crit, 0.01), (Stat::BladePct, 0.05), (Stat::AtkSpeed, 0.03)],
+            small: &[
+                (Stat::BladePct, 0.05),
+                (Stat::Reach, 0.04),
+                (Stat::Crit, 0.01),
+                (Stat::BladePct, 0.05),
+                (Stat::AtkSpeed, 0.03),
+            ],
             notable: ("Usta Kılıç", Stat::BladePct, 0.10),
-            keys: [("Kanlı Kenar", Stat::CritDmg, 0.30), ("Rüzgâr Kesik", Stat::AtkSpeed, 0.15), ("Ölüm Ustası", Stat::BladePct, 0.20)],
+            keys: [
+                ("Kanlı Kenar", Stat::CritDmg, 0.30),
+                ("Rüzgâr Kesik", Stat::AtkSpeed, 0.15),
+                ("Ölüm Ustası", Stat::BladePct, 0.20),
+            ],
         },
         BranchDef {
             dir: (0.0, 1.0),
-            small: &[(Stat::HpFlat, 10.0), (Stat::DmgTaken, 0.01), (Stat::Reflect, 0.01), (Stat::BlastRes, 0.10), (Stat::Regen, 0.10)],
+            small: &[
+                (Stat::HpFlat, 10.0),
+                (Stat::DmgTaken, 0.01),
+                (Stat::Reflect, 0.01),
+                (Stat::BlastRes, 0.10),
+                (Stat::Regen, 0.10),
+            ],
             notable: ("Kalın Deri", Stat::HpFlat, 30.0),
-            keys: [("Kaya", Stat::DmgTaken, 0.08), ("Son Nefes", Stat::LastBreath, 1.0), ("Titan Derisi", Stat::HpFlat, 150.0)],
+            keys: [
+                ("Kaya", Stat::DmgTaken, 0.08),
+                ("Son Nefes", Stat::LastBreath, 1.0),
+                ("Titan Derisi", Stat::HpFlat, 150.0),
+            ],
         },
         BranchDef {
             dir: (-1.0, 0.0),
-            small: &[(Stat::Dodge, 0.01), (Stat::Speed, 0.02), (Stat::RollCd, 0.05), (Stat::Regen, 0.10), (Stat::Dodge, 0.01)],
+            small: &[
+                (Stat::Dodge, 0.01),
+                (Stat::Speed, 0.02),
+                (Stat::RollCd, 0.05),
+                (Stat::Regen, 0.10),
+                (Stat::Dodge, 0.01),
+            ],
             notable: ("Rüzgâr", Stat::Speed, 0.06),
-            keys: [("Gölge Adım", Stat::IFrame, 0.5), ("Fırtına", Stat::Speed, 0.10), ("Hayalet", Stat::Dodge, 0.08)],
+            keys: [
+                ("Gölge Adım", Stat::IFrame, 0.5),
+                ("Fırtına", Stat::Speed, 0.10),
+                ("Hayalet", Stat::Dodge, 0.08),
+            ],
         },
     ];
 
@@ -1697,8 +1973,16 @@ pub mod rpg {
         T.get_or_init(|| {
             let mut v: Vec<Node> = Vec::new();
             v.push(Node {
-                id: 0, branch: 255, x: 0.0, y: 0.0, stat: Stat::HpFlat, val: 0.0, kind: 1,
-                name: "Hayatta Kalan".into(), desc: "Başlangıç noktası. Buraya komşu düğümlerden başla.".into(), links: vec![],
+                id: 0,
+                branch: 255,
+                x: 0.0,
+                y: 0.0,
+                stat: Stat::HpFlat,
+                val: 0.0,
+                kind: 1,
+                name: "Hayatta Kalan".into(),
+                desc: "Başlangıç noktası. Buraya komşu düğümlerden başla.".into(),
+                links: vec![],
             });
             fn link(v: &mut [Node], a: u16, b: u16) {
                 v[a as usize].links.push(b);
@@ -1723,7 +2007,16 @@ pub mod rpg {
                     let desc = stat_text(stat, val);
                     let name = if name.is_empty() { desc.clone() } else { name };
                     v.push(Node {
-                        id, branch: bi as u8, x: dx * depth as f32, y: dy * depth as f32, stat, val, kind, name, desc, links: vec![],
+                        id,
+                        branch: bi as u8,
+                        x: dx * depth as f32,
+                        y: dy * depth as f32,
+                        stat,
+                        val,
+                        kind,
+                        name,
+                        desc,
+                        links: vec![],
                     });
                     link(&mut v, prev, id);
                     prev = id;
@@ -1743,10 +2036,20 @@ pub mod rpg {
                             let desc = stat_text(stat, val);
                             let name = if name.is_empty() { desc.clone() } else { name };
                             v.push(Node {
-                                id: sid, branch: bi as u8,
-                                x: dx * depth as f32 + px * side * k as f32 * 0.9 + dx * k as f32 * 0.35,
-                                y: dy * depth as f32 + py * side * k as f32 * 0.9 + dy * k as f32 * 0.35,
-                                stat, val, kind, name, desc, links: vec![],
+                                id: sid,
+                                branch: bi as u8,
+                                x: dx * depth as f32
+                                    + px * side * k as f32 * 0.9
+                                    + dx * k as f32 * 0.35,
+                                y: dy * depth as f32
+                                    + py * side * k as f32 * 0.9
+                                    + dy * k as f32 * 0.35,
+                                stat,
+                                val,
+                                kind,
+                                name,
+                                desc,
+                                links: vec![],
                             });
                             link(&mut v, sp, sid);
                             sp = sid;
@@ -1809,53 +2112,126 @@ pub mod rpg {
         }
         match p.character {
             1 => {
-                if at(2) { b.blade_pct += 0.10; }
-                if at(3) { b.crit += 0.03; }
-                if at(4) { b.speed += 0.08; }
-                if at(5) { b.roll_cd += 0.20; }
-                if at(6) { b.hp_flat += 40.0; }
-                if at(7) { b.crit_dmg += 0.25; }
-                if at(8) { b.atk_speed += 0.10; }
-                if at(9) { b.dodge += 0.05; }
-                if at(10) { b.crit_dmg += 0.50; }
+                if at(2) {
+                    b.blade_pct += 0.10;
+                }
+                if at(3) {
+                    b.crit += 0.03;
+                }
+                if at(4) {
+                    b.speed += 0.08;
+                }
+                if at(5) {
+                    b.roll_cd += 0.20;
+                }
+                if at(6) {
+                    b.hp_flat += 40.0;
+                }
+                if at(7) {
+                    b.crit_dmg += 0.25;
+                }
+                if at(8) {
+                    b.atk_speed += 0.10;
+                }
+                if at(9) {
+                    b.dodge += 0.05;
+                }
+                if at(10) {
+                    b.crit_dmg += 0.50;
+                }
             }
             2 => {
-                if at(2) { b.hp_flat += 60.0; }
-                if at(3) { b.dmg_taken += 0.05; }
-                if at(4) { b.reflect += 0.05; }
-                if at(5) { b.blast_res += 0.20; }
-                if at(6) { b.hp_flat += 100.0; }
-                if at(7) { b.regen += 1.0; }
-                if at(8) { b.dmg_taken += 0.05; }
-                if at(9) { b.stun += 0.10; }
-                if at(10) { b.hp_flat += 250.0; }
+                if at(2) {
+                    b.hp_flat += 60.0;
+                }
+                if at(3) {
+                    b.dmg_taken += 0.05;
+                }
+                if at(4) {
+                    b.reflect += 0.05;
+                }
+                if at(5) {
+                    b.blast_res += 0.20;
+                }
+                if at(6) {
+                    b.hp_flat += 100.0;
+                }
+                if at(7) {
+                    b.regen += 1.0;
+                }
+                if at(8) {
+                    b.dmg_taken += 0.05;
+                }
+                if at(9) {
+                    b.stun += 0.10;
+                }
+                if at(10) {
+                    b.hp_flat += 250.0;
+                }
             }
             3 => {
-                if at(2) { b.blade_pct += 0.12; }
-                if at(3) { b.lifesteal += 0.02; }
-                if at(4) { b.atk_speed += 0.08; }
-                if at(5) { b.crit += 0.04; }
-                if at(6) { b.hp_flat += 50.0; }
-                if at(7) { b.blade_pct += 0.15; }
-                if at(8) { b.lifesteal += 0.03; }
-                if at(9) { b.speed += 0.08; }
-                if at(10) { b.crit_dmg += 0.40; b.lifesteal += 0.03; }
+                if at(2) {
+                    b.blade_pct += 0.12;
+                }
+                if at(3) {
+                    b.lifesteal += 0.02;
+                }
+                if at(4) {
+                    b.atk_speed += 0.08;
+                }
+                if at(5) {
+                    b.crit += 0.04;
+                }
+                if at(6) {
+                    b.hp_flat += 50.0;
+                }
+                if at(7) {
+                    b.blade_pct += 0.15;
+                }
+                if at(8) {
+                    b.lifesteal += 0.03;
+                }
+                if at(9) {
+                    b.speed += 0.08;
+                }
+                if at(10) {
+                    b.crit_dmg += 0.40;
+                    b.lifesteal += 0.03;
+                }
             }
             _ => {
-                if at(2) { b.fist_pct += 0.10; }
-                if at(3) { b.dodge += 0.05; }
-                if at(4) { b.speed += 0.10; }
-                if at(5) { b.iframe += 1.0; }
-                if at(6) { b.hp_flat += 50.0; }
-                if at(7) { b.fist_pct += 0.15; }
-                if at(8) { b.roll_cd += 0.25; }
-                if at(9) { b.kill_heal = 0.05; }
+                if at(2) {
+                    b.fist_pct += 0.10;
+                }
+                if at(3) {
+                    b.dodge += 0.05;
+                }
+                if at(4) {
+                    b.speed += 0.10;
+                }
+                if at(5) {
+                    b.iframe += 1.0;
+                }
+                if at(6) {
+                    b.hp_flat += 50.0;
+                }
+                if at(7) {
+                    b.fist_pct += 0.15;
+                }
+                if at(8) {
+                    b.roll_cd += 0.25;
+                }
+                if at(9) {
+                    b.kill_heal = 0.05;
+                }
                 b.aura = at(10);
             }
         }
         let t = tree();
         for &id in &p.tree {
-            let Some(n) = t.get(id as usize) else { continue };
+            let Some(n) = t.get(id as usize) else {
+                continue;
+            };
             let v = n.val;
             match n.stat {
                 Stat::MeleeFlat => b.melee_flat += v,
@@ -1918,19 +2294,30 @@ pub mod rpg {
     impl Progress {
         /// Düğüm bedeli (elmas): türe göre taban (küçük 10, belirgin 25, anahtar 100), her açık düğümle %8 artar; 5'e yuvarlı.
         pub fn tree_cost(&self, id: u16) -> u32 {
-            let base = match tree().get(id as usize).map(|n| n.kind).unwrap_or(0) { 0 => 10.0, 1 => 25.0, _ => 100.0 };
+            let base = match tree().get(id as usize).map(|n| n.kind).unwrap_or(0) {
+                0 => 10.0,
+                1 => 25.0,
+                _ => 100.0,
+            };
             let k = 1.0 + 0.08 * self.tree.len() as f32;
             (((base * k) / 5.0).round() as u32 * 5).max(5)
         }
 
         /// Anahtar düğümler seviye 10'dan önce açılmaz.
         pub fn tree_req_level(&self, id: u16) -> u32 {
-            if tree().get(id as usize).map(|n| n.kind).unwrap_or(0) == 2 { 10 } else { 1 }
+            if tree().get(id as usize).map(|n| n.kind).unwrap_or(0) == 2 {
+                10
+            } else {
+                1
+            }
         }
 
         /// HUD rozeti: şu an parası yetip açılabilecek düğüm sayısı.
         pub fn tree_points(&self) -> u32 {
-            tree().iter().filter(|n| self.tree_can(n.id).is_ok()).count() as u32
+            tree()
+                .iter()
+                .filter(|n| self.tree_can(n.id).is_ok())
+                .count() as u32
         }
 
         pub fn tree_can(&self, id: u16) -> Result<(), String> {
@@ -1981,7 +2368,10 @@ pub mod rpg {
             self.tree.clear();
             self.tree_credit += self.tree_spent;
             self.tree_spent = 0;
-            Ok(format!("Skill ağacı sıfırlandı · {} elmas kredi olarak kaldı", self.tree_credit))
+            Ok(format!(
+                "Skill ağacı sıfırlandı · {} elmas kredi olarak kaldı",
+                self.tree_credit
+            ))
         }
     }
 
@@ -2001,7 +2391,9 @@ pub mod rpg {
     }
     /// Köpek geliştirme bedeli: yuvarlak tutarlar (250, 500, 1.000 …).
     pub fn dog_upgrade_cost(lv: u8) -> u32 {
-        const COST: [u32; 10] = [250, 500, 1_000, 1_500, 2_500, 4_000, 6_000, 8_000, 12_000, 15_000];
+        const COST: [u32; 10] = [
+            250, 500, 1_000, 1_500, 2_500, 4_000, 6_000, 8_000, 12_000, 15_000,
+        ];
         COST[(lv as usize).min(COST.len() - 1)]
     }
 }
@@ -2011,11 +2403,11 @@ pub(crate) mod training {
     //! Komutan Diana görevi verince oyuncu Cephe Karargâhı'nın yanındaki eğitim üssüne ışınlanır; içerideki 6 zayıf asker
     //! indirilir, bayrak halkasında 10 sn durulunca üs alınır. Ardından hava saldırısı: bomba düşer, üs yerle bir olur,
     //! oyuncu şehirde uyanır ve görev tamamlanır.
-    #[allow(unused_imports)]
-    use crate::Hyp;
     use crate::bases::{base_defs, BASE_HALF, TRAIN_BASE};
     use crate::game::{Event, Game};
     use crate::world::{self, TILE};
+    #[allow(unused_imports)]
+    use crate::Hyp;
 
     /// bomba düşüş süresi (sn; Kotlin düşen bombayı bu süre boyunca çizer) ve patlamadan sonra şehre dönüş
     pub const BOMB_FALL: f32 = 2.4;
@@ -2049,7 +2441,11 @@ pub(crate) mod training {
             let (bx, by) = base_defs()[TRAIN_BASE].pos();
             self.train = 2;
             self.train_t = 0.0;
-            self.events.push(Event::Bomb { x: bx, y: by, dur: BOMB_FALL });
+            self.events.push(Event::Bomb {
+                x: bx,
+                y: by,
+                dur: BOMB_FALL,
+            });
             self.warn("Üs senin! Dikkat… Hava saldırısı!");
         }
 
@@ -2084,7 +2480,11 @@ pub(crate) mod training {
             // hava saldırısı: bomba düşer, patlar, oyuncu bayılır ve şehirde uyanır
             if self.train == 2 && self.train_t >= BOMB_FALL {
                 self.train = 3;
-                self.events.push(Event::Explode { x: bx, y: by, r: 9.0 * TILE });
+                self.events.push(Event::Explode {
+                    x: bx,
+                    y: by,
+                    r: 9.0 * TILE,
+                });
                 self.player.hp = (self.player.hp * 0.25).max(1.0);
             }
             if self.train == 3 && self.train_t >= BOMB_FALL + WAKE_AFTER {
@@ -2093,10 +2493,63 @@ pub(crate) mod training {
                 let (x, y) = self.teleport(cx, cy);
                 self.events.push(Event::Teleport { x, y });
                 self.player.hp = self.progress.max_hp();
-                self.warn("Bomba üssü yerle bir etti. Şehirde uyandın; Komutan Diana'ya rapor ver.");
+                self.warn(
+                    "Bomba üssü yerle bir etti. Şehirde uyandın; Komutan Diana'ya rapor ver.",
+                );
                 self.story_event(crate::story::Ev::Train);
                 self.queue_scene("bomba");
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod bench_tests {
+    use crate::data::{item_index, BENCH_PARTS};
+    use crate::{Game, Progress};
+
+    /// Eski kayıttaki tezgâhlar (çantada bir, üste kurulu iki) malzemesine döner; ikinci girişte bir daha verilmez
+    #[test]
+    fn old_benches_turn_into_their_materials_once() {
+        let mut p = Progress::default();
+        let bench = item_index("workbench").unwrap();
+        p.inv.add(bench, 1);
+        p.benches = vec![(100.0, 100.0), (400.0, 100.0)];
+        let had: Vec<u32> = BENCH_PARTS
+            .iter()
+            .map(|(id, _)| p.inv.count_id(id))
+            .collect();
+        for round in 0..2 {
+            let g = Game::new(7, p, 1);
+            assert_eq!(g.progress.inv.count_id("workbench"), 0);
+            assert!(g.progress.benches.is_empty());
+            for ((id, n), had) in BENCH_PARTS.iter().zip(&had) {
+                assert_eq!(
+                    g.progress.inv.count_id(id),
+                    had + 3 * n,
+                    "{id}, {round}. giriş"
+                );
+            }
+            p = g.progress;
+        }
+    }
+
+    /// Tezgâh adımında duran oyuncu bir sonraki adımdan, ötekiler kendi adımından sürer
+    #[test]
+    fn guide_keeps_its_place_without_the_bench_step() {
+        let at = |old: usize| {
+            let mut p = Progress::default();
+            (p.story.guide, p.story.guide_v, p.story.guide_on) = (old, 3, true);
+            p.story.migrate();
+            (
+                crate::story::GUIDE.get(p.story.guide).map(|q| q.id),
+                p.story.guide_on,
+            )
+        };
+        let pos = |id: &str| crate::story::GUIDE.iter().position(|q| q.id == id).unwrap();
+        assert_eq!(at(pos("g4h")), (Some("g4h"), true));
+        assert_eq!(at(pos("g4h") + 1), (Some("g5"), false));
+        assert_eq!(at(pos("g6") + 1), (Some("g6"), true));
+        assert_eq!(at(crate::story::GUIDE.len() + 1), (None, true));
     }
 }

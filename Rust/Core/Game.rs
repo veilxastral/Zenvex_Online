@@ -1,11 +1,11 @@
 //! V2 oyun durumu ve ana döngü.
-#[allow(unused_imports)]
-use crate::Hyp;
 use crate::data::{self, WeaponClass, ZKind, PX_PER_M, WEAPONS};
 use crate::ground::Textures;
 use crate::progress::{Progress, CITY_LEVEL};
 use crate::rng::Rng;
 use crate::world::{self, World};
+#[allow(unused_imports)]
+use crate::Hyp;
 use serde::Serialize;
 use std::f32::consts::{FRAC_PI_4, TAU};
 
@@ -137,20 +137,49 @@ pub enum Event {
     /// ağır vuruş doldu, indi; vuruş tam zamanında taklayla boşa çıktı
     /// destekçi (x, y) arkadaşına (tx, ty) yardım etti; k = data::Aid
     #[serde(rename = "aid")]
-    Aid { x: f32, y: f32, tx: f32, ty: f32, k: u8 },
+    Aid {
+        x: f32,
+        y: f32,
+        tx: f32,
+        ty: f32,
+        k: u8,
+    },
     /// sahne: konuşma satırı, ses, efekt, sarsıntı, bitiş
     #[serde(rename = "say")]
-    Say { who: &'static str, text: &'static str, time: f32 },
+    Say {
+        who: &'static str,
+        text: &'static str,
+        time: f32,
+    },
     /// perdenin ortasında büyük yazı
     #[serde(rename = "title")]
     Title { text: &'static str, time: f32 },
+    /// katmanlı büyük resim: dünyanın önünü kaplar (Assets/Opening)
+    #[serde(rename = "picture")]
+    Picture { name: &'static str, time: f32 },
+    /// haber yayınının bandı: başlık ve altındaki satır
+    #[serde(rename = "news")]
+    News {
+        text: &'static str,
+        low: &'static str,
+        time: f32,
+    },
     /// açılışın sonunda ad sorulur
     #[serde(rename = "name")]
     Name,
     #[serde(rename = "sound")]
-    Sound { name: &'static str, volume: f32, pitch: f32 },
+    Sound {
+        name: &'static str,
+        volume: f32,
+        pitch: f32,
+    },
     #[serde(rename = "effect")]
-    Effect { name: &'static str, x: f32, y: f32, size: f32 },
+    Effect {
+        name: &'static str,
+        x: f32,
+        y: f32,
+        size: f32,
+    },
     #[serde(rename = "quake")]
     Quake { v: f32 },
     #[serde(rename = "sceneend")]
@@ -195,7 +224,14 @@ pub enum Event {
     PvpHit { k: u32, v: f32, crit: bool },
     #[serde(rename = "treefall")]
     /// i = nesne sırası, s = devrilenin çizimi, d = devrildiği yan (-1 sol, 1 sağ), how = Fell
-    TreeFall { x: f32, y: f32, i: u32, s: u16, d: f32, how: Fell },
+    TreeFall {
+        x: f32,
+        y: f32,
+        i: u32,
+        s: u16,
+        d: f32,
+        how: Fell,
+    },
     /// devrilen gövde yere çarptı (y: gövdenin ortası)
     #[serde(rename = "treeland")]
     TreeLand { x: f32, y: f32 },
@@ -226,7 +262,13 @@ pub enum Event {
     Slam { x: f32, y: f32, r: f32 },
     /// V13 Magma Titan saldırı efekti: a = 0 pençe, 1 yere vurma, 2 ateş püskürtme (tx, ty: hedef)
     #[serde(rename = "magma")]
-    Magma { x: f32, y: f32, a: u8, tx: f32, ty: f32 },
+    Magma {
+        x: f32,
+        y: f32,
+        a: u8,
+        tx: f32,
+        ty: f32,
+    },
     #[serde(rename = "boss")]
     Boss { name: String },
     #[serde(rename = "quest")]
@@ -242,7 +284,13 @@ pub enum Event {
     CityLocked,
     /// kule askeri mızrak fırlattı (t: uçuş süresi)
     #[serde(rename = "spear")]
-    Spear { x1: f32, y1: f32, x2: f32, y2: f32, dur: f32 },
+    Spear {
+        x1: f32,
+        y1: f32,
+        x2: f32,
+        y2: f32,
+        dur: f32,
+    },
     /// güvenli bölgeye yaklaşan yaratığa tanrıların yıldırımı
     #[serde(rename = "bolt")]
     Lightning { x: f32, y: f32 },
@@ -282,13 +330,32 @@ pub enum Event {
     RemoteDamage { i: usize, v: i32, poison: bool },
     /// istemci: zombiye vuruş → ev sahibine gönderilir
     #[serde(rename = "zhit")]
-    ZHit { id: u32, dmg: f32, kx: f32, ky: f32, stun: bool },
+    ZHit {
+        id: u32,
+        dmg: f32,
+        kx: f32,
+        ky: f32,
+        stun: bool,
+    },
     /// ev sahibi: uzak oyuncunun öldürdüğü zombi → ödül o oyuncuya
     #[serde(rename = "nkill")]
-    NetKill { k: i32, kind: u8, level: u32, x: f32, y: f32 },
+    NetKill {
+        k: i32,
+        kind: u8,
+        level: u32,
+        x: f32,
+        y: f32,
+    },
     /// V8 devlet üssü: asker atışı (k: 0 M4, 1 keskin nişancı)
     #[serde(rename = "botshot")]
-    BotShot { x1: f32, y1: f32, x2: f32, y2: f32, hit: bool, k: u8 },
+    BotShot {
+        x1: f32,
+        y1: f32,
+        x2: f32,
+        y2: f32,
+        hit: bool,
+        k: u8,
+    },
     #[serde(rename = "botdown")]
     BotDown { x: f32, y: f32 },
     /// yeni inen asker 5 sn ölümsüz
@@ -529,7 +596,7 @@ pub struct Vehicle {
     pub owned: bool,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Npc {
     pub kind: u8, // 0 kule askeri, 1 tüccar, 2 görevci, 3 doktor, 4 tamirci, 5 köpek eğitmeni, 6 rehber
     pub x: f32,
@@ -540,6 +607,10 @@ pub struct Npc {
     /// kule askeri: havadaki mızrağın çarpmasına kalan süre ve hedef zombi kimliği
     pub hit_t: f32,
     pub hit_id: u32,
+    /// kamp halkı: durduğu yer, gideceği yer ve bir sonraki yürüyüşe kalan süre
+    pub base: (f32, f32),
+    pub goal: Option<(f32, f32)>,
+    pub rest: f32,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -604,6 +675,10 @@ pub struct Game {
     /// gerçek saat (1970'ten beri saniye) ve oyuncunun bölgesindeki gökyüzü
     pub utc: f64,
     pub sky: crate::nature::Sky,
+    /// göl ve nehir yüzeyinin fiziği
+    pub water: crate::water::Water,
+    /// şelalenin suya düştüğü yer
+    falls: Option<(f32, f32)>,
     pub fishing: crate::fishing::Fishing,
     pub scene: Option<crate::scene::Playing>,
     /// sırada bekleyen sahne ve kalan süre: pencere açıkken arayüz bekletir
@@ -652,8 +727,6 @@ pub struct Game {
     wedge: (f32, f32, f32),
     /// büyücü ışınlanma bekleme süresi
     pub wiz_cd: f32,
-    /// V12.1: dışarıda kurulan geçici tezgâh (x, y, kalan sn)
-    pub temp_benches: Vec<(f32, f32, f32)>,
     /// V12.2: bölgelerin gezgin tüccar kamyonetleri
     pub caravans: Vec<crate::caravan::Caravan>,
     /// V11 eğitim üssü öğreticisi: 0 kapalı, 1 çatışma, 2 bomba düşüyor, 3 patladı (bkz. training.rs)
@@ -673,8 +746,14 @@ impl Game {
         progress.retire_items();
         // V18: VIP kalktı; kanatlar yalnız yöneticinin taktığıdır
         progress.wings = progress.wings_grant.clone();
+        let benches = progress.unbench();
         let refund = progress.sell_off_retired();
         let _ = progress.quest_event(data::QuestKind::Level, 0);
+        let falls = world
+            .statics
+            .iter()
+            .find(|s| s.sprite == world::sprite("waterfall"))
+            .map(|s| (s.x, s.y + 26.0));
         let (x, y) = world::camp_spawn();
         let player = Player {
             x,
@@ -697,6 +776,7 @@ impl Game {
                 anim_t: 0.0,
                 hit_t: 0.0,
                 hit_id: 0,
+                ..Default::default()
             })
             .collect();
         // NPC'ler: ormandaki kampta tüccar ve görevci; doktor sahra hastanesinde, tamirci benzinlikte,
@@ -709,18 +789,31 @@ impl Game {
             if forest {
                 // büyücü kampta, ateşin doğusunda: kişisel üsse ve keşfedilen karakollara ışınlar
                 spots.push((7, mx + m(9.0), my + m(2.4)));
-                for (kind, id, ox, oy) in [(3u8, "clinic", 0.0, 0.6), (4, "gas", 4.0, 1.1), (5, "kennel", 0.0, 0.8)] {
+                for (kind, id, ox, oy) in [
+                    (3u8, "clinic", 0.0, 0.6),
+                    (4, "gas", 4.0, 1.1),
+                    (5, "kennel", 0.0, 0.8),
+                ] {
                     let (lx, ly) = world::landmark(id).pos();
                     spots.push((kind, lx + m(ox), ly + m(oy)));
                 }
             } else {
                 // V15 (R10): her NPC güvenli bölgenin kendi köşesinde (doktor batıda, tamirci doğuda, eğitmen kuzeyde);
                 // köşe güvenli değilse yakına çekilir
-                for (kind, far, near) in [(3u8, (-15.0f32, 1.0f32), (-2.6f32, 1.2f32)), (4, (15.0, 1.0), (4.8, 2.8)), (5, (0.0, -9.0), (-4.8, 2.8))] {
-                    let pick = [far, (far.0 * 0.6, far.1 * 0.6), (far.0 * 0.35, far.1 * 0.35), near]
-                        .into_iter()
-                        .find(|&(ox, oy)| world.zone(mx + m(ox), my + m(oy)).safe())
-                        .unwrap_or(near);
+                for (kind, far, near) in [
+                    (3u8, (-15.0f32, 1.0f32), (-2.6f32, 1.2f32)),
+                    (4, (15.0, 1.0), (4.8, 2.8)),
+                    (5, (0.0, -9.0), (-4.8, 2.8)),
+                ] {
+                    let pick = [
+                        far,
+                        (far.0 * 0.6, far.1 * 0.6),
+                        (far.0 * 0.35, far.1 * 0.35),
+                        near,
+                    ]
+                    .into_iter()
+                    .find(|&(ox, oy)| world.zone(mx + m(ox), my + m(oy)).safe())
+                    .unwrap_or(near);
                     spots.push((kind, mx + m(pick.0), my + m(pick.1)));
                 }
             }
@@ -728,31 +821,91 @@ impl Game {
                 if kind != 1 {
                     world.resolve(&mut x, &mut y, m(0.4), true, &mut scratch);
                 }
-                npcs.push(Npc { kind, x, y, dir: 0, cd: 0.0, anim_t: (kind as f32) * 0.7, hit_t: 0.0, hit_id: 0 });
+                npcs.push(Npc {
+                    kind,
+                    x,
+                    y,
+                    dir: 0,
+                    cd: 0.0,
+                    anim_t: (kind as f32) * 0.7,
+                    hit_t: 0.0,
+                    hit_id: 0,
+                    ..Default::default()
+                });
             }
         }
         // kişisel üsteki Kök Kapısı
         {
             let (hx, hy) = world::home_spawn();
-            npcs.push(Npc { kind: 7, x: hx + m(2.2), y: hy - m(9.5), dir: 0, cd: 0.0, anim_t: 1.3, hit_t: 0.0, hit_id: 0 });
+            npcs.push(Npc {
+                kind: 7,
+                x: hx + m(2.2),
+                y: hy - m(9.5),
+                dir: 0,
+                cd: 0.0,
+                anim_t: 1.3,
+                hit_t: 0.0,
+                hit_id: 0,
+                ..Default::default()
+            });
         }
         // şehir güvenli bölgesinde Komutan Diana (Sv 10 şehir öğreticisi)
         {
             let (cx, cy) = world::city_spawn();
             let (mut x, mut y) = (cx + m(5.0), cy - m(3.0));
             world.resolve(&mut x, &mut y, m(0.4), true, &mut scratch);
-            npcs.push(Npc { kind: crate::story::N_COMMANDER, x, y, dir: 0, cd: 0.0, anim_t: 0.6, hit_t: 0.0, hit_id: 0 });
+            npcs.push(Npc {
+                kind: crate::story::N_COMMANDER,
+                x,
+                y,
+                dir: 0,
+                cd: 0.0,
+                anim_t: 0.6,
+                hit_t: 0.0,
+                hit_id: 0,
+                ..Default::default()
+            });
         }
         {
             // kampın yanındaki Kök Kapısı: Aldric yalnız kamptadır, öbür bölgelerde sesi kapıdan gelir
-            npcs.push(Npc { kind: crate::story::N_WIZARD, x: crate::region::GATE.0, y: crate::region::GATE.1, dir: 0, cd: 0.0, anim_t: 0.2, hit_t: 0.0, hit_id: 0 });
+            npcs.push(Npc {
+                kind: crate::story::N_WIZARD,
+                x: crate::region::GATE.0,
+                y: crate::region::GATE.1,
+                dir: 0,
+                cd: 0.0,
+                anim_t: 0.2,
+                hit_t: 0.0,
+                hit_id: 0,
+                ..Default::default()
+            });
             let (x, y) = world.angler_camp();
-            npcs.push(Npc { kind: crate::story::N_ANGLER, x, y, dir: 2, cd: 0.0, anim_t: 1.1, hit_t: 0.0, hit_id: 0 });
+            npcs.push(Npc {
+                kind: crate::story::N_ANGLER,
+                x,
+                y,
+                dir: 2,
+                cd: 0.0,
+                anim_t: 1.1,
+                hit_t: 0.0,
+                hit_id: 0,
+                ..Default::default()
+            });
         }
         // Cephe Karargâhı'ndaki büyücü (geri dönüş); tüccar ve diğerleri world.merchants ile gelir
         {
             let (fx, fy) = world::front_spawn();
-            npcs.push(Npc { kind: 7, x: fx + m(6.0), y: fy - m(0.5), dir: 0, cd: 0.0, anim_t: 0.9, hit_t: 0.0, hit_id: 0 });
+            npcs.push(Npc {
+                kind: 7,
+                x: fx + m(6.0),
+                y: fy - m(0.5),
+                dir: 0,
+                cd: 0.0,
+                anim_t: 0.9,
+                hit_t: 0.0,
+                hit_id: 0,
+                ..Default::default()
+            });
         }
         // V12.2: gezgin tüccar Marco — kişisel üs dışındaki her bölgede bir kamyonet; tüccar NPC'si park edince görünür
         let mut caravans = Vec::new();
@@ -761,7 +914,17 @@ impl Game {
                 continue;
             }
             caravans.push(crate::caravan::Caravan::build(&world, i, npcs.len()));
-            npcs.push(Npc { kind: crate::story::N_MERCHANT, x: -10_000.0, y: -10_000.0, dir: 0, cd: 0.0, anim_t: 0.2 * i as f32, hit_t: 0.0, hit_id: 0 });
+            npcs.push(Npc {
+                kind: crate::story::N_MERCHANT,
+                x: -10_000.0,
+                y: -10_000.0,
+                dir: 0,
+                cd: 0.0,
+                anim_t: 0.2 * i as f32,
+                hit_t: 0.0,
+                hit_id: 0,
+                ..Default::default()
+            });
         }
         // her bölgenin giriş karakolunda bir Kök Kapısı (bölgeler arası tek yol)
         for (i, a) in crate::areas::AREAS.iter().enumerate() {
@@ -769,14 +932,38 @@ impl Game {
                 continue;
             }
             let (hx, hy) = crate::areas::hub(i);
-            let (mut x, mut y) = if a.id == "city" { (hx - m(5.0), hy - m(3.0)) } else { (hx + m(3.5), hy - m(1.5)) };
+            let (mut x, mut y) = if a.id == "city" {
+                (hx - m(5.0), hy - m(3.0))
+            } else {
+                (hx + m(3.5), hy - m(1.5))
+            };
             world.resolve(&mut x, &mut y, m(0.4), true, &mut scratch);
-            npcs.push(Npc { kind: 7, x, y, dir: 0, cd: 0.0, anim_t: 0.3 + i as f32 * 0.4, hit_t: 0.0, hit_id: 0 });
+            npcs.push(Npc {
+                kind: 7,
+                x,
+                y,
+                dir: 0,
+                cd: 0.0,
+                anim_t: 0.3 + i as f32 * 0.4,
+                hit_t: 0.0,
+                hit_id: 0,
+                ..Default::default()
+            });
             // V12.2: görevci Silas her bölgenin güvenli girişinde (görevler oradan alınır); şehirde pazarda zaten var
             if a.id != "city" {
                 let (mut x, mut y) = (hx - m(3.5), hy - m(1.5));
                 world.resolve(&mut x, &mut y, m(0.4), true, &mut scratch);
-                npcs.push(Npc { kind: crate::story::N_QUEST, x, y, dir: 0, cd: 0.0, anim_t: 0.9 + i as f32 * 0.3, hit_t: 0.0, hit_id: 0 });
+                npcs.push(Npc {
+                    kind: crate::story::N_QUEST,
+                    x,
+                    y,
+                    dir: 0,
+                    cd: 0.0,
+                    anim_t: 0.9 + i as f32 * 0.3,
+                    hit_t: 0.0,
+                    hit_id: 0,
+                    ..Default::default()
+                });
             }
         }
         let mut g = Game {
@@ -822,6 +1009,8 @@ impl Game {
             swing_t: 0.0,
             busy: false,
             sky: crate::nature::sky(day_index as f64 * 86_400.0, crate::areas::FOREST),
+            water: Default::default(),
+            falls,
             boss_t: 5.0,
             textures: Default::default(),
             rng: Rng::new(seed ^ 0x5EED),
@@ -842,7 +1031,6 @@ impl Game {
             base_clock: 0.0,
             wedge: (0.0, 0.0, 0.0),
             wiz_cd: 0.0,
-            temp_benches: Vec::new(),
             caravans,
             titan: (i64::MIN, 0, 0.0, 0.0),
             titan_dead: false,
@@ -854,6 +1042,12 @@ impl Game {
         g.update_caravans();
         g.raise_camp();
         g.restore_pos();
+        if benches > 0 {
+            g.msg(
+                "Artık her şeyi her yerde üretirsin. Tezgâhların malzemesi sana geri verildi"
+                    .to_string(),
+            );
+        }
         if refund > 0 {
             g.msg(format!("Eski eşyaların altına çevrildi: +{refund} altın"));
         }
@@ -862,23 +1056,38 @@ impl Game {
 
     /// Kayda yazılacak konum: ölüyken ya da araçta yolcuyken değil (doğuşa döner)
     pub fn sync_pos(&mut self) {
-        self.progress.last_pos = if self.player.dead || self.passenger { None } else { Some((self.player.x, self.player.y)) };
+        self.progress.last_pos = if self.player.dead || self.passenger {
+            None
+        } else {
+            Some((self.player.x, self.player.y))
+        };
     }
 
     /// Kayıttaki konumdan devam: bölgeye girme seviyesi yetiyorsa ve nokta dünyanın içindeyse (engel varsa yanına itilir)
     fn restore_pos(&mut self) {
-        let Some((x, y)) = self.progress.last_pos else { return };
-        if !x.is_finite() || !y.is_finite() || x < 0.0 || y < 0.0 || x >= world::MAP_PX || y >= world::MAP_PX {
+        let Some((x, y)) = self.progress.last_pos else {
+            return;
+        };
+        if !x.is_finite()
+            || !y.is_finite()
+            || x < 0.0
+            || y < 0.0
+            || x >= world::MAP_PX
+            || y >= world::MAP_PX
+        {
             return;
         }
         // V15: eski kayıttaki konum kare bölgelerin dışında kaldıysa (boşluk) giriş noktasında başlar
-        let Some(area) = crate::areas::area_exact(x, y).filter(|&a| a < crate::areas::DEEP) else { return };
+        let Some(area) = crate::areas::area_exact(x, y).filter(|&a| a < crate::areas::DEEP) else {
+            return;
+        };
         if area != crate::areas::HOME && self.progress.level < crate::areas::AREAS[area].level {
             return;
         }
         let (mut px, mut py) = (x, y);
         let city = self.progress.level >= CITY_LEVEL;
-        self.world.resolve(&mut px, &mut py, 14.0, city, &mut self.scratch);
+        self.world
+            .resolve(&mut px, &mut py, 14.0, city, &mut self.scratch);
         if crate::areas::area_exact(px, py) != Some(area) {
             return;
         }
@@ -911,7 +1120,12 @@ impl Game {
                 let n = (cx + dx, cy + dy);
                 let (nx, ny) = (x + n.0 as f32 * t, y + n.1 as f32 * t);
                 let (mut ax, mut ay) = (nx, ny);
-                if crate::areas::area_exact(nx, ny).is_some() && !seen.contains(&n) && !self.world.resolve(&mut ax, &mut ay, 14.0, true, &mut self.scratch) {
+                if crate::areas::area_exact(nx, ny).is_some()
+                    && !seen.contains(&n)
+                    && !self
+                        .world
+                        .resolve(&mut ax, &mut ay, 14.0, true, &mut self.scratch)
+                {
                     seen.insert(n);
                     q.push(n);
                 }
@@ -941,7 +1155,10 @@ impl Game {
                 let a = k as f32 / 16.0 * TAU;
                 let r = ring as f32 * world::TILE / 2.0;
                 let (nx, ny) = (x + a.cos() * r, y + a.sin() * r);
-                if crate::areas::area_exact(nx, ny) == area && !self.world.blocked(nx, ny, 16.0, &mut self.scratch) && self.reaches(nx, ny, 500) {
+                if crate::areas::area_exact(nx, ny) == area
+                    && !self.world.blocked(nx, ny, 16.0, &mut self.scratch)
+                    && self.reaches(nx, ny, 500)
+                {
                     self.player.x = nx;
                     self.player.y = ny;
                     return;
@@ -976,7 +1193,9 @@ impl Game {
         let area = crate::areas::area_at(self.player.x, self.player.y);
         let (x, y) = if self.progress.home_spawn {
             world::home_spawn()
-        } else if area != crate::areas::HOME && self.progress.level >= crate::areas::AREAS[area].level {
+        } else if area != crate::areas::HOME
+            && self.progress.level >= crate::areas::AREAS[area].level
+        {
             crate::areas::hub(area)
         } else if city && self.progress.level >= CITY_LEVEL {
             world::city_spawn()
@@ -997,6 +1216,37 @@ impl Game {
             v.driver = false;
         }
         self.zombies.retain(|z| (z.x - x).hyp(z.y - y) > 900.0);
+    }
+
+    /// Suyun fiziği: rüzgâr ve fırtına dalgayı büyütür, şelale döküldüğü yeri hep çalkalar
+    fn update_water(&mut self, dt: f32) {
+        use crate::nature::Weather::{Blizzard, Rain, Storm};
+        let at = |on: bool| if on { self.sky.strength } else { 0.0 };
+        let (storm, rain) = (
+            at(matches!(self.sky.weather, Storm | Blizzard)),
+            at(matches!(self.sky.weather, Rain | Storm)),
+        );
+        if let (Some((x, y)), false) = (self.falls, self.world.frozen) {
+            let k = (self.time * 2.7).sin();
+            self.water.hit(
+                x + k * 46.0,
+                y + 18.0 * (self.time * 1.9).cos(),
+                26.0,
+                55.0 * dt,
+            );
+        }
+        self.water
+            .update(dt, self.sky.wind, storm, rain, self.world.frozen);
+    }
+
+    /// Bakılan yerin su yüzeyi ([`crate::water::Water::picture`]); görünen yerde su yoksa boş
+    pub fn waves(&mut self, x: f32, y: f32, out: &mut [u8]) -> Option<[f32; 4]> {
+        if !World::near_water(x - 1000.0, y - 650.0, x + 1000.0, y + 650.0) {
+            return None;
+        }
+        let world = &self.world;
+        self.water.follow(x, y, |a, b| world.water(a, b));
+        self.water.near().then(|| self.water.picture(out))
     }
 
     /// Gerçek saati ve bakılan yeri verir; mevsim boyası değiştiyse (zemin yeniden boyanmalı) `true` döner
@@ -1028,6 +1278,7 @@ impl Game {
 
     pub fn step(&mut self, dt: f32, input: Input) {
         let dt = dt.clamp(0.0, 0.05) * self.time_scale;
+        self.update_water(dt);
         if self.update_scene(dt) {
             return;
         }
@@ -1066,7 +1317,6 @@ impl Game {
         self.update_bases(dt);
         self.update_training(dt);
         self.wiz_cd = (self.wiz_cd - dt).max(0.0);
-        self.update_benches(dt);
         self.update_caravans();
         self.check_level_up();
     }
@@ -1118,7 +1368,15 @@ impl Game {
     /// Etkileşim pozu: yalnız yaya, ayakta ve boşta iken (hareket/saldırı/araç pozu keser).
     pub fn play_pose(&mut self, a: u8, dur: f32) {
         let p = &self.player;
-        if p.dead || p.vehicle.is_some() || self.passenger || p.knocked || p.roll_t > 0.0 || p.hurt_t > 0.0 || p.atk_active || p.moving {
+        if p.dead
+            || p.vehicle.is_some()
+            || self.passenger
+            || p.knocked
+            || p.roll_t > 0.0
+            || p.hurt_t > 0.0
+            || p.atk_active
+            || p.moving
+        {
             return;
         }
         self.player.pose = a;
@@ -1220,7 +1478,11 @@ impl Game {
         if self.player.knocked {
             // yere düşme → kalkma
             self.player.hurt_t -= dt;
-            let a = if self.player.hurt_t > 0.5 { A_KNOCK } else { A_GETUP };
+            let a = if self.player.hurt_t > 0.5 {
+                A_KNOCK
+            } else {
+                A_GETUP
+            };
             if self.player.anim != a {
                 self.player.anim = a;
                 self.player.anim_t = 0.0;
@@ -1280,7 +1542,9 @@ impl Game {
         let atk_len = input.atk_x.hyp(input.atk_y);
         let wants = input.attacking && atk_len > 0.2;
         if wants {
-            if self.player.charge_t >= CHARGE && matches!(w.class, WeaponClass::Fist | WeaponClass::Melee) {
+            if self.player.charge_t >= CHARGE
+                && matches!(w.class, WeaponClass::Fist | WeaponClass::Melee)
+            {
                 self.player.heavy = true;
                 self.player.atk_active = false;
             }
@@ -1288,7 +1552,10 @@ impl Game {
         } else if input.charging && self.player.heavy_cd <= 0.0 {
             let before = self.player.charge_t;
             self.player.charge_t += dt;
-            if before < CHARGE && self.player.charge_t >= CHARGE && matches!(w.class, WeaponClass::Fist | WeaponClass::Melee) {
+            if before < CHARGE
+                && self.player.charge_t >= CHARGE
+                && matches!(w.class, WeaponClass::Fist | WeaponClass::Melee)
+            {
                 self.events.push(Event::Charged);
             }
         } else {
@@ -1331,7 +1598,9 @@ impl Game {
             } else {
                 WALK_SPEED * (0.45 + 0.55 * (mlen / 0.6).min(1.0))
             };
-            speed *= self.progress.move_mult() * self.player.speed_cheat * (1.0 + 0.02 * self.clan_boost[2] as f32);
+            speed *= self.progress.move_mult()
+                * self.player.speed_cheat
+                * (1.0 + 0.02 * self.clan_boost[2] as f32);
             if self.player.speed_t > 0.0 {
                 speed *= 1.25;
             }
@@ -1358,7 +1627,9 @@ impl Game {
             if beyond != here && self.player.locked_t <= 0.0 {
                 self.player.locked_t = 4.0;
                 let name = crate::areas::AREAS[beyond].name;
-                self.warn(format!("Bölge sınırı: {name} başka bir harita. Bölgeler arası Büyücü Aldric ışınlar."));
+                self.warn(format!(
+                    "Bölge sınırı: {name} başka bir harita. Bölgeler arası Büyücü Aldric ışınlar."
+                ));
             }
             self.player.x = x;
             self.player.y = y;
@@ -1444,7 +1715,10 @@ impl Game {
 
     fn update_melee(&mut self, _dt: f32, wants: bool, w: &'static data::WeaponDef) {
         let b = self.progress.bonus();
-        let (dmg, reach) = (w.damage * self.progress.might() * (1.0 + b.blade_pct), m(w.range_m) * (1.0 + b.reach));
+        let (dmg, reach) = (
+            w.damage * self.progress.might() * (1.0 + b.blade_pct),
+            m(w.range_m) * (1.0 + b.reach),
+        );
         let p = &mut self.player;
         // V19: ağaç kesme / kaya kırma (A_CHOP / A_MINE) animasyonu kendi döngüsüyle oynar (balta gövdeye döngünün
         // 0,40'ında iner); vuruş da o anda iner. Eskiden silahın saldırı hızıyla vuruluyordu: tek savuruşta 2-3 hasar.
@@ -1496,7 +1770,10 @@ impl Game {
         }
         self.player.heavy_cd = HEAVY_CD;
         let (fx, fy) = dir_vec(self.player.dir);
-        let (x, y) = (self.player.x + fx * reach * 0.6, self.player.y + fy * reach * 0.6);
+        let (x, y) = (
+            self.player.x + fx * reach * 0.6,
+            self.player.y + fy * reach * 0.6,
+        );
         self.events.push(Event::Heavy { x, y });
         self.melee_hit(dmg * 2.5, reach * 1.25, arc + 0.45, 1.0);
         self.opening_heavy();
@@ -1523,7 +1800,10 @@ impl Game {
         if matches!(p.anim, A_CHOP | A_MINE) && p.atk_period > 0.01 {
             return (p.anim, p.anim_t / p.atk_period * GATHER_ANIM);
         }
-        let aiming = matches!(p.anim, A_PISTOL_IDLE | A_RIFLE_IDLE | A_PISTOL_WALK | A_RIFLE_WALK);
+        let aiming = matches!(
+            p.anim,
+            A_PISTOL_IDLE | A_RIFLE_IDLE | A_PISTOL_WALK | A_RIFLE_WALK
+        );
         if aiming && !p.moving && !p.dead && p.vehicle.is_none() {
             let w = self.weapon();
             if p.reload_t > 0.0 && w.reload > 0.0 {
@@ -1565,10 +1845,21 @@ impl Game {
         if self.hardcore {
             // çantadaki her şey ölüm yerine düşer, altının yarısı gider
             let (x, y) = (self.player.x, self.player.y);
-            let slots: Vec<_> = self.progress.inv.slots.iter_mut().filter_map(|s| s.take()).collect();
+            let slots: Vec<_> = self
+                .progress
+                .inv
+                .slots
+                .iter_mut()
+                .filter_map(|s| s.take())
+                .collect();
             for (i, s) in slots.into_iter().enumerate() {
                 let a = i as f32 * 2.4;
-                self.spawn_drop(s.item as usize, s.count as u32, x + a.cos() * 40.0, y + a.sin() * 30.0);
+                self.spawn_drop(
+                    s.item as usize,
+                    s.count as u32,
+                    x + a.cos() * 40.0,
+                    y + a.sin() * 30.0,
+                );
                 if let Some(d) = self.drops.last_mut() {
                     d.dur = s.dur;
                 }
@@ -1580,8 +1871,12 @@ impl Game {
 
     /// Oyuncuyu (ve sürdüğü aracı bırakarak) verilen noktaya taşır.
     pub fn teleport(&mut self, x: f32, y: f32) -> (f32, f32) {
-        let (mut x, mut y) = (x.clamp(100.0, world::MAP_PX - 100.0), y.clamp(100.0, world::MAP_PX - 100.0));
-        self.world.resolve(&mut x, &mut y, 14.0, true, &mut self.scratch);
+        let (mut x, mut y) = (
+            x.clamp(100.0, world::MAP_PX - 100.0),
+            y.clamp(100.0, world::MAP_PX - 100.0),
+        );
+        self.world
+            .resolve(&mut x, &mut y, 14.0, true, &mut self.scratch);
         if let Some(vi) = self.player.vehicle.take() {
             self.vehicles[vi].driver = false;
         }
@@ -1598,7 +1893,11 @@ impl Game {
 
     /// Oyuncu şu an hasar almıyor mu (takla, takla sonrası, ölümsüzlük)
     pub fn player_invulnerable(&self) -> bool {
-        self.player.dead || self.player.god || self.player.cloak_t > 0.0 || self.player.roll_t > 0.0 || self.player.iframe_t > 0.0
+        self.player.dead
+            || self.player.god
+            || self.player.cloak_t > 0.0
+            || self.player.roll_t > 0.0
+            || self.player.iframe_t > 0.0
     }
 
     pub fn damage_player(&mut self, amount: f32) {
@@ -1653,7 +1952,8 @@ impl Game {
         let mut amount = amount;
         if let Some(vi) = self.player.vehicle {
             if let Some(v) = self.vehicles.get_mut(vi) {
-                let share = crate::data::veh_slot(v.kind).map_or(1.0, |s| crate::data::VEH_ABSORB[s]);
+                let share =
+                    crate::data::veh_slot(v.kind).map_or(1.0, |s| crate::data::VEH_ABSORB[s]);
                 v.hp -= amount * share;
                 amount *= 1.0 - share;
                 if amount <= 0.0 {
@@ -1738,7 +2038,11 @@ impl Game {
         p.roll_dy = dy;
         p.atk_active = false;
         p.hurt_t = 0.0;
-        p.ability_cd = if p.no_cd { 0.0 } else { self.progress.roll_cd() };
+        p.ability_cd = if p.no_cd {
+            0.0
+        } else {
+            self.progress.roll_cd()
+        };
         p.anim = A_ROLL;
         p.anim_t = 0.0;
         let (x, y) = (p.x, p.y);
@@ -1750,8 +2054,12 @@ impl Game {
     fn update_roll(&mut self, dt: f32) {
         let gate_open = self.progress.level >= CITY_LEVEL;
         let speed = m(3.0) / ROLL_TIME; // 3 metre
-        let (mut x, mut y) = (self.player.x + self.player.roll_dx * speed * dt, self.player.y + self.player.roll_dy * speed * dt);
-        self.world.resolve(&mut x, &mut y, 14.0, gate_open, &mut self.scratch);
+        let (mut x, mut y) = (
+            self.player.x + self.player.roll_dx * speed * dt,
+            self.player.y + self.player.roll_dy * speed * dt,
+        );
+        self.world
+            .resolve(&mut x, &mut y, 14.0, gate_open, &mut self.scratch);
         crate::areas::clamp(self.player.x, self.player.y, &mut x, &mut y);
         let p = &mut self.player;
         p.x = x;
@@ -1786,7 +2094,15 @@ impl Game {
             .collect();
         for i in hits.into_iter().rev() {
             if i < self.zombies.len() {
-                self.hurt_zombie(i, 20.0 * self.progress.might(), false, 0.0, 0.0, false, true);
+                self.hurt_zombie(
+                    i,
+                    20.0 * self.progress.might(),
+                    false,
+                    0.0,
+                    0.0,
+                    false,
+                    true,
+                );
             }
         }
     }
@@ -1805,7 +2121,12 @@ impl Game {
             1 => {
                 self.start_roll()?;
                 self.player.rage_t = 3.0;
-                self.player.ability_cd = if self.player.no_cd { 0.0 } else { 7.0 * (1.0 - self.progress.bonus().roll_cd).max(0.3) * self.progress.hero_cooldown() };
+                self.player.ability_cd = if self.player.no_cd {
+                    0.0
+                } else {
+                    7.0 * (1.0 - self.progress.bonus().roll_cd).max(0.3)
+                        * self.progress.hero_cooldown()
+                };
                 self.events.push(Event::Rage);
                 Ok("Gölge Atılımı!".into())
             }
@@ -1814,24 +2135,54 @@ impl Game {
                 let v = self.progress.max_hp() * 0.30;
                 self.player.shield = v;
                 self.player.shield_t = 4.0;
-                self.player.ability_cd = if self.player.no_cd { 0.0 } else { 20.0 * self.progress.hero_cooldown() };
+                self.player.ability_cd = if self.player.no_cd {
+                    0.0
+                } else {
+                    20.0 * self.progress.hero_cooldown()
+                };
                 self.player.cast_t = 0.4;
                 self.player.anim = A_CAST;
                 self.player.anim_t = 0.0;
                 let (x, y) = (self.player.x, self.player.y);
-                let near: Vec<usize> = self.zombies.iter().enumerate()
-                    .filter(|(_, z)| z.hp > 0.0 && (z.x - x).hyp(z.y - y) < m(3.5)).map(|(i, _)| i).collect();
+                let near: Vec<usize> = self
+                    .zombies
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, z)| z.hp > 0.0 && (z.x - x).hyp(z.y - y) < m(3.5))
+                    .map(|(i, _)| i)
+                    .collect();
                 for i in near.into_iter().rev() {
-                    self.hurt_zombie(i, (15.0 + 5.0 * lvl) * self.progress.might(), false, x, y, true, true);
+                    self.hurt_zombie(
+                        i,
+                        (15.0 + 5.0 * lvl) * self.progress.might(),
+                        false,
+                        x,
+                        y,
+                        true,
+                        true,
+                    );
                 }
-                self.areas.push(Area { kind: AreaKind::ShieldFx, x, y, r: m(3.5), life: 0.8, max_life: 0.8, dps: 0.0, hit_done: true });
+                self.areas.push(Area {
+                    kind: AreaKind::ShieldFx,
+                    x,
+                    y,
+                    r: m(3.5),
+                    life: 0.8,
+                    max_life: 0.8,
+                    dps: 0.0,
+                    hit_done: true,
+                });
                 self.events.push(Event::Shield { v: v as i32 });
                 Ok(format!("Kalkan Duvarı: {v:.0}"))
             }
             // Gölge: Kan Yemini — 6 sn can çalma ve saldırı hızı
             3 => {
                 self.player.oath_t = 6.0;
-                self.player.ability_cd = if self.player.no_cd { 0.0 } else { 25.0 * self.progress.hero_cooldown() };
+                self.player.ability_cd = if self.player.no_cd {
+                    0.0
+                } else {
+                    25.0 * self.progress.hero_cooldown()
+                };
                 self.events.push(Event::Rage);
                 Ok("Kan Yemini!".into())
             }
@@ -1847,9 +2198,14 @@ impl Game {
         let r = self.rng.range(10.0, 40.0);
         // ağaç gövdesinin ya da duvarın içine düşen eşya alınamıyordu: engelin kenarına itilir
         let (mut x, mut y) = (x + a.cos() * r, y + a.sin() * r * 0.6);
-        self.world.resolve(&mut x, &mut y, 16.0, true, &mut self.scratch);
+        self.world
+            .resolve(&mut x, &mut y, 16.0, true, &mut self.scratch);
         // yanına düşen aynı eşya üst üste yığılmaz, sayısı artar
-        if let Some(d) = self.drops.iter_mut().find(|d| d.item as usize == item && d.dur == crate::inventory::DUR_FULL && (d.x - x).hyp(d.y - y) < 80.0) {
+        if let Some(d) = self.drops.iter_mut().find(|d| {
+            d.item as usize == item
+                && d.dur == crate::inventory::DUR_FULL
+                && (d.x - x).hyp(d.y - y) < 80.0
+        }) {
             d.count += count;
             d.pop = d.pop.min(0.5);
             return;
@@ -1900,7 +2256,11 @@ impl Game {
                 continue;
             }
             let left = if crate::inventory::durable(item) {
-                self.progress.inv.put(crate::inventory::Slot { item: item as u16, count: cnt.min(u16::MAX as u32) as u16, dur })
+                self.progress.inv.put(crate::inventory::Slot {
+                    item: item as u16,
+                    count: cnt.min(u16::MAX as u32) as u16,
+                    dur,
+                })
             } else {
                 self.progress.inv.add(item, cnt)
             };
@@ -1954,6 +2314,72 @@ impl Game {
         }
     }
 
+    /// Kamp halkı boş durmaz: arada bir durduğu yerin çevresinde birkaç adım atar, bakınır, geri döner.
+    /// Tüccar kamyonetinin, balıkçı oltasının, kapı taşının başından ayrılmaz.
+    fn stroll(&mut self, ni: usize, dt: f32) {
+        let n = &self.npcs[ni];
+        let hearth = crate::world::CAMP;
+        let gate = n.kind == crate::story::N_WIZARD && (n.x - hearth.0).hyp(n.y - hearth.1) > 640.0;
+        if gate || !matches!(n.kind, 2..=5 | 8) && n.kind != crate::story::N_WIZARD {
+            return;
+        }
+        let base = if n.base == (0.0, 0.0) {
+            (n.x, n.y)
+        } else {
+            n.base
+        };
+        let Some((gx, gy)) = n.goal else {
+            let rest = n.rest - dt;
+            let (x, y) = (n.x, n.y);
+            let n = &mut self.npcs[ni];
+            n.base = base;
+            n.rest = rest;
+            if rest > 0.0 {
+                return;
+            }
+            let turn = self.rng.range(0.0, TAU);
+            let far = if (x - base.0).hyp(y - base.1) > 40.0 {
+                0.0
+            } else {
+                m(1.4) + m(1.2) * (turn * 3.0).sin().abs()
+            };
+            let goal = (base.0 + turn.cos() * far, base.1 + turn.sin() * far * 0.7);
+            // yolu boş mu: üç noktasına bakılır
+            let mut scratch = Vec::new();
+            let clear = (1..=3).all(|i| {
+                let k = i as f32 / 3.0;
+                !self.world.blocked(
+                    x + (goal.0 - x) * k,
+                    y + (goal.1 - y) * k,
+                    m(0.35),
+                    &mut scratch,
+                )
+            });
+            let n = &mut self.npcs[ni];
+            if clear && (goal.0 - hearth.0).hyp(goal.1 - hearth.1) < 640.0
+                || clear && n.kind != crate::story::N_WIZARD
+            {
+                n.goal = Some(goal);
+            } else {
+                n.dir = dir_from_vec(turn.cos(), turn.sin());
+                n.rest = 2.5;
+            }
+            return;
+        };
+        let n = &mut self.npcs[ni];
+        let (dx, dy) = (gx - n.x, gy - n.y);
+        let (left, step) = (dx.hyp(dy), 78.0 * dt);
+        if left <= step {
+            (n.x, n.y) = (gx, gy);
+            n.goal = None;
+            n.rest = 4.0 + (gx + gy).rem_euclid(5.0);
+        } else {
+            n.x += dx / left * step;
+            n.y += dy / left * step;
+            n.dir = dir_from_vec(dx, dy);
+        }
+    }
+
     fn update_npcs(&mut self, dt: f32) {
         for ni in 0..self.npcs.len() {
             let npc = &mut self.npcs[ni];
@@ -1961,8 +2387,13 @@ impl Game {
             npc.cd -= dt;
             if npc.kind != 0 {
                 let (dx, dy) = (self.player.x - npc.x, self.player.y - npc.y);
-                if dx.hyp(dy) < 500.0 {
+                let near = dx.hyp(dy);
+                if near < crate::ui::TALK_NEAR + 30.0 {
                     npc.dir = dir_from_vec(dx, dy);
+                    npc.goal = None;
+                    npc.rest = npc.rest.max(2.0);
+                } else if near < 2600.0 {
+                    self.stroll(ni, dt);
                 }
                 continue;
             }
@@ -1971,7 +2402,11 @@ impl Game {
                 npc.hit_t -= dt;
                 if npc.hit_t <= 0.0 {
                     let id = npc.hit_id;
-                    if let Some(i) = self.zombies.iter().position(|z| z.id == id && z.state != ZState::Dead) {
+                    if let Some(i) = self
+                        .zombies
+                        .iter()
+                        .position(|z| z.id == id && z.state != ZState::Dead)
+                    {
                         let dmg = 60.0 + self.zombies[i].max_hp * 0.25;
                         let (kx, ky) = dir_vec(self.npcs[ni].dir);
                         self.hurt_zombie(i, dmg, false, kx, ky, false, false);
@@ -2002,7 +2437,13 @@ impl Game {
                 npc.cd = 1.6;
                 npc.hit_t = t;
                 npc.hit_id = id;
-                self.events.push(Event::Spear { x1: nx, y1: ny - 300.0, x2: zx, y2: zy - 50.0, dur: t });
+                self.events.push(Event::Spear {
+                    x1: nx,
+                    y1: ny - 300.0,
+                    x2: zx,
+                    y2: zy - 50.0,
+                    dur: t,
+                });
             }
         }
     }
@@ -2010,11 +2451,11 @@ impl Game {
 
 pub(crate) mod draw {
     //! Çizim listesi (y-sıralı), HUD ve radar.
-    #[allow(unused_imports)]
-    use crate::Hyp;
     use crate::data::{self, VEHICLES, ZOMBIES};
     use crate::game::*;
     use crate::world::{Kind, Shape, STATIC_NAMES};
+    #[allow(unused_imports)]
+    use crate::Hyp;
 
     /// HUD dizisinin uzunluğu (Kotlin Native.HUD_SIZE)
     pub const HUD_N: usize = 48;
@@ -2086,7 +2527,9 @@ pub(crate) mod draw {
                 let mut sprite = s.sprite as f32;
                 if s.broken {
                     match s.kind {
-                        Kind::Tree if s.sprite == crate::world::sprite("burnt_tree") => sprite = crate::world::sprite("burnt_stump") as f32,
+                        Kind::Tree if s.sprite == crate::world::sprite("burnt_tree") => {
+                            sprite = crate::world::sprite("burnt_stump") as f32
+                        }
                         Kind::Tree => sprite = crate::world::sprite("stump") as f32,
                         Kind::Rock | Kind::Crate => continue,
                         _ => {}
@@ -2119,17 +2562,6 @@ pub(crate) mod draw {
                     ],
                 ));
             }
-            // V12.1 oyuncunun kurduğu tezgâhlar: dünya tezgâhı gibi çizilir (Kotlin yakınlık halkası ve dokunma kutusu verir)
-            let bench_sprite = crate::world::sprite("workbench") as f32;
-            for (bx, by, _) in self.placed_benches() {
-                if bx < x0 || bx > x1 || by < y0 || by > y1 {
-                    continue;
-                }
-                self.draw_tmp.push((
-                    by,
-                    [D_STATIC, bench_sprite, bx, by, -1.0, crate::world::Kind::Bench as u8 as f32, 0.37, 0.0, -1.0, 0.0, 0.0, 0.0],
-                ));
-            }
             for d in &self.drops {
                 if d.x < x0 || d.x > x1 || d.y < y0 || d.y > y1 {
                     continue;
@@ -2156,7 +2588,20 @@ pub(crate) mod draw {
             for a in self.marks.iter().filter(|a| a.t > 0.0) {
                 self.draw_tmp.push((
                     -1e9 + a.y,
-                    [D_AREA, a.shape as u8 as f32, a.x, a.y, a.a, a.len, a.t, a.r, (a.t / a.wait).min(1.0), (a.color & 0xFFFFFF) as f32, 0.0, 0.0],
+                    [
+                        D_AREA,
+                        a.shape as u8 as f32,
+                        a.x,
+                        a.y,
+                        a.a,
+                        a.len,
+                        a.t,
+                        a.r,
+                        (a.t / a.wait).min(1.0),
+                        (a.color & 0xFFFFFF) as f32,
+                        0.0,
+                        0.0,
+                    ],
                 ));
             }
             for a in &self.areas {
@@ -2166,7 +2611,11 @@ pub(crate) mod draw {
                 // yer efektleri en altta çizilir (anahtar çok küçük)
                 let key = if matches!(
                     a.kind,
-                    AreaKind::ToxicPuddle | AreaKind::Heal | AreaKind::Shockwave | AreaKind::Fire | AreaKind::Ice
+                    AreaKind::ToxicPuddle
+                        | AreaKind::Heal
+                        | AreaKind::Shockwave
+                        | AreaKind::Fire
+                        | AreaKind::Ice
                 ) {
                     -1e9 + a.y
                 } else {
@@ -2196,11 +2645,21 @@ pub(crate) mod draw {
                 }
                 // can her zaman gider (Kotlin seviyenin yanında "kalan/azami" yazar); çubuk yalnız yakın zamanda vurulduysa
                 let bar = (z.bar_t > 0.0 || z.boss) && z.state != ZState::Dead;
-                let hp = if z.state != ZState::Dead { (z.hp / z.max_hp).max(0.0) } else { -1.0 };
+                let hp = if z.state != ZState::Dead {
+                    (z.hp / z.max_hp).max(0.0)
+                } else {
+                    -1.0
+                };
                 // 1 → 0: vuruş anı parlar, geri sekme bu oranla söner
                 let flash = (z.flash_t / 0.1).clamp(0.0, 1.0);
                 // bit 0: öfkeli, bit 1: can çubuğu görünsün; üstü: azami can
-                let special = if z.enraged || z.fury_t > 0.0 { 1.0 } else { 0.0 } + if bar { 2.0 } else { 0.0 } + if z.guard_t > 0.0 { 4.0 } else { 0.0 } + 8.0 * z.max_hp.round().min(2_000_000.0);
+                let special = if z.enraged || z.fury_t > 0.0 {
+                    1.0
+                } else {
+                    0.0
+                } + if bar { 2.0 } else { 0.0 }
+                    + if z.guard_t > 0.0 { 4.0 } else { 0.0 }
+                    + 8.0 * z.max_hp.round().min(2_000_000.0);
                 self.draw_tmp.push((
                     z.y,
                     [
@@ -2212,7 +2671,14 @@ pub(crate) mod draw {
                         z.dir as f32,
                         z.anim as f32,
                         // patron saldırırken geçen süre değil vuruşa kalan süre: gövdesi vuruşla aynı anda iner
-                        if z.lord > 0 && z.lord as usize <= crate::boss::LORDS && z.state == ZState::Attack { z.timer - 0.3 } else { z.anim_t },
+                        if z.lord > 0
+                            && z.lord as usize <= crate::boss::LORDS
+                            && z.state == ZState::Attack
+                        {
+                            z.timer - 0.3
+                        } else {
+                            z.anim_t
+                        },
                         flash,
                         hp,
                         z.level as f32,
@@ -2281,10 +2747,27 @@ pub(crate) mod draw {
                     continue;
                 }
                 // yolu bozuk bölgelere (kül, çöl, bataklık) kamyonla değil ciple gelir
-                let rough = if (2..=crate::areas::SWAMP).contains(&c.area) { 1.0 } else { 0.0 };
+                let rough = if (2..=crate::areas::SWAMP).contains(&c.area) {
+                    1.0
+                } else {
+                    0.0
+                };
                 self.draw_tmp.push((
                     c.y,
-                    [D_VEHICLE, crate::caravan::TRUCK as f32, c.x, c.y, Game::vehicle_dir(c.angle) as f32, c.angle.to_degrees(), c.speed, -1.0, 1.0, 0.0, -1.0, rough],
+                    [
+                        D_VEHICLE,
+                        crate::caravan::TRUCK as f32,
+                        c.x,
+                        c.y,
+                        Game::vehicle_dir(c.angle) as f32,
+                        c.angle.to_degrees(),
+                        c.speed,
+                        -1.0,
+                        1.0,
+                        0.0,
+                        -1.0,
+                        rough,
+                    ],
                 ));
             }
             for n in &self.npcs {
@@ -2296,7 +2779,15 @@ pub(crate) mod draw {
                 let (ch, anim, lift) = if n.kind == 0 {
                     (4.0, A_RIFLE_IDLE as f32, 1.0)
                 } else {
-                    (4.0 + n.kind as f32, A_IDLE as f32, 0.0)
+                    (
+                        4.0 + n.kind as f32,
+                        if n.goal.is_some() {
+                            A_WALK as f32
+                        } else {
+                            A_IDLE as f32
+                        },
+                        0.0,
+                    )
                 };
                 self.draw_tmp.push((
                     n.y + 2.0,
@@ -2382,14 +2873,20 @@ pub(crate) mod draw {
                 // sahnede yalnız dünya ve sahnenin kişileri görünür
                 let mut list = std::mem::take(&mut self.draw_tmp);
                 list.retain(|(_, r)| {
-                    r[0] == D_STATIC || r[0] == D_VEHICLE || r[0] == D_HUMAN && r[1] >= 5.0 && !self.scene_has_npc(r[1] as u8 - 4)
+                    r[0] == D_STATIC
+                        || r[0] == D_VEHICLE
+                        || r[0] == D_HUMAN && r[1] >= 5.0 && !self.scene_has_npc(r[1] as u8 - 4)
                 });
                 list.extend(self.scene_actors());
                 self.draw_tmp = list;
             }
             for (i, (y, _)) in self.draw_tmp.iter().enumerate() {
                 let b = y.to_bits();
-                let key = if b & 0x8000_0000 != 0 { !b } else { b | 0x8000_0000 };
+                let key = if b & 0x8000_0000 != 0 {
+                    !b
+                } else {
+                    b | 0x8000_0000
+                };
                 self.draw_idx.push(((key as u64) << 32) | i as u64);
             }
             self.draw_idx.sort_unstable();
@@ -2422,8 +2919,6 @@ pub(crate) mod draw {
                 0.0
             };
             let near_m = self.near_caravan().is_some();
-            // kamp tezgâhı ve kurulan tezgâhlar (kalıcı ya da süreli) aynı ölçüyle
-            let near_b = self.near_bench();
             let boss = self
                 .zombies
                 .iter()
@@ -2436,7 +2931,11 @@ pub(crate) mod draw {
                 g.roll_cd(),
                 p.heavy_cd / HEAVY_CD,
                 g.xp as f32,
-                (if g.level >= crate::progress::MAX_LEVEL { crate::progress::xp_to_master(g.master) } else { crate::progress::xp_to_next(g.level) }) as f32,
+                (if g.level >= crate::progress::MAX_LEVEL {
+                    crate::progress::xp_to_master(g.master)
+                } else {
+                    crate::progress::xp_to_next(g.level)
+                }) as f32,
                 g.level as f32,
                 g.points as f32,
                 g.gold as f32,
@@ -2455,7 +2954,7 @@ pub(crate) mod draw {
                 g.char_level[g.character] as f32,
                 near_v,
                 if near_m { 1.0 } else { 0.0 },
-                if near_b { 1.0 } else { 0.0 },
+                self.water.swell(),
                 if veh.is_some() { 1.0 } else { 0.0 },
                 veh.map_or(0.0, |v| v.fuel),
                 veh.map_or(0.0, |v| v.hp / VEHICLES[v.kind].hp),
@@ -2516,7 +3015,11 @@ pub(crate) mod draw {
             let cell = crate::world::MAP_PX / crate::progress::FOG_N as f32;
             for b in crate::bases::base_defs() {
                 let (bx, by) = b.pos();
-                if (bx - px).hyp(by - py) < 6000.0 && self.progress.explored((bx / cell) as usize, (by / cell) as usize) {
+                if (bx - px).hyp(by - py) < 6000.0
+                    && self
+                        .progress
+                        .explored((bx / cell) as usize, (by / cell) as usize)
+                {
                     push(bx, by, 6.0, out);
                 }
             }
@@ -2559,10 +3062,10 @@ pub(crate) mod draw {
 pub mod net {
     //! Çevrimiçi eşitleme: ev sahibi zombi anlık görüntüsü üretir, istemciler uygular.
     //! Kayıt (NET_STRIDE): id, tür, x, y, yön, anim, anim_t, can, maks_can, seviye, alfa, bayrak(1 öfke, 2 boss, 4 ölü)
-    #[allow(unused_imports)]
-    use crate::Hyp;
     use crate::data::ZKind;
     use crate::game::*;
+    #[allow(unused_imports)]
+    use crate::Hyp;
 
     pub const NET_STRIDE: usize = 12;
 
@@ -2590,10 +3093,22 @@ pub mod net {
                 if z.decoy && z.state == ZState::Dead {
                     continue;
                 }
-                let flags = (z.enraged as u8) | ((z.boss as u8) << 1) | (((z.state == ZState::Dead) as u8) << 2);
+                let flags = (z.enraged as u8)
+                    | ((z.boss as u8) << 1)
+                    | (((z.state == ZState::Dead) as u8) << 2);
                 let rec = [
-                    z.id as f32, (z.kind as u8 + z.species * 8) as f32, z.x, z.y, z.dir as f32, z.anim as f32, z.anim_t, z.hp, z.max_hp,
-                    z.level as f32, z.alpha, flags as f32,
+                    z.id as f32,
+                    (z.kind as u8 + z.species * 8) as f32,
+                    z.x,
+                    z.y,
+                    z.dir as f32,
+                    z.anim as f32,
+                    z.anim_t,
+                    z.hp,
+                    z.max_hp,
+                    z.level as f32,
+                    z.alpha,
+                    flags as f32,
                 ];
                 out[n * NET_STRIDE..(n + 1) * NET_STRIDE].copy_from_slice(&rec);
                 n += 1;
@@ -2617,7 +3132,11 @@ pub mod net {
                         // tür alanı: temel tür + 8 × (bölge yaratığı indeksi + 1)
                         let code = r[1] as u32;
                         let s = (code / 8) as u8;
-                        let mut z = if crate::data::species(s).is_some() { self.make_species(s, r[9] as u32, r[2], r[3]) } else { self.make_zombie(kind_of((code % 8) as u8), r[9] as u32, r[2], r[3]) };
+                        let mut z = if crate::data::species(s).is_some() {
+                            self.make_species(s, r[9] as u32, r[2], r[3])
+                        } else {
+                            self.make_zombie(kind_of((code % 8) as u8), r[9] as u32, r[2], r[3])
+                        };
                         z.id = id;
                         self.zombies.push(z);
                         self.zombies.len() - 1
@@ -2628,7 +3147,11 @@ pub mod net {
                 let flags = r[11] as u8;
                 // iki görüntü arası hız (sıçrama/ışınlanmada sıfır)
                 let gap = now - z.snap_at;
-                let (vx, vy) = if idx.is_some() && gap > 0.05 && gap < 1.0 { ((r[2] - z.snap_x) / gap, (r[3] - z.snap_y) / gap) } else { (0.0, 0.0) };
+                let (vx, vy) = if idx.is_some() && gap > 0.05 && gap < 1.0 {
+                    ((r[2] - z.snap_x) / gap, (r[3] - z.snap_y) / gap)
+                } else {
+                    (0.0, 0.0)
+                };
                 let fast = vx.hyp(vy) > 900.0;
                 z.snap_vx = if fast { 0.0 } else { vx };
                 z.snap_vy = if fast { 0.0 } else { vy };
@@ -2720,7 +3243,13 @@ pub mod net {
                 self.player.anim = A_RIDE;
             } else {
                 let (mut px, mut py) = (x + 60.0, y + 20.0);
-                self.world.resolve(&mut px, &mut py, 14.0, self.progress.level >= crate::progress::CITY_LEVEL, &mut self.scratch);
+                self.world.resolve(
+                    &mut px,
+                    &mut py,
+                    14.0,
+                    self.progress.level >= crate::progress::CITY_LEVEL,
+                    &mut self.scratch,
+                );
                 self.player.x = px;
                 self.player.y = py;
                 self.player.anim = A_IDLE;

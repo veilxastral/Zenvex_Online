@@ -1,16 +1,13 @@
 //! Arayüz köprüsü: Kotlin ekranları için JSON görünümleri ve JSON komutları (geliştirici hileleri dahil).
-#[allow(unused_imports)]
-use crate::Hyp;
-use crate::data::{
-    self, ItemKind, CHARACTERS, COSMETICS, ITEMS, RECIPES,
-};
+use crate::data::{self, ItemKind, CHARACTERS, COSMETICS, ITEMS, RECIPES};
 use crate::game::*;
 use crate::progress::{self, SKILLS};
 use crate::seasons;
 use crate::world;
+#[allow(unused_imports)]
+use crate::Hyp;
 use serde_json::{json, Value};
 
-const NEAR: f32 = 150.0;
 /// NPC ile işlem mesafesi: ekranda NPC'ye 300 px'ten dokununca konuşma açılır (GameView); açılan pencerede yapılan iş de
 /// o mesafeden yapılabilmeli (eskiden satın alma ve onarım geri çevriliyordu)
 pub(crate) const TALK_NEAR: f32 = 320.0;
@@ -53,13 +50,9 @@ fn skin_weapon(cos: &str) -> Option<&'static str> {
 const HEAL_ITEM_CD: f32 = 4.0;
 
 impl Game {
-    pub fn near_bench(&self) -> bool {
-        let (px, py) = (self.player.x, self.player.y);
-        self.world
-            .benches
-            .iter()
-            .any(|&(x, y)| (x - px).hyp(y - py) < NEAR)
-            || self.near_placed_bench()
+    /// Onarım yeri: her güvenli bölge ve Tamirci Viktor'un yanı
+    pub fn can_repair(&self) -> bool {
+        crate::world::ZONES_ALL[self.player.zone as usize].safe() || self.near_npc(4)
     }
 
     /// V12.2: tüccar gezgin (Vehicles.rs); yalnız park etmiş kamyonetinin yanında alışveriş
@@ -77,14 +70,22 @@ impl Game {
             return Err("Sağlığın yerinde".into());
         }
         let free = self.progress.camp.doctor_free();
-        let price = if free { 0 } else { doctor_price(self.progress.level) };
+        let price = if free {
+            0
+        } else {
+            doctor_price(self.progress.level)
+        };
         if self.progress.gold < price {
             return Err(format!("{price} altın gerekli"));
         }
         self.progress.gold -= price;
         self.player.hp = max;
         self.player.poison_t = 0.0;
-        Ok(if free { "Doktor yaralarını sardı".into() } else { format!("Doktor yaralarını sardı (-{price} altın)") })
+        Ok(if free {
+            "Doktor yaralarını sardı".into()
+        } else {
+            format!("Doktor yaralarını sardı (-{price} altın)")
+        })
     }
 
     /// Kamp tamircisi: 12 m içindeki araçları onarır ve yakıtı 100'e tamamlar.
@@ -94,14 +95,19 @@ impl Game {
         if !self.near_npc(4) {
             return Err("Tamirci Viktor'un yanına git".into());
         }
-        if !parts.iter().all(|(id, n)| self.progress.inv.count_id(id) >= *n) {
+        if !parts
+            .iter()
+            .all(|(id, n)| self.progress.inv.count_id(id) >= *n)
+        {
             return Err("Parçalar eksik".into());
         }
         for (id, n) in parts {
             self.progress.inv.remove_id(id, *n);
         }
         self.story_event(crate::story::Ev::Ping("order"));
-        Ok(format!("{name} üretime girdi: {mins} dakika sonra postana gelecek"))
+        Ok(format!(
+            "{name} üretime girdi: {mins} dakika sonra postana gelecek"
+        ))
     }
 
     /// Sunucu siparişi alamadıysa parçalar geri verilir
@@ -127,7 +133,11 @@ impl Game {
         let slot = data::veh_slot(kind).ok_or("Bu araç çağrılamaz")?;
         let left = self.progress.veh_ready[slot] - self.progress.play_time;
         if left > 0.0 {
-            return Err(format!("{} patladı: {} sn sonra yeniden çağrılabilir", def.name, left.ceil() as i64));
+            return Err(format!(
+                "{} patladı: {} sn sonra yeniden çağrılabilir",
+                def.name,
+                left.ceil() as i64
+            ));
         }
         if self.progress.veh_hp[slot] <= 0.0 {
             // bekleme bitti: yeni araç tam canla
@@ -136,11 +146,21 @@ impl Game {
         }
         let hp = self.progress.veh_hp[slot].min(def.hp);
         let (mut x, mut y) = (self.player.x + 90.0, self.player.y + 10.0);
-        self.world.resolve(&mut x, &mut y, 40.0, self.progress.level >= crate::progress::CITY_LEVEL, &mut self.scratch);
+        self.world.resolve(
+            &mut x,
+            &mut y,
+            40.0,
+            self.progress.level >= crate::progress::CITY_LEVEL,
+            &mut self.scratch,
+        );
         match self.vehicles.iter().position(|v| v.owned) {
             Some(i) => {
                 // öteki türün canı kendi yuvasına yazılır (tür değiştirip can yenileme yok)
-                let (ok, oh, wrecked) = (self.vehicles[i].kind, self.vehicles[i].hp, self.vehicles[i].wrecked);
+                let (ok, oh, wrecked) = (
+                    self.vehicles[i].kind,
+                    self.vehicles[i].hp,
+                    self.vehicles[i].wrecked,
+                );
                 if let (Some(os), false) = (data::veh_slot(ok), wrecked) {
                     self.progress.veh_hp[os] = oh.max(0.0);
                 }
@@ -153,9 +173,24 @@ impl Game {
                 v.y = y;
                 v.speed = 0.0;
             }
-            None => self.vehicles.push(Vehicle { kind, x, y, angle: 0.0, speed: 0.0, hp, fuel: 100.0, driver: false, wrecked: false, owned: true }),
+            None => self.vehicles.push(Vehicle {
+                kind,
+                x,
+                y,
+                angle: 0.0,
+                speed: 0.0,
+                hp,
+                fuel: 100.0,
+                driver: false,
+                wrecked: false,
+                owned: true,
+            }),
         }
-        Ok(format!("{} yanına geldi (can %{})", def.name, (hp / def.hp * 100.0).round() as i32))
+        Ok(format!(
+            "{} yanına geldi (can %{})",
+            def.name,
+            (hp / def.hp * 100.0).round() as i32
+        ))
     }
 
     pub(crate) fn npc_mechanic(&mut self) -> Result<String, String> {
@@ -168,7 +203,9 @@ impl Game {
             .filter(|&i| {
                 let v = &self.vehicles[i];
                 // kendi aracın parçalandıysa nerede olursa olsun çekilir
-                (v.owned && v.wrecked) || ((v.x - px).hyp(v.y - py) < r && (v.hp < data::VEHICLES[v.kind].hp || v.fuel < 100.0 || v.wrecked))
+                (v.owned && v.wrecked)
+                    || ((v.x - px).hyp(v.y - py) < r
+                        && (v.hp < data::VEHICLES[v.kind].hp || v.fuel < 100.0 || v.wrecked))
             })
             .collect();
         if near.is_empty() {
@@ -205,7 +242,9 @@ impl Game {
     /// Belirli türde bir NPC'ye yakın mı (konuşma mesafesi)
     pub(crate) fn near_npc(&self, kind: u8) -> bool {
         let (px, py) = (self.player.x, self.player.y);
-        self.npcs.iter().any(|n| n.kind == kind && (n.x - px).hyp(n.y - py) < TALK_NEAR)
+        self.npcs
+            .iter()
+            .any(|n| n.kind == kind && (n.x - px).hyp(n.y - py) < TALK_NEAR)
     }
 
     pub(crate) fn buy_price(&self, base: u32) -> u32 {
@@ -249,17 +288,39 @@ impl Game {
             "fishing" => self.fishing_json(),
             "camp" => self.camp_json(),
             "deep" => self.deep_json(),
-            "scenes" => json!({ "acts": crate::story::acts_json(g.story.main), "list": crate::scene::ALBUM.iter().map(|(id, title)| json!({ "id": id, "title": title, "seen": g.scenes.iter().any(|s| s == id) })).collect::<Vec<_>>() }),
+            "scenes" => {
+                json!({ "acts": crate::story::acts_json(g.story.main), "list": crate::scene::ALBUM.iter().map(|(id, title)| json!({ "id": id, "title": title, "seen": g.scenes.iter().any(|s| s == id) })).collect::<Vec<_>>() })
+            }
             "cheat" => {
-                let items: Vec<Value> = ITEMS.iter().filter(|d| d.kind != ItemKind::Currency && data::item_in_game(d.id))
-                    .map(|d| json!([d.id, d.name, format!("{:?}", d.kind), d.rarity as u8])).collect();
+                let items: Vec<Value> = ITEMS
+                    .iter()
+                    .filter(|d| d.kind != ItemKind::Currency && data::item_in_game(d.id))
+                    .map(|d| json!([d.id, d.name, format!("{:?}", d.kind), d.rarity as u8]))
+                    .collect();
                 // yönetici paneli: güncel bölgeler (hub'a ışınlanma) ve yaratıklar (temel türler + bölge türleri)
-                let areas: Vec<Value> = crate::areas::AREAS.iter().map(|a| json!([a.id, a.name])).collect();
-                let mut kinds: Vec<Value> = [("walker", data::ZKind::Walker), ("runner", data::ZKind::Runner), ("dog", data::ZKind::Dog),
-                    ("toxic", data::ZKind::Toxic), ("dark", data::ZKind::Dark), ("tank", data::ZKind::Tank), ("mystery", data::ZKind::Mystery)]
-                    .iter().map(|(id, k)| json!([id, data::ZOMBIES[*k as usize].name, ""])).collect();
-                kinds.extend(data::SPECIES.iter().map(|sp| json!([sp.id, sp.name, sp.area])));
-                let here = crate::areas::AREAS[crate::areas::area_at(self.player.x, self.player.y)].name;
+                let areas: Vec<Value> = crate::areas::AREAS
+                    .iter()
+                    .map(|a| json!([a.id, a.name]))
+                    .collect();
+                let mut kinds: Vec<Value> = [
+                    ("walker", data::ZKind::Walker),
+                    ("runner", data::ZKind::Runner),
+                    ("dog", data::ZKind::Dog),
+                    ("toxic", data::ZKind::Toxic),
+                    ("dark", data::ZKind::Dark),
+                    ("tank", data::ZKind::Tank),
+                    ("mystery", data::ZKind::Mystery),
+                ]
+                .iter()
+                .map(|(id, k)| json!([id, data::ZOMBIES[*k as usize].name, ""]))
+                .collect();
+                kinds.extend(
+                    data::SPECIES
+                        .iter()
+                        .map(|sp| json!([sp.id, sp.name, sp.area])),
+                );
+                let here =
+                    crate::areas::AREAS[crate::areas::area_at(self.player.x, self.player.y)].name;
                 json!({ "god": self.player.god, "onehit": self.player.one_hit, "speed": self.player.speed_cheat, "areas": areas, "kinds": kinds,
                         "area": here, "zombies": self.zombies.len(), "hp": self.player.hp, "hp_max": g.max_hp(),
                         "net": self.net, "level": g.level, "gold": g.gold, "items": items,
@@ -346,7 +407,8 @@ impl Game {
                 for k in crate::progress::Equipment::KEYS {
                     let id = e.get(k).map_or("", |s| s.as_str());
                     let mut v = item_json(id);
-                    if let Some(i) = data::item_index(id).filter(|&i| crate::inventory::durable(i)) {
+                    if let Some(i) = data::item_index(id).filter(|&i| crate::inventory::durable(i))
+                    {
                         v["dur"] = json!((e.dur(k) as f32 / 10.0).round() as i32);
                         v["repair"] = json!(self.repair_price(i, e.dur(k)));
                     }
@@ -361,20 +423,24 @@ impl Game {
                         None => json!({ "start": 0, "len": 0, "used": 0, "name": NAMES[p], "open": false, "need": NEED[p] }),
                     })
                     .collect();
-                let used = g.inv.slots.iter().skip(crate::inventory::POCKETS).filter(|s| s.is_some()).count();
+                let used = g
+                    .inv
+                    .slots
+                    .iter()
+                    .skip(crate::inventory::POCKETS)
+                    .filter(|s| s.is_some())
+                    .count();
                 json!({
                     "slots": slots, "cap": g.inv.slots.len().saturating_sub(crate::inventory::POCKETS), "used": used,
                     "pockets": crate::inventory::POCKETS, "pages": pages, "eq": eq, "veh": veh,
                     "armor": g.armor(), "max_hp": g.max_hp(), "dmg": g.damage_mult(), "speed": g.move_mult(), "crit": g.crit_chance(),
                     "gold": g.gold, "gems": g.gems, "in_game_hp": self.player.hp,
                     "chest": self.near_chest().map_or(-1, |i| i as i64), "home": self.at_home(),
-                    "can_repair": self.near_bench() || self.near_npc(4),
+                    "can_repair": self.can_repair(),
                 })
             }
-            // V21: el üretimi ve tezgâh aynı tarif listesini (aynı malzemeler) gösterir; tezgâh tarifleri elde "tezgâh gerekli" olur
-            k if k == "craft" || k == "craft_bench" => {
-                let mode_bench = k == "craft_bench";
-                let bench = self.near_bench();
+            // her tarif her yerde üretilir; sınırı malzemenin geldiği bölge koyar
+            "craft" => {
                 let mut groups: Vec<(&str, Vec<Value>)> = Vec::new();
                 for (i, r) in RECIPES.iter().enumerate() {
                     let inputs: Vec<Value> = r
@@ -383,11 +449,19 @@ impl Game {
                         .map(|(id, n)| json!({ "id": id, "name": data::item(id).name, "need": n, "have": g.inv.count_id(id),
                                                "src": data::item_source(id) }))
                         .collect();
-                    let has = r.inputs.iter().all(|(id, n)| g.inv.count_id(id) >= *n as u32);
+                    let has = r
+                        .inputs
+                        .iter()
+                        .all(|(id, n)| g.inv.count_id(id) >= *n as u32);
                     // malzemelerin yettiği en çok üretim (çoklu üretim tuşları buna göre açılır)
-                    let max = r.inputs.iter().map(|(id, n)| g.inv.count_id(id) / (*n as u32).max(1)).min().unwrap_or(0).min(50);
-                    let v = json!({ "i": i, "count": r.count, "inputs": inputs, "bench": r.bench, "can": has && (!r.bench || bench),
-                                    "max": max });
+                    let max = r
+                        .inputs
+                        .iter()
+                        .map(|(id, n)| g.inv.count_id(id) / (*n as u32).max(1))
+                        .min()
+                        .unwrap_or(0)
+                        .min(50);
+                    let v = json!({ "i": i, "count": r.count, "inputs": inputs, "can": has, "max": max });
                     match groups.iter_mut().find(|(o, _)| *o == r.out) {
                         Some((_, vs)) => vs.push(v),
                         None => groups.push((r.out, vec![v])),
@@ -401,11 +475,7 @@ impl Game {
                                 "have": g.inv.count_id(out) })
                     })
                     .collect();
-                let (px, py) = (self.player.x, self.player.y);
-                let own = self.progress.benches.iter().any(|&(x, y)| (x - px).hyp(y - py) < crate::benches::BENCH_NEAR);
-                let temp = self.temp_benches.first().map(|b| b.2);
-                json!({ "near_bench": bench, "recipes": list, "mode": if mode_bench { "bench" } else { "hand" },
-                        "own_bench": own, "temp_left": temp,
+                json!({ "recipes": list,
                         "tabs": ["Şifa", "İksir", "Silah Ve Alet", "Ekipman", "Takı", "Malzeme", "Araç", "Üs"] })
             }
             "garage" => {
@@ -508,7 +578,9 @@ impl Game {
                     "owned": g.cosmetics.iter().any(|c| c == s.id), "equipped": g.skin_char == s.id || g.skin_vehicle == s.id })).collect();
                 json!({ "skins": list, "gems": g.gems })
             }
-            k if k == "chests" || k.starts_with("chest:") => self.chests_json(k).unwrap_or(Value::Null),
+            k if k == "chests" || k.starts_with("chest:") => {
+                self.chests_json(k).unwrap_or(Value::Null)
+            }
             "areas" => self.areas_json(),
             _ => json!({ "error": "bilinmeyen görünüm" }),
         };
@@ -520,9 +592,20 @@ impl Game {
         let v: Value = serde_json::from_str(s).unwrap_or(Value::Null);
         let cmd = v["cmd"].as_str().unwrap_or("");
         let int = |k: &str| v[k].as_u64().unwrap_or(0) as usize;
-        let num = |k: &str| v[k].as_f64().unwrap_or(0.0) as f32;
         // çanta komutlarından önce düzen güncel olsun (seviye atlayınca ana çanta büyür)
-        if matches!(cmd, "equip" | "unequip" | "use" | "drop" | "move" | "split" | "move_page" | "sort" | "chest_take" | "chest_all") {
+        if matches!(
+            cmd,
+            "equip"
+                | "unequip"
+                | "use"
+                | "drop"
+                | "move"
+                | "split"
+                | "move_page"
+                | "sort"
+                | "chest_take"
+                | "chest_all"
+        ) {
             self.progress.relayout_inv();
         }
         if let Some(r) = self.chest_command(cmd, &v) {
@@ -535,14 +618,21 @@ impl Game {
             "fish" => self.fishing_command(&v),
             "camp" => self.camp_command(v["do"].as_str().unwrap_or("")),
             "opening" => self.opening_command(v["do"].as_str().unwrap_or("")),
-            "deep" => self.deep_command(v["do"].as_str().unwrap_or(""), v["n"].as_u64().unwrap_or(0) as u32),
+            "deep" => self.deep_command(
+                v["do"].as_str().unwrap_or(""),
+                v["n"].as_u64().unwrap_or(0) as u32,
+            ),
             // oyuna ilk giriş, atlama, albümden izleme
             "scene" => {
                 match v["do"].as_str().unwrap_or("") {
                     "enter" if self.opening_due() => {
                         let _ = self.opening_command("start");
                     }
-                    "enter" if self.opening.is_none() && self.progress.level == 1 && self.progress.story.main == 0 => {
+                    "enter"
+                        if self.opening.is_none()
+                            && self.progress.level == 1
+                            && self.progress.story.main == 0 =>
+                    {
                         self.play_scene("uyanış", false);
                     }
                     "skip" => self.skip_scene(),
@@ -557,11 +647,23 @@ impl Game {
                 }
                 Ok(String::new())
             }
-            "equip" => self.progress.equip_slot(int("slot")).map(|n| format!("{n} kuşanıldı")).map_err(String::from),
-            "unequip" => self.progress.unequip(v["slot"].as_str().unwrap_or("")).map(|_| "Çıkarıldı".into()).map_err(String::from),
+            "equip" => self
+                .progress
+                .equip_slot(int("slot"))
+                .map(|n| format!("{n} kuşanıldı"))
+                .map_err(String::from),
+            "unequip" => self
+                .progress
+                .unequip(v["slot"].as_str().unwrap_or(""))
+                .map(|_| "Çıkarıldı".into())
+                .map_err(String::from),
             "use" => self.use_slot(int("slot")),
             "veh_equip" => self.veh_equip(int("slot")),
-            "pocket_stash" => self.progress.stash_weapon(int("slot")).map(|n| format!("{n} cebe kondu")).map_err(String::from),
+            "pocket_stash" => self
+                .progress
+                .stash_weapon(int("slot"))
+                .map(|n| format!("{n} cebe kondu"))
+                .map_err(String::from),
             "veh_unequip" => self.veh_unequip(),
             "veh_ride" => self.veh_ride(),
             "drop" => self.drop_slot(int("slot"), v["n"].as_u64().map(|n| n as u32)),
@@ -571,10 +673,20 @@ impl Game {
                 .split(int("slot"), v["n"].as_u64().unwrap_or(1) as u32)
                 .map(|_| "Yığın bölündü".into())
                 .map_err(String::from),
-            "move_page" => self.progress.inv.move_to_page(int("from"), int("page")).map(|_| String::new()).map_err(String::from),
+            "move_page" => self
+                .progress
+                .inv
+                .move_to_page(int("from"), int("page"))
+                .map(|_| String::new())
+                .map_err(String::from),
             "move" => {
                 let to = int("to");
-                let r = self.progress.inv.move_slot(int("from"), to).map(|_| String::new()).map_err(String::from);
+                let r = self
+                    .progress
+                    .inv
+                    .move_slot(int("from"), to)
+                    .map(|_| String::new())
+                    .map_err(String::from);
                 if r.is_ok() && crate::inventory::Inventory::is_pocket(to) {
                     self.story_event(crate::story::Ev::Pocket);
                 }
@@ -630,7 +742,8 @@ impl Game {
                         Ok("Yönetici bir eşyanı kaldırdı".into())
                     }
                     "set_gems" => {
-                        self.progress.gems = a["v"].as_u64().unwrap_or(0).min(u32::MAX as u64) as u32;
+                        self.progress.gems =
+                            a["v"].as_u64().unwrap_or(0).min(u32::MAX as u64) as u32;
                         Ok("Yönetici elmasını ayarladı".into())
                     }
                     "clear_bag" => {
@@ -640,28 +753,35 @@ impl Game {
                         Ok("Yönetici çantanı boşalttı".into())
                     }
                     "set_gold" => {
-                        self.progress.gold = a["v"].as_u64().unwrap_or(0).min(u32::MAX as u64) as u32;
+                        self.progress.gold =
+                            a["v"].as_u64().unwrap_or(0).min(u32::MAX as u64) as u32;
                         Ok("Yönetici altınını ayarladı".into())
                     }
                     // V20: yönetici oyuncu seviyesini ayarlar (yükseltirken tecrübe eklenir: seviye ödülleri ve can artışı gelir)
                     "set_level" => {
-                        let target = (a["v"].as_u64().unwrap_or(1) as u32).clamp(1, progress::MAX_LEVEL);
+                        let target =
+                            (a["v"].as_u64().unwrap_or(1) as u32).clamp(1, progress::MAX_LEVEL);
                         let p = &mut self.progress;
                         if target < p.level {
                             p.level = target;
                             p.xp = 0;
                         }
                         while p.level < target {
-                            let need = progress::xp_to_next(p.level) - p.xp.min(progress::xp_to_next(p.level));
+                            let need = progress::xp_to_next(p.level)
+                                - p.xp.min(progress::xp_to_next(p.level));
                             p.add_xp(need.max(1));
                         }
                         Ok(format!("Yönetici seviyeni {} yaptı", p.level))
                     }
                     "set_char_level" => {
                         let c = self.progress.character;
-                        self.progress.char_level[c] = (a["v"].as_u64().unwrap_or(1) as u32).clamp(1, progress::MAX_CHAR_LEVEL);
+                        self.progress.char_level[c] = (a["v"].as_u64().unwrap_or(1) as u32)
+                            .clamp(1, progress::MAX_CHAR_LEVEL);
                         self.progress.char_xp[c] = 0;
-                        Ok(format!("Yönetici karakter seviyeni {} yaptı", self.progress.char_level[c]))
+                        Ok(format!(
+                            "Yönetici karakter seviyeni {} yaptı",
+                            self.progress.char_level[c]
+                        ))
                     }
                     // V18: kanatları yalnız yönetici takar/çıkarır (kimlik boş = çıkar)
                     "set_wings" => {
@@ -720,12 +840,26 @@ impl Game {
                 }
                 Ok(String::new())
             }
-            "sell" if !self.near_merchant() => Err("Tüccar Marco'nun kamyonetinin yanına git".into()),
+            "sell" if !self.near_merchant() => {
+                Err("Tüccar Marco'nun kamyonetinin yanına git".into())
+            }
             "sell" => self.sell(int("slot"), v["n"].as_u64().map(|n| n as u32)),
-            // dayanıklılık onarımı (tezgâhta ya da Tamirci Viktor'un yanında): slot, kuşanılan yuva ya da hepsi
-            "repair" => self.repair(v["slot"].as_i64(), v["eq"].as_str(), v["all"].as_bool().unwrap_or(false)),
-            "upgrade_skill" => self.progress.upgrade(int("id")).map(|_| "Yetenek geliştirildi".into()).map_err(String::from),
-            "reset_skills" => self.progress.reset_skills().map(|_| "Yetenekler sıfırlandı".into()).map_err(String::from),
+            // dayanıklılık onarımı (güvenli bölgede ya da Tamirci Viktor'un yanında): slot, kuşanılan yuva ya da hepsi
+            "repair" => self.repair(
+                v["slot"].as_i64(),
+                v["eq"].as_str(),
+                v["all"].as_bool().unwrap_or(false),
+            ),
+            "upgrade_skill" => self
+                .progress
+                .upgrade(int("id"))
+                .map(|_| "Yetenek geliştirildi".into())
+                .map_err(String::from),
+            "reset_skills" => self
+                .progress
+                .reset_skills()
+                .map(|_| "Yetenekler sıfırlandı".into())
+                .map_err(String::from),
             "select_char" => self.select_char(int("i")),
             // günlük avın ödülü
             "char_daily_claim" => {
@@ -765,9 +899,16 @@ impl Game {
             }
             // sunucudaki kaplama listesi tek doğru kaynak
             "skins_sync" => {
-                let owned: Vec<String> = v["owned"].as_array().cloned().unwrap_or_default().iter().filter_map(|x| x.as_str().map(String::from)).collect();
+                let owned: Vec<String> = v["owned"]
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default()
+                    .iter()
+                    .filter_map(|x| x.as_str().map(String::from))
+                    .collect();
                 let p = &mut self.progress;
-                p.cosmetics.retain(|c| data::skin(c).is_none() || owned.contains(c));
+                p.cosmetics
+                    .retain(|c| data::skin(c).is_none() || owned.contains(c));
                 for o in &owned {
                     if data::skin(o).is_some() && !p.cosmetics.contains(o) {
                         p.cosmetics.push(o.clone());
@@ -784,7 +925,9 @@ impl Game {
             "skin_buy" => {
                 let id = v["id"].as_str().unwrap_or("");
                 let p = &mut self.progress;
-                let Some(s) = data::skin(id).filter(|s| s.season == 0) else { return reply(false, "Bu kaplama satılmaz") };
+                let Some(s) = data::skin(id).filter(|s| s.season == 0) else {
+                    return reply(false, "Bu kaplama satılmaz");
+                };
                 let price = data::skin_price(s);
                 if p.cosmetics.iter().any(|c| c == id) {
                     return reply(false, "Bu kaplama zaten senin");
@@ -794,35 +937,69 @@ impl Game {
                 }
                 p.gems -= price;
                 p.cosmetics.push(id.to_string());
-                if s.kind == "vehicle" { p.skin_vehicle = id.to_string() } else { p.skin_char = id.to_string() }
+                if s.kind == "vehicle" {
+                    p.skin_vehicle = id.to_string()
+                } else {
+                    p.skin_char = id.to_string()
+                }
                 Ok(format!("{} Giyildi", s.name))
             }
             "skin_equip" => {
                 let id = v["id"].as_str().unwrap_or("");
                 let kind = v["kind"].as_str().unwrap_or("char");
                 let p = &mut self.progress;
-                if !id.is_empty() && (data::skin(id).map(|s| s.kind) != Some(kind) || !p.cosmetics.iter().any(|c| c == id)) {
+                if !id.is_empty()
+                    && (data::skin(id).map(|s| s.kind) != Some(kind)
+                        || !p.cosmetics.iter().any(|c| c == id))
+                {
                     return reply(false, "Bu kaplamaya sahip değilsin");
                 }
-                if kind == "vehicle" { p.skin_vehicle = id.to_string() } else { p.skin_char = id.to_string() }
-                Ok(if id.is_empty() { "Kaplama Çıkarıldı".into() } else { format!("{} Giyildi", data::skin(id).unwrap().name) })
+                if kind == "vehicle" {
+                    p.skin_vehicle = id.to_string()
+                } else {
+                    p.skin_char = id.to_string()
+                }
+                Ok(if id.is_empty() {
+                    "Kaplama Çıkarıldı".into()
+                } else {
+                    format!("{} Giyildi", data::skin(id).unwrap().name)
+                })
             }
             "pass_sync" => {
-                let reset = self.progress.sync_season(v["season"].as_u64().unwrap_or(0) as u32);
+                let reset = self
+                    .progress
+                    .sync_season(v["season"].as_u64().unwrap_or(0) as u32);
                 // sunucu bileti kayıtlı gösteriyor ama yerelde yoksa (satın alma sonrası kayıt yetişmediyse) şimdi uygula
-                let (n, e) = (v["normal"].as_bool().unwrap_or(false), v["elite"].as_bool().unwrap_or(false));
+                let (n, e) = (
+                    v["normal"].as_bool().unwrap_or(false),
+                    v["elite"].as_bool().unwrap_or(false),
+                );
                 // V15: bilet gerçek parayla alınır; elmas düşülmez
                 if e && !self.progress.pass.elite {
                     self.activate_pass(true);
                 } else if n && !self.progress.pass.normal {
                     self.activate_pass(false);
                 }
-                Ok(if reset { "Yeni Sezon Başladı!".into() } else { String::new() })
+                Ok(if reset {
+                    "Yeni Sezon Başladı!".into()
+                } else {
+                    String::new()
+                })
             }
-            "claim_pass" => self.claim_pass(v["tier"].as_u64().unwrap_or(0) as u32, v["premium"].as_bool().unwrap_or(false)),
+            "claim_pass" => self.claim_pass(
+                v["tier"].as_u64().unwrap_or(0) as u32,
+                v["premium"].as_bool().unwrap_or(false),
+            ),
             "equip_cosmetic" => self.equip_cosmetic(v["id"].as_str().unwrap_or("")),
             "set_name" => {
-                let n: String = v["name"].as_str().unwrap_or("").trim().chars().filter(|c| !c.is_control()).take(16).collect();
+                let n: String = v["name"]
+                    .as_str()
+                    .unwrap_or("")
+                    .trim()
+                    .chars()
+                    .filter(|c| !c.is_control())
+                    .take(16)
+                    .collect();
                 if n.chars().count() < 3 {
                     Err("İsim en az 3 harf olmalı".into())
                 } else {
@@ -913,7 +1090,9 @@ impl Game {
                 Ok(String::new())
             }
             "tree_unlock" => {
-                let r = self.progress.tree_unlock(v["id"].as_u64().unwrap_or(0) as u16);
+                let r = self
+                    .progress
+                    .tree_unlock(v["id"].as_u64().unwrap_or(0) as u16);
                 if r.is_ok() {
                     self.story_event(crate::story::Ev::Ping("unlock"));
                 }
@@ -931,10 +1110,6 @@ impl Game {
                 self.solo = v["solo"].as_bool().unwrap_or(false);
                 Ok(String::new())
             }
-            "pickup_bench" => self.pickup_bench(),
-            // V15 inşa modu: önizleme yeri uygun mu / seçilen yere kur
-            "bench_spot" => self.bench_spot(num("x"), num("y")).map(|_| String::new()),
-            "place_bench" => self.place_bench_at(int("slot"), num("x"), num("y")),
             // V12 büyücü haritası: yalnız büyücünün yanında
             "wizard_tp" => {
                 if self.near_wizard() {
@@ -975,7 +1150,9 @@ impl Game {
                 }
                 for it in v["items"].as_array().cloned().unwrap_or_default() {
                     let n = it["n"].as_u64().unwrap_or(1) as u32;
-                    let Some(id) = crate::data::resolve_item_id(it["id"].as_str().unwrap_or("")).filter(|_| n > 0) else {
+                    let Some(id) = crate::data::resolve_item_id(it["id"].as_str().unwrap_or(""))
+                        .filter(|_| n > 0)
+                    else {
                         continue;
                     };
                     let left = self.progress.inv.add_id(id, n);
@@ -993,13 +1170,24 @@ impl Game {
             }
             "net_hit" => {
                 let f = |k: &str| v[k].as_f64().unwrap_or(0.0) as f32;
-                self.net_hit(v["id"].as_u64().unwrap_or(0) as u32, f("dmg"), f("kx"), f("ky"), v["stun"].as_bool().unwrap_or(false),
-                             v["killer"].as_i64().unwrap_or(-1) as i32);
+                self.net_hit(
+                    v["id"].as_u64().unwrap_or(0) as u32,
+                    f("dmg"),
+                    f("kx"),
+                    f("ky"),
+                    v["stun"].as_bool().unwrap_or(false),
+                    v["killer"].as_i64().unwrap_or(-1) as i32,
+                );
                 Ok(String::new())
             }
             "net_kill" => {
                 let f = |k: &str| v[k].as_f64().unwrap_or(0.0) as f32;
-                self.net_kill(v["kind"].as_u64().unwrap_or(0) as u8, v["level"].as_u64().unwrap_or(1) as u32, f("x"), f("y"));
+                self.net_kill(
+                    v["kind"].as_u64().unwrap_or(0) as u8,
+                    v["level"].as_u64().unwrap_or(1) as u32,
+                    f("x"),
+                    f("y"),
+                );
                 Ok(String::new())
             }
             // PvP: düşman oyuncu vuruşu; döner: uygulandı mı
@@ -1021,11 +1209,17 @@ impl Game {
                 Ok(String::new())
             }
             "pvp_hostile" => {
-                self.remote_hostile = v["h"].as_array().map(|a| a.iter().map(|b| b.as_bool().unwrap_or(false)).collect()).unwrap_or_default();
+                self.remote_hostile = v["h"]
+                    .as_array()
+                    .map(|a| a.iter().map(|b| b.as_bool().unwrap_or(false)).collect())
+                    .unwrap_or_default();
                 Ok(String::new())
             }
             "net_pdmg" => {
-                self.net_damage(v["v"].as_f64().unwrap_or(0.0) as f32, v["poison"].as_bool().unwrap_or(false));
+                self.net_damage(
+                    v["v"].as_f64().unwrap_or(0.0) as f32,
+                    v["poison"].as_bool().unwrap_or(false),
+                );
                 Ok(String::new())
             }
             "ride" => {
@@ -1071,10 +1265,16 @@ impl Game {
                 } else if let Some(i) = crate::data::item_index(id) {
                     // tekil ekipman dayanıklılığıyla gelir (takasla onarım yok)
                     let left = if crate::inventory::durable(i) {
-                        let dur = v["dur"].as_u64().map_or(crate::inventory::DUR_FULL, |d| (d as u16).min(crate::inventory::DUR_FULL));
+                        let dur = v["dur"].as_u64().map_or(crate::inventory::DUR_FULL, |d| {
+                            (d as u16).min(crate::inventory::DUR_FULL)
+                        });
                         let mut left = 0;
                         for _ in 0..n {
-                            left += self.progress.inv.put(crate::inventory::Slot { item: i as u16, count: 1, dur });
+                            left += self.progress.inv.put(crate::inventory::Slot {
+                                item: i as u16,
+                                count: 1,
+                                dur,
+                            });
                         }
                         left
                     } else {
@@ -1135,14 +1335,19 @@ impl Game {
                     .map_err(String::from);
             }
             ItemKind::Chest => return self.place_chest(slot),
-            ItemKind::Bench => return self.place_bench(slot),
-            ItemKind::Tool if d.id.starts_with("veh_") => return self.summon_vehicle(if d.id == "veh_car" { 2 } else { 1 }),
+            ItemKind::Tool if d.id.starts_with("veh_") => {
+                return self.summon_vehicle(if d.id == "veh_car" { 2 } else { 1 })
+            }
             ItemKind::Tool => return Err("Alet çantanda durdukça işe yarar".into()),
             ItemKind::Consumable if d.id == "char_card" => {
                 self.progress.inv.take_n(slot, Some(1));
                 let i = self.progress.character.min(3);
                 let gems = self.hero_gain(i, 1);
-                return Ok(if gems > 0 { format!("{} en üst seviyede: +{gems} elmas", CHARACTERS[i].name) } else { format!("{} gelişti", CHARACTERS[i].name) });
+                return Ok(if gems > 0 {
+                    format!("{} en üst seviyede: +{gems} elmas", CHARACTERS[i].name)
+                } else {
+                    format!("{} gelişti", CHARACTERS[i].name)
+                });
             }
             ItemKind::Consumable => {}
             _ if d.id == "fuel" => {
@@ -1160,15 +1365,27 @@ impl Game {
         let max_hp = self.progress.max_hp();
         // öğretici "Cepten Kullan" adımı: canı dolu oyuncu da bandajı kullanabilsin (yoksa adım tamamlanamıyordu)
         let tutorial = self.story_goal_active(crate::story::Goal::Use(d.id));
-        let scarce = if self.deep_rule(crate::deep::SCARCE) { 0.5 } else { 1.0 };
+        let scarce = if self.deep_rule(crate::deep::SCARCE) {
+            0.5
+        } else {
+            1.0
+        };
         let p = &mut self.player;
         if matches!(d.id, "food" | "frozen_fish") && p.food_t > 1.0 {
             return Err("Önce yediğini bitir".into());
         }
         // kullanma efekti ve sesi eşyaya göre (Kotlin "potion")
         let kind = match d.id {
-            "potion_heal" => 0, "potion_speed" => 1, "potion_power" => 2, "food" => 3, "frozen_fish" => 4, "energy" => 5,
-            "antidote" => 6, "fuel" => 7, "bandage" => 8, _ => 9,
+            "potion_heal" => 0,
+            "potion_speed" => 1,
+            "potion_power" => 2,
+            "food" => 3,
+            "frozen_fish" => 4,
+            "energy" => 5,
+            "antidote" => 6,
+            "fuel" => 7,
+            "bandage" => 8,
+            _ => 9,
         };
         match d.id {
             "bandage" | "medkit" => {
@@ -1197,7 +1414,11 @@ impl Game {
                 p.poison_t = 0.0;
             }
             "potion_heal" | "potion_speed" | "potion_power" => {
-                let (k, cd) = match d.id { "potion_heal" => (0usize, 30.0), "potion_speed" => (1, 60.0), _ => (2, 60.0) };
+                let (k, cd) = match d.id {
+                    "potion_heal" => (0usize, 30.0),
+                    "potion_speed" => (1, 60.0),
+                    _ => (2, 60.0),
+                };
                 if p.pot_cd[k] > 0.0 {
                     return Err(format!("Bekleme: {:.0} sn", p.pot_cd[k]));
                 }
@@ -1237,14 +1458,18 @@ impl Game {
             d.age = -1.5; // hemen geri toplanmasın
             d.dur = s.dur;
         }
-        Ok(if s.count > 1 { format!("{} ×{} yere bırakıldı", ITEMS[s.item as usize].name, s.count) } else { format!("{} yere bırakıldı", ITEMS[s.item as usize].name) })
+        Ok(if s.count > 1 {
+            format!(
+                "{} ×{} yere bırakıldı",
+                ITEMS[s.item as usize].name, s.count
+            )
+        } else {
+            format!("{} yere bırakıldı", ITEMS[s.item as usize].name)
+        })
     }
 
     fn craft(&mut self, i: usize, n: u32) -> Result<String, String> {
         let r = RECIPES.get(i).ok_or("Tarif yok")?;
-        if r.bench && !self.near_bench() {
-            return Err("Bu tarif için çalışma tezgâhı gerekli".into());
-        }
         let out = data::item_index(r.out).ok_or("Tarif hatalı")?;
         let mut made = 0;
         for _ in 0..n {
@@ -1301,11 +1526,14 @@ impl Game {
     /// Onarım bedeli: değerinin %45'i × eksik can oranı (en az 1 altın). Bir saatlik av satışının beşte birini geçmez
     /// (Combat.rs an_hour_of_play_pays_its_way).
     pub(crate) fn repair_cost(item: usize, dur: u16) -> u32 {
-        let missing = crate::inventory::DUR_FULL.saturating_sub(dur) as f32 / crate::inventory::DUR_FULL as f32;
+        let missing = crate::inventory::DUR_FULL.saturating_sub(dur) as f32
+            / crate::inventory::DUR_FULL as f32;
         if missing <= 0.0 {
             return 0;
         }
-        ((ITEMS[item].value as f32) * 0.45 * missing).ceil().max(1.0) as u32
+        ((ITEMS[item].value as f32) * 0.45 * missing)
+            .ceil()
+            .max(1.0) as u32
     }
 
     /// Atölye kurulduysa onarım ucuzlar
@@ -1313,17 +1541,20 @@ impl Game {
         (Self::repair_cost(item, dur) as f32 * self.progress.camp.repair()).ceil() as u32
     }
 
-    /// Onarım: tezgâh başında ya da Tamirci Viktor'un yanında. slot → çantadaki eşya, eq → kuşanılan yuva, all → hepsi.
+    /// Onarım: güvenli bölgede ya da Tamirci Viktor'un yanında. slot → çantadaki eşya, eq → kuşanılan yuva, all → hepsi.
     fn repair(&mut self, slot: Option<i64>, eq: Option<&str>, all: bool) -> Result<String, String> {
-        if !self.near_bench() && !self.near_npc(4) {
-            return Err("Onarım için çalışma tezgâhına ya da Tamirci Viktor'a git".into());
+        if !self.can_repair() {
+            return Err("Onarım güvenli bölgede ya da Tamirci Viktor'un yanında yapılır".into());
         }
         // (kaynak, eşya, dayanıklılık): kaynak 0..n çanta slotu, n+k kuşanılan yuva k
         let mut todo: Vec<(Option<usize>, Option<&'static str>, usize, u16)> = Vec::new();
         for (i, s) in self.progress.inv.slots.iter().enumerate() {
             if let Some(s) = s {
                 let pick = all || slot == Some(i as i64);
-                if pick && crate::inventory::durable(s.item as usize) && s.dur < crate::inventory::DUR_FULL {
+                if pick
+                    && crate::inventory::durable(s.item as usize)
+                    && s.dur < crate::inventory::DUR_FULL
+                {
                     todo.push((Some(i), None, s.item as usize, s.dur));
                 }
             }
@@ -1358,7 +1589,11 @@ impl Game {
                 self.progress.eq.set_dur(k, crate::inventory::DUR_FULL);
             }
         }
-        Ok(if todo.len() == 1 { format!("{} onarıldı (-{cost} altın)", ITEMS[todo[0].2].name) } else { format!("{} eşya onarıldı (-{cost} altın)", todo.len()) })
+        Ok(if todo.len() == 1 {
+            format!("{} onarıldı (-{cost} altın)", ITEMS[todo[0].2].name)
+        } else {
+            format!("{} eşya onarıldı (-{cost} altın)", todo.len())
+        })
     }
 
     fn sell(&mut self, slot: usize, n: Option<u32>) -> Result<String, String> {
@@ -1845,7 +2080,11 @@ fn reward_json(r: &str) -> Value {
 
 /// Görev listesi görünümü (günlük / haftalık / sezon).
 fn season_quest_list(level: u32, list: &[(String, u32, bool)]) -> Vec<Value> {
-    list.iter().filter_map(|(id, prog, done)| seasons::season_quest(id).map(|q| quest_json(level, q, *prog, *done))).collect()
+    list.iter()
+        .filter_map(|(id, prog, done)| {
+            seasons::season_quest(id).map(|q| quest_json(level, q, *prog, *done))
+        })
+        .collect()
 }
 
 fn quest_json(level: u32, q: &data::QuestDef, prog: u32, done: bool) -> Value {
@@ -1859,120 +2098,4 @@ fn quest_list(level: u32, list: &[(String, u32, bool)], pool: &[data::QuestDef])
             Some(quest_json(level, q, *prog, *done))
         })
         .collect()
-}
-
-pub mod benches {
-    //! V12.1 kurulabilir tezgâh: "Tezgâh" eşyası elle üretilir, kullanınca bulunulan yere kurulur.
-    //! Kişisel üste kurulan kalıcıdır (kayıtta, en çok HOME_MAX); başka yerde BENCH_TTL saniye durur (aynı anda bir tane).
-    //! Gelişmiş tarifler (bench: true) yalnız bir tezgâhın yanında, ayrı "Tezgâh" ekranında üretilir.
-    #[allow(unused_imports)]
-    use crate::Hyp;
-    use crate::data::{self, ITEMS};
-    use crate::game::Game;
-
-    /// Dışarıda kurulan tezgâhın ömrü (sn)
-    pub const BENCH_TTL: f32 = 600.0;
-    /// Kişisel üsteki kalıcı tezgâh sınırı
-    pub const HOME_MAX: usize = 3;
-    /// Tezgâha yakınlık (dünya pikseli)
-    pub const BENCH_NEAR: f32 = 160.0;
-    /// V15 inşa modu: tezgâh oyuncudan en çok 6 karo uzağa kurulur
-    pub const BUILD_RANGE: f32 = 6.0 * crate::world::TILE;
-
-    impl Game {
-        /// Tezgâhı oyuncunun önüne kurar.
-        pub fn place_bench(&mut self, slot: usize) -> Result<String, String> {
-            // oyuncunun sağ yanına (önüne kurulunca karakteri örtüyordu)
-            let (x, y) = (self.player.x + 70.0, self.player.y + 10.0);
-            self.place_bench_at(slot, x, y)
-        }
-
-        /// V15 inşa modu: seçilen yer uygun mu (menzil, aynı bölge, engel, başka tezgâha yakınlık)
-        pub fn bench_spot(&mut self, x: f32, y: f32) -> Result<(), String> {
-            if self.player.dead {
-                return Err("Önce yeniden doğ".into());
-            }
-            let (px, py) = (self.player.x, self.player.y);
-            if (x - px).hyp(y - py) > BUILD_RANGE {
-                return Err("Çok uzak (en çok 6 karo)".into());
-            }
-            if crate::areas::area_at(x, y) != crate::areas::area_at(px, py) {
-                return Err("Bölge sınırının ötesine kurulamaz".into());
-            }
-            if self.world.blocked(x, y, 26.0, &mut self.scratch) {
-                return Err("Burası dolu".into());
-            }
-            let near = |&(bx, by): &(f32, f32)| (bx - x).hyp(by - y) < 90.0;
-            if self.world.benches.iter().any(near) || self.placed_benches().iter().any(|&(bx, by, _)| near(&(bx, by))) {
-                return Err("Başka bir tezgâha çok yakın".into());
-            }
-            Ok(())
-        }
-
-        /// Tezgâhı verilen yere kurar (inşa modu; yer [bench_spot] ile denetlenir).
-        pub fn place_bench_at(&mut self, slot: usize, x: f32, y: f32) -> Result<String, String> {
-            let s = self.progress.inv.slots.get(slot).copied().flatten().ok_or("Boş slot")?;
-            if ITEMS[s.item as usize].id != "workbench" {
-                return Err("Bu bir tezgâh değil".into());
-            }
-            self.bench_spot(x, y)?;
-            let msg = if self.at_home() {
-                if self.progress.benches.len() >= HOME_MAX {
-                    return Err(format!("Üssüne en çok {HOME_MAX} tezgâh kurabilirsin"));
-                }
-                self.progress.benches.push((x, y));
-                "Tezgâh kuruldu: kişisel üssünde kalıcı".to_string()
-            } else {
-                // dışarıda aynı anda tek tezgâh: yenisi eskisinin yerini alır
-                self.temp_benches.clear();
-                self.temp_benches.push((x, y, BENCH_TTL));
-                format!("Tezgâh kuruldu: {} dakika durur", (BENCH_TTL / 60.0) as u32)
-            };
-            crate::inventory::take_from(&mut self.progress.inv.slots, slot, Some(1));
-            self.story_event(crate::story::Ev::Ping("bench"));
-            Ok(msg)
-        }
-
-        /// Yakındaki kalıcı (üs) tezgâhı çantaya geri alır.
-        pub fn pickup_bench(&mut self) -> Result<String, String> {
-            let (px, py) = (self.player.x, self.player.y);
-            let i = self
-                .progress
-                .benches
-                .iter()
-                .position(|&(x, y)| (x - px).hyp(y - py) < BENCH_NEAR)
-                .ok_or("Yakında kaldırılabilecek tezgâh yok")?;
-            let item = data::item_index("workbench").ok_or("Tezgâh eşyası yok")?;
-            if !self.progress.inv.can_fit(item, 1) {
-                return Err("Çantanda yer yok".into());
-            }
-            self.progress.benches.remove(i);
-            self.progress.inv.add(item, 1);
-            Ok("Tezgâh çantana alındı".into())
-        }
-
-        /// Oyuncunun kurduğu tezgâhlar: (x, y, kalan sn; kalıcıysa -1)
-        pub fn placed_benches(&self) -> Vec<(f32, f32, f32)> {
-            let mut v: Vec<(f32, f32, f32)> = self.progress.benches.iter().map(|&(x, y)| (x, y, -1.0)).collect();
-            v.extend(self.temp_benches.iter().copied());
-            v
-        }
-
-        /// Dışarıdaki tezgâhın süresi
-        pub(crate) fn update_benches(&mut self, dt: f32) {
-            let before = self.temp_benches.len();
-            for b in self.temp_benches.iter_mut() {
-                b.2 -= dt;
-            }
-            self.temp_benches.retain(|b| b.2 > 0.0);
-            if self.temp_benches.len() < before {
-                self.warn("Kurduğun tezgâhın süresi doldu");
-            }
-        }
-
-        pub fn near_placed_bench(&self) -> bool {
-            let (px, py) = (self.player.x, self.player.y);
-            self.placed_benches().iter().any(|&(x, y, _)| (x - px).hyp(y - py) < BENCH_NEAR)
-        }
-    }
 }

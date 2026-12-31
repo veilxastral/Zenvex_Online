@@ -41,16 +41,45 @@ pub struct Fish {
 
 macro_rules! fish {
     ($n:expr, $w:expr, $r:expr, $lo:expr, $hi:expr, $s:expr, $h:expr, $a:expr, $b:expr) => {
-        Fish { name: $n, water: $w, rarity: $r, grams: ($lo, $hi), season: $s, hour: $h, weather: $a, bait: $b }
+        Fish {
+            name: $n,
+            water: $w,
+            rarity: $r,
+            grams: ($lo, $hi),
+            season: $s,
+            hour: $h,
+            weather: $a,
+            bait: $b,
+        }
     };
 }
 
 pub const FISH: &[Fish] = &[
     // Ayna Gölü (Başlangıç Ormanı)
     fish!("Gümüş Sazan", 0, 0, 400, 2600, 0, 0, 0, 0),
-    fish!("Kızılkanat", 0, 0, 120, 700, SPRING | SUMMER | AUTUMN, DAYTIME | TWILIGHT, 0, 1),
+    fish!(
+        "Kızılkanat",
+        0,
+        0,
+        120,
+        700,
+        SPRING | SUMMER | AUTUMN,
+        DAYTIME | TWILIGHT,
+        0,
+        1
+    ),
     fish!("Gece Yayını", 0, 1, 1500, 9000, 0, NIGHT, 0, 4),
-    fish!("Altın Alabalık", 0, 2, 500, 3200, SPRING | AUTUMN, TWILIGHT, 0, 3),
+    fish!(
+        "Altın Alabalık",
+        0,
+        2,
+        500,
+        3200,
+        SPRING | AUTUMN,
+        TWILIGHT,
+        0,
+        3
+    ),
     fish!("Buz Turnası", 0, 3, 2000, 11000, WINTER, 0, 0, 5),
     fish!("Ay Sazanı", 0, 4, 3000, 14000, 0, FULL_MOON, 0, 6),
     // Park Göleti (Yıkık Şehir)
@@ -59,7 +88,17 @@ pub const FISH: &[Fish] = &[
     fish!("Kanal Kefali", 1, 0, 300, 1900, 0, 0, 0, 1),
     fish!("Neon Tetra", 1, 2, 20, 120, 0, NIGHT, 0, 6),
     fish!("Yağmur Zıpkını", 1, 3, 900, 5200, 0, 0, RAIN | STORM, 5),
-    fish!("Metro Yılanbalığı", 1, 4, 1800, 8000, 0, NIGHT, FOG | RAIN | SNOW, 4),
+    fish!(
+        "Metro Yılanbalığı",
+        1,
+        4,
+        1800,
+        8000,
+        0,
+        NIGHT,
+        FOG | RAIN | SNOW,
+        4
+    ),
     // Kül Gölü (Yanık Orman)
     fish!("Kül Levreği", 2, 0, 200, 1300, 0, 0, 0, 1),
     fish!("Kömür Balığı", 2, 0, 150, 900, 0, 0, 0, 0),
@@ -93,7 +132,17 @@ pub const FISH: &[Fish] = &[
     fish!("Kovan Zarganası", 6, 0, 120, 800, 0, 0, 0, 0),
     fish!("Siper Yayını", 6, 1, 1600, 9600, 0, TWILIGHT | NIGHT, 0, 4),
     fish!("Torpido Levreği", 6, 2, 1500, 8200, 0, DAYTIME, 0, 5),
-    fish!("Fırtına Yayını", 6, 3, 4000, 21000, 0, 0, STORM | RAIN | SNOW, 4),
+    fish!(
+        "Fırtına Yayını",
+        6,
+        3,
+        4000,
+        21000,
+        0,
+        0,
+        STORM | RAIN | SNOW,
+        4
+    ),
     fish!("Nişancı Turnası", 6, 4, 5000, 24000, 0, TWILIGHT, 0, 7),
     // Kamp Göleti (kişisel üs)
     fish!("Bahçe Sazanı", 7, 0, 300, 1800, 0, 0, 0, 0),
@@ -123,11 +172,46 @@ pub struct Rod {
 }
 
 pub const RODS: [Rod; 5] = [
-    Rod { name: "Dal Olta", line: 1.0, reel: 1.0, luck: 0.0, gold: 0, parts: &[] },
-    Rod { name: "Kamış Olta", line: 1.15, reel: 1.12, luck: 0.10, gold: 250, parts: &[("wood", 20), ("resin", 6)] },
-    Rod { name: "Fiber Olta", line: 1.35, reel: 1.25, luck: 0.22, gold: 1200, parts: &[("cloth", 20), ("resin", 15)] },
-    Rod { name: "Usta Oltası", line: 1.6, reel: 1.42, luck: 0.38, gold: 4500, parts: &[("scrap", 25), ("gear", 8)] },
-    Rod { name: "Köken Oltası", line: 1.9, reel: 1.6, luck: 0.6, gold: 15000, parts: &[("dark_crystal", 10), ("titan_shard", 3)] },
+    Rod {
+        name: "Dal Olta",
+        line: 1.0,
+        reel: 1.0,
+        luck: 0.0,
+        gold: 0,
+        parts: &[],
+    },
+    Rod {
+        name: "Kamış Olta",
+        line: 1.15,
+        reel: 1.12,
+        luck: 0.10,
+        gold: 250,
+        parts: &[("wood", 20), ("resin", 6)],
+    },
+    Rod {
+        name: "Fiber Olta",
+        line: 1.35,
+        reel: 1.25,
+        luck: 0.22,
+        gold: 1200,
+        parts: &[("cloth", 20), ("resin", 15)],
+    },
+    Rod {
+        name: "Usta Oltası",
+        line: 1.6,
+        reel: 1.42,
+        luck: 0.38,
+        gold: 4500,
+        parts: &[("scrap", 25), ("gear", 8)],
+    },
+    Rod {
+        name: "Köken Oltası",
+        line: 1.9,
+        reel: 1.6,
+        luck: 0.6,
+        gold: 15000,
+        parts: &[("dark_crystal", 10), ("titan_shard", 3)],
+    },
 ];
 
 pub struct Bait {
@@ -140,14 +224,54 @@ pub struct Bait {
 }
 
 pub const BAITS: [Bait; 8] = [
-    Bait { name: "Ekmek", gold: 0, speed: 1.0, luck: 0.0 },
-    Bait { name: "Solucan", gold: 30, speed: 1.35, luck: 0.05 },
-    Bait { name: "Mısır", gold: 40, speed: 1.25, luck: 0.10 },
-    Bait { name: "Çekirge", gold: 70, speed: 1.4, luck: 0.15 },
-    Bait { name: "Et Parçası", gold: 60, speed: 1.3, luck: 0.25 },
-    Bait { name: "Parlak Kaşık", gold: 80, speed: 1.55, luck: 0.30 },
-    Bait { name: "Ateşböceği", gold: 110, speed: 1.4, luck: 0.45 },
-    Bait { name: "Köken Tozu", gold: 300, speed: 1.6, luck: 0.9 },
+    Bait {
+        name: "Ekmek",
+        gold: 0,
+        speed: 1.0,
+        luck: 0.0,
+    },
+    Bait {
+        name: "Solucan",
+        gold: 30,
+        speed: 1.35,
+        luck: 0.05,
+    },
+    Bait {
+        name: "Mısır",
+        gold: 40,
+        speed: 1.25,
+        luck: 0.10,
+    },
+    Bait {
+        name: "Çekirge",
+        gold: 70,
+        speed: 1.4,
+        luck: 0.15,
+    },
+    Bait {
+        name: "Et Parçası",
+        gold: 60,
+        speed: 1.3,
+        luck: 0.25,
+    },
+    Bait {
+        name: "Parlak Kaşık",
+        gold: 80,
+        speed: 1.55,
+        luck: 0.30,
+    },
+    Bait {
+        name: "Ateşböceği",
+        gold: 110,
+        speed: 1.4,
+        luck: 0.45,
+    },
+    Bait {
+        name: "Köken Tozu",
+        gold: 300,
+        speed: 1.6,
+        luck: 0.9,
+    },
 ];
 
 /// Yemeğin verdiği güç; aynı anda tek yemek etkisi olur
@@ -175,8 +299,22 @@ pub struct Dish {
     pub amount: f32,
 }
 
-const fn dish(name: &'static str, rarity: u8, fish: Option<u8>, count: u8, boost: Boost, amount: f32) -> Dish {
-    Dish { name, rarity, fish, count, boost, amount }
+const fn dish(
+    name: &'static str,
+    rarity: u8,
+    fish: Option<u8>,
+    count: u8,
+    boost: Boost,
+    amount: f32,
+) -> Dish {
+    Dish {
+        name,
+        rarity,
+        fish,
+        count,
+        boost,
+        amount,
+    }
 }
 
 pub const DISHES: [Dish; 20] = [
@@ -265,7 +403,9 @@ impl FishBook {
 pub fn price(id: usize, grams: u32) -> u32 {
     let f = &FISH[id];
     let size = (grams - f.grams.0.min(grams)) as f32 / (f.grams.1 - f.grams.0).max(1) as f32;
-    (PRICE[f.rarity as usize] * WORTH[f.water as usize] * (0.7 + 0.9 * size)).round().max(1.0) as u32
+    (PRICE[f.rarity as usize] * WORTH[f.water as usize] * (0.7 + 0.9 * size))
+        .round()
+        .max(1.0) as u32
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -349,12 +489,17 @@ fn suits(f: &Fish, sky: &Sky) -> bool {
         Weather::Snow | Weather::Blizzard => SNOW,
         _ => 0,
     };
-    (f.season == 0 || f.season & (1 << sky.season) != 0) && (f.hour == 0 || f.hour & hour != 0) && (f.weather == 0 || f.weather & air != 0)
+    (f.season == 0 || f.season & (1 << sky.season) != 0)
+        && (f.hour == 0 || f.hour & hour != 0)
+        && (f.weather == 0 || f.weather & air != 0)
 }
 
 /// Bu suda şimdi gezen türler
 pub fn swimming(water: usize, sky: &Sky) -> impl Iterator<Item = usize> + '_ {
-    FISH.iter().enumerate().filter(move |(_, f)| f.water as usize == water && suits(f, sky)).map(|(i, _)| i)
+    FISH.iter()
+        .enumerate()
+        .filter(move |(_, f)| f.water as usize == water && suits(f, sky))
+        .map(|(i, _)| i)
 }
 
 fn roll(water: usize, sky: &Sky, luck: f32, bait: u8, rng: &mut Rng) -> Option<Haul> {
@@ -362,7 +507,12 @@ fn roll(water: usize, sky: &Sky, luck: f32, bait: u8, rng: &mut Rng) -> Option<H
         .map(|i| {
             let f = &FISH[i];
             // şans nadirleri çoğaltır, sevdiği yem türü iki buçuk kat çeker
-            (i, WEIGHT[f.rarity as usize] * (1.0 + luck * f.rarity as f32) * if f.bait == bait { 2.5 } else { 1.0 })
+            (
+                i,
+                WEIGHT[f.rarity as usize]
+                    * (1.0 + luck * f.rarity as f32)
+                    * if f.bait == bait { 2.5 } else { 1.0 },
+            )
         })
         .collect();
     let mut left = rng.f32() * list.iter().map(|l| l.1).sum::<f32>();
@@ -373,7 +523,10 @@ fn roll(water: usize, sky: &Sky, luck: f32, bait: u8, rng: &mut Rng) -> Option<H
     let f = &FISH[id.0];
     // iri balık seyrektir
     let size = rng.f32().powf(1.9 - luck.min(0.8));
-    Some(Haul::Fish(id.0 as u8, f.grams.0 + ((f.grams.1 - f.grams.0) as f32 * size) as u32))
+    Some(Haul::Fish(
+        id.0 as u8,
+        f.grams.0 + ((f.grams.1 - f.grams.0) as f32 * size) as u32,
+    ))
 }
 
 impl Game {
@@ -406,17 +559,31 @@ impl Game {
                 let a = t * (0.05 + 0.011 * k) * if i % 2 == 0 { 1.0 } else { -1.0 } + k * 2.4;
                 let r = 0.38 + 0.3 * (t * 0.037 + k * 1.7).sin().abs();
                 let w = crate::world::TILE;
-                ((l.x + a.cos() * r * l.rx) * w + (t * 0.31 + k).sin() * 26.0, (l.y + a.sin() * r * l.ry) * w + (t * 0.43 + k * 2.0).cos() * 18.0)
+                (
+                    (l.x + a.cos() * r * l.rx) * w + (t * 0.31 + k).sin() * 26.0,
+                    (l.y + a.sin() * r * l.ry) * w + (t * 0.43 + k * 2.0).cos() * 18.0,
+                )
             };
             let (x, y) = at(t);
             let (nx, ny) = at(t + 0.25);
-            (x, y, (ny - y).atan2(nx - x), 0.7 + 0.13 * (k * 1.9).sin().abs() * k.min(4.0))
+            (
+                x,
+                y,
+                (ny - y).atan2(nx - x),
+                0.7 + 0.13 * (k * 1.9).sin().abs() * k.min(4.0),
+            )
         })
     }
 
     fn fish_event(&mut self, k: &'static str) {
         let (x, y) = (self.fishing.x, self.fishing.y);
         self.events.push(Event::Fish { k, x, y });
+        // olta mantarı küçük, kaçan ya da çekilen balık büyük halka açar
+        match k {
+            "cast" => {}
+            "splash" => self.water.hit(x, y, 16.0, 7.0),
+            _ => self.water.hit(x, y, 22.0, 5.0),
+        }
     }
 
     fn stop_fishing(&mut self) {
@@ -436,7 +603,11 @@ impl Game {
         }
         let steer = input.move_x.hyp(input.move_y);
         let calm = matches!(self.fishing.phase, Phase::Ready | Phase::Wait | Phase::Show);
-        if self.player.hp < self.fishing.hp - 0.5 || self.player.dead || self.player.knocked || (calm && steer > 0.35 && !input.attacking) {
+        if self.player.hp < self.fishing.hp - 0.5
+            || self.player.dead
+            || self.player.knocked
+            || (calm && steer > 0.35 && !input.attacking)
+        {
             self.stop_fishing();
             return false;
         }
@@ -534,10 +705,13 @@ impl Game {
     fn wait_for_bite(&mut self) {
         let (fx, fy) = (self.fishing.x, self.fishing.y);
         let bait = &BAITS[self.progress.fish.bait as usize % BAITS.len()];
-        let near = (0..crate::world::LAKES.len()).flat_map(|l| self.shadows(l)).any(|s| (s.0 - fx).hyp(s.1 - fy) < 110.0);
+        let near = (0..crate::world::LAKES.len())
+            .flat_map(|l| self.shadows(l))
+            .any(|s| (s.0 - fx).hyp(s.1 - fy) < 110.0);
         let rain = 1.0 + 0.5 * self.sky.wet;
         let luck = 1.0 + self.progress.fish.boost(Boost::Luck);
-        let wait = self.rng.range(4.0, 9.0) / (bait.speed * rain * luck) * if near { 0.45 } else { 1.0 };
+        let wait =
+            self.rng.range(4.0, 9.0) / (bait.speed * rain * luck) * if near { 0.45 } else { 1.0 };
         let f = &mut self.fishing;
         f.phase = Phase::Wait;
         f.t = 0.0;
@@ -561,8 +735,14 @@ impl Game {
     /// Isırık tutuldu: ne geldiği burada belirlenir
     fn hook(&mut self) {
         let area = self.water_area();
-        let (rod, bait) = (self.progress.fish.rod as usize % RODS.len(), self.progress.fish.bait);
-        let luck = RODS[rod].luck + BAITS[bait as usize % BAITS.len()].luck + self.progress.fish.boost(Boost::Luck) + self.progress.camp.fish_luck();
+        let (rod, bait) = (
+            self.progress.fish.rod as usize % RODS.len(),
+            self.progress.fish.bait,
+        );
+        let luck = RODS[rod].luck
+            + BAITS[bait as usize % BAITS.len()].luck
+            + self.progress.fish.boost(Boost::Luck)
+            + self.progress.camp.fish_luck();
         self.use_bait();
         let r = self.rng.f32();
         let letters = self.progress.fish.letters as usize;
@@ -571,11 +751,15 @@ impl Game {
         } else if r < 0.055 && letters < LETTERS.len() {
             Some(Haul::Letter(letters as u8))
         } else if r < 0.075 {
-            Some(Haul::Chest(40 + self.rng.below(60) + self.progress.level * 6))
+            Some(Haul::Chest(
+                40 + self.rng.below(60) + self.progress.level * 6,
+            ))
         } else {
             None
         };
-        let haul = haul.or_else(|| roll(area, &self.sky, luck, bait, &mut self.rng)).unwrap_or(Haul::Boot);
+        let haul = haul
+            .or_else(|| roll(area, &self.sky, luck, bait, &mut self.rng))
+            .unwrap_or(Haul::Boot);
         let f = &mut self.fishing;
         f.perfect = f.t < 0.28;
         f.phase = Phase::Fight;
@@ -597,7 +781,9 @@ impl Game {
         let strength = match self.fishing.haul {
             Some(Haul::Fish(id, grams)) => {
                 let f = &FISH[id as usize];
-                FIGHT[f.rarity as usize] * (0.85 + 0.35 * (grams - f.grams.0) as f32 / (f.grams.1 - f.grams.0).max(1) as f32)
+                FIGHT[f.rarity as usize]
+                    * (0.85
+                        + 0.35 * (grams - f.grams.0) as f32 / (f.grams.1 - f.grams.0).max(1) as f32)
             }
             _ => 0.35,
         };
@@ -607,20 +793,34 @@ impl Game {
         let live = strength * (1.0 - 0.75 * f.tired);
         f.side_in -= dt;
         if f.side_in <= 0.0 {
-            f.side_to = if turn < 0.2 { 0.0 } else if f.side_to > 0.0 { -1.0 } else { 1.0 };
+            f.side_to = if turn < 0.2 {
+                0.0
+            } else if f.side_to > 0.0 {
+                -1.0
+            } else {
+                1.0
+            };
             f.side_in = pause;
         }
         f.side += (f.side_to - f.side) * (dt * 5.0).min(1.0);
         // sol çubuk balığın tersine itilince gerilim azalır, aynı yöne itilince artar
         let help = (-input.move_x * f.side).clamp(-1.0, 1.0);
         let run = live * f.side.abs() * (1.0 - help) * 0.55;
-        let pull = if input.attacking { 0.62 + run } else { run * 0.45 - 0.62 };
+        let pull = if input.attacking {
+            0.62 + run
+        } else {
+            run * 0.45 - 0.62
+        };
         f.tension = (f.tension + pull * dt / rod.line).clamp(0.0, 1.05);
         let green = (0.3..=0.8).contains(&f.tension);
         if green {
             f.tired = (f.tired + dt * (0.16 + 0.10 * help.max(0.0)) / strength.max(0.3)).min(1.0);
         }
-        let speed = if input.attacking { (0.13 + 0.16 * f.tired) * rod.reel / (0.6 + 0.5 * strength) } else { -0.05 * live };
+        let speed = if input.attacking {
+            (0.13 + 0.16 * f.tired) * rod.reel / (0.6 + 0.5 * strength)
+        } else {
+            -0.05 * live
+        };
         f.dist = (f.dist - speed * dt).min(1.15);
         f.slack = if f.tension < 0.06 { f.slack + dt } else { 0.0 };
         // şamandıra balıkla kıyıya gelir
@@ -649,7 +849,9 @@ impl Game {
     }
 
     fn land(&mut self) {
-        let Some(haul) = self.fishing.haul else { return };
+        let Some(haul) = self.fishing.haul else {
+            return;
+        };
         let (mut first, mut record) = (false, false);
         let kind = match haul {
             Haul::Fish(id, grams) => {
@@ -660,12 +862,19 @@ impl Game {
                 let creel = &mut self.progress.fish.creel;
                 creel.push((id, grams));
                 if creel.len() > CREEL {
-                    let low = (0..creel.len()).min_by_key(|&i| price(creel[i].0 as usize, creel[i].1)).unwrap_or(0);
+                    let low = (0..creel.len())
+                        .min_by_key(|&i| price(creel[i].0 as usize, creel[i].1))
+                        .unwrap_or(0);
                     creel.remove(low);
                 }
                 let rarity = FISH[id as usize].rarity as u32;
                 let (px, py) = (self.player.x, self.player.y);
-                self.give_xp(px, py, (6 + 14 * rarity + if first { 30 * (rarity + 1) } else { 0 }) + self.progress.level / 2);
+                self.give_xp(
+                    px,
+                    py,
+                    (6 + 14 * rarity + if first { 30 * (rarity + 1) } else { 0 })
+                        + self.progress.level / 2,
+                );
                 "fish"
             }
             Haul::Boot => "boot",
@@ -751,7 +960,12 @@ impl Game {
     /// Yemeğe gidecek balıklar: uyanların en ucuzları
     fn dish_fish(&self, d: &Dish) -> Vec<usize> {
         let c = &self.progress.fish.creel;
-        let mut fit: Vec<usize> = (0..c.len()).filter(|&i| d.fish.map_or(FISH[c[i].0 as usize].rarity >= d.rarity, |f| f == c[i].0)).collect();
+        let mut fit: Vec<usize> = (0..c.len())
+            .filter(|&i| {
+                d.fish
+                    .map_or(FISH[c[i].0 as usize].rarity >= d.rarity, |f| f == c[i].0)
+            })
+            .collect();
         fit.sort_by_key(|&i| price(c[i].0 as usize, c[i].1));
         fit.truncate(d.count as usize);
         fit
@@ -771,7 +985,13 @@ impl Game {
                 if !self.progress.fish.bait_left() {
                     self.progress.fish.bait = 0;
                 }
-                self.fishing = Fishing { phase: Phase::Ready, hp: self.player.hp, x: self.player.x, y: self.player.y, ..Default::default() };
+                self.fishing = Fishing {
+                    phase: Phase::Ready,
+                    hp: self.player.hp,
+                    x: self.player.x,
+                    y: self.player.y,
+                    ..Default::default()
+                };
                 Ok(String::new())
             }
             "stop" => {
@@ -787,7 +1007,10 @@ impl Game {
                 Ok(format!("{} takıldı", BAITS[n].name))
             }
             "buy" => {
-                let bait = BAITS.get(n).filter(|b| b.gold > 0).ok_or("Bu yem satılmıyor")?;
+                let bait = BAITS
+                    .get(n)
+                    .filter(|b| b.gold > 0)
+                    .ok_or("Bu yem satılmıyor")?;
                 self.need_nadya()?;
                 let cost = self.buy_price(bait.gold);
                 self.pay(cost)?;
@@ -801,7 +1024,9 @@ impl Game {
                 let next = self.progress.fish.rod as usize + 1;
                 let rod = RODS.get(next).ok_or("Oltan zaten en iyisi")?;
                 for (id, need) in rod.parts {
-                    if crate::data::item_index(id).is_none_or(|i| self.progress.inv.count(i) < *need) {
+                    if crate::data::item_index(id)
+                        .is_none_or(|i| self.progress.inv.count(i) < *need)
+                    {
                         return Err("Malzemen eksik".into());
                     }
                 }
@@ -826,7 +1051,10 @@ impl Game {
                 if sold.is_empty() {
                     return Err("Sepetin boş".into());
                 }
-                let gold = sold.iter().map(|&(id, g)| price(id as usize, g)).sum::<u32>();
+                let gold = sold
+                    .iter()
+                    .map(|&(id, g)| price(id as usize, g))
+                    .sum::<u32>();
                 self.earn_gold(gold);
                 Ok(format!("+{gold} altın"))
             }
@@ -863,7 +1091,11 @@ impl Game {
     }
 
     fn need_nadya(&self) -> Result<(), String> {
-        if self.near_npc(crate::story::N_ANGLER) { Ok(()) } else { Err("Balıkçı Nadya'nın Yanında Olmalısın".into()) }
+        if self.near_npc(crate::story::N_ANGLER) {
+            Ok(())
+        } else {
+            Err("Balıkçı Nadya'nın Yanında Olmalısın".into())
+        }
     }
 
     fn pay(&mut self, gold: u32) -> Result<(), String> {
@@ -911,7 +1143,11 @@ mod tests {
         for (area, l) in crate::world::LAKES.iter().enumerate() {
             let (x, y) = (l.x * crate::world::TILE, l.y * crate::world::TILE);
             assert_eq!(crate::areas::area_at(x, y), area, "{}", l.name);
-            assert!(g.world.water(x, y + 0.45 * l.ry * crate::world::TILE) > 20.0, "{}", l.name);
+            assert!(
+                g.world.water(x, y + 0.45 * l.ry * crate::world::TILE) > 20.0,
+                "{}",
+                l.name
+            );
         }
     }
 
@@ -926,7 +1162,12 @@ mod tests {
                 }
             }
         }
-        let missing: Vec<&str> = FISH.iter().zip(&seen).filter(|(_, s)| !**s).map(|(f, _)| f.name).collect();
+        let missing: Vec<&str> = FISH
+            .iter()
+            .zip(&seen)
+            .filter(|(_, s)| !**s)
+            .map(|(f, _)| f.name)
+            .collect();
         assert!(missing.is_empty(), "{missing:?}");
     }
 
@@ -983,20 +1224,39 @@ mod tests {
                 bad.push(format!("{name}: {id}"));
             }
         };
-        RODS.iter().for_each(|r| r.parts.iter().for_each(|p| check(r.name, p.0)));
-        crate::camp::BUILDS.iter().for_each(|b| b.cost.iter().for_each(|p| check(b.name, p.0)));
-        crate::data::RECIPES.iter().for_each(|r| r.inputs.iter().for_each(|p| check(r.out, p.0)));
-        crate::data::VEHICLE_BUILDS.iter().for_each(|v| v.2.iter().for_each(|p| check(v.1, p.0)));
+        RODS.iter()
+            .for_each(|r| r.parts.iter().for_each(|p| check(r.name, p.0)));
+        crate::camp::BUILDS
+            .iter()
+            .for_each(|b| b.cost.iter().for_each(|p| check(b.name, p.0)));
+        crate::data::RECIPES
+            .iter()
+            .for_each(|r| r.inputs.iter().for_each(|p| check(r.out, p.0)));
+        crate::data::VEHICLE_BUILDS
+            .iter()
+            .for_each(|v| v.2.iter().for_each(|p| check(v.1, p.0)));
         assert!(bad.is_empty(), "{bad:?}");
     }
 
     /// Bir saatlik balık, aynı seviyede bir saatlik avın yarısı ile bir buçuk katı arasında kazandırır
     #[test]
     fn an_hour_at_the_lake_pays_like_an_hour_of_hunting() {
-        for (water, rod, hunt) in [(0usize, 0u8, 1300.0), (2, 1, 2500.0), (4, 3, 3500.0), (5, 4, 5500.0)] {
+        for (water, rod, hunt) in [
+            (0usize, 0u8, 1300.0),
+            (2, 1, 2500.0),
+            (4, 3, 3500.0),
+            (5, 4, 5500.0),
+        ] {
             let (mut gold, mut landed) = (0, 0);
             for seed in 0..6u64 {
-                let mut g = Game::new(seed, Progress { level: 50, ..Default::default() }, 1);
+                let mut g = Game::new(
+                    seed,
+                    Progress {
+                        level: 50,
+                        ..Default::default()
+                    },
+                    1,
+                );
                 g.progress.fish.rod = rod;
                 g.progress.fish.baits = [500; 8];
                 g.progress.fish.bait = rod;
@@ -1032,7 +1292,10 @@ mod tests {
             }
             let net = gold as f32 - landed as f32 * BAITS[rod as usize].gold as f32 / 10.0;
             println!("SV göl {water} olta {rod}: saatte {net} altın, {landed} balık (av {hunt})");
-            assert!((0.5..1.5).contains(&(net / hunt)), "göl {water}, olta {rod}: saatte {net} altın, av {hunt}");
+            assert!(
+                (0.5..1.5).contains(&(net / hunt)),
+                "göl {water}, olta {rod}: saatte {net} altın, av {hunt}"
+            );
         }
     }
 }

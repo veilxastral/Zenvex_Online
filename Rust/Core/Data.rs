@@ -26,7 +26,7 @@ pub enum ItemKind {
     Pants,
     /// V11: alet (balta / kazma: çantada durması yeter, armor = ağaç/taş başına vuruş gücü) ve araç anahtarı (kullanınca araç gelir)
     Tool,
-    /// V12.1: kurulabilir tezgâh (kişisel üste kalıcı, başka yerde 10 dakika)
+    /// Eski kayıtlardaki kurulabilir tezgâh: oyuna girince malzemesine döner (Progress::unbench)
     Bench,
 }
 
@@ -83,14 +83,14 @@ macro_rules! item {
 
 pub const ITEMS: &[ItemDef] = &[
     // malzemeler (0-14)
-    item!("wood", "Odun", Material, Common, 50, 2, "Ağaç kesince düşer. Alet, sopa, sandık ve tezgâh yapımında kullanılır."),
-    item!("stone", "Taş", Material, Common, 50, 2, "Kaya kırınca düşer. Taş aletler, tezgâh ve taş tokmak yapımında kullanılır."),
+    item!("wood", "Odun", Material, Common, 50, 2, "Ağaç kesince düşer. Alet, sopa ve sandık yapımında kullanılır."),
+    item!("stone", "Taş", Material, Common, 50, 2, "Kaya kırınca düşer. Taş aletler ve taş tokmak yapımında kullanılır."),
     item!("cloth", "Kumaş", Material, Common, 50, 4, "Zombilerden düşer, tüccar da satar. Bandaj, yelek, pantolon ve çanta yapımında kullanılır."),
     item!("glue", "Yapıştırıcı", Material, Common, 50, 6, "Reçineden üretilir. Birçok tarifte gerekir."),
     item!("resin", "Reçine", Material, Common, 50, 3, "Çam ağaçlarından damlar. Bandaj, Can İksiri ve Panzehir yapımında kullanılır."),
     item!("leather", "Deri", Material, Common, 50, 6, "Zombi köpeklerden düşer. Zırh, çanta, bıçak ve tekerlek yapımında kullanılır."),
     item!("scrap", "Paslı Metal", Material, Common, 50, 5, "Tank zombilerden ve kayalardan düşer. Silah, kask, alet, araç parçası ve sandık yapımında kullanılır."),
-    item!("screw", "Vida", Material, Common, 50, 3, "Sandık ve tezgâhlarda bulunur."),
+    item!("screw", "Vida", Material, Common, 50, 3, "Sandıklarda bulunur."),
     item!("powder", "Barut", Material, Rare, 50, 8, "Mermi üretimi için."),
     item!("electronics", "Elektronik Parça", Material, Rare, 50, 14, "Yıkık Şehir'de düşer. Uzi ve araç motoru yapımında kullanılır."),
     item!("tooth", "Zombi Dişi", Material, Common, 50, 3, "Zombilerden düşer."),
@@ -151,7 +151,7 @@ pub const ITEMS: &[ItemDef] = &[
     item!("tape", "Bant", Material, Common, 50, 4, "Sargı ve tamir için. Kumaş ve yapıştırıcıdan da yapılır."),
     item!("copper", "Bakır Tel", Material, Common, 50, 6, "Elektronik çöplerden ve araç enkazından."),
     item!("nails", "Çivi", Material, Common, 50, 3, "Yıkık evlerde ve sandıklarda."),
-    item!("rope", "İp", Material, Common, 50, 4, "Başlangıç Ormanı'ndaki zombilerden düşer, tüccar da satar. Balta, kazma, çanta, tekerlek ve tezgâh yapımında kullanılır."),
+    item!("rope", "İp", Material, Common, 50, 4, "Başlangıç Ormanı'ndaki zombilerden düşer, tüccar da satar. Balta, kazma, çanta ve tekerlek yapımında kullanılır."),
     item!("battery", "Pil", Material, Rare, 20, 12, "Yıkık Şehir'de düşer. Uzi, Polis Çantası ve araba yapımında kullanılır."),
     item!("plastic", "Plastik", Material, Common, 50, 3, "Şehir çöplerinden."),
     item!("gear", "Dişli", Material, Rare, 50, 10, "Yıkık Şehir'de düşer. Ateşli silahlar, demir aletler, Polis Kaskı ve araç parçaları yapımında kullanılır."),
@@ -227,7 +227,7 @@ pub const ITEMS: &[ItemDef] = &[
     item!("ev_pack_weapon", "Sürü Lideri Pençesi", Weapon, Seasonal, 1, 0, "Sürü Lideri etkinliğinin ödülü. Çok hızlı pençe darbeleri. 30 gün kullanılır, yere bırakılamaz."),
     item!("ev_breath_weapon", "Son Nefes Tırpanı", Weapon, Seasonal, 1, 0, "Son Nefes etkinliğinin ödülü. Uzun menzilli, önündeki her şeyi biçer. 30 gün kullanılır, yere bırakılamaz."),
     // V12.1 (sona eklenir: kayıtlar eşyayı sırasıyla tutar)
-    item!("workbench", "Tezgâh", Bench, Rare, 3, 80, "Kullan: bulunduğun yere kurulur. Kişisel üssünde kalıcıdır, başka yerde 10 dakika durur. Gelişmiş tarifler tezgâhta üretilir."),
+    item!("workbench", "Tezgâh", Bench, Rare, 3, 80, "Artık gerekmiyor: her şey her yerde üretilir."),
     // V15 karakter sistemi
     item!("char_card", "Kahraman Nişanı", Consumable, Epic, 99, 0, "Kullanınca seçili kahramanın 1 gelişim puanı kazanır. En üst seviyedeki kahramanda 2 elmasa döner."),
     // V16 3B silahlar (sona eklenir)
@@ -255,8 +255,8 @@ pub fn item_source(id: &str) -> &'static str {
         "powder_pouch" | "circuit_board" => "Cephe Hattı (askerler)",
         "titan_shard" => "Titan (her 15 dakikada başka bir bölgede uyanır)",
         "bandage" | "energy" | "food" => "Tüccar",
-        "medkit" => "Tezgâh, tüccar",
-        "v_wheel" | "v_engine" | "v_frame_moto" | "v_frame_car" => "Tezgâh (Araç sekmesi)",
+        "medkit" => "Üretim, tüccar",
+        "v_wheel" | "v_engine" | "v_frame_moto" | "v_frame_car" => "Üretim (Araç sekmesi)",
         _ => "Üretim ekranında yapılır",
     }
 }
@@ -267,31 +267,71 @@ pub fn recipe_tab(out: &str) -> u8 {
         "bandage" | "medkit" | "potion_heal" | "antidote" => 0,
         "potion_speed" | "potion_power" => 1,
         o if o.starts_with("w_") || o.starts_with("t_") => 2,
-        o if ["helm_", "jacket_", "boots_", "bag_", "pants_"].iter().any(|p| o.starts_with(p)) => 3,
+        o if ["helm_", "jacket_", "boots_", "bag_", "pants_"]
+            .iter()
+            .any(|p| o.starts_with(p)) =>
+        {
+            3
+        }
         o if o.starts_with("ring_") || o.starts_with("neck_") => 4,
         o if o.starts_with("v_") => 6,
-        o if o.starts_with("chest_") || o == "workbench" => 7,
+        o if o.starts_with("chest_") => 7,
         _ => 5,
     }
 }
 
 /// Tamirci Viktor'un araç üretimi: (anahtar, ad, parçalar, süre dk)
 pub const VEHICLE_BUILDS: &[(&str, &str, &[(&str, u32)], u32)] = &[
-    ("veh_moto", "Motosiklet", &[("v_frame_moto", 1), ("v_wheel", 2), ("v_engine", 1)], 10),
-    ("veh_car", "Araba", &[("v_frame_car", 1), ("v_wheel", 4), ("v_engine", 1), ("battery", 2)], 30),
+    (
+        "veh_moto",
+        "Motosiklet",
+        &[("v_frame_moto", 1), ("v_wheel", 2), ("v_engine", 1)],
+        10,
+    ),
+    (
+        "veh_car",
+        "Araba",
+        &[
+            ("v_frame_car", 1),
+            ("v_wheel", 4),
+            ("v_engine", 1),
+            ("battery", 2),
+        ],
+        30,
+    ),
 ];
 
 /// Oyundan kaldırılan eşyalar (ateşli silahlar, mermiler): hile panelinde de listelenmez.
 /// V8: kask, ceket, bot, çanta ve pelerin çanta ekipman slotlarıyla geri döndü.
 /// V11: vida motor üretiminde kullanılır (sandıklardan); pelerin slotu kalktığı için pelerin listede yok.
 /// V16: 3B silahlarla tabanca, AK-47, keskin nişancı, roketatar ve sopa geri geldi (yedek mermisiz; yalnız şarjör).
-pub const RETIRED_ITEMS: &[&str] = &["w_baton", "w_m4", "ammo_", "powder", "cloak",
+pub const RETIRED_ITEMS: &[&str] = &[
+    "w_baton",
+    "w_m4",
+    "ammo_",
+    "powder",
+    "cloak",
     // V12.1 eşya temizliği: tekrarlı ara malzemeler (RETIRE_INTO ile dönüşür)
-    "screw", "glue", "tape", "nails", "plastic", "spring", "copper", "tooth",
+    "screw",
+    "glue",
+    "tape",
+    "nails",
+    "plastic",
+    "spring",
+    "copper",
+    "tooth",
     // etkinlik kaskları yerine etkinlik silahları geldi (elde olanlar süresi dolana dek çalışır)
-    "ev_blood_helm", "ev_titan_helm", "ev_base_helm", "ev_scrap_helm", "ev_pack_helm", "ev_breath_helm",
+    "ev_blood_helm",
+    "ev_titan_helm",
+    "ev_base_helm",
+    "ev_scrap_helm",
+    "ev_pack_helm",
+    "ev_breath_helm",
     // V17: El Baltası kalktı (Taş Balta ile karışıyordu); elde olan bıçağa döner (RETIRE_INTO)
-    "w_hatchet"];
+    "w_hatchet",
+    // üretim her yere açıldı; çantadaki ve üsteki tezgâhlar malzemesine döner (Progress::unbench)
+    "workbench",
+];
 
 /// V15: oyundan kalkan eşyanın altın karşılığı (değerinin 2 katı; değeri olmayan etkinlik kaskı ve pelerin sabit)
 pub fn retired_refund(id: &str) -> u32 {
@@ -306,7 +346,13 @@ pub fn retired_refund(id: &str) -> u32 {
 
 /// Eşya şu an oyunda elde edilebilir mi
 pub fn item_in_game(id: &str) -> bool {
-    !RETIRED_ITEMS.iter().any(|r| if r.ends_with('_') { id.starts_with(r) } else { id == *r })
+    !RETIRED_ITEMS.iter().any(|r| {
+        if r.ends_with('_') {
+            id.starts_with(r)
+        } else {
+            id == *r
+        }
+    })
 }
 
 /// Hesaba bağlı eşya (etkinlik ödülleri): takas edilemez, yere bırakılamaz
@@ -326,7 +372,10 @@ pub fn resolve_item_id(raw: &str) -> Option<&'static str> {
         return Some(ITEMS[i].id);
     }
     let name = t.to_lowercase();
-    ITEMS.iter().find(|d| d.name.to_lowercase() == name).map(|d| d.id)
+    ITEMS
+        .iter()
+        .find(|d| d.name.to_lowercase() == name)
+        .map(|d| d.id)
 }
 
 pub fn item_index(id: &str) -> Option<usize> {
@@ -407,7 +456,11 @@ pub fn style(w: &WeaponDef) -> Style {
         (WeaponClass::Pistol, _) | (_, "w_uzi") => Style::Light,
         (WeaponClass::Rifle, _) => Style::Rifle,
         (_, "w_katana" | "ev_blood_weapon" | "ev_breath_weapon" | "ev_pack_weapon") => Style::Blade,
-        (_, "w_hatchet" | "w_handaxe" | "t_axe_stone" | "t_axe_iron" | "ev_titan_weapon" | "ev_scrap_weapon") => Style::Axe,
+        (
+            _,
+            "w_hatchet" | "w_handaxe" | "t_axe_stone" | "t_axe_iron" | "ev_titan_weapon"
+            | "ev_scrap_weapon",
+        ) => Style::Axe,
         _ => Style::Blunt,
     }
 }
@@ -810,30 +863,156 @@ pub struct Species {
 
 macro_rules! sp {
     ($id:expr, $name:expr, $base:ident, $area:expr, $hp:expr, $dmg:expr, $speed:expr, $xp:expr) => {
-        Species { id: $id, name: $name, base: ZKind::$base, area: $area, hp: $hp, dmg: $dmg, speed: $speed, xp: $xp }
+        Species {
+            id: $id,
+            name: $name,
+            base: ZKind::$base,
+            area: $area,
+            hp: $hp,
+            dmg: $dmg,
+            speed: $speed,
+            xp: $xp,
+        }
     };
 }
 
 /// Sıra kayıt/ağ biçiminin parçası (zombinin `species` alanı = indeks + 1): yalnız sona eklenir.
 pub const SPECIES: &[Species] = &[
-    sp!("lumberjack", "Oduncu Zombi", Walker, "forest", 1.25, 1.0, 0.95, 1.2),
+    sp!(
+        "lumberjack",
+        "Oduncu Zombi",
+        Walker,
+        "forest",
+        1.25,
+        1.0,
+        0.95,
+        1.2
+    ),
     sp!("wolf", "Kuduz Kurt", Dog, "forest", 1.0, 1.0, 1.05, 1.0),
-    sp!("shroom", "Mantar Zombi", Toxic, "forest", 1.1, 0.9, 0.85, 1.1),
+    sp!(
+        "shroom",
+        "Mantar Zombi",
+        Toxic,
+        "forest",
+        1.1,
+        0.9,
+        0.85,
+        1.1
+    ),
     sp!("office", "Ofis Zombisi", Walker, "city", 1.0, 1.0, 1.0, 1.0),
-    sp!("riot", "Çevik Kuvvet Zombisi", Tank, "city", 0.85, 0.9, 1.1, 0.9),
+    sp!(
+        "riot",
+        "Çevik Kuvvet Zombisi",
+        Tank,
+        "city",
+        0.85,
+        0.9,
+        1.1,
+        0.9
+    ),
     sp!("crawler", "Sürüngen", Runner, "city", 0.9, 1.1, 1.1, 1.1),
-    sp!("charred", "Kömürleşmiş Zombi", Walker, "burnt", 1.3, 1.05, 1.0, 1.3),
-    sp!("emberhound", "Kor Tazısı", Dog, "burnt", 1.2, 1.05, 1.1, 1.3),
-    sp!("ashwraith", "Kül Hayaleti", Dark, "burnt", 1.0, 1.0, 1.05, 1.2),
+    sp!(
+        "charred",
+        "Kömürleşmiş Zombi",
+        Walker,
+        "burnt",
+        1.3,
+        1.05,
+        1.0,
+        1.3
+    ),
+    sp!(
+        "emberhound",
+        "Kor Tazısı",
+        Dog,
+        "burnt",
+        1.2,
+        1.05,
+        1.1,
+        1.3
+    ),
+    sp!(
+        "ashwraith",
+        "Kül Hayaleti",
+        Dark,
+        "burnt",
+        1.0,
+        1.0,
+        1.05,
+        1.2
+    ),
     sp!("mummy", "Mumya", Walker, "desert", 1.45, 1.2, 0.85, 1.35),
-    sp!("scorpion", "Dev Akrep", Runner, "desert", 1.2, 1.3, 1.0, 1.3),
-    sp!("biker", "Motorcu Zombi", Runner, "desert", 1.35, 1.2, 1.05, 1.35),
+    sp!(
+        "scorpion",
+        "Dev Akrep",
+        Runner,
+        "desert",
+        1.2,
+        1.3,
+        1.0,
+        1.3
+    ),
+    sp!(
+        "biker",
+        "Motorcu Zombi",
+        Runner,
+        "desert",
+        1.35,
+        1.2,
+        1.05,
+        1.35
+    ),
     sp!("bloater", "Şişkin", Toxic, "bswamp", 1.5, 1.1, 0.8, 1.4),
-    sp!("boggiant", "Bataklık Devi", Tank, "bswamp", 1.3, 1.25, 0.9, 1.5),
-    sp!("witch", "Bataklık Cadısı", Dark, "bswamp", 1.1, 1.35, 1.0, 1.5),
-    sp!("sailor", "Donmuş Denizci", Walker, "harbor", 1.5, 1.3, 1.0, 1.5),
-    sp!("icecrab", "Buz Yengeci", Runner, "harbor", 1.5, 1.2, 0.95, 1.5),
-    sp!("dockbrute", "Rıhtım Canavarı", Tank, "harbor", 1.45, 1.35, 0.95, 1.7),
+    sp!(
+        "boggiant",
+        "Bataklık Devi",
+        Tank,
+        "bswamp",
+        1.3,
+        1.25,
+        0.9,
+        1.5
+    ),
+    sp!(
+        "witch",
+        "Bataklık Cadısı",
+        Dark,
+        "bswamp",
+        1.1,
+        1.35,
+        1.0,
+        1.5
+    ),
+    sp!(
+        "sailor",
+        "Donmuş Denizci",
+        Walker,
+        "harbor",
+        1.5,
+        1.3,
+        1.0,
+        1.5
+    ),
+    sp!(
+        "icecrab",
+        "Buz Yengeci",
+        Runner,
+        "harbor",
+        1.5,
+        1.2,
+        0.95,
+        1.5
+    ),
+    sp!(
+        "dockbrute",
+        "Rıhtım Canavarı",
+        Tank,
+        "harbor",
+        1.45,
+        1.35,
+        0.95,
+        1.7
+    ),
 ];
 
 /// Destekçi yaratık: tek başına zayıf bir tehdittir, yanındakileri güçlendirir; önce o indirilir
@@ -863,7 +1042,11 @@ pub fn aid(s: &Species) -> Option<Aid> {
 
 /// zombinin tür çarpanları (species 0: klasik zombi)
 pub fn species(s: u8) -> Option<&'static Species> {
-    if s == 0 { None } else { SPECIES.get(s as usize - 1) }
+    if s == 0 {
+        None
+    } else {
+        SPECIES.get(s as usize - 1)
+    }
 }
 
 pub struct ZombieDef {
@@ -1010,82 +1193,244 @@ pub struct Recipe {
     pub out: &'static str,
     pub count: u16,
     pub inputs: &'static [(&'static str, u16)],
-    pub bench: bool,
 }
 
-/// V12.1: her tarif tek (aynı eşyanın ikinci tarifi yok). El üretimi (bench: false) yalnız temel malzemeler ve
-/// Başlangıç Ormanı eşyalarıyla; tezgâh tarifleri (bench: true) bölgelere özel malzemeler ister. El üretimi ekranında
-/// tezgâh tarifleri görünmez, tezgâhta da el tarifleri.
+/// Her tarif tek (aynı eşyanın ikinci tarifi yok) ve her yerde üretilir. İlk tarifler Başlangıç Ormanı malzemeleriyle
+/// yapılır; ötekiler, malzemesi hangi bölgeden geliyorsa oyuncuyu oraya götürür.
 macro_rules! r {
-    ($out:expr, $n:expr, [$(($i:expr, $c:expr)),*], $bench:expr) => {
-        Recipe { out: $out, count: $n, inputs: &[$(($i, $c)),*], bench: $bench }
+    ($out:expr, $n:expr, [$(($i:expr, $c:expr)),*]) => {
+        Recipe { out: $out, count: $n, inputs: &[$(($i, $c)),*] }
     };
 }
 
 pub const RECIPES: &[Recipe] = &[
-    // ---- el üretimi: temel (odun, taş, kumaş, deri, hurda, kemik) + orman (reçine, ip)
-    r!("bandage", 1, [("cloth", 2), ("resin", 1)], false),
-    r!("potion_heal", 1, [("bandage", 1), ("resin", 2)], false),
-    r!("w_knife", 1, [("scrap", 3), ("leather", 1), ("rope", 1)], false),
-    r!("w_bat", 1, [("wood", 8), ("scrap", 2)], false),
-    r!("t_axe_stone", 1, [("wood", 6), ("stone", 4), ("rope", 1)], false),
-    r!("t_pick_stone", 1, [("wood", 6), ("stone", 6), ("rope", 1)], false),
-    r!("helm_basic", 1, [("scrap", 4), ("leather", 1), ("cloth", 1)], false),
-    r!("jacket_basic", 1, [("cloth", 6), ("leather", 2)], false),
-    r!("pants_basic", 1, [("cloth", 5), ("leather", 1)], false),
-    r!("boots_basic", 1, [("leather", 3), ("cloth", 2)], false),
-    r!("bag_basic", 1, [("cloth", 6), ("leather", 2), ("rope", 2)], false),
-    r!("ring_copper", 1, [("scrap", 3), ("bone", 2)], false),
-    r!("neck_bone", 1, [("bone", 6), ("rope", 1)], false),
-    r!("workbench", 1, [("wood", 20), ("stone", 10), ("scrap", 4), ("rope", 2)], false),
-    // ---- tezgâh: şifa ve iksir
-    r!("medkit", 2, [("bandage", 2), ("swamp_moss", 1), ("dried_hide", 1)], true),
-    r!("antidote", 1, [("toxic", 2), ("resin", 1)], true),
-    r!("potion_speed", 2, [("scorpion_venom", 1), ("scorched_resin", 2)], true),
-    r!("potion_power", 2, [("charcoal", 3), ("powder_pouch", 1)], true),
-    // ---- tezgâh: silah ve alet
-    r!("w_katana", 1, [("scrap", 10), ("leather", 2), ("bog_iron", 3), ("gear", 2)], true),
-    r!("w_handaxe", 1, [("wood", 4), ("scrap", 10), ("leather", 2), ("gear", 1)], true),
-    r!("w_effigy", 1, [("stone", 30), ("bog_iron", 2), ("bone", 10)], true),
-    r!("w_glock", 1, [("scrap", 12), ("gear", 2), ("leather", 1)], true),
-    r!("t_axe_iron", 1, [("wood", 4), ("scrap", 8), ("leather", 1), ("gear", 1)], true),
-    r!("t_pick_iron", 1, [("wood", 4), ("scrap", 10), ("leather", 1), ("gear", 1)], true),
-    // ---- tezgâh: ateşli silahlar (etkinlik silahları hariç her silah tezgâhta yapılır)
-    r!("w_uzi", 1, [("scrap", 20), ("gear", 4), ("electronics", 2), ("battery", 1)], true),
-    r!("w_ak47", 1, [("scrap", 28), ("gear", 5), ("leather", 2), ("bog_iron", 3), ("circuit_board", 1)], true),
-    r!("w_sniper", 1, [("scrap", 24), ("gear", 6), ("circuit_board", 2), ("dark_crystal", 2), ("ice_shard", 2)], true),
-    r!("w_rpg", 1, [("scrap", 40), ("gear", 8), ("powder_pouch", 4), ("circuit_board", 3), ("titan_shard", 3)], true),
-    // ---- tezgâh: polis takımı (şehir + çöl)
-    r!("helm_police", 1, [("scrap", 8), ("leather", 2), ("gear", 1)], true),
-    r!("jacket_police", 1, [("cloth", 10), ("leather", 4), ("dried_hide", 2)], true),
-    r!("pants_police", 1, [("cloth", 8), ("leather", 3), ("dried_hide", 1)], true),
-    r!("boots_police", 1, [("leather", 6), ("dried_hide", 2), ("scrap", 2)], true),
-    r!("bag_police", 1, [("cloth", 10), ("leather", 6), ("rope", 4), ("battery", 1)], true),
-    // ---- tezgâh: askerî takım (bataklık + liman + cephe)
-    r!("helm_military", 1, [("scrap", 14), ("bog_iron", 3), ("circuit_board", 1)], true),
-    r!("jacket_military", 1, [("cloth", 14), ("scrap", 8), ("dried_hide", 4), ("circuit_board", 1)], true),
-    r!("pants_military", 1, [("cloth", 12), ("bog_iron", 2), ("dried_hide", 2)], true),
-    r!("boots_military", 1, [("leather", 8), ("bog_iron", 2), ("scorched_resin", 2)], true),
-    r!("bag_military", 1, [("cloth", 16), ("leather", 10), ("rope", 6), ("ice_shard", 2)], true),
-    // ---- tezgâh: Titan takımı (Titan + liman)
-    r!("helm_titan", 1, [("titan_shard", 3), ("scrap", 20), ("dark_crystal", 2)], true),
-    r!("jacket_titan", 1, [("titan_shard", 4), ("leather", 12), ("dark_crystal", 2)], true),
-    r!("pants_titan", 1, [("titan_shard", 3), ("cloth", 12), ("dark_crystal", 1)], true),
-    r!("boots_titan", 1, [("titan_shard", 2), ("leather", 10), ("dark_crystal", 1)], true),
-    // ---- tezgâh: takı
-    r!("ring_hunter", 1, [("gold_watch", 1), ("bog_iron", 2)], true),
-    r!("ring_titan", 1, [("titan_shard", 2), ("dark_crystal", 2), ("gold_watch", 1)], true),
-    r!("neck_amulet", 1, [("ice_shard", 3), ("swamp_moss", 2)], true),
-    r!("neck_dark", 1, [("dark_crystal", 3), ("bone", 10), ("ice_shard", 2)], true),
-    // ---- tezgâh: araç parçaları
-    r!("v_wheel", 1, [("scrap", 4), ("leather", 2), ("rope", 1)], true),
-    r!("v_engine", 1, [("scrap", 10), ("gear", 4), ("electronics", 2), ("fuel", 2)], true),
-    r!("v_frame_moto", 1, [("scrap", 12), ("gear", 1), ("leather", 2)], true),
-    r!("v_frame_car", 1, [("scrap", 30), ("gear", 3), ("battery", 1), ("bog_iron", 2)], true),
-    // ---- tezgâh: üs
-    r!("chest_wood", 1, [("wood", 30), ("rope", 2)], true),
-    r!("chest_iron", 1, [("scrap", 16), ("wood", 10), ("bog_iron", 2)], true),
-    r!("chest_military", 1, [("scrap", 20), ("rusty_key", 1), ("circuit_board", 1)], true),
+    // ---- temel (odun, taş, kumaş, deri, hurda, kemik) ve orman (reçine, ip)
+    r!("bandage", 1, [("cloth", 2), ("resin", 1)]),
+    r!("potion_heal", 1, [("bandage", 1), ("resin", 2)]),
+    r!("w_knife", 1, [("scrap", 3), ("leather", 1), ("rope", 1)]),
+    r!("w_bat", 1, [("wood", 8), ("scrap", 2)]),
+    r!("t_axe_stone", 1, [("wood", 6), ("stone", 4), ("rope", 1)]),
+    r!("t_pick_stone", 1, [("wood", 6), ("stone", 6), ("rope", 1)]),
+    r!(
+        "helm_basic",
+        1,
+        [("scrap", 4), ("leather", 1), ("cloth", 1)]
+    ),
+    r!("jacket_basic", 1, [("cloth", 6), ("leather", 2)]),
+    r!("pants_basic", 1, [("cloth", 5), ("leather", 1)]),
+    r!("boots_basic", 1, [("leather", 3), ("cloth", 2)]),
+    r!("bag_basic", 1, [("cloth", 6), ("leather", 2), ("rope", 2)]),
+    r!("ring_copper", 1, [("scrap", 3), ("bone", 2)]),
+    r!("neck_bone", 1, [("bone", 6), ("rope", 1)]),
+    // ---- şifa ve iksir
+    r!(
+        "medkit",
+        2,
+        [("bandage", 2), ("swamp_moss", 1), ("dried_hide", 1)]
+    ),
+    r!("antidote", 1, [("toxic", 2), ("resin", 1)]),
+    r!(
+        "potion_speed",
+        2,
+        [("scorpion_venom", 1), ("scorched_resin", 2)]
+    ),
+    r!("potion_power", 2, [("charcoal", 3), ("powder_pouch", 1)]),
+    // ---- silah ve alet
+    r!(
+        "w_katana",
+        1,
+        [("scrap", 10), ("leather", 2), ("bog_iron", 3), ("gear", 2)]
+    ),
+    r!(
+        "w_handaxe",
+        1,
+        [("wood", 4), ("scrap", 10), ("leather", 2), ("gear", 1)]
+    ),
+    r!(
+        "w_effigy",
+        1,
+        [("stone", 30), ("bog_iron", 2), ("bone", 10)]
+    ),
+    r!("w_glock", 1, [("scrap", 12), ("gear", 2), ("leather", 1)]),
+    r!(
+        "t_axe_iron",
+        1,
+        [("wood", 4), ("scrap", 8), ("leather", 1), ("gear", 1)]
+    ),
+    r!(
+        "t_pick_iron",
+        1,
+        [("wood", 4), ("scrap", 10), ("leather", 1), ("gear", 1)]
+    ),
+    // ---- ateşli silahlar (etkinlik silahları hariç)
+    r!(
+        "w_uzi",
+        1,
+        [
+            ("scrap", 20),
+            ("gear", 4),
+            ("electronics", 2),
+            ("battery", 1)
+        ]
+    ),
+    r!(
+        "w_ak47",
+        1,
+        [
+            ("scrap", 28),
+            ("gear", 5),
+            ("leather", 2),
+            ("bog_iron", 3),
+            ("circuit_board", 1)
+        ]
+    ),
+    r!(
+        "w_sniper",
+        1,
+        [
+            ("scrap", 24),
+            ("gear", 6),
+            ("circuit_board", 2),
+            ("dark_crystal", 2),
+            ("ice_shard", 2)
+        ]
+    ),
+    r!(
+        "w_rpg",
+        1,
+        [
+            ("scrap", 40),
+            ("gear", 8),
+            ("powder_pouch", 4),
+            ("circuit_board", 3),
+            ("titan_shard", 3)
+        ]
+    ),
+    // ---- polis takımı (şehir + çöl)
+    r!(
+        "helm_police",
+        1,
+        [("scrap", 8), ("leather", 2), ("gear", 1)]
+    ),
+    r!(
+        "jacket_police",
+        1,
+        [("cloth", 10), ("leather", 4), ("dried_hide", 2)]
+    ),
+    r!(
+        "pants_police",
+        1,
+        [("cloth", 8), ("leather", 3), ("dried_hide", 1)]
+    ),
+    r!(
+        "boots_police",
+        1,
+        [("leather", 6), ("dried_hide", 2), ("scrap", 2)]
+    ),
+    r!(
+        "bag_police",
+        1,
+        [("cloth", 10), ("leather", 6), ("rope", 4), ("battery", 1)]
+    ),
+    // ---- askerî takım (bataklık + liman + cephe)
+    r!(
+        "helm_military",
+        1,
+        [("scrap", 14), ("bog_iron", 3), ("circuit_board", 1)]
+    ),
+    r!(
+        "jacket_military",
+        1,
+        [
+            ("cloth", 14),
+            ("scrap", 8),
+            ("dried_hide", 4),
+            ("circuit_board", 1)
+        ]
+    ),
+    r!(
+        "pants_military",
+        1,
+        [("cloth", 12), ("bog_iron", 2), ("dried_hide", 2)]
+    ),
+    r!(
+        "boots_military",
+        1,
+        [("leather", 8), ("bog_iron", 2), ("scorched_resin", 2)]
+    ),
+    r!(
+        "bag_military",
+        1,
+        [
+            ("cloth", 16),
+            ("leather", 10),
+            ("rope", 6),
+            ("ice_shard", 2)
+        ]
+    ),
+    // ---- Titan takımı (Titan + liman)
+    r!(
+        "helm_titan",
+        1,
+        [("titan_shard", 3), ("scrap", 20), ("dark_crystal", 2)]
+    ),
+    r!(
+        "jacket_titan",
+        1,
+        [("titan_shard", 4), ("leather", 12), ("dark_crystal", 2)]
+    ),
+    r!(
+        "pants_titan",
+        1,
+        [("titan_shard", 3), ("cloth", 12), ("dark_crystal", 1)]
+    ),
+    r!(
+        "boots_titan",
+        1,
+        [("titan_shard", 2), ("leather", 10), ("dark_crystal", 1)]
+    ),
+    // ---- takı
+    r!("ring_hunter", 1, [("gold_watch", 1), ("bog_iron", 2)]),
+    r!(
+        "ring_titan",
+        1,
+        [("titan_shard", 2), ("dark_crystal", 2), ("gold_watch", 1)]
+    ),
+    r!("neck_amulet", 1, [("ice_shard", 3), ("swamp_moss", 2)]),
+    r!(
+        "neck_dark",
+        1,
+        [("dark_crystal", 3), ("bone", 10), ("ice_shard", 2)]
+    ),
+    // ---- araç parçaları
+    r!("v_wheel", 1, [("scrap", 4), ("leather", 2), ("rope", 1)]),
+    r!(
+        "v_engine",
+        1,
+        [("scrap", 10), ("gear", 4), ("electronics", 2), ("fuel", 2)]
+    ),
+    r!(
+        "v_frame_moto",
+        1,
+        [("scrap", 12), ("gear", 1), ("leather", 2)]
+    ),
+    r!(
+        "v_frame_car",
+        1,
+        [("scrap", 30), ("gear", 3), ("battery", 1), ("bog_iron", 2)]
+    ),
+    // ---- üs
+    r!("chest_wood", 1, [("wood", 30), ("rope", 2)]),
+    r!(
+        "chest_iron",
+        1,
+        [("scrap", 16), ("wood", 10), ("bog_iron", 2)]
+    ),
+    r!(
+        "chest_military",
+        1,
+        [("scrap", 20), ("rusty_key", 1), ("circuit_board", 1)]
+    ),
 ];
 
 /// Bölgeye özel malzemeler (zombi ve sandık ganimeti; ağırlık): her bölgeden yalnız kendi eşyaları çıkar.
@@ -1094,8 +1439,13 @@ pub fn region_items(zone: crate::world::Zone) -> &'static [(&'static str, u32)] 
     use crate::world::Zone;
     match zone {
         Zone::Camp | Zone::Forest | Zone::DeepForest | Zone::Swamp => &[("resin", 3), ("rope", 2)],
-        Zone::SafeCity | Zone::Suburb | Zone::Downtown | Zone::Industrial | Zone::BossArena =>
-            &[("electronics", 3), ("gear", 3), ("battery", 2), ("rusty_key", 1), ("gold_watch", 1)],
+        Zone::SafeCity | Zone::Suburb | Zone::Downtown | Zone::Industrial | Zone::BossArena => &[
+            ("electronics", 3),
+            ("gear", 3),
+            ("battery", 2),
+            ("rusty_key", 1),
+            ("gold_watch", 1),
+        ],
         Zone::BurntForest => &[("charcoal", 3), ("scorched_resin", 2)],
         Zone::Desert => &[("dried_hide", 3), ("fuel", 2), ("scorpion_venom", 2)],
         Zone::BlackSwamp => &[("swamp_moss", 3), ("toxic", 3), ("bog_iron", 2)],
@@ -1106,11 +1456,21 @@ pub fn region_items(zone: crate::world::Zone) -> &'static [(&'static str, u32)] 
     }
 }
 
+/// Bir tezgâhın yapıldığı malzeme (eski kayıtlarda geri verilir)
+pub const BENCH_PARTS: &[(&str, u32)] = &[("wood", 20), ("stone", 10), ("scrap", 4), ("rope", 2)];
+
 /// V12.1'de oyundan kalkan malzemeler eski kayıtlarda bunlara dönüşür (1'e 1)
 pub const RETIRE_INTO: &[(&str, &str)] = &[
     ("w_hatchet", "w_knife"),
-    ("screw", "scrap"), ("nails", "scrap"), ("spring", "scrap"), ("copper", "scrap"), ("plastic", "scrap"),
-    ("glue", "resin"), ("tape", "cloth"), ("tooth", "bone"), ("powder", "charcoal"),
+    ("screw", "scrap"),
+    ("nails", "scrap"),
+    ("spring", "scrap"),
+    ("copper", "scrap"),
+    ("plastic", "scrap"),
+    ("glue", "resin"),
+    ("tape", "cloth"),
+    ("tooth", "bone"),
+    ("powder", "charcoal"),
 ];
 
 // --------------------------------------------------------------------------- tüccar
@@ -1182,33 +1542,106 @@ pub const CHARACTERS: &[CharDef] = &[
 /// büyür. Sıra: can %, hasar %, hız %, kritik şansı, kritik hasarı %, saldırı hızı %, alınan hasar −%, kaçınma,
 /// can çalma, saniyede can yenilenmesi; sonra seviye başına can % ve hasar %.
 pub struct CharBase {
-    pub hp: f32, pub dmg: f32, pub speed: f32, pub crit: f32, pub crit_dmg: f32, pub atk_speed: f32,
-    pub armor: f32, pub dodge: f32, pub lifesteal: f32, pub regen: f32,
-    pub hp_lv: f32, pub dmg_lv: f32,
+    pub hp: f32,
+    pub dmg: f32,
+    pub speed: f32,
+    pub crit: f32,
+    pub crit_dmg: f32,
+    pub atk_speed: f32,
+    pub armor: f32,
+    pub dodge: f32,
+    pub lifesteal: f32,
+    pub regen: f32,
+    pub hp_lv: f32,
+    pub dmg_lv: f32,
 }
 pub const CHAR_BASE: [CharBase; 4] = [
     // Kael (sıradan): çevik dövüşçü — hız ve kaçınma
-    CharBase { hp: 0.05, dmg: 0.05, speed: 0.10, crit: 0.0, crit_dmg: 0.0, atk_speed: 0.05, armor: 0.0, dodge: 0.06, lifesteal: 0.0, regen: 0.0,
-               hp_lv: 0.035, dmg_lv: 0.04 },
+    CharBase {
+        hp: 0.05,
+        dmg: 0.05,
+        speed: 0.10,
+        crit: 0.0,
+        crit_dmg: 0.0,
+        atk_speed: 0.05,
+        armor: 0.0,
+        dodge: 0.06,
+        lifesteal: 0.0,
+        regen: 0.0,
+        hp_lv: 0.035,
+        dmg_lv: 0.04,
+    },
     // Lyra (nadir): kritik ve hız; az can
-    CharBase { hp: -0.05, dmg: 0.10, speed: 0.06, crit: 0.06, crit_dmg: 0.25, atk_speed: 0.08, armor: 0.0, dodge: 0.03, lifesteal: 0.0, regen: 0.0,
-               hp_lv: 0.03, dmg_lv: 0.04 },
+    CharBase {
+        hp: -0.05,
+        dmg: 0.10,
+        speed: 0.06,
+        crit: 0.06,
+        crit_dmg: 0.25,
+        atk_speed: 0.08,
+        armor: 0.0,
+        dodge: 0.03,
+        lifesteal: 0.0,
+        regen: 0.0,
+        hp_lv: 0.03,
+        dmg_lv: 0.04,
+    },
     // Vex (destansı): tank — çok can, zırh, can yenilenmesi; yavaş
-    CharBase { hp: 0.40, dmg: 0.05, speed: -0.06, crit: 0.0, crit_dmg: 0.0, atk_speed: 0.0, armor: 0.12, dodge: 0.0, lifesteal: 0.0, regen: 1.0,
-               hp_lv: 0.06, dmg_lv: 0.03 },
+    CharBase {
+        hp: 0.40,
+        dmg: 0.05,
+        speed: -0.06,
+        crit: 0.0,
+        crit_dmg: 0.0,
+        atk_speed: 0.0,
+        armor: 0.12,
+        dodge: 0.0,
+        lifesteal: 0.0,
+        regen: 1.0,
+        hp_lv: 0.06,
+        dmg_lv: 0.03,
+    },
     // Morvath (efsanevi): yüksek hasar, can çalma, saldırı hızı
-    CharBase { hp: 0.05, dmg: 0.12, speed: 0.04, crit: 0.04, crit_dmg: 0.15, atk_speed: 0.10, armor: 0.05, dodge: 0.0, lifesteal: 0.04, regen: 0.0,
-               hp_lv: 0.03, dmg_lv: 0.04 },
+    CharBase {
+        hp: 0.05,
+        dmg: 0.12,
+        speed: 0.04,
+        crit: 0.04,
+        crit_dmg: 0.15,
+        atk_speed: 0.10,
+        armor: 0.05,
+        dodge: 0.0,
+        lifesteal: 0.04,
+        regen: 0.0,
+        hp_lv: 0.03,
+        dmg_lv: 0.04,
+    },
 ];
 
 /// Karakterin [lv] seviyesindeki kimlik değerleri (arayüz: "Can +%40" gibi; sıfırlar atlanır)
 pub fn char_stats(i: usize, lv: u32) -> Vec<(&'static str, String)> {
     let c = &CHAR_BASE[i.min(3)];
     let s = lv.max(1).saturating_sub(1) as f32;
-    let pct = |v: f32| format!("{}%{}", if v < 0.0 { "−" } else { "+" }, (v.abs() * 100.0).round() as i32);
-    let mut out = vec![("Can", pct(c.hp + c.hp_lv * s)), ("Hasar", pct(c.dmg + c.dmg_lv * s))];
-    for (k, v) in [("Hız", c.speed), ("Kritik Şansı", c.crit), ("Kritik Hasarı", c.crit_dmg), ("Saldırı Hızı", c.atk_speed),
-                   ("Hasar Direnci", c.armor), ("Kaçınma", c.dodge), ("Can Çalma", c.lifesteal)] {
+    let pct = |v: f32| {
+        format!(
+            "{}%{}",
+            if v < 0.0 { "−" } else { "+" },
+            (v.abs() * 100.0).round() as i32
+        )
+    };
+    let mut out = vec![
+        ("Can", pct(c.hp + c.hp_lv * s)),
+        ("Hasar", pct(c.dmg + c.dmg_lv * s)),
+    ];
+    for (k, v) in [
+        ("Hız", c.speed),
+        ("Kritik Şansı", c.crit),
+        ("Kritik Hasarı", c.crit_dmg),
+        ("Saldırı Hızı", c.atk_speed),
+        ("Hasar Direnci", c.armor),
+        ("Kaçınma", c.dodge),
+        ("Can Çalma", c.lifesteal),
+    ] {
         if v != 0.0 {
             out.push((k, pct(v)));
         }
@@ -1567,26 +2000,154 @@ pub const PASS_REWARDS: &[(u32, &str, &str)] = &[
 
 /// Haftalık havuz: her hafta 4 tanesi seçilir.
 pub const WEEKLY_POOL: &[QuestDef] = &[
-    QuestDef { id: "w_kill", title: "300 Zombi Öldür", kind: QuestKind::Kill, goal: 300, gold: 800, xp: 1500, pass_xp: 1200 },
-    QuestDef { id: "w_dark", title: "40 Karanlık Zombi Öldür", kind: QuestKind::KillType(4), goal: 40, gold: 900, xp: 1600, pass_xp: 1200 },
-    QuestDef { id: "w_dog", title: "60 Zombi Köpek Öldür", kind: QuestKind::KillType(2), goal: 60, gold: 800, xp: 1400, pass_xp: 1000 },
-    QuestDef { id: "w_soldier", title: "25 Asker Etkisiz Bırak", kind: QuestKind::Soldier, goal: 25, gold: 1200, xp: 2000, pass_xp: 1500 },
-    QuestDef { id: "w_base", title: "2 Devlet Üssü Ele Geçir", kind: QuestKind::BaseCap, goal: 2, gold: 1500, xp: 2500, pass_xp: 2000 },
-    QuestDef { id: "w_mine", title: "60 Kaya Kır", kind: QuestKind::Mine, goal: 60, gold: 700, xp: 1200, pass_xp: 1000 },
-    QuestDef { id: "w_craft", title: "25 Eşya Üret", kind: QuestKind::Craft, goal: 25, gold: 700, xp: 1200, pass_xp: 1000 },
-    QuestDef { id: "w_titan", title: "1 Titan Yen", kind: QuestKind::KillType(7), goal: 1, gold: 2000, xp: 3000, pass_xp: 2000 },
+    QuestDef {
+        id: "w_kill",
+        title: "300 Zombi Öldür",
+        kind: QuestKind::Kill,
+        goal: 300,
+        gold: 800,
+        xp: 1500,
+        pass_xp: 1200,
+    },
+    QuestDef {
+        id: "w_dark",
+        title: "40 Karanlık Zombi Öldür",
+        kind: QuestKind::KillType(4),
+        goal: 40,
+        gold: 900,
+        xp: 1600,
+        pass_xp: 1200,
+    },
+    QuestDef {
+        id: "w_dog",
+        title: "60 Zombi Köpek Öldür",
+        kind: QuestKind::KillType(2),
+        goal: 60,
+        gold: 800,
+        xp: 1400,
+        pass_xp: 1000,
+    },
+    QuestDef {
+        id: "w_soldier",
+        title: "25 Asker Etkisiz Bırak",
+        kind: QuestKind::Soldier,
+        goal: 25,
+        gold: 1200,
+        xp: 2000,
+        pass_xp: 1500,
+    },
+    QuestDef {
+        id: "w_base",
+        title: "2 Devlet Üssü Ele Geçir",
+        kind: QuestKind::BaseCap,
+        goal: 2,
+        gold: 1500,
+        xp: 2500,
+        pass_xp: 2000,
+    },
+    QuestDef {
+        id: "w_mine",
+        title: "60 Kaya Kır",
+        kind: QuestKind::Mine,
+        goal: 60,
+        gold: 700,
+        xp: 1200,
+        pass_xp: 1000,
+    },
+    QuestDef {
+        id: "w_craft",
+        title: "25 Eşya Üret",
+        kind: QuestKind::Craft,
+        goal: 25,
+        gold: 700,
+        xp: 1200,
+        pass_xp: 1000,
+    },
+    QuestDef {
+        id: "w_titan",
+        title: "1 Titan Yen",
+        kind: QuestKind::KillType(7),
+        goal: 1,
+        gold: 2000,
+        xp: 3000,
+        pass_xp: 2000,
+    },
 ];
 
 /// Sezon görevleri: sezon boyunca hepsi açık.
 pub const SEASON_QUESTS: &[QuestDef] = &[
-    QuestDef { id: "s_kill", title: "3.000 Zombi Öldür", kind: QuestKind::Kill, goal: 3000, gold: 3000, xp: 8000, pass_xp: 4000 },
-    QuestDef { id: "s_titan", title: "10 Titan Yen", kind: QuestKind::KillType(7), goal: 10, gold: 3000, xp: 10000, pass_xp: 5000 },
-    QuestDef { id: "s_base", title: "15 Devlet Üssü Ele Geçir", kind: QuestKind::BaseCap, goal: 15, gold: 3000, xp: 9000, pass_xp: 5000 },
-    QuestDef { id: "s_soldier", title: "300 Asker Etkisiz Bırak", kind: QuestKind::Soldier, goal: 300, gold: 3000, xp: 9000, pass_xp: 4000 },
-    QuestDef { id: "s_craft", title: "200 Eşya Üret", kind: QuestKind::Craft, goal: 200, gold: 3000, xp: 6000, pass_xp: 3000 },
-    QuestDef { id: "s_mine", title: "300 Kaya Kır", kind: QuestKind::Mine, goal: 300, gold: 3000, xp: 6000, pass_xp: 3000 },
-    QuestDef { id: "s_chop", title: "1.000 Ağaç Kes", kind: QuestKind::Chop, goal: 1000, gold: 3000, xp: 6000, pass_xp: 3000 },
-    QuestDef { id: "s_level", title: "Seviye 30'a Ulaş", kind: QuestKind::Level, goal: 30, gold: 3000, xp: 0, pass_xp: 4000 },
+    QuestDef {
+        id: "s_kill",
+        title: "3.000 Zombi Öldür",
+        kind: QuestKind::Kill,
+        goal: 3000,
+        gold: 3000,
+        xp: 8000,
+        pass_xp: 4000,
+    },
+    QuestDef {
+        id: "s_titan",
+        title: "10 Titan Yen",
+        kind: QuestKind::KillType(7),
+        goal: 10,
+        gold: 3000,
+        xp: 10000,
+        pass_xp: 5000,
+    },
+    QuestDef {
+        id: "s_base",
+        title: "15 Devlet Üssü Ele Geçir",
+        kind: QuestKind::BaseCap,
+        goal: 15,
+        gold: 3000,
+        xp: 9000,
+        pass_xp: 5000,
+    },
+    QuestDef {
+        id: "s_soldier",
+        title: "300 Asker Etkisiz Bırak",
+        kind: QuestKind::Soldier,
+        goal: 300,
+        gold: 3000,
+        xp: 9000,
+        pass_xp: 4000,
+    },
+    QuestDef {
+        id: "s_craft",
+        title: "200 Eşya Üret",
+        kind: QuestKind::Craft,
+        goal: 200,
+        gold: 3000,
+        xp: 6000,
+        pass_xp: 3000,
+    },
+    QuestDef {
+        id: "s_mine",
+        title: "300 Kaya Kır",
+        kind: QuestKind::Mine,
+        goal: 300,
+        gold: 3000,
+        xp: 6000,
+        pass_xp: 3000,
+    },
+    QuestDef {
+        id: "s_chop",
+        title: "1.000 Ağaç Kes",
+        kind: QuestKind::Chop,
+        goal: 1000,
+        gold: 3000,
+        xp: 6000,
+        pass_xp: 3000,
+    },
+    QuestDef {
+        id: "s_level",
+        title: "Seviye 30'a Ulaş",
+        kind: QuestKind::Level,
+        goal: 30,
+        gold: 3000,
+        xp: 0,
+        pass_xp: 4000,
+    },
 ];
 
 /// Kaplamalar (kind: "char" karakter, "vehicle" araç; rarity 2 destansı, 3 efsanevi): yalnız görünüş, güç vermez.
@@ -1601,16 +2162,86 @@ pub struct SkinDef {
 }
 
 pub const SKINS: &[SkinDef] = &[
-    SkinDef { id: "sk_night", name: "Gece Avcısı", kind: "char", rarity: 3, desc: "Gece mavisi zırh, yıldız tozu izi bırakır.", season: 0 },
-    SkinDef { id: "sk_blood", name: "Kan Ayı Savaşçısı", kind: "char", rarity: 3, desc: "Kızıl ayın lanetiyle kaplı zırh, kor parçacıkları saçar.", season: 0 },
-    SkinDef { id: "sk_frost", name: "Buz Kurdu", kind: "char", rarity: 3, desc: "Buzul rüzgârıyla dövülmüş zırh, kar taneleri döker.", season: 0 },
-    SkinDef { id: "sk_gold", name: "Altın Savaşçı", kind: "char", rarity: 3, desc: "Saf altın kaplama, her adımda ışıldar.", season: 0 },
-    SkinDef { id: "sk_toxic", name: "Zehir Uzmanı", kind: "char", rarity: 2, desc: "Toksik bölgede hayatta kalanların yeşil zırhı.", season: 0 },
-    SkinDef { id: "sk_shadow", name: "Gölge", kind: "char", rarity: 2, desc: "Karanlıkta kaybolan kömür siyahı zırh.", season: 0 },
-    SkinDef { id: "vs_gold", name: "Altın Kaplama", kind: "vehicle", rarity: 3, desc: "Motor ve araban altın kaplanır, sürerken parıldar.", season: 0 },
-    SkinDef { id: "vs_flame", name: "Alev Desenli", kind: "vehicle", rarity: 3, desc: "Kızgın alev boyası, egzozdan kıvılcım saçar.", season: 0 },
-    SkinDef { id: "vs_camo", name: "Kamuflaj", kind: "vehicle", rarity: 2, desc: "Askerî kamuflaj boyası.", season: 0 },
-    SkinDef { id: "vs_neon", name: "Neon", kind: "vehicle", rarity: 2, desc: "Gece parlayan neon boya.", season: 0 },
+    SkinDef {
+        id: "sk_night",
+        name: "Gece Avcısı",
+        kind: "char",
+        rarity: 3,
+        desc: "Gece mavisi zırh, yıldız tozu izi bırakır.",
+        season: 0,
+    },
+    SkinDef {
+        id: "sk_blood",
+        name: "Kan Ayı Savaşçısı",
+        kind: "char",
+        rarity: 3,
+        desc: "Kızıl ayın lanetiyle kaplı zırh, kor parçacıkları saçar.",
+        season: 0,
+    },
+    SkinDef {
+        id: "sk_frost",
+        name: "Buz Kurdu",
+        kind: "char",
+        rarity: 3,
+        desc: "Buzul rüzgârıyla dövülmüş zırh, kar taneleri döker.",
+        season: 0,
+    },
+    SkinDef {
+        id: "sk_gold",
+        name: "Altın Savaşçı",
+        kind: "char",
+        rarity: 3,
+        desc: "Saf altın kaplama, her adımda ışıldar.",
+        season: 0,
+    },
+    SkinDef {
+        id: "sk_toxic",
+        name: "Zehir Uzmanı",
+        kind: "char",
+        rarity: 2,
+        desc: "Toksik bölgede hayatta kalanların yeşil zırhı.",
+        season: 0,
+    },
+    SkinDef {
+        id: "sk_shadow",
+        name: "Gölge",
+        kind: "char",
+        rarity: 2,
+        desc: "Karanlıkta kaybolan kömür siyahı zırh.",
+        season: 0,
+    },
+    SkinDef {
+        id: "vs_gold",
+        name: "Altın Kaplama",
+        kind: "vehicle",
+        rarity: 3,
+        desc: "Motor ve araban altın kaplanır, sürerken parıldar.",
+        season: 0,
+    },
+    SkinDef {
+        id: "vs_flame",
+        name: "Alev Desenli",
+        kind: "vehicle",
+        rarity: 3,
+        desc: "Kızgın alev boyası, egzozdan kıvılcım saçar.",
+        season: 0,
+    },
+    SkinDef {
+        id: "vs_camo",
+        name: "Kamuflaj",
+        kind: "vehicle",
+        rarity: 2,
+        desc: "Askerî kamuflaj boyası.",
+        season: 0,
+    },
+    SkinDef {
+        id: "vs_neon",
+        name: "Neon",
+        kind: "vehicle",
+        rarity: 2,
+        desc: "Gece parlayan neon boya.",
+        season: 0,
+    },
 ];
 
 pub fn skin(id: &str) -> Option<&'static SkinDef> {
@@ -1619,7 +2250,13 @@ pub fn skin(id: &str) -> Option<&'static SkinDef> {
 
 /// Kaplamanın açık fiyatı (elmas). Rastgele kutu yok: oyuncu ne aldığını görür.
 pub fn skin_price(s: &SkinDef) -> u32 {
-    if s.season > 0 { 0 } else if s.rarity >= 3 { 600 } else { 300 }
+    if s.season > 0 {
+        0
+    } else if s.rarity >= 3 {
+        600
+    } else {
+        300
+    }
 }
 
 pub struct Cosmetic {
@@ -1664,17 +2301,61 @@ pub const COSMETICS: &[Cosmetic] = &[
         name: "Sezon 1 Efsanesi",
         kind: "tag",
     },
-    Cosmetic { id: "tag_master", name: "Usta", kind: "tag" },
-    Cosmetic { id: "tag_elder", name: "Kampın Büyüğü", kind: "tag" },
-    Cosmetic { id: "tag_ancient", name: "Kök Kadar Eski", kind: "tag" },
-    Cosmetic { id: "tag_eternal", name: "Uyumayan", kind: "tag" },
-    Cosmetic { id: "tag_root", name: "Kök Yolcusu", kind: "tag" },
-    Cosmetic { id: "tag_deep", name: "Derinin Dili", kind: "tag" },
-    Cosmetic { id: "tag_raid", name: "Titan Susturan", kind: "tag" },
-    Cosmetic { id: "tag_kael", name: "Yirmi Dokuzuncu", kind: "tag" },
-    Cosmetic { id: "tag_lyra", name: "Üç Taş", kind: "tag" },
-    Cosmetic { id: "tag_vex", name: "Nöbetçi", kind: "tag" },
-    Cosmetic { id: "tag_morvath", name: "Dördüncü Damla", kind: "tag" },
+    Cosmetic {
+        id: "tag_master",
+        name: "Usta",
+        kind: "tag",
+    },
+    Cosmetic {
+        id: "tag_elder",
+        name: "Kampın Büyüğü",
+        kind: "tag",
+    },
+    Cosmetic {
+        id: "tag_ancient",
+        name: "Kök Kadar Eski",
+        kind: "tag",
+    },
+    Cosmetic {
+        id: "tag_eternal",
+        name: "Uyumayan",
+        kind: "tag",
+    },
+    Cosmetic {
+        id: "tag_root",
+        name: "Kök Yolcusu",
+        kind: "tag",
+    },
+    Cosmetic {
+        id: "tag_deep",
+        name: "Derinin Dili",
+        kind: "tag",
+    },
+    Cosmetic {
+        id: "tag_raid",
+        name: "Titan Susturan",
+        kind: "tag",
+    },
+    Cosmetic {
+        id: "tag_kael",
+        name: "Yirmi Dokuzuncu",
+        kind: "tag",
+    },
+    Cosmetic {
+        id: "tag_lyra",
+        name: "Üç Taş",
+        kind: "tag",
+    },
+    Cosmetic {
+        id: "tag_vex",
+        name: "Nöbetçi",
+        kind: "tag",
+    },
+    Cosmetic {
+        id: "tag_morvath",
+        name: "Dördüncü Damla",
+        kind: "tag",
+    },
     Cosmetic {
         id: "kaan_night",
         name: "Kaan: Gece Avcısı",
@@ -1721,12 +2402,36 @@ pub const COSMETICS: &[Cosmetic] = &[
         kind: "weapon_skin",
     },
     // V15 sezon görünümleri; kanatlar oyuncuya seçtirilmez, yalnız yönetici paneli takar (V18: VIP kaldırıldı)
-    Cosmetic { id: "skin_w_bloodmoon", name: "Kanlı Ay Kılıcı", kind: "weapon_skin" },
-    Cosmetic { id: "camo_s1", name: "Sezon 1 Kamuflajı", kind: "camo" },
-    Cosmetic { id: "wings_s1", name: "Sezon 1 Kanatları", kind: "wings" },
-    Cosmetic { id: "wings_ash", name: "Kor Kanatları", kind: "wings" },
-    Cosmetic { id: "wings_dragon", name: "Ejder Kanatları", kind: "wings" },
-    Cosmetic { id: "wings_titan", name: "Titan Kanatları", kind: "wings" },
+    Cosmetic {
+        id: "skin_w_bloodmoon",
+        name: "Kanlı Ay Kılıcı",
+        kind: "weapon_skin",
+    },
+    Cosmetic {
+        id: "camo_s1",
+        name: "Sezon 1 Kamuflajı",
+        kind: "camo",
+    },
+    Cosmetic {
+        id: "wings_s1",
+        name: "Sezon 1 Kanatları",
+        kind: "wings",
+    },
+    Cosmetic {
+        id: "wings_ash",
+        name: "Kor Kanatları",
+        kind: "wings",
+    },
+    Cosmetic {
+        id: "wings_dragon",
+        name: "Ejder Kanatları",
+        kind: "wings",
+    },
+    Cosmetic {
+        id: "wings_titan",
+        name: "Titan Kanatları",
+        kind: "wings",
+    },
 ];
 
 pub mod rng {

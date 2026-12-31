@@ -1,8 +1,8 @@
 //! Araçlar: binme/inme, sürüş, yakıt, çarpışma, zombilere çarpma.
-#[allow(unused_imports)]
-use crate::Hyp;
 use crate::data::{self, VEHICLES, ZOMBIES};
 use crate::game::*;
+#[allow(unused_imports)]
+use crate::Hyp;
 use std::f32::consts::{PI, TAU};
 
 impl Game {
@@ -68,7 +68,11 @@ impl Game {
         let gate_open = self.progress.level >= crate::progress::CITY_LEVEL;
         let def = &VEHICLES[self.vehicles[vi].kind];
         // aşınma: sürücü koltuğundayken (dursa da) her 30/60 sn'de azami canın %1'i; birikim kayıtta (in-bin sıfırlamaz)
-        let slot = if self.vehicles[vi].owned { data::veh_slot(self.vehicles[vi].kind) } else { None };
+        let slot = if self.vehicles[vi].owned {
+            data::veh_slot(self.vehicles[vi].kind)
+        } else {
+            None
+        };
         if let Some(s) = slot {
             let w = &mut self.progress.veh_wear[s];
             *w += dt;
@@ -94,7 +98,11 @@ impl Game {
                 // dönüp hedefte aniden durmuyor; joystick titremesinde gövde sağa sola sekmiyor)
                 let turn = 3.2 * dt * (0.4 + 0.6 * (v.speed / m(def.speed_m)).min(1.0));
                 let ease = da * (1.0 - (-9.0 * dt).exp());
-                v.angle += if da.abs() < 0.02 { da } else { ease.clamp(-turn, turn) };
+                v.angle += if da.abs() < 0.02 {
+                    da
+                } else {
+                    ease.clamp(-turn, turn)
+                };
                 // açı sınırsız büyümesin (çizimde yön basamakları için −π..π)
                 v.angle = (v.angle + PI).rem_euclid(TAU) - PI;
                 let tgt_speed = m(def.speed_m) * mlen * if da.abs() > 1.6 { 0.3 } else { 1.0 };
@@ -164,7 +172,10 @@ impl Game {
                 self.progress.veh_hp[s] = 0.0;
                 self.progress.veh_wear[s] = 0.0;
                 self.progress.veh_ready[s] = self.progress.play_time + data::VEH_RECALL_S[s];
-                self.warn(format!("Araç patladı! {} sn sonra yeniden çağırabilirsin", data::VEH_RECALL_S[s] as i64));
+                self.warn(format!(
+                    "Araç patladı! {} sn sonra yeniden çağırabilirsin",
+                    data::VEH_RECALL_S[s] as i64
+                ));
             } else {
                 self.warn("Araç patladı!");
             }
@@ -184,11 +195,19 @@ impl Game {
 
     /// V20 araç yuvası: çantadaki araba/motosiklet yuvaya takılır (yuvadaki varsa çantadaki yerine geçer)
     pub fn veh_equip(&mut self, slot: usize) -> Result<String, String> {
-        let s = self.progress.inv.slots.get(slot).copied().flatten().ok_or("Boş yuva")?;
+        let s = self
+            .progress
+            .inv
+            .slots
+            .get(slot)
+            .copied()
+            .flatten()
+            .ok_or("Boş yuva")?;
         let d = &data::ITEMS[s.item as usize];
         Self::veh_kind_of(d.id).ok_or("Araç yuvasına yalnız araba ya da motosiklet takılır")?;
         let prev = std::mem::replace(&mut self.progress.veh_eq, d.id.to_string());
-        self.progress.inv.slots[slot] = data::item_index(&prev).map(|i| crate::inventory::Slot::new(i as u16, 1));
+        self.progress.inv.slots[slot] =
+            data::item_index(&prev).map(|i| crate::inventory::Slot::new(i as u16, 1));
         Ok(format!("{} araç yuvasına takıldı", d.name))
     }
 
@@ -210,16 +229,31 @@ impl Game {
         if self.player.vehicle.is_some() {
             return self.toggle_vehicle();
         }
-        let kind = Self::veh_kind_of(&self.progress.veh_eq).ok_or("Önce çantadan bir aracı araç yuvasına sürükle")?;
+        let kind = Self::veh_kind_of(&self.progress.veh_eq)
+            .ok_or("Önce çantadan bir aracı araç yuvasına sürükle")?;
         let (px, py) = (self.player.x, self.player.y);
-        let near = |g: &Game| g.vehicles.iter().position(|v| v.owned && !v.wrecked && !v.driver && v.kind == kind && (v.x - px).hyp(v.y - py) < 260.0);
+        let near = |g: &Game| {
+            g.vehicles.iter().position(|v| {
+                v.owned
+                    && !v.wrecked
+                    && !v.driver
+                    && v.kind == kind
+                    && (v.x - px).hyp(v.y - py) < 260.0
+            })
+        };
         if near(self).is_none() {
             self.summon_vehicle(kind)?;
         }
         let i = near(self).ok_or("Araç yanına gelemedi")?;
         // araç oyuncunun yanına yanaşır (en yakın araç seçimi 70 px içinde)
         let (mut x, mut y) = (px, py);
-        self.world.resolve(&mut x, &mut y, 40.0, self.progress.level >= crate::progress::CITY_LEVEL, &mut self.scratch);
+        self.world.resolve(
+            &mut x,
+            &mut y,
+            40.0,
+            self.progress.level >= crate::progress::CITY_LEVEL,
+            &mut self.scratch,
+        );
         self.vehicles[i].x = x;
         self.vehicles[i].y = y;
         self.vehicles[i].speed = 0.0;
@@ -228,12 +262,31 @@ impl Game {
 
     /// Araç türünün canı (%) ve patladıysa kalan bekleme (sn)
     pub fn veh_status(&self, kind: usize) -> (i32, f64) {
-        let Some(s) = data::veh_slot(kind) else { return (0, 0.0) };
+        let Some(s) = data::veh_slot(kind) else {
+            return (0, 0.0);
+        };
         let max = VEHICLES[kind].hp;
-        let live = self.vehicles.iter().find(|v| v.owned && v.kind == kind && !v.wrecked).map(|v| v.hp);
-        let hp = (live.unwrap_or(self.progress.veh_hp[s]) / max * 100.0).clamp(0.0, 100.0).round() as i32;
+        let live = self
+            .vehicles
+            .iter()
+            .find(|v| v.owned && v.kind == kind && !v.wrecked)
+            .map(|v| v.hp);
+        let hp = (live.unwrap_or(self.progress.veh_hp[s]) / max * 100.0)
+            .clamp(0.0, 100.0)
+            .round() as i32;
         let left = (self.progress.veh_ready[s] - self.progress.play_time).max(0.0);
-        (if left > 0.0 { 0 } else { hp.max(if self.progress.veh_hp[s] <= 0.0 { 100 } else { 0 }) }, left)
+        (
+            if left > 0.0 {
+                0
+            } else {
+                hp.max(if self.progress.veh_hp[s] <= 0.0 {
+                    100
+                } else {
+                    0
+                })
+            },
+            left,
+        )
     }
 
     /// Araç yuvası ve tuşu için durum: takılı araç, canı (%), patladıysa kalan bekleme, araçta mı
@@ -250,17 +303,17 @@ impl Game {
 }
 
 pub mod caravan {
-    //! V12.2 Gezgin Tüccar Marco: sabit tezgâh yok; her bölgede kendi kamyonetiyle dolaşır. Her 20 dakikada (sunucu saatiyle,
+    //! V12.2 Gezgin Tüccar Marco: sabit dükkân yok; her bölgede kendi kamyonetiyle dolaşır. Her 20 dakikada (sunucu saatiyle,
     //! herkeste aynı) bölgenin karakollarından birine gelir, park eder, satış yapar, süre bitince gider. Her gelişinde
     //! malları baştan seçilir: listedeki her eşyanın bir "gelme olasılığı" vardır (dükkânda yazar); aynı dilimde aynı bölgede
     //! herkes aynı malları görür. Bir oyuncu bir gelişte her maldan stok kadar alabilir.
-    #[allow(unused_imports)]
-    use crate::Hyp;
     use crate::areas::{self, AREAS};
     use crate::data::{self, ITEMS};
     use crate::game::Game;
     use crate::rng::Rng;
     use crate::world::{self, TILE};
+    #[allow(unused_imports)]
+    use crate::Hyp;
     use serde_json::{json, Value};
 
     /// Bir geliş süresi (sn)
@@ -283,7 +336,7 @@ pub mod caravan {
         ("potion_heal", 40, 85, 3, 3),
         ("fuel", 40, 25, 8, 6),
         ("antidote", 35, 40, 6, 3),
-        ("workbench", 30, 120, 1, 1),
+        ("leather", 30, 14, 1, 6),
         ("potion_speed", 25, 130, 6, 2),
         ("w_knife", 20, 130, 1, 1),
         ("chest_wood", 20, 150, 5, 1),
@@ -324,10 +377,17 @@ pub mod caravan {
 
     /// Bölgelerin durakları: kamp ve şehir pazarı, Cephe karargâhı ve bölgelerin güvenli karakolları
     fn stop_points(w: &world::World, area: usize) -> Vec<(f32, f32)> {
-        let mut v: Vec<(f32, f32)> = w.merchants.iter().copied().filter(|&(x, y)| areas::area_at(x, y) == area).collect();
+        let mut v: Vec<(f32, f32)> = w
+            .merchants
+            .iter()
+            .copied()
+            .filter(|&(x, y)| areas::area_at(x, y) == area)
+            .collect();
         for l in world::LANDMARKS.iter().filter(|l| l.safe) {
             let (x, y) = (l.tx * TILE, (l.ty + 5.6) * TILE);
-            if areas::area_at(x, y) == area && !v.iter().any(|&(a, b)| (a - x).hyp(b - y) < 20.0 * TILE) {
+            if areas::area_at(x, y) == area
+                && !v.iter().any(|&(a, b)| (a - x).hyp(b - y) < 20.0 * TILE)
+            {
                 v.push((x, y));
             }
         }
@@ -356,11 +416,14 @@ pub mod caravan {
                     for k in 0..8 {
                         let a = k as f32 * std::f32::consts::TAU / 8.0;
                         let (dx, dy) = (a.cos(), a.sin());
-                        let clear = (1..=22).take_while(|s| {
-                            let d = *s as f32 * TILE;
-                            let (qx, qy) = (px + dx * d, py + dy * d);
-                            areas::area_at(qx, qy) == area && !w.blocked(qx, qy, 30.0, &mut scratch)
-                        }).count();
+                        let clear = (1..=22)
+                            .take_while(|s| {
+                                let d = *s as f32 * TILE;
+                                let (qx, qy) = (px + dx * d, py + dy * d);
+                                areas::area_at(qx, qy) == area
+                                    && !w.blocked(qx, qy, 30.0, &mut scratch)
+                            })
+                            .count();
                         if clear > best.0 {
                             best = (clear, (px + dx * ROAD, py + dy * ROAD));
                         }
@@ -368,14 +431,27 @@ pub mod caravan {
                     ((px, py), vec![best.1, (px, py)])
                 })
                 .collect();
-            Caravan { area, stops, x: 0.0, y: 0.0, angle: 0.0, speed: 0.0, parked: false, npc }
+            Caravan {
+                area,
+                stops,
+                x: 0.0,
+                y: 0.0,
+                angle: 0.0,
+                speed: 0.0,
+                parked: false,
+                npc,
+            }
         }
     }
 
     impl Game {
         /// Kervan saati (sn): sunucu saati geldiyse o (herkeste aynı), yoksa oyun süresi
         fn caravan_clock(&self) -> f64 {
-            if self.base_clock > 0.0 { self.base_clock / 1000.0 } else { self.time as f64 }
+            if self.base_clock > 0.0 {
+                self.base_clock / 1000.0
+            } else {
+                self.time as f64
+            }
         }
 
         pub fn caravan_slot(&self) -> i64 {
@@ -389,7 +465,9 @@ pub mod caravan {
 
         /// Bu dilimde kervanın durağı
         fn caravan_stop(slot: i64, area: usize, n: usize) -> usize {
-            let mut r = Rng::new((slot as u64).wrapping_mul(0x9E37_79B9) ^ (area as u64 * 7919) ^ 0xCA2A_7A11);
+            let mut r = Rng::new(
+                (slot as u64).wrapping_mul(0x9E37_79B9) ^ (area as u64 * 7919) ^ 0xCA2A_7A11,
+            );
             r.below(n.max(1) as u32) as usize
         }
 
@@ -417,7 +495,11 @@ pub mod caravan {
                 };
                 (c.x, c.y) = at(e);
                 let (back, front) = (at(e - 0.03), at(e + 0.03));
-                let (dx, dy) = if coming { (front.0 - back.0, front.1 - back.1) } else { (back.0 - front.0, back.1 - front.1) };
+                let (dx, dy) = if coming {
+                    (front.0 - back.0, front.1 - back.1)
+                } else {
+                    (back.0 - front.0, back.1 - front.1)
+                };
                 c.angle = dx.atan2(dy);
                 c.parked = u >= 1.0;
                 c.speed = if c.parked { 0.0 } else { ROAD / DRIVE };
@@ -436,7 +518,9 @@ pub mod caravan {
 
         /// Bu dilimde bu bölgenin malları: (havuz sırası, stok)
         pub fn caravan_stock(slot: i64, area: usize) -> Vec<(usize, u32)> {
-            let mut r = Rng::new((slot as u64).wrapping_mul(0x2545_F491) ^ (area as u64 * 104_729) ^ 0x5707_C0DE);
+            let mut r = Rng::new(
+                (slot as u64).wrapping_mul(0x2545_F491) ^ (area as u64 * 104_729) ^ 0x5707_C0DE,
+            );
             POOL.iter()
                 .enumerate()
                 .filter_map(|(i, &(_, chance, _, _, max))| {
@@ -451,12 +535,21 @@ pub mod caravan {
         pub fn near_caravan(&self) -> Option<usize> {
             let (px, py) = (self.player.x, self.player.y);
             self.caravans.iter().position(|c| {
-                c.parked && self.npcs.get(c.npc).is_some_and(|n| (n.x - px).hyp(n.y - py) < crate::ui::TALK_NEAR || (c.x - px).hyp(c.y - py) < 180.0)
+                c.parked
+                    && self.npcs.get(c.npc).is_some_and(|n| {
+                        (n.x - px).hyp(n.y - py) < crate::ui::TALK_NEAR
+                            || (c.x - px).hyp(c.y - py) < 180.0
+                    })
             })
         }
 
         fn caravan_bought(&self, slot: i64, area: usize, item: usize) -> u32 {
-            self.progress.caravan_bought.iter().filter(|b| b.0 == slot && b.1 as usize == area && b.2 as usize == item).map(|b| b.3).sum()
+            self.progress
+                .caravan_bought
+                .iter()
+                .filter(|b| b.0 == slot && b.1 as usize == area && b.2 as usize == item)
+                .map(|b| b.3)
+                .sum()
         }
 
         /// Dükkân: bu gelişin malları (gelme olasılığı, stok, fiyat), getirmedikleri ve bir sonraki gelişe kalan süre
@@ -495,7 +588,10 @@ pub mod caravan {
             }
             let slot = self.caravan_slot();
             let area = areas::area_at(self.player.x, self.player.y);
-            let &(_, n_stock) = Self::caravan_stock(slot, area).iter().find(|s| s.0 == i).ok_or("Tüccar bu sefer bunu getirmedi")?;
+            let &(_, n_stock) = Self::caravan_stock(slot, area)
+                .iter()
+                .find(|s| s.0 == i)
+                .ok_or("Tüccar bu sefer bunu getirmedi")?;
             let (id, _, price, req, _) = POOL[i];
             if self.progress.level < req {
                 return Err(format!("Seviye {req} gerekli"));
@@ -505,7 +601,9 @@ pub mod caravan {
             if left == 0 {
                 return Err("Bu maldan stok kalmadı; bir sonraki gelişi bekle".into());
             }
-            let n = n.clamp(1, left).min(if ITEMS[item].stack == 1 { 1 } else { left });
+            let n = n
+                .clamp(1, left)
+                .min(if ITEMS[item].stack == 1 { 1 } else { left });
             let cost = self.buy_price(price) * n;
             if self.progress.gold < cost {
                 return Err(format!("{cost} altın gerekli"));
@@ -516,7 +614,9 @@ pub mod caravan {
             self.progress.gold -= cost;
             self.progress.inv.add(item, n);
             self.progress.caravan_bought.retain(|b| b.0 == slot);
-            self.progress.caravan_bought.push((slot, area as u8, i as u16, n));
+            self.progress
+                .caravan_bought
+                .push((slot, area as u8, i as u16, n));
             Ok(format!("{n}× {} alındı (-{cost} altın)", ITEMS[item].name))
         }
     }
@@ -524,12 +624,12 @@ pub mod caravan {
 
 pub mod chests {
     //! Sandıklar: kişisel üsse kurulan kalıcı depolar (kayıtta konum + içerik).
-    #[allow(unused_imports)]
-    use crate::Hyp;
     use crate::data::{ItemKind, ITEMS};
     use crate::game::Game;
     use crate::inventory::{self, Slot, POCKETS};
     use crate::progress::Progress;
+    #[allow(unused_imports)]
+    use crate::Hyp;
     use serde::{Deserialize, Serialize};
     use serde_json::{json, Value};
 
@@ -551,7 +651,9 @@ pub mod chests {
 
     impl Chest {
         pub fn cap(&self) -> usize {
-            ITEMS.get(self.item as usize).map_or(16, |d| d.armor as usize)
+            ITEMS
+                .get(self.item as usize)
+                .map_or(16, |d| d.armor as usize)
         }
         pub fn used(&self) -> usize {
             self.slots.iter().filter(|s| s.is_some()).count()
@@ -561,18 +663,33 @@ pub mod chests {
     impl Progress {
         /// Envanterdeki sandık eşyasını (x, y) konumuna kurar. (Üs kontrolü Game::place_chest'te.)
         pub fn place_chest(&mut self, slot: usize, x: f32, y: f32) -> Result<usize, &'static str> {
-            let s = self.inv.slots.get(slot).copied().flatten().ok_or("Boş slot")?;
+            let s = self
+                .inv
+                .slots
+                .get(slot)
+                .copied()
+                .flatten()
+                .ok_or("Boş slot")?;
             if ITEMS[s.item as usize].kind != ItemKind::Chest {
                 return Err("Bu eşya sandık değil");
             }
             if self.chests.len() >= MAX_CHESTS {
                 return Err("Üssüne en fazla 12 sandık kurabilirsin");
             }
-            if self.chests.iter().any(|c| (c.x - x).hyp(c.y - y) < CHEST_GAP) {
+            if self
+                .chests
+                .iter()
+                .any(|c| (c.x - x).hyp(c.y - y) < CHEST_GAP)
+            {
                 return Err("Burada başka bir sandık var");
             }
             self.inv.take_n(slot, Some(1));
-            let mut c = Chest { item: s.item, x, y, slots: Vec::new() };
+            let mut c = Chest {
+                item: s.item,
+                x,
+                y,
+                slots: Vec::new(),
+            };
             c.slots = vec![None; c.cap()];
             self.chests.push(c);
             Ok(self.chests.len() - 1)
@@ -593,11 +710,28 @@ pub mod chests {
         }
 
         /// Çanta slotundan sandığa koyar (n = None → tamamı). Konan miktarı döndürür.
-        pub fn chest_put(&mut self, i: usize, slot: usize, n: Option<u32>) -> Result<u32, &'static str> {
+        pub fn chest_put(
+            &mut self,
+            i: usize,
+            slot: usize,
+            n: Option<u32>,
+        ) -> Result<u32, &'static str> {
             let c = self.chests.get_mut(i).ok_or("Sandık yok")?;
-            let s = self.inv.slots.get(slot).copied().flatten().ok_or("Boş slot")?;
+            let s = self
+                .inv
+                .slots
+                .get(slot)
+                .copied()
+                .flatten()
+                .ok_or("Boş slot")?;
             let want = n.unwrap_or(s.count as u32).clamp(1, s.count as u32);
-            let left = inventory::put_slot(&mut c.slots, Slot { count: want as u16, ..s });
+            let left = inventory::put_slot(
+                &mut c.slots,
+                Slot {
+                    count: want as u16,
+                    ..s
+                },
+            );
             let put = want - left;
             if put == 0 {
                 return Err("Sandık dolu");
@@ -607,11 +741,19 @@ pub mod chests {
         }
 
         /// Sandık slotundan çantaya alır (n = None → tamamı). Alınan miktarı döndürür.
-        pub fn chest_take(&mut self, i: usize, cslot: usize, n: Option<u32>) -> Result<u32, &'static str> {
+        pub fn chest_take(
+            &mut self,
+            i: usize,
+            cslot: usize,
+            n: Option<u32>,
+        ) -> Result<u32, &'static str> {
             let c = self.chests.get(i).ok_or("Sandık yok")?;
             let s = c.slots.get(cslot).copied().flatten().ok_or("Boş slot")?;
             let want = n.unwrap_or(s.count as u32).clamp(1, s.count as u32);
-            let left = self.inv.put(Slot { count: want as u16, ..s });
+            let left = self.inv.put(Slot {
+                count: want as u16,
+                ..s
+            });
             let took = want - left;
             if took == 0 {
                 return Err("Çantada yer yok");
@@ -640,7 +782,11 @@ pub mod chests {
                 }
             }
             if moved == 0 {
-                return Err(if put { "Konacak eşya yok ya da sandık dolu" } else { "Alınacak eşya yok ya da çanta dolu" });
+                return Err(if put {
+                    "Konacak eşya yok ya da sandık dolu"
+                } else {
+                    "Alınacak eşya yok ya da çanta dolu"
+                });
             }
             Ok(moved)
         }
@@ -657,8 +803,18 @@ pub mod chests {
                 Some(b) if b.item == a.item => {
                     let stack = ITEMS[a.item as usize].stack.max(1);
                     let put = stack.saturating_sub(b.count).min(a.count);
-                    c.slots[to] = Some(Slot { count: b.count + put, ..b });
-                    c.slots[from] = if a.count > put { Some(Slot { count: a.count - put, ..a }) } else { None };
+                    c.slots[to] = Some(Slot {
+                        count: b.count + put,
+                        ..b
+                    });
+                    c.slots[from] = if a.count > put {
+                        Some(Slot {
+                            count: a.count - put,
+                            ..a
+                        })
+                    } else {
+                        None
+                    };
                 }
                 _ => c.slots.swap(from, to),
             }
@@ -701,11 +857,16 @@ pub mod chests {
         /// Sandığı oyuncunun önüne kurar (yalnız kişisel üste).
         pub fn place_chest(&mut self, slot: usize) -> Result<String, String> {
             if !self.at_home() {
-                return Err("Sandığı yalnız kişisel üssüne kurabilirsin (Büyücü seni oraya ışınlar)".into());
+                return Err(
+                    "Sandığı yalnız kişisel üssüne kurabilirsin (Büyücü seni oraya ışınlar)".into(),
+                );
             }
             let (x, y) = (self.player.x, self.player.y + 40.0);
             let i = self.progress.place_chest(slot, x, y)?;
-            Ok(format!("{} kuruldu", ITEMS[self.progress.chests[i].item as usize].name))
+            Ok(format!(
+                "{} kuruldu",
+                ITEMS[self.progress.chests[i].item as usize].name
+            ))
         }
 
         fn chest_reach(&self, i: usize) -> Result<(), String> {
@@ -724,18 +885,45 @@ pub mod chests {
             let r = match cmd {
                 "place_chest" => self.place_chest(int("slot")),
                 "pickup_chest" => self.chest_reach(ci).and_then(|_| {
-                    self.progress.pickup_chest(ci).map(|n| format!("{n} çantaya alındı")).map_err(String::from)
+                    self.progress
+                        .pickup_chest(ci)
+                        .map(|n| format!("{n} çantaya alındı"))
+                        .map_err(String::from)
                 }),
-                "chest_put" => self.chest_reach(ci).and_then(|_| self.progress.chest_put(ci, int("slot"), n).map(|_| String::new()).map_err(String::from)),
-                "chest_take" => self.chest_reach(ci).and_then(|_| self.progress.chest_take(ci, int("cslot"), n).map(|_| String::new()).map_err(String::from)),
+                "chest_put" => self.chest_reach(ci).and_then(|_| {
+                    self.progress
+                        .chest_put(ci, int("slot"), n)
+                        .map(|_| String::new())
+                        .map_err(String::from)
+                }),
+                "chest_take" => self.chest_reach(ci).and_then(|_| {
+                    self.progress
+                        .chest_take(ci, int("cslot"), n)
+                        .map(|_| String::new())
+                        .map_err(String::from)
+                }),
                 "chest_all" => self.chest_reach(ci).and_then(|_| {
                     let put = v["put"].as_bool().unwrap_or(true);
                     self.progress
                         .chest_all(ci, put)
-                        .map(|k| format!("{k} yığın {}", if put { "sandığa kondu" } else { "çantaya alındı" }))
+                        .map(|k| {
+                            format!(
+                                "{k} yığın {}",
+                                if put {
+                                    "sandığa kondu"
+                                } else {
+                                    "çantaya alındı"
+                                }
+                            )
+                        })
                         .map_err(String::from)
                 }),
-                "chest_move" => self.chest_reach(ci).and_then(|_| self.progress.chest_move(ci, int("from"), int("to")).map(|_| String::new()).map_err(String::from)),
+                "chest_move" => self.chest_reach(ci).and_then(|_| {
+                    self.progress
+                        .chest_move(ci, int("from"), int("to"))
+                        .map(|_| String::new())
+                        .map_err(String::from)
+                }),
                 _ => return None,
             };
             if r.is_ok() && matches!(cmd, "chest_put" | "chest_take" | "chest_all") {
@@ -754,12 +942,16 @@ pub mod chests {
                     .enumerate()
                     .map(|(i, c)| json!({ "i": i, "id": ITEMS[c.item as usize].id, "x": c.x, "y": c.y, "used": c.used(), "cap": c.cap() }))
                     .collect();
-                return Some(json!({ "list": list, "near": self.near_chest().map_or(-1, |i| i as i64), "home": self.at_home() }));
+                return Some(
+                    json!({ "list": list, "near": self.near_chest().map_or(-1, |i| i as i64), "home": self.at_home() }),
+                );
             }
             let i: usize = kind.strip_prefix("chest:")?.parse().ok()?;
             let c = self.progress.chests.get(i)?;
             let d = &ITEMS[c.item as usize];
-            Some(json!({ "i": i, "id": d.id, "name": d.name, "cap": c.cap(), "used": c.used(), "slots": slots_json(&c.slots) }))
+            Some(
+                json!({ "i": i, "id": d.id, "name": d.name, "cap": c.cap(), "used": c.used(), "slots": slots_json(&c.slots) }),
+            )
         }
     }
 }

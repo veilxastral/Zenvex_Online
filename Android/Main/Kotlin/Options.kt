@@ -68,7 +68,9 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
     val tabs = listOf("Grafik", "Kontroller", "Ses", "Bildirimler", "Hesap", "Destek", "Dil · Language", "Yasal", "Performans", "Rahatlık")
     val tabIcons = listOf("eye", "fist", "volume", "mail", "user", "info", "globe", "scroll", "bolt", "heart")
 
-    PxFrame("Ayarlar", "gear", back) {
+    var help by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+    PxFrame("Ayarlar", "gear", back, right = { PxButton("Bilgi Ve Haberler", height = 36.dp, size = 12.sp, color = Px.Dark, icon = "info") { help = true } }) {
         // sekmeler: kabartma plaka; etkin olan yeşil, üstten ışıklı ve altında altın çizgi
         Row(Modifier.fillMaxWidth().height(34.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             tabs.forEachIndexed { i, n ->
@@ -183,6 +185,11 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
                 else -> if (Mode.online) LegalPanel() else OfflineLegal()
             }
         }
+    }
+    if (help) {
+        androidx.activity.compose.BackHandler { help = false }
+        NewsDialog { help = false }
+    }
     }
 }
 

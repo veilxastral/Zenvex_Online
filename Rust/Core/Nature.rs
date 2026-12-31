@@ -65,7 +65,8 @@ fn smooth(t: f64) -> f64 {
 }
 
 fn hash(a: i64, b: i64) -> f32 {
-    let mut h = (a as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (b as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F);
+    let mut h = (a as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        ^ (b as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F);
     h = (h ^ (h >> 29)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
     ((h ^ (h >> 32)) & 0xFFFF) as f32 / 65_535.0
 }
@@ -97,7 +98,13 @@ fn chances(area: usize, season: usize) -> &'static [(Weather, u32)] {
         (crate::areas::DESERT, SUMMER) => &[(Clear, 60), (Cloudy, 5), (Sandstorm, 35)],
         (crate::areas::DESERT, _) => &[(Clear, 65), (Cloudy, 15), (Sandstorm, 15), (Rain, 5)],
         (crate::areas::HARBOR, SUMMER) => &[(Clear, 45), (Cloudy, 25), (Snow, 20), (Fog, 10)],
-        (crate::areas::HARBOR, _) => &[(Clear, 20), (Cloudy, 15), (Snow, 35), (Blizzard, 20), (Fog, 10)],
+        (crate::areas::HARBOR, _) => &[
+            (Clear, 20),
+            (Cloudy, 15),
+            (Snow, 35),
+            (Blizzard, 20),
+            (Fog, 10),
+        ],
         (crate::areas::SWAMP, WINTER) => &[(Cloudy, 25), (Fog, 45), (Snow, 30)],
         (crate::areas::SWAMP, _) => &[(Clear, 20), (Cloudy, 15), (Rain, 25), (Fog, 40)],
         (_, SPRING) => &[(Clear, 45), (Cloudy, 15), (Rain, 30), (Fog, 10)],
@@ -114,7 +121,11 @@ pub fn own_sky(utc: f64, area: usize, morning: f64) -> Sky {
         return sky(utc, area);
     }
     let shift = (DAWN * 0.7 - morning.rem_euclid(DAY) + DAY * 0.5).rem_euclid(DAY) - DAY * 0.5;
-    weathered(utc + shift * (1.0 - smooth(since / DAY)), area, smooth((since - 420.0) / 60.0) as f32)
+    weathered(
+        utc + shift * (1.0 - smooth(since / DAY)),
+        area,
+        smooth((since - 420.0) / 60.0) as f32,
+    )
 }
 
 /// Bölgenin gökyüzü; [utc] 1970'ten beri saniye
@@ -126,13 +137,39 @@ pub fn sky(utc: f64, area: usize) -> Sky {
 fn weathered(utc: f64, area: usize, force: f32) -> Sky {
     if area == crate::areas::PAST {
         // yangın gecesi: gök kızıl, rüzgâr sert
-        return Sky { light: 0.42, moon: 0.0, season: AUTUMN, turn: 0.0, weather: Clear, strength: 0.0, wind: 0.8, snow: 0.0, wet: 0.0, tint: [0.46, 0.37, 0.44], sun: 0.0, glow: 0.0,
-            ..sky(utc, crate::areas::FOREST) };
+        return Sky {
+            light: 0.42,
+            moon: 0.0,
+            season: AUTUMN,
+            turn: 0.0,
+            weather: Clear,
+            strength: 0.0,
+            wind: 0.8,
+            snow: 0.0,
+            wet: 0.0,
+            tint: [0.46, 0.37, 0.44],
+            sun: 0.0,
+            glow: 0.0,
+            ..sky(utc, crate::areas::FOREST)
+        };
     }
     if area == crate::areas::DEEP {
         // yerin altı: hava ve mevsim yok, köklerin kendi soluk ışığı var
-        return Sky { light: 0.32, moon: 0.0, season: SUMMER, turn: 0.0, weather: Clear, strength: 0.0, wind: 0.1, snow: 0.0, wet: 0.0, tint: [0.54, 0.62, 0.82], sun: 0.0, glow: 0.0,
-            ..sky(utc, crate::areas::FOREST) };
+        return Sky {
+            light: 0.32,
+            moon: 0.0,
+            season: SUMMER,
+            turn: 0.0,
+            weather: Clear,
+            strength: 0.0,
+            wind: 0.1,
+            snow: 0.0,
+            wet: 0.0,
+            tint: [0.54, 0.62, 0.82],
+            sun: 0.0,
+            glow: 0.0,
+            ..sky(utc, crate::areas::FOREST)
+        };
     }
     let day = (utc / DAY).floor();
     let t = utc - day * DAY;
@@ -148,17 +185,28 @@ fn weathered(utc: f64, area: usize, force: f32) -> Sky {
         let k = (t - DAWN - bright) / DUSK;
         (19.0 + 2.0 * k, 1.0 - smooth(k))
     } else {
-        ((21.0 + 8.0 * (t - DAWN - bright - DUSK) / night) % 24.0, 0.0)
+        (
+            (21.0 + 8.0 * (t - DAWN - bright - DUSK) / night) % 24.0,
+            0.0,
+        )
     };
     let (sun, hour) = (sun as f32, hour as f32);
     let moon = 0.5 - 0.5 * ((day.rem_euclid(8.0) / 8.0 * std::f64::consts::TAU).cos() as f32);
     let season = climate(area, year_season);
-    let turn = if climate(area, (year_season + 1) % 4) == season { 0.0 } else { turn };
+    let turn = if climate(area, (year_season + 1) % 4) == season {
+        0.0
+    } else {
+        turn
+    };
 
     let spell = (utc / SPELL).floor();
     let into = utc - spell * SPELL;
     // haftanın son günü mevsim döner: karlar eriyince hava da yeni mevsimindir
-    let ahead = if turn > 0.5 { climate(area, (year_season + 1) % 4) } else { season };
+    let ahead = if turn > 0.5 {
+        climate(area, (year_season + 1) % 4)
+    } else {
+        season
+    };
     let list = chances(area, ahead);
     let mut roll = (hash(spell as i64, area as i64) * 100.0) as u32;
     let mut weather = Clear;
@@ -172,7 +220,9 @@ fn weathered(utc: f64, area: usize, force: f32) -> Sky {
     if force <= 0.0 {
         weather = Clear;
     }
-    let strength = (smooth(into / SPELL_FADE) * smooth((SPELL - into) / SPELL_FADE)) as f32 * (0.7 + 0.3 * hash(spell as i64, 77 + area as i64)) * force;
+    let strength = (smooth(into / SPELL_FADE) * smooth((SPELL - into) / SPELL_FADE)) as f32
+        * (0.7 + 0.3 * hash(spell as i64, 77 + area as i64))
+        * force;
     let calm = 0.18 + 0.14 * hash(spell as i64, 31);
     let wind = calm
         + strength
@@ -182,14 +232,35 @@ fn weathered(utc: f64, area: usize, force: f32) -> Sky {
                 _ => 0.0,
             };
 
-    let near = |s: usize| if season == s { 1.0 - turn } else if (season + 1) % 4 == s { turn } else { 0.0 };
-    let falling = if matches!(weather, Snow | Blizzard) { 0.25 * strength } else { 0.0 };
+    let near = |s: usize| {
+        if season == s {
+            1.0 - turn
+        } else if (season + 1) % 4 == s {
+            turn
+        } else {
+            0.0
+        }
+    };
+    let falling = if matches!(weather, Snow | Blizzard) {
+        0.25 * strength
+    } else {
+        0.0
+    };
     let snow = (near(WINTER) * 0.75 + falling).min(1.0);
-    let wet = if matches!(weather, Rain | Storm) { strength } else { 0.0 };
+    let wet = if matches!(weather, Rain | Storm) {
+        strength
+    } else {
+        0.0
+    };
 
     // gece: ay ışığı mavi, yeni ayda koyu; akşam ve şafak turuncu
     let moonlight = 0.38 + 0.14 * moon + 0.10 * snow;
-    let dark = [moonlight * 0.72, moonlight * 0.88, moonlight * 1.38];
+    // kar ışığı dağıtır: kış gecesi masmavi değil, gümüş rengidir
+    let dark = [
+        moonlight * (0.74 + 0.16 * snow),
+        moonlight * (0.88 + 0.08 * snow),
+        moonlight * (1.32 - 0.24 * snow),
+    ];
     let glow = 1.0 - (sun * 2.0 - 1.0).abs();
     let mut tint = mix(dark, [1.0; 3], sun);
     tint = mix(tint, [1.02, 0.70, 0.52], glow * 0.55);
@@ -204,10 +275,30 @@ fn weathered(utc: f64, area: usize, force: f32) -> Sky {
             Sandstorm => 0.16,
             Clear => 0.0,
         };
-    let veil = if weather == Sandstorm { [1.0, 0.82, 0.58] } else { [0.80, 0.88, 1.0] };
-    tint = std::array::from_fn(|i| (tint[i] * (1.0 - dim) * (1.0 + (veil[i] - 1.0) * dim * 2.0)).min(1.0));
+    let veil = if weather == Sandstorm {
+        [1.0, 0.82, 0.58]
+    } else {
+        [0.80, 0.88, 1.0]
+    };
+    tint = std::array::from_fn(|i| {
+        (tint[i] * (1.0 - dim) * (1.0 + (veil[i] - 1.0) * dim * 2.0)).min(1.0)
+    });
     let light = (sun + (1.0 - sun) * (0.15 + 0.17 * moon)) * (1.0 - dim * 0.6);
-    Sky { hour, light, moon, season, turn, weather, strength, wind, snow, wet, tint, sun, glow }
+    Sky {
+        hour,
+        light,
+        moon,
+        season,
+        turn,
+        weather,
+        strength,
+        wind,
+        snow,
+        wet,
+        tint,
+        sun,
+        glow,
+    }
 }
 
 impl Sky {
@@ -246,10 +337,30 @@ pub struct Look {
 }
 
 const LOOKS: [Look; 4] = [
-    Look { a: [0.54, 0.88, 0.32], b: [0.76, 0.91, 0.40], leaf: 0.5, snow: 0.0 },
-    Look { a: [0.70, 1.10, 0.40], b: [0.80, 1.10, 0.45], leaf: 0.0, snow: 0.0 },
-    Look { a: [1.02, 0.50, 0.20], b: [1.14, 0.82, 0.30], leaf: 0.84, snow: 0.0 },
-    Look { a: [0.75, 0.72, 0.62], b: [0.62, 0.66, 0.62], leaf: 0.8, snow: 0.85 },
+    Look {
+        a: [0.54, 0.88, 0.32],
+        b: [0.76, 0.91, 0.40],
+        leaf: 0.5,
+        snow: 0.0,
+    },
+    Look {
+        a: [0.70, 1.10, 0.40],
+        b: [0.80, 1.10, 0.45],
+        leaf: 0.0,
+        snow: 0.0,
+    },
+    Look {
+        a: [1.02, 0.50, 0.20],
+        b: [1.14, 0.82, 0.30],
+        leaf: 0.84,
+        snow: 0.0,
+    },
+    Look {
+        a: [0.75, 0.72, 0.62],
+        b: [0.62, 0.66, 0.62],
+        leaf: 0.8,
+        snow: 0.85,
+    },
 ];
 
 impl Look {
@@ -258,7 +369,12 @@ impl Look {
         let t = (sky.turn * 8.0).round() / 8.0;
         let (p, q) = (LOOKS[sky.season], LOOKS[(sky.season + 1) % 4]);
         let one = |a: f32, b: f32| a + (b - a) * t;
-        Look { a: mix(p.a, q.a, t), b: mix(p.b, q.b, t), leaf: one(p.leaf, q.leaf), snow: one(p.snow, q.snow) }
+        Look {
+            a: mix(p.a, q.a, t),
+            b: mix(p.b, q.b, t),
+            leaf: one(p.leaf, q.leaf),
+            snow: one(p.snow, q.snow),
+        }
     }
 
     pub fn any(&self) -> bool {
@@ -274,7 +390,11 @@ impl Look {
         let snow = self.snow * trodden;
         let cover = ((luma * 1.5 + noise * 0.55 - 0.62 + snow * 0.45) * 4.0).clamp(0.0, 1.0) * snow;
         let glow = (0.62 + 0.55 * luma).min(1.0);
-        let white = [(0.80 + 0.20 * luma) * glow, (0.86 + 0.14 * luma) * glow, (0.95 + 0.05 * luma) * glow];
+        let white = [
+            (0.80 + 0.20 * luma) * glow,
+            (0.86 + 0.14 * luma) * glow,
+            (0.95 + 0.05 * luma) * glow,
+        ];
         let mut out = c & 0xFF00_0000;
         for i in 0..3 {
             let v = p[i] + (tone[i] * luma * 2.1 - p[i]) * leaf;
@@ -296,12 +416,22 @@ mod tests {
         for i in 0..24 {
             let woke = 1.8e9 + i as f64 * 100.0;
             let first = own_sky(woke, FOREST, woke);
-            assert!((5.5..6.5).contains(&first.hour) && first.weather == Clear, "{i}: {}", first.hour);
-            assert!(own_sky(woke + 330.0, FOREST, woke).sun > 0.99, "{i}: beş dakika sonra hâlâ karanlık");
+            assert!(
+                (5.5..6.5).contains(&first.hour) && first.weather == Clear,
+                "{i}: {}",
+                first.hour
+            );
+            assert!(
+                own_sky(woke + 330.0, FOREST, woke).sun > 0.99,
+                "{i}: beş dakika sonra hâlâ karanlık"
+            );
             let mut last = first.hour;
             for s in 0..240 {
                 let now = own_sky(woke + s as f64 * 10.0, FOREST, woke).hour;
-                assert!((now - last).rem_euclid(24.0) < 1.0, "{i}/{s}: {last} -> {now}");
+                assert!(
+                    (now - last).rem_euclid(24.0) < 1.0,
+                    "{i}/{s}: {last} -> {now}"
+                );
                 last = now;
             }
             let later = woke + DAY + 5.0;

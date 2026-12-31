@@ -1,35 +1,64 @@
 # Oyun içi sahneler. Her satır: saniye komut … ; yerler: kamp, ağaç, göl, ateş, oyuncu ya da LANDMARKS kimliği, ardından metre olarak kayma.
 # kamera yer dx dy genişlik(m) süre | kişi ad tür yer dx dy yön | yürü ad yer dx dy süre | poz ad anim | git ad | söz ad süre metin
 # başlık süre metin | kapı, gece: açılış gecesinin yerleri; çocuk: küçük kız | ışık r g b süre | karart miktar süre | ses ad güç hız | efekt ad yer dx dy boy | sars güç | bitir
+# resim ad süre: katmanlı büyük resim dünyanın önünü kaplar (Android/Main/Assets/Opening; düzeni Cinema.kt STILLS); Map ve Cells ekran kartında çizilir
+# haber süre başlık | alt satır: haber bandı; sürerken görüntü televizyondan izlenir
 
 sahne o_gece
 0    karart 1 0
 0    ışık 0.46 0.36 0.42 0
 0    kamera kapı 1 -2 19 0
-0.2  ses groan0 0.25 0.5
-0.6  başlık 3.0 OTUZ YIL ÖNCE
-1.4  ses explosion 0.25 0.5
-3.4  söz Hoparlör 3.4 Dikkat. Kamp boşaltılmıştır. Tekrar ediyorum: kamp boşaltılmıştır.
-4.0  karart 0 1.8
-4.0  kamera kapı -4 -1 13 6
-7.4  sars 4
-7.4  ses explosion 0.6 0.7
-7.6  söz Bir Kadın 2.6 Yalan! Buradayız! Kapıyı açın!
-10.4 karart 1 0.5
-11.0 kişi kahraman hero gece 0 0 2
-11.0 poz kahraman yat
-11.0 kamera gece 1 -0.4 6 0
-11.4 karart 0 1.2
-11.8 kişi kız çocuk gece 9 0.6 6
-11.8 yürü kız gece 1.3 0.5 2.2
-11.8 kamera gece 0.7 -0.4 5.2 4
-14.2 söz Küçük Kız 2.4 Abi! Kalk! Ne olur kalk!
-15.6 poz kahraman kalk
-16.4 poz kahraman dur
-16.8 söz Küçük Kız 2.8 Annem içeride kaldı. Kapıyı dışarıdan kilitlediler!
-20.0 söz Küçük Kız 1.8 Sen nöbetçisin. Sen açarsın.
-20.6 yürü kız gece 3 0.2 0.8
-22.2 bitir
+0.6  başlık 2.6 OTUZ YIL ÖNCE
+3.6  ses drone 0.25 1.6
+3.6  haber 6.0 ORMANLAR BİR GECEDE YEŞERDİ | Zenvex Enstitüsü: "Kök adını verdiğimiz mantar tuttu"
+3.6  resim Green 6.0
+4.2  söz Spiker 2.6 Günaydın. On yıldır çıplak duran kuzey ormanları bir gecede yeşerdi.
+6.9  söz Spiker 2.5 Çocuklar parklarda, ağaçların altında uyuyakalıyor.
+9.6  haber 6.2 İLK HASTALAR UYANMIYOR | Kuzey Hastanesi'nde yatak kalmadı
+9.6  resim Hospital 6.2
+10.0 söz Muhabir 2.8 Ateşleri yok, yaraları yok. Yalnızca uyuyorlar.
+12.9 söz Bir Kadın 2.6 Kızım üç gündür gözünü açmadı. Elleri yeşil. Neden elleri yeşil?
+15.8 haber 6.6 UYUYANLAR YÜRÜYOR | Görüntüler saat 03.12'de çekildi
+15.8 resim Walkers 6.6
+16.2 söz Muhabir 2.8 Bu gece hepsi birden kalktı. Gözleri kapalı, ormana yürüyorlar.
+19.2 ses groan0 0.35 0.6
+19.4 söz Muhabir 2.6 Bana bakmıyorlar bile. Yollarına çıkmadığın sürece...
+22.4 haber 7.0 KÖK BEDENİ ONARIYOR | Dr. Aldric, Zenvex Enstitüsü
+22.4 resim Cells 7.0
+22.8 söz Dr. Aldric 3.0 Kök onları öldürmüyor. Onarıyor. Ama ne bulursa onunla.
+26.0 söz Dr. Aldric 3.0 Kömür, kablo, kemik. Neye dokunduysa, bedenin parçası oluyor.
+29.4 haber 5.4 DOKUZ GÜNDE YEDİ KENT | Kırmızı alan her saat büyüyor
+29.4 resim Map 5.4
+29.8 söz Spiker 4.0 Dokuz günde yedi kent. Haritada kırmızı olan her yerden haber kesildi.
+34.8 haber 6.0 "ARINMA" EMRİ İMZALANDI | General Varga: "Kuzeyde insan kalmadı"
+34.8 resim Cordon 6.0
+35.2 söz General Varga 2.4 Kuzeyde insan kalmadı. Ateş bu gece başlıyor.
+37.8 söz Spiker 2.7 Bu yalan! Uyuyanlar ölü değil. Yakmayın onları, duyuyor musunuz? Yak-
+40.5 ses thunder 0.35 2.0
+42.4 resim Camp 9.0
+45.8 söz Küçük Kız 2.6 Abi, yarın bana balık tutmayı öğretir misin?
+49.8 ses groan0 0.35 0.5
+50.8 ses explosion 0.8 0.5
+50.8 sars 12
+51.1 resim Fire 7.6
+51.8 söz Hoparlör 3.4 Dikkat. Kamp boşaltılmıştır. Tekrar ediyorum: kamp boşaltılmıştır.
+55.2 sars 5
+55.2 ses explosion 0.6 0.7
+55.4 söz Bir Kadın 2.6 Yalan! Buradayız! Kapıyı açın!
+58.8 kişi kahraman hero gece 0 0 2
+58.8 poz kahraman yat
+58.8 kamera gece 1 -0.4 6 0
+59.0 karart 0 1.2
+59.4 kişi kız çocuk gece 9 0.6 6
+59.4 yürü kız gece 1.3 0.5 2.2
+59.4 kamera gece 0.7 -0.4 5.2 4
+61.8 söz Küçük Kız 2.4 Abi! Kalk! Ne olur kalk!
+63.2 poz kahraman kalk
+64.0 poz kahraman dur
+64.4 söz Küçük Kız 2.8 Annem içeride kaldı. Kapıyı dışarıdan kilitlediler!
+67.6 söz Küçük Kız 1.8 Sen nöbetçisin. Sen açarsın.
+68.2 yürü kız gece 3 0.2 0.8
+69.8 bitir
 
 sahne kapı
 0    ışık 0.50 0.38 0.40 0
@@ -44,12 +73,12 @@ sahne kapı
 0.8  söz Küçük Kız 1.4 Anne!
 0.9  yürü kız kapı 0.0 0.1 1.0
 2.4  söz Annesi 2.6 Elena… Elenam. Buldun birini.
-5.2  kişi c1 çocuk kapı 0.8 -0.4 2
-5.2  kişi c2 çocuk kapı 1.2 -0.5 2
+5.2  kişi c1 çocuk kapı 1.0 -0.5 2
+5.2  kişi c2 çocuk kapı 1.9 -0.1 2
 5.4  söz Annesi 3.0 Ormana koşun. Arkanıza bakmayın. Elena, ellerini tut!
-5.8  yürü c1 kapı 9 2.4 3.0
-6.2  yürü c2 kapı 9 3.0 3.2
-7.6  yürü kız kapı 8 2.0 2.8
+5.8  yürü c1 kapı 11 1.2 3.0
+6.2  yürü c2 kapı 10 3.6 3.2
+7.6  yürü kız kapı 7.4 2.4 2.8
 8.0  kamera kapı 2 0.4 9 3
 9.0  söz Hoparlör 3.0 Burası Varga. İçeride kimse kalmadı. Yakın.
 9.6  sars 5
@@ -65,11 +94,12 @@ sahne kapı
 14.8 sars 18
 14.8 ses explosion 1.0 0.5
 14.9 karart 1 0.12
+16.4 resim Gate 12.4
 17.0 söz - 3.4 O gece kampta yüz kırk kişi vardı. Raporda sıfır yazdı.
 21.0 söz - 2.8 Kökler hepsini tek tek saydı.
 24.4 başlık 3.4 ZENVEX ONLINE
 24.4 ses spirit 0.9 0.6
-28.4 bitir
+28.8 bitir
 
 sahne uyanış
 0    karart 1 0
@@ -100,21 +130,25 @@ sahne uyanış
 22.0 yürü kahraman ağaç 11 6.6 5.2
 22.0 kamera ağaç 5 3 11 4
 25.4 karart 1 1.2
-26.8 git silas
-26.8 git kahraman
-26.8 kişi silas npc2 ateş -1.6 0.5 2
-26.8 kişi kahraman hero ateş 1.5 0.6 6
-26.8 ışık 0.92 0.76 0.68 0
-26.8 kamera ateş 0 0 8 0
-27.2 karart 0 1.4
-28.0 kamera ateş 0 -0.4 11 8
-28.0 ışık 1.0 0.92 0.84 9
-28.6 söz Yaşlı Silas 3.4 Burası kamp. Işık sönmediği sürece kökler yaklaşamaz.
-32.4 söz Yaşlı Silas 3.4 Uyuyamazsan ağacın sesini dinleme. Seni adınla çağırır.
-36.0 ses spirit 0.6 1.3
-36.2 söz - 2.8 Uzakta, yaprakların arasında biri adını söylüyor.
-39.0 karart 1 0.8
-39.8 bitir
+26.4 resim Dawn 6.8
+27.8 söz Yaşlı Silas 3.6 Burası kamp. Işık sönmediği sürece kökler yaklaşamaz.
+33.0 git silas
+33.0 git kahraman
+33.0 kişi silas npc2 ateş -1.6 0.5 2
+33.0 kişi kahraman hero ateş 1.5 0.6 6
+33.0 ışık 0.92 0.76 0.68 0
+33.0 kamera ateş 0 0 8 0
+33.4 karart 0 1.4
+34.2 kamera ateş 0 -0.4 11 8
+34.2 ışık 1.0 0.92 0.84 9
+35.8 söz Yaşlı Silas 3.4 Uyuyamazsan ağacın sesini dinleme. Seni adınla çağırır.
+39.4 söz Yaşlı Silas 3.4 Otuz yıldır uyumuyor o. Kalbi ormanın altında atıyor hâlâ.
+43.0 söz Yaşlı Silas 3.6 Yedi bölge, yedi bekçi. Kalbe varan ya iyileştirir onları ya susturur.
+46.8 söz Yaşlı Silas 2.8 Seni bıraktı çünkü birinin gitmesi gerekiyordu.
+49.8 ses spirit 0.6 1.3
+50.0 söz - 2.8 Uzakta, yaprakların arasında biri adını söylüyor.
+52.8 karart 1 0.8
+53.6 bitir
 
 sahne fısıltı
 0    karart 1 0

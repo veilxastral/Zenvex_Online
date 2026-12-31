@@ -37,7 +37,7 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "0.6.0"
+        versionName = System.getenv("VERSION_NAME") ?: "1.0.0"
         ndk { abiFilters += targets }
         // Arka uç adresleri tek yerde: depo kökündeki Backend.properties. Ortam değişkeni varsa o kazanır.
         buildConfigField("boolean", "ONLINE", "${backend("ONLINE") == "true"}")

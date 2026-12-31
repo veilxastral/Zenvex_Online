@@ -1,10 +1,10 @@
 //! Hikâye: NPC konuşmaları, rehberin öğretici görev zinciri (Sv 5'e kadar) ve görevcinin ana görev zinciri.
 //! Görev bir NPC'den konuşarak alınır, hedef tamamlanınca aynı NPC'ye dönülüp teslim edilir.
-#[allow(unused_imports)]
-use crate::Hyp;
 use crate::data::{self, ZKind};
 use crate::game::{Event, Game, ZState};
 use crate::world::{self, Zone};
+#[allow(unused_imports)]
+use crate::Hyp;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -73,7 +73,7 @@ pub enum Goal {
     Boss(&'static str),
     /// görevi verenin sorusuna cevap: konu ve iki seçenek
     Choice(&'static str, [&'static str; 2]),
-    /// V18: arayüz ve sistem olayı (ışınlanma, harita, yetenek ağacı, sohbet, tezgâh kurma, satış, araç siparişi…)
+    /// V18: arayüz ve sistem olayı (ışınlanma, harita, yetenek ağacı, sohbet, satış, araç siparişi…)
     Ping(&'static str),
 }
 
@@ -124,13 +124,13 @@ pub const GUIDE: &[Quest] = &[
        Goal::Loot, 3, 1, 15, 40, &[], &[]),
     q!("g4", N_GUIDE, "İlk Üretim", "Çantadan Üret: 1 Bandaj",
        ["Şimdi üretmeyi öğrenelim. Çantana 2 kumaş ve 1 reçine kondu.",
-        "Çantadaki Üret tuşundan Bandaj'ı seç ve üret. Bandaj her yerde üretilir; gelişmiş tarifler tezgâh ister."],
+        "Çantadaki Üret tuşundan Bandaj'ı seç ve üret. Her şey her yerde üretilir; yeter ki malzemen olsun."],
        "Harika! Kendi bandajını yapan biri kolay kolay ölmez.",
        Goal::Craft("bandage"), 1, 1, 20, 50, &[], &[("cloth", 2), ("resin", 1)]),
     q!("g4b", N_GUIDE, "Taş Balta", "Üret: 1 Taş Balta (Silah Ve Alet Sekmesi)",
        ["Ağaçlar sağlamdır: her birinin 500 canı var. Yumrukla 20 kez vurman gerekir.",
         "Çantana odun, taş ve ip kondu. Üretimdeki Silah Ve Alet sekmesinden Taş Balta yap.",
-        "Baltayı elinde tutunca ağaca her vuruşun 50 can götürür (yumrukla 25). Demir balta 100 götürür, onu tezgâhta yaparsın."],
+        "Baltayı elinde tutunca ağaca her vuruşun 50 can götürür (yumrukla 25). Demir balta 100 götürür, onu da aynı ekranda yaparsın."],
        "İşte gerçek bir hayatta kalan aleti! Kazmayı da aynı yerden yaparsın; kayalara işler.",
        Goal::Craft("t_axe_stone"), 1, 1, 15, 40, &[], &[("wood", 6), ("stone", 4), ("rope", 1)]),
     q!("g4c", N_GUIDE, "Baltayı Kuşan", "Çantadan Taş Baltayı Kuşan",
@@ -147,15 +147,15 @@ pub const GUIDE: &[Quest] = &[
        "Kazma kayaya, balta ağaca. Basit ve etkili.",
        Goal::Craft("t_pick_stone"), 1, 1, 15, 40, &[], &[("wood", 6), ("stone", 6), ("rope", 1)]),
     q!("g4e", N_GUIDE, "Kaya Kır", "1 Kaya Kır",
-       ["Kayalar da odun kadar önemli: taş, tezgâh ve alet demek. Hepsinin 500 canı var.",
+       ["Kayalar da odun kadar önemli: taş, duvar ve alet demek. Hepsinin 500 canı var.",
         "Çantadan Taş Kazma'yı kuşan: alet yalnız elindeyken kayaya güçlü vurur. Sonra bir kayaya yürüyüp vurmaya devam et.",
         "Kaya parçalanınca taş düşer; ara sıra hurda da çıkar. Hurda silah üretiminin temelidir."],
-       "Taş ve hurda: tezgâhın yakıtı. Sakın sıkılma, hepsi lazım olacak.",
+       "Taş ve hurda her şeyin temelidir. Sakın sıkılma, hepsi lazım olacak.",
        Goal::Mine, 1, 1, 15, 40, &[], &[]),
     q!("g4f", N_GUIDE, "İlk Silah", "Üret: 1 Sopa",
        ["Yumruk ilk günler için yeter ama zombiler yenilenir. Gerçek bir silaha ihtiyacın var.",
         "Çantana odun ve hurda kondu. Silah Ve Alet sekmesinden Sopa yap: yavaş ama ağır vurur ve sersemletir."],
-       "Güzel iş! Daha iyi silahlar tezgâhta ve tüccarda: katana, tabanca, tüfek…",
+       "Güzel iş! Daha iyi silahlar üretimde ve tüccarda: katana, tabanca, tüfek…",
        Goal::Craft("w_bat"), 1, 1, 20, 50, &[], &[("wood", 8), ("scrap", 2)]),
     q!("g4g", N_GUIDE, "Silahını Kuşan", "Çantadan Sopayı Kuşan",
        ["Silahını Çanta'dan Kuşan'la elinde tut. Savaşta sağ joystick silahınla vurur; ateşli silahlarda mermi şarjörden gelir."],
@@ -164,13 +164,8 @@ pub const GUIDE: &[Quest] = &[
     q!("g4h", N_GUIDE, "Zırh Giy", "Çantadan Kaskı Ve Ceketi Kuşan",
        ["Zırh gelen hasarı azaltır. Kask, ceket, pantolon ve bot ayrı yuvalardadır.",
         "Çantana basit bir kask ve ceket kondu. Çantayı aç, eşyaya dokun ve Kuşan'a bas; eşya sol taraftaki ekipman yuvasına oturur."],
-       "Zırhın seni korur. Giydiğin eşyalar kullandıkça yıpranır; tezgâhta ya da Tamirci Viktor'da onarılır.",
+       "Zırhın seni korur. Giydiğin eşyalar kullandıkça yıpranır; güvenli bölgede ya da Tamirci Viktor'da onarılır.",
        Goal::Wear, 2, 1, 15, 40, &[], &[("helm_basic", 1), ("jacket_basic", 1)]),
-    q!("g4i", N_GUIDE, "Tezgâh Kur", "Çantadaki Tezgâhı Yere Kur",
-       ["Gelişmiş eşyalar tezgâhta yapılır. Kampta bir tezgâh var ama kendi tezgâhını da kurabilirsin.",
-        "Çantana bir tezgâh kondu. Çantada tezgâha dokun, Kur'a bas ve yerde yeşil çıkan bir noktaya yerleştir."],
-       "Tezgâhın hazır. Yakınına gidince üretim ekranı açılır; çantaya geri alabilirsin.",
-       Goal::Ping("bench"), 1, 1, 15, 40, &[], &[("workbench", 1)]),
     q!("g5", N_GUIDE, "Cebini Hazırla", "Çantada Bir Eşyayı Cebe Sürükle",
        ["Savaşın ortasında çantayı açmaya vaktin olmaz.",
         "Çantayı aç, bir bandaja ya da iksire basılı tut ve soldaki ceplerden birine sürükle.",
@@ -328,18 +323,18 @@ pub const MAIN: &[Quest] = &[
        "Hazırsın. Şehirde Komutan Diana'yı bul. Beni sorarsa öldüğümü söyle.",
        Goal::Level, 10, 8, 300, 0, &[("medkit", 2)], &[]),
     // ---- 2. perde: Beton (Yıkık Şehir)
-    q!("q9a", N_QUEST, "Motosiklet: Gövde", "Tezgâhta 1 Motosiklet Gövdesi Üret",
+    q!("q9a", N_QUEST, "Motosiklet: Gövde", "1 Motosiklet Gövdesi Üret",
        ["Şehre gidecek biri tek ayakla yetmez, evlat. Motosiklet işini görür ama kendin kuracaksın.",
-        "Önce gövde. Gereken hurda, dişli ve deriyi verdim; tezgâhın Araç sekmesinden Motosiklet Gövdesi üret."],
+        "Önce gövde. Gereken hurda, dişli ve deriyi verdim; üretimin Araç sekmesinden Motosiklet Gövdesi üret."],
        "Gövde sağlam. Sıra tekerlekte.",
        Goal::Craft("v_frame_moto"), 1, 10, 100, 150, &[], &[("scrap", 12), ("gear", 1), ("leather", 2)]),
-    q!("q9b", N_QUEST, "Motosiklet: Tekerlekler", "Tezgâhta 2 Tekerlek Üret",
-       ["Motosiklete iki tekerlek gerekir. Malzemesi bende, tezgâhta üretmek sende."],
+    q!("q9b", N_QUEST, "Motosiklet: Tekerlekler", "2 Tekerlek Üret",
+       ["Motosiklete iki tekerlek gerekir. Malzemesi bende, üretmek sende."],
        "İki tekerlek de tamam. Geriye motor kaldı.",
        Goal::Craft("v_wheel"), 2, 10, 100, 150, &[], &[("scrap", 8), ("leather", 4), ("rope", 2)]),
-    q!("q9c", N_QUEST, "Motosiklet: Motor", "Tezgâhta 1 Motor Üret",
+    q!("q9c", N_QUEST, "Motosiklet: Motor", "1 Motor Üret",
        ["Motor işin en zor kısmı: elektronik parça ve yakıt ister. Hepsini verdim.",
-        "Tezgâhın Araç sekmesinden Motor üret."],
+        "Üretimin Araç sekmesinden Motor üret."],
        "Motoru yaptın! Artık parçaların tamam; Viktor'un işi başlıyor.",
        Goal::Craft("v_engine"), 1, 10, 150, 250, &[], &[("scrap", 10), ("gear", 4), ("electronics", 2), ("fuel", 2)]),
     q!("q9d", N_QUEST, "Motosiklet: Sipariş", "Parçaları Tamirci Viktor'a Teslim Et",
@@ -536,10 +531,24 @@ const BEATS: &[(&str, bool, &str)] = &[
     ("h_choice", true, "son"),
 ];
 
-const OLD_GUIDE_V2: [&str; 17] = ["g1", "g2", "g3", "g4", "g4b", "g4c", "g4a", "g4d", "g4e", "g4f", "g4g", "g5", "g6", "g6b", "g7", "g8", "g9"];
-const OLD_MAIN_V0: [&str; 20] = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q15", "q16", "q17", "q18", "q19", "q20"];
+const OLD_GUIDE_V2: [&str; 17] = [
+    "g1", "g2", "g3", "g4", "g4b", "g4c", "g4a", "g4d", "g4e", "g4f", "g4g", "g5", "g6", "g6b",
+    "g7", "g8", "g9",
+];
+/// Tezgâh adımı (g4i) kalkmadan önceki rehber
+const OLD_GUIDE_V3: [&str; 26] = [
+    "g1", "g2", "g3", "g4", "g4b", "g4c", "g4a", "g4d", "g4e", "g4f", "g4g", "g4h", "g4i", "g5",
+    "g5b", "g6", "g6s", "g6b", "g6c", "g6d", "g6e", "g6f", "g7", "g7b", "g8", "g9",
+];
+const OLD_MAIN_V0: [&str; 20] = [
+    "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12", "q13", "q14", "q15",
+    "q16", "q17", "q18", "q19", "q20",
+];
 
-const OLD_MAIN_V1: [&str; 24] = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q9a", "q9b", "q9c", "q9d", "q10", "q11", "q12", "q13", "q14", "q15", "q16", "q17", "q18", "q19", "q20"];
+const OLD_MAIN_V1: [&str; 24] = [
+    "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q9a", "q9b", "q9c", "q9d", "q10", "q11",
+    "q12", "q13", "q14", "q15", "q16", "q17", "q18", "q19", "q20",
+];
 
 /// Eski zincirdeki sıradan (kimlikle) yeni zincirdeki sıraya; bitmiş zincir yeni zincirin sonu olur
 fn remap(old: &[&str], new: &[Quest], idx: usize) -> usize {
@@ -582,9 +591,23 @@ impl StoryState {
         if self.guide_v < 3 {
             self.guide = remap(&OLD_GUIDE_V2, GUIDE, self.guide);
             self.guide_v = 3;
+        } else if self.guide_v < 4 {
+            // tezgâh adımı kalktı: o adımda duran oyuncu bir sonrakinden sürer
+            let at = if OLD_GUIDE_V3.get(self.guide) == Some(&"g4i") {
+                self.guide + 1
+            } else {
+                self.guide
+            };
+            if at != self.guide {
+                (self.guide_on, self.guide_n) = (false, 0);
+            }
+            self.guide = remap(&OLD_GUIDE_V3, GUIDE, at);
         }
+        self.guide_v = 4;
         if self.main_v < 1 {
-            self.main = OLD_MAIN_V0.get(self.main).map_or(OLD_MAIN_V1.len(), |id| OLD_MAIN_V1.iter().position(|q| q == id).unwrap_or(0));
+            self.main = OLD_MAIN_V0.get(self.main).map_or(OLD_MAIN_V1.len(), |id| {
+                OLD_MAIN_V1.iter().position(|q| q == id).unwrap_or(0)
+            });
             self.main_v = 1;
         }
         // yedi perdeli hikâye: aradaki yeni görevler geçilmiş sayılır
@@ -598,7 +621,11 @@ impl StoryState {
 /// Hikâye ilerleme olayı
 #[derive(Clone, Copy, Debug)]
 pub enum Ev {
-    Kill { kind: ZKind, x: f32, y: f32 },
+    Kill {
+        kind: ZKind,
+        x: f32,
+        y: f32,
+    },
     Soldier,
     Chop,
     Craft(&'static str),
@@ -617,10 +644,13 @@ pub enum Ev {
 
 /// İstemcinin bildirebildiği olay adları (hile ve yanlış ad engellenir)
 pub fn ping_name(s: &str) -> Option<&'static str> {
-    ["tp", "map", "skills", "mail", "chat", "sell", "bench", "order", "drive", "unlock", "repair", "shop", "quests"]
-        .iter()
-        .find(|n| **n == s)
-        .copied()
+    [
+        "tp", "map", "skills", "mail", "chat", "sell", "order", "drive", "unlock", "repair",
+        "shop", "quests",
+    ]
+    .iter()
+    .find(|n| **n == s)
+    .copied()
 }
 
 fn chain(which: u8) -> &'static [Quest] {
@@ -635,8 +665,15 @@ impl Game {
     /// Etkin (kabul edilmiş, tamamlanmamış) rehber ya da ana görevin hedefi bu mu
     pub fn story_goal_active(&self, goal: Goal) -> bool {
         let s = &self.progress.story;
-        [(0u8, s.guide, s.guide_on, s.guide_n), (1, s.main, s.main_on, s.main_n)].iter().any(|&(w, i, on, n)| {
-            on && chain(w).get(i).is_some_and(|q| q.goal == goal && self.quest_progress(q, n) < q.count)
+        [
+            (0u8, s.guide, s.guide_on, s.guide_n),
+            (1, s.main, s.main_on, s.main_n),
+        ]
+        .iter()
+        .any(|&(w, i, on, n)| {
+            on && chain(w)
+                .get(i)
+                .is_some_and(|q| q.goal == goal && self.quest_progress(q, n) < q.count)
         })
     }
 
@@ -666,7 +703,10 @@ impl Game {
     /// Üstündeki zırh parçası sayısı (kask, ceket, pantolon, bot)
     fn armor_worn(&self) -> u32 {
         let e = &self.progress.eq;
-        [&e.helmet, &e.jacket, &e.pants, &e.boots].iter().filter(|x| !x.is_empty()).count() as u32
+        [&e.helmet, &e.jacket, &e.pants, &e.boots]
+            .iter()
+            .filter(|x| !x.is_empty())
+            .count() as u32
     }
 
     fn quest_progress(&self, q: &Quest, n: u32) -> u32 {
@@ -681,17 +721,25 @@ impl Game {
     /// Olay bu hedefi ilerletir mi
     pub(crate) fn goal_hit(&self, goal: Goal, ev: Ev) -> bool {
         match (goal, ev) {
-            (Goal::Kill(zone), Ev::Kill { x, y, .. }) => zone.is_none_or(|z| self.world.zone(x, y) == z),
+            (Goal::Kill(zone), Ev::Kill { x, y, .. }) => {
+                zone.is_none_or(|z| self.world.zone(x, y) == z)
+            }
             (Goal::KillKind(k), Ev::Kill { kind, .. }) => k == kind,
             (Goal::Cleanse(id), Ev::Kill { kind, x, y }) => {
                 let l = world::landmark(id);
                 let (lx, ly) = l.pos();
                 kind == ZKind::Toxic && (x - lx).hyp(y - ly) < (l.r + 6.0) * world::TILE
             }
-            (Goal::Chop, Ev::Chop) | (Goal::Pocket, Ev::Pocket) | (Goal::Roll, Ev::Roll) | (Goal::Loot, Ev::Loot) => true,
+            (Goal::Chop, Ev::Chop)
+            | (Goal::Pocket, Ev::Pocket)
+            | (Goal::Roll, Ev::Roll)
+            | (Goal::Loot, Ev::Loot) => true,
             (Goal::Craft(a), Ev::Craft(b)) | (Goal::Use(a), Ev::Use(b)) => a == b,
             (Goal::Talk(a), Ev::Talk(b)) => a == b,
-            (Goal::Soldier, Ev::Soldier) | (Goal::Dog, Ev::Dog) | (Goal::Train, Ev::Train) | (Goal::Mine, Ev::Mine) => true,
+            (Goal::Soldier, Ev::Soldier)
+            | (Goal::Dog, Ev::Dog)
+            | (Goal::Train, Ev::Train)
+            | (Goal::Mine, Ev::Mine) => true,
             (Goal::Ping(a), Ev::Ping(b)) | (Goal::Boss(a), Ev::Boss(b)) => a == b,
             _ => false,
         }
@@ -708,7 +756,9 @@ impl Game {
         self.hero_event(ev);
         for which in 0..2u8 {
             let (idx, on, n) = self.story_slot(which);
-            let Some(q) = chain(which).get(idx) else { continue };
+            let Some(q) = chain(which).get(idx) else {
+                continue;
+            };
             if !on || n >= q.count {
                 continue;
             }
@@ -725,9 +775,17 @@ impl Game {
 
     /// Görevin hedefinde ya da tesliminde oynayan sahne
     fn beat(&mut self, quest: &str, done: bool) {
-        let Some(&(_, _, scene)) = BEATS.iter().find(|b| b.0 == quest && b.1 == done) else { return };
+        let Some(&(_, _, scene)) = BEATS.iter().find(|b| b.0 == quest && b.1 == done) else {
+            return;
+        };
         // karar sahnesi verilen karara göre değişir
-        let pick = |about: &str| self.progress.choices.iter().find(|c| c.0 == about).map_or(0, |c| c.1);
+        let pick = |about: &str| {
+            self.progress
+                .choices
+                .iter()
+                .find(|c| c.0 == about)
+                .map_or(0, |c| c.1)
+        };
         let scene = match scene {
             "son" => ["iyileştir", "sustur"][pick("root") as usize],
             "marco" => ["marco_affı", "marco_sonu"][pick("marco") as usize],
@@ -742,12 +800,16 @@ impl Game {
             return;
         }
         let (who, _) = npc_name(q.giver);
-        self.events.push(Event::Quest { title: format!("{} · {who} ile konuş", q.title) });
+        self.events.push(Event::Quest {
+            title: format!("{} · {who} ile konuş", q.title),
+        });
     }
 
     /// Görevi başlatır: başlangıç malzemesi verilir (verilenlerin listesi döner).
     fn quest_accept(&mut self, w: u8, idx: usize) -> Vec<String> {
-        let Some(q) = chain(w).get(idx) else { return Vec::new() };
+        let Some(q) = chain(w).get(idx) else {
+            return Vec::new();
+        };
         self.story_set(w, idx, true, 0);
         let mut given = Vec::new();
         for &(id, c) in q.start_items {
@@ -760,14 +822,18 @@ impl Game {
                 given.push(format!("{c}× {}", data::ITEMS[i].name));
             }
         }
-        self.events.push(Event::Quest { title: format!("Yeni Görev: {}", q.title) });
+        self.events.push(Event::Quest {
+            title: format!("Yeni Görev: {}", q.title),
+        });
         self.story_goals();
         given
     }
 
     /// Görevi teslim eder: ödüller verilir (listesi döner), zincir ilerler.
     fn quest_turnin(&mut self, w: u8, idx: usize) -> Vec<String> {
-        let Some(q) = chain(w).get(idx) else { return Vec::new() };
+        let Some(q) = chain(w).get(idx) else {
+            return Vec::new();
+        };
         self.earn_gold(q.gold);
         self.progress.add_xp(q.xp);
         self.check_level_up();
@@ -785,7 +851,9 @@ impl Game {
                 got.push(format!("{c}× {}", data::ITEMS[i].name));
             }
         }
-        self.events.push(Event::Quest { title: format!("Görev Teslim Edildi: {}", q.title) });
+        self.events.push(Event::Quest {
+            title: format!("Görev Teslim Edildi: {}", q.title),
+        });
         self.beat(q.id, true);
         self.story_set(w, idx + 1, false, 0);
         self.check_level_quests();
@@ -826,12 +894,21 @@ impl Game {
         self.wake_boss();
         // Titan ilk kez görülünce
         let (px, py) = (self.player.x, self.player.y);
-        if !self.player.dead && self.player.vehicle.is_none() && self.zombies.iter().any(|z| z.kind == ZKind::Titan && z.state != ZState::Dead && (z.x - px).hyp(z.y - py) < 760.0) {
+        if !self.player.dead
+            && self.player.vehicle.is_none()
+            && self.zombies.iter().any(|z| {
+                z.kind == ZKind::Titan
+                    && z.state != ZState::Dead
+                    && (z.x - px).hyp(z.y - py) < 760.0
+            })
+        {
             self.queue_scene("titan");
         }
         for which in 0..2u8 {
             let (idx, on, n) = self.story_slot(which);
-            let Some(q) = chain(which).get(idx) else { continue };
+            let Some(q) = chain(which).get(idx) else {
+                continue;
+            };
             if !on || n >= q.count {
                 continue;
             }
@@ -854,11 +931,10 @@ impl Game {
                     self.story_set(which, idx, true, q.count);
                     self.story_ready(q);
                 }
-                Goal::Level | Goal::Dog
-                    if self.quest_progress(q, n) >= q.count => {
-                        self.story_set(which, idx, true, q.count);
-                        self.story_ready(q);
-                    }
+                Goal::Level | Goal::Dog if self.quest_progress(q, n) >= q.count => {
+                    self.story_set(which, idx, true, q.count);
+                    self.story_ready(q);
+                }
                 _ => {}
             }
         }
@@ -874,38 +950,62 @@ impl Game {
                 .iter()
                 // gezgin tüccar başka duraktayken dünya dışında bekler (eksi konum): o kopya gösterilmez
                 .filter(|n| n.kind == k && n.x >= 0.0 && n.y >= 0.0)
-                .min_by_key(|n| (crate::areas::area_at(n.x, n.y) != here, (n.x - px).hyp(n.y - py) as u32))
+                .min_by_key(|n| {
+                    (
+                        crate::areas::area_at(n.x, n.y) != here,
+                        (n.x - px).hyp(n.y - py) as u32,
+                    )
+                })
                 .map(|n| (n.x, n.y))
         };
         if ready {
             return npc(giver);
         }
         // V19: her görev bir yere götürür: zombi görevleri en yakın uygun zombiye, ganimet yerdeki eşyaya (yoksa
-        // ganimet düşüren zombiye), ağaç/kaya en yakınına, tezgâh tarifi en yakın tezgâha, satış/sipariş/ışınlanma NPC'sine
+        // ganimet düşüren zombiye), ağaç/kaya en yakınına, satış/sipariş/ışınlanma NPC'sine
         let (px, py) = (self.player.x, self.player.y);
         let here = crate::areas::area_at(px, py);
         let near = |pts: &mut dyn Iterator<Item = (f32, f32)>| {
-            pts.filter(|&(x, y)| crate::areas::area_at(x, y) == here && (x - px).hyp(y - py) < 60.0 * world::TILE)
-                .min_by(|a, b| (a.0 - px).hyp(a.1 - py).total_cmp(&(b.0 - px).hyp(b.1 - py)))
+            pts.filter(|&(x, y)| {
+                crate::areas::area_at(x, y) == here && (x - px).hyp(y - py) < 60.0 * world::TILE
+            })
+            .min_by(|a, b| {
+                (a.0 - px)
+                    .hyp(a.1 - py)
+                    .total_cmp(&(b.0 - px).hyp(b.1 - py))
+            })
         };
         let zombie = |f: &dyn Fn(&crate::game::Zombie) -> bool| {
-            near(&mut self.zombies.iter().filter(|z| z.state != crate::game::ZState::Dead && !z.boss && f(z)).map(|z| (z.x, z.y)))
+            near(
+                &mut self
+                    .zombies
+                    .iter()
+                    .filter(|z| z.state != crate::game::ZState::Dead && !z.boss && f(z))
+                    .map(|z| (z.x, z.y)),
+            )
         };
-        let statics = |k: world::Kind| near(&mut self.world.statics.iter().filter(|s| s.kind == k && !s.broken).map(|s| (s.x, s.y)));
+        let statics = |k: world::Kind| {
+            near(
+                &mut self
+                    .world
+                    .statics
+                    .iter()
+                    .filter(|s| s.kind == k && !s.broken)
+                    .map(|s| (s.x, s.y)),
+            )
+        };
         match goal {
             Goal::Reach(id) | Goal::Cleanse(id) => Some(world::landmark(id).pos()),
-            Goal::Boss(id) => crate::boss::boss_index(id).map(|i| world::landmark(crate::boss::BOSSES[i].place).pos()),
+            Goal::Boss(id) => crate::boss::boss_index(id)
+                .map(|i| world::landmark(crate::boss::BOSSES[i].place).pos()),
             Goal::Talk(k) => npc(k),
             Goal::Kill(zone) => zombie(&|z| zone.is_none_or(|zn| self.world.zone(z.x, z.y) == zn)),
             Goal::KillKind(k) => zombie(&|z| z.kind == k),
-            Goal::Loot => near(&mut self.drops.iter().map(|d| (d.x, d.y))).or_else(|| zombie(&|_| true)),
+            Goal::Loot => {
+                near(&mut self.drops.iter().map(|d| (d.x, d.y))).or_else(|| zombie(&|_| true))
+            }
             Goal::Chop => statics(world::Kind::Tree),
             Goal::Mine => statics(world::Kind::Rock),
-            Goal::Craft(id) if crate::data::RECIPES.iter().any(|r| r.out == id && r.bench) => near(
-                &mut self.world.statics.iter().filter(|s| s.kind == world::Kind::Bench).map(|s| (s.x, s.y))
-                    .chain(self.temp_benches.iter().map(|b| (b.0, b.1)))
-                    .chain(self.progress.benches.iter().copied()),
-            ),
             Goal::Ping("sell") => npc(N_MERCHANT),
             Goal::Ping("order") => npc(N_MECHANIC),
             Goal::Ping("tp") => npc(N_WIZARD),
@@ -917,7 +1017,11 @@ impl Game {
     pub(crate) fn story_targets(&self) -> Vec<(f32, f32)> {
         let j = self.story_json();
         j.as_array()
-            .map(|a| a.iter().filter_map(|q| Some((q["x"].as_f64()? as f32, q["y"].as_f64()? as f32))).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|q| Some((q["x"].as_f64()? as f32, q["y"].as_f64()? as f32)))
+                    .collect()
+            })
             .unwrap_or_default()
     }
 
@@ -926,21 +1030,30 @@ impl Game {
         let mut list = Vec::new();
         for which in 0..2u8 {
             let s = &self.progress.story;
-            let (idx, on, n) = if which == 0 { (s.guide, s.guide_on, s.guide_n) } else { (s.main, s.main_on, s.main_n) };
-            let Some(q) = chain(which).get(idx) else { continue };
+            let (idx, on, n) = if which == 0 {
+                (s.guide, s.guide_on, s.guide_n)
+            } else {
+                (s.main, s.main_on, s.main_n)
+            };
+            let Some(q) = chain(which).get(idx) else {
+                continue;
+            };
             let have = self.quest_progress(q, n);
             let ready = on && have >= q.count;
             let mut v = json!({
                 "id": q.id, "title": q.title, "hint": q.hint, "n": have, "goal": q.count, "on": on, "ready": ready,
                 "giver": npc_name(q.giver).0, "giver_kind": q.giver, "guide": which == 0, "min_level": q.min_level,
             });
-            // V19: üretim görevi: üretim ekranı istenen sekmeyi/tarifi/düğmeyi işaretler (el ya da tezgâh tarifi)
+            // V19: üretim görevi: üretim ekranı istenen sekmeyi/tarifi/düğmeyi işaretler
             if let Goal::Craft(id) = q.goal {
                 v["craft"] = json!(id);
-                v["bench"] = json!(crate::data::RECIPES.iter().any(|r| r.out == id && r.bench));
             }
             // kabul edilmemiş görev: veren NPC işaretlenir (seviye yetiyorsa)
-            let target = if on || self.progress.level >= q.min_level { self.quest_target(q.goal, q.giver, ready || !on) } else { None };
+            let target = if on || self.progress.level >= q.min_level {
+                self.quest_target(q.goal, q.giver, ready || !on)
+            } else {
+                None
+            };
             self.point_to(&mut v, target);
             list.push(v);
         }
@@ -991,7 +1104,11 @@ impl Game {
         }
         // bu NPC'nin verdiği görev (rehber: 0, görevci: 1)
         // zincirin sıradaki görevi bu kişinin değilse görev seçeneği yok; iki zincir de ondaysa önce rehber
-        let which = (0..2u8).find(|&w| chain(w).get(self.story_slot(w).0).is_some_and(|q| q.giver == kind));
+        let which = (0..2u8).find(|&w| {
+            chain(w)
+                .get(self.story_slot(w).0)
+                .is_some_and(|q| q.giver == kind)
+        });
         // menü türü: ana menü, konu menüsü ya da tek çıkış
         enum Menu {
             Main,
@@ -1030,7 +1147,13 @@ impl Game {
             t if t.starts_with("pick:") && which.is_some() => {
                 let w = which.unwrap();
                 let (idx, on, _) = self.story_slot(w);
-                if let Some(Quest { goal: Goal::Choice(about, _), min_level, done, .. }) = chain(w).get(idx) {
+                if let Some(Quest {
+                    goal: Goal::Choice(about, _),
+                    min_level,
+                    done,
+                    ..
+                }) = chain(w).get(idx)
+                {
                     if !on && self.progress.level >= *min_level {
                         let pick = u8::from(t == "pick:1");
                         self.progress.choices.retain(|(a, _)| a != about);
@@ -1052,16 +1175,23 @@ impl Game {
             }
             t if t.starts_with("t:") => {
                 let seed = (self.time as usize).wrapping_add(self.progress.level as usize);
-                let area = crate::areas::AREAS[crate::areas::area_at(self.player.x, self.player.y)].id;
-                lines.extend(crate::talk::topic_lines(kind, &t[2..], seed, area).into_iter().map(String::from));
+                let area =
+                    crate::areas::AREAS[crate::areas::area_at(self.player.x, self.player.y)].id;
+                lines.extend(
+                    crate::talk::topic_lines(kind, &t[2..], seed, area)
+                        .into_iter()
+                        .map(String::from),
+                );
                 menu = Menu::Topics;
             }
-            "back" => lines.push(match kind {
-                N_MERCHANT => "Başka? Kamyonet kalkmadan acele et, dostum.",
-                N_QUEST => "Başka bir şey sormak ister misin evlat?",
-                _ => "Başka bir şey var mı?",
-            }
-            .into()),
+            "back" => lines.push(
+                match kind {
+                    N_MERCHANT => "Başka? Kamyonet kalkmadan acele et, dostum.",
+                    N_QUEST => "Başka bir şey sormak ister misin evlat?",
+                    _ => "Başka bir şey var mı?",
+                }
+                .into(),
+            ),
             // V12: bölgeler ayrı harita; büyücünün haritası açılır (bölgeye dokun → bilgi → ışınlan)
             "tp" => open = "wizard_map",
             t if t.starts_with("tp:") => match self.wizard_teleport(&t[3..]) {
@@ -1112,18 +1242,30 @@ impl Game {
                         said = true;
                     }
                     Some(q) if on => {
-                        lines.push(format!("{} Şu an {} / {}. Acele etme, ama oyalanma da.", q.hint, self.quest_progress(q, n), q.count));
+                        lines.push(format!(
+                            "{} Şu an {} / {}. Acele etme, ama oyalanma da.",
+                            q.hint,
+                            self.quest_progress(q, n),
+                            q.count
+                        ));
                         said = true;
                     }
                     Some(q) => {
-                        lines.push(format!("Senin için bir işim var ama önce biraz güçlen. {}. seviyede gel.", q.min_level));
+                        lines.push(format!(
+                            "Senin için bir işim var ama önce biraz güçlen. {}. seviyede gel.",
+                            q.min_level
+                        ));
                         said = true;
                     }
                     None => {}
                 }
             }
             if !said {
-                lines.push(if opt == "more" { "Şimdilik başka işim yok. Kendine iyi bak.".into() } else { greeting(kind).to_string() });
+                lines.push(if opt == "more" {
+                    "Şimdilik başka işim yok. Kendine iyi bak.".into()
+                } else {
+                    greeting(kind).to_string()
+                });
             }
         }
         // seçenekler
@@ -1143,7 +1285,10 @@ impl Game {
             Menu::AfterTurnin => {
                 if let Some(w) = which {
                     let (idx, _, _) = self.story_slot(w);
-                    if chain(w).get(idx).is_some_and(|q| self.progress.level >= q.min_level) {
+                    if chain(w)
+                        .get(idx)
+                        .is_some_and(|q| self.progress.level >= q.min_level)
+                    {
                         opts.push(("more".into(), "Başka İşin Var Mı?".into()));
                     }
                 }
@@ -1151,7 +1296,11 @@ impl Game {
             }
             Menu::Teleport => {
                 for d in self.wizard_dests() {
-                    let label = if d.cost > 0 { format!("{} ({} Altın)", d.name, d.cost) } else { d.name.to_string() };
+                    let label = if d.cost > 0 {
+                        format!("{} ({} Altın)", d.name, d.cost)
+                    } else {
+                        d.name.to_string()
+                    };
                     opts.push((format!("tp:{}", d.id), label));
                 }
                 opts.push(("back".into(), "Geri".into()));
@@ -1166,7 +1315,9 @@ impl Game {
                 if let Some(w) = which {
                     let (idx, on, n) = self.story_slot(w);
                     if let Some(q) = chain(w).get(idx) {
-                        if let (Goal::Choice(_, picks), false, true) = (q.goal, on, self.progress.level >= q.min_level) {
+                        if let (Goal::Choice(_, picks), false, true) =
+                            (q.goal, on, self.progress.level >= q.min_level)
+                        {
                             opts.push(("pick:0".into(), picks[0].into()));
                             opts.push(("pick:1".into(), picks[1].into()));
                         } else if !on && self.progress.level >= q.min_level {
@@ -1183,19 +1334,49 @@ impl Game {
                         opts.push(("camp".into(), "Kampı Büyüt".into()));
                         opts.push(("dailies".into(), "Günlük Görevler".into()));
                     }
-                    N_DOCTOR => opts.push(("heal".into(), if self.progress.camp.doctor_free() { "Tedavi Ol".into() } else { format!("Tedavi Ol ({} Altın)", crate::ui::doctor_price(self.progress.level)) })),
+                    N_DOCTOR => opts.push((
+                        "heal".into(),
+                        if self.progress.camp.doctor_free() {
+                            "Tedavi Ol".into()
+                        } else {
+                            format!(
+                                "Tedavi Ol ({} Altın)",
+                                crate::ui::doctor_price(self.progress.level)
+                            )
+                        },
+                    )),
                     N_MECHANIC => {
                         opts.push(("garage".into(), "Araç Üret".into()));
-                        opts.push(("repair".into(), format!("Aracımı Onar ({} Altın)", crate::ui::mechanic_price(self.progress.level))));
+                        opts.push((
+                            "repair".into(),
+                            format!(
+                                "Aracımı Onar ({} Altın)",
+                                crate::ui::mechanic_price(self.progress.level)
+                            ),
+                        ));
                     }
-                    N_TRAINER => opts.push(("dog".into(), if self.progress.dog_owned { "Köpeğimi Geliştir".into() } else { "Köpek Sahiplen".into() })),
+                    N_TRAINER => opts.push((
+                        "dog".into(),
+                        if self.progress.dog_owned {
+                            "Köpeğimi Geliştir".into()
+                        } else {
+                            "Köpek Sahiplen".into()
+                        },
+                    )),
                     N_WIZARD => {
                         opts.push(("tp".into(), "Işınlan".into()));
                         if self.progress.level >= crate::deep::LEVEL {
                             opts.push(("deep".into(), "Derin Kök'e İn".into()));
                         }
                         if self.at_home() {
-                            opts.push(("homespawn".into(), if self.progress.home_spawn { "Kampta Doğ".into() } else { "Burada Doğ".into() }));
+                            opts.push((
+                                "homespawn".into(),
+                                if self.progress.home_spawn {
+                                    "Kampta Doğ".into()
+                                } else {
+                                    "Burada Doğ".into()
+                                },
+                            ));
                         }
                     }
                     _ => {}
@@ -1227,18 +1408,29 @@ impl Game {
             if s.main_on {
                 out.push(format!("Yaşlı Silas'ın görevi: {}.", q.hint));
             } else if lv >= q.min_level {
-                out.push(format!("Yaşlı Silas'ın sana yeni bir işi var: \"{}\". Kampta onu bul.", q.title));
+                out.push(format!(
+                    "Yaşlı Silas'ın sana yeni bir işi var: \"{}\". Kampta onu bul.",
+                    q.title
+                ));
             } else {
                 out.push(format!("Silas'ın sıradaki işi için {}. seviyeye ulaşmalısın. Ormanda zombi avla, ağaç kes, tecrübe topla.", q.min_level));
             }
         }
         if !self.progress.dog_owned && lv >= 3 {
-            out.push("Henüz köpeğin yok. Barınaktaki Eğitmen Jack'ten bir yol arkadaşı alabilirsin.".into());
+            out.push(
+                "Henüz köpeğin yok. Barınaktaki Eğitmen Jack'ten bir yol arkadaşı alabilirsin."
+                    .into(),
+            );
         }
         if lv < 10 {
-            out.push(format!("Şehrin kapısı 10. seviyede açılır. Sen şu an {lv}. seviyedesin."));
+            out.push(format!(
+                "Şehrin kapısı 10. seviyede açılır. Sen şu an {lv}. seviyedesin."
+            ));
         } else {
-            out.push("Şehir sana açık. Banliyö ve şehir merkezi daha tehlikeli ama ganimeti de bol.".into());
+            out.push(
+                "Şehir sana açık. Banliyö ve şehir merkezi daha tehlikeli ama ganimeti de bol."
+                    .into(),
+            );
         }
         if kind == N_DOCTOR && self.player.hp < self.progress.max_hp() * 0.6 {
             out.push("Ama önce şu yaralarına bakalım; böyle dolaşamazsın.".into());
@@ -1269,20 +1461,76 @@ fn greeting(kind: u8) -> &'static str {
 pub mod talk {
     //! NPC sohbet konuları: her NPC'nin kendi bölgesi, geçmişi, söylentileri ve oyun ipuçları.
     //! Satırlar normal cümledir; seçenek etiketleri Baş Harfi Büyük yazılır.
-    use crate::story::{N_ANGLER, N_COMMANDER, N_DOCTOR, N_MECHANIC, N_MERCHANT, N_QUEST, N_TRAINER, N_WIZARD};
+    use crate::story::{
+        N_ANGLER, N_COMMANDER, N_DOCTOR, N_MECHANIC, N_MERCHANT, N_QUEST, N_TRAINER, N_WIZARD,
+    };
 
     /// Sohbet menüsü konuları (kimlik, etiket). "todo" oyuncunun durumuna göre Story.rs'de üretilir.
     pub fn topics(kind: u8) -> &'static [(&'static str, &'static str)] {
         match kind {
-            N_MERCHANT => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Ticaret Taktikleri"), ("rumor", "Söylenti Var Mı?")],
-            N_QUEST => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Eski Günler"), ("rumor", "Söylenti Var Mı?")],
-            N_DOCTOR => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Sağlık Tavsiyesi"), ("rumor", "Söylenti Var Mı?")],
-            N_MECHANIC => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Araçlar Hakkında"), ("rumor", "Söylenti Var Mı?")],
-            N_TRAINER => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Köpekler Hakkında"), ("rumor", "Söylenti Var Mı?")],
-            N_ANGLER => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Balık Nasıl Tutulur?"), ("rumor", "Söylenti Var Mı?")],
-            N_WIZARD => &[("todo", "Ne Yapmalıyım?"), ("area", "Kişisel Üs Nedir?"), ("self", "Kendinden Bahset"), ("tip", "Bölgeler ve Üsler"), ("rumor", "Söylenti Var Mı?")],
-            N_COMMANDER => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Devlet Üsleri"), ("rumor", "Söylenti Var Mı?")],
-            _ => &[("todo", "Ne Yapmalıyım?"), ("area", "Bu Bölge Hakkında"), ("self", "Kendinden Bahset"), ("tip", "Kuleler Hakkında"), ("rumor", "Söylenti Var Mı?")],
+            N_MERCHANT => &[
+                ("todo", "Ne Yapmalıyım?"),
+                ("area", "Bu Bölge Hakkında"),
+                ("self", "Kendinden Bahset"),
+                ("tip", "Ticaret Taktikleri"),
+                ("rumor", "Söylenti Var Mı?"),
+            ],
+            N_QUEST => &[
+                ("todo", "Ne Yapmalıyım?"),
+                ("area", "Bu Bölge Hakkında"),
+                ("self", "Kendinden Bahset"),
+                ("tip", "Eski Günler"),
+                ("rumor", "Söylenti Var Mı?"),
+            ],
+            N_DOCTOR => &[
+                ("todo", "Ne Yapmalıyım?"),
+                ("area", "Bu Bölge Hakkında"),
+                ("self", "Kendinden Bahset"),
+                ("tip", "Sağlık Tavsiyesi"),
+                ("rumor", "Söylenti Var Mı?"),
+            ],
+            N_MECHANIC => &[
+                ("todo", "Ne Yapmalıyım?"),
+                ("area", "Bu Bölge Hakkında"),
+                ("self", "Kendinden Bahset"),
+                ("tip", "Araçlar Hakkında"),
+                ("rumor", "Söylenti Var Mı?"),
+            ],
+            N_TRAINER => &[
+                ("todo", "Ne Yapmalıyım?"),
+                ("area", "Bu Bölge Hakkında"),
+                ("self", "Kendinden Bahset"),
+                ("tip", "Köpekler Hakkında"),
+                ("rumor", "Söylenti Var Mı?"),
+            ],
+            N_ANGLER => &[
+                ("todo", "Ne Yapmalıyım?"),
+                ("area", "Bu Bölge Hakkında"),
+                ("self", "Kendinden Bahset"),
+                ("tip", "Balık Nasıl Tutulur?"),
+                ("rumor", "Söylenti Var Mı?"),
+            ],
+            N_WIZARD => &[
+                ("todo", "Ne Yapmalıyım?"),
+                ("area", "Kişisel Üs Nedir?"),
+                ("self", "Kendinden Bahset"),
+                ("tip", "Bölgeler ve Üsler"),
+                ("rumor", "Söylenti Var Mı?"),
+            ],
+            N_COMMANDER => &[
+                ("todo", "Ne Yapmalıyım?"),
+                ("area", "Bu Bölge Hakkında"),
+                ("self", "Kendinden Bahset"),
+                ("tip", "Devlet Üsleri"),
+                ("rumor", "Söylenti Var Mı?"),
+            ],
+            _ => &[
+                ("todo", "Ne Yapmalıyım?"),
+                ("area", "Bu Bölge Hakkında"),
+                ("self", "Kendinden Bahset"),
+                ("tip", "Kuleler Hakkında"),
+                ("rumor", "Söylenti Var Mı?"),
+            ],
         }
     }
 
@@ -1338,7 +1586,7 @@ pub mod talk {
             ],
             "home" => vec![
                 "Burası senin üssün. Kimse göremez, kimse giremez; yalnız büyücü kapı açar.",
-                "Sandıklarını ve tezgâhlarını buraya kurarsan kalıcı olur. Dışarıda kurduğun tezgâh on dakika durur.",
+                "Sandıklarını buraya kur: içindekiler ne sen ölünce kaybolur ne de başkası alır.",
             ],
             _ => vec![
                 "Başlangıç Ormanı'ndasın. Kamp güneyde: ateş, tüccarın durağı ve Büyücü Aldric orada.",
@@ -1405,7 +1653,7 @@ pub mod talk {
             ]),
             (N_DOCTOR, "tip") => vec![
                 "Bandaj küçük yaralar içindir: iki kumaş ve bir reçineyle elde yapılır, hemen etki eder.",
-                "İlk yardım kiti ağır yaralarda hayat kurtarır. Tezgâhta iki bandaj, bataklık yosunu ve kurutulmuş deriyle yapılır.",
+                "İlk yardım kiti ağır yaralarda hayat kurtarır. İki bandaj, bataklık yosunu ve kurutulmuş deriyle yapılır.",
                 "Zehirlendiysen canın yavaş yavaş akar. Panzehir iç ya da bana gel; yirmi altına seni temizlerim.",
                 "Sağlık eşyalarını ceplerine koy; çantayı karıştırırken zombi beklemez.",
             ],
@@ -1529,7 +1777,9 @@ pub mod seasons {
     //! - Elmaslı kademeler her sezonda aynıdır (Schema.sql `_zx_pass_gems`): eski sürümle oynayan da ödülünü alabilir.
     //! - Bilet görünümleri (karakter 25., araç 19. kademe) sunucuda kaydedilir (`skin:` ödülü → skins_owned).
 
-    use crate::data::{QuestDef, QuestKind, SkinDef, PASS_REWARDS, PASS_TIERS, SEASON_QUESTS, SKINS};
+    use crate::data::{
+        QuestDef, QuestKind, SkinDef, PASS_REWARDS, PASS_TIERS, SEASON_QUESTS, SKINS,
+    };
 
     pub struct SeasonDef {
         pub id: u32,
@@ -1552,52 +1802,307 @@ pub mod seasons {
     }
 
     const fn quest(id: &'static str, title: &'static str, kind: QuestKind, goal: u32) -> QuestDef {
-        QuestDef { id, title, kind, goal, gold: 4000, xp: 9000, pass_xp: 5000 }
+        QuestDef {
+            id,
+            title,
+            kind,
+            goal,
+            gold: 4000,
+            xp: 9000,
+            pass_xp: 5000,
+        }
     }
 
     macro_rules! season {
         ($id:expr, $name:expr, $start:expr, $color:expr, $accent:expr, $mat:expr, $div:expr, $use:expr, $gear:expr, $ch:expr, $ve:expr, $q:expr) => {
-            SeasonDef { id: $id, name: $name, start: $start, color: $color, accent: $accent, mat: $mat, mat_div: $div, consumable: $use, gear: $gear,
-                skin_char: $ch, skin_vehicle: $ve, quest: $q }
+            SeasonDef {
+                id: $id,
+                name: $name,
+                start: $start,
+                color: $color,
+                accent: $accent,
+                mat: $mat,
+                mat_div: $div,
+                consumable: $use,
+                gear: $gear,
+                skin_char: $ch,
+                skin_vehicle: $ve,
+                quest: $q,
+            }
         };
     }
 
     pub const SEASONS: &[SeasonDef] = &[
-        season!(2, "Buz Kıran", "2027-01-01", 0x5FC8FF, 0xE8FAFF, "ice_shard", 1, "frozen_fish", "boots_titan", "sk_s02", "vs_s02",
-            quest("sq_s02", "40 Tank Zombi Öldür", QuestKind::KillType(5), 40)),
-        season!(3, "Kurt Kışı", "2027-02-01", 0x9AA8C8, 0xF2F6FF, "dried_hide", 1, "food", "w_katana", "sk_s03", "vs_s03",
-            quest("sq_s03", "250 Zombi Köpek Öldür", QuestKind::KillType(2), 250)),
-        season!(4, "Zehir Baharı", "2027-03-01", 0x7ED83A, 0xE4FF8A, "toxic", 1, "antidote", "neck_dark", "sk_s04", "vs_s04",
-            quest("sq_s04", "200 Toksik Zombi Öldür", QuestKind::KillType(3), 200)),
-        season!(5, "Küllerin Uyanışı", "2027-04-01", 0xE0622A, 0xFFC27A, "scorched_resin", 1, "potion_heal", "w_effigy", "sk_s05", "vs_s05",
-            quest("sq_s05", "500 Koşucu Zombi Öldür", QuestKind::KillType(1), 500)),
-        season!(6, "Demir Yağmuru", "2027-05-01", 0x7F93A6, 0xD8E6F2, "powder_pouch", 1, "medkit", "w_sniper", "sk_s06", "vs_s06",
-            quest("sq_s06", "300 Asker Etkisiz Hale Getir", QuestKind::Soldier, 300)),
-        season!(7, "Çöl Fırtınası", "2027-06-01", 0xE0B050, 0xFFF0B8, "scorpion_venom", 1, "energy", "w_uzi", "sk_s07", "vs_s07",
-            quest("sq_s07", "30.000 Altın Kazan", QuestKind::Gold, 30_000)),
-        season!(8, "Kızgın Asfalt", "2027-07-01", 0xFF4A3A, 0xFFD23A, "electronics", 1, "potion_speed", "w_rpg", "sk_s08", "vs_s08",
-            quest("sq_s08", "1.000 Aylak Zombi Öldür", QuestKind::KillType(0), 1000)),
-        season!(9, "Titanların Gazabı", "2027-08-01", 0xC8782A, 0xFFE07A, "titan_shard", 2, "potion_power", "jacket_titan", "sk_s09", "vs_s09",
-            quest("sq_s09", "12 Titan Yen", QuestKind::KillType(7), 12)),
-        season!(10, "Hurda Krallığı", "2027-09-01", 0xB06A3A, 0x7FE0C8, "gear", 1, "energy", "w_ak47", "sk_s10", "vs_s10",
-            quest("sq_s10", "200 Eşya Üret", QuestKind::Craft, 200)),
-        season!(11, "Karanlık Hasat", "2027-10-01", 0x9A4AE0, 0xFF9A3A, "dark_crystal", 1, "potion_heal", "ring_titan", "sk_s11", "vs_s11",
-            quest("sq_s11", "200 Karanlık Zombi Öldür", QuestKind::KillType(4), 200)),
-        season!(12, "Kara Bataklık", "2027-11-01", 0x2F9A78, 0xB8F0A0, "bog_iron", 1, "antidote", "pants_titan", "sk_s12", "vs_s12",
-            quest("sq_s12", "25 Gizemli Zombi Öldür", QuestKind::KillType(6), 25)),
-        season!(13, "Son Gece", "2027-12-01", 0x3A5AE0, 0xFFD86A, "gold_watch", 2, "potion_power", "helm_titan", "sk_s13", "vs_s13",
-            quest("sq_s13", "2.500 Zombi Öldür", QuestKind::Kill, 2500)),
+        season!(
+            2,
+            "Buz Kıran",
+            "2027-01-01",
+            0x5FC8FF,
+            0xE8FAFF,
+            "ice_shard",
+            1,
+            "frozen_fish",
+            "boots_titan",
+            "sk_s02",
+            "vs_s02",
+            quest("sq_s02", "40 Tank Zombi Öldür", QuestKind::KillType(5), 40)
+        ),
+        season!(
+            3,
+            "Kurt Kışı",
+            "2027-02-01",
+            0x9AA8C8,
+            0xF2F6FF,
+            "dried_hide",
+            1,
+            "food",
+            "w_katana",
+            "sk_s03",
+            "vs_s03",
+            quest(
+                "sq_s03",
+                "250 Zombi Köpek Öldür",
+                QuestKind::KillType(2),
+                250
+            )
+        ),
+        season!(
+            4,
+            "Zehir Baharı",
+            "2027-03-01",
+            0x7ED83A,
+            0xE4FF8A,
+            "toxic",
+            1,
+            "antidote",
+            "neck_dark",
+            "sk_s04",
+            "vs_s04",
+            quest(
+                "sq_s04",
+                "200 Toksik Zombi Öldür",
+                QuestKind::KillType(3),
+                200
+            )
+        ),
+        season!(
+            5,
+            "Küllerin Uyanışı",
+            "2027-04-01",
+            0xE0622A,
+            0xFFC27A,
+            "scorched_resin",
+            1,
+            "potion_heal",
+            "w_effigy",
+            "sk_s05",
+            "vs_s05",
+            quest(
+                "sq_s05",
+                "500 Koşucu Zombi Öldür",
+                QuestKind::KillType(1),
+                500
+            )
+        ),
+        season!(
+            6,
+            "Demir Yağmuru",
+            "2027-05-01",
+            0x7F93A6,
+            0xD8E6F2,
+            "powder_pouch",
+            1,
+            "medkit",
+            "w_sniper",
+            "sk_s06",
+            "vs_s06",
+            quest(
+                "sq_s06",
+                "300 Asker Etkisiz Hale Getir",
+                QuestKind::Soldier,
+                300
+            )
+        ),
+        season!(
+            7,
+            "Çöl Fırtınası",
+            "2027-06-01",
+            0xE0B050,
+            0xFFF0B8,
+            "scorpion_venom",
+            1,
+            "energy",
+            "w_uzi",
+            "sk_s07",
+            "vs_s07",
+            quest("sq_s07", "30.000 Altın Kazan", QuestKind::Gold, 30_000)
+        ),
+        season!(
+            8,
+            "Kızgın Asfalt",
+            "2027-07-01",
+            0xFF4A3A,
+            0xFFD23A,
+            "electronics",
+            1,
+            "potion_speed",
+            "w_rpg",
+            "sk_s08",
+            "vs_s08",
+            quest(
+                "sq_s08",
+                "1.000 Aylak Zombi Öldür",
+                QuestKind::KillType(0),
+                1000
+            )
+        ),
+        season!(
+            9,
+            "Titanların Gazabı",
+            "2027-08-01",
+            0xC8782A,
+            0xFFE07A,
+            "titan_shard",
+            2,
+            "potion_power",
+            "jacket_titan",
+            "sk_s09",
+            "vs_s09",
+            quest("sq_s09", "12 Titan Yen", QuestKind::KillType(7), 12)
+        ),
+        season!(
+            10,
+            "Hurda Krallığı",
+            "2027-09-01",
+            0xB06A3A,
+            0x7FE0C8,
+            "gear",
+            1,
+            "energy",
+            "w_ak47",
+            "sk_s10",
+            "vs_s10",
+            quest("sq_s10", "200 Eşya Üret", QuestKind::Craft, 200)
+        ),
+        season!(
+            11,
+            "Karanlık Hasat",
+            "2027-10-01",
+            0x9A4AE0,
+            0xFF9A3A,
+            "dark_crystal",
+            1,
+            "potion_heal",
+            "ring_titan",
+            "sk_s11",
+            "vs_s11",
+            quest(
+                "sq_s11",
+                "200 Karanlık Zombi Öldür",
+                QuestKind::KillType(4),
+                200
+            )
+        ),
+        season!(
+            12,
+            "Kara Bataklık",
+            "2027-11-01",
+            0x2F9A78,
+            0xB8F0A0,
+            "bog_iron",
+            1,
+            "antidote",
+            "pants_titan",
+            "sk_s12",
+            "vs_s12",
+            quest(
+                "sq_s12",
+                "25 Gizemli Zombi Öldür",
+                QuestKind::KillType(6),
+                25
+            )
+        ),
+        season!(
+            13,
+            "Son Gece",
+            "2027-12-01",
+            0x3A5AE0,
+            0xFFD86A,
+            "gold_watch",
+            2,
+            "potion_power",
+            "helm_titan",
+            "sk_s13",
+            "vs_s13",
+            quest("sq_s13", "2.500 Zombi Öldür", QuestKind::Kill, 2500)
+        ),
     ];
 
     /// Her sezonda ortak olan yedi görev: bir aya göre ölçülü (Sezon 1'in hedefleri 11 haftalıktı).
     pub const MONTH_QUESTS: &[QuestDef] = &[
-        QuestDef { id: "sm_kill", title: "1.200 Zombi Öldür", kind: QuestKind::Kill, goal: 1200, gold: 3000, xp: 6000, pass_xp: 4000 },
-        QuestDef { id: "sm_titan", title: "5 Titan Yen", kind: QuestKind::KillType(7), goal: 5, gold: 3000, xp: 8000, pass_xp: 5000 },
-        QuestDef { id: "sm_base", title: "8 Devlet Üssü Ele Geçir", kind: QuestKind::BaseCap, goal: 8, gold: 3000, xp: 7000, pass_xp: 5000 },
-        QuestDef { id: "sm_soldier", title: "120 Asker Etkisiz Bırak", kind: QuestKind::Soldier, goal: 120, gold: 3000, xp: 7000, pass_xp: 4000 },
-        QuestDef { id: "sm_craft", title: "80 Eşya Üret", kind: QuestKind::Craft, goal: 80, gold: 3000, xp: 5000, pass_xp: 3000 },
-        QuestDef { id: "sm_chop", title: "400 Ağaç Kes", kind: QuestKind::Chop, goal: 400, gold: 3000, xp: 5000, pass_xp: 3000 },
-        QuestDef { id: "sm_mine", title: "150 Kaya Kır", kind: QuestKind::Mine, goal: 150, gold: 3000, xp: 5000, pass_xp: 3000 },
+        QuestDef {
+            id: "sm_kill",
+            title: "1.200 Zombi Öldür",
+            kind: QuestKind::Kill,
+            goal: 1200,
+            gold: 3000,
+            xp: 6000,
+            pass_xp: 4000,
+        },
+        QuestDef {
+            id: "sm_titan",
+            title: "5 Titan Yen",
+            kind: QuestKind::KillType(7),
+            goal: 5,
+            gold: 3000,
+            xp: 8000,
+            pass_xp: 5000,
+        },
+        QuestDef {
+            id: "sm_base",
+            title: "8 Devlet Üssü Ele Geçir",
+            kind: QuestKind::BaseCap,
+            goal: 8,
+            gold: 3000,
+            xp: 7000,
+            pass_xp: 5000,
+        },
+        QuestDef {
+            id: "sm_soldier",
+            title: "120 Asker Etkisiz Bırak",
+            kind: QuestKind::Soldier,
+            goal: 120,
+            gold: 3000,
+            xp: 7000,
+            pass_xp: 4000,
+        },
+        QuestDef {
+            id: "sm_craft",
+            title: "80 Eşya Üret",
+            kind: QuestKind::Craft,
+            goal: 80,
+            gold: 3000,
+            xp: 5000,
+            pass_xp: 3000,
+        },
+        QuestDef {
+            id: "sm_chop",
+            title: "400 Ağaç Kes",
+            kind: QuestKind::Chop,
+            goal: 400,
+            gold: 3000,
+            xp: 5000,
+            pass_xp: 3000,
+        },
+        QuestDef {
+            id: "sm_mine",
+            title: "150 Kaya Kır",
+            kind: QuestKind::Mine,
+            goal: 150,
+            gold: 3000,
+            xp: 5000,
+            pass_xp: 3000,
+        },
     ];
 
     /// (kademe, ücretsiz, premium): `@mat`, `@use`, `@gear`, `@char`, `@veh` sezonun eşyasıyla dolar.
@@ -1641,12 +2146,19 @@ pub mod seasons {
     /// Sezonun ödül yolu. Sezon 1 (ve bilinmeyen sezon) eski tabloyu kullanır.
     pub fn rewards(id: u32) -> Vec<(u32, String, String)> {
         let Some(s) = season(id) else {
-            return PASS_REWARDS.iter().map(|(t, a, b)| (*t, a.to_string(), b.to_string())).collect();
+            return PASS_REWARDS
+                .iter()
+                .map(|(t, a, b)| (*t, a.to_string(), b.to_string()))
+                .collect();
         };
         let fill = |r: &str| -> String {
             let (k, n) = r.split_once(':').unwrap_or((r, "1"));
             match k {
-                "@mat" => format!("{}:{}", s.mat, (n.parse::<u32>().unwrap_or(1) / s.mat_div).max(1)),
+                "@mat" => format!(
+                    "{}:{}",
+                    s.mat,
+                    (n.parse::<u32>().unwrap_or(1) / s.mat_div).max(1)
+                ),
                 "@use" => format!("{}:{n}", s.consumable),
                 "@gear" => format!("{}:{n}", s.gear),
                 "@char" => format!("skin:{}", s.skin_char),
@@ -1654,7 +2166,10 @@ pub mod seasons {
                 _ => r.to_string(),
             }
         };
-        TRACK.iter().map(|(t, a, b)| (*t, fill(a), fill(b))).collect()
+        TRACK
+            .iter()
+            .map(|(t, a, b)| (*t, fill(a), fill(b)))
+            .collect()
     }
 
     /// Kademe başı XP. Sezon 1: 1.000 / 2.000 / 5.000 (toplam 80.000). Aylık sezonlar: 1.000 / 1.500 / 2.500 (toplam 50.000).
@@ -1677,14 +2192,22 @@ pub mod seasons {
     /// Sezonun görevleri: yedi ortak görev ve sezona özel görev (Sezon 1: eski liste)
     pub fn quest_ids(id: u32) -> Vec<&'static str> {
         match season(id) {
-            Some(s) => MONTH_QUESTS.iter().map(|q| q.id).chain([s.quest.id]).collect(),
+            Some(s) => MONTH_QUESTS
+                .iter()
+                .map(|q| q.id)
+                .chain([s.quest.id])
+                .collect(),
             None => SEASON_QUESTS.iter().map(|q| q.id).collect(),
         }
     }
 
     /// Kimliğiyle sezon görevi (bütün sezonlar)
     pub fn season_quest(id: &str) -> Option<&'static QuestDef> {
-        SEASON_QUESTS.iter().chain(MONTH_QUESTS).chain(SEASONS.iter().map(|s| &s.quest)).find(|q| q.id == id)
+        SEASON_QUESTS
+            .iter()
+            .chain(MONTH_QUESTS)
+            .chain(SEASONS.iter().map(|s| &s.quest))
+            .find(|q| q.id == id)
     }
 
     macro_rules! season_skins {

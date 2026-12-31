@@ -63,8 +63,10 @@ object Figures {
     /** yakın dövüş kombosundaki vuruş sayısı: ağır silahlar 2, öbürleri 3 */
     fun comboLen(weapon: String): Int = if (grip(weapon) == "heavy") 2 else 3
 
-    /** sayfa üstünde bir parça; ax/ay: çapa (ayak, kabza ya da sırt noktası) */
-    private class Cell(val sheet: Int, val src: Rect, val ax: Float, val ay: Float)
+    /** sayfa üstünde bir parça; ax/ay: çapa (ayak, kabza ya da sırt noktası); [fit]: sık çizilmiş sayfanın kare pikseline küçültmesi */
+    private class Cell(val sheet: Int, val src: Rect, val ax: Float, val ay: Float, val fit: Float) {
+        val left = -ax * fit; val top = -ay * fit; val right = (src.width() - ax) * fit; val bottom = (src.height() - ay) * fit
+    }
 
     /** silahın ölçüleri (kabzadan, metre): uç, arka, namlu ileri/yukarı; [kind] efekt türü (Weapon_Effects) */
     private class Gear(val kind: Int, val tip: Float, val back: Float, val mx: Float, val mz: Float)
@@ -118,7 +120,7 @@ object Figures {
         private fun put(c: Painter, cell: Cell, ink: Ink) {
             val t = sheets?.get(cell.sheet, c) ?: return
             val r = cell.src
-            c.draw(t, r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.bottom.toFloat(), -cell.ax, -cell.ay, r.width() - cell.ax, r.height() - cell.ay, ink)
+            c.draw(t, r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.bottom.toFloat(), cell.left, cell.top, cell.right, cell.bottom, ink)
         }
 
         /** Arayüzde çizim (lobi, çanta) */
@@ -146,7 +148,7 @@ object Figures {
 
         private fun put(c: Canvas, cell: Cell, paint: Paint) {
             val bmp = sheet(cell.sheet) ?: return
-            box.set(-cell.ax, -cell.ay, cell.src.width() - cell.ax, cell.src.height() - cell.ay)
+            box.set(cell.left, cell.top, cell.right, cell.bottom)
             c.drawBitmap(bmp, cell.src, box, paint)
         }
 
@@ -156,7 +158,7 @@ object Figures {
             val o = record(clip, d, i); val n = record(clip, d, next)
             val b = cell(o)
             if (!open(b.sheet, painter)) return false
-            body = b; top = b.ay; width = b.src.width().toFloat()
+            body = b; top = b.ay * b.fit; width = b.src.width() * b.fit
             density = if (showcase) DENSITY * 2f else DENSITY
             val s = if (flip) -1f else 1f
             pts.fill(0f)
@@ -212,6 +214,7 @@ object Figures {
     @Volatile var ready = false; private set
     private var assets: AssetManager? = null
     private var names = emptyArray<String>()
+    private var fits = FloatArray(0)
     private var pages = emptyArray<Bitmap?>()
     private var used = LongArray(0)
     private val wanted = LinkedBlockingQueue<Int>()
@@ -226,7 +229,7 @@ object Figures {
     private val cells = java.util.concurrent.ConcurrentHashMap<Int, Cell>()
     private fun cell(o: Int): Cell = cells.getOrPut(o) {
         val x = num(o, 1); val y = num(o, 2)
-        Cell(num(o, 0), Rect(x, y, x + num(o, 3), y + num(o, 4)), num(o, 5) / 8f, num(o, 6) / 8f)
+        Cell(num(o, 0), Rect(x, y, x + num(o, 3), y + num(o, 4)), num(o, 5) / 8f, num(o, 6) / 8f, fits[num(o, 0)])
     }
 
     @Synchronized fun init(ctx: Context) {
@@ -245,6 +248,7 @@ object Figures {
         b.position(4)
         val count = b.short.toInt(); val weapons = b.short.toInt(); val n = b.short.toInt()
         names = Array(count) { word() }
+        fits = FloatArray(count) { b.float }
         pages = arrayOfNulls(count); used = LongArray(count)
         sheets = Sheets(am, names.map { "Figures/$it.webp" }, ::pieces)
         repeat(weapons) { val k = word(); gear[k] = Gear(b.short.toInt(), b.float, b.float, b.float, b.float) }
@@ -410,7 +414,7 @@ object Figures {
         val (b, o) = picture("$hero/show_fist/idle", 0) ?: return null
         val c = cell(o)
         val side = maxOf(b.height * 0.30f, b.width * 0.62f).toInt().coerceAtMost(minOf(b.width, b.height))
-        val x = (c.ax + num(o, 14) / 8f - side / 2f).toInt().coerceIn(0, b.width - side)
+        val x = (c.ax + num(o, 14) / 8f / c.fit - side / 2f).toInt().coerceIn(0, b.width - side)
         return Bitmap.createBitmap(b, x, 0, side, side).also { pictures["portrait/$hero"] = it }
     }
 
@@ -587,7 +591,7 @@ class Atlas private constructor(ctx: Context) {
     }
 }
 
-private val GLOWING = setOf("campfire", "rock_big2", "d_burnt_0", "d_burnt_1", "d_burnt_7", "toxic_puddle", "mystery_tree", "tent_olive", "lamp", "l_bswamp_1",
+private val GLOWING = setOf("campfire", "rock_big2", "d_burnt_0", "d_burnt_1", "toxic_puddle", "mystery_tree", "tent_olive", "lamp", "l_bswamp_1",
     "d_bswamp_0", "d_bswamp_2", "d_home_6", "l_forest_1", "l_forest_2", "l_burnt_1", "root_gate", "hq_sign", "lake_cabin", "lake_pier", "cave_mouth",
     "camp_kitchen_3", "camp_dock_3", "camp_workshop_3", "camp_clinic_3", "camp_kennel_3", "camp_greenhouse_3", "camp_tree_house_3").mapTo(HashSet()) { "s/$it" }
 

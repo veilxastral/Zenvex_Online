@@ -329,7 +329,12 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_setClock<'l>(
 
 /// Oyun içi sahnenin kamerası, karartması ve ışığı (`scene::RECORD` sayı)
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_zenvex_online_game_Native_scene<'l>(env: EnvUnowned<'l>, _c: JClass<'l>, h: jlong, out: JFloatArray<'l>) {
+pub extern "system" fn Java_com_zenvex_online_game_Native_scene<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+    out: JFloatArray<'l>,
+) {
     call(env, |env| {
         if let Some(g) = game(h) {
             let _ = out.set_region(env, 0, &g.scene_record());
@@ -351,7 +356,12 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_fishing<'l>(
         let _ = out.set_region(env, 0, &g.fishing_record());
         if lake >= 0 {
             let mut buf = [0f32; zenvex_core::fishing::SHADOWS * 4];
-            for (o, s) in buf.as_chunks_mut::<4>().0.iter_mut().zip(g.shadows(lake as usize)) {
+            for (o, s) in buf
+                .as_chunks_mut::<4>()
+                .0
+                .iter_mut()
+                .zip(g.shadows(lake as usize))
+            {
                 *o = [s.0, s.1, s.2, s.3];
             }
             let _ = out.set_region(env, zenvex_core::fishing::RECORD as i32, &buf);
@@ -382,6 +392,55 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_lake<'l>(
         let _ = depth.set_region(env, 0, &map);
         let _ = bounds.set_region(env, 0, &[b.0, b.1, b.2, b.3]);
         1
+    })
+}
+
+/// Su yüzeyi: RGBA resmi (yükseklik, iki eğim, köpük) ve dünyadaki kutusu (sol, üst, en, boy). Görünen su yoksa 0
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_waves<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+    x: jfloat,
+    y: jfloat,
+    out: JByteBuffer<'l>,
+    bounds: JFloatArray<'l>,
+) -> jint {
+    call(env, |env| {
+        let size = zenvex_core::water::WIDE * zenvex_core::water::TALL * 4;
+        let (Some(g), Ok(to), Ok(room)) = (
+            game(h),
+            env.get_direct_buffer_address(&out),
+            env.get_direct_buffer_capacity(&out),
+        ) else {
+            return 0;
+        };
+        if to.is_null() || room < size {
+            return 0;
+        }
+        // SAFETY: arabellek doğrudan bellektir, boyu yukarıda denetlendi ve çağrı süresince yaşar.
+        let to = unsafe { std::slice::from_raw_parts_mut(to, size) };
+        let Some(b) = g.waves(x, y, to) else { return 0 };
+        let _ = bounds.set_region(env, 0, &b);
+        1
+    })
+}
+
+/// Suya vuran şey ([`zenvex_core::water::Water::hit`])
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_splash<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+    x: jfloat,
+    y: jfloat,
+    r: jfloat,
+    force: jfloat,
+) {
+    call(env, |_| {
+        if let Some(g) = game(h) {
+            g.water.hit(x, y, r, force);
+        }
     })
 }
 
@@ -534,12 +593,24 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_netApply<'l>(
 
 /// Zeminin kopyası ([zenvex_core::ground::Land]): oyun kilidiyle alınır, sonra kilitsiz çizilir. Dokular hazır değilse 0.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_zenvex_online_game_Native_land<'l>(env: EnvUnowned<'l>, _c: JClass<'l>, h: jlong) -> jlong {
-    call(env, |_| game(h).and_then(|g| zenvex_core::ground::Land::of(&g.world, &g.textures)).map_or(0, |l| Box::into_raw(Box::new(l)) as jlong))
+pub extern "system" fn Java_com_zenvex_online_game_Native_land<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+) -> jlong {
+    call(env, |_| {
+        game(h)
+            .and_then(|g| zenvex_core::ground::Land::of(&g.world, &g.textures))
+            .map_or(0, |l| Box::into_raw(Box::new(l)) as jlong)
+    })
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_zenvex_online_game_Native_landFree<'l>(env: EnvUnowned<'l>, _c: JClass<'l>, land: jlong) {
+pub extern "system" fn Java_com_zenvex_online_game_Native_landFree<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    land: jlong,
+) {
     call(env, |_| {
         if land != 0 {
             // SAFETY: tutamaç `land` ile oluşturuldu; onu alan iş parçacığı bir kez bırakır.
@@ -563,12 +634,15 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_renderLand<'l>(
 ) {
     call(env, |env| {
         // SAFETY: tutamaç `land` ile oluşturuldu ve yalnız onu alan iş parçacığı kullanır.
-        let Some(land) = (unsafe { (land as *const zenvex_core::ground::Land).as_ref() }) else { return };
+        let Some(land) = (unsafe { (land as *const zenvex_core::ground::Land).as_ref() }) else {
+            return;
+        };
         let (w, hh) = (w.max(1) as usize, hh.max(1) as usize);
         let mut buf = vec![0u32; w * hh];
         land.render(x0, y0, step.max(0.1), w, hh, &mut buf);
         // SAFETY: u32 ve i32 aynı boyut ve hizalamaya sahip.
-        let ints: &[i32] = unsafe { std::slice::from_raw_parts(buf.as_ptr() as *const i32, buf.len()) };
+        let ints: &[i32] =
+            unsafe { std::slice::from_raw_parts(buf.as_ptr() as *const i32, buf.len()) };
         let _ = out.set_region(env, 0, ints);
     })
 }
@@ -664,7 +738,11 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_relief<'l>(
 ) {
     call(env, |env| {
         let (w, h) = (width.max(0) as usize, height.max(0) as usize);
-        let (Ok(from), Ok(to), Ok(count)) = (env.get_direct_buffer_address(&page), env.get_direct_buffer_address(&out), pieces.len(env)) else {
+        let (Ok(from), Ok(to), Ok(count)) = (
+            env.get_direct_buffer_address(&page),
+            env.get_direct_buffer_address(&out),
+            pieces.len(env),
+        ) else {
             return;
         };
         let mut list = vec![0; count];
@@ -685,7 +763,12 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_relief<'l>(
             })
             .collect();
         // SAFETY: Kotlin iki belleği de bu ölçülerle ayırır (Painter.kt, Relief) ve çağrı bitene kadar bırakmaz.
-        let (from, to) = unsafe { (std::slice::from_raw_parts(from, w * h * 4), std::slice::from_raw_parts_mut(to, (w / 2) * (h / 2) * 4)) };
+        let (from, to) = unsafe {
+            (
+                std::slice::from_raw_parts(from, w * h * 4),
+                std::slice::from_raw_parts_mut(to, (w / 2) * (h / 2) * 4),
+            )
+        };
         relief(from, w, h, &pieces, to);
     })
 }

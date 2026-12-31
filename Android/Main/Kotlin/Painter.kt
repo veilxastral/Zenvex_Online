@@ -70,7 +70,9 @@ class Ink(var smooth: Boolean = true, var line: Boolean = false, var add: Boolea
  * Büyük çizim sayfaları: arka planda açılır, ilk kullanıldığında ekran kartına yüklenir ve yazılım kopyası bırakılır.
  * [get] ve [trim] çizim iş parçacığından çağrılır.
  */
-class Sheets(private val assets: android.content.res.AssetManager, private val files: List<String>, private val pieces: (Int) -> IntArray) {
+class Sheets(private val assets: android.content.res.AssetManager, private val files: List<String>, private val pieces: ((Int) -> IntArray)?) {
+    /** Sayfanın en çok eni: daha büyük dosya açılırken buna küçültülür, yarısından küçük piksel çizim iki katına çıkarılır (sıfırsa olduğu gibi) */
+    @Volatile var limit: (Int) -> Int = { 0 }
     /** açılmış sayfa ve yüzey yönü ([Relief.of]; zayıf ayarda yoktur) */
     private class Open(val page: Bitmap, val relief: java.nio.ByteBuffer?)
     private val decoded = java.util.concurrent.ConcurrentHashMap<Int, Open>()
@@ -82,8 +84,14 @@ class Sheets(private val assets: android.content.res.AssetManager, private val f
     private fun decode(i: Int) {
         if (decoded.containsKey(i)) return
         val o = android.graphics.BitmapFactory.Options().apply { inScaled = false; inPreferredConfig = Bitmap.Config.ARGB_8888 }
+        val most = limit(i)
+        if (most > 0) {
+            val size = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            val measured = runCatching { assets.open(files[i]).use { android.graphics.BitmapFactory.decodeStream(it, null, size) } }.isSuccess
+            if (measured && size.outWidth > most) { o.inScaled = true; o.inDensity = size.outWidth; o.inTargetDensity = most }
+        }
         runCatching { assets.open(files[i]).use { android.graphics.BitmapFactory.decodeStream(it, null, o) } }
-            .onFailure { android.util.Log.w("zenvex", "Çizim sayfası açılamadı: ${files[i]}", it) }.getOrNull()?.let { decoded[i] = Open(it, if (Settings.current.relief) Relief.of(it, pieces(i)) else null) }
+            .onFailure { android.util.Log.w("zenvex", "Çizim sayfası açılamadı: ${files[i]}", it) }.getOrNull()?.let { if (most < it.width * 2) it else Bitmap.createScaledBitmap(it, it.width * 2, it.height * 2, false) }?.let { decoded[i] = Open(it, if (pieces != null && Settings.current.relief) Relief.of(it, pieces.invoke(i)) else null) }
     }
 
     /** Yükleme ekranında önceden açar (ekran kartındaysa bir şey yapmaz) */
@@ -552,9 +560,9 @@ class Painter {
     // ---- doğa
     /** Mevsim, su ve gökyüzü sayıları (Rust/Render/Renderer.rs NATURE_FIELDS); bundan sonraki bitki ve su çizimleri kullanır */
     fun nature(values: FloatArray) { room(1 + values.size); put(NATURE); for (v in values) put(v) }
-    /** Göl yüzeyi: [depth] derinlik resminin bütünü verilen ekran kutusuna oturur */
-    fun water(depth: Texture, l: Float, t: Float, r: Float, b: Float) {
-        matrix(); room(10); put(WATER); put(depth.id); put(l); put(t); put(r); put(b); put(0f); put(0f); put(1f); put(1f)
+    /** Göl yüzeyi: [depth] derinlik resminin bütünü verilen ekran kutusuna oturur; [shore] zeminin üstüne tırmanan su */
+    fun water(depth: Texture, l: Float, t: Float, r: Float, b: Float, shore: Boolean = false) {
+        matrix(); room(10); put(if (shore) SWASH else WATER); put(depth.id); put(l); put(t); put(r); put(b); put(0f); put(0f); put(1f); put(1f)
     }
     /** Akan su: [p] sekiz sayı (sol üst, sağ üst, sağ alt, sol alt), dünya ölçüsünde eni ve boyu, sırası, türü (0 perde, 1 akan, 2 havuz) */
     fun fall(p: FloatArray, w: Float, h: Float, order: Float, kind: Float, alpha: Float) {
@@ -562,12 +570,12 @@ class Painter {
     }
     /**
      * Enerji ve vuruş ışığı: orta, yarı en, yarı boy, tohum, tür (0 aura, 1 savuruş hilali, 2 temas, 3 yer halkası, 4 toz, 5 ateş topu,
-     * 6 yer yarığı, 7 kesik; yerdeki alanlar: 8 daire, 9 şerit ve 10 halka işareti, 11 zehir, 12 kor, 13 buz, 14 şifa, 15 kalkan), an ya da güç (0-1), yön. Işıklı türler ışık katmanında [shine] ile yinelenir: kendi yerini aydınlatır, gece de parlar.
+     * 6 yer yarığı, 7 kesik; yerdeki alanlar: 8 daire, 9 şerit ve 10 halka işareti, 11 zehir, 12 kor, 13 buz, 14 şifa, 15 kalkan; akanlar: 16 alev, 17 namlu ateşi, 18 su tacı, 19 element patlaması; yayın: 24 harita, 25 mikroskop, 26 televizyon camı), an ya da güç (0-1), yön. Işıklı türler ışık katmanında [shine] ile yinelenir: kendi yerini aydınlatır, gece de parlar.
      */
     fun effect(x: Float, y: Float, w: Float, h: Float, seed: Float, kind: Int, age: Float, turn: Float, color: Int, hot: Int) {
         matrix(); room(11); put(EFFECT)
         put(x); put(y); put(w); put(h); put(seed); put(kind.toFloat()); put(age); put(turn); put(color); put(hot)
-        if (kind !in 4..6 && shines + 10 <= shineAt.size) {
+        if (kind !in 4..6 && kind < 24 && shines + 10 <= shineAt.size) {
             for (v in floatArrayOf(x, y, w, h, seed, age, turn)) shineAt[shines++] = v.toRawBits()
             shineAt[shines++] = kind; shineAt[shines++] = color; shineAt[shines++] = hot
         }
@@ -584,6 +592,16 @@ class Painter {
     }
     /** Ekran kartında uçan taneler; ayarlar [Swarm] içindedir */
     fun swarm(s: Swarm) { matrix(); room(26); put(SWARM); for (v in s.v) put(v) }
+    /** Her karede yeniden yazılan küçük doku (su yüzeyi): yoksa açılır, [data] ekran kartına gider */
+    fun pour(old: Texture?, w: Int, h: Int, data: java.nio.ByteBuffer): Texture {
+        val t = old ?: Texture(newTexture(w, h), w, h, 0, 0, w, h)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, t.id)
+        GLES20.glTexSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, data)
+        room(2); put(WAVES); put(t.id)
+        return t
+    }
+    /** Işık katmanında karışım: 0 olduğu gibi, 1 ışığın önünü açar, 2 kapatır, 3 ışık yalnız açık yere düşer */
+    fun block(mode: Int) { room(2); put(BLOCK); put(mode) }
     /** Bütün ekrana ince örtü; iki gürültü katmanı ayrı kayar */
     fun mist(color: Int, size: Float, x1: Float, y1: Float, x2: Float, y2: Float) {
         room(7); put(MIST); put(color); put(size); put(x1); put(y1); put(x2); put(y2)
@@ -603,6 +621,7 @@ class Painter {
     private companion object {
         const val MATRIX = 1; const val IMAGE = 2; const val SHAPE = 3; const val POLYGON = 4; const val STROKE = 5; const val CLIP = 6
         const val LIGHT = 7; const val SCREEN = 8; const val NATURE = 9; const val WATER = 10; const val MIST = 11; const val FALL = 12; const val MIRROR = 13; const val SWARM = 14; const val EFFECT = 15
+        const val WAVES = 16; const val SWASH = 17; const val BLOCK = 18
     }
 }
 

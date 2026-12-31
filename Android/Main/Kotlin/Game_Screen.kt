@@ -152,14 +152,14 @@ private fun Shelf(all: List<Overlay>, now: Overlay, go: (Overlay) -> Unit) {
 
 /** Oyunu tamamen örten (opak, tam ekran) pencereler */
 private val FULL_OVERLAYS = setOf(
-    Overlay.Settings, Overlay.Bag, Overlay.Craft, Overlay.CraftBench, Overlay.Merchant, Overlay.Map, Overlay.Quests, Overlay.Pass,
+    Overlay.Settings, Overlay.Bag, Overlay.Craft, Overlay.Merchant, Overlay.Map, Overlay.Quests, Overlay.Pass,
     Overlay.Event, Overlay.Skills, Overlay.Me, Overlay.Mail, Overlay.Clan, Overlay.Top, Overlay.Cheat, Overlay.Garage,
     Overlay.PlayerProfile, Overlay.WizardMap, Overlay.Shop, Overlay.Chars, Overlay.Fishing, Overlay.Camp,
 )
 
 internal enum class Overlay {
     None, Menu, Settings, Bag, Craft, Merchant, Chat, Map, Dead, Trade,
-    Quests, Pass, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, CraftBench, Shop, Chars, Fishing, Camp, Deep, Layout, Name,
+    Quests, Pass, Event, Skills, Me, Mail, Clan, Top, Cheat, Dog, Npc, Garage, Player, PlayerProfile, WizardMap, Shop, Chars, Fishing, Camp, Deep, Layout, Name,
 }
 
 /**
@@ -188,7 +188,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
                     if (panel.startsWith("npc:")) { npcKind = panel.substring(4).toIntOrNull() ?: 1; overlay = Overlay.Npc; return@post }
                     overlay = when (panel) {
                         "name" -> Overlay.Name
-                        "bag" -> Overlay.Bag; "craft" -> Overlay.Craft; "craft_bench" -> Overlay.CraftBench; "merchant" -> Overlay.Merchant
+                        "bag" -> Overlay.Bag; "craft" -> Overlay.Craft; "merchant" -> Overlay.Merchant
                         "chat" -> Overlay.Chat; "map" -> Overlay.Map; "trade" -> Overlay.Trade
                         "quests" -> Overlay.Quests; "dog" -> Overlay.Dog; "fishing" -> Overlay.Fishing; "deep" -> Overlay.Deep; else -> Overlay.Menu
                     }
@@ -297,7 +297,7 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
         // açılış gecesi beklenirken bugünün göstergeleri bir an bile görünmez
         var begun by remember { mutableStateOf(!openingDue) }
         if (view.opening.intValue != 0) SideEffect { begun = true }
-        if ((overlay == Overlay.None || overlay == Overlay.Layout) && !view.building.value && !view.cinematic.value && view.opening.intValue == 0 && begun) Hud { overlay = it }
+        if ((overlay == Overlay.None || overlay == Overlay.Layout) && !view.cinematic.value && view.opening.intValue == 0 && begun) Hud { overlay = it }
         if (view.opening.intValue in 1..8 && !view.cinematic.value && overlay == Overlay.None) PT("Açılışı Geç", 13.sp, Color(0xB3FFFFFF),
             Modifier.align(Alignment.TopEnd).clickable { GameSession.cmdNoSave("opening", "do" to "skip") }.padding(horizontal = 22.dp, vertical = 16.dp))
         // tam ekran pencerelerin arkası düz (oyun görünmez); ayarlardan şeffaf yapılabilir
@@ -314,9 +314,8 @@ fun GameScreen(world: LiveWorld, toLobby: () -> Unit) {
         Box(Modifier.weight(1f).fillMaxHeight()) { when (overlay) {
             Overlay.Menu -> SideMenu(close, { overlay = it }) { GameSession.save(cloud = true); toLobby() }
             Overlay.Settings -> SettingsScreen(back = { overlay = Overlay.Menu; view.post { view.requestLayout() } }, inGame = true)
-            Overlay.Bag -> InventoryScreen(close, inGame = true, onBuild = { s -> overlay = Overlay.None; view.startBuild(s) }) { overlay = Overlay.Craft }
+            Overlay.Bag -> InventoryScreen(close, inGame = true) { overlay = Overlay.Craft }
             Overlay.Craft -> CraftScreen(close)
-            Overlay.CraftBench -> CraftScreen(close, bench = true)
             Overlay.Merchant -> MerchantScreen(close) { overlay = Overlay.Shop }
             Overlay.Quests -> QuestsScreen(close, inGame = true)
             Overlay.Pass -> PassScreen(close)
@@ -488,11 +487,11 @@ internal fun BoxScope.Hud(open: (Overlay) -> Unit) {
             }
             Box(Modifier.onGloballyPositioned { r -> val b = r.boundsInRoot(); com.zenvex.online.game.HudLayout.bagBtn = floatArrayOf(b.left, b.top, b.right, b.bottom) }) {
                 PxIcon("bag", size = 54.dp, color = Color(0xCC4A3A26)) { open(Overlay.Bag) }
-                // öğretici: üretim, kuşanma, tezgâh ve cep adımlarında çantayı göster (bandaj cepteyse cep parlar)
+                // öğretici: üretim, kuşanma ve cep adımlarında çantayı göster (bandaj cepteyse cep parlar)
                 val bandInPocket = (0 until inv.optInt("pockets", 4)).any { inv.optJSONArray("slots")?.optJSONObject(it)?.optString("id") == "bandage" }
-                // ana görevlerin el üretimi adımları da (ör. İlk Yardım Kiti) çantayı gösterir
+                // ana görevlerin üretim adımları da (ör. İlk Yardım Kiti) çantayı gösterir
                 val craftHand = (0 until story.length()).map { story.getJSONObject(it) }
-                    .any { it.optBoolean("on") && !it.optBoolean("ready") && it.has("craft") && !it.optBoolean("bench") }
+                    .any { it.optBoolean("on") && !it.optBoolean("ready") && it.has("craft") }
                 // kaya kırma adımı: kazma elde değilse çanta gösterilir
                 val pickHeld = inv.optJSONObject("eq")?.optJSONObject("weapon")?.optString("id")?.startsWith("t_pick_") == true
                 if ((gstep in BAG_STEPS || craftHand || (gstep == "g4e" && !pickHeld)) && !(gstep == "g5b" && bandInPocket)) {
@@ -613,7 +612,7 @@ private fun LayoutEditor(close: () -> Unit) {
 /** Taşınabilen tuşlar ve düzenleyicideki adları */
 private val LAYOUT_PARTS = listOf("move" to "Yürüme", "attack" to "Saldırı", "roll" to "Yuvarlanma")
 
-private val BAG_STEPS = setOf("g4", "g4b", "g4c", "g4d", "g4f", "g4g", "g4h", "g4i", "g5", "g5b")
+private val BAG_STEPS = setOf("g4", "g4b", "g4c", "g4d", "g4f", "g4g", "g4h", "g5", "g5b")
 
 /** Para gösterimi: 100.000'e kadar tam ("12.345"), sonra kısaltılmış ("123,4 B", "12,50 M", "1,25 Mr") */
 fun fmtMoney(n: Long): String = I18n.money(n)
@@ -690,8 +689,7 @@ internal fun SideMenu(close: () -> Unit, open: (Overlay) -> Unit, toLobby: () ->
             val items = listOf(
                 Triple("Devam Et", "play", Overlay.None), Triple("Klan", "clan", Overlay.Clan),
                 Triple("Profil", "profile", Overlay.Me), Triple("Sıralama", "trophy", Overlay.Top),
-                Triple("Sezon Bileti", "crown", Overlay.Pass), Triple("Düğme Yerleşimi", "hand", Overlay.Layout),
-                Triple("Kahramanlar", "profile", Overlay.Chars), Triple("Mağaza", "shop", Overlay.Shop),
+                Triple("Düğme Yerleşimi", "hand", Overlay.Layout), Triple("Mağaza", "shop", Overlay.Shop),
                 Triple("Ayarlar", "gear", Overlay.Settings),
             ).filter { Mode.online || (it.third != Overlay.Clan && it.third != Overlay.Top && it.third != Overlay.Shop) }
             // iki sütun: küçük ekranda da taşmaz
@@ -868,7 +866,7 @@ val TIPS = listOf(
     "İpucu: 10. seviyede Büyücü Aldric seni şehre ışınlar. Şehirdeki güvenli bölgede keskin nişancılar seni korur.",
     "İpucu: Toksik zombiler öldüklerinde zehir bulutu bırakır. Panzehir taşı!",
     "İpucu: Karanlık zombiler geceleri daha sık çıkar ve ışınlanır.",
-    "İpucu: Çalışma tezgâhında kask, yelek, bot ve çanta üretebilirsin.",
+    "İpucu: Üretim ekranı her yerde açılır; kask, ceket, bot ve çantayı yolda da yaparsın.",
     "İpucu: Titan'ı yenersen Titan Parçası düşer: efsanevi Titan setinin malzemesi.",
     "İpucu: Araçlar yakıt harcar; çantadaki benzin otomatik kullanılır.",
 )
@@ -949,17 +947,15 @@ private val KIND_NAMES = mapOf("Material" to "Malzeme", "Consumable" to "Tüketi
  * Üretim: üstte sekmeler (Şifa, İksir, Silah Ve Alet, Ekipman, Takı, Malzeme, Araç, Üs), solda sekmenin tarifleri
  * (aynı eşyanın farklı tarifleri tek satırda), sağda seçili eşya: Üret tuşları en üstte (kaydırmadan görünür),
  * altında malzemeler ve her malzemenin nereden çıktığı.
- *
- * V12.1: iki ayrı ekran. [bench] false → El Üretimi (çanta ve HUD'dan; yalnız elle yapılan tarifler), true → Tezgâh
- * (tezgâha dokununca; yalnız tezgâh tarifleri). Bir ekrandaki tarif diğerinde görünmez; boş sekmeler gizlenir.
+ * Her tarif her yerde yapılır; boş sekmeler gizlenir.
  */
 @Composable
-fun CraftScreen(back: () -> Unit, bench: Boolean = false) {
+fun CraftScreen(back: () -> Unit) {
     var tick by remember { mutableIntStateOf(0) }
     // V21: görev malzeme verince (ya da dışarıdan değişince) ekran kapanıp açılmadan güncellensin: 700 ms'de bir yenilenir
     var qtick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(700); qtick++ } }
-    val data = remember(tick, qtick) { GameSession.ui(if (bench) "craft_bench" else "craft") }
+    val data = remember(tick, qtick) { GameSession.ui("craft") }
     val all = data.optJSONArray("recipes").objs()
     val tabNames = data.optJSONArray("tabs")?.let { a -> List(a.length()) { a.optString(it) } } ?: emptyList()
     // yalnız tarif olan sekmeler (sekme numarası korunur)
@@ -970,18 +966,15 @@ fun CraftScreen(back: () -> Unit, bench: Boolean = false) {
     var variant by remember { mutableIntStateOf(0) }
     val list = all.filter { it.optInt("tab") == tab && (!onlyCan || it.optBoolean("can")) }
     val r = list.firstOrNull { it.optJSONObject("out")?.optString("id") == selId } ?: list.firstOrNull()
-    val near = data.optBoolean("near_bench")
 
     // öğretici: hangi sekme, hangi tarif, hangi düğme (adıma göre)
     val tutR = remember { androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.geometry.Rect>() }
     // V19: rehber ve ana görevlerin bütün üretim adımları (Silas'ın motosiklet parçaları dahil): sekme tarifin kendisinden
     // görev değişince (teslim, yeni görev) ekran kapanıp açılmadan güncellensin
     val craftWant = remember(tick, qtick) { Tut.craftWant() }
-    val tutWant: Pair<Int, String>? = craftWant?.let { (id, _) ->
+    val tutWant: Pair<Int, String>? = craftWant?.let { id ->
         all.firstOrNull { it.optJSONObject("out")?.optString("id") == id }?.let { it.optInt("tab") to id }
     }
-    // istenen tarif bu ekranda değil (el ↔ tezgâh): nereye gidileceği söylenir
-    val wrongPlace = craftWant != null && tutWant == null
 
     fun craft(v: JSONObject, n: Int) {
         val res = GameSession.cmd("craft", "i" to v.optInt("i"), "n" to n)
@@ -990,22 +983,10 @@ fun CraftScreen(back: () -> Unit, bench: Boolean = false) {
     }
 
     Box(Modifier.fillMaxSize()) {
-    PxFrame(if (bench) "Tezgâh" else "El Üretimi", "craft", back, right = {
+    PxFrame("Üretim", "craft", back, right = {
         PxButton(if (onlyCan) "Yapılabilenler" else "Hepsi", height = 36.dp, size = 12.sp, color = if (onlyCan) Px.Green else Px.Dark, icon = "check") {
             onlyCan = !onlyCan
         }
-        Spacer(Modifier.width(8.dp))
-        if (bench) {
-            val left = data.optDouble("temp_left", -1.0)
-            when {
-                // üsteki kalıcı tezgâh çantaya geri alınabilir
-                data.optBoolean("own_bench") -> PxButton("Tezgâhı Kaldır", height = 36.dp, size = 12.sp, color = Px.Red, icon = "hammer") {
-                    val res = GameSession.cmd("pickup_bench"); Toaster.show(res.msg, res.ok); if (res.ok) back()
-                }
-                left > 0 -> PT("Tezgâh ${(left / 60).toInt()}:${"%02d".format((left % 60).toInt())} Daha Durur", 13.sp, Px.Clan)
-                !near -> PT("Tezgâhtan Uzaklaştın", 13.sp, Px.Hard)
-            }
-        } else PT("Gelişmiş Tarifler Tezgâhta", 13.sp, Px.Sub)
     }, bg = "bg_craft") {
         // sekmeler (her sekmede yapılabilir tarif sayısı)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1047,8 +1028,7 @@ fun CraftScreen(back: () -> Unit, bench: Boolean = false) {
                                 val vs = g.optJSONArray("variants").objs()
                                 PT(when {
                                     vs.size > 1 -> "${vs.size} Farklı Tarif"
-                                    bench -> "Tezgâhta"
-                                    else -> "Her Yerde"
+                                    else -> "×${vs.firstOrNull()?.optInt("count", 1) ?: 1}"
                                 } + if (g.optInt("have") > 0) " · Çantada ${g.optInt("have")}" else "", 11.sp, Px.Sub)
                             }
                             if (g.optBoolean("can")) Icon("check", 20.dp, Px.Green)
@@ -1082,7 +1062,7 @@ fun CraftScreen(back: () -> Unit, bench: Boolean = false) {
                     }
                     if (!can) {
                         Spacer(Modifier.height(4.dp))
-                        PT(if (v.optBoolean("bench") && !near) "Tezgâhın Yanına Dön" else "Malzemeler Eksik", 12.sp, Px.Hard)
+                        PT("Malzemeler Eksik", 12.sp, Px.Hard)
                     }
                     if (vs.size > 1) {
                         Spacer(Modifier.height(6.dp))
@@ -1119,8 +1099,6 @@ fun CraftScreen(back: () -> Unit, bench: Boolean = false) {
             }
         }
     }
-    if (wrongPlace) TutLayer(emptyList(), if (craftWant.second) "Görevin istediği eşya tezgâhta yapılır: bu ekranı kapat, haritada işaretli tezgâha git ve ona dokun."
-        else "Görevin istediği eşya el üretiminde: bu ekranı kapat, çantadaki Üret düğmesine bas.", cardStart = 200, cardEnd = 280)
     // öğretici: sekme → tarif → Üret düğmesi sırasıyla parlar
     if (tutWant != null) {
         val (wantTab, wantId) = tutWant
@@ -1807,12 +1785,12 @@ object Tut {
         return ""
     }
 
-    /** Etkin üretim görevinin istediği eşya ve tezgâh tarifi mi (rehber önce; yoksa null) */
-    fun craftWant(): Pair<String, Boolean>? {
+    /** Etkin üretim görevinin istediği eşya (rehber önce; yoksa null) */
+    fun craftWant(): String? {
         val a = GameSession.ui("quests").optJSONArray("story") ?: return null
         val qs = (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optBoolean("on") && !it.optBoolean("ready") && it.has("craft") }
         val q = qs.firstOrNull { it.optBoolean("guide") } ?: qs.firstOrNull() ?: return null
-        return q.optString("craft") to q.optBoolean("bench")
+        return q.optString("craft")
     }
 
     /** Olayı oyuna bildirir (görev hedefi "Ping"); bilinmeyen ad Rust'ta yok sayılır */

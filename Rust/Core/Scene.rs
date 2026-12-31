@@ -47,6 +47,9 @@ enum Cue {
     Leave(&'static str),
     Say(&'static str, f32, &'static str),
     Title(f32, &'static str),
+    Picture(&'static str, f32),
+    /// haber bandı: süre, başlık, altındaki satır; sürerken görüntü televizyondan izlenir
+    News(f32, &'static str, &'static str),
     Light([f32; 3], f32),
     Fade(f32, f32),
     Sound(&'static str, f32, f32),
@@ -68,13 +71,19 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
             continue;
         }
         if let Some(name) = line.strip_prefix("sahne ") {
-            all.push(Script { name: name.trim(), cues: Vec::new() });
+            all.push(Script {
+                name: name.trim(),
+                cues: Vec::new(),
+            });
             continue;
         }
         let bad = |what: &str| format!("Scenes.txt {}. satır: {what}", n + 1);
         let mut w = line.split_whitespace();
         let mut word = || w.next().ok_or_else(|| bad("eksik sözcük"));
-        let num = |s: &str| s.parse::<f32>().map_err(|_| bad(&format!("sayı değil: {s}")));
+        let num = |s: &str| {
+            s.parse::<f32>()
+                .map_err(|_| bad(&format!("sayı değil: {s}")))
+        };
         let at = num(word()?)?;
         let what = word()?;
         let anchor = |s: &'static str| -> Result<Anchor, String> {
@@ -91,7 +100,15 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
             })
         };
         let cue = match what {
-            "kamera" => Cue::Camera(Spot { at: anchor(word()?)?, dx: num(word()?)?, dy: num(word()?)? }, num(word()?)?, num(word()?)?),
+            "kamera" => Cue::Camera(
+                Spot {
+                    at: anchor(word()?)?,
+                    dx: num(word()?)?,
+                    dy: num(word()?)?,
+                },
+                num(word()?)?,
+                num(word()?)?,
+            ),
             "kişi" => {
                 let name = word()?;
                 let body = match word()? {
@@ -99,14 +116,37 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
                     "çocuk" => Body::Child,
                     "titan" => Body::Zombie(ZKind::Titan),
                     "zombi" => Body::Zombie(ZKind::Walker),
-                    k if k.starts_with("patron:") => {
-                        Body::Boss(crate::boss::boss_index(&k[7..]).ok_or_else(|| bad(&format!("bilinmeyen patron: {k}")))? as u8)
-                    }
-                    k => Body::Npc(k.strip_prefix("npc").and_then(|k| k.parse().ok()).ok_or_else(|| bad(&format!("bilinmeyen kişi türü: {k}")))?),
+                    k if k.starts_with("patron:") => Body::Boss(
+                        crate::boss::boss_index(&k[7..])
+                            .ok_or_else(|| bad(&format!("bilinmeyen patron: {k}")))?
+                            as u8,
+                    ),
+                    k => Body::Npc(
+                        k.strip_prefix("npc")
+                            .and_then(|k| k.parse().ok())
+                            .ok_or_else(|| bad(&format!("bilinmeyen kişi türü: {k}")))?,
+                    ),
                 };
-                Cue::Enter(name, body, Spot { at: anchor(word()?)?, dx: num(word()?)?, dy: num(word()?)? }, num(word()?)? as u8)
+                Cue::Enter(
+                    name,
+                    body,
+                    Spot {
+                        at: anchor(word()?)?,
+                        dx: num(word()?)?,
+                        dy: num(word()?)?,
+                    },
+                    num(word()?)? as u8,
+                )
             }
-            "yürü" => Cue::Walk(word()?, Spot { at: anchor(word()?)?, dx: num(word()?)?, dy: num(word()?)? }, num(word()?)?),
+            "yürü" => Cue::Walk(
+                word()?,
+                Spot {
+                    at: anchor(word()?)?,
+                    dx: num(word()?)?,
+                    dy: num(word()?)?,
+                },
+                num(word()?)?,
+            ),
             "poz" => Cue::Pose(
                 word()?,
                 match word()? {
@@ -119,11 +159,28 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
             "git" => Cue::Leave(word()?),
             "başlık" => Cue::Title(
                 num(word()?)?,
-                line.split_once("başlık ").and_then(|r| r.1.trim_start().split_once(' ')).map(|r| r.1.trim()).ok_or_else(|| bad("başlık boş"))?,
+                line.split_once("başlık ")
+                    .and_then(|r| r.1.trim_start().split_once(' '))
+                    .map(|r| r.1.trim())
+                    .ok_or_else(|| bad("başlık boş"))?,
             ),
+            "resim" => Cue::Picture(word()?, num(word()?)?),
+            "haber" => {
+                let rest = line
+                    .split_once("haber ")
+                    .and_then(|r| r.1.trim_start().split_once(' '))
+                    .map_or("", |r| r.1);
+                let (head, low) = rest
+                    .split_once('|')
+                    .ok_or_else(|| bad("haberin iki satırı olmalı"))?;
+                Cue::News(num(word()?)?, head.trim(), low.trim())
+            }
             "söz" => {
                 // ad birden çok sözcük olabilir: süreye kadar olan her şey addır
-                let rest = line.split_once("söz ").map(|r| r.1.trim_start()).unwrap_or("");
+                let rest = line
+                    .split_once("söz ")
+                    .map(|r| r.1.trim_start())
+                    .unwrap_or("");
                 let (i, len) = rest
                     .split_whitespace()
                     .scan(0usize, |p, w| {
@@ -135,12 +192,24 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
                     .map(|(s, w)| (s, w.len()))
                     .ok_or_else(|| bad("sözün süresi yok"))?;
                 let who = rest[..i].trim();
-                Cue::Say(if who == "-" { "" } else { who }, num(&rest[i..i + len])?, rest[i + len..].trim())
+                Cue::Say(
+                    if who == "-" { "" } else { who },
+                    num(&rest[i..i + len])?,
+                    rest[i + len..].trim(),
+                )
             }
             "ışık" => Cue::Light([num(word()?)?, num(word()?)?, num(word()?)?], num(word()?)?),
             "karart" => Cue::Fade(num(word()?)?, num(word()?)?),
             "ses" => Cue::Sound(word()?, num(word()?)?, num(word()?)?),
-            "efekt" => Cue::Effect(word()?, Spot { at: anchor(word()?)?, dx: num(word()?)?, dy: num(word()?)? }, num(word()?)?),
+            "efekt" => Cue::Effect(
+                word()?,
+                Spot {
+                    at: anchor(word()?)?,
+                    dx: num(word()?)?,
+                    dy: num(word()?)?,
+                },
+                num(word()?)?,
+            ),
             "sars" => Cue::Shake(num(word()?)?),
             "bitir" => Cue::End,
             _ => return Err(bad(&format!("bilinmeyen komut: {what}"))),
@@ -170,15 +239,29 @@ struct Glide<const N: usize> {
 
 impl<const N: usize> Glide<N> {
     fn new(v: [f32; N]) -> Self {
-        Glide { from: v, to: v, t: 0.0, time: 0.0 }
+        Glide {
+            from: v,
+            to: v,
+            t: 0.0,
+            time: 0.0,
+        }
     }
     fn now(&self) -> [f32; N] {
-        let k = if self.time <= 0.0 { 1.0 } else { (self.t / self.time).min(1.0) };
+        let k = if self.time <= 0.0 {
+            1.0
+        } else {
+            (self.t / self.time).min(1.0)
+        };
         let k = k * k * (3.0 - 2.0 * k);
         std::array::from_fn(|i| self.from[i] + (self.to[i] - self.from[i]) * k)
     }
     fn go(&mut self, to: [f32; N], time: f32) {
-        *self = Glide { from: self.now(), to, t: 0.0, time };
+        *self = Glide {
+            from: self.now(),
+            to,
+            t: 0.0,
+            time,
+        };
     }
 }
 
@@ -225,8 +308,13 @@ impl Game {
 
     /// Sahneyi başlatır; [again] değilse daha önce görülen sahne yeniden oynamaz
     pub fn play_scene(&mut self, name: &str, again: bool) -> bool {
-        let Some(i) = scripts().iter().position(|s| s.name == name) else { return false };
-        if self.net != 0 || self.scene.is_some() || !again && self.progress.scenes.iter().any(|s| s == name) {
+        let Some(i) = scripts().iter().position(|s| s.name == name) else {
+            return false;
+        };
+        if self.net != 0
+            || self.scene.is_some()
+            || !again && self.progress.scenes.iter().any(|s| s == name)
+        {
             return false;
         }
         if !self.progress.scenes.iter().any(|s| s == name) {
@@ -248,7 +336,10 @@ impl Game {
 
     /// Sahneyi sıraya koyar: kısa bir soluktan sonra ve hiçbir pencere açık değilken başlar
     pub(crate) fn queue_scene(&mut self, name: &str) {
-        if self.net == 0 && scripts().iter().any(|s| s.name == name) && !self.progress.scenes.iter().any(|s| s == name) {
+        if self.net == 0
+            && scripts().iter().any(|s| s.name == name)
+            && !self.progress.scenes.iter().any(|s| s == name)
+        {
             self.pending_scene = Some((name.into(), 0.7));
         }
     }
@@ -297,7 +388,14 @@ impl Game {
                 }
                 Cue::Enter(name, body, p, dir) => {
                     let (x, y) = self.spot(p);
-                    s.actors.push(Actor { name, body: *body, at: Glide::new([x, y]), dir: *dir, anim: A_IDLE, anim_t: 0.0 });
+                    s.actors.push(Actor {
+                        name,
+                        body: *body,
+                        at: Glide::new([x, y]),
+                        dir: *dir,
+                        anim: A_IDLE,
+                        anim_t: 0.0,
+                    });
                 }
                 Cue::Walk(name, p, time) => {
                     let to = self.spot(p);
@@ -317,14 +415,33 @@ impl Game {
                     }
                 }
                 Cue::Leave(name) => s.actors.retain(|a| a.name != *name),
-                Cue::Say(who, time, text) => self.events.push(Event::Say { who, text, time: *time }),
+                Cue::Say(who, time, text) => self.events.push(Event::Say {
+                    who,
+                    text,
+                    time: *time,
+                }),
+                Cue::Picture(name, time) => self.events.push(Event::Picture { name, time: *time }),
+                Cue::News(time, text, low) => self.events.push(Event::News {
+                    text,
+                    low,
+                    time: *time,
+                }),
                 Cue::Title(time, text) => self.events.push(Event::Title { text, time: *time }),
                 Cue::Light(c, time) => s.light.go(*c, *time),
                 Cue::Fade(v, time) => s.fade.go([*v], *time),
-                Cue::Sound(name, volume, pitch) => self.events.push(Event::Sound { name, volume: *volume, pitch: *pitch }),
+                Cue::Sound(name, volume, pitch) => self.events.push(Event::Sound {
+                    name,
+                    volume: *volume,
+                    pitch: *pitch,
+                }),
                 Cue::Effect(name, p, size) => {
                     let (x, y) = self.spot(p);
-                    self.events.push(Event::Effect { name, x, y, size: *size });
+                    self.events.push(Event::Effect {
+                        name,
+                        x,
+                        y,
+                        size: *size,
+                    });
                 }
                 Cue::Shake(v) => self.events.push(Event::Quake { v: *v }),
                 Cue::End => {
@@ -338,31 +455,92 @@ impl Game {
     }
 
     pub fn scene_record(&self) -> [f32; RECORD] {
-        let Some(s) = &self.scene else { return [0.0; RECORD] };
+        let Some(s) = &self.scene else {
+            return [0.0; RECORD];
+        };
         let ([x, y, w], [r, g, b], [f]) = (s.camera.now(), s.light.now(), s.fade.now());
         [1.0, x, y, w, f, r, g, b, s.t]
     }
 
     /// Sahnedeki kişilerin çizim kayıtları
     pub(crate) fn scene_actors(&self) -> Vec<(f32, [f32; STRIDE])> {
-        let Some(s) = &self.scene else { return Vec::new() };
+        let Some(s) = &self.scene else {
+            return Vec::new();
+        };
         s.actors
             .iter()
             .map(|a| {
                 let [x, y] = a.at.now();
                 let rec = match a.body {
-                    Body::Hero => [D_HUMAN, self.progress.character as f32, x, y, a.dir as f32, a.anim as f32, a.anim_t, 0.0, -1.0, 0.0, 0.0, -1.0],
-                    Body::Child => crate::opening::child_record(x, y, a.dir, a.anim == A_WALK, a.anim_t),
-                    Body::Npc(k) => [D_HUMAN, 4.0 + k as f32, x, y, a.dir as f32, a.anim as f32, a.anim_t, 0.0, -1.0, 0.0, 0.0, -2.0],
+                    Body::Hero => [
+                        D_HUMAN,
+                        self.progress.character as f32,
+                        x,
+                        y,
+                        a.dir as f32,
+                        a.anim as f32,
+                        a.anim_t,
+                        0.0,
+                        -1.0,
+                        0.0,
+                        0.0,
+                        -1.0,
+                    ],
+                    Body::Child => {
+                        crate::opening::child_record(x, y, a.dir, a.anim == A_WALK, a.anim_t)
+                    }
+                    Body::Npc(k) => [
+                        D_HUMAN,
+                        4.0 + k as f32,
+                        x,
+                        y,
+                        a.dir as f32,
+                        a.anim as f32,
+                        a.anim_t,
+                        0.0,
+                        -1.0,
+                        0.0,
+                        0.0,
+                        -2.0,
+                    ],
                     Body::Boss(i) => {
                         let body = crate::boss::BOSSES[i as usize].body;
-                        let species = crate::data::SPECIES.iter().position(|s| s.id == body).map_or(0, |s| s + 1);
+                        let species = crate::data::SPECIES
+                            .iter()
+                            .position(|s| s.id == body)
+                            .map_or(0, |s| s + 1);
                         let anim = if a.anim == A_WALK { Z_WALK } else { Z_IDLE };
-                        [D_ZOMBIE, (ZKind::Tank as usize + species * 8) as f32, x, y, a.dir as f32, anim as f32, a.anim_t, 0.0, -1.0, 1.0, 1.0 + 2.0 * (i as f32 + 1.0), 0.0]
+                        [
+                            D_ZOMBIE,
+                            (ZKind::Tank as usize + species * 8) as f32,
+                            x,
+                            y,
+                            a.dir as f32,
+                            anim as f32,
+                            a.anim_t,
+                            0.0,
+                            -1.0,
+                            1.0,
+                            1.0 + 2.0 * (i as f32 + 1.0),
+                            0.0,
+                        ]
                     }
                     Body::Zombie(k) => {
                         let anim = if a.anim == A_WALK { Z_WALK } else { Z_IDLE };
-                        [D_ZOMBIE, k as u8 as f32, x, y, a.dir as f32, anim as f32, a.anim_t, 0.0, -1.0, 1.0, 1.0, 0.0]
+                        [
+                            D_ZOMBIE,
+                            k as u8 as f32,
+                            x,
+                            y,
+                            a.dir as f32,
+                            anim as f32,
+                            a.anim_t,
+                            0.0,
+                            -1.0,
+                            1.0,
+                            1.0,
+                            0.0,
+                        ]
                     }
                 };
                 (y, rec)
@@ -372,7 +550,9 @@ impl Game {
 
     /// Bu kişi sahnede oynuyor mu (dünyadaki aynısı çizilmez)
     pub(crate) fn scene_has_npc(&self, kind: u8) -> bool {
-        self.scene.as_ref().is_some_and(|s| s.actors.iter().any(|a| a.body == Body::Npc(kind)))
+        self.scene
+            .as_ref()
+            .is_some_and(|s| s.actors.iter().any(|a| a.body == Body::Npc(kind)))
     }
 }
 
@@ -420,7 +600,11 @@ mod tests {
     fn every_named_scene_exists() {
         let has = |n: &str| scripts().iter().any(|s| s.name == n);
         for b in &crate::boss::BOSSES[..crate::boss::LORDS] {
-            assert!(has(&format!("{}_giriş", b.id)) && has(&format!("{}_bitiş", b.id)), "{}", b.id);
+            assert!(
+                has(&format!("{}_giriş", b.id)) && has(&format!("{}_bitiş", b.id)),
+                "{}",
+                b.id
+            );
         }
         for (name, _) in ALBUM {
             assert!(has(name), "{name}");
@@ -457,6 +641,31 @@ mod tests {
         }
     }
 
+    #[test]
+    fn pictures_have_their_layers_and_do_not_overlap() {
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../Android/Main/Assets/Opening");
+        for s in scripts() {
+            let end = s.cues.last().unwrap().0;
+            let mut until = 0.0;
+            for (at, cue) in &s.cues {
+                if let Cue::Picture(name, time) = cue {
+                    // yayılma haritası ile mikroskop görüntüsü ekran kartında çizilir, dosyası yoktur
+                    assert!(
+                        matches!(*name, "Map" | "Cells")
+                            || folder.join(format!("{name}_Sky.webp")).exists(),
+                        "{name}"
+                    );
+                    assert!(
+                        *at >= until - 0.31 && at + time <= end + 0.01,
+                        "{}: {name}",
+                        s.name
+                    );
+                    until = at + time;
+                }
+            }
+        }
+    }
     #[test]
     fn lines_are_short_and_do_not_overlap() {
         for s in scripts() {

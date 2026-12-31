@@ -41,21 +41,28 @@ class Nature {
             polled = now
             repaint = synchronized(GameSession.lock) { Native.setClock(GameSession.handle, System.currentTimeMillis() / 1000.0, atX, atY, sky) } != 0
             val rain = if (weather == RAIN || weather == STORM) strength else 0f
+            val left = depth(camX - 420f, camY) > 0f || depth(camX - 200f, camY + 120f) > 0f; val right = depth(camX + 420f, camY) > 0f || depth(camX + 200f, camY + 120f) > 0f
             val shore = lakes?.maxOfOrNull { l -> 1f - (max(0f, max(abs(camX - l.cx) - (l.x1 - l.x0) / 2, abs(camY - l.cy) - (l.y1 - l.y0) / 2)) / 500f) } ?: 0f
             Ambience.set(rain, max(0f, wind - 0.25f) * 1.3f, if (snow <= 0f && rain < 0.2f && season != WINTER) 1f - sun else 0f, if (snow > 0.6f) 0f else shore.coerceIn(0f, 1f),
-                if (snow > 0.6f) 0f else (1f - hypot(camX - fallX, camY - fallY) / 1500f).coerceIn(0f, 1f))
+                if (snow > 0.6f) 0f else (1f - hypot(camX - fallX, camY - fallY) / 1500f).coerceIn(0f, 1f), hearth, surge,
+                (if (right) 0.6f else 0f) - (if (left) 0.6f else 0f), ((fallX - camX) / 900f).coerceIn(-0.85f, 0.85f), hearthSide)
+            hearth = 0f
         }
         if (repaint) mapTone = if (painted) tone() else null
         trees = 0
         val near = lakeInView()
         values(near)
+        tide(c, near != null)
         c.nature(numbers)
         fall(dt)
         return repaint
     }
 
+    /** Dünya çizilmezken alev ve suyun saati */
+    fun pulse(c: Painter, now: Float) { numbers[3] = now; c.nature(numbers) }
+
     // ------------------------------------------------------------------ gölgelendiriciye giden sayılar
-    private val numbers = FloatArray(41)
+    private val numbers = FloatArray(45)
     private val fires = FloatArray(12)
     private var fireCount = 0
     private fun put(at: Int, a: Float, b: Float, c: Float) { numbers[at] = a; numbers[at + 1] = b; numbers[at + 2] = c }
@@ -66,9 +73,10 @@ class Nature {
         // (ormanın gölü ile nehri aynı köşeyi kullanır: parçaların deseni birleşir)
         val corner = if (lake != null && lakes!!.indexOf(lake) >= POOLS) lakes!![0] else lake
         val bx = floor((corner?.x0 ?: camX) * unit); val by = floor((corner?.y0 ?: camY) * unit)
+        baseX = bx; baseY = by
         val n = numbers
         n[0] = unit / scale; n[1] = (camX - sw / 2f / scale) * unit - bx; n[2] = (camY - sh / 2f / scale) * unit - by
-        n[3] = time % 3000f; n[4] = if (snow > 0.6f) 1f else 0f; n[5] = 0.55f * sun * (1f - strength * (if (weather == CLEAR) 0f else 0.8f)); n[6] = 0f
+        n[3] = time % 3000f; n[4] = if (snow > 0.6f) 1f else 0f; n[5] = 0.55f * sun * (1f - strength * (if (weather == CLEAR) 0f else 0.8f)); n[6] = ((wind - 0.2f) * 1.25f).coerceIn(0f, 1f)
         for (i in 0..5) n[7 + i] = sky[13 + i]
         put(13, 1.62f, 1.04f, 1.32f)                                                    // çiçek
         val g = sky[8]; val u = sun
@@ -89,6 +97,47 @@ class Nature {
         fireCount = 0
     }
 
+    // ------------------------------------------------------------------ dalga (Core/Water.rs)
+    private var baseX = 0f; private var baseY = 0f
+    private val sheet = java.nio.ByteBuffer.allocateDirect(TIDE_W * TIDE_H * 4)
+    private val tideBox = FloatArray(4)
+    private var tideTexture: Texture? = null
+    private var tideOwner: Painter? = null
+    /** Rust'ın hesapladığı su yüzeyi bu karede elde mi (zayıf ayarda ve buzda yok: su yalnız gölgelendiriciyle kıpırdar) */
+    private var alive = false
+
+    private fun tide(c: Painter, seen: Boolean) {
+        alive = seen && snow <= 0.6f && Settings.current.fx > 0 &&
+            synchronized(GameSession.lock) { Native.waves(GameSession.handle, camX, camY, sheet, tideBox) } != 0
+        numbers.fill(0f, 41, 45)
+        if (!alive) return
+        if (tideOwner !== c) { tideOwner = c; tideTexture = null }
+        sheet.position(0)
+        tideTexture = c.pour(tideTexture, TIDE_W, TIDE_H, sheet)
+        numbers[41] = tideBox[0] / 512f - baseX; numbers[42] = tideBox[1] / 512f - baseY
+        numbers[43] = 512f / tideBox[2]; numbers[44] = 512f / tideBox[3]
+    }
+
+    /** Suyun o noktadaki yüksekliği (dünya pikseli): yüzen yaprak, mantar ve kuş bununla iner kalkar */
+    fun lift(x: Float, y: Float): Float {
+        if (!alive) return 0f
+        val i = ((x - tideBox[0]) / tideBox[2] * TIDE_W).toInt(); val j = ((y - tideBox[1]) / tideBox[3] * TIDE_H).toInt()
+        if (i !in 0 until TIDE_W || j !in 0 until TIDE_H) return 0f
+        return ((sheet.get((j * TIDE_W + i) * 4).toInt() and 255) - 128) / 127f * 14f
+    }
+
+    /** Suya bir şey vurdu: halka açılır, kıyıdan döner */
+    fun splash(x: Float, y: Float, r: Float, force: Float) { if (alive) synchronized(GameSession.lock) { Native.splash(GameSession.handle, x, y, r, force) } }
+
+    /** En yakın ateşin duyulan gücü ve yanı; fırtınada kıyıya vuran dalganın gücü */
+    private var hearth = 0f; private var hearthSide = 0f
+    private var surge = 0f
+    fun crackle(x: Float, y: Float, wide: Float) {
+        val near = (1f - hypot(x - camX, y - camY) / 900f).coerceIn(0f, 1f) * min(1f, wide / 60f)
+        if (near > hearth) { hearth = near; hearthSide = ((x - camX) / 500f).coerceIn(-0.85f, 0.85f) }
+    }
+    fun swell(v: Float) { surge = ((v - 0.45f) * 1.8f).coerceIn(0f, 1f) }
+
     /** Suya vuran ateş ışığı (bir sonraki karede yansır) */
     fun fire(x: Float, y: Float) {
         if (fireCount >= 4 || sun > 0.7f || lakeInView() == null) return
@@ -102,7 +151,7 @@ class Nature {
         /** kıyıdan uzaklık (dünya pikseli; karada 0) */
         fun at(x: Float, y: Float): Float {
             val i = ((x - x0) / (x1 - x0) * DEPTH_W).toInt(); val j = ((y - y0) / (y1 - y0) * DEPTH_H).toInt()
-            return if (i !in 0 until DEPTH_W || j !in 0 until DEPTH_H) 0f else (depth[j * DEPTH_W + i] shr 16 and 255) / 1.5f
+            return if (i !in 0 until DEPTH_W || j !in 0 until DEPTH_H) 0f else max(0f, (depth[j * DEPTH_W + i] shr 16 and 255) / 1.25f - 30f)
         }
     }
     private var lakes: List<Lake>? = null
@@ -147,6 +196,11 @@ class Nature {
         return true
     }
 
+    /** Zeminin üstüne: kıyıya tırmanıp çekilen su, ucundaki köpük ve ıslak kum */
+    fun drawShore(c: Painter) {
+        if (alive) for (l in shown) l.texture?.let { c.water(it, wx(l.x0), wy(l.y0), wx(l.x1), wy(l.y1), shore = true) }
+    }
+
     private val mirror = Ink(smooth = false)
     private val mirrorPlant = FloatArray(4)
 
@@ -163,7 +217,8 @@ class Nature {
 
     // ------------------------------------------------------------------ ağaçlar
     private var trees = 0
-    private val treeX = FloatArray(48); private val treeY = FloatArray(48); private val treeH = FloatArray(48); private val treeHue = FloatArray(48)
+    private val treeX = FloatArray(64); private val treeY = FloatArray(64); private val treeH = FloatArray(64); private val treeW = FloatArray(64); private val treeTurn = IntArray(64)
+    private val treeKind = arrayOfNulls<Foliage>(64)
     private val plant = FloatArray(4)
     /** Mevsim boyası gerekiyor mu (yazın görseller olduğu gibi çizilir) */
     val painted get() = sky[19] > 0f || snow > 0f
@@ -179,10 +234,10 @@ class Nature {
     /** Ağacın bugünkü mevsimi: mevsim dönerken ağaçlar birer birer değişir */
     fun turn(phase: Float): Int { val hue = phase * 0.6180339f + phase * phase * 0.137f; return if (hue - floor(hue) < sky[22]) (season + 1) % 4 else season }
 
-    /** Görünen yapraklı ağaç: yapraklar buradan kopar */
-    fun tree(x: Float, y: Float, height: Float, hue: Float) {
+    /** Görünen ağaç: yapraklar ve dallar buradan kopar */
+    fun tree(x: Float, y: Float, height: Float, width: Float, phase: Float, kind: Foliage) {
         if (trees >= treeX.size) return
-        treeX[trees] = x; treeY[trees] = y; treeH[trees] = height; treeHue[trees] = hue; trees++
+        treeX[trees] = x; treeY[trees] = y; treeH[trees] = height; treeW[trees] = width; treeKind[trees] = kind; treeTurn[trees] = turn(phase); trees++
     }
 
     // ------------------------------------------------------------------ büyük şelale
@@ -195,15 +250,16 @@ class Nature {
     val sightX get() = fallX
     val sightY get() = fallY - 250f
 
-    private val swarm = Swarm()
+    internal val swarm = Swarm()
     private val corners = FloatArray(8)
 
     /** Canlı alev: tabanı ([x], [y]), eni [wide] (dünya pikseli); kıvılcımı ve dumanı rüzgârla savrulur */
     fun blaze(c: Painter, x: Float, y: Float, wide: Float) {
         val h = wide * 1.28f; val l = wx(x - wide / 2); val r = wx(x + wide / 2); val t = wy(y - h); val b = wy(y)
         if (r < -80 || l > sw + 80 || b < -80 || t > sh + 80) return
-        corners[0] = l; corners[1] = t; corners[2] = r; corners[3] = t; corners[4] = r; corners[5] = b; corners[6] = l; corners[7] = b
-        c.fall(corners, wide, h, (x * 0.013f + y * 0.007f) % 7f, 3f, 0.96f)
+        // alevin dilleri rüzgârla yatar; yağmur altında kısalır
+        val power = 1f - (if (weather == RAIN || weather == STORM) 0.22f * strength else 0f)
+        c.effect((l + r) / 2f, (t + b) / 2f, wide * 0.86f * scale, h * 0.52f * scale, abs(x * 0.0131f + y * 0.0073f) % 1f, 16, power, -min(0.9f, wind * 0.8f), 0xFFFF7A1E.toInt(), 0xFFFFF6CC.toInt())
         if (!Settings.current.particles) return
         val q = Settings.current.fxScale.coerceIn(0.4f, 1.4f)
         // küçük ateşin dumanı da ince olur
@@ -258,9 +314,15 @@ class Nature {
         floatArrayOf(0f, 0.80f, 0.845f, 0.875f, 0.905f, 0.935f, 0.965f, 1f))
 
     // ------------------------------------------------------------------ düşen yapraklar
-    private class Leaf { var x = 0f; var y = 0f; var z = 0f; var life = 0f; var seed = 0f; var color = 0; var rest = false; var vx = 0f; var vy = 0f; var vz = 0f; var size = 1f }
+    private class Leaf {
+        var x = 0f; var y = 0f; var z = 0f; var vx = 0f; var vy = 0f; var vz = 0f
+        var life = 0f; var seed = 0f; var swing = 0f; var pace = 0f; var turn = 0f; var spin = 0f; var size = 1f
+        var rest = false; var branch = false; var snowy = false; var cell = 0; var art: Sprite? = null
+    }
     private val leaves = ArrayList<Leaf>()
     private val spare = ArrayList<Leaf>()
+    /** Çizimlerin sayfası (yaprak ve dal şeritleri) */
+    var atlas: Atlas? = null
     private var footX = 0f; private var footY = 0f; private var footSpeed = 0f
 
     /** Oyuncunun yeri: yerdeki yapraklar yanından koşunca havalanır, karda iz kalır */
@@ -282,70 +344,136 @@ class Nature {
     private var stride = 0f; private var side = 1f; private var lastX = 0f; private var lastY = 0f; private var printAt = 0
     private val printX = FloatArray(PRINTS); private val printY = FloatArray(PRINTS); private val printT = FloatArray(PRINTS) { -100f }
 
-    /** Vurulan ağaçtan yaprak ya da kar tozu yağar */
-    fun shake(x: Float, y: Float) { repeat((7 * Settings.current.fxScale).toInt() + 2) { drop(x, y, 150f, 0.5f) } }
-
-    private fun drop(x: Float, y: Float, height: Float, hue: Float) {
-        if (leaves.size >= cap) return
-        val f = spare.removeLastOrNull() ?: Leaf()
-        val r = Math.random().toFloat()
-        f.x = x + (Math.random().toFloat() - 0.5f) * height * 0.8f; f.y = y + (Math.random().toFloat() - 0.4f) * 24f
-        f.z = height * (0.45f + Math.random().toFloat() * 0.5f)
-        f.seed = r * 40f; f.life = 0f; f.rest = false; f.vx = 0f; f.vy = 0f; f.vz = 0f; f.size = 2.2f + Math.random().toFloat() * 1.8f
-        f.color = when {
-            snow > 0.5f -> 0xFFE8F2FF.toInt()
-            season == SPRING -> if (hue > 0.55f) 0xFFF6B8D4.toInt() else 0xFF9CCB5A.toInt()
-            season == AUTUMN -> AUTUMN_COLORS[((hue * 0.7f + r * 0.3f) * AUTUMN_COLORS.size).toInt().coerceIn(0, AUTUMN_COLORS.size - 1)]
-            else -> if (r > 0.5f) 0xFF6FA044.toInt() else 0xFF86B352.toInt()
+    /**
+     * Vurulan ağaç: yapraklar vurulan noktadan ([rise] piksel yukarısı, [side] vuruşun gittiği yan) fışkırır, tacın o yanından
+     * yaprak yağar ve dal kopar. Her vuruşta olur; [power] 1 sıradan, 2 ağır vuruş, 3 devrilme.
+     */
+    fun shake(x: Float, y: Float, rise: Float, side: Float, power: Int = 1) {
+        var i = -1; var best = 90f
+        for (k in 0 until max(seen, trees)) { val d = abs(treeX[k] - x) + abs(treeY[k] - y); if (d < best) { best = d; i = k } }
+        if (i < 0) return
+        val q = Settings.current.fxScale.coerceIn(0.5f, 1.5f)
+        repeat(((7 + 3 * power) * q).toInt()) {
+            val f = grow(i, false) ?: return
+            f.x = x + side * 6f; f.y = y + 4f + rnd() * 14f; f.z = rise + rnd() * 14f
+            f.vx = -side * (60f + rnd() * 190f) + (rnd() - 0.5f) * 80f; f.vy = (rnd() - 0.3f) * 90f; f.vz = 90f + rnd() * 170f
         }
-        leaves += f
+        repeat(((8 + 8 * power) * q).toInt()) { val f = grow(i, false) ?: return; crown(f, i, side); f.vx = side * rnd() * 50f }
+        repeat(power + if (rnd() < 0.35f) 1 else 0) { val f = grow(i, true) ?: return; crown(f, i, side); f.vx = side * (20f + rnd() * 90f); f.vz = rnd() * 60f }
     }
-    private val cap get() = (90 * Settings.current.fxScale).toInt().coerceIn(24, 160)
+
+    /** Patlama ve ağır vuruş: yerdeki yapraklar savrulur, yakındaki ağaçlar silkelenir */
+    fun blow(x: Float, y: Float, r: Float) {
+        for (f in leaves) {
+            val dx = f.x - x; val dy = f.y - y; val d = hypot(dx, dy)
+            if (d > r || d < 1f) continue
+            val k = (1f - d / r) * if (f.branch) 0.5f else 1f
+            f.rest = false; f.z = max(f.z, 2f); f.vz = 120f + 420f * k; f.vx = dx / d * 520f * k; f.vy = dy / d * 340f * k; f.life = 0f
+        }
+        for (k in 0 until min(max(seen, trees), treeX.size)) {
+            val d = hypot(treeX[k] - x, treeY[k] - y)
+            if (d < r * 1.3f) shake(treeX[k], treeY[k], 40f, if (treeX[k] < x) -1f else 1f, if (d < r * 0.6f) 2 else 1)
+        }
+    }
+
+    private fun rnd() = Math.random().toFloat()
+    /** Kendiliğinden düşenler sınırın yarısını geçmez; vuruşun kopardığına yer yoksa en eski yatan yaprak kalkar */
+    private fun grow(i: Int, branch: Boolean, struck: Boolean = true): Leaf? {
+        if (!struck && leaves.size >= cap / 2) return null
+        if (leaves.size >= cap) {
+            val old = leaves.indexOfFirst { it.rest }
+            if (old < 0) return null
+            spare += leaves.removeAt(old)
+        }
+        val kind = treeKind[i] ?: return null
+        val art = (if (branch) kind.branch else kind.leaf)[treeTurn[i]] ?: return null
+        val f = spare.removeLastOrNull() ?: Leaf()
+        f.art = art; f.branch = branch; f.snowy = !branch && treeTurn[i] == WINTER && !kind.bare; f.cell = (rnd() * if (branch) 4 else 5).toInt()
+        f.life = 0f; f.rest = false; f.seed = rnd() * 40f; f.swing = rnd() * 6.28f; f.pace = 2.3f + rnd() * 1.6f; f.size = 0.85f + rnd() * 0.35f
+        f.turn = rnd() * 360f; f.spin = (rnd() - 0.5f) * if (branch) 420f else 160f; f.vx = 0f; f.vy = 0f; f.vz = 0f
+        leaves += f
+        return f
+    }
+    /** Yaprağı tacın içine koyar; [side] 0 değilse vurulan yana yakın */
+    private fun crown(f: Leaf, i: Int, side: Float) {
+        f.x = treeX[i] + ((rnd() - 0.5f) * 0.7f + side * 0.12f) * treeW[i]; f.y = treeY[i] + (rnd() - 0.35f) * 34f
+        f.z = treeH[i] * (0.42f + rnd() * 0.42f)
+    }
+    private val cap get() = (220 * Settings.current.fxScale).toInt().coerceIn(70, 300)
 
     private fun fall(dt: Float) {
-        // önceki karede görünen ağaçlardan kopuş; rüzgâr arttıkça çoğalır
-        val each = when { snow > 0.5f -> 0.05f; season == AUTUMN -> 0.55f; season == SPRING -> 0.10f; else -> 0.03f } * (0.5f + wind * 1.6f)
-        if (Settings.current.particles && seen > 0 && Math.random() < min(0.9f, each * seen * dt)) {
-            val i = (Math.random() * seen).toInt().coerceIn(0, seen - 1)
-            drop(treeX[i], treeY[i], treeH[i], treeHue[i])
+        // önceki karede görünen ağaçlardan kopuş: güzün çok, baharda çiçek, yazın tek tük; rüzgâr arttıkça çoğalır
+        if (Settings.current.particles && seen > 0) {
+            val i = (rnd() * seen).toInt().coerceIn(0, seen - 1)
+            val each = (if (treeKind[i]?.bare == true) 0.01f else when (treeTurn[i]) { WINTER -> 0.06f; AUTUMN -> 0.8f; SPRING -> 0.26f; else -> 0.06f }) * (0.45f + wind * 2f)
+            if (rnd() < min(0.9f, each * seen * dt)) grow(i, wind > 0.7f && rnd() < 0.05f, false)?.let { crown(it, i, 0f) }
         }
         var w = 0
-        for (f in leaves) {
+        for (n in 0 until leaves.size) {
+            val f = leaves[n]
             f.life += dt
             if (f.rest) {
-                f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 1f - min(1f, 3f * dt); f.vy *= 1f - min(1f, 3f * dt)
+                f.x += f.vx * dt; f.y += f.vy * dt; val slow = 1f - min(1f, 3f * dt); f.vx *= slow; f.vy *= slow
                 val d = hypot(f.x - footX, f.y - footY)
-                if (d < 46f && footSpeed > 130f && f.life > 0.4f) {
+                if (!f.branch && d < 46f && footSpeed > 130f && f.life > 0.4f) {
                     f.rest = false; f.life = 0f; f.z = 2f; f.vz = 90f + footSpeed * 0.25f
                     f.vx = (f.x - footX) * 2f; f.vy = (f.y - footY) * 1.4f
                 }
+            } else if (f.branch || f.snowy) {
+                // dal ve kar ağırdır: düşer, seker, durur
+                f.vz -= (if (f.snowy) 620f else 900f) * dt; f.z += f.vz * dt
+                f.x += (f.vx + wind * 24f) * dt; f.y += f.vy * dt; f.turn += f.spin * dt
+                if (f.z <= 0f) land(f)
             } else {
-                f.vz = max(f.vz - 260f * dt, -46f - f.size * 5f)
-                f.z += f.vz * dt
-                f.x += (sin(time * 2.2f + f.seed) * 34f + wind * 95f + f.vx) * dt; f.y += (cos(time * 1.7f + f.seed) * 9f + f.vy) * dt
-                if (f.z <= 0f) { f.z = 0f; f.rest = true; f.life = 0f; f.vx = 0f; f.vy = 0f; f.vz = 0f }
+                // yaprak süzülür: yana kayarken alçalmaz, dönüşte hızla iner (kâğıt gibi salınım)
+                f.swing += f.pace * dt
+                val glide = cos(f.swing); val drag = 1f - min(1f, 2.6f * dt)
+                f.vx *= drag; f.vy *= drag
+                val down = -(24f + 58f * (1f - glide * glide)) * f.size
+                f.vz += (down - f.vz) * min(1f, 3.2f * dt); f.z += f.vz * dt
+                f.x += (glide * 58f + wind * 120f + f.vx) * dt; f.y += (sin(f.swing * 0.7f + f.seed) * 12f + f.vy) * dt
+                f.turn += (f.spin + glide * 70f) * dt
+                if (f.z <= 0f) land(f)
             }
-            val stays = if (snow > 0.5f) 0.3f else 40f
+            val stays = if (f.snowy) 0.35f else if (f.branch) 26f else LIE
             if (f.rest && f.life > stays || abs(f.x - camX) > 1600f || abs(f.y - camY) > 1100f) spare += f else leaves[w++] = f
         }
         while (leaves.size > w) leaves.removeAt(leaves.size - 1)
+    }
+    private fun land(f: Leaf) {
+        f.z = 0f
+        val pool = depth(f.x, f.y) > 0f && snow < 0.6f
+        if (pool) splash(f.x, f.y, if (f.branch) 26f else 12f, if (f.branch) 1.4f else 0.25f)
+        if (f.branch && !pool && f.vz < -150f) { f.vz *= -0.28f; f.vx *= 0.5f; f.spin *= -0.4f; return }
+        f.rest = true; f.life = 0f; f.vx = if (pool) 10f + wind * 40f else 0f; f.vy = 0f; f.vz = 0f
     }
     /** Karenin sonunda: bu karede görünen ağaç sayısı bir sonraki karenin kopuşlarına kalır */
     private var seen = 0
 
     private val dot = Ink()
+    private val cutout = Ink(smooth = false)
     private fun leaf(c: Painter, f: Leaf) {
+        val sp = f.art ?: return
         val wet = f.rest && depth(f.x, f.y) > 0f && snow < 0.6f
-        val x = wx(f.x) + (if (wet) sin(time * 0.8f + f.seed) * 5f * scale else 0f); val y = wy(f.y - f.z) + (if (wet) cos(time + f.seed) * 2f * scale else 0f)
-        if (x < -20 || x > sw + 20 || y < -20 || y > sh + 20) return
-        // yaprak havada döner: eni açıldıkça kapandıkça değişir
-        val turn = if (f.rest) 1f else abs(cos(time * 4.5f + f.seed)) * 0.85f + 0.15f
-        val w = f.size * scale * (0.5f + turn); val h = f.size * scale * (1.25f - turn * 0.5f)
-        val a = if (f.rest) ((40f - f.life) / 6f).coerceIn(0f, 1f) else 1f
-        dot.color = f.color; dot.alpha = (255 * a).toInt()
-        c.drawRect(x - w, y - h * 0.5f, x + w, y + h * 0.5f, dot)
-        dot.color = 0xFF000000.toInt(); dot.alpha = (60 * a).toInt()
-        c.drawRect(x - w * 0.2f, y, x + w, y + h * 0.5f, dot)
+        val x = wx(f.x) + (if (wet) sin(time * 0.8f + f.seed) * 5f * scale else 0f); val y = wy(f.y - f.z) + (if (wet) (cos(time + f.seed) * 2f - lift(f.x, f.y)) * scale else 0f)
+        if (x < -40 || x > sw + 40 || y < -40 || y > sh + 40) return
+        val page = atlas?.page(sp, c) ?: return
+        val count = if (f.branch) 4 else 5
+        val w = sp.w.toFloat() / count; val h = sp.h.toFloat(); val k = sp.k * scale * f.size * (if (f.branch) 0.5f else 0.72f)
+        val a = if (f.rest) (((if (f.snowy) 0.35f else if (f.branch) 26f else LIE) - f.life) / (if (f.snowy) 0.35f else 5f)).coerceIn(0f, 1f) else 1f
+        // havadaki dalın ve alçalan yaprağın yerdeki gölgesi
+        if (!f.rest && (f.branch || f.z < 90f)) {
+            val r = w * k * (if (f.branch) 0.7f else 0.5f)
+            dot.color = 0xFF000000.toInt(); dot.alpha = (70 * light.coerceIn(0.3f, 1f) * (1f - f.z / 320f).coerceIn(0f, 1f)).toInt()
+            val gy = wy(f.y); c.drawOval(x - r, gy - r * 0.4f, x + r, gy + r * 0.4f, dot)
+        }
+        // yaprak havada döner: eni açılıp kapanır, arka yüzü daha soluktur
+        val roll = if (f.rest || f.branch) 1f else cos(f.swing * 1.7f + f.seed)
+        cutout.alpha = (255 * a).toInt(); cutout.filter = if (roll < 0f) 0xFFC2C6BE.toInt() else -1
+        val left = sp.src.left + w * f.cell
+        c.save(); c.translate(x, y); if (f.rest) c.scale(1f, 0.62f); c.rotate(f.turn); c.scale(if (abs(roll) < 0.22f) 0.22f else roll, 1f)
+        c.draw(page, left, sp.src.top.toFloat(), left + w, sp.src.bottom.toFloat(), -w * k, -h * k, w * k, h * k, cutout)
+        c.restore()
     }
 
     /** Varlıkların altı: yerdeki yapraklar, kardaki ayak izleri, suya düşen damla halkaları */
@@ -434,7 +562,7 @@ class Nature {
     val shadeY get() = 0.20f + 0.16f * sunY
     /** Gölgenin koyuluğu: açık havada tam, kapalı havada ve ışıksız gecede silik */
     val shade get() = mood?.let { 0.4f } ?: ((0.42f * sun + 0.26f * moon) * (1f - 0.7f * (if (weather == CLEAR) 0f else strength)) + 0.10f)
-    private val finish = FloatArray(30)
+    private val finish = FloatArray(40)
 
     /** Son geçiş ([Painter.compose]): güneş ve göğün rengi, parıltı, huzme, sisin ışığı, renk ayarı. [rush]: hız izi (ekran oranı) */
     fun look(rushX: Float, rushY: Float): FloatArray {
@@ -445,7 +573,7 @@ class Nature {
         val turn = if (hour in 5f..21f) (hour - 13f) / 8f else 0.45f
         sunX = (turn * 1.05f - 0.18f).coerceIn(-0.86f, 0.86f); sunY = kotlin.math.sqrt(1f - sunX * sunX)
         f[0] = sunX; f[1] = sunY; f[2] = mix(0.15f, 0.40f, u) * (1f - 0.55f * (if (weather == CLEAR) 0f else strength)); f[3] = mix(1f, 0.25f, u)
-        f[4] = mix(0.94f, 1.02f, u) + 0.06f * g; f[5] = mix(1f, 1.03f, u); f[6] = mix(1.12f, 1.04f, u); f[7] = 0.10f + 0.75f * sky[9] + 0.25f * snow
+        f[4] = mix(0.94f, 1.02f, u) + 0.06f * g; f[5] = mix(1f, 1.03f, u); f[6] = mix(1.02f, 1.04f, u); f[7] = 0.10f + 0.75f * sky[9] + 0.25f * snow
         f[8] = mix(1f, 0.99f, u); f[9] = mix(0.97f, 0.95f, u); f[10] = mix(0.95f, 0.88f, u); f[11] = 0f
         val calm = if (s.reduceFlash) 0.5f else 1f
         f[12] = if (s.fx >= 1 || film) mix(0.72f, 0.42f, u) * calm else 0f
@@ -454,9 +582,14 @@ class Nature {
         f[14] = if (weather == FOG) 0.5f * strength else 0.12f
         f[15] = if (film) 0.38f else 0.20f + 0.10f * (1f - u)
         f[16] = rushX; f[17] = rushY; f[18] = 1.05f; f[19] = sw.toFloat() / sh
-        f[20] = mix(0.88f, 0.95f, u) + 0.05f * g; f[21] = mix(0.94f, 0.985f, u); f[22] = mix(1.09f, 1.05f, u) - 0.04f * g; f[23] = time % 3000f
+        f[20] = mix(0.84f, 0.95f, u) + 0.05f * g; f[21] = mix(0.965f, 0.985f, u); f[22] = mix(1.09f, 1.05f, u) - 0.04f * g; f[23] = time % 3000f
         f[24] = 1.03f + 0.04f * g; f[25] = 1.01f; f[26] = mix(0.98f, 0.95f, u) - 0.05f * g; f[27] = (camX * 0.0009f + camY * 0.0004f) % 64f
         f[28] = 1f; f[29] = 0.80f
+        // bulutlar: açık havada seyrek ve belirgin, kapalı havada bütün gök zaten gridir
+        f[33] = if (mood != null) 0f else 0.34f * u * (if (weather == CLEAR) 0.8f else if (weather == CLOUDY) 1f else 0.4f * (1f - strength))
+        val far = 1f / 5200f; val drift = time * (0.0010f + 0.0032f * wind)
+        f[36] = ((camX - sw / 2f / scale) * far - drift) % 1f; f[37] = ((camY - sh / 2f / scale) * far * 1.4f - drift * 0.35f) % 1f
+        f[38] = sw / scale * far; f[39] = sh / scale * far * 1.4f
         return f
     }
     /** ağaçların arasından ışık süzülen bölge */
@@ -533,10 +666,14 @@ class Nature {
         private const val BOW_PARTS = 14
         /** göllerin sayısı; listede ötesi akarsu parçasıdır */
         private const val POOLS = 8
+        /** su ızgarasının ölçüsü (Core/Water.rs WIDE, TALL) */
+        private const val TIDE_W = 112
+        private const val TIDE_H = 72
         private const val DEPTH_W = 256
         private const val DEPTH_H = 176
         private const val PRINTS = 48
-        private val AUTUMN_COLORS = intArrayOf(0xFFB03A1E.toInt(), 0xFFD0561E.toInt(), 0xFFE07A22.toInt(), 0xFFE8A030.toInt(), 0xFFF0C444.toInt())
+        /** Yaprağın yerde kaldığı süre (sn) */
+        private const val LIE = 42f
     }
 }
 
@@ -546,23 +683,29 @@ class Nature {
  */
 object Ambience {
     private const val RATE = 22_050
-    private const val COUNT = 5
+    private const val COUNT = 7
     private val tracks = arrayOfNulls<android.media.AudioTrack>(COUNT)
     private val now = FloatArray(COUNT)
+    /** her sesin geldiği yan (-1 sol, 1 sağ) */
+    private val pan = FloatArray(COUNT)
+    @Suppress("DEPRECATION")
+    private fun stereo(t: android.media.AudioTrack, left: Float, right: Float) { t.setStereoVolume(left, right) }
     private var started = false
 
     /** Hedef düzeyler (0-1); her çağrıda yumuşakça yaklaşılır */
-    fun set(rain: Float, wind: Float, night: Float, lake: Float, fall: Float) {
+    fun set(rain: Float, wind: Float, night: Float, lake: Float, fall: Float, fire: Float, surge: Float, lakeSide: Float, fallSide: Float, fireSide: Float) {
         val s = Settings.current; val all = s.master * s.ambient
         if (!started) { started = true; Thread(::make, "zenvex-ambience").start() }
         for (i in 0 until COUNT) {
             val t = synchronized(tracks) { tracks[i] } ?: continue
-            val want = all * when (i) { 0 -> rain * 0.75f; 1 -> wind * 0.6f; 2 -> night * 0.32f; 3 -> lake * 0.5f; else -> fall * fall * 0.7f }
+            val want = all * when (i) { 0 -> rain * 0.75f; 1 -> wind * 0.6f; 2 -> night * 0.32f; 3 -> lake * (0.32f + 0.4f * surge); 4 -> fall * fall * 0.7f; 5 -> fire * fire * 0.55f; else -> lake * surge * 0.8f }
+            val to = when (i) { 3, 6 -> lakeSide; 4 -> fallSide; 5 -> fireSide; else -> 0f }
             val v = now[i] + (want - now[i]) * 0.12f
-            if (abs(v - now[i]) < 0.0008f && v > 0.004f) continue
-            now[i] = v
+            val p = pan[i] + (to - pan[i]) * 0.35f
+            if (abs(v - now[i]) < 0.0008f && abs(p - pan[i]) < 0.002f && v > 0.004f) continue
+            now[i] = v; pan[i] = p
             quiet {
-                if (v > 0.004f) { t.setVolume(v); if (t.playState != android.media.AudioTrack.PLAYSTATE_PLAYING) t.play() }
+                if (v > 0.004f) { stereo(t, v * Audio.ear(-p), v * Audio.ear(p)); if (t.playState != android.media.AudioTrack.PLAYSTATE_PLAYING) t.play() }
                 else if (t.playState == android.media.AudioTrack.PLAYSTATE_PLAYING) t.pause()
             }
         }
@@ -609,7 +752,15 @@ object Ambience {
                 // göl: kıyıya vuran küçük dalgalar
                 3 -> { low += (w - low) * 0.11f; high += (low - high) * 0.02f; val k = max(0f, sin(i * turn * 3f)); val m = max(0f, sin(i * turn * 5f + 2f)); (low - high) * 1.5f * (0.12f + k * k * 0.6f + m * m * m * 0.4f) }
                 // şelale: derinden gelen gürleme, üstünde ince hışırtı
-                else -> { low += (w - low) * 0.09f; high += (w - high) * 0.6f; slow += (low - slow) * 0.02f; (low - slow) * 1.5f + high * 0.16f + slow * 0.8f }
+                4 -> { low += (w - low) * 0.09f; high += (w - high) * 0.6f; slow += (low - slow) * 0.02f; (low - slow) * 1.5f + high * 0.16f + slow * 0.8f }
+                // ateş: derinden gelen uğultu, seyrek çıtırtı
+                5 -> { low += (w - low) * 0.03f; high += (low - high) * 0.01f; if (r.nextInt(2600) == 0) slow = 0.5f + r.nextFloat() * 0.5f; slow *= 0.9965f - 0.004f * (slow * 10f % 1f); (low - high) * 1.7f + (if (slow > 0.02f) w * slow * slow * 0.9f else 0f) }
+                // fırtınada kıyıya devrilen dalga: yavaş kabarır, patlar, hışırtıyla çekilir
+                else -> {
+                    low += (w - low) * 0.05f; high += (w - high) * 0.45f; val u = (i.toFloat() / RATE % 3f) / 3f
+                    val rise = min(1f, u / 0.35f); val out = max(0f, 1f - (u - 0.35f) / 0.65f)
+                    low * 2.6f * (if (u < 0.35f) rise * rise else out * out) + high * 0.22f * (if (u < 0.3f) 0f else out)
+                }
             }
         }
         // döngünün sonu başıyla karışır, ek yeri duyulmaz
@@ -731,7 +882,7 @@ class Scenery(names: Array<String>) {
         private val TABLE = HashMap<String, Life>().apply {
             for (n in listOf("flower_daisy", "flower_poppy", "flower_corn", "flower_butter", "flower_lavender", "d_bswamp_7", "d_forest_5")) put(n, Life(BEND, 0.11f))
             for (n in listOf("grass0", "grass1", "grass2", "grass3", "reeds")) put(n, Life(BEND, 0.13f))
-            for (n in listOf("bush0", "bush1", "bush2", "bush3", "bush4", "d_forest_4", "d_home_7", "d_burnt_5", "d_desert_7")) put(n, Life(BEND, 0.04f))
+            for (n in listOf("bush0", "bush1", "bush2", "bush3", "bush4", "d_forest_4", "d_burnt_5", "d_desert_7")) put(n, Life(BEND, 0.04f))
             put("hq_flag", Life(BANNER, 5f, at(0.36f, 0.05f, 1f, 0.66f)))
             put("d_front_4", Life(CLOTH, 4f, at(0.18f, 0f, 1f, 0.52f)))
             put("d_home_4", Life(CLOTH, 2.5f, at(0.14f, 0f, 0.86f, 0.75f), tone = 1))
@@ -742,8 +893,6 @@ class Scenery(names: Array<String>) {
             put("hq_sign", Life(STILL, spot = at(0.28f, 0.62f, 190f), tone = LAMP))
             put("tent_olive", Life(STILL, spot = at(0.31f, 0.36f, 180f), tone = LAMP))
             put("l_bswamp_1", Life(STILL, spot = at(0.44f, 0.58f, 260f), tone = LAMP))
-            put("d_city_0", Life(FLICKER, spot = at(0.86f, 0.16f, 300f), tone = LAMP))
-            put("d_city_1", Life(BLINK, spot = at(0.60f, 0.58f, 130f), tone = AMBER))
             put("hq_radio_mast", Life(BLINK, spot = at(0.50f, 0.01f, 170f), tone = RED))
             put("d_harbor_1", Life(BLINK, spot = at(0.50f, 0.04f, 190f), tone = RED))
             put("l_harbor_1", Life(BEAM, spot = at(0.38f, 0.13f, 300f), tone = LAMP))
@@ -766,10 +915,24 @@ class Scenery(names: Array<String>) {
             put("l_burnt_1", Life(SMOKE, spot = at(0.55f, 0.45f, 240f), tone = FLAME))
             put("d_burnt_1", Life(STILL, spot = at(0.50f, 0.60f, 150f), tone = FLAME))
             put("rock_big2", Life(STILL, spot = at(0.45f, 0.65f, 170f), tone = FLAME))
-            put("d_burnt_7", Life(BURN, spot = at(0.50f, 0.45f, 300f), tone = FLAME))
             put("l_forest_1", Life(BURN, spot = at(0.50f, 0.52f, 380f), tone = FLAME))
             put("d_bswamp_5", Life(BUBBLE, spot = at(0.72f, 0.92f, 120f), tone = GREEN))
             put("barrel_tox", Life(BUBBLE, spot = at(0.50f, 0.10f, 110f), tone = GREEN))
+        }
+    }
+}
+
+/** Bir ağaç türünün dökülen yaprağı ve kopan dalı, dört mevsimde (0 ilkbahar … 3 kış) */
+class Foliage(val leaf: Array<Sprite?>, val branch: Array<Sprite?>, val bare: Boolean) {
+    companion object {
+        private val SEASONS = arrayOf("_spring", "", "_autumn", "_winter")
+        fun of(name: String, atlas: Atlas): Foliage? {
+            val tree = when (name) { "pine0" -> "pine1"; "birch0" -> "birch1"; "dead1" -> "dead0"; "burnt_pine" -> "burnt_tree"; "mystery_tree" -> "moss_tree"; else -> name.substringBefore("_winter") }
+            if (!atlas.has("branch/$tree")) return null
+            val family = tree.trimEnd('0', '1', '2')
+            val bare = !atlas.has("leaf/${family}_summer")
+            return Foliage(Array(4) { atlas[if (bare) "leaf/bare" else "leaf/$family" + SEASONS[it].ifEmpty { "_summer" }] },
+                Array(4) { atlas["branch/$tree" + if (name.endsWith("_winter")) "_winter" else SEASONS[it]] ?: atlas["branch/$tree"] }, bare)
         }
     }
 }

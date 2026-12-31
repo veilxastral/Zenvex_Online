@@ -191,7 +191,7 @@ private class DragState {
 internal class AmountAsk(val action: String, val slot: Int, val max: Int, val start: Int, val title: String)
 
 @Composable
-fun InventoryScreen(back: () -> Unit, inGame: Boolean = false, onBuild: ((Int) -> Unit)? = null, onCraft: (() -> Unit)? = null) {
+fun InventoryScreen(back: () -> Unit, inGame: Boolean = false, onCraft: (() -> Unit)? = null) {
     var tick by remember { mutableIntStateOf(0) }
     val inv = remember(tick) { GameSession.ui("inventory") }
     val hero = remember(tick / 20) { GameSession.ui("profile").optInt("character") }
@@ -199,7 +199,7 @@ fun InventoryScreen(back: () -> Unit, inGame: Boolean = false, onBuild: ((Int) -
     val chest = remember(tick, ci) { if (ci >= 0) GameSession.ui("chest:$ci") else null }
     // bekleme süreleri akarken cepleri tazele
     LaunchedEffect(Unit) { while (true) { delay(500); tick++ } }
-    BagView(inv, hero, inGame, back, { name, kv -> GameSession.cmd(name, *kv) }, onCraft = onCraft, chest = chest, onBuild = onBuild) { tick++ }
+    BagView(inv, hero, inGame, back, { name, kv -> GameSession.cmd(name, *kv) }, onCraft = onCraft, chest = chest) { tick++ }
 }
 
 private val EQ_LEFT = listOf("helmet" to "Kask", "jacket" to "Ceket", "pants" to "Pantolon", "boots" to "Bot")
@@ -218,7 +218,7 @@ private val BagPanel2 = Color(0xA82B2B26)
 internal fun BagView(
     inv: JSONObject, hero: Int, inGame: Boolean, back: () -> Unit,
     cmd: (String, Array<Pair<String, Any>>) -> GameSession.Reply, onCraft: (() -> Unit)? = null,
-    chest: JSONObject? = null, onBuild: ((Int) -> Unit)? = null, refresh: () -> Unit,
+    chest: JSONObject? = null, refresh: () -> Unit,
 ) {
     var sel by remember { mutableStateOf<Int?>(null) }
     var selEq by remember { mutableStateOf<String?>(null) }
@@ -244,7 +244,7 @@ internal fun BagView(
     // öğretici: etkin rehber adımı ve işaretlenecek denetimlerin ekran konumları
     val tutR = remember { androidx.compose.runtime.mutableStateMapOf<String, Rect>() }
     val tstep = remember(inv) { Tut.step() }
-    val craftHand = remember(inv) { Tut.craftWant()?.takeIf { !it.second } != null }
+    val craftHand = remember(inv) { Tut.craftWant() != null }
 
     fun done(r: GameSession.Reply, ok: String? = null) {
         if (!r.ok) Toaster.show(r.msg, false) else if (r.msg.isNotEmpty()) Toaster.show(r.msg) else if (ok != null) Toaster.show(ok)
@@ -463,10 +463,10 @@ internal fun BagView(
                         val count = item.optInt("count", 1)
                         val kind = item.optString("kind")
                         val s = sel; val cs = selChest
-                        // onarım: tezgâhta ya da Tamirci Viktor'un yanında (bedel eksik canla orantılı)
+                        // onarım: güvenli bölgede ya da Tamirci Viktor'un yanında (bedel eksik canla orantılı)
                         if (item.optInt("dur", 100) < 100 && (s != null || selEq != null)) {
                             val near = inv.optBoolean("can_repair")
-                            PxButton(if (near) "Onar · ${item.optInt("repair")} Altın" else "Onar (Tezgâh/Viktor)", Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                            PxButton(if (near) "Onar · ${item.optInt("repair")} Altın" else "Onar (Güvenli Bölge/Viktor)", Modifier.fillMaxWidth().padding(bottom = 4.dp),
                                 color = Color(0xFF8A6A3A), height = 34.dp, size = 12.sp, enabled = near, icon = "hammer") {
                                 val r = if (s != null) cmd("repair", arrayOf("slot" to s)) else cmd("repair", arrayOf("eq" to selEq!!))
                                 Toaster.show(r.msg, r.ok); refresh()
@@ -479,10 +479,6 @@ internal fun BagView(
                             val key = item.optString("id").startsWith("veh_") && inGame
                             val vehItem = item.optString("id").startsWith("veh_")
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                // V15 (R8b): tezgâh → inşa modu (yeri parmakla seç, ✓ ile kur)
-                                if (kind == "Bench" && onBuild != null) PxButton("Kur", Modifier.fillMaxWidth().tutRect(tutR, "act"), icon = "hammer", height = 38.dp, size = 14.sp) {
-                                    sel = null; onBuild(s)
-                                }
                                 if (equippable || usable || placeable || key) PxButton(when { equippable -> "Kuşan"; placeable -> "Üsse Kur"; key -> "Aracı Çağır"; else -> "Kullan" },
                                     Modifier.fillMaxWidth().tutRect(tutR, "act"), height = 38.dp, size = 14.sp) {
                                     val r = cmd("use", arrayOf("slot" to s)); Toaster.show(r.msg, r.ok); sel = null; refresh()
@@ -689,8 +685,8 @@ private fun TutorialBagLayer(
     step: String, slots: org.json.JSONArray?, pockets: Int, n: Int, sel: Int?, dragging: Boolean,
     tut: Map<String, Rect>, rects: Map<Int, Rect>, inv: JSONObject, hasCraft: Boolean, craftHand: Boolean = false,
 ) {
-    // rehber dışı (ana görev) el üretimi: Üret düğmesi parlar
-    if (step !in setOf("g4", "g4b", "g4d", "g4f", "g4c", "g4e", "g4g", "g4h", "g4i", "g5", "g5b") && craftHand && hasCraft) {
+    // rehber dışı (ana görev) üretim: Üret düğmesi parlar
+    if (step !in setOf("g4", "g4b", "g4d", "g4f", "g4c", "g4e", "g4g", "g4h", "g5", "g5b") && craftHand && hasCraft) {
         TutLayer(listOf(TutTarget(tut["craft"], "Üret'e Bas", below = true)), "Görevin bir üretim istiyor: Üret'e bas, istenen tarif parlayacak.")
         return
     }
@@ -707,7 +703,7 @@ private fun TutorialBagLayer(
                 else -> "Üret düğmesine bas; Silah Ve Alet sekmesinden Sopa’yı seç ve Üret'e bas."
             }
         }
-        "g4c", "g4e", "g4g", "g4h", "g4i", "g5", "g5b" -> {
+        "g4c", "g4e", "g4g", "g4h", "g5", "g5b" -> {
             val from = if (step == "g5" || step == "g5b") pockets else 0
             val idx = (from until n).firstOrNull { i ->
                 val o = slots?.optJSONObject(i) ?: return@firstOrNull false
@@ -717,7 +713,6 @@ private fun TutorialBagLayer(
                     "g4e" -> id.startsWith("t_pick_")
                     "g4g" -> id == "w_bat"
                     "g4h" -> id == "helm_basic" || id == "jacket_basic"
-                    "g4i" -> kind == "Bench"
                     "g5" -> kind == "Consumable"
                     else -> id == "bandage"
                 }
@@ -747,7 +742,6 @@ private fun TutorialBagLayer(
                             "g4e" -> "Parlayan Taş Kazma'ya dokun ve Kuşan'a bas: kazma yalnız elindeyken kayaya güçlü vurur."
                             "g4g" -> "Parlayan Bıçağa dokun: seçilince sağ panelde bilgisi ve Kuşan düğmesi çıkar."
                             "g4h" -> "Parlayan kask ya da ceketi seç. İkisini de giyeceksin, sırayla dokun."
-                            "g4i" -> "Parlayan Tezgâh'a dokun: sağ panelde Kur düğmesi çıkar."
                             else -> "Parlayan eşyaya parmağını yarım saniye basılı tut, sonra soldaki parlayan cebe sürükleyip bırak. Dokunup Cebe Koy'u seçmek de olur."
                         }
                     }
@@ -758,10 +752,6 @@ private fun TutorialBagLayer(
                                 tg += TutTarget(tut["act"], "Kuşan'a Bas")
                                 eqKeyFor(kind)?.let { tg += TutTarget(rects[it], "Buraya Oturur", tap = false) }
                                 text = "Kuşan'a bas: eşya parlayan ekipman yuvasına oturur. Çıkarmak istersen yuvadan dışarı sürüklersin."
-                            }
-                            step == "g4i" -> {
-                                tg += TutTarget(tut["act"], "Kur'a Bas")
-                                text = "Kur'a bas, sonra yerde yeşil çıkan bir noktaya dokunup ✓ ile tezgâhı yerleştir."
                             }
                             else -> {
                                 tg += TutTarget(tut["act"], "Cebe Koy'a Bas")
@@ -794,7 +784,7 @@ fun GarageScreen(close: () -> Unit) {
         // atölye manzarası (yarım kalmış cip, lamba ışığı) ve Viktor'un notu
         SceneBackground("bg_garage", null, Modifier.fillMaxWidth().height(96.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(4.dp)),
             dim = 0.35f, zoom = 1.0f, ay = 0.62f) {
-            PT("Parçaları tezgâhta üret, bana getir. Aracı hazırlarım, anahtarını postana yollarım.", 14.sp, Px.Text, maxLines = 2,
+            PT("Parçaları üret, bana getir. Aracı hazırlarım, anahtarını postana yollarım.", 14.sp, Px.Text, maxLines = 2,
                 modifier = Modifier.align(Alignment.BottomStart).padding(10.dp))
         }
         Spacer(Modifier.height(8.dp))

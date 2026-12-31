@@ -16,6 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # sürüm adı sabit; her derlemede yalnız sürüm kodu artar, telefon güncellemeyi ondan tanır
+  VERSION_NAME: 1.0.0
   JAVA: "25"
   GRADLE: "9.9.4"
   SDK: ndk;30.0.16248370 platforms;android-37.2 build-tools;37.0.0
@@ -66,7 +68,6 @@ jobs:
       - name: Derle ve imzala
         working-directory: Android
         env:
-          VERSION_NAME: 0.8.${{ github.run_number }}
           KEYSTORE_FILE: ${{ runner.temp }}/Zenvex_Online.p12
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -180,7 +181,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      VERSION: 0.8.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -193,18 +193,19 @@ jobs:
             gh release delete-asset latest "$n" --yes
           done || true
           cat > /tmp/notes.md <<EOF
-          Telefonuna kurmak için aşağıdaki **Zenvex_Online_$VERSION.apk** dosyasına dokun.
+          Telefonuna kurmak için aşağıdaki **Zenvex_Online_$VERSION_NAME.apk** dosyasına dokun.
           İlk kurulumda "Bilinmeyen kaynaklardan yüklemeye izin ver" demen gerekebilir.
 
           **Bu sürümde yeni:**
 
-          - Ağaçlar artık dört mevsimde ayrı çizimle durur: baharda çiçek, sonbaharda kızıl yaprak, kışın kar.
-          - Yedi bölge patronunun kendi çizimi var; vuruştan önce gerilir, işaret dolunca iner.
-          - Kamptakiler dört yöne döner, sekiz kamp yapısı aşama aşama büyür, göl kenarında balıkçı evi ve iskele var.
-          - 48 balığın, beş oltanın ve sekiz yemin gerçek çizimleri.
-          - Araba, tüccarın kamyonu ve cipi sekiz yöne yeni çizimleriyle döner; askerî helikopter de yenilendi. Kar eşyayı ağartmaz, üstüne yığılır.
-          - Patronun vuruş işaretleri, zehir, kor, buz, şifa, kalkan ve patlama baştan yazıldı.
-          - Oyun kendiliğinden kapanırsa nedeni telefonda kalır: Ayarlar > Performans'tan kopyalanır. İki kez üst üste kapanırsa düşük grafikle açılır.
+          - **Haberle açılan hikâye:** oyun otuz yıl önceki son canlı yayınla başlar; salgın, yürüyen uyuyanlar ve yarıda kesilen haber.
+          - **Yaşayan ışık ve gölge:** güneş, ateş ve fener her eşyanın gölgesini kendi yönüne düşürür, gölge alevle birlikte oynar.
+          - **Gerçek su:** dalgalar rüzgârla büyür, kıyıda köpürür, fırtınada yükselir; suya düşen her şey halka açar.
+          - **Ağaçlar:** yapraklar mevsime göre dökülür, vurduğun noktadan yaprak ve dal düşer.
+          - **Yeni Kael:** yürüyüşü, koşusu ve dövüşü yeni çizimiyle.
+          - **Efektler:** yeni alev, namlu ateşi, su sıçraması ve element patlamaları.
+          - **Yönü duyulan ses:** vuruş, inilti, ateş ve su geldiği yandan duyulur.
+          - **Temizlik:** tezgâh kalktı, üretim her yerde; Kişisel Üs baştan kuruldu; haritalardan 26 uyumsuz eşya, lobiden yersiz tuşlar çıktı.
 
           Kaydın yeni sürümde de açılır, güncellemek için eskisini silme.
 
@@ -214,5 +215,5 @@ jobs:
           Android 7-17, 32 ve 64 bit, telefon ve emülatör. Bu sürüm **internetsiz** oynanır.
           **ZenvexOnline-0.5.20** son çevrimiçi sürümdür; o da eski anahtarla imzalıdır.
           EOF
-          gh release edit latest --title "Zenvex Online $VERSION" --notes-file /tmp/notes.md --prerelease=false --latest
+          gh release edit latest --title "Zenvex Online $VERSION_NAME" --notes-file /tmp/notes.md --prerelease=false --latest
           gh release upload latest Package/*.apk --clobber

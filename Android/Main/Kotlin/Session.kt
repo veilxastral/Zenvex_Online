@@ -531,7 +531,7 @@ object Native {
     const val DEAD = 12; const val SHIELD = 13; const val LIGHT = 14; const val WEAPON = 15
     const val MAG = 16; const val AMMO = 17; const val RELOADING = 18; const val ABILITY_CD = 19
     const val CHARACTER = 20; const val CHAR_LEVEL = 21; const val NEAR_VEHICLE = 22; const val NEAR_MERCHANT = 23
-    const val NEAR_BENCH = 24; const val IN_VEHICLE = 25; const val FUEL = 26; const val VEHICLE_HP = 27
+    const val SWELL = 24; const val IN_VEHICLE = 25; const val FUEL = 26; const val VEHICLE_HP = 27
     const val BOSS_HP = 28; const val BOSS_MAX = 29; const val POISON = 30; const val ZONE = 31
     const val SPEED_T = 32; const val POWER_T = 33; const val HEAL_T = 34; const val POT_CD0 = 35
     /** PvP bölgesi (üs çevresi, Askerî Bölge, Donmuş Liman) */
@@ -560,6 +560,9 @@ object Native {
     /** Gölün derinlik resmi (saydamlık kanalında) ve dünya kutusu; böyle bir göl yoksa 0 */
     external fun fishing(h: Long, lake: Int, out: FloatArray)
     external fun scene(h: Long, out: FloatArray)
+    /** Su yüzeyinin fiziği: RGBA resmi ve dünyadaki kutusu (sol, üst, en, boy); görünen su yoksa 0 */
+    external fun waves(h: Long, x: Float, y: Float, out: java.nio.ByteBuffer, bounds: FloatArray): Int
+    external fun splash(h: Long, x: Float, y: Float, r: Float, force: Float)
     external fun lake(h: Long, index: Int, w: Int, hh: Int, depth: IntArray, bounds: FloatArray): Int
     external fun renderChunk(h: Long, x0: Float, y0: Float, size: Int, out: IntArray): Int
     external fun minimap(h: Long, n: Int, out: IntArray)

@@ -55,6 +55,7 @@ graphics! {
     glEnable(what: u32);
     glDisable(what: u32);
     glBlendFunc(source: u32, target: u32);
+    glColorMask(r: u8, g: u8, b: u8, a: u8);
     glClearColor(r: f32, g: f32, b: f32, a: f32);
     glClear(mask: u32);
     glViewport(x: i32, y: i32, width: i32, height: i32);
@@ -90,5 +91,7 @@ pub const LINK_STATUS: u32 = 0x8B82;
 pub const BLEND: u32 = 0x0BE2;
 pub const SCISSOR_TEST: u32 = 0x0C11;
 pub const COLOR_BIT: u32 = 0x4000;
+pub const ZERO: u32 = 0;
 pub const ONE: u32 = 1;
+pub const DST_ALPHA: u32 = 0x0304;
 pub const ONE_MINUS_SRC_ALPHA: u32 = 0x0303;

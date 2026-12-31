@@ -424,7 +424,7 @@ fun ItemPickerDialog(title: String, close: () -> Unit, maxAmount: Int = 9999, pi
 
 private val ITEM_KIND_TR = mapOf("" to "Hepsi", "Weapon" to "Silah", "Tool" to "Alet", "Helmet" to "Kask", "Jacket" to "Ceket", "Pants" to "Pantolon",
     "Boots" to "Bot", "Bag" to "Çanta", "Ring" to "Yüzük", "Necklace" to "Kolye", "Consumable" to "Tüketim", "Material" to "Malzeme",
-    "Chest" to "Sandık", "Bench" to "Tezgâh", "Vehicle" to "Araç", "Part" to "Parça")
+    "Chest" to "Sandık", "Vehicle" to "Araç", "Part" to "Parça")
 
 /**
  * Yönetici paneli (yalnız ID 0 yönetici hesabında görünür; sunucu da her işlemde yetkiyi doğrular).

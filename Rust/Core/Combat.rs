@@ -1,9 +1,9 @@
 //! Savaş: yakın dövüş, ateşli silahlar, mermiler, patlamalar, zombi hasarı, ganimet.
-#[allow(unused_imports)]
-use crate::Hyp;
 use crate::data::{self, QuestKind, Style, WeaponClass, ZKind, ZOMBIES};
 use crate::game::*;
 use crate::world::{Kind, Zone};
+#[allow(unused_imports)]
+use crate::Hyp;
 
 /// Projectile::hit içindeki anahtarlar: zombi sırası olduğu gibi, asker ve oyuncu kendi aralığında
 const SOLDIER_KEY: usize = 1 << 20;
@@ -59,8 +59,17 @@ impl Game {
             }
             // oyuncular arası hasar zombilere göre düşük (zırhı hedef cihaz uygular)
             v *= 0.6;
-            self.events.push(Event::PvpHit { k: k as u32, v, crit });
-            self.events.push(Event::Damage { x: rx, y: ry - 110.0, v: v.round() as i32, crit });
+            self.events.push(Event::PvpHit {
+                k: k as u32,
+                v,
+                crit,
+            });
+            self.events.push(Event::Damage {
+                x: rx,
+                y: ry - 110.0,
+                v: v.round() as i32,
+                crit,
+            });
             hit = true;
         }
         hit
@@ -68,11 +77,22 @@ impl Game {
 
     /// Mermi (x, y) noktasında düşman askere ya da oyuncuya değdi mi: değdiyse hasarı işler ve o hedefin anahtarını verir
     /// (delici mermi aynı hedefe ikinci kez vurmasın). Eskiden mermiler yalnız zombileri vuruyor, asker ve oyuncudan geçiyordu.
-    fn bullet_target(&mut self, x: f32, y: f32, dmg: f32, done: &[usize], blast: bool) -> Option<usize> {
+    fn bullet_target(
+        &mut self,
+        x: f32,
+        y: f32,
+        dmg: f32,
+        done: &[usize],
+        blast: bool,
+    ) -> Option<usize> {
         for si in 0..self.soldiers.len() {
             let s = &self.soldiers[si];
             let key = SOLDIER_KEY + si;
-            if s.dead_t > 0.0 || done.contains(&key) || (s.x - x).hyp(s.y - y) >= 32.0 || !self.base_hostile_to_me(s.base as usize) {
+            if s.dead_t > 0.0
+                || done.contains(&key)
+                || (s.x - x).hyp(s.y - y) >= 32.0
+                || !self.base_hostile_to_me(s.base as usize)
+            {
                 continue;
             }
             if !blast {
@@ -82,7 +102,10 @@ impl Game {
         }
         for k in 0..self.remotes.len() {
             let key = PLAYER_KEY + k;
-            if done.contains(&key) || (self.remotes[k].x - x).hyp(self.remotes[k].y - y) >= 28.0 || !self.can_hit_player(k) {
+            if done.contains(&key)
+                || (self.remotes[k].x - x).hyp(self.remotes[k].y - y) >= 28.0
+                || !self.can_hit_player(k)
+            {
                 continue;
             }
             if !blast {
@@ -106,8 +129,17 @@ impl Game {
     fn shot_player(&mut self, k: usize, dmg: f32) {
         let (x, y) = (self.remotes[k].x, self.remotes[k].y);
         let v = (dmg * 0.4).min(400.0);
-        self.events.push(Event::PvpHit { k: k as u32, v, crit: false });
-        self.events.push(Event::Damage { x, y: y - 110.0, v: v.round() as i32, crit: false });
+        self.events.push(Event::PvpHit {
+            k: k as u32,
+            v,
+            crit: false,
+        });
+        self.events.push(Event::Damage {
+            x,
+            y: y - 110.0,
+            v: v.round() as i32,
+            crit: false,
+        });
         self.player.combat_t = 0.0;
     }
 
@@ -198,7 +230,8 @@ impl Game {
             if heavy {
                 self.slam_into_tree(i, dmg, fx, fy);
             }
-            let ls = self.progress.bonus().lifesteal + if self.player.oath_t > 0.0 { 0.15 } else { 0.0 };
+            let ls =
+                self.progress.bonus().lifesteal + if self.player.oath_t > 0.0 { 0.15 } else { 0.0 };
             if ls > 0.0 && dmg < 1e5 {
                 let max_hp = self.progress.max_hp();
                 // silah seviyeyle sertleşir, can o kadar büyümez: çalınan can silahın çıplak gücüne göredir
@@ -206,12 +239,14 @@ impl Game {
             }
         }
         // devlet üssü askerleri (düşmansa)
-        let sdmg = base * mult * self.rng.range(0.9, 1.1) * if self.player.one_hit { 1e4 } else { 1.0 };
+        let sdmg =
+            base * mult * self.rng.range(0.9, 1.1) * if self.player.one_hit { 1e4 } else { 1.0 };
         hit_any |= self.melee_soldiers(sdmg, range, arc);
         // PvP: üslerde ve yüksek seviyeli bölgelerde düşman oyunculara (klan arkadaşı hariç)
         hit_any |= self.melee_players(base * mult / self.progress.might(), range, arc);
         // savaşın ortasında savuruş ağaçlara da değer: güçlü kahraman onları biçer ya da parçalar
-        let felled = (hit_any || fighting || heavy) && self.strike_trees(base * mult, range, arc, style, heavy);
+        let felled = (hit_any || fighting || heavy)
+            && self.strike_trees(base * mult, range, arc, style, heavy);
         if hit_any {
             // silah her isabetli savuruşta binde 1 aşınır (1000 savuruş)
             self.wear_eq("weapon", 1);
@@ -293,8 +328,15 @@ impl Game {
     /// Kuşanılan eşyayı aşındırır; kırıldıysa oyuncuya söyler (kırık eşya onarılana dek etkisiz)
     pub fn wear_eq(&mut self, key: &str, amount: u16) {
         if self.progress.eq.wear(key, amount) {
-            let name = self.progress.eq.get(key).and_then(|id| crate::data::item_index(id)).map_or("Eşya", |i| crate::data::ITEMS[i].name);
-            self.warn(format!("{name} kırıldı! Tezgâhta ya da Tamirci Viktor'da onar"));
+            let name = self
+                .progress
+                .eq
+                .get(key)
+                .and_then(|id| crate::data::item_index(id))
+                .map_or("Eşya", |i| crate::data::ITEMS[i].name);
+            self.warn(format!(
+                "{name} kırıldı! Güvenli bölgede ya da Tamirci Viktor'da onar"
+            ));
         }
     }
 
@@ -306,7 +348,11 @@ impl Game {
             _ => None,
         };
         let s = &mut self.world.statics[i];
-        let dmg = if self.player.one_hit { dmg } else { tool.unwrap_or(dmg) };
+        let dmg = if self.player.one_hit {
+            dmg
+        } else {
+            tool.unwrap_or(dmg)
+        };
         s.hp -= dmg;
         s.shake = 0.3;
         let (sx, sy, kind) = (s.x, s.y, s.kind);
@@ -340,10 +386,20 @@ impl Game {
     /// Savuruşun yayındaki ağaçlar: ağır vuruş üçüne, sıradan vuruş ikisine değer. En az biri zarar gördüyse doğru
     fn strike_trees(&mut self, dmg: f32, range: f32, arc: f32, style: Style, heavy: bool) -> bool {
         let force = self.tree_force() * if heavy { 2.0 } else { 1.0 };
-        let how = if matches!(style, Style::Blade | Style::Axe) { Fell::Cut } else { Fell::Shatter };
+        let how = if matches!(style, Style::Blade | Style::Axe) {
+            Fell::Cut
+        } else {
+            Fell::Shatter
+        };
         let (px, py) = (self.player.x, self.player.y);
         let (fx, fy) = dir_vec(self.player.dir);
-        self.world.query(px - range - 80.0, py - range - 80.0, px + range + 80.0, py + range + 80.0, &mut self.scratch);
+        self.world.query(
+            px - range - 80.0,
+            py - range - 80.0,
+            px + range + 80.0,
+            py + range + 80.0,
+            &mut self.scratch,
+        );
         let mut near: Vec<(usize, f32)> = self
             .scratch
             .iter()
@@ -352,13 +408,26 @@ impl Game {
                 let (dx, dy) = (s.x - px, s.y - py);
                 let d = dx.hyp(dy);
                 let ang = ((dx * fx + dy * fy) / d.max(1e-3)).clamp(-1.0, 1.0).acos();
-                (s.kind == Kind::Tree && !s.broken && d < range + 26.0 && ang < arc + 0.2).then_some((i as usize, d))
+                (s.kind == Kind::Tree && !s.broken && d < range + 26.0 && ang < arc + 0.2)
+                    .then_some((i as usize, d))
             })
             .collect();
         near.sort_by(|a, b| a.1.total_cmp(&b.1));
         near.truncate(if heavy { 3 } else { 2 });
         for &(i, _) in &near {
-            self.strike_tree(i, force, how, if fx.abs() > 0.3 { fx.signum() } else if i % 2 == 0 { 1.0 } else { -1.0 }, dmg);
+            self.strike_tree(
+                i,
+                force,
+                how,
+                if fx.abs() > 0.3 {
+                    fx.signum()
+                } else if i % 2 == 0 {
+                    1.0
+                } else {
+                    -1.0
+                },
+                dmg,
+            );
         }
         force > 0.0 && !near.is_empty()
     }
@@ -377,14 +446,21 @@ impl Game {
     /// Ağır vuruşla savrulan düşman arkasındaki ağaca çarpar: hem o hem ağaç zarar görür
     fn slam_into_tree(&mut self, i: usize, dmg: f32, fx: f32, fy: f32) {
         let (x, y) = (self.zombies[i].x + fx * 60.0, self.zombies[i].y + fy * 60.0);
-        self.world.query(x - 70.0, y - 70.0, x + 70.0, y + 70.0, &mut self.scratch);
+        self.world
+            .query(x - 70.0, y - 70.0, x + 70.0, y + 70.0, &mut self.scratch);
         let tree = self.scratch.iter().map(|&k| k as usize).find(|&k| {
             let s = &self.world.statics[k];
             s.kind == Kind::Tree && !s.broken && (s.x - x).hyp(s.y - y) < 58.0
         });
         if let Some(k) = tree {
             self.hurt_zombie(i, dmg * 0.4, false, 0.0, 0.0, true, true);
-            self.strike_tree(k, self.tree_force(), Fell::Shatter, if fx >= 0.0 { 1.0 } else { -1.0 }, dmg);
+            self.strike_tree(
+                k,
+                self.tree_force(),
+                Fell::Shatter,
+                if fx >= 0.0 { 1.0 } else { -1.0 },
+                dmg,
+            );
         }
     }
 
@@ -393,14 +469,22 @@ impl Game {
         for f in self.falling.iter_mut() {
             f.t -= dt;
         }
-        let (down, up): (Vec<Falling>, Vec<Falling>) = std::mem::take(&mut self.falling).into_iter().partition(|f| f.t <= 0.0);
+        let (down, up): (Vec<Falling>, Vec<Falling>) = std::mem::take(&mut self.falling)
+            .into_iter()
+            .partition(|f| f.t <= 0.0);
         self.falling = up;
         for f in down {
-            self.events.push(Event::TreeLand { x: f.x + f.d * 130.0, y: f.y });
+            self.events.push(Event::TreeLand {
+                x: f.x + f.d * 130.0,
+                y: f.y,
+            });
             for i in 0..self.zombies.len() {
                 let z = &self.zombies[i];
                 let along = (z.x - f.x) * f.d;
-                if z.state != ZState::Dead && (10.0..250.0).contains(&along) && (z.y - f.y).abs() < 58.0 {
+                if z.state != ZState::Dead
+                    && (10.0..250.0).contains(&along)
+                    && (z.y - f.y).abs() < 58.0
+                {
                     self.hurt_zombie(i, f.dmg, false, 0.0, 0.3, true, true);
                 }
             }
@@ -424,12 +508,29 @@ impl Game {
         match kind {
             Kind::Tree => {
                 self.progress.trees += 1;
-                self.events.push(Event::TreeFall { x: sx, y: sy, i: i as u32, s: sprite, d, how });
+                self.events.push(Event::TreeFall {
+                    x: sx,
+                    y: sy,
+                    i: i as u32,
+                    s: sprite,
+                    d,
+                    how,
+                });
                 if how != Fell::Shatter {
-                    self.falling.push(Falling { x: sx, y: sy, d, t: FALL_TIME, dmg: crush });
+                    self.falling.push(Falling {
+                        x: sx,
+                        y: sy,
+                        d,
+                        t: FALL_TIME,
+                        dmg: crush,
+                    });
                 }
                 // savaşta giden ağaçtan az odun kalır
-                let wood = if how == Fell::Axe { 3 + self.rng.below(4) } else { 1 + self.rng.below(2) };
+                let wood = if how == Fell::Axe {
+                    3 + self.rng.below(4)
+                } else {
+                    1 + self.rng.below(2)
+                };
                 let wood = (wood as f32 * gather).round() as u32;
                 self.spawn_drop_id("wood", wood, sx, sy);
                 if name.starts_with("pine") {
@@ -469,7 +570,14 @@ impl Game {
     fn crate_loot(&mut self, x: f32, y: f32, zone: Zone, mil: bool) {
         let mult = zone.loot_mult() * (1.0 + self.progress.luck()) * if mil { 1.5 } else { 1.0 };
         let gather = self.progress.gather_mult();
-        let common: &[(&str, u32)] = &[("cloth", 3), ("scrap", 3), ("leather", 2), ("bone", 2), ("bandage", 1), ("food", 1)];
+        let common: &[(&str, u32)] = &[
+            ("cloth", 3),
+            ("scrap", 3),
+            ("leather", 2),
+            ("bone", 2),
+            ("bandage", 1),
+            ("food", 1),
+        ];
         for _ in 0..(2 + self.rng.below(2)) {
             let (id, n) = common[self.rng.below(common.len() as u32) as usize];
             let c = ((1 + self.rng.below(n)) as f32 * gather).round() as u32;
@@ -483,7 +591,12 @@ impl Game {
             }
         }
         let rare: &[(&str, f32)] = &[
-            ("energy", 0.2), ("medkit", 0.1), ("potion_heal", 0.08), ("potion_speed", 0.05), ("w_knife", 0.03), ("w_katana", 0.004),
+            ("energy", 0.2),
+            ("medkit", 0.1),
+            ("potion_heal", 0.08),
+            ("potion_speed", 0.05),
+            ("w_knife", 0.03),
+            ("w_katana", 0.004),
         ];
         let low = zone.level_range().1 < 15;
         for &(id, p) in rare {
@@ -534,7 +647,8 @@ impl Game {
         if self.rng.chance(2.0 / w.rate.max(2.0)) {
             self.wear_eq("weapon", 1);
         }
-        self.player.atk_cd = 1.0 / (w.rate * (1.0 + b.atk_speed + if self.player.oath_t > 0.0 { 0.3 } else { 0.0 }));
+        self.player.atk_cd =
+            1.0 / (w.rate * (1.0 + b.atk_speed + if self.player.oath_t > 0.0 { 0.3 } else { 0.0 }));
         self.player.atk_period = self.player.atk_cd;
         self.player.combat_t = 0.0;
         let (px, py) = (self.player.x, self.player.y);
@@ -556,7 +670,18 @@ impl Game {
         let dmg = if self.player.one_hit {
             1e6
         } else {
-            w.damage * self.progress.might() * mult * if steady { 1.15 } else if style == Style::Light && self.player.moving { 1.2 } else { 1.0 } * (1.0 + b.blade_pct) * if crit { 1.75 + b.crit_dmg } else { 1.0 }
+            w.damage
+                * self.progress.might()
+                * mult
+                * if steady {
+                    1.15
+                } else if style == Style::Light && self.player.moving {
+                    1.2
+                } else {
+                    1.0
+                }
+                * (1.0 + b.blade_pct)
+                * if crit { 1.75 + b.crit_dmg } else { 1.0 }
         };
         // namlu: karakterin önünde, el yüksekliğinde
         let mx = px + dx * 40.0;
@@ -604,7 +729,11 @@ impl Game {
         }
         let cur = self.progress.mag(w.item) as u32;
         // V16: mermi eşyası olmayan silahın yedeği sınırsız, yalnız şarjör değişir
-        let have = if w.ammo.is_empty() { u32::MAX } else { self.progress.inv.count_id(w.ammo) };
+        let have = if w.ammo.is_empty() {
+            u32::MAX
+        } else {
+            self.progress.inv.count_id(w.ammo)
+        };
         let need = (w.mag as u32).saturating_sub(cur).min(have);
         if need > 0 {
             if !w.ammo.is_empty() {
@@ -732,6 +861,7 @@ impl Game {
 
     pub fn explode(&mut self, x: f32, y: f32, r: f32, dmg: f32) {
         self.events.push(Event::Explode { x, y, r });
+        self.water.hit(x, y, r * 0.5, 16.0);
         self.areas.push(Area {
             kind: AreaKind::Explosion,
             x,
@@ -755,19 +885,31 @@ impl Game {
             }
         }
         // patlama yakındaki ağaç ve kayaları parçalar, uzaktakileri sarsar
-        self.world.query(x - r, y - r, x + r, y + r, &mut self.scratch);
+        self.world
+            .query(x - r, y - r, x + r, y + r, &mut self.scratch);
         let hit: Vec<(usize, f32)> = self
             .scratch
             .iter()
             .filter_map(|&i| {
                 let s = &self.world.statics[i as usize];
                 let d = (s.x - x).hyp(s.y - y);
-                (matches!(s.kind, Kind::Tree | Kind::Rock) && !s.broken && d < r).then_some((i as usize, d / r))
+                (matches!(s.kind, Kind::Tree | Kind::Rock) && !s.broken && d < r)
+                    .then_some((i as usize, d / r))
             })
             .collect();
         for (i, k) in hit {
-            let side = if self.world.statics[i].x >= x { 1.0 } else { -1.0 };
-            self.strike_tree(i, crate::world::TREE_HP * 1.8 * (1.0 - k), Fell::Shatter, side, dmg);
+            let side = if self.world.statics[i].x >= x {
+                1.0
+            } else {
+                -1.0
+            };
+            self.strike_tree(
+                i,
+                crate::world::TREE_HP * 1.8 * (1.0 - k),
+                Fell::Shatter,
+                side,
+                dmg,
+            );
         }
     }
 
@@ -792,8 +934,19 @@ impl Game {
             z.bar_t = 3.0;
             let (id, zx, zy) = (z.id, z.x, z.y);
             if by_player {
-                self.events.push(Event::ZHit { id, dmg, kx, ky, stun });
-                self.events.push(Event::Damage { x: zx, y: zy - 120.0, v: dmg.min(99999.0) as i32, crit });
+                self.events.push(Event::ZHit {
+                    id,
+                    dmg,
+                    kx,
+                    ky,
+                    stun,
+                });
+                self.events.push(Event::Damage {
+                    x: zx,
+                    y: zy - 120.0,
+                    v: dmg.min(99999.0) as i32,
+                    crit,
+                });
             }
             return;
         }
@@ -892,13 +1045,27 @@ impl Game {
         }
         if self.kill_credit >= 0 {
             // uzak oyuncu öldürdü: ödül ona gider
-            self.events.push(Event::NetKill { k: self.kill_credit, kind: z.kind as u8, level: z.level, x: z.x, y: z.y });
-            self.events.push(Event::Kill { x: z.x, y: z.y, z: z.kind as u8 });
+            self.events.push(Event::NetKill {
+                k: self.kill_credit,
+                kind: z.kind as u8,
+                level: z.level,
+                x: z.x,
+                y: z.y,
+            });
+            self.events.push(Event::Kill {
+                x: z.x,
+                y: z.y,
+                z: z.kind as u8,
+            });
             return;
         }
         if !by_player {
             // kule askeri öldürdü: XP, görev ve ganimet oyuncuya yazılmaz
-            self.events.push(Event::Kill { x: z.x, y: z.y, z: z.kind as u8 });
+            self.events.push(Event::Kill {
+                x: z.x,
+                y: z.y,
+                z: z.kind as u8,
+            });
             return;
         }
         self.kill_rewards(z);
@@ -907,7 +1074,11 @@ impl Game {
     /// Bölgeye özel eşya (V12.1): %25 (seçkinlerde %60) şansla zombinin öldüğü bölgenin malzemelerinden biri.
     fn region_drop(&mut self, z: &Zombie) {
         let zone = self.world.zone(z.x, z.y);
-        let pc = if matches!(z.kind, ZKind::Tank | ZKind::Mystery | ZKind::Titan) { 0.6 } else { 0.25 };
+        let pc = if matches!(z.kind, ZKind::Tank | ZKind::Mystery | ZKind::Titan) {
+            0.6
+        } else {
+            0.25
+        };
         if self.rng.chance(pc) {
             if let Some(id) = self.region_pick(zone) {
                 self.spawn_drop_id(id, 1, z.x, z.y);
@@ -923,7 +1094,11 @@ impl Game {
         }
         // açılış gecesinde ne ganimet ne tecrübe var
         if self.opening_on() {
-            self.events.push(Event::Kill { x: z.x, y: z.y, z: z.kind as u8 });
+            self.events.push(Event::Kill {
+                x: z.x,
+                y: z.y,
+                z: z.kind as u8,
+            });
             return;
         }
         let def = &ZOMBIES[z.kind as usize];
@@ -933,7 +1108,11 @@ impl Game {
             self.player.hp = (self.player.hp + max_hp * kh).min(max_hp);
         }
         // iksirler: %4 (seçkinlerde %15)
-        let pc = if matches!(z.kind, ZKind::Tank | ZKind::Mystery | ZKind::Titan) { 0.15 } else { 0.04 };
+        let pc = if matches!(z.kind, ZKind::Tank | ZKind::Mystery | ZKind::Titan) {
+            0.15
+        } else {
+            0.04
+        };
         if self.rng.chance(pc) {
             let pots = ["potion_heal", "potion_heal", "potion_speed", "potion_power"];
             let id = pots[self.rng.below(pots.len() as u32) as usize];
@@ -951,7 +1130,11 @@ impl Game {
             y: z.y,
             z: z.kind as u8,
         });
-        self.story_event(crate::story::Ev::Kill { kind: z.kind, x: z.x, y: z.y });
+        self.story_event(crate::story::Ev::Kill {
+            kind: z.kind,
+            x: z.x,
+            y: z.y,
+        });
         let mut done = self.progress.quest_event(QuestKind::Kill, 1);
         done.extend(
             self.progress
@@ -998,7 +1181,11 @@ impl Game {
                 self.spawn_drop_id("scrap", 1 + rv, z.x, z.y);
             }
             ZKind::Mystery => {
-                for (id, p) in [("w_katana", 0.03), ("ring_hunter", 0.05), ("neck_amulet", 0.05)] {
+                for (id, p) in [
+                    ("w_katana", 0.03),
+                    ("ring_hunter", 0.05),
+                    ("neck_amulet", 0.05),
+                ] {
                     if self.rng.chance(p * mult) {
                         self.spawn_drop_id(id, 1, z.x, z.y);
                     }
@@ -1011,7 +1198,13 @@ impl Game {
                 done.extend(self.progress.quest_event(QuestKind::Boss, 1));
                 let rv = self.rng.below(3);
                 self.spawn_drop_id("titan_shard", 3 + rv, z.x, z.y);
-                for id in ["w_katana", "potion_power", "potion_speed", "potion_heal", "ring_titan"] {
+                for id in [
+                    "w_katana",
+                    "potion_power",
+                    "potion_speed",
+                    "potion_heal",
+                    "ring_titan",
+                ] {
                     if self.rng.chance(0.25) {
                         self.spawn_drop_id(id, 1, z.x, z.y);
                     }
@@ -1022,18 +1215,31 @@ impl Game {
         }
         // genel nadir düşüş: şifa
         if self.rng.chance(0.03 * mult) {
-            let id = if self.rng.chance(0.5) { "medkit" } else { "energy" };
+            let id = if self.rng.chance(0.5) {
+                "medkit"
+            } else {
+                "energy"
+            };
             self.spawn_drop_id(id, 1, z.x, z.y);
         }
         self.hero_kill(z.kind, z.boss);
         let lf = crate::progress::xp_level_factor(self.progress.level, z.level, z.boss);
-        let xp = ((def.xp + z.level * 3) as f32 * crate::data::species(z.species).map_or(1.0, |s| s.xp) * lf).round() as u32;
+        let xp = ((def.xp + z.level * 3) as f32
+            * crate::data::species(z.species).map_or(1.0, |s| s.xp)
+            * lf)
+            .round() as u32;
         if xp > 0 {
             self.give_xp(z.x, z.y, xp);
         } else if self.time - self.xp_warn_t > 60.0 {
             self.xp_warn_t = self.time;
-            let min = self.progress.level.saturating_sub(crate::progress::XP_LEVEL_GAP).max(1);
-            self.warn(format!("XP kazanmak için seviyene uygun zombi avla (Sv {min}+)."));
+            let min = self
+                .progress
+                .level
+                .saturating_sub(crate::progress::XP_LEVEL_GAP)
+                .max(1);
+            self.warn(format!(
+                "XP kazanmak için seviyene uygun zombi avla (Sv {min}+)."
+            ));
         }
         self.progress.pass.xp += if z.boss { 500 } else { 5 + z.level / 3 };
         self.quests_done(done);
@@ -1042,9 +1248,18 @@ impl Game {
     pub fn give_xp(&mut self, x: f32, y: f32, xp: u32) {
         let xp = if self.hardcore { xp + xp / 2 } else { xp };
         // gece daha tehlikeli ve daha kazançlıdır
-        let xp = if self.is_night() { xp + xp * 3 / 10 } else { xp };
+        let xp = if self.is_night() {
+            xp + xp * 3 / 10
+        } else {
+            xp
+        };
         // klan tecrübe güçlendirmesi: seviye başı %3
-        let xp = (xp as f32 * (1.0 + 0.03 * self.clan_boost[1] as f32 + self.progress.fish.boost(crate::fishing::Boost::Xp) + self.progress.camp.xp())).round() as u32;
+        let xp = (xp as f32
+            * (1.0
+                + 0.03 * self.clan_boost[1] as f32
+                + self.progress.fish.boost(crate::fishing::Boost::Xp)
+                + self.progress.camp.xp()))
+        .round() as u32;
         self.events.push(Event::Xp {
             x,
             y: y - 140.0,
@@ -1071,7 +1286,9 @@ impl Game {
         if now == from {
             return;
         }
-        self.events.push(Event::Quest { title: format!("Usta Seviyesi {now}") });
+        self.events.push(Event::Quest {
+            title: format!("Usta Seviyesi {now}"),
+        });
         self.play_pose(A_CHEER, 1.2);
         for (at, tag) in crate::progress::MASTER_TAGS {
             if (from + 1..=now).contains(&at) && !self.progress.cosmetics.iter().any(|c| c == tag) {
@@ -1091,7 +1308,10 @@ impl Game {
             self.play_pose(A_CHEER, 1.2);
             self.player.hp = self.progress.max_hp();
         }
-        self.events.push(Event::LevelUp { level: now, points: self.progress.points });
+        self.events.push(Event::LevelUp {
+            level: now,
+            points: self.progress.points,
+        });
         let done = self.progress.quest_event(QuestKind::Level, 0);
         self.quests_done(done);
         if (old + 1..=now).contains(&crate::progress::CITY_LEVEL) {
@@ -1141,7 +1361,8 @@ impl Game {
                 let l = dx.hyp(dy).max(1.0);
                 let (mut nx, mut ny) = (px + dx / l * 110.0, py + dy / l * 110.0);
                 let gate = self.progress.level >= crate::progress::CITY_LEVEL;
-                self.world.resolve(&mut nx, &mut ny, 14.0, gate, &mut self.scratch);
+                self.world
+                    .resolve(&mut nx, &mut ny, 14.0, gate, &mut self.scratch);
                 crate::areas::clamp(px, py, &mut nx, &mut ny);
                 self.player.x = nx;
                 self.player.y = ny;
@@ -1159,16 +1380,21 @@ const FALL_TIME: f32 = 0.78;
 
 /// Vuruşun değeceği gövde: patronlar iridir
 fn body_radius(z: &Zombie) -> f32 {
-    ZOMBIES[z.kind as usize].radius * if z.lord > 0 { crate::boss::BOSSES[z.lord as usize - 1].scale } else { 1.0 }
+    ZOMBIES[z.kind as usize].radius
+        * if z.lord > 0 {
+            crate::boss::BOSSES[z.lord as usize - 1].scale
+        } else {
+            1.0
+        }
 }
 
 pub(crate) mod zombies {
     //! Zombi yapay zekası, türlere özel yetenekler, doğma ve boss.
-    #[allow(unused_imports)]
-    use crate::Hyp;
     use crate::data::{ZKind, ZOMBIES};
     use crate::game::*;
     use crate::world::{self, Zone, TILE};
+    #[allow(unused_imports)]
+    use crate::Hyp;
     use std::f32::consts::TAU;
 
     const ACTIVE_R: f32 = 1700.0;
@@ -1192,7 +1418,12 @@ pub(crate) mod zombies {
     impl Game {
         pub fn make_zombie(&mut self, kind: ZKind, level: u32, x: f32, y: f32) -> Zombie {
             let def = &ZOMBIES[kind as usize];
-            let hp = (def.hp + def.hp_lv * level as f32) * if kind == ZKind::Titan { 1.0 } else { ZOMBIE_HP_MULT };
+            let hp = (def.hp + def.hp_lv * level as f32)
+                * if kind == ZKind::Titan {
+                    1.0
+                } else {
+                    ZOMBIE_HP_MULT
+                };
             let id = self.next_zid;
             self.next_zid = self.next_zid.wrapping_add(1);
             Zombie {
@@ -1279,7 +1510,11 @@ pub(crate) mod zombies {
             if support {
                 return list[0];
             }
-            let same: Vec<u8> = list.iter().copied().filter(|&s| crate::data::species(s).unwrap().base == kind).collect();
+            let same: Vec<u8> = list
+                .iter()
+                .copied()
+                .filter(|&s| crate::data::species(s).unwrap().base == kind)
+                .collect();
             if !same.is_empty() {
                 return same[self.rng.below(same.len() as u32) as usize];
             }
@@ -1375,7 +1610,11 @@ pub(crate) mod zombies {
                 let s = self.pick_species(x, y, kind);
                 if s > 0 {
                     // sürü hayvanları (kurt, kor tazısı) 2-3'lü gelir
-                    let pack = if crate::data::species(s).unwrap().base == ZKind::Dog { 2 + self.rng.below(2) } else { 1 };
+                    let pack = if crate::data::species(s).unwrap().base == ZKind::Dog {
+                        2 + self.rng.below(2)
+                    } else {
+                        1
+                    };
                     for k in 0..pack {
                         let oy = self.rng.range(-30.0, 30.0);
                         let z = self.make_species(s, level, x + (k as f32 - 0.5) * 44.0, y + oy);
@@ -1412,7 +1651,9 @@ pub(crate) mod zombies {
             }
             for i in 0..self.zombies.len() {
                 let z = &mut self.zombies[i];
-                let Some(kind) = species(z.species).and_then(aid) else { continue };
+                let Some(kind) = species(z.species).and_then(aid) else {
+                    continue;
+                };
                 if !matches!(z.state, ZState::Chase | ZState::Attack) {
                     continue;
                 }
@@ -1431,7 +1672,13 @@ pub(crate) mod zombies {
                         c.state = ZState::Chase;
                         c.anim = Z_WALK;
                         self.zombies.push(c);
-                        self.events.push(Event::Aid { x, y, tx: nx, ty: ny, k: kind as u8 });
+                        self.events.push(Event::Aid {
+                            x,
+                            y,
+                            tx: nx,
+                            ty: ny,
+                            k: kind as u8,
+                        });
                     }
                     continue;
                 }
@@ -1442,13 +1689,23 @@ pub(crate) mod zombies {
                     .filter_map(|j| {
                         let o = &self.zombies[j];
                         let d = (o.x - x).hyp(o.y - y);
-                        let fit = o.state != ZState::Dead && !o.boss && d < REACH && species(o.species).and_then(aid).is_none();
+                        let fit = o.state != ZState::Dead
+                            && !o.boss
+                            && d < REACH
+                            && species(o.species).and_then(aid).is_none();
                         let need = match kind {
                             Aid::Heal => o.hp < o.max_hp * 0.8,
                             Aid::Guard => o.guard_t <= 0.0,
                             _ => o.fury_t <= 0.0,
                         };
-                        (fit && need).then_some((j, if kind == Aid::Heal { o.hp / o.max_hp } else { d }))
+                        (fit && need).then_some((
+                            j,
+                            if kind == Aid::Heal {
+                                o.hp / o.max_hp
+                            } else {
+                                d
+                            },
+                        ))
                     })
                     .collect();
                 near.sort_by(|a, b| a.1.total_cmp(&b.1));
@@ -1468,7 +1725,13 @@ pub(crate) mod zombies {
                     }
                     let (tx, ty) = (o.x, o.y);
                     self.zombies[i].aid_cd = if kind == Aid::Heal { 5.0 } else { 9.0 };
-                    self.events.push(Event::Aid { x, y, tx, ty, k: kind as u8 });
+                    self.events.push(Event::Aid {
+                        x,
+                        y,
+                        tx,
+                        ty,
+                        k: kind as u8,
+                    });
                 }
             }
         }
@@ -1496,14 +1759,32 @@ pub(crate) mod zombies {
             }
             self.swing_t = (self.swing_t - dt).max(0.0);
             // patron dövüşünde sahne patronundur: yanındakiler daha seyrek vurur
-            let gap = if self.zombies.iter().any(|z| z.lord > 0) { SWING_GAP * 2.4 } else { SWING_GAP };
-            let (lpx, lpy, lpdead) = (self.player.x, self.player.y, self.player.dead || self.player.invis);
+            let gap = if self.zombies.iter().any(|z| z.lord > 0) {
+                SWING_GAP * 2.4
+            } else {
+                SWING_GAP
+            };
+            let (lpx, lpy, lpdead) = (
+                self.player.x,
+                self.player.y,
+                self.player.dead || self.player.invis,
+            );
             let l_in_vehicle = self.player.vehicle.is_some() || self.passenger;
             let lp_safe = self.world.zone(lpx, lpy).safe();
             let targets: Vec<(f32, f32, bool, bool, bool, u8, u8)> = if self.net == 1 {
                 self.remotes
                     .iter()
-                    .map(|r| (r.x, r.y, false, self.world.zone(r.x, r.y).safe(), r.vehicle >= 0.0, r.dir, r.anim))
+                    .map(|r| {
+                        (
+                            r.x,
+                            r.y,
+                            false,
+                            self.world.zone(r.x, r.y).safe(),
+                            r.vehicle >= 0.0,
+                            r.dir,
+                            r.anim,
+                        )
+                    })
                     .collect()
             } else {
                 Vec::new()
@@ -1548,7 +1829,8 @@ pub(crate) mod zombies {
                 let dt = zdt;
                 let mut z = self.zombies[zi].clone();
                 let def = &ZOMBIES[z.kind as usize];
-                let (sp_speed, sp_dmg) = crate::data::species(z.species).map_or((1.0, 1.0), |s| (s.speed, s.dmg));
+                let (sp_speed, sp_dmg) =
+                    crate::data::species(z.species).map_or((1.0, 1.0), |s| (s.speed, s.dmg));
                 z.anim_t += dt;
                 z.flash_t = (z.flash_t - dt).max(0.0);
                 z.bar_t = (z.bar_t - dt).max(0.0);
@@ -1577,10 +1859,15 @@ pub(crate) mod zombies {
                 }
                 // hedef: en yakın oyuncu (ev sahibinde uzak oyuncular dahil)
                 let mut ti: i32 = -1;
-                let (mut px, mut py, mut pdead, mut p_safe, mut in_vehicle) = (lpx, lpy, lpdead, lp_safe, l_in_vehicle);
+                let (mut px, mut py, mut pdead, mut p_safe, mut in_vehicle) =
+                    (lpx, lpy, lpdead, lp_safe, l_in_vehicle);
                 let mut tdir = self.player.dir;
                 let mut tanim = self.player.anim;
-                let mut best = if lpdead || lp_safe { f32::MAX } else { (lpx - z.x).hyp(lpy - z.y) };
+                let mut best = if lpdead || lp_safe {
+                    f32::MAX
+                } else {
+                    (lpx - z.x).hyp(lpy - z.y)
+                };
                 for (k, t) in targets.iter().enumerate() {
                     if t.3 {
                         continue;
@@ -1621,13 +1908,15 @@ pub(crate) mod zombies {
                 match z.kind {
                     ZKind::Dark => {
                         if z.state != ZState::Dead {
-                            let flick = 0.55 + 0.35 * ((self.time * 7.0 + zi as f32).sin() * 0.5 + 0.5);
+                            let flick =
+                                0.55 + 0.35 * ((self.time * 7.0 + zi as f32).sin() * 0.5 + 0.5);
                             z.alpha = if self.is_night() { flick * 0.85 } else { flick };
                         }
                     }
                     ZKind::Mystery => {
                         if z.state != ZState::Dead {
-                            let target = if dist < 170.0 || z.state == ZState::Flee || z.bar_t > 0.0 {
+                            let target = if dist < 170.0 || z.state == ZState::Flee || z.bar_t > 0.0
+                            {
                                 1.0
                             } else {
                                 0.12
@@ -1635,14 +1924,13 @@ pub(crate) mod zombies {
                             z.alpha += (target - z.alpha) * (1.0 - (-4.0 * dt).exp());
                         }
                     }
-                    ZKind::Toxic
-                        if z.state != ZState::Dead && z.anim == Z_WALK => {
-                            z.puddle_t -= dt;
-                            if z.puddle_t <= 0.0 {
-                                z.puddle_t = 2.2;
-                                spawn_puddles.push((z.x, z.y));
-                            }
+                    ZKind::Toxic if z.state != ZState::Dead && z.anim == Z_WALK => {
+                        z.puddle_t -= dt;
+                        if z.puddle_t <= 0.0 {
+                            z.puddle_t = 2.2;
+                            spawn_puddles.push((z.x, z.y));
                         }
+                    }
                     _ => {}
                 }
                 let sees = !pdead
@@ -1650,7 +1938,8 @@ pub(crate) mod zombies {
                     && !z.ret
                     && (dist < 300.0
                         || self.deep_on()
-                        || (dist < 460.0 && (tanim == A_RUN || (ti < 0 && self.player.atk_cd > 0.0)))
+                        || (dist < 460.0
+                            && (tanim == A_RUN || (ti < 0 && self.player.atk_cd > 0.0)))
                         || z.boss && dist < 900.0);
                 match z.state {
                     ZState::Dead => {
@@ -1670,7 +1959,13 @@ pub(crate) mod zombies {
                     ZState::Flee => {
                         z.timer -= dt;
                         if dist > 1.0 {
-                            self.move_zombie(&mut z, -dx / dist, -dy / dist, dt, def.chase * 1.2 * sp_speed);
+                            self.move_zombie(
+                                &mut z,
+                                -dx / dist,
+                                -dy / dist,
+                                dt,
+                                def.chase * 1.2 * sp_speed,
+                            );
                         }
                         if z.timer <= 0.0 || dist > 900.0 {
                             z.state = ZState::Wander;
@@ -1718,7 +2013,11 @@ pub(crate) mod zombies {
                                 let a = self.rng.range(0.0, TAU);
                                 let r = self.rng.range(60.0, 220.0);
                                 // bölgesinin içinde dolaşır
-                                let (cx, cy) = if from_home > m(5.0) { (z.home_x, z.home_y) } else { (z.x, z.y) };
+                                let (cx, cy) = if from_home > m(5.0) {
+                                    (z.home_x, z.home_y)
+                                } else {
+                                    (z.x, z.y)
+                                };
                                 z.tx = cx + a.cos() * r;
                                 z.ty = cy + a.sin() * r;
                                 if z.boss {
@@ -1736,7 +2035,13 @@ pub(crate) mod zombies {
                             if md < 6.0 {
                                 z.timer = 0.0;
                             } else {
-                                self.move_zombie(&mut z, mx / md, my / md, dt, def.speed * sp_speed * if self.is_night() { 1.25 } else { 1.0 });
+                                self.move_zombie(
+                                    &mut z,
+                                    mx / md,
+                                    my / md,
+                                    dt,
+                                    def.speed * sp_speed * if self.is_night() { 1.25 } else { 1.0 },
+                                );
                             }
                         }
                     }
@@ -1759,7 +2064,10 @@ pub(crate) mod zombies {
                             z.anim_t = 0.0;
                             z.timer = 3.0;
                             self.events.push(Event::Lightning { x: z.x, y: z.y });
-                        } else if pdead || p_safe || !self.deep_on() && (dist > 1100.0 || (!z.boss && from_home > LEASH)) {
+                        } else if pdead
+                            || p_safe
+                            || !self.deep_on() && (dist > 1100.0 || (!z.boss && from_home > LEASH))
+                        {
                             // takibi bırakır ve bölgesine döner
                             z.state = ZState::Wander;
                             z.ret = !z.boss && from_home > m(4.0);
@@ -1790,14 +2098,30 @@ pub(crate) mod zombies {
                             // V13: yere vurma (deprem dalgası) ya da yakındaysa ateş püskürtme; sırayla, rastgele
                             z.special_cd = if z.enraged { 4.0 } else { 6.5 };
                             z.state = ZState::Attack;
-                            z.anim = if dist < 480.0 && self.rng.chance(0.5) { Z_BREATH } else { Z_SLAM };
+                            z.anim = if dist < 480.0 && self.rng.chance(0.5) {
+                                Z_BREATH
+                            } else {
+                                Z_SLAM
+                            };
                             z.anim_t = 0.0;
                             z.hit_done = false;
                             z.dir = dir_from_vec(dx, dy);
-                        } else if dist < reach && z.attack_cd <= 0.0 && !in_vehicle && ti == -1 && !z.boss && self.swing_t > 0.0 {
+                        } else if dist < reach
+                            && z.attack_cd <= 0.0
+                            && !in_vehicle
+                            && ti == -1
+                            && !z.boss
+                            && self.swing_t > 0.0
+                        {
                             // sırasını bekleyen oyuncunun çevresinde döner: kuşatmada vuruşlar üst üste binmez, kaçacak an kalır
                             let side = if z.id % 2 == 0 { 0.35 } else { -0.35 };
-                            self.move_zombie(&mut z, -dy / dist.max(1.0) * side, dx / dist.max(1.0) * side, dt, def.chase * sp_speed);
+                            self.move_zombie(
+                                &mut z,
+                                -dy / dist.max(1.0) * side,
+                                dx / dist.max(1.0) * side,
+                                dt,
+                                def.chase * sp_speed,
+                            );
                             z.dir = dir_from_vec(dx, dy);
                             if z.anim != Z_WALK {
                                 z.anim = Z_WALK;
@@ -1813,12 +2137,24 @@ pub(crate) mod zombies {
                             z.hit_done = false;
                             z.dir = dir_from_vec(dx, dy);
                         } else if dist >= reach * 0.8 || z.boss && dx.abs() < dist * 0.7 {
-                            let mut sp = def.chase * sp_speed * if z.enraged { 1.4 } else if z.fury_t > 0.0 { 1.3 } else { 1.0 };
+                            let mut sp = def.chase
+                                * sp_speed
+                                * if z.enraged {
+                                    1.4
+                                } else if z.fury_t > 0.0 {
+                                    1.3
+                                } else {
+                                    1.0
+                                };
                             if z.kind == ZKind::Runner && dist < 260.0 {
                                 sp *= 1.35; // atılma
                             }
                             // dev gövde oyuncunun arkasında ya da üstünde değil yanında durur: dövüş yüz yüze görünür
-                            let gx = if z.boss { dx - if dx < 0.0 { -1.0 } else { 1.0 } * reach * 0.7 } else { dx };
+                            let gx = if z.boss {
+                                dx - if dx < 0.0 { -1.0 } else { 1.0 } * reach * 0.7
+                            } else {
+                                dx
+                            };
                             let far = gx.hyp(dy).max(1e-3);
                             self.move_zombie(&mut z, gx / far, dy / far, dt, sp);
                             if z.anim != Z_WALK {
@@ -1851,14 +2187,23 @@ pub(crate) mod zombies {
                             z.hit_done = true;
                             let (fx, fy) = dir_vec(z.dir);
                             let facing = (dx * fx + dy * fy) / dist.max(1e-3);
-                            let lvl_dmg = (def.dmg + def.dmg_lv * z.level as f32) * ZOMBIE_DMG_MULT * sp_dmg * if z.fury_t > 0.0 { 1.25 } else { 1.0 };
+                            let lvl_dmg = (def.dmg + def.dmg_lv * z.level as f32)
+                                * ZOMBIE_DMG_MULT
+                                * sp_dmg
+                                * if z.fury_t > 0.0 { 1.25 } else { 1.0 };
                             match z.kind {
                                 ZKind::Tank => {
                                     slams.push((z.x + fx * 40.0, z.y + fy * 40.0, m(2.0), lvl_dmg));
                                 }
                                 ZKind::Titan if z.anim == Z_SLAM => {
                                     shockwaves.push((z.x, z.y));
-                                    self.events.push(Event::Magma { x: z.x, y: z.y, a: 1, tx: px, ty: py });
+                                    self.events.push(Event::Magma {
+                                        x: z.x,
+                                        y: z.y,
+                                        a: 1,
+                                        tx: px,
+                                        ty: py,
+                                    });
                                 }
                                 ZKind::Titan if z.anim == Z_BREATH => {
                                     // ateş konisi: 460 px, ±26°; bakılan yöne (hedef) doğru
@@ -1877,10 +2222,22 @@ pub(crate) mod zombies {
                                             remote_hits.push((k, burn, false));
                                         }
                                     }
-                                    self.events.push(Event::Magma { x: z.x, y: z.y, a: 2, tx: z.x + cx * 400.0, ty: z.y + cy * 400.0 });
+                                    self.events.push(Event::Magma {
+                                        x: z.x,
+                                        y: z.y,
+                                        a: 2,
+                                        tx: z.x + cx * 400.0,
+                                        ty: z.y + cy * 400.0,
+                                    });
                                 }
                                 ZKind::Titan => {
-                                    self.events.push(Event::Magma { x: z.x, y: z.y, a: 0, tx: z.x + fx * 90.0, ty: z.y + fy * 90.0 });
+                                    self.events.push(Event::Magma {
+                                        x: z.x,
+                                        y: z.y,
+                                        a: 0,
+                                        tx: z.x + fx * 90.0,
+                                        ty: z.y + fy * 90.0,
+                                    });
                                     if dist < def.radius + 110.0 {
                                         if ti == -2 {
                                             dog_damage += lvl_dmg;
@@ -1899,7 +2256,8 @@ pub(crate) mod zombies {
                                         } else if ti < 0 {
                                             player_damage += lvl_dmg;
                                             if poison {
-                                                self.player.poison_t = self.player.poison_t.max(4.0);
+                                                self.player.poison_t =
+                                                    self.player.poison_t.max(4.0);
                                             }
                                         } else {
                                             remote_hits.push((ti as usize, lvl_dmg, poison));
@@ -1989,7 +2347,12 @@ pub(crate) mod zombies {
             for (x, y) in summons {
                 for k in 0..4 {
                     let a = k as f32 * TAU / 4.0;
-                    self.spawn_zombie_at(ZKind::Walker, 40, x + a.cos() * 160.0, y + a.sin() * 160.0);
+                    self.spawn_zombie_at(
+                        ZKind::Walker,
+                        40,
+                        x + a.cos() * 160.0,
+                        y + a.sin() * 160.0,
+                    );
                 }
                 self.warn("Titan yardım çağırdı!");
             }
@@ -2003,7 +2366,11 @@ pub(crate) mod zombies {
                 self.damage_player_blast(blast_damage);
             }
             for (i, v, poison) in remote_hits {
-                self.events.push(Event::RemoteDamage { i, v: v.round() as i32, poison });
+                self.events.push(Event::RemoteDamage {
+                    i,
+                    v: v.round() as i32,
+                    poison,
+                });
             }
         }
 
@@ -2113,12 +2480,21 @@ pub(crate) mod zombies {
             }
         }
 
-        pub(crate) fn move_zombie(&mut self, z: &mut Zombie, nx: f32, ny: f32, dt: f32, speed_m: f32) {
+        pub(crate) fn move_zombie(
+            &mut self,
+            z: &mut Zombie,
+            nx: f32,
+            ny: f32,
+            dt: f32,
+            speed_m: f32,
+        ) {
             let sp = m(speed_m) * ZOMBIE_PACE;
             let r = ZOMBIES[z.kind as usize].radius;
             let step = sp * dt;
             // engele takılan bir yanından dolanır; orası da kapalıysa öbür yanı daha uzun süre dener
-            let (fx, fy) = if z.detour == 0.0 { (nx, ny) } else {
+            let (fx, fy) = if z.detour == 0.0 {
+                (nx, ny)
+            } else {
                 let side = z.detour.signum();
                 z.detour -= side * dt;
                 if z.detour * side <= 0.0 {
@@ -2127,16 +2503,26 @@ pub(crate) mod zombies {
                 (-ny * side * 0.94 + nx * 0.34, nx * side * 0.94 + ny * 0.34)
             };
             let (mut x, mut y) = (z.x + fx * step, z.y + fy * step);
-            self.world.resolve(&mut x, &mut y, r, false, &mut self.scratch);
+            self.world
+                .resolve(&mut x, &mut y, r, false, &mut self.scratch);
             if (x - z.x).hyp(y - z.y) < step * 0.3 {
                 z.detour_len = (z.detour_len * 1.8).clamp(0.5, 4.0);
                 // duvar boyunca hedefe doğru kaydığı yan; tam karşısındaysa yan fark etmez
                 let slide = (y - z.y) * nx - (x - z.x) * ny;
-                let side = if z.detour != 0.0 { -z.detour.signum() } else if slide.abs() > step * 0.02 { slide.signum() } else if z.id % 2 == 0 { 1.0 } else { -1.0 };
+                let side = if z.detour != 0.0 {
+                    -z.detour.signum()
+                } else if slide.abs() > step * 0.02 {
+                    slide.signum()
+                } else if z.id % 2 == 0 {
+                    1.0
+                } else {
+                    -1.0
+                };
                 z.detour = side * z.detour_len;
                 x = z.x - ny * side * step;
                 y = z.y + nx * side * step;
-                self.world.resolve(&mut x, &mut y, r, false, &mut self.scratch);
+                self.world
+                    .resolve(&mut x, &mut y, r, false, &mut self.scratch);
             } else if z.detour == 0.0 {
                 z.detour_len = (z.detour_len - dt * 0.15).max(0.0);
             }
@@ -2154,11 +2540,11 @@ pub(crate) mod zombies {
 
 pub mod pet {
     //! Köpek yardımcı: oyuncuyu takip eder, yakındaki zombiye saldırır, bayılırsa 30 sn sonra döner.
-    #[allow(unused_imports)]
-    use crate::Hyp;
     use crate::data::ZOMBIES;
     use crate::game::*;
     use crate::rpg;
+    #[allow(unused_imports)]
+    use crate::Hyp;
 
     pub const D_PET: f32 = 8.0;
 
@@ -2184,14 +2570,24 @@ pub mod pet {
             let lv = self.progress.dog_lv;
             let max_hp = rpg::dog_hp(lv[1]) * self.progress.camp.dog();
             let (px, py) = (self.player.x, self.player.y);
-            let mut d = self.dog.take().unwrap_or_else(|| Dog { x: px + 50.0, y: py + 30.0, hp: max_hp, ..Default::default() });
+            let mut d = self.dog.take().unwrap_or_else(|| Dog {
+                x: px + 50.0,
+                y: py + 30.0,
+                hp: max_hp,
+                ..Default::default()
+            });
             d.anim_t += dt;
             d.flash_t = (d.flash_t - dt).max(0.0);
             d.atk_t = (d.atk_t - dt).max(0.0);
             if d.dead_t > 0.0 {
                 d.dead_t -= dt;
                 if d.dead_t <= 0.0 {
-                    d = Dog { x: px + 50.0, y: py + 30.0, hp: max_hp, ..Default::default() };
+                    d = Dog {
+                        x: px + 50.0,
+                        y: py + 30.0,
+                        hp: max_hp,
+                        ..Default::default()
+                    };
                     self.msg("Köpeğin kendine geldi");
                 }
                 self.dog = Some(d);
@@ -2226,7 +2622,11 @@ pub mod pet {
             }
             let (mut mx, mut my, mut speed) = (0.0f32, 0.0f32, 0.0f32);
             // zombi yoksa devlet üssünün düşman askerlerine saldırır
-            let soldier = if target.is_none() { self.dog_soldier_target(d.x, d.y) } else { None };
+            let soldier = if target.is_none() {
+                self.dog_soldier_target(d.x, d.y)
+            } else {
+                None
+            };
             if let Some((si, dist)) = soldier {
                 let (sx, sy) = (self.soldiers[si].x, self.soldiers[si].y);
                 if dist > 46.0 {
@@ -2240,7 +2640,10 @@ pub mod pet {
                         d.atk_t = 0.8;
                         d.anim = Z_ATTACK;
                         d.anim_t = 0.0;
-                        let dmg = rpg::dog_damage(lv[0]) * self.progress.might() * self.progress.camp.dog() * self.rng.range(0.9, 1.1);
+                        let dmg = rpg::dog_damage(lv[0])
+                            * self.progress.might()
+                            * self.progress.camp.dog()
+                            * self.rng.range(0.9, 1.1);
                         self.hurt_soldier(si, dmg, false);
                     } else if d.anim == Z_ATTACK && d.anim_t > 0.45 {
                         d.anim = Z_IDLE;
@@ -2261,7 +2664,10 @@ pub mod pet {
                         d.anim = Z_ATTACK;
                         d.anim_t = 0.0;
                         let (kx, ky) = ((zx - d.x) / dist.max(1.0), (zy - d.y) / dist.max(1.0));
-                        let dmg = rpg::dog_damage(lv[0]) * self.progress.might() * self.progress.camp.dog() * self.rng.range(0.9, 1.1);
+                        let dmg = rpg::dog_damage(lv[0])
+                            * self.progress.might()
+                            * self.progress.camp.dog()
+                            * self.rng.range(0.9, 1.1);
                         self.dog_hit = true;
                         self.hurt_zombie(i, dmg, false, kx, ky, false, true);
                         self.dog_hit = false;
@@ -2291,7 +2697,8 @@ pub mod pet {
             if speed > 0.0 {
                 let l = mx.hyp(my).max(1e-3);
                 let (mut nx, mut ny) = (d.x + mx / l * speed * dt, d.y + my / l * speed * dt);
-                self.world.resolve(&mut nx, &mut ny, 12.0, true, &mut self.scratch);
+                self.world
+                    .resolve(&mut nx, &mut ny, 12.0, true, &mut self.scratch);
                 crate::areas::clamp(d.x, d.y, &mut nx, &mut ny);
                 d.x = nx;
                 d.y = ny;
@@ -2312,7 +2719,11 @@ pub mod pet {
             d.hp -= dmg;
             d.flash_t = 0.12;
             let (x, y) = (d.x, d.y);
-            self.events.push(Event::DogHit { x, y, v: dmg.round() as i32 });
+            self.events.push(Event::DogHit {
+                x,
+                y,
+                v: dmg.round() as i32,
+            });
             if d.hp <= 0.0 {
                 d.dead_t = 30.0;
                 d.hp = 0.0;
@@ -2329,7 +2740,23 @@ pub mod pet {
             let lv = self.progress.dog_lv;
             let hp = d.hp / (rpg::dog_hp(lv[1]) * self.progress.camp.dog());
             let avg = (lv[0] as f32 + lv[1] as f32 + lv[2] as f32) / 3.0;
-            Some((d.y, [D_PET, 0.0, d.x, d.y, d.dir as f32, d.anim as f32, d.anim_t, if d.flash_t > 0.0 { 1.0 } else { 0.0 }, hp, avg.round().max(1.0), 1.0, 0.0]))
+            Some((
+                d.y,
+                [
+                    D_PET,
+                    0.0,
+                    d.x,
+                    d.y,
+                    d.dir as f32,
+                    d.anim as f32,
+                    d.anim_t,
+                    if d.flash_t > 0.0 { 1.0 } else { 0.0 },
+                    hp,
+                    avg.round().max(1.0),
+                    1.0,
+                    0.0,
+                ],
+            ))
         }
 
         pub fn dog_buy(&mut self) -> Result<String, String> {
@@ -2396,11 +2823,24 @@ mod tests {
         g.spawn_zombie_at(ZKind::Tank, 5, x + 70.0, y);
         let hp = g.zombies[0].hp;
         for _ in 0..30 {
-            g.step(1.0 / 60.0, Input { charging: charge, ..Default::default() });
+            g.step(
+                1.0 / 60.0,
+                Input {
+                    charging: charge,
+                    ..Default::default()
+                },
+            );
             (g.zombies[0].x, g.zombies[0].y) = (x + 70.0, y);
         }
         for _ in 0..14 {
-            g.step(1.0 / 60.0, Input { atk_x: 1.0, attacking: true, ..Default::default() });
+            g.step(
+                1.0 / 60.0,
+                Input {
+                    atk_x: 1.0,
+                    attacking: true,
+                    ..Default::default()
+                },
+            );
             (g.zombies[0].x, g.zombies[0].y) = (x + 70.0, y);
         }
         hp - g.zombies[0].hp
@@ -2419,20 +2859,41 @@ mod tests {
             let (mut t, start) = (0.0, g.progress.kills);
             while t < 240.0 && !g.player.dead && g.progress.kills - start < 3 {
                 let (px, py) = (g.player.x, g.player.y);
-                let near = g.zombies.iter().filter(|z| z.state != ZState::Dead)
-                    .map(|z| (z.x - px, z.y - py)).min_by(|a, b| a.0.hyp(a.1).total_cmp(&b.0.hyp(b.1)));
+                let near = g
+                    .zombies
+                    .iter()
+                    .filter(|z| z.state != ZState::Dead)
+                    .map(|z| (z.x - px, z.y - py))
+                    .min_by(|a, b| a.0.hyp(a.1).total_cmp(&b.0.hyp(b.1)));
                 let (dx, dy) = near.unwrap_or((a.cos(), a.sin()));
                 let d = dx.hyp(dy).max(1.0);
-                let go = if d > 70.0 { (dx / d, dy / d) } else { (0.0, 0.0) };
+                let go = if d > 70.0 {
+                    (dx / d, dy / d)
+                } else {
+                    (0.0, 0.0)
+                };
                 let ready = d < 110.0;
-                g.step(1.0 / 30.0, crate::game::Input { move_x: go.0, move_y: go.1, atk_x: dx / d, atk_y: dy / d, attacking: ready, ..Default::default() });
+                g.step(
+                    1.0 / 30.0,
+                    crate::game::Input {
+                        move_x: go.0,
+                        move_y: go.1,
+                        atk_x: dx / d,
+                        atk_y: dy / d,
+                        attacking: ready,
+                        ..Default::default()
+                    },
+                );
                 t += 1.0 / 30.0;
             }
             died += g.player.dead as u32;
             out.push((t as i32, g.progress.kills - start, g.player.hp as i32));
         }
         println!("SV yeni oyuncu: {died}/16 öldü {out:?}");
-        assert!(died <= 2, "yeni oyuncu ilk görevde ölüyor: {died}/16 {out:?}");
+        assert!(
+            died <= 2,
+            "yeni oyuncu ilk görevde ölüyor: {died}/16 {out:?}"
+        );
     }
 
     #[test]
@@ -2444,19 +2905,42 @@ mod tests {
 
     /// Bir saatlik av (220 ölü, 10 sandık): çantaya giren her şey tüccara satılırsa kazanılan altın ve aynı saatin onarım bedeli
     fn hour(level: u32, at: (f32, f32), gear: [&str; 5]) -> (u32, u32) {
-        let mut p = Progress { level, ..Default::default() };
-        [p.eq.weapon, p.eq.helmet, p.eq.jacket, p.eq.pants, p.eq.boots] = gear.map(String::from);
+        let mut p = Progress {
+            level,
+            ..Default::default()
+        };
+        [
+            p.eq.weapon,
+            p.eq.helmet,
+            p.eq.jacket,
+            p.eq.pants,
+            p.eq.boots,
+        ] = gear.map(String::from);
         let mut g = Game::new(11, p, 1);
         let (x, y) = (at.0 * crate::world::TILE, at.1 * crate::world::TILE);
         let zone = g.world.zone(x, y);
         g.drops.clear();
-        let (power, rate) = (g.weapon().damage * g.progress.might() * 1.6, g.weapon().pierce.max(1) as f32);
+        let (power, rate) = (
+            g.weapon().damage * g.progress.might() * 1.6,
+            g.weapon().pierce.max(1) as f32,
+        );
         let mut swings = 0.0;
         for k in 0..220u32 {
             let spawns = zone.spawns();
             let total: u32 = spawns.iter().map(|s| s.1).sum();
             let mut r = k * 7919 % total;
-            let kind = spawns.iter().find(|s| if r < s.1 { true } else { r -= s.1; false }).unwrap().0;
+            let kind = spawns
+                .iter()
+                .find(|s| {
+                    if r < s.1 {
+                        true
+                    } else {
+                        r -= s.1;
+                        false
+                    }
+                })
+                .unwrap()
+                .0;
             let z = g.make_zombie(kind, level, x, y);
             swings += (z.hp / power).ceil() / rate.min(1.5);
             g.kill_rewards(z);
@@ -2464,30 +2948,97 @@ mod tests {
         for _ in 0..10 {
             g.crate_loot(x, y, zone, false);
         }
-        let sale: u32 = g.drops.iter().map(|d| g.sell_price(d.item as usize) * d.count).sum();
-        let worn = |hits: f32, id: &str| Game::repair_cost(crate::data::item_index(id).unwrap(), 1000u16.saturating_sub(hits as u16));
+        let sale: u32 = g
+            .drops
+            .iter()
+            .map(|d| g.sell_price(d.item as usize) * d.count)
+            .sum();
+        let worn = |hits: f32, id: &str| {
+            Game::repair_cost(
+                crate::data::item_index(id).unwrap(),
+                1000u16.saturating_sub(hits as u16),
+            )
+        };
         // zırha bu saatte ortalama 180 darbe gelir
-        let repair = worn(swings, gear[0]) + gear[1..].iter().map(|id| worn(180.0, id)).sum::<u32>();
+        let repair =
+            worn(swings, gear[0]) + gear[1..].iter().map(|id| worn(180.0, id)).sum::<u32>();
         (sale, repair)
     }
 
     #[test]
     fn an_hour_of_play_pays_its_way() {
         let rows = [
-            (6, (170.0, 250.0), ["w_bat", "helm_basic", "jacket_basic", "pants_basic", "boots_basic"]),
-            (18, (200.0, 70.0), ["w_handaxe", "helm_police", "jacket_police", "pants_police", "boots_police"]),
-            (32, (280.0, 460.0), ["w_katana", "helm_military", "jacket_military", "pants_military", "boots_military"]),
-            (47, (490.0, 490.0), ["w_katana", "helm_titan", "jacket_titan", "pants_titan", "boots_titan"]),
+            (
+                6,
+                (170.0, 250.0),
+                [
+                    "w_bat",
+                    "helm_basic",
+                    "jacket_basic",
+                    "pants_basic",
+                    "boots_basic",
+                ],
+            ),
+            (
+                18,
+                (200.0, 70.0),
+                [
+                    "w_handaxe",
+                    "helm_police",
+                    "jacket_police",
+                    "pants_police",
+                    "boots_police",
+                ],
+            ),
+            (
+                32,
+                (280.0, 460.0),
+                [
+                    "w_katana",
+                    "helm_military",
+                    "jacket_military",
+                    "pants_military",
+                    "boots_military",
+                ],
+            ),
+            (
+                47,
+                (490.0, 490.0),
+                [
+                    "w_katana",
+                    "helm_titan",
+                    "jacket_titan",
+                    "pants_titan",
+                    "boots_titan",
+                ],
+            ),
         ];
         // plandaki saatlik kazanç; günde bir buçuk saat oynayanın günlük, haftalık ve sezon görevleri de içinde
         let aim = [1900.0, 4000.0, 5300.0, 8000.0];
-        let quests = |level: u32| (3 * crate::progress::quest_gold(level, 140)) as f32 / 1.5
-            + crate::data::WEEKLY_POOL.iter().map(|q| crate::progress::quest_gold(level, q.gold)).sum::<u32>() as f32 / 10.5
-            + (7 * crate::progress::quest_gold(level, 3000)) as f32 / 45.0;
-        let out: Vec<_> = rows.iter().zip(aim).map(|((level, at, gear), aim)| {
-            let (sale, repair) = hour(*level, *at, *gear);
-            (*level, sale, repair, quests(*level) as u32, (sale as f32 + quests(*level)) / aim, repair as f32 / sale as f32)
-        }).collect();
+        let quests = |level: u32| {
+            (3 * crate::progress::quest_gold(level, 140)) as f32 / 1.5
+                + crate::data::WEEKLY_POOL
+                    .iter()
+                    .map(|q| crate::progress::quest_gold(level, q.gold))
+                    .sum::<u32>() as f32
+                    / 10.5
+                + (7 * crate::progress::quest_gold(level, 3000)) as f32 / 45.0
+        };
+        let out: Vec<_> = rows
+            .iter()
+            .zip(aim)
+            .map(|((level, at, gear), aim)| {
+                let (sale, repair) = hour(*level, *at, *gear);
+                (
+                    *level,
+                    sale,
+                    repair,
+                    quests(*level) as u32,
+                    (sale as f32 + quests(*level)) / aim,
+                    repair as f32 / sale as f32,
+                )
+            })
+            .collect();
         for r in &out {
             assert!((0.75..1.25).contains(&r.4), "kazanç hedeften uzak: {out:?}");
             assert!(r.5 < 0.25, "onarım satışı yutuyor: {out:?}");
@@ -2503,8 +3054,13 @@ mod tests {
             _ => "titan",
         };
         let own = (level as usize / 2).min(15) as u16;
-        let mut p = Progress { level, tree: (28..28 + own).chain(55..55 + own).collect(), ..Default::default() };
-        [p.eq.helmet, p.eq.jacket, p.eq.pants, p.eq.boots] = ["helm", "jacket", "pants", "boots"].map(|k| format!("{k}_{set}"));
+        let mut p = Progress {
+            level,
+            tree: (28..28 + own).chain(55..55 + own).collect(),
+            ..Default::default()
+        };
+        [p.eq.helmet, p.eq.jacket, p.eq.pants, p.eq.boots] =
+            ["helm", "jacket", "pants", "boots"].map(|k| format!("{k}_{set}"));
         p.eq.weapon = weapon.into();
         p
     }
@@ -2522,20 +3078,55 @@ mod tests {
         while t < 120.0 {
             g.player.hp = full;
             let (px, py) = (g.player.x, g.player.y);
-            let near = g.zombies.iter().filter(|z| z.state != ZState::Dead)
-                .map(|z| (z.x - px, z.y - py)).min_by(|a, b| a.0.hyp(a.1).total_cmp(&b.0.hyp(b.1)));
+            let near = g
+                .zombies
+                .iter()
+                .filter(|z| z.state != ZState::Dead)
+                .map(|z| (z.x - px, z.y - py))
+                .min_by(|a, b| a.0.hyp(a.1).total_cmp(&b.0.hyp(b.1)));
             let (dx, dy) = near.unwrap_or(((t * 0.2).cos() * 900.0, (t * 0.2).sin() * 900.0));
             let d = dx.hyp(dy).max(1.0);
             // duvarın arkasındakine ateş edilmez, yanına gidilir
-            let clear = !gun || (1..(d / 24.0) as i32).all(|k| g.world.solid_at(px + dx / d * k as f32 * 24.0, py - 20.0 + dy / d * k as f32 * 24.0, &mut scratch).is_none());
-            let go = if !clear { 1.0 } else if gun && d < m(3.0) { -1.0 } else if d > if gun { reach * 0.7 } else { reach * 0.8 } { 1.0 } else { 0.0 };
+            let clear = !gun
+                || (1..(d / 24.0) as i32).all(|k| {
+                    g.world
+                        .solid_at(
+                            px + dx / d * k as f32 * 24.0,
+                            py - 20.0 + dy / d * k as f32 * 24.0,
+                            &mut scratch,
+                        )
+                        .is_none()
+                });
+            let go = if !clear {
+                1.0
+            } else if gun && d < m(3.0) {
+                -1.0
+            } else if d > if gun { reach * 0.7 } else { reach * 0.8 } {
+                1.0
+            } else {
+                0.0
+            };
             let hit = clear && near.is_some() && d < if gun { reach * 0.95 } else { reach + 40.0 };
             if go != 0.0 && around <= 0.0 && (px - last.0).hyp(py - last.1) < 1.5 {
                 around = 0.9;
             }
             (last, around) = ((px, py), around - 1.0 / 30.0);
-            let (gx, gy) = if around > 0.0 { (dx * 0.25 - dy, dy * 0.25 + dx) } else { (dx, dy) };
-            g.step(1.0 / 30.0, Input { move_x: gx / d * go, move_y: gy / d * go, atk_x: dx / d, atk_y: dy / d, attacking: hit, ..Default::default() });
+            let (gx, gy) = if around > 0.0 {
+                (dx * 0.25 - dy, dy * 0.25 + dx)
+            } else {
+                (dx, dy)
+            };
+            g.step(
+                1.0 / 30.0,
+                Input {
+                    move_x: gx / d * go,
+                    move_y: gy / d * go,
+                    atk_x: dx / d,
+                    atk_y: dy / d,
+                    attacking: hit,
+                    ..Default::default()
+                },
+            );
             g.pending_scene = None;
             lost += (full - g.player.hp).max(0.0);
             if g.player.dead {
@@ -2551,9 +3142,51 @@ mod tests {
     fn every_weapon_earns_its_place() {
         let grounds: [(u32, (f32, f32), &[&str]); 4] = [
             (6, (206.0, 284.0), &["", "w_bat", "w_knife", "w_glock"]),
-            (18, (200.0, 70.0), &["", "w_bat", "w_knife", "w_handaxe", "w_uzi", "w_effigy", "w_ak47"]),
-            (32, (280.0, 460.0), &["", "w_handaxe", "w_katana", "w_effigy", "w_uzi", "w_ak47", "w_sniper", "w_rpg", "ev_pack_weapon", "ev_titan_weapon"]),
-            (47, (490.0, 490.0), &["", "w_katana", "w_effigy", "w_ak47", "w_sniper", "w_rpg", "ev_blood_weapon", "ev_base_weapon", "ev_scrap_weapon", "ev_breath_weapon"]),
+            (
+                18,
+                (200.0, 70.0),
+                &[
+                    "",
+                    "w_bat",
+                    "w_knife",
+                    "w_handaxe",
+                    "w_uzi",
+                    "w_effigy",
+                    "w_ak47",
+                ],
+            ),
+            (
+                32,
+                (280.0, 460.0),
+                &[
+                    "",
+                    "w_handaxe",
+                    "w_katana",
+                    "w_effigy",
+                    "w_uzi",
+                    "w_ak47",
+                    "w_sniper",
+                    "w_rpg",
+                    "ev_pack_weapon",
+                    "ev_titan_weapon",
+                ],
+            ),
+            (
+                47,
+                (490.0, 490.0),
+                &[
+                    "",
+                    "w_katana",
+                    "w_effigy",
+                    "w_ak47",
+                    "w_sniper",
+                    "w_rpg",
+                    "ev_blood_weapon",
+                    "ev_base_weapon",
+                    "ev_scrap_weapon",
+                    "ev_breath_weapon",
+                ],
+            ),
         ];
         let mut weak = Vec::new();
         for (level, at, list) in grounds {
@@ -2561,16 +3194,27 @@ mod tests {
             for w in list {
                 // ilk seviyelerde av çabuk ölür, farkı yol belirler: ortalama çok koşudan alınır
                 let tries = if level < 10 { 30 } else { 4 };
-                let (k, h) = (0..tries).map(|s| hunt(s, level, w, at)).fold((0.0, 0.0), |a, r| (a.0 + r.0 / tries as f32, a.1 + r.1 / tries as f32));
+                let (k, h) = (0..tries)
+                    .map(|s| hunt(s, level, w, at))
+                    .fold((0.0, 0.0), |a, r| {
+                        (a.0 + r.0 / tries as f32, a.1 + r.1 / tries as f32)
+                    });
                 if w.is_empty() {
                     bare = k;
                     continue;
                 }
-                let gun = crate::data::WEAPONS.iter().any(|d| d.item == *w && d.mag > 0);
+                let gun = crate::data::WEAPONS
+                    .iter()
+                    .any(|d| d.item == *w && d.mag > 0);
                 // yakın dövüş hızlı ama can yakar; ateşli silah yavaş ama güvenlidir. Hiçbiri yumruğun gerisinde kalmaz
                 // ve plandaki saatte 220 ölüye yeter
-                if k < bare * if gun { 0.95 } else { 1.15 } || k < 3.7 || gun && h > 260.0 && h > k * 62.0 {
-                    weak.push(format!("Sv {level} {w}: dakikada {k} ölü (yumruk {bare}), canın %{h:.0}'i"));
+                if k < bare * if gun { 0.95 } else { 1.15 }
+                    || k < 3.7
+                    || gun && h > 260.0 && h > k * 62.0
+                {
+                    weak.push(format!(
+                        "Sv {level} {w}: dakikada {k} ölü (yumruk {bare}), canın %{h:.0}'i"
+                    ));
                 }
             }
         }
@@ -2582,7 +3226,11 @@ mod tests {
         let mut g = arena();
         let (x, y) = (g.player.x, g.player.y);
         g.player.god = true;
-        let guard = crate::data::SPECIES.iter().position(|s| s.id == "ashwraith").unwrap() as u8 + 1;
+        let guard = crate::data::SPECIES
+            .iter()
+            .position(|s| s.id == "ashwraith")
+            .unwrap() as u8
+            + 1;
         g.spawn_zombie_at(ZKind::Walker, 5, x + 200.0, y);
         let z = g.make_species(guard, 5, x + 260.0, y);
         g.zombies.push(z);
@@ -2612,8 +3260,24 @@ mod tests {
         g.zombies[0].guard_t = 5.0;
         g.melee_hit(20.0, m(2.0), 0.9, 0.0);
         assert_eq!(g.zombies[0].guard_t, 0.0);
-        assert_eq!(crate::data::style(crate::data::WEAPONS.iter().find(|w| w.item == "w_katana").unwrap()), crate::data::Style::Blade);
-        assert_eq!(crate::data::style(crate::data::WEAPONS.iter().find(|w| w.item == "w_bat").unwrap()), crate::data::Style::Blunt);
+        assert_eq!(
+            crate::data::style(
+                crate::data::WEAPONS
+                    .iter()
+                    .find(|w| w.item == "w_katana")
+                    .unwrap()
+            ),
+            crate::data::Style::Blade
+        );
+        assert_eq!(
+            crate::data::style(
+                crate::data::WEAPONS
+                    .iter()
+                    .find(|w| w.item == "w_bat")
+                    .unwrap()
+            ),
+            crate::data::Style::Blunt
+        );
     }
 
     #[test]
@@ -2636,7 +3300,15 @@ mod tests {
         let (fx, fy) = dir_vec(2);
         let z = g.make_zombie(ZKind::Walker, level, px + fx * 60.0, py + fy * 60.0);
         g.zombies.push(z);
-        g.world.push("oak0", crate::world::Kind::Tree, px + fx * 110.0, py + fy * 110.0, crate::world::Shape::Circle(18.0), 500.0, 0.0);
+        g.world.push(
+            "oak0",
+            crate::world::Kind::Tree,
+            px + fx * 110.0,
+            py + fy * 110.0,
+            crate::world::Shape::Circle(18.0),
+            500.0,
+            0.0,
+        );
         g.world.build_grid();
         let tree = g.world.statics.len() - 1;
         g.melee_hit(20.0, m(2.0), 0.9, 0.0);
@@ -2646,7 +3318,11 @@ mod tests {
     /// Güçlü kahraman dövüşürken ağaçları biçer, yeni başlayan yalnız sarsar; devrilen gövde altındakini ezer
     #[test]
     fn a_strong_hero_fells_trees_in_a_fight() {
-        assert_eq!(fell(3, "w_katana"), (false, 0), "yeni başlayan ağaç devirdi");
+        assert_eq!(
+            fell(3, "w_katana"),
+            (false, 0),
+            "yeni başlayan ağaç devirdi"
+        );
         assert_eq!(fell(40, "w_katana"), (true, 1), "kılıç ağacı biçmedi");
         let mut g = arena();
         let (x, y) = (g.player.x, g.player.y);
@@ -2655,8 +3331,17 @@ mod tests {
             g.zombies.push(z);
         }
         let hp = g.zombies[1].hp;
-        g.falling.push(crate::game::Falling { x, y, d: 1.0, t: 0.1, dmg: 500.0 });
+        g.falling.push(crate::game::Falling {
+            x,
+            y,
+            d: 1.0,
+            t: 0.1,
+            dmg: 500.0,
+        });
         g.update_falling(0.2);
-        assert!(g.zombies[0].state == ZState::Dead && g.zombies[1].hp == hp, "gövde yanlış yere düştü");
+        assert!(
+            g.zombies[0].state == ZState::Dead && g.zombies[1].hp == hp,
+            "gövde yanlış yere düştü"
+        );
     }
 }

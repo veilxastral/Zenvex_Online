@@ -79,15 +79,35 @@ pub(crate) fn ground_at(fx: f32, fy: f32) -> u8 {
 pub(crate) fn place(w: &mut World) {
     let mut put = |name: &'static str, tx: f32, ty: f32, r: f32| {
         let (x, y) = at(tx, ty);
-        let s = if r > 0.0 { Shape::Circle(r * TILE) } else { Shape::None };
+        let s = if r > 0.0 {
+            Shape::Circle(r * TILE)
+        } else {
+            Shape::None
+        };
         w.push(name, Kind::Prop, x, y, s, 0.0, tx);
     };
     for (n, x, y, r) in [
-        ("tent_patched", 5.6, 14.4, 0.9), ("tent_olive", 11.6, 13.2, 1.0), ("barrel", 14.4, 14.4, 0.3), ("wreck0", 19.6, 13.0, 1.4),
-        ("tent_tarp", 25.4, 13.4, 1.0), ("log", 28.6, 14.4, 0.5), ("med_tent", 36.4, 13.0, 1.1), ("watchtower", 41.6, 13.0, 0.8),
-        ("quest_board", 16.4, 14.6, 0.3), ("tent_patched", 9.0, 23.8, 0.9), ("log", 13.0, 22.8, 0.5), ("wreck1", 23.4, 24.0, 1.3),
-        ("barrel", 27.4, 23.2, 0.3), ("barrel", 28.1, 23.7, 0.3), ("tent_olive", 35.6, 24.4, 1.0), ("stall", 44.4, 24.2, 0.9), ("chest_wood", 38.8, 23.0, 0.3),
-        ("tower", 57.4, 14.6, 0.8), ("log", 47.0, 23.4, 0.5), ("fence", 54.6, 15.2, 0.4), ("fence", 56.4, 23.4, 0.4),
+        ("tent_patched", 5.6, 14.4, 0.9),
+        ("tent_olive", 11.6, 13.2, 1.0),
+        ("barrel", 14.4, 14.4, 0.3),
+        ("wreck0", 19.6, 13.0, 1.4),
+        ("tent_tarp", 25.4, 13.4, 1.0),
+        ("log", 28.6, 14.4, 0.5),
+        ("med_tent", 36.4, 13.0, 1.1),
+        ("watchtower", 41.6, 13.0, 0.8),
+        ("quest_board", 16.4, 14.6, 0.3),
+        ("tent_patched", 9.0, 23.8, 0.9),
+        ("log", 13.0, 22.8, 0.5),
+        ("wreck1", 23.4, 24.0, 1.3),
+        ("barrel", 27.4, 23.2, 0.3),
+        ("barrel", 28.1, 23.7, 0.3),
+        ("tent_olive", 35.6, 24.4, 1.0),
+        ("stall", 44.4, 24.2, 0.9),
+        ("chest_wood", 38.8, 23.0, 0.3),
+        ("tower", 57.4, 14.6, 0.8),
+        ("log", 47.0, 23.4, 0.5),
+        ("fence", 54.6, 15.2, 0.4),
+        ("fence", 56.4, 23.4, 0.4),
     ] {
         put(n, x, y, r);
     }
@@ -95,17 +115,48 @@ pub(crate) fn place(w: &mut World) {
     for k in 0..46 {
         let f = k as f32;
         let j = (f * 2.399).sin();
-        put(["burnt_pine", "burnt_tree", "burnt_pine", "dead0"][k % 4], 1.6 + f * 1.36, 9.9 + j * 1.3, 0.35);
-        put(["burnt_tree", "burnt_pine", "dead1", "burnt_pine"][k % 4], 0.9 + f * 1.38, 27.6 + j * 1.5, 0.35);
+        put(
+            ["burnt_pine", "burnt_tree", "burnt_pine", "dead0"][k % 4],
+            1.6 + f * 1.36,
+            9.9 + j * 1.3,
+            0.35,
+        );
+        put(
+            ["burnt_tree", "burnt_pine", "dead1", "burnt_pine"][k % 4],
+            0.9 + f * 1.38,
+            27.6 + j * 1.5,
+            0.35,
+        );
         if k % 3 == 0 {
             put("burnt_stump", 3.0 + f * 1.3, 12.0 + j * 0.8, 0.25);
-            put(["d_burnt_0", "d_burnt_1", "burnt_stump"][k / 3 % 3], 2.0 + f * 1.34, 25.2 + j * 0.9, 0.25);
+            put(
+                ["d_burnt_0", "d_burnt_1", "burnt_stump"][k / 3 % 3],
+                2.0 + f * 1.34,
+                25.2 + j * 0.9,
+                0.25,
+            );
         }
     }
     let (x, y) = at(28.4, 12.6);
-    w.push("house1", Kind::Building, x, y, Shape::Rect(2.2 * TILE, 1.4 * TILE), 0.0, 0.0);
+    w.push(
+        "house1",
+        Kind::Building,
+        x,
+        y,
+        Shape::Rect(2.2 * TILE, 1.4 * TILE),
+        0.0,
+        0.0,
+    );
     let (x, y) = at(DOOR.0 - 0.6, 14.9);
-    w.push("house2", Kind::Building, x, y, Shape::Rect(2.7 * TILE, 1.7 * TILE), 0.0, 0.0);
+    w.push(
+        "house2",
+        Kind::Building,
+        x,
+        y,
+        Shape::Rect(2.7 * TILE, 1.7 * TILE),
+        0.0,
+        0.0,
+    );
     // alevler: (karo x, taban y, en px, yükseklik px: çizimin yerden kalkışı)
     let mut burn = |tx: f32, ty: f32, wide: f32, lift: f32| {
         let (x, y) = at(tx, ty);
@@ -115,20 +166,45 @@ pub(crate) fn place(w: &mut World) {
         }
     };
     for (x, y, wide, lift) in [
-        (5.2, 14.6, 120.0, 10.0), (19.2, 13.2, 130.0, 40.0), (20.6, 13.3, 80.0, 30.0), (25.6, 13.6, 110.0, 16.0), (27.6, 14.1, 150.0, 170.0), (29.4, 14.1, 110.0, 120.0),
-        (28.4, 14.4, 60.0, 30.0), (41.6, 13.3, 90.0, 190.0), (36.0, 13.3, 100.0, 40.0), (9.2, 24.1, 130.0, 14.0), (23.0, 24.2, 90.0, 36.0), (44.0, 24.4, 120.0, 40.0), (27.7, 23.9, 60.0, 40.0),
-        (48.8, 16.7, 170.0, 200.0), (51.4, 16.7, 130.0, 170.0), (49.8, 16.8, 80.0, 60.0), (53.0, 16.6, 90.0, 120.0), (57.4, 14.9, 80.0, 150.0),
+        (5.2, 14.6, 120.0, 10.0),
+        (19.2, 13.2, 130.0, 40.0),
+        (20.6, 13.3, 80.0, 30.0),
+        (25.6, 13.6, 110.0, 16.0),
+        (27.6, 14.1, 150.0, 170.0),
+        (29.4, 14.1, 110.0, 120.0),
+        (28.4, 14.4, 60.0, 30.0),
+        (41.6, 13.3, 90.0, 190.0),
+        (36.0, 13.3, 100.0, 40.0),
+        (9.2, 24.1, 130.0, 14.0),
+        (23.0, 24.2, 90.0, 36.0),
+        (44.0, 24.4, 120.0, 40.0),
+        (27.7, 23.9, 60.0, 40.0),
+        (48.8, 16.7, 170.0, 200.0),
+        (51.4, 16.7, 130.0, 170.0),
+        (49.8, 16.8, 80.0, 60.0),
+        (53.0, 16.6, 90.0, 120.0),
+        (57.4, 14.9, 80.0, 150.0),
     ] {
         burn(x, y, wide, lift);
     }
     for k in 0..15 {
         let f = k as f32;
-        burn(2.8 + f * 4.3, if k % 2 == 0 { 10.4 } else { 28.0 }, 70.0 + (k * 37 % 50) as f32, 20.0 + (k * 53 % 60) as f32);
+        burn(
+            2.8 + f * 4.3,
+            if k % 2 == 0 { 10.4 } else { 28.0 },
+            70.0 + (k * 37 % 50) as f32,
+            20.0 + (k * 53 % 60) as f32,
+        );
     }
     // yolun ortasındaki alevli ağaç
     for k in 0..9 {
         let f = k as f32;
-        burn(FIRE + (f * 1.9).sin() * 0.16, 13.6 + f * 1.12, 92.0 + (k * 31 % 30) as f32, 2.0);
+        burn(
+            FIRE + (f * 1.9).sin() * 0.16,
+            13.6 + f * 1.12,
+            92.0 + (k * 31 % 30) as f32,
+            2.0,
+        );
     }
     for (x, y) in [(FIRE - 0.1, 15.2), (FIRE + 0.1, 18.4), (FIRE, 21.4)] {
         let (x, y) = at(x, y);
@@ -140,7 +216,13 @@ impl Game {
     /// Yepyeni bir oyuncu mu: hikâye başlamamış ve uyanış görülmemiş
     pub fn opening_due(&self) -> bool {
         let p = &self.progress;
-        self.net == 0 && self.opening.is_none() && !p.opened && p.level == 1 && p.story.main == 0 && p.story.guide == 0 && !p.scenes.iter().any(|s| s == "uyanış")
+        self.net == 0
+            && self.opening.is_none()
+            && !p.opened
+            && p.level == 1
+            && p.story.main == 0
+            && p.story.guide == 0
+            && !p.scenes.iter().any(|s| s == "uyanış")
     }
 
     pub(crate) fn opening_on(&self) -> bool {
@@ -157,17 +239,25 @@ impl Game {
         if self.opening_due() {
             return -1.0;
         }
-        self.opening.as_ref().map_or(0.0, |o| 1.0 + o.act as f32 + (o.n as f32 * 0.1).min(0.9))
+        self.opening
+            .as_ref()
+            .map_or(0.0, |o| 1.0 + o.act as f32 + (o.n as f32 * 0.1).min(0.9))
     }
 
     /// Oyuncunun gideceği yer (yerdeki oklar orayı gösterir); yoksa sıfır
     pub(crate) fn opening_goal(&self) -> (f32, f32) {
-        let Some(o) = self.opening.as_ref().filter(|_| self.scene.is_none()) else { return (0.0, 0.0) };
+        let Some(o) = self.opening.as_ref().filter(|_| self.scene.is_none()) else {
+            return (0.0, 0.0);
+        };
         match o.act {
             1 => o.child.to,
             2 | 4 => {
                 let far = |z: &Zombie| (z.x - self.player.x).hyp(z.y - self.player.y);
-                self.zombies.iter().filter(|z| z.state != ZState::Dead).min_by(|a, b| far(a).total_cmp(&far(b))).map_or((0.0, 0.0), |z| (z.x, z.y))
+                self.zombies
+                    .iter()
+                    .filter(|z| z.state != ZState::Dead)
+                    .min_by(|a, b| far(a).total_cmp(&far(b)))
+                    .map_or((0.0, 0.0), |z| (z.x, z.y))
             }
             3 => at(FIRE, PATH),
             5 => at(DOOR.0, DOOR.1 + 1.0),
@@ -200,7 +290,14 @@ impl Game {
         self.teleport(x, y);
         self.player.dir = 2;
         self.player.hp = self.progress.max_hp();
-        self.opening = Some(Opening { act: 0, t: 0.0, n: 0, said: 0, child: Child::default(), base });
+        self.opening = Some(Opening {
+            act: 0,
+            t: 0.0,
+            n: 0,
+            said: 0,
+            child: Child::default(),
+            base,
+        });
         self.raise_camp();
         self.play_scene("o_gece", true);
     }
@@ -250,7 +347,10 @@ impl Game {
         self.progress.morning = self.utc;
         self.progress.opened = true;
         // yürümeyi, vurmayı ve yuvarlanmayı gecede öğrendi: öğretici ganimetten sürer
-        self.progress.story.guide = crate::story::GUIDE.iter().position(|q| q.id == "g3").unwrap_or(0);
+        self.progress.story.guide = crate::story::GUIDE
+            .iter()
+            .position(|q| q.id == "g3")
+            .unwrap_or(0);
         self.zombies.clear();
         self.drops.clear();
         self.areas.clear();
@@ -264,12 +364,24 @@ impl Game {
 
     /// Gecenin değişken parçaları: kırılana dek kapı, kök yolunda da kapının kendisi
     pub(crate) fn opening_blocks(&self) -> Vec<(&'static str, f32, f32, f32, f32)> {
-        let Some(o) = &self.opening else { return Vec::new() };
+        let Some(o) = &self.opening else {
+            return Vec::new();
+        };
         let (x, y) = at(DOOR.0, DOOR.1);
         match o.act {
             // kapı her ağır vuruşta biraz daha dağılır
             0..=4 => vec![("night_door_shut", x, y, 1.4, 0.35)],
-            5 => vec![(if o.n == 0 { "night_door_shut" } else { "night_door_cracked" }, x, y, 1.4, 0.35)],
+            5 => vec![(
+                if o.n == 0 {
+                    "night_door_shut"
+                } else {
+                    "night_door_cracked"
+                },
+                x,
+                y,
+                1.4,
+                0.35,
+            )],
             6 => vec![("night_door_open", x, y, 0.0, 0.0)],
             _ => {
                 let (x, y) = root(ROOT_GATE + 1.0);
@@ -283,15 +395,34 @@ impl Game {
         let (px, py) = (self.player.x, self.player.y);
         let (dx, dy) = at(DOOR.0, DOOR.1);
         let near = (px - dx).hyp(py - dy) < 3.6 * TILE;
-        let Some(o) = self.opening.as_mut().filter(|o| o.act == 5 && near) else { return };
+        let Some(o) = self.opening.as_mut().filter(|o| o.act == 5 && near) else {
+            return;
+        };
         o.n += 1;
         let n = o.n;
-        self.events.push(Event::Sound { name: "crate", volume: 1.0, pitch: 0.7 + 0.1 * n as f32 });
-        self.events.push(Event::Effect { name: "shockwave", x: dx, y: dy, size: 300.0 });
+        self.events.push(Event::Sound {
+            name: "crate",
+            volume: 1.0,
+            pitch: 0.7 + 0.1 * n as f32,
+        });
+        self.events.push(Event::Effect {
+            name: "shockwave",
+            x: dx,
+            y: dy,
+            size: 300.0,
+        });
         self.events.push(Event::Quake { v: 7.0 });
         if n < BLOWS {
             self.raise_camp();
-            self.opening_say("Küçük Kız", if n == 1 { "Çatladı! Bir daha!" } else { "Açılıyor! Son bir kez!" }, 2.0);
+            self.opening_say(
+                "Küçük Kız",
+                if n == 1 {
+                    "Çatladı! Bir daha!"
+                } else {
+                    "Açılıyor! Son bir kez!"
+                },
+                2.0,
+            );
             return;
         }
         self.opening_act(6);
@@ -352,8 +483,14 @@ impl Game {
             self.player.hp = max * 0.25;
         }
         let (px, py) = (self.player.x, self.player.y);
-        let alive = self.zombies.iter().filter(|z| z.state != ZState::Dead).count();
-        let Some(o) = self.opening.as_mut() else { return };
+        let alive = self
+            .zombies
+            .iter()
+            .filter(|z| z.state != ZState::Dead)
+            .count();
+        let Some(o) = self.opening.as_mut() else {
+            return;
+        };
         o.t += dt;
         // çocuk hedefine koşar
         let c = &mut o.child;
@@ -374,7 +511,13 @@ impl Game {
         match act {
             0 => {
                 let (x, y) = at(START.0 + 3.0, START.1 + 0.2);
-                o.child = Child { x, y, to: at(15.6, 18.4), shown: true, ..Default::default() };
+                o.child = Child {
+                    x,
+                    y,
+                    to: at(15.6, 18.4),
+                    shown: true,
+                    ..Default::default()
+                };
                 self.opening_act(1);
                 self.opening_say("Küçük Kız", "Bu taraftan, abi! Koş!", 2.4);
             }
@@ -394,7 +537,11 @@ impl Game {
             3 if px > at(FIRE, 0.0).0 + 0.7 * TILE => {
                 self.opening_act(4);
                 self.opening_send(33.8, 20.6);
-                for (k, tx, ty) in [(ZKind::Runner, 42.0, 17.4), (ZKind::Walker, 43.5, 19.6), (ZKind::Walker, 45.0, 17.0)] {
+                for (k, tx, ty) in [
+                    (ZKind::Runner, 42.0, 17.4),
+                    (ZKind::Walker, 43.5, 19.6),
+                    (ZKind::Walker, 45.0, 17.0),
+                ] {
                     self.opening_foe(k, tx, ty);
                 }
                 self.opening_say("Küçük Kız", "Başardın! Dikkat et, önünde!", 2.6);
@@ -413,7 +560,11 @@ impl Game {
             6 => {
                 self.opening_root(ROOT_FROM);
                 self.opening_act(7);
-                self.events.push(Event::Sound { name: "spirit", volume: 0.8, pitch: 0.6 });
+                self.events.push(Event::Sound {
+                    name: "spirit",
+                    volume: 0.8,
+                    pitch: 0.6,
+                });
                 self.opening_say("?", "Herkes bıraktı. Sen tutundun.", 3.2);
             }
             7 => {
@@ -422,11 +573,19 @@ impl Game {
                     if let Some(o) = self.opening.as_mut() {
                         o.said = 1;
                     }
-                    self.events.push(Event::Sound { name: "spirit", volume: 0.6, pitch: 0.9 });
+                    self.events.push(Event::Sound {
+                        name: "spirit",
+                        volume: 0.6,
+                        pitch: 0.9,
+                    });
                     self.opening_say("?", "On kış geçti üstünden. Yirmi. Otuz.", 3.2);
                 } else if k > 0.93 {
                     self.opening_act(8);
-                    self.events.push(Event::Sound { name: "teleport", volume: 0.8, pitch: 0.7 });
+                    self.events.push(Event::Sound {
+                        name: "teleport",
+                        volume: 0.8,
+                        pitch: 0.7,
+                    });
                 }
             }
             _ => {}
@@ -443,13 +602,30 @@ impl Game {
 
     /// Çocuğun çizim kaydı (Doktor Elena'nın çizimi, küçük boy)
     pub(crate) fn opening_child(&self) -> Option<(f32, [f32; STRIDE])> {
-        let c = &self.opening.as_ref().filter(|o| o.child.shown && self.scene.is_none())?.child;
+        let c = &self
+            .opening
+            .as_ref()
+            .filter(|o| o.child.shown && self.scene.is_none())?
+            .child;
         Some((c.y, child_record(c.x, c.y, c.dir, c.walking, c.anim_t)))
     }
 }
 
 pub(crate) fn child_record(x: f32, y: f32, dir: u8, walking: bool, t: f32) -> [f32; STRIDE] {
-    [D_HUMAN, 7.0, x, y, dir as f32, if walking { A_WALK } else { A_IDLE } as f32, t, 0.0, -1.0, 0.62, if walking { 1.0 } else { 0.0 }, -2.0]
+    [
+        D_HUMAN,
+        7.0,
+        x,
+        y,
+        dir as f32,
+        if walking { A_WALK } else { A_IDLE } as f32,
+        t,
+        0.0,
+        -1.0,
+        0.62,
+        if walking { 1.0 } else { 0.0 },
+        -2.0,
+    ]
 }
 
 #[cfg(test)]
@@ -460,7 +636,17 @@ mod tests {
         let (dx, dy) = (x - g.player.x, y - g.player.y);
         let d = dx.hyp(dy).max(1.0);
         let go = if d > 20.0 { 1.0 } else { 0.0 };
-        g.step(1.0 / 30.0, Input { move_x: dx / d * go, move_y: dy / d * go, atk_x: dx / d, atk_y: dy / d, attacking: attack, ..Default::default() });
+        g.step(
+            1.0 / 30.0,
+            Input {
+                move_x: dx / d * go,
+                move_y: dy / d * go,
+                atk_x: dx / d,
+                atk_y: dy / d,
+                attacking: attack,
+                ..Default::default()
+            },
+        );
     }
 
     /// Gece baştan sona oynanır: yürü, döv, yuvarlan, kapıyı kır, kök yolunu geç, adını söyle, bugüne uyan
@@ -479,8 +665,16 @@ mod tests {
             let act = g.opening.as_ref().map_or(0, |o| o.act);
             match act {
                 2 | 4 => {
-                    let near = g.zombies.iter().filter(|z| z.state != ZState::Dead).map(|z| (z.x, z.y))
-                        .min_by(|a, b| (a.0 - g.player.x).hyp(a.1 - g.player.y).total_cmp(&(b.0 - g.player.x).hyp(b.1 - g.player.y)));
+                    let near = g
+                        .zombies
+                        .iter()
+                        .filter(|z| z.state != ZState::Dead)
+                        .map(|z| (z.x, z.y))
+                        .min_by(|a, b| {
+                            (a.0 - g.player.x)
+                                .hyp(a.1 - g.player.y)
+                                .total_cmp(&(b.0 - g.player.x).hyp(b.1 - g.player.y))
+                        });
                     let (x, y) = near.unwrap_or((g.player.x, g.player.y));
                     let close = (x - g.player.x).hyp(y - g.player.y) < 100.0;
                     walk(&mut g, x, y, close);
@@ -499,10 +693,23 @@ mod tests {
                         walk(&mut g, x, y, false);
                     } else {
                         for _ in 0..16 {
-                            g.step(1.0 / 30.0, Input { charging: true, ..Default::default() });
+                            g.step(
+                                1.0 / 30.0,
+                                Input {
+                                    charging: true,
+                                    ..Default::default()
+                                },
+                            );
                         }
                         for _ in 0..40 {
-                            g.step(1.0 / 30.0, Input { atk_y: -1.0, attacking: true, ..Default::default() });
+                            g.step(
+                                1.0 / 30.0,
+                                Input {
+                                    atk_y: -1.0,
+                                    attacking: true,
+                                    ..Default::default()
+                                },
+                            );
                         }
                     }
                 }
@@ -522,7 +729,10 @@ mod tests {
             }
         }
         println!("SV açılış {t:.0} sn");
-        assert!(g.progress.opened && !g.opening_due() && g.progress.kills == 0, "{t}");
+        assert!(
+            g.progress.opened && !g.opening_due() && g.progress.kills == 0,
+            "{t}"
+        );
         assert!(g.scene_on());
         assert_eq!(crate::story::GUIDE[g.progress.story.guide].id, "g3");
         assert!(g.progress.eq.weapon.is_empty());
@@ -534,6 +744,14 @@ mod tests {
         let mut p = Progress::default();
         p.scenes.push("uyanış".into());
         assert!(!Game::new(1, p, 1).opening_due());
-        assert!(!Game::new(1, Progress { level: 4, ..Default::default() }, 1).opening_due());
+        assert!(!Game::new(
+            1,
+            Progress {
+                level: 4,
+                ..Default::default()
+            },
+            1
+        )
+        .opening_due());
     }
 }

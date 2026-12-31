@@ -279,7 +279,8 @@ object Audio {
     private val recent = ArrayDeque<Long>()
     private val rnd = java.util.Random()
 
-    fun play(name: String, volume: Float = 1f, pitch: Float = 1f, bus: Bus = Bus.Sfx) {
+    /** [side]: sesin geldiği yan (-1 sol, 1 sağ); toplam güç aynı kalır, yalnız kulaklar arasında bölünür */
+    fun play(name: String, volume: Float = 1f, pitch: Float = 1f, bus: Bus = Bus.Sfx, side: Float = 0f) {
         val p = pool ?: return
         val id = ids[AssetName.of(name)] ?: return
         val mix = MIX[name] ?: DEFAULT_MIX
@@ -299,10 +300,13 @@ object Audio {
         if (v <= 0.01f) return
         // tekrarlayan seslerde küçük perde oynaması (aynı sesin makine gibi tekrarı yorar)
         val pj = if (mix.jitter > 0f) 1f + (rnd.nextFloat() * 2f - 1f) * mix.jitter else 1f
-        p.play(id, v, v, mix.prio, 0, (pitch * pj).coerceIn(0.5f, 2f))
+        p.play(id, v * ear(-side), v * ear(side), mix.prio, 0, (pitch * pj).coerceIn(0.5f, 2f))
         // büyük anlarda müzik kısa süre kısılır, sonra yumuşakça geri gelir
         if (bus == Bus.Sfx && mix.prio == 3 && name != "click") duck(if (name == "explosion" || name == "thunder") 0.45f else 0.6f, 1.6f)
     }
+
+    /** Bir kulağa düşen pay: ortada 1, karşı yanda söner */
+    fun ear(side: Float): Float = if (side >= 0f) 1f else kotlin.math.cos(-side.coerceAtLeast(-1f) * 1.5f)
 
     // ------------------------------------------------------------------ müzik kısma (ducking)
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
@@ -734,7 +738,7 @@ object Closing {
         text = if (file.exists()) runCatching { file.readText() }.getOrDefault("") else ""
     }
 
-    private fun head() = "Zenvex Online ${com.zenvex.online.BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL} · ${Build.SUPPORTED_ABIS.firstOrNull()}"
+    private fun head() = "Zenvex Online ${com.zenvex.online.BuildConfig.VERSION_NAME} (${com.zenvex.online.BuildConfig.VERSION_CODE}) · Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL} · ${Build.SUPPORTED_ABIS.firstOrNull()}"
 
     @androidx.annotation.RequiresApi(30)
     private fun nameOf(e: android.app.ApplicationExitInfo): String? = when (e.reason) {
