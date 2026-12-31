@@ -3444,8 +3444,9 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 1, 8 -> { // toz / duman bulutu (8: varlıkların altına çizilen araç tozu): çabuk belirir, büyüyerek ve dönerek söner; yere yatık (perspektif)
                     val a = min(1f, (1f - k) * 7f) * Math.pow(k.toDouble(), 0.8).toFloat() * 0.85f
                     val w = p.size * u * (1.6f + 2.4f * (1f - k))
-                    drawTex(c, FxTex.puffs[(sd * 8f).toInt() % 8], sx, sy, w, sd * 360f + (1f - k) * 40f * (if (sd > 0.5f) 1f else -1f),
-                        texPaint(p.color, false), a, 0.84f)
+                    // ışığı üstten alan, erirken delinerek dağılan gövde (Renderer.rs, tür 4); altı kendi renginin koyusu
+                    val deep = 0xFF000000.toInt() or ((p.color shr 16 and 255) * 11 / 24 shl 16) or ((p.color shr 8 and 255) * 10 / 24 shl 8) or ((p.color and 255) * 10 / 24)
+                    c.effect(sx, sy, w * 0.62f, w * 0.52f, sd, 4, (1f - k) * 0.96f, 0f, alphaC(p.color or 0xFF000000.toInt(), min(1f, a * 1.15f)), deep)
                 }
                 3 -> { // parıltı: dört köşeli yıldız, titreşir, toplamalı
                     val tw = 0.55f + 0.45f * sin(p.life * 17f + sd * 6.3f)
