@@ -662,11 +662,18 @@ void main() {
       float sg = i == 0 ? -1.0 : 1.0; float u = p.x / rad; float inside = step(abs(u), 1.0);
       float base = foot + sg * sqrt(max(1.0 - u * u, 0.0)) * rad * 0.40;
       float spike = texture2D(noise, vec2(u * 0.23 + seed + sg * 0.3, 0.3 + age * 0.05)).r; float thorn = texture2D(noise, vec2(u * 0.55 - seed, sg * 0.4)).g;
-      float tall = rise * (0.18 + 0.85 * smoothstep(0.34, 0.70, spike) + 0.40 * smoothstep(0.5, 0.8, thorn)) * 0.72 * (1.0 - 0.62 * u * u);
-      float h = (base - p.y) / max(tall, 0.01);
-      float wall = inside * step(0.0, h) * step(h, 1.0);
-      g = max(g, wall * (0.42 + 0.35 * h + (sg > 0.0 ? 0.12 : 0.0))); white = max(white, wall * (smoothstep(0.62, 1.0, h) + (1.0 - smoothstep(0.0, 0.10, h)) * 0.8));
+      // on bir ince diken: her biri kendi boyunda, dibi geniş, ucu sivri; aralarında su perdesi alçalır
+      float at = asin(clamp(u, -1.0, 1.0)) * 1.75 + seed * 7.0 + sg * 0.4; float tooth = abs(fract(at) - 0.5) * 2.0; float own = fract(sin(floor(at) * 12.99 + sg * 3.1) * 43.7);
+      float tall = rise * (0.14 + 0.20 * smoothstep(0.34, 0.70, spike) + (0.30 + 0.55 * own) * pow(1.0 - tooth, 1.7) + 0.10 * thorn) * 0.80 * (1.0 - 0.50 * u * u);
+      float lean = p.x - u * 0.10 * (base - p.y); float h = (base - p.y) / max(tall, 0.01);
+      float wall = inside * step(0.0, h) * step(h, 1.0); float sheet = texture2D(noise, vec2(lean * 1.9 + seed, (base - p.y) * 0.9 - age * 0.8)).b;
+      // perde saydamdır: ucuna ve dibine doğru köpürür, içinden su çizgi çizgi yükselir
+      g = max(g, wall * (0.10 + 0.30 * h + 0.34 * smoothstep(0.45, 0.70, sheet) + (sg > 0.0 ? 0.06 : 0.0)));
+      white = max(white, wall * (smoothstep(0.55, 1.0, h) + (1.0 - smoothstep(0.0, 0.16, h)) * smoothstep(0.35, 0.6, thorn) + 0.35 * smoothstep(0.60, 0.72, sheet)));
     }
+    // dibinde açılan köpük halkası
+    float ringR = length(vec2(p.x, (p.y - foot) / 0.40)); float ringN = texture2D(noise, vec2(p.x * 1.7 + seed, p.y * 3.1)).g;
+    float hoop = smoothstep(0.10, 0.0, abs(ringR - rad * 1.12 - 0.05 * ringN)) * smoothstep(0.38, 0.60, ringN + 0.12); g = max(g, hoop * 0.5); white = max(white, hoop * 0.7);
     float jump = clamp((age - 0.28) / 0.62, 0.0, 1.0); float top = foot - jump * (1.0 - jump) * 4.0 * 0.62;
     float stem = step(top, p.y) * step(p.y, foot) * (1.0 - smoothstep(0.05, 0.075, abs(p.x) * (1.6 - 0.9 * (foot - p.y)))) ;
     float ball = 1.0 - smoothstep(0.055, 0.075, length(vec2(p.x, (p.y - top) * size.y / size.x)));
@@ -678,7 +685,7 @@ void main() {
       g = max(g, drop * 0.75); white = max(white, drop * 0.55);
     }
     float fade = 1.0 - smoothstep(0.72, 1.0, age); float lum = tone(g, 6.0, d);
-    e = mix(vColor.rgb * (0.55 + 0.6 * lum), vTint.rgb, tone(white, 4.0, d)); a = step(0.05, g) * mix(0.55, 0.95, max(white, lum)) * fade; e *= a;
+    e = mix(vColor.rgb * (0.65 + 0.7 * lum), vTint.rgb, tone(white, 5.0, d)); a = step(0.05, g) * clamp(0.16 + lum * 0.75 + white * 0.70, 0.0, 0.95) * fade; e *= a;
   } else {
     // element patlaması: yırtık, içi boşalan enerji kabuğu; önünden giden sivri parçalar; ortada bir an parlayan çekirdek
     float r = length(p); float th = atan(p.y, p.x); vec2 way = p / max(r, 0.01); float open = 1.0 - pow(1.0 - age, 3.0); float fade = 1.0 - smoothstep(0.30, 1.0, age);
