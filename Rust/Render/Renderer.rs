@@ -642,7 +642,9 @@ void main() {
     float along = (q.x + 0.12) / (0.35 + 0.72 * open);
     float cone = step(0.0, along) * (1.0 - smoothstep(0.55, 1.0, along + (n - 0.5) * 0.7));
     float wide = (0.07 + 0.62 * along * (1.12 - along)) * (0.55 + 0.9 * m) * (0.35 + 0.65 * fade);
-    float jet = cone * (1.0 - smoothstep(wide * 0.45, wide, abs(q.y)));
+    // gazın içi tel tel akar: beyaz yalnız eksende, kenara doğru turuncuya ve kızıla soğur
+    float wire = texture2D(noise, vec2(q.x * 0.35 - age * 0.9 + seed, q.y * 3.2 / (0.5 + along) + seed)).b; float edge = abs(q.y) / max(wide * (0.75 + 0.6 * wire), 0.01);
+    float jet = cone * (1.0 - smoothstep(0.0, 1.0, edge)) * (0.62 + 0.75 * smoothstep(0.30, 0.70, wire)) * (1.15 - 0.35 * along); jet = max(jet, cone * max(1.0 - edge * edge, 0.0) * 0.36);
     float side = 0.0;
     for (int i = 0; i < 4; i++) {
       float f = float(i); float turn = (f < 2.0 ? 1.0 : -1.0) * (1.05 + mod(f, 2.0) * 0.55 + (fract(seed * (7.3 + f)) - 0.5) * 0.5);
@@ -652,7 +654,7 @@ void main() {
     }
     float r = length(q); float core = 1.0 - smoothstep(0.0, 0.20 * (1.1 - age), r);
     float h = tone(clamp(max(max(jet, side * 0.9), core) * fade * 1.15, 0.0, 1.0), 7.0, d);
-    float hot = smoothstep(0.55, 0.95, h); e = mix(mix(vColor.rgb * vec3(0.8, 0.45, 0.3), vColor.rgb, smoothstep(0.1, 0.45, h)), vTint.rgb, hot) * h; a = 0.35 * h;
+    float hot = smoothstep(0.62, 1.0, h); e = mix(mix(vColor.rgb * vec3(0.95, 0.42, 0.22), vColor.rgb, smoothstep(0.15, 0.55, h)), vTint.rgb, hot) * min(h * 1.35, 1.0); a = 0.55 * h;
   } else if (kind < 18.5) {
     // su tacı: kenardan yükselip geri düşen sıçramalar, ortasında geri tepen sütun, dağılan damlalar
     float foot = 0.62; float rise = age * (1.0 - age) * 4.0; float open = 1.0 - pow(1.0 - age, 2.0);
