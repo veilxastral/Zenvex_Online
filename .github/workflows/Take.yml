@@ -1,0 +1,11 @@
+name: Take
+on: {push: {branches: [Probe_Take]}}
+permissions: {contents: write, actions: read}
+jobs:
+  take:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: Out, merge-multiple: true, pattern: "out-*", run-id: 53113842090, github-token: "${{ github.token }}"}
+      - run: |
+          cd Out && git init -q -b x . && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -qm "Biten diller" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/Probe_Take_Out
