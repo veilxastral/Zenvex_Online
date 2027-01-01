@@ -1,0 +1,14 @@
+# Oyuncu sesleri: gerçek kişi yok, hepsi tarifle tasarlanır
+CAST={
+"Anchor":("A mature woman in her late forties, evening news presenter, warm composed low alto voice, clear calm diction, close microphone","Good evening. For the first time in a very long while, we begin tonight with good news. The northern forests are green again, and people are going back to the lakes.","f",150,230),
+"Reporter":("A man in his early thirties, television field reporter, hushed tense voice, almost whispering, breathing through fear","We are inside the northern hospital. Nobody here has a fever, nobody has a wound. They are only sleeping, and every hour more of them arrive.","m",90,175),
+"Doctor":("A gentle elderly male scientist around sixty five, soft slightly hoarse voice, thoughtful and slow, tired","We called it the Root. It repairs the soil, the trees, the water. Whatever is broken, it repairs. I have given my whole life to this.","m",75,160),
+"Mother":("A woman in her mid thirties, exhausted mother, trembling fragile voice holding back tears","My daughter has not opened her eyes for three days. Her hands have turned green. Please, somebody tell me why her hands are green.","f",170,280),
+"Officer":("A male police officer in his forties, deep low tired voice, talking quietly into a radio at night, shaken","Dispatch, I am on the highway. There are hundreds of people here. They are barefoot, and every one of them has their eyes closed.","m",70,150),
+"Dispatch":("A young woman radio dispatcher, neutral professional voice, slightly confused","Say again, unit four. I did not understand you. What is wrong with their eyes? Please repeat your last message.","f",165,260),
+"General":("A sixty five year old man, very deep bass voice, gravelly, slow, cold, commanding","There are no people left in the north. The fire begins tonight. Every road will be closed, and no one will be allowed to return.","m",65,140),
+"Speaker":("A middle aged man, deep voice, monotone, reading an official notice","Attention. This camp has been evacuated. I repeat, this camp has been evacuated. Stay away from the fences and follow the lights.","m",80,170),
+"Child":("A little girl about seven years old, small soft natural child voice, curious and sleepy, innocent","Did the television break? Will you teach me how to fish tomorrow? You promised me, remember? Look, it is snowing.","f",240,420),
+"Silas":("A very old man in his late seventies, raspy weathered rough voice, slow, suspicious but kind","No one has ever come out from under this tree alive. If you still remember your name, then you are lucky. The others only remember hunger.","m",70,160),
+"Root":("A deep old man whispering softly close to the microphone, breathy, calm, slow, mysterious storyteller","Everyone else let go. You held on. Ten winters have passed above you. Twenty. Thirty. The earth is warm, and something is breathing.","m",70,220),
+}
