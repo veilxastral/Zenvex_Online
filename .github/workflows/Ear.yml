@@ -1,0 +1,22 @@
+name: Ear
+on: {push: {branches: [Probe_Ear]}}
+permissions: {contents: read}
+jobs:
+  ear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: {fail-fast: false, matrix: {part: ["tr,zh,ur,ml,ms", "en,ja,bn,pa,tl", "es,ko,cs,ka,sw", "pt,hi,ro,yue,my", "ru,pl,hu,sv,km", "de,vi,ta,da,lo", "fr,th,te,no,sk", "it,nl,mr,fi,bg", "id,fa,gu,el,hr", "ar,uk,kn,he,or"]}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, ref: main, path: Code}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -qq >/dev/null; sudo apt-get install -y -q ffmpeg libsndfile1 >/dev/null
+          pip install -q omnilingual-asr torchaudio==2.8.0 'pyarrow<21' 'pandas<3' uroman pykakasi
+      - env: {CARD: omniASR_CTC_1B}
+        run: python Align.py "${{ matrix.part }}" Align.json
+      - uses: actions/upload-artifact@v4
+        with: {name: "Align_${{ strategy.job-index }}", path: Align.json}
