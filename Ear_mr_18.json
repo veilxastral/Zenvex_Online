@@ -1,0 +1,204 @@
+{
+ "mr": {
+  "18_0": {
+   "match": 0.167,
+   "heard": "rap born put होय",
+   "want": "बघ… बर्फ पडतोय."
+  },
+  "18_1": {
+   "match": 0.571,
+   "heard": "सबर्फ्ट टोय",
+   "want": "बघ… बर्फ पडतोय."
+  },
+  "18_2": {
+   "match": 0.424,
+   "heard": "बर्फ पत्ति चोरो मजबूत करतो",
+   "want": "बघ… बर्फ पडतोय."
+  },
+  "18_3": {
+   "match": 0.667,
+   "heard": "बर्फ पर्टोय",
+   "want": "बघ… बर्फ पडतोय."
+  },
+  "21_0": {
+   "match": 0.1,
+   "heard": "suise पु",
+   "want": "दादा! ऊठ! प्लीज, ऊठ!"
+  },
+  "21_1": {
+   "match": 0.0,
+   "heard": "life you can't be at the food",
+   "want": "दादा! ऊठ! प्लीज, ऊठ!"
+  },
+  "21_2": {
+   "match": 0.0,
+   "heard": "لذا لا تفعلون",
+   "want": "दादा! ऊठ! प्लीज, ऊठ!"
+  },
+  "21_3": {
+   "match": 0.385,
+   "heard": "तासां फ्रीज पॉप",
+   "want": "दादा! ऊठ! प्लीज, ऊठ!"
+  },
+  "28_0": {
+   "match": 0.0,
+   "heard": "dauphin mork west on more warren",
+   "want": "दार बंद आहे! आत मुलं आहेत!"
+  },
+  "28_1": {
+   "match": 0.0,
+   "heard": "with out one all stone may",
+   "want": "दार बंद आहे! आत मुलं आहेत!"
+  },
+  "28_2": {
+   "match": 0.0,
+   "heard": "it's more me what matters pieming",
+   "want": "दार बंद आहे! आत मुलं आहेत!"
+  },
+  "28_3": {
+   "match": 0.0,
+   "heard": "you're axty time and more clans",
+   "want": "दार बंद आहे! आत मुलं आहेत!"
+  },
+  "34_0": {
+   "match": 0.0,
+   "heard": "magi elena your coney tree saptillon",
+   "want": "एलेना… माझी एलेना. तुला कोणीतरी सापडलं."
+  },
+  "34_1": {
+   "match": 0.0,
+   "heard": "elena magi elena to laconitry saptal and tamia",
+   "want": "एलेना… माझी एलेना. तुला कोणीतरी सापडलं."
+  },
+  "34_2": {
+   "match": 0.0,
+   "heard": "alan magi eleno tsalk asked omc you are one",
+   "want": "एलेना… माझी एलेना. तुला कोणीतरी सापडलं."
+  },
+  "34_3": {
+   "match": 0.0,
+   "heard": "ali magi elena too like kerry sopodalin",
+   "want": "एलेना… माझी एलेना. तुला कोणीतरी सापडलं."
+  },
+  "35_0": {
+   "match": 0.0,
+   "heard": "junglak d pullah if you end for mormo wangi alan taves dies of clashion and work",
+   "want": "जंगलाकडे पळा. मागे वळून पाहू नका. एलेना, त्यांचे हात धरून ठेव!"
+  },
+  "35_1": {
+   "match": 0.0,
+   "heard": "junglackady polla maggie volvover knock alina somber c endley in urine",
+   "want": "जंगलाकडे पळा. मागे वळून पाहू नका. एलेना, त्यांचे हात धरून ठेव!"
+  },
+  "35_2": {
+   "match": 0.0,
+   "heard": "jungle clafter coughed moggy valloon pawfoon no airy one and detepo ive",
+   "want": "जंगलाकडे पळा. मागे वळून पाहू नका. एलेना, त्यांचे हात धरून ठेव!"
+  },
+  "35_3": {
+   "match": 0.0,
+   "heard": "junglac at a pullah it's magge volume palm in a caw like in mard and murphine start and times",
+   "want": "जंगलाकडे पळा. मागे वळून पाहू नका. एलेना, त्यांचे हात धरून ठेव!"
+  },
+  "41_0": {
+   "match": 0.531,
+   "heard": "तू जैवरण तो हा हवा ते गेले",
+   "want": "तुझ्यावरून दहा हिवाळे गेले. वीस. तीस."
+  },
+  "41_1": {
+   "match": 0.0,
+   "heard": "to javaron daha hivalegili",
+   "want": "तुझ्यावरून दहा हिवाळे गेले. वीस. तीस."
+  },
+  "41_2": {
+   "match": 0.0,
+   "heard": "to javarun dha hyvalekele",
+   "want": "तुझ्यावरून दहा हिवाळे गेले. वीस. तीस."
+  },
+  "41_3": {
+   "match": 0.571,
+   "heard": "तु जावरण दहा ही वाला गिली",
+   "want": "तुझ्यावरून दहा हिवाळे गेले. वीस. तीस."
+  },
+  "44_0": {
+   "match": 0.0,
+   "heard": "cornerhalfria halication",
+   "want": "कोण आहे तिथे? हलू नकोस!"
+  },
+  "44_1": {
+   "match": 0.0,
+   "heard": "coy man halloo to you",
+   "want": "कोण आहे तिथे? हलू नकोस!"
+  },
+  "44_2": {
+   "match": 0.0,
+   "heard": "cone of hay from it halligan corp",
+   "want": "कोण आहे तिथे? हलू नकोस!"
+  },
+  "44_3": {
+   "match": 0.333,
+   "heard": "corniferend हलू कोस्त",
+   "want": "कोण आहे तिथे? हलू नकोस!"
+  },
+  "47_0": {
+   "match": 0.0,
+   "heard": "icons wrought through thanchy abbay shall she cody jawirt aye",
+   "want": "ऐकलंस? रात्र त्यांची आहे. चल, शेकोटी जवळच आहे."
+  },
+  "47_1": {
+   "match": 0.0,
+   "heard": "ichlam rother tangielli shell shikoti javiera jabri",
+   "want": "ऐकलंस? रात्र त्यांची आहे. चल, शेकोटी जवळच आहे."
+  },
+  "47_2": {
+   "match": 0.0,
+   "heard": "icon rotter tanchy highey shall she cottage of willy chia",
+   "want": "ऐकलंस? रात्र त्यांची आहे. चल, शेकोटी जवळच आहे."
+  },
+  "47_3": {
+   "match": 0.0,
+   "heard": "eichelins rothra thanchiali shell she coated joveriter",
+   "want": "ऐकलंस? रात्र त्यांची आहे. चल, शेकोटी जवळच आहे."
+  },
+  "50_0": {
+   "match": 0.0,
+   "heard": "they tease worsen oberlation tiassun ridde a jung-he-junglak holly the higher tyan",
+   "want": "ते तीस वर्षं झोपलेलं नाही. त्याचं हृदय अजूनही जंगलाखाली धडधडतंय."
+  },
+  "50_1": {
+   "match": 0.0,
+   "heard": "te tea's worst to berylla nah te assenaritte de as king gracier of the stuff writh",
+   "want": "ते तीस वर्षं झोपलेलं नाही. त्याचं हृदय अजूनही जंगलाखाली धडधडतंय."
+  },
+  "50_2": {
+   "match": 0.0,
+   "heard": "teetis were you one toplam and nigh tiassi ride ajun hi jungle akhali the hutted taia",
+   "want": "ते तीस वर्षं झोपलेलं नाही. त्याचं हृदय अजूनही जंगलाखाली धडधडतंय."
+  },
+  "50_3": {
+   "match": 0.0,
+   "heard": "tatees were worse in yuan nahi tashin hill littering jungalog holly the hud with time",
+   "want": "ते तीस वर्षं झोपलेलं नाही. त्याचं हृदय अजूनही जंगलाखाली धडधडतंय."
+  },
+  "51_0": {
+   "match": 0.0,
+   "heard": "whitsty rewanton you on where joe has a cracking for homelige the tannic graef keen more shant the corral",
+   "want": "सात प्रदेश, सात राखणदार. जो हृदयापर्यंत पोहोचेल, तो त्यांना बरं करेल किंवा शांत करेल."
+  },
+  "51_1": {
+   "match": 0.0,
+   "heard": "with one to mias suffer rockina war free a one a mai plinuous ferocian e first c five con culveter",
+   "want": "सात प्रदेश, सात राखणदार. जो हृदयापर्यंत पोहोचेल, तो त्यांना बरं करेल किंवा शांत करेल."
+  },
+  "51_2": {
+   "match": 0.0,
+   "heard": "one deforing relestanch in sath rackinaw joe huddery operant pohochill the fiend we bren correant fir in for shotty work",
+   "want": "सात प्रदेश, सात राखणदार. जो हृदयापर्यंत पोहोचेल, तो त्यांना बरं करेल किंवा शांत करेल."
+  },
+  "51_3": {
+   "match": 0.0,
+   "heard": "i'm wark you know my time joe want a wreath and why here any fear a say chee too far my foremore racing ads to care",
+   "want": "सात प्रदेश, सात राखणदार. जो हृदयापर्यंत पोहोचेल, तो त्यांना बरं करेल किंवा शांत करेल."
+  }
+ }
+}

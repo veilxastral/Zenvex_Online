@@ -1,0 +1,544 @@
+{
+ "ta": {
+  "27_0": {
+   "match": 0.566,
+   "heard": "ஜீட் ஜாக்கரதே முனஸ்டீ",
+   "want": "ஜெயிச்சிட்ட! ஜாக்கிரதை, உனக்கு முன்னாடி!"
+  },
+  "27_1": {
+   "match": 0.831,
+   "heard": "ஜீச்சிட்ட ஜாக்குவே உனக்கு முன்னாடி",
+   "want": "ஜெயிச்சிட்ட! ஜாக்கிரதை, உனக்கு முன்னாடி!"
+  },
+  "27_2": {
+   "match": 0.466,
+   "heard": "ஜேத் சித்திட் ஜியாக்கறதே பொன்னெப்பிறனூனாரி",
+   "want": "ஜெயிச்சிட்ட! ஜாக்கிரதை, உனக்கு முன்னாடி!"
+  },
+  "27_3": {
+   "match": 0.625,
+   "heard": "ஜெயச்சி ஜாக்குறதை முனிஸ்ட் நூச்சி",
+   "want": "ஜெயிச்சிட்ட! ஜாக்கிரதை, உனக்கு முன்னாடி!"
+  },
+  "28_0": {
+   "match": 0.0,
+   "heard": "he liked to resear a lewd of cranes when weaning raised people foremorning",
+   "want": "கதவு பூட்டியிருக்கு! உள்ளே குழந்தைங்க இருக்காங்க!"
+  },
+  "28_1": {
+   "match": 0.0,
+   "heard": "e once team with my lovet owl hour opens team why",
+   "want": "கதவு பூட்டியிருக்கு! உள்ளே குழந்தைங்க இருக்காங்க!"
+  },
+  "28_2": {
+   "match": 0.0,
+   "heard": "and i'm more the poorly tearst stained rack ear in pies",
+   "want": "கதவு பூட்டியிருக்கு! உள்ளே குழந்தைங்க இருக்காங்க!"
+  },
+  "28_3": {
+   "match": 0.0,
+   "heard": "why me i've an puristy in up o real and tanger in tocsions",
+   "want": "கதவு பூட்டியிருக்கு! உள்ளே குழந்தைங்க இருக்காங்க!"
+  },
+  "29_0": {
+   "match": 0.48,
+   "heard": "இன்னவ் பவன்மான் மூர்ப பாத்",
+   "want": "இன்னும் பலமா, அண்ணா! முழு பலத்தோட!"
+  },
+  "29_1": {
+   "match": 0.491,
+   "heard": "இந்தாம் பவமா அந்நா மூர்ப் பவர்ட்டா",
+   "want": "இன்னும் பலமா, அண்ணா! முழு பலத்தோட!"
+  },
+  "29_2": {
+   "match": 0.593,
+   "heard": "இந்தா பாலமா அன்னா முரு போலிட்டோ",
+   "want": "இன்னும் பலமா, அண்ணா! முழு பலத்தோட!"
+  },
+  "29_3": {
+   "match": 0.746,
+   "heard": "இன்னும் பால்மா அண்ணா மூரு பால்லெட்டா",
+   "want": "இன்னும் பலமா, அண்ணா! முழு பலத்தோட!"
+  },
+  "30_0": {
+   "match": 0.0,
+   "heard": "viris sel vitudecu in nora tadave",
+   "want": "விரிசல் விட்டுடுச்சு! இன்னொரு தடவை!"
+  },
+  "30_1": {
+   "match": 0.644,
+   "heard": "வேசொல் வெற்றுடுச்சு இந்நூறு தடவே",
+   "want": "விரிசல் விட்டுடுச்சு! இன்னொரு தடவை!"
+  },
+  "30_2": {
+   "match": 0.9,
+   "heard": "வீர்சல் விட்டுடுச்சு இன்னொரு தடவே",
+   "want": "விரிசல் விட்டுடுச்சு! இன்னொரு தடவை!"
+  },
+  "30_3": {
+   "match": 0.571,
+   "heard": "வேறுசொல் வெற்றுறுச் இன்னொர் எத்தாதவே",
+   "want": "விரிசல் விட்டுடுச்சு! இன்னொரு தடவை!"
+  },
+  "31_0": {
+   "match": 0.773,
+   "heard": "சிவகுது கதைசியா ஒரு தடவே",
+   "want": "திறக்குது! கடைசியா ஒரு தடவை!"
+  },
+  "31_1": {
+   "match": 0.638,
+   "heard": "தேக்கதே கரைசியா விருட் தரவே",
+   "want": "திறக்குது! கடைசியா ஒரு தடவை!"
+  },
+  "31_2": {
+   "match": 0.591,
+   "heard": "திரக்குது கரிசியா உள்ஸ்",
+   "want": "திறக்குது! கடைசியா ஒரு தடவை!"
+  },
+  "31_3": {
+   "match": 0.653,
+   "heard": "திரக்குது கரிசியா விர்த்தரவே",
+   "want": "திறக்குது! கடைசியா ஒரு தடவை!"
+  },
+  "32_0": {
+   "match": 0.571,
+   "heard": "நடுப்பு கூட்டு லாஸ் லூரும்பா சுதாத சக்தியமா",
+   "want": "நெருப்புக்குள்ளே உருண்டு வா! சுடாது, சத்தியமா!"
+  },
+  "32_1": {
+   "match": 0.831,
+   "heard": "நெருப்புக்குலே ஊருந்து வா சுராவது சத்தியமா",
+   "want": "நெருப்புக்குள்ளே உருண்டு வா! சுடாது, சத்தியமா!"
+  },
+  "32_2": {
+   "match": 0.667,
+   "heard": "நடப்பு குலை ஊரண்டு வா சுதாதே சாட்டியமா",
+   "want": "நெருப்புக்குள்ளே உருண்டு வா! சுடாது, சத்தியமா!"
+  },
+  "32_3": {
+   "match": 0.784,
+   "heard": "நிறபுக்குலே ஊரெண்டு வா சுடாது சாத்தியமா",
+   "want": "நெருப்புக்குள்ளே உருண்டு வா! சுடாது, சத்தியமா!"
+  },
+  "33_0": {
+   "match": 0.6,
+   "heard": "அல்லா",
+   "want": "அம்மா!"
+  },
+  "33_1": {
+   "match": 0.6,
+   "heard": "அல்லா",
+   "want": "அம்மா!"
+  },
+  "33_2": {
+   "match": 1.0,
+   "heard": "அம்மா",
+   "want": "அம்மா!"
+  },
+  "33_3": {
+   "match": 1.0,
+   "heard": "அம்மா",
+   "want": "அம்மா!"
+  },
+  "34_0": {
+   "match": 0.0,
+   "heard": "elness and el another ary like tang hebel under ste",
+   "want": "எலேனா… என் எலேனா. ஒருத்தரைக் கண்டுபிடிச்சிட்ட."
+  },
+  "34_1": {
+   "match": 0.0,
+   "heard": "and street chapster center in cantic crime",
+   "want": "எலேனா… என் எலேனா. ஒருத்தரைக் கண்டுபிடிச்சிட்ட."
+  },
+  "34_2": {
+   "match": 0.0,
+   "heard": "elaining and orations sector setting might ender ives",
+   "want": "எலேனா… என் எலேனா. ஒருத்தரைக் கண்டுபிடிச்சிட்ட."
+  },
+  "34_3": {
+   "match": 0.0,
+   "heard": "alan greek you're enlitzed tea and for max tea-quin you steer call",
+   "want": "எலேனா… என் எலேனா. ஒருத்தரைக் கண்டுபிடிச்சிட்ட."
+  },
+  "35_0": {
+   "match": 0.0,
+   "heard": "you haven't tae purify if the seamest team plaque tasked alaning a one and mating plaque a r den",
+   "want": "காட்டுக்குள்ளே ஓடுங்க. திரும்பிப் பார்க்காதீங்க. எலேனா, அவங்க கையைப் பிடிச்சுக்கோ!"
+  },
+  "35_1": {
+   "match": 0.0,
+   "heard": "cardigany was not cast tyram pith park cotting go one and lee a breezen she a country's",
+   "want": "காட்டுக்குள்ளே ஓடுங்க. திரும்பிப் பார்க்காதீங்க. எலேனா, அவங்க கையைப் பிடிச்சுக்கோ!"
+  },
+  "35_2": {
+   "match": 0.0,
+   "heard": "i with the street and wantow tim mitsea and hellting turt and elation hound like fate x peter",
+   "want": "காட்டுக்குள்ளே ஓடுங்க. திரும்பிப் பார்க்காதீங்க. எலேனா, அவங்க கையைப் பிடிச்சுக்கோ!"
+  },
+  "35_3": {
+   "match": 0.0,
+   "heard": "cat a currenting on one porty to find pascander jan alinade dust a bast keep a leavin",
+   "want": "காட்டுக்குள்ளே ஓடுங்க. திரும்பிப் பார்க்காதீங்க. எலேனா, அவங்க கையைப் பிடிச்சுக்கோ!"
+  },
+  "36_0": {
+   "match": 0.0,
+   "heard": "some frequents do one king common tank to frey strations era to viding cove",
+   "want": "வர்கா பேசுகிறேன். உள்ளே யாரும் இல்லை. எரித்துவிடுங்கள்."
+  },
+  "36_1": {
+   "match": 0.309,
+   "heard": "ஒரே வாட்ச ஒரே டிரே கம் ஃபோர் டென்ச்சரி யூரேட்ஸ் டிவிடிங்கோ",
+   "want": "வர்கா பேசுகிறேன். உள்ளே யாரும் இல்லை. எரித்துவிடுங்கள்."
+  },
+  "36_2": {
+   "match": 0.0,
+   "heard": "you macked mention fuseworse wardry can to marry he you're at steviding celt",
+   "want": "வர்கா பேசுகிறேன். உள்ளே யாரும் இல்லை. எரித்துவிடுங்கள்."
+  },
+  "36_3": {
+   "match": 0.0,
+   "heard": "with sentenced to ree warn that tavery forstring ere it's to von dunkoff",
+   "want": "வர்கா பேசுகிறேன். உள்ளே யாரும் இல்லை. எரித்துவிடுங்கள்."
+  },
+  "37_0": {
+   "match": 0.0,
+   "heard": "luries and word is get envy in with street arge",
+   "want": "உள்ளே இன்னும் ரெண்டு குழந்தைங்க இருக்காங்க!"
+  },
+  "37_1": {
+   "match": 0.0,
+   "heard": "is all worry with ng in conwar to have me warrants",
+   "want": "உள்ளே இன்னும் ரெண்டு குழந்தைங்க இருக்காங்க!"
+  },
+  "37_2": {
+   "match": 0.0,
+   "heard": "lot etienne on one of the sign list call k",
+   "want": "உள்ளே இன்னும் ரெண்டு குழந்தைங்க இருக்காங்க!"
+  },
+  "37_3": {
+   "match": 0.0,
+   "heard": "i can deliber some lead just a fee on grocked it",
+   "want": "உள்ளே இன்னும் ரெண்டு குழந்தைங்க இருக்காங்க!"
+  },
+  "38_0": {
+   "match": 0.0,
+   "heard": "undersreef work on this nue crate ere and tard ide kee yill boo jim sight enter tappedithe",
+   "want": "அன்று இரவு முகாமில் நூற்று நாற்பது பேர் இருந்தார்கள். அறிக்கையில் பூஜ்யம் என்று எழுதப்பட்டது."
+  },
+  "38_1": {
+   "match": 0.0,
+   "heard": "untress were of mukamil nooth brangirant of terry stir idikil cogi and more challish twin chill",
+   "want": "அன்று இரவு முகாமில் நூற்று நாற்பது பேர் இருந்தார்கள். அறிக்கையில் பூஜ்யம் என்று எழுதப்பட்டது."
+  },
+  "38_2": {
+   "match": 0.0,
+   "heard": "andras wab mu wafmed nor tree ter ir and the terran addi ke yil buj yawm and year to slove toos",
+   "want": "அன்று இரவு முகாமில் நூற்று நாற்பது பேர் இருந்தார்கள். அறிக்கையில் பூஜ்யம் என்று எழுதப்பட்டது."
+  },
+  "38_3": {
+   "match": 0.0,
+   "heard": "one redewer of a lawman hears to mirror the spearing creerdess ariche yil poo jem in your yellow de potter the",
+   "want": "அன்று இரவு முகாமில் நூற்று நாற்பது பேர் இருந்தார்கள். அறிக்கையில் பூஜ்யம் என்று எழுதப்பட்டது."
+  },
+  "39_0": {
+   "match": 0.0,
+   "heard": "ferry kingyll wove or goloverag enion",
+   "want": "வேர்கள் அவர்களை ஒவ்வொருவராக எண்ணின."
+  },
+  "39_1": {
+   "match": 0.0,
+   "heard": "warnestyr owth kolthry yn nio",
+   "want": "வேர்கள் அவர்களை ஒவ்வொருவராக எண்ணின."
+  },
+  "39_2": {
+   "match": 0.0,
+   "heard": "fairy of all delivery act in them",
+   "want": "வேர்கள் அவர்களை ஒவ்வொருவராக எண்ணின."
+  },
+  "39_3": {
+   "match": 0.0,
+   "heard": "furry at the stainty every unite",
+   "want": "வேர்கள் அவர்களை ஒவ்வொருவராக எண்ணின."
+  },
+  "40_0": {
+   "match": 0.0,
+   "heard": "i'm woolly more'n however no pive me pitterton condar",
+   "want": "மற்ற எல்லோரும் கைவிட்டார்கள். நீ பிடித்துக்கொண்டாய்."
+  },
+  "40_1": {
+   "match": 0.0,
+   "heard": "mat water lower in caive at our need pity tercondar",
+   "want": "மற்ற எல்லோரும் கைவிட்டார்கள். நீ பிடித்துக்கொண்டாய்."
+  },
+  "40_2": {
+   "match": 0.5,
+   "heard": "மன்கியுரிசம் கியோ அஃப் டுவி செய் நீ பிடித்துக்கும் தை",
+   "want": "மற்ற எல்லோரும் கைவிட்டார்கள். நீ பிடித்துக்கொண்டாய்."
+  },
+  "40_3": {
+   "match": 0.0,
+   "heard": "man med woe kaivatard nie pitter condi",
+   "want": "மற்ற எல்லோரும் கைவிட்டார்கள். நீ பிடித்துக்கொண்டாய்."
+  },
+  "41_0": {
+   "match": 0.0,
+   "heard": "en free to mine ditch will the same still was prenko here if that mopodor",
+   "want": "பத்து குளிர்காலங்கள் உன் மேல் கடந்து போயின. இருபது. முப்பது."
+  },
+  "41_1": {
+   "match": 0.0,
+   "heard": "fylicter culler jau and ovowen mal cad and depolien yrbedhe moppedhe",
+   "want": "பத்து குளிர்காலங்கள் உன் மேல் கடந்து போயின. இருபது. முப்பது."
+  },
+  "41_2": {
+   "match": 0.604,
+   "heard": "துல்லுச் குலைக்காலக்கோலன் நெயல் காரண்ட வாயின் இருப்பது முப்பது",
+   "want": "பத்து குளிர்காலங்கள் உன் மேல் கடந்து போயின. இருபது. முப்பது."
+  },
+  "41_3": {
+   "match": 0.0,
+   "heard": "shriet the coolly calling water male catterned foyenne irrf better mop better",
+   "want": "பத்து குளிர்காலங்கள் உன் மேல் கடந்து போயின. இருபது. முப்பது."
+  },
+  "42_0": {
+   "match": 0.0,
+   "heard": "mun su da ki requithered i do wondro much is vita ki re that two o the really",
+   "want": "மண் சூடாக இருக்கிறது. ஏதோ ஒன்று மூச்சு விடுகிறது, ஆனால் அது நீ அல்ல."
+  },
+  "42_1": {
+   "match": 0.0,
+   "heard": "monsoot and ark yr a crythered eight or one rumoosh as vit a crythered on those nepheat",
+   "want": "மண் சூடாக இருக்கிறது. ஏதோ ஒன்று மூச்சு விடுகிறது, ஆனால் அது நீ அல்ல."
+  },
+  "42_2": {
+   "match": 0.0,
+   "heard": "monsudak irrequithe i do wantermush his fiddicky with it o the knee",
+   "want": "மண் சூடாக இருக்கிறது. ஏதோ ஒன்று மூச்சு விடுகிறது, ஆனால் அது நீ அல்ல."
+  },
+  "42_3": {
+   "match": 0.0,
+   "heard": "man sudak you're a crythers it don't wander mooshes fitter give of the and really four",
+   "want": "மண் சூடாக இருக்கிறது. ஏதோ ஒன்று மூச்சு விடுகிறது, ஆனால் அது நீ அல்ல."
+  },
+  "43_0": {
+   "match": 0.0,
+   "heard": "when virily bitterly over noses",
+   "want": "வேர்கள் உன் விரல்களை ஒவ்வொன்றாக விடுகின்றன."
+  },
+  "43_1": {
+   "match": 0.0,
+   "heard": "varied to umvira calais or von drac fitting quent",
+   "want": "வேர்கள் உன் விரல்களை ஒவ்வொன்றாக விடுகின்றன."
+  },
+  "43_2": {
+   "match": 0.429,
+   "heard": "வேண்டிரியன் வேலக்கலே வெள்ளூண்டிராக் பிடிக்கின்றன்",
+   "want": "வேர்கள் உன் விரல்களை ஒவ்வொன்றாக விடுகின்றன."
+  },
+  "43_3": {
+   "match": 0.0,
+   "heard": "rear kyn war yver ra woven to wek hir",
+   "want": "வேர்கள் உன் விரல்களை ஒவ்வொன்றாக விடுகின்றன."
+  },
+  "44_0": {
+   "match": 0.0,
+   "heard": "yard k ase yade",
+   "want": "யார் அங்கே? அசையாதே!"
+  },
+  "44_1": {
+   "match": 0.71,
+   "heard": "யார்ன் ஜி அசையாதி",
+   "want": "யார் அங்கே? அசையாதே!"
+  },
+  "44_2": {
+   "match": 0.882,
+   "heard": "யார்க் எங்கே அசையாதே",
+   "want": "யார் அங்கே? அசையாதே!"
+  },
+  "44_3": {
+   "match": 0.743,
+   "heard": "யார்டிங் கேக் ஆசையாதீ",
+   "want": "யார் அங்கே? அசையாதே!"
+  },
+  "45_0": {
+   "match": 0.0,
+   "heard": "mudia vay mudia other while ten ideality yarrant worty road of dallant",
+   "want": "முடியவே முடியாது… இந்த மரத்தின் அடியிலிருந்து யாரும் உயிரோடு வந்ததில்லை."
+  },
+  "45_1": {
+   "match": 0.0,
+   "heard": "muria v wuri baria one health lies anerogen intexturing one eroda's plain",
+   "want": "முடியவே முடியாது… இந்த மரத்தின் அடியிலிருந்து யாரும் உயிரோடு வந்ததில்லை."
+  },
+  "45_2": {
+   "match": 0.0,
+   "heard": "moody of a moody othered one nerifane hotty yill or sorrowbolly road hive with the road allay",
+   "want": "முடியவே முடியாது… இந்த மரத்தின் அடியிலிருந்து யாரும் உயிரோடு வந்ததில்லை."
+  },
+  "45_3": {
+   "match": 0.0,
+   "heard": "modia v wooded in prefall one worthly four idea lidden u rode of v rode of forty-one teething",
+   "want": "முடியவே முடியாது… இந்த மரத்தின் அடியிலிருந்து யாரும் உயிரோடு வந்ததில்லை."
+  },
+  "46_0": {
+   "match": 0.0,
+   "heard": "one paired ninevereth thighs me like two creeks why tree four y fake y mutterman nineverecliffe",
+   "want": "உன் பெயர் நினைவிருந்தால் நீ அதிர்ஷ்டசாலி. மற்றவர்களுக்குப் பசி மட்டும்தான் நினைவிருக்கிறது."
+  },
+  "46_1": {
+   "match": 0.0,
+   "heard": "one pair minnaverithal me other stally walk my real laugh you following canton with a mean beller",
+   "want": "உன் பெயர் நினைவிருந்தால் நீ அதிர்ஷ்டசாலி. மற்றவர்களுக்குப் பசி மட்டும்தான் நினைவிருக்கிறது."
+  },
+  "46_2": {
+   "match": 0.0,
+   "heard": "one payer ninny verstal ni other frame starkey more full and war and increasing you for you",
+   "want": "உன் பெயர் நினைவிருந்தால் நீ அதிர்ஷ்டசாலி. மற்றவர்களுக்குப் பசி மட்டும்தான் நினைவிருக்கிறது."
+  },
+  "46_3": {
+   "match": 0.0,
+   "heard": "one paired henanever in tall enee on release to sally mysper fear into mating like recannon tepal from",
+   "want": "உன் பெயர் நினைவிருந்தால் நீ அதிர்ஷ்டசாலி. மற்றவர்களுக்குப் பசி மட்டும்தான் நினைவிருக்கிறது."
+  },
+  "47_0": {
+   "match": 0.0,
+   "heard": "he to tha your review one went in hell for hall one yerefy potchkine of the stein every quarters",
+   "want": "கேட்டதா? இரவு அவர்களுடையது. நட, நெருப்பு பக்கத்தில்தான் இருக்கிறது."
+  },
+  "47_1": {
+   "match": 0.0,
+   "heard": "he to thaw i riven word of you they nod nerve priests pockyline side and one for",
+   "want": "கேட்டதா? இரவு அவர்களுடையது. நட, நெருப்பு பக்கத்தில்தான் இருக்கிறது."
+  },
+  "47_2": {
+   "match": 0.0,
+   "heard": "cateth ah of reuse of leaving too nod neriphe pachyleadi for waning sty",
+   "want": "கேட்டதா? இரவு அவர்களுடையது. நட, நெருப்பு பக்கத்தில்தான் இருக்கிறது."
+  },
+  "47_3": {
+   "match": 0.0,
+   "heard": "he to tha year of a lover luded yearth nod in nerefish drees of bandy ryer meln",
+   "want": "கேட்டதா? இரவு அவர்களுடையது. நட, நெருப்பு பக்கத்தில்தான் இருக்கிறது."
+  },
+  "48_0": {
+   "match": 0.0,
+   "heard": "yw the don muskon wellichem on the other waniverio lest",
+   "want": "இதுதான் முகாம். வெளிச்சம் அணையாத வரை வேர்கள் நெருங்க முடியாது."
+  },
+  "48_1": {
+   "match": 0.0,
+   "heard": "yvia nover fer me a lace d enigune and enief with mile is dist",
+   "want": "இதுதான் முகாம். வெளிச்சம் அணையாத வரை வேர்கள் நெருங்க முடியாது."
+  },
+  "48_2": {
+   "match": 0.0,
+   "heard": "heather on mukamans wellichem on iyadher veredi very and tevern mudiyadher",
+   "want": "இதுதான் முகாம். வெளிச்சம் அணையாத வரை வேர்கள் நெருங்க முடியாது."
+  },
+  "48_3": {
+   "match": 0.0,
+   "heard": "yw dhe tamm mokong weller ji stomm ani ardha very vires ner an woodi ardha",
+   "want": "இதுதான் முகாம். வெளிச்சம் அணையாத வரை வேர்கள் நெருங்க முடியாது."
+  },
+  "49_0": {
+   "match": 0.0,
+   "heard": "two corm laverin tail revening corally kay call they woe no brea sully ironicaning flouse",
+   "want": "தூக்கம் வராவிட்டால் மரத்தின் குரலைக் கேட்காதே. அது உன்னைப் பெயர் சொல்லி அழைக்கும்."
+  },
+  "49_1": {
+   "match": 0.0,
+   "heard": "teucran viravital meriton corale k cade with the one narrow fair salim i allow",
+   "want": "தூக்கம் வராவிட்டால் மரத்தின் குரலைக் கேட்காதே. அது உன்னைப் பெயர் சொல்லி அழைக்கும்."
+  },
+  "49_2": {
+   "match": 0.0,
+   "heard": "do you for reving with more i stall as for for in or one waint shay and solely aritum",
+   "want": "தூக்கம் வராவிட்டால் மரத்தின் குரலைக் கேட்காதே. அது உன்னைப் பெயர் சொல்லி அழைக்கும்."
+  },
+  "49_3": {
+   "match": 0.0,
+   "heard": "of me were calm for avitophilus riori cage codice one one in first to be a levery cum",
+   "want": "தூக்கம் வராவிட்டால் மரத்தின் குரலைக் கேட்காதே. அது உன்னைப் பெயர் சொல்லி அழைக்கும்."
+  },
+  "50_0": {
+   "match": 0.0,
+   "heard": "moffron de collock of pongavillae way you and you once art catting lighty tooty sicker",
+   "want": "முப்பது ஆண்டுகளாக அது தூங்கவில்லை. அதன் இதயம் இன்னும் காட்டுக்கு அடியில் துடிக்கிறது."
+  },
+  "50_1": {
+   "match": 0.0,
+   "heard": "mopert and dewying of the stoom hobbly what of their unnue ninety m start kayachi a",
+   "want": "முப்பது ஆண்டுகளாக அது தூங்கவில்லை. அதன் இதயம் இன்னும் காட்டுக்கு அடியில் துடிக்கிறது."
+  },
+  "50_2": {
+   "match": 0.0,
+   "heard": "mopoe on the collogue in rasphoration one is they you have r cottage rob a linen t by",
+   "want": "முப்பது ஆண்டுகளாக அது தூங்கவில்லை. அதன் இதயம் இன்னும் காட்டுக்கு அடியில் துடிக்கிறது."
+  },
+  "50_3": {
+   "match": 0.0,
+   "heard": "mofraban de calaga my restooing of thou or something you want thee by incairdy and de foreinclade",
+   "want": "முப்பது ஆண்டுகளாக அது தூங்கவில்லை. அதன் இதயம் இன்னும் காட்டுக்கு அடியில் துடிக்கிறது."
+  },
+  "51_0": {
+   "match": 0.0,
+   "heard": "adrew poggodygil eyrie covellerge with agmene the tabdin word you comely want to feel a corfian lie and i ferrear",
+   "want": "ஏழு பகுதிகள், ஏழு காவலர்கள். இதயத்தை அடைபவர் அவர்களைக் குணப்படுத்துவார், அல்லது அமைதியாக்குவார்."
+  },
+  "51_1": {
+   "match": 0.0,
+   "heard": "erie bakudige erit kavalergid if you have the sty otta pullers of that is pernin h ree stemnoponny subaler",
+   "want": "ஏழு பகுதிகள், ஏழு காவலர்கள். இதயத்தை அடைபவர் அவர்களைக் குணப்படுத்துவார், அல்லது அமைதியாக்குவார்."
+  },
+  "51_2": {
+   "match": 0.0,
+   "heard": "erie's a poggotty gettle eriel it youthing way for renning any bull lie with well hull of laud and have it breaked an abnevia off your quarte",
+   "want": "ஏழு பகுதிகள், ஏழு காவலர்கள். இதயத்தை அடைபவர் அவர்களைக் குணப்படுத்துவார், அல்லது அமைதியாக்குவார்."
+  },
+  "51_3": {
+   "match": 0.0,
+   "heard": "e le poggotygil ere cavalrchil you think here dalany won of the repletter to wharf day stan the latin yolami",
+   "want": "ஏழு பகுதிகள், ஏழு காவலர்கள். இதயத்தை அடைபவர் அவர்களைக் குணப்படுத்துவார், அல்லது அமைதியாக்குவார்."
+  },
+  "52_0": {
+   "match": 0.0,
+   "heard": "yarr asia folking vandy in with the ray's no and sow the sea blitting",
+   "want": "யாராவது போக வேண்டியிருந்தது, அதனால்தான் அது உன்னை விட்டது."
+  },
+  "52_1": {
+   "match": 0.0,
+   "heard": "yarr of the depolg of vendeer one furd's life sewing for maize clan",
+   "want": "யாராவது போக வேண்டியிருந்தது, அதனால்தான் அது உன்னை விட்டது."
+  },
+  "52_2": {
+   "match": 0.0,
+   "heard": "yan arrived the polks of vendeer the two within lined a new half",
+   "want": "யாராவது போக வேண்டியிருந்தது, அதனால்தான் அது உன்னை விட்டது."
+  },
+  "52_3": {
+   "match": 0.0,
+   "heard": "yaffer's bogue of andea and two with these somely more amaxity ta'enable",
+   "want": "யாராவது போக வேண்டியிருந்தது, அதனால்தான் அது உன்னை விட்டது."
+  },
+  "53_0": {
+   "match": 0.0,
+   "heard": "stole ville illa caloose met fay o'ment one miderish tricket",
+   "want": "தொலைவில், இலைகளுக்கு நடுவே, யாரோ உன் பெயரைச் சொல்கிறார்கள்."
+  },
+  "53_1": {
+   "match": 0.283,
+   "heard": "த தோலை பெண்ட் இதுல கலூடு ஸ்கால்மி விட்ச் கோய்நீ விட்டின்கீ லிங்கீ",
+   "want": "தொலைவில், இலைகளுக்கு நடுவே, யாரோ உன் பெயரைச் சொல்கிறார்கள்."
+  },
+  "53_2": {
+   "match": 0.632,
+   "heard": "தளேவில் இலகு லன் நாதவே யாரோ உன் பெயரிச் சோக் யூராக்ஸ்",
+   "want": "தொலைவில், இலைகளுக்கு நடுவே, யாரோ உன் பெயரைச் சொல்கிறார்கள்."
+  },
+  "53_3": {
+   "match": 0.0,
+   "heard": "fully will illecolough time aid your room payer it so veck",
+   "want": "தொலைவில், இலைகளுக்கு நடுவே, யாரோ உன் பெயரைச் சொல்கிறார்கள்."
+  }
+ }
+}

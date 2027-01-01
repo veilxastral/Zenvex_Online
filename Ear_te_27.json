@@ -1,0 +1,544 @@
+{
+ "te": {
+  "27_0": {
+   "match": 0.828,
+   "heard": "నోఫు సాదించావు జాగ్రత్తని ముందు",
+   "want": "నువ్వు సాధించావు! జాగ్రత్త, నీ ముందు!"
+  },
+  "27_1": {
+   "match": 0.82,
+   "heard": "నువ్వు సాధించాల్ జాక్రాత్ నీ మందువు",
+   "want": "నువ్వు సాధించావు! జాగ్రత్త, నీ ముందు!"
+  },
+  "27_2": {
+   "match": 0.0,
+   "heard": "novo sad in chavo geograd ni mundu",
+   "want": "నువ్వు సాధించావు! జాగ్రత్త, నీ ముందు!"
+  },
+  "27_3": {
+   "match": 0.0,
+   "heard": "nuvu saden chavu jagrah te ni mundu",
+   "want": "నువ్వు సాధించావు! జాగ్రత్త, నీ ముందు!"
+  },
+  "28_0": {
+   "match": 0.0,
+   "heard": "tullipo feel tall and waisty one they loppel is and peer into people writing",
+   "want": "తలుపు తాళం వేసి ఉంది! లోపల పిల్లలు ఉన్నారు!"
+  },
+  "28_1": {
+   "match": 0.0,
+   "heard": "tulipus tall and vasey windland lopelly a pill in the one worn",
+   "want": "తలుపు తాళం వేసి ఉంది! లోపల పిల్లలు ఉన్నారు!"
+  },
+  "28_2": {
+   "match": 0.0,
+   "heard": "telephord naphthyr carporting broke lop f taine umming mind",
+   "want": "తలుపు తాళం వేసి ఉంది! లోపల పిల్లలు ఉన్నారు!"
+  },
+  "28_3": {
+   "match": 0.0,
+   "heard": "tullip of tall am wacy win they lopally pylolon one hour",
+   "want": "తలుపు తాళం వేసి ఉంది! లోపల పిల్లలు ఉన్నారు!"
+  },
+  "29_0": {
+   "match": 0.909,
+   "heard": "ఇంకా గచ్చెగా అన్నయ్యా నీ బలమంతా పెట్టు",
+   "want": "ఇంకా గట్టిగా, అన్నయ్యా! నీ బలమంతా పెట్టు!"
+  },
+  "29_1": {
+   "match": 0.831,
+   "heard": "ఇంకా కట్ చేగా అన్నయ్య నీ పవమంతా పెట్టు",
+   "want": "ఇంకా గట్టిగా, అన్నయ్యా! నీ బలమంతా పెట్టు!"
+  },
+  "29_2": {
+   "match": 0.844,
+   "heard": "ఇంకోగాటికో అన్నయ్య నీ బలమంతా పెట్టు",
+   "want": "ఇంకా గట్టిగా, అన్నయ్యా! నీ బలమంతా పెట్టు!"
+  },
+  "29_3": {
+   "match": 0.769,
+   "heard": "ఇంకా కార్చెగా అన్నయా నీ పామంతా పెట్టు",
+   "want": "ఇంకా గట్టిగా, అన్నయ్యా! నీ బలమంతా పెట్టు!"
+  },
+  "30_0": {
+   "match": 0.649,
+   "heard": "భాక్య వంది ఇంకొక సారి",
+   "want": "పగిలింది! ఇంకొక్కసారి!"
+  },
+  "30_1": {
+   "match": 0.649,
+   "heard": "కాగీల్ ని ఇంకొక్సారీ",
+   "want": "పగిలింది! ఇంకొక్కసారి!"
+  },
+  "30_2": {
+   "match": 0.8,
+   "heard": "ఆగిలంది ఇంకోకసారి",
+   "want": "పగిలింది! ఇంకొక్కసారి!"
+  },
+  "30_3": {
+   "match": 0.865,
+   "heard": "తకిలింది ఇంకొక్సారి",
+   "want": "పగిలింది! ఇంకొక్కసారి!"
+  },
+  "31_0": {
+   "match": 0.828,
+   "heard": "తేడుచుకుంటుంది చివడుగా ఒక్కసారి",
+   "want": "తెరుచుకుంటోంది! చివరిగా ఒక్కసారి!"
+  },
+  "31_1": {
+   "match": 0.862,
+   "heard": "తెరుసుకుంటుంది చీవరిగా ఒక్కసాయి",
+   "want": "తెరుచుకుంటోంది! చివరిగా ఒక్కసారి!"
+  },
+  "31_2": {
+   "match": 0.688,
+   "heard": "తె సోరి చి కుంటున్ని చి వరి కాల్ ఒక్క్షారి",
+   "want": "తెరుచుకుంటోంది! చివరిగా ఒక్కసారి!"
+  },
+  "31_3": {
+   "match": 0.759,
+   "heard": "దేరి శుకుంటోంది చివరిగా ఉక్క శారీ",
+   "want": "తెరుచుకుంటోంది! చివరిగా ఒక్కసారి!"
+  },
+  "32_0": {
+   "match": 0.646,
+   "heard": "మంటలోనికి తోలు కావదు నారీస్తున్నాయి",
+   "want": "మంటల్లోంచి దొర్లు! కాలదు, మాట ఇస్తున్నా!"
+  },
+  "32_1": {
+   "match": 0.543,
+   "heard": "మంత్ లంచి డొఫ్ఫులు కళ్ళు అదువు మారీ ఇష్టినా",
+   "want": "మంటల్లోంచి దొర్లు! కాలదు, మాట ఇస్తున్నా!"
+  },
+  "32_2": {
+   "match": 0.603,
+   "heard": "మంతము చి తూరులు కాలదు మారే ఇస్తుంది",
+   "want": "మంటల్లోంచి దొర్లు! కాలదు, మాట ఇస్తున్నా!"
+  },
+  "32_3": {
+   "match": 0.645,
+   "heard": "మంతులంచి దూర్లూ కలదు మాది ఈస్తినె",
+   "want": "మంటల్లోంచి దొర్లు! కాలదు, మాట ఇస్తున్నా!"
+  },
+  "33_0": {
+   "match": 0.833,
+   "heard": "అమ్మాయ్",
+   "want": "అమ్మా!"
+  },
+  "33_1": {
+   "match": 0.0,
+   "heard": "أنا",
+   "want": "అమ్మా!"
+  },
+  "33_2": {
+   "match": 0.727,
+   "heard": "అమ్మక్",
+   "want": "అమ్మా!"
+  },
+  "33_3": {
+   "match": 0.6,
+   "heard": "అన్నా",
+   "want": "అమ్మా!"
+  },
+  "34_0": {
+   "match": 0.0,
+   "heard": "owen double is lane and you're can't in what sheep a like one of them",
+   "want": "ఎలెనా… నా ఎలెనా. నీకు ఎవరో దొరికారు."
+  },
+  "34_1": {
+   "match": 0.0,
+   "heard": "llam c in flusty e came d was every us to end",
+   "want": "ఎలెనా… నా ఎలెనా. నీకు ఎవరో దొరికారు."
+  },
+  "34_2": {
+   "match": 0.0,
+   "heard": "eleni said i elena jewer rellerdy either aiderness",
+   "want": "ఎలెనా… నా ఎలెనా. నీకు ఎవరో దొరికారు."
+  },
+  "34_3": {
+   "match": 0.0,
+   "heard": "eleanon e forty month chepping serial if time e man",
+   "want": "ఎలెనా… నా ఎలెనా. నీకు ఎవరో దొరికారు."
+  },
+  "35_0": {
+   "match": 0.0,
+   "heard": "ida vloki paragut tundi an i cliest from yeast like de aiding a sex twain by nine",
+   "want": "అడవిలోకి పరుగెత్తండి. వెనక్కి చూడకండి. ఎలెనా, వాళ్ళ చేతులు పట్టుకో!"
+  },
+  "35_1": {
+   "match": 0.0,
+   "heard": "is naidivi into spire date lina kachude kandi elena and way on dead it",
+   "want": "అడవిలోకి పరుగెత్తండి. వెనక్కి చూడకండి. ఎలెనా, వాళ్ళ చేతులు పట్టుకో!"
+  },
+  "35_2": {
+   "match": 0.0,
+   "heard": "ida veloki potter get tundi wenneki chutecundi eleanor and wen in dectrini type",
+   "want": "అడవిలోకి పరుగెత్తండి. వెనక్కి చూడకండి. ఎలెనా, వాళ్ళ చేతులు పట్టుకో!"
+  },
+  "35_3": {
+   "match": 0.0,
+   "heard": "you ave loki purrigate tundi venaki judakan d lest ain breed in more tinedest",
+   "want": "అడవిలోకి పరుగెత్తండి. వెనక్కి చూడకండి. ఎలెనా, వాళ్ళ చేతులు పట్టుకో!"
+  },
+  "36_0": {
+   "match": 0.0,
+   "heard": "nein dhe tren lopatai fermi ygodfer fern tagal a bettin di",
+   "want": "నేను వర్గా. లోపల ఎవరూ మిగలలేదు. తగలబెట్టండి."
+  },
+  "36_1": {
+   "match": 0.0,
+   "heard": "sanenning first plopen stevero miglalede tagelabetendi",
+   "want": "నేను వర్గా. లోపల ఎవరూ మిగలలేదు. తగలబెట్టండి."
+  },
+  "36_2": {
+   "match": 0.0,
+   "heard": "nan is worse said it loaf and welverteen wart tagalla betten d",
+   "want": "నేను వర్గా. లోపల ఎవరూ మిగలలేదు. తగలబెట్టండి."
+  },
+  "36_3": {
+   "match": 0.0,
+   "heard": "nasery free loafilling cannon with gin tagalabattendi",
+   "want": "నేను వర్గా. లోపల ఎవరూ మిగలలేదు. తగలబెట్టండి."
+  },
+  "37_0": {
+   "match": 0.0,
+   "heard": "i i'm low pollet incas and defern pillowing nower",
+   "want": "లోపల ఇంకా ఇద్దరు పిల్లలు ఉన్నారు!"
+  },
+  "37_1": {
+   "match": 0.0,
+   "heard": "low pulliving cov id dear o'pellell and tasting",
+   "want": "లోపల ఇంకా ఇద్దరు పిల్లలు ఉన్నారు!"
+  },
+  "37_2": {
+   "match": 0.0,
+   "heard": "lopely inca it derve pillily on one natter",
+   "want": "లోపల ఇంకా ఇద్దరు పిల్లలు ఉన్నారు!"
+  },
+  "37_3": {
+   "match": 0.0,
+   "heard": "allopal lie in cov its prosection sometimes",
+   "want": "లోపల ఇంకా ఇద్దరు పిల్లలు ఉన్నారు!"
+  },
+  "38_0": {
+   "match": 0.69,
+   "heard": "అద్ రాత్రి సిబ్బరాంలో నోట్ నలబై మంద స్వార్ట్ నివేదగ్ లో సున అని రాశెరో",
+   "want": "ఆ రాత్రి శిబిరంలో నూట నలభై మంది ఉన్నారు. నివేదికలో సున్నా అని రాశారు."
+  },
+  "38_1": {
+   "match": 0.667,
+   "heard": "అరే త్రి సిద్దిరంలో నూ తెనెలపై మందస్త్రి నివేదెక్లో సున అని రాశేరో",
+   "want": "ఆ రాత్రి శిబిరంలో నూట నలభై మంది ఉన్నారు. నివేదికలో సున్నా అని రాశారు."
+  },
+  "38_2": {
+   "match": 0.643,
+   "heard": "అవ్వర్ ఆర్ త్రి సిబెర్ అమ్ లో నూట్ నల పై నివేదిక్ లో సున అని రాశ్ ఎరో",
+   "want": "ఆ రాత్రి శిబిరంలో నూట నలభై మంది ఉన్నారు. నివేదికలో సున్నా అని రాశారు."
+  },
+  "38_3": {
+   "match": 0.623,
+   "heard": "ఆల్ బ్రాత్రి సిబి రమ్లో నెలబై అమెన్ ఫూఫ్ కోర్క్ నిఫె తిక్ లో సున్నా అని రాజురా",
+   "want": "ఆ రాత్రి శిబిరంలో నూట నలభై మంది ఉన్నారు. నివేదికలో సున్నా అని రాశారు."
+  },
+  "39_0": {
+   "match": 0.0,
+   "heard": "where that are an detonese alk kokerdig of lekkette",
+   "want": "వేర్లు వాళ్ళందరినీ ఒక్కొక్కరిగా లెక్కపెట్టాయి."
+  },
+  "39_1": {
+   "match": 0.0,
+   "heard": "verily volunder me and walk cochregitta like a petty tight",
+   "want": "వేర్లు వాళ్ళందరినీ ఒక్కొక్కరిగా లెక్కపెట్టాయి."
+  },
+  "39_2": {
+   "match": 0.0,
+   "heard": "way flow ball on derenius while cockriggered lake capetrae",
+   "want": "వేర్లు వాళ్ళందరినీ ఒక్కొక్కరిగా లెక్కపెట్టాయి."
+  },
+  "39_3": {
+   "match": 0.0,
+   "heard": "waverley vallon to dear lock cocker good of licot tay",
+   "want": "వేర్లు వాళ్ళందరినీ ఒక్కొక్కరిగా లెక్కపెట్టాయి."
+  },
+  "40_0": {
+   "match": 0.545,
+   "heard": "మిక్కత అందరూ వాదిలసేరాల్ నుఫోర్త్ పాఠకూనాల్",
+   "want": "మిగతా అందరూ వదిలేశారు. నువ్వు పట్టుకున్నావు."
+  },
+  "40_1": {
+   "match": 0.0,
+   "heard": "migitar on the ruse vast last nuvoned patricunawy",
+   "want": "మిగతా అందరూ వదిలేశారు. నువ్వు పట్టుకున్నావు."
+  },
+  "40_2": {
+   "match": 0.0,
+   "heard": "megata anderu vadalasero novu patriconawer",
+   "want": "మిగతా అందరూ వదిలేశారు. నువ్వు పట్టుకున్నావు."
+  },
+  "40_3": {
+   "match": 0.0,
+   "heard": "mikata an dhe rufo dhe sero novu patricunavu",
+   "want": "మిగతా అందరూ వదిలేశారు. నువ్వు పట్టుకున్నావు."
+  },
+  "41_0": {
+   "match": 0.0,
+   "heard": "new sation more fort airway mopie",
+   "want": "నీ మీదుగా పది చలికాలాలు గడిచాయి. ఇరవై. ముప్పై."
+  },
+  "41_1": {
+   "match": 0.0,
+   "heard": "me the godda key chally call out of get a chi eater five mopi",
+   "want": "నీ మీదుగా పది చలికాలాలు గడిచాయి. ఇరవై. ముప్పై."
+  },
+  "41_2": {
+   "match": 0.0,
+   "heard": "is me the bye a two-chalicolae idra thy muppai",
+   "want": "నీ మీదుగా పది చలికాలాలు గడిచాయి. ఇరవై. ముప్పై."
+  },
+  "41_3": {
+   "match": 0.0,
+   "heard": "is joe mo nail pavee chellicolo get a chai irrevike mo pike",
+   "want": "నీ మీదుగా పది చలికాలాలు గడిచాయి. ఇరవై. ముప్పై."
+  },
+  "42_0": {
+   "match": 0.748,
+   "heard": "మై తీవెచ్చిక్ గాయ్ ఉంది హిదో ఉప్రి తీస్ తోని కాని అది నువ్వు అది కాదు",
+   "want": "మట్టి వెచ్చగా ఉంది. ఏదో ఊపిరి తీస్తోంది, కానీ అది నువ్వు కాదు."
+  },
+  "42_1": {
+   "match": 0.0,
+   "heard": "matti vetriga undi edho upyri tist undi kani adhenevwe",
+   "want": "మట్టి వెచ్చగా ఉంది. ఏదో ఊపిరి తీస్తోంది, కానీ అది నువ్వు కాదు."
+  },
+  "42_2": {
+   "match": 0.0,
+   "heard": "ma ti vet you go one ido pre teas jondi connie ado vda cardo",
+   "want": "మట్టి వెచ్చగా ఉంది. ఏదో ఊపిరి తీస్తోంది, కానీ అది నువ్వు కాదు."
+  },
+  "42_3": {
+   "match": 0.019,
+   "heard": "మinty vechigeth wondy edhow who british doonly connie at diw collan",
+   "want": "మట్టి వెచ్చగా ఉంది. ఏదో ఊపిరి తీస్తోంది, కానీ అది నువ్వు కాదు."
+  },
+  "43_0": {
+   "match": 0.0,
+   "heard": "fer li ni vel an enov kokedyga vodhetun enai",
+   "want": "వేర్లు నీ వేళ్ళను ఒక్కొక్కటిగా వదులుతున్నాయి."
+  },
+  "43_1": {
+   "match": 0.0,
+   "heard": "fer le di ni velen ow kokkadega wadha rilling tonigh",
+   "want": "వేర్లు నీ వేళ్ళను ఒక్కొక్కటిగా వదులుతున్నాయి."
+  },
+  "43_2": {
+   "match": 0.0,
+   "heard": "very lyell an o kokadigas forced twink eat",
+   "want": "వేర్లు నీ వేళ్ళను ఒక్కొక్కటిగా వదులుతున్నాయి."
+  },
+  "43_3": {
+   "match": 0.0,
+   "heard": "fer le ni vel lenow hwok kedega wadhes ow twnai",
+   "want": "వేర్లు నీ వేళ్ళను ఒక్కొక్కటిగా వదులుతున్నాయి."
+  },
+  "44_0": {
+   "match": 0.0,
+   "heard": "everarched cuttle-och",
+   "want": "ఎవరక్కడ? కదలకు!"
+  },
+  "44_1": {
+   "match": 0.0,
+   "heard": "everecca catholic",
+   "want": "ఎవరక్కడ? కదలకు!"
+  },
+  "44_2": {
+   "match": 0.462,
+   "heard": "యేవరాక్ కాత లాక్",
+   "want": "ఎవరక్కడ? కదలకు!"
+  },
+  "44_3": {
+   "match": 0.667,
+   "heard": "యవరకుడ్ కథలకు",
+   "want": "ఎవరక్కడ? కదలకు!"
+  },
+  "45_0": {
+   "match": 0.0,
+   "heard": "an fernier e one chechery kin the nundie ever ove pran allato by it to corollae though",
+   "want": "అసాధ్యం… ఈ చెట్టు కింద నుండి ఎవరూ ప్రాణాలతో బయటకు రాలేదు."
+  },
+  "45_1": {
+   "match": 0.0,
+   "heard": "i saw one shetchery kince noondy ever roof pran alla toe by it to karalaidhu",
+   "want": "అసాధ్యం… ఈ చెట్టు కింద నుండి ఎవరూ ప్రాణాలతో బయటకు రాలేదు."
+  },
+  "45_2": {
+   "match": 0.0,
+   "heard": "osadi yw zcetrikin the mnundi ever roof pran allato bide a kuraledhu",
+   "want": "అసాధ్యం… ఈ చెట్టు కింద నుండి ఎవరూ ప్రాణాలతో బయటకు రాలేదు."
+  },
+  "45_3": {
+   "match": 0.0,
+   "heard": "hassaid new you have chet your kin the noondie everoof pran allato by it to kirale thew",
+   "want": "అసాధ్యం… ఈ చెట్టు కింద నుండి ఎవరూ ప్రాణాలతో బయటకు రాలేదు."
+  },
+  "46_0": {
+   "match": 0.0,
+   "heard": "ni pero gutente nuvui adderstavantu de view migatavalla could accolately match or may good that stay",
+   "want": "నీ పేరు గుర్తుంటే నువ్వు అదృష్టవంతుడివి. మిగతావాళ్ళకు ఆకలి మాత్రమే గుర్తుంది."
+  },
+  "46_1": {
+   "match": 0.0,
+   "heard": "one with sea bloating ptolem myandrish and many migotavalolicus accalimatrum gurdendi",
+   "want": "నీ పేరు గుర్తుంటే నువ్వు అదృష్టవంతుడివి. మిగతావాళ్ళకు ఆకలి మాత్రమే గుర్తుంది."
+  },
+  "46_2": {
+   "match": 0.0,
+   "heard": "ni a parrot good one tae noove with where frive wanted a view migataval lockel akeli matremae good a thing",
+   "want": "నీ పేరు గుర్తుంటే నువ్వు అదృష్టవంతుడివి. మిగతావాళ్ళకు ఆకలి మాత్రమే గుర్తుంది."
+  },
+  "46_3": {
+   "match": 0.0,
+   "heard": "ni pero gudwin te nuvui adderishtavantidivi megitava lakle akili matrime guder timmi",
+   "want": "నీ పేరు గుర్తుంటే నువ్వు అదృష్టవంతుడివి. మిగతావాళ్ళకు ఆకలి మాత్రమే గుర్తుంది."
+  },
+  "47_0": {
+   "match": 0.0,
+   "heard": "vinala hrothry wallady nutteru my night degrillo ne wandy",
+   "want": "విన్నావా? రాత్రి వాళ్ళది. నడువు, మంట దగ్గరలోనే ఉంది."
+  },
+  "47_1": {
+   "match": 0.0,
+   "heard": "vinova hractory wallady naduwu monte daguerrelone when thee",
+   "want": "విన్నావా? రాత్రి వాళ్ళది. నడువు, మంట దగ్గరలోనే ఉంది."
+  },
+  "47_2": {
+   "match": 0.0,
+   "heard": "vinava hrats rivolity nuttawo monte ducker alone wonde",
+   "want": "విన్నావా? రాత్రి వాళ్ళది. నడువు, మంట దగ్గరలోనే ఉంది."
+  },
+  "47_3": {
+   "match": 0.0,
+   "heard": "vinava rathery volady nottawa for chabal the street she",
+   "want": "విన్నావా? రాత్రి వాళ్ళది. నడువు, మంట దగ్గరలోనే ఉంది."
+  },
+  "48_0": {
+   "match": 0.0,
+   "heard": "y they shibberham well of arn unto water covere le deggery can raleigh",
+   "want": "ఇదే శిబిరం. వెలుగు ఆరనంత వరకు వేర్లు దగ్గరికి రాలేవు."
+  },
+  "48_1": {
+   "match": 0.0,
+   "heard": "eithy shibberim liking use machining the quiet bore field is e'en fring",
+   "want": "ఇదే శిబిరం. వెలుగు ఆరనంత వరకు వేర్లు దగ్గరికి రాలేవు."
+  },
+  "48_2": {
+   "match": 0.0,
+   "heard": "he they shibberim one cletter arn and the warrick of error le deggery key ralev",
+   "want": "ఇదే శిబిరం. వెలుగు ఆరనంత వరకు వేర్లు దగ్గరికి రాలేవు."
+  },
+  "48_3": {
+   "match": 0.0,
+   "heard": "yw dhe shibberham well a gwing aranont dhe water keveregli da gereki ralev",
+   "want": "ఇదే శిబిరం. వెలుగు ఆరనంత వరకు వేర్లు దగ్గరికి రాలేవు."
+  },
+  "49_0": {
+   "match": 0.0,
+   "heard": "nid the patekapolte ceter maud of inneku i you men of null and pair of petty pillas to me",
+   "want": "నిద్ర పట్టకపోతే చెట్టు మాట వినకు. అది నిన్ను పేరు పెట్టి పిలుస్తుంది."
+  },
+  "49_1": {
+   "match": 0.0,
+   "heard": "nid the rapatic apoti cetramata vinicu avi ninef pero petti pilostuni",
+   "want": "నిద్ర పట్టకపోతే చెట్టు మాట వినకు. అది నిన్ను పేరు పెట్టి పిలుస్తుంది."
+  },
+  "49_2": {
+   "match": 0.0,
+   "heard": "nid the rapatic apolt they chetramata vinicu is a nin of pero petrody pillas to me",
+   "want": "నిద్ర పట్టకపోతే చెట్టు మాట వినకు. అది నిన్ను పేరు పెట్టి పిలుస్తుంది."
+  },
+  "49_3": {
+   "match": 0.0,
+   "heard": "ned brepata capote cet mat of innecu are the nin affair of petri pilisthony",
+   "want": "నిద్ర పట్టకపోతే చెట్టు మాట వినకు. అది నిన్ను పేరు పెట్టి పిలుస్తుంది."
+  },
+  "50_0": {
+   "match": 0.0,
+   "heard": "i see playluga nidder polato danny gunded ink ka ottavee kin the cot cone to newindy",
+   "want": "అది ముప్పై ఏళ్ళుగా నిద్రపోలేదు. దాని గుండె ఇంకా అడవి కింద కొట్టుకుంటూనే ఉంది."
+  },
+  "50_1": {
+   "match": 0.0,
+   "heard": "adhi move pie eoluga nidder poledo dan one day in ca adhi vic in the court de contuno instir",
+   "want": "అది ముప్పై ఏళ్ళుగా నిద్రపోలేదు. దాని గుండె ఇంకా అడవి కింద కొట్టుకుంటూనే ఉంది."
+  },
+  "50_2": {
+   "match": 0.0,
+   "heard": "ardhi mokulai eluga nitropoledus the end coontae in god ardhi vikin the court to go in tunai surrey",
+   "want": "అది ముప్పై ఏళ్ళుగా నిద్రపోలేదు. దాని గుండె ఇంకా అడవి కింద కొట్టుకుంటూనే ఉంది."
+  },
+  "50_3": {
+   "match": 0.0,
+   "heard": "adhimopai eldoga nidropoledo is dad in gunde inga adhavi kindecorder kuntuni and furrey",
+   "want": "అది ముప్పై ఏళ్ళుగా నిద్రపోలేదు. దాని గుండె ఇంకా అడవి కింద కొట్టుకుంటూనే ఉంది."
+  },
+  "51_0": {
+   "match": 0.0,
+   "heard": "eated pranthelalo eated good a coppella there all one din a chair nevadi wall in a niam chase darto lay the mona face darto",
+   "want": "ఏడు ప్రాంతాలు, ఏడుగురు కాపలాదారులు. గుండెను చేరినవాడు వాళ్ళను నయం చేస్తాడు, లేదా మౌనం చేస్తాడు."
+  },
+  "51_1": {
+   "match": 0.0,
+   "heard": "aided prom thalet aid a good or copper lather o thee gunned in a chair in a wad o vall in a nigh em chased outer lay the moan of set toddle",
+   "want": "ఏడు ప్రాంతాలు, ఏడుగురు కాపలాదారులు. గుండెను చేరినవాడు వాళ్ళను నయం చేస్తాడు, లేదా మౌనం చేస్తాడు."
+  },
+  "51_2": {
+   "match": 0.0,
+   "heard": "wait of prant tallow he aid a good of copper lot early gun den a chair in a vod in vol in a nigh um chase daughter lay the mon of violax tadow",
+   "want": "ఏడు ప్రాంతాలు, ఏడుగురు కాపలాదారులు. గుండెను చేరినవాడు వాళ్ళను నయం చేస్తాడు, లేదా మౌనం చేస్తాడు."
+  },
+  "51_3": {
+   "match": 0.0,
+   "heard": "eated to prantaloo eater good o copper lother and gun den a chair in a vot of vol and a niam chaise startu lay the mount of jas stadu",
+   "want": "ఏడు ప్రాంతాలు, ఏడుగురు కాపలాదారులు. గుండెను చేరినవాడు వాళ్ళను నయం చేస్తాడు, లేదా మౌనం చేస్తాడు."
+  },
+  "52_0": {
+   "match": 0.0,
+   "heard": "i am then knew the livelace in thee and the contour and more for sow and have a waddened lot",
+   "want": "అది నిన్ను వదిలేసింది, ఎందుకంటే ఎవరో ఒకరు వెళ్ళాలి."
+  },
+  "52_1": {
+   "match": 0.0,
+   "heard": "i the ninevee war van even ever rye war cavallelli",
+   "want": "అది నిన్ను వదిలేసింది, ఎందుకంటే ఎవరో ఒకరు వెళ్ళాలి."
+  },
+  "52_2": {
+   "match": 0.0,
+   "heard": "these men in way sent and the contid haver row occaravellali",
+   "want": "అది నిన్ను వదిలేసింది, ఎందుకంటే ఎవరో ఒకరు వెళ్ళాలి."
+  },
+  "52_3": {
+   "match": 0.0,
+   "heard": "aye minuwar and levery cindy and a conterestry ever occult velladay",
+   "want": "అది నిన్ను వదిలేసింది, ఎందుకంటే ఎవరో ఒకరు వెళ్ళాలి."
+  },
+  "53_0": {
+   "match": 0.0,
+   "heard": "tour confloyd accoloration of curtoo",
+   "want": "దూరంగా, ఆకుల మధ్య, ఎవరో నీ పేరు పిలుస్తున్నారు."
+  },
+  "53_1": {
+   "match": 0.0,
+   "heard": "one two acculumnatio",
+   "want": "దూరంగా, ఆకుల మధ్య, ఎవరో నీ పేరు పిలుస్తున్నారు."
+  },
+  "53_2": {
+   "match": 0.0,
+   "heard": "duranga accoling media everonia pierce denaro",
+   "want": "దూరంగా, ఆకుల మధ్య, ఎవరో నీ పేరు పిలుస్తున్నారు."
+  },
+  "53_3": {
+   "match": 0.0,
+   "heard": "the spot ach kalingmadia ever owning a pair of pilaster",
+   "want": "దూరంగా, ఆకుల మధ్య, ఎవరో నీ పేరు పిలుస్తున్నారు."
+  }
+ }
+}
