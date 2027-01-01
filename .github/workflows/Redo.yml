@@ -1,0 +1,35 @@
+name: Redo
+on: {push: {branches: [Probe_Redo13]}}
+permissions: {contents: read}
+jobs:
+  takes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy: {fail-fast: false, matrix: {dil: ["yue 28,31,34,37,40,43,46,49,52", "yue 29,32,35,38,41,44,47,50,53", "yue 30,33,36,39,42,45,48,51"]}}
+    env: {MODE: emb, RATE: 22, TRY: 1, OMP_NUM_THREADS: 4}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -qq >/dev/null; sudo apt-get install -y -q ffmpeg libsndfile1 >/dev/null
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q voxcpm soundfile librosa
+      - run: python Takes.py ${{ matrix.dil }} 3
+      - run: |
+          set -- ${{ matrix.dil }}; python -m venv E; . E/bin/activate; pip install -q omnilingual-asr torchaudio==2.8.0 'pyarrow<21' 'pandas<3'
+          CARD=omniASR_LLM_1B python Ear.py Out $1 Ear_$1_${2%%,*}.json; mv Ear_*.json Out/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "out-${{ strategy.job-index }}", path: Out}
+  put:
+    needs: takes
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: Out, merge-multiple: true}
+      - run: |
+          cd Out && git init -q -b x . && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -qm "Yeniden söylenenler" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/Probe_Redo_K
