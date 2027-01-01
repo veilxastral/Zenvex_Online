@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 8.16,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Centrale, ik ben op de snelweg. Het zijn er honderden. Blootsvoets, hun ogen zijn dicht.",
+   "want": "Centrale, ik ben op de snelweg. Het zijn er honderden. Blootsvoets… Hun ogen zijn dicht.",
+   "spent": 99
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 2.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Herhaal dat. Wat is er met hun ogen?",
+   "want": "Herhaal dat. Wat is er met hun ogen?",
+   "spent": 27
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 4.64,
+   "match": 0.969,
+   "take": 0,
+   "heard": "Slapen. Centrale. Ze lopen in hun slaap.",
+   "want": "Ze slapen, Centrale. Ze lopen in hun slaap.",
+   "spent": 60
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 4.55,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Goedenavond. Voor het eerst sinds lange tijd beginnen we met goed nieuws.",
+   "want": "Goedenavond. Voor het eerst sinds lange tijd beginnen we met goed nieuws.",
+   "spent": 137
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.19,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Na tien kale jaren zijn de bossen in het noorden weer groen.",
+   "want": "Na tien kale jaren zijn de bossen in het noorden weer groen.",
+   "spent": 49
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 6.7,
+   "match": 1.0,
+   "take": 0,
+   "heard": "We noemden het de wortel. Hij herstelt de grond. Alles wat kapot is, herstelt Hij.",
+   "want": "We noemden het de Wortel. Hij herstelt de grond. Alles wat kapot is, herstelt hij.",
+   "spent": 96
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 3.97,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Geen koorts, geen wonden. Ze slapen alleen maar.",
+   "want": "Geen koorts, geen wonden. Ze slapen alleen maar.",
+   "spent": 59
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 7.61,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mijn dochter heeft haar ogen al drie dagen niet geopend. Haar handen zijn groen. Waarom zijn haar handen groen?",
+   "want": "Mijn dochter heeft haar ogen al drie dagen niet geopend. Haar handen zijn groen. Waarom zijn haar handen groen?",
+   "spent": 110
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 6.35,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ik zei dat hij herstelt. Dat klopt. Maar hij herstelt met alles wat hij vindt.",
+   "want": "Ik zei dat hij herstelt. Dat klopt. Maar hij herstelt met alles wat hij vindt.",
+   "spent": 92
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 5.6,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Staat de camera nog aan? Zeg tegen mijn moeder dat het helemaal geen pijn doet.",
+   "want": "Staat de camera nog aan? Zeg tegen mijn moeder… dat het helemaal geen pijn doet.",
+   "spent": 82
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 5.76,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Zeven steden in negen dagen, uit alles wat rood is, komt geen nieuws meer.",
+   "want": "Zeven steden in negen dagen. Uit alles wat rood is, komt geen nieuws meer.",
+   "spent": 178
+  },
+  "12": {
+   "who": "General",
+   "sec": 5.35,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Er zijn geen mensen meer in het noorden. Het vuur begint vannacht.",
+   "want": "Er zijn geen mensen meer in het noorden. Het vuur begint vannacht.",
+   "spent": 80
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 4.14,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ik kreeg zojuist een tekst in handen. Ik ga hem niet voorlezen.",
+   "want": "Ik kreeg zojuist een tekst in handen. Ik ga hem niet voorlezen.",
+   "spent": 62
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 5.89,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Als jullie me horen in het noorden, ze zijn niet dood. Vlucht. Nu.",
+   "want": "Als jullie me horen in het noorden: ze zijn niet dood. Vlucht. Nu…",
+   "spent": 84
+  },
+  "15": {
+   "who": "Child",
+   "sec": 3.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Is de televisie kapot, grote broer?",
+   "want": "Is de televisie kapot, grote broer?",
+   "spent": 49
+  },
+  "16": {
+   "who": "Child",
+   "sec": 1.97,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Leer je me morgen vissen?",
+   "want": "Leer je me morgen vissen?",
+   "spent": 35
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.03,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Beloof het!",
+   "want": "Beloof het.",
+   "spent": 40
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.91,
+   "match": 1.0,
+   "take": 2,
+   "heard": "Kijk, het sneeuwt.",
+   "want": "Kijk… het sneeuwt.",
+   "spent": 91
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 6.53,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Attentie, het kamp is geëvacueerd. Ik herhaal, het kamp is geëvacueerd.",
+   "want": "Attentie. Het kamp is geëvacueerd. Ik herhaal: het kamp is geëvacueerd.",
+   "spent": 94
+  },
+  "20": {
+   "who": "Child",
+   "sec": 4.23,
+   "match": 0.951,
+   "take": 2,
+   "heard": "Grote broer, we zijn hier! Zeggen ze, we zijn nog hier!",
+   "want": "Grote broer! We zijn hier! Zeg het ze, we zijn nog hier!",
+   "spent": 173
+  },
+  "21": {
+   "who": "Child",
+   "sec": 3.5,
+   "match": 0.984,
+   "take": 2,
+   "heard": "Grote boer, sta op. Alsjeblieft, sta op.",
+   "want": "Grote broer! Sta op! Alsjeblieft, sta op!",
+   "spent": 172
+  },
+  "22": {
+   "who": "Child",
+   "sec": 4.65,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mama is nog binnen. Ze hebben de deur van buiten op slot gedaan.",
+   "want": "Mama is nog binnen. Ze hebben de deur van buiten op slot gedaan!",
+   "spent": 74
+  },
+  "23": {
+   "who": "Child",
+   "sec": 3.3,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jij bent de wacht. Jij kunt hem openen.",
+   "want": "Jij bent de wacht. Jij kunt hem openen.",
+   "spent": 51
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.72,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Deze kant op, grote broer, ren!",
+   "want": "Deze kant op, grote broer! Ren!",
+   "spent": 85
+  },
+  "25": {
+   "who": "Child",
+   "sec": 2.76,
+   "match": 0.926,
+   "take": 2,
+   "heard": "Ze komen eraan. Je buil. Pak je buil.",
+   "want": "Ze komen eraan! Je bijl! Pak je bijl!",
+   "spent": 146
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ik kruip er onderdoor. Jij springt er overheen.",
+   "want": "Ik kruip eronderdoor. Jij springt eroverheen!",
+   "spent": 45
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Het is gelukt! Pas op voor je!",
+   "want": "Het is gelukt! Pas op, voor je!",
+   "spent": 38
+  }
+ }
+}

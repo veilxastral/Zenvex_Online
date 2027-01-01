@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 8.46,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sentralen, jeg er på landeveien. Det er hundrevis av dem. Barbeint, øynene deres er lukket.",
+   "want": "Sentralen, jeg er på landeveien. Det er hundrevis av dem. Barbeint… Øynene deres er lukket.",
+   "spent": 120
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 2.86,
+   "match": 0.982,
+   "take": 0,
+   "heard": "Jenta, hva er det med øynene deres?",
+   "want": "Gjenta. Hva er det med øynene deres?",
+   "spent": 36
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 6.39,
+   "match": 0.963,
+   "take": 0,
+   "heard": "De sover. Centralen. De går i søvne.",
+   "want": "De sover, Sentralen. De går i søvne.",
+   "spent": 91
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 4.38,
+   "match": 1.0,
+   "take": 0,
+   "heard": "God kveld. For første gang på lenge begynner vi med en god nyhet.",
+   "want": "God kveld. For første gang på lenge begynner vi med en god nyhet.",
+   "spent": 66
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Etter ti nakne år er skogene i nordgrønne igjen.",
+   "want": "Etter ti nakne år er skogene i nord grønne igjen.",
+   "spent": 50
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 7.83,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Vi kalte den roten. Den leger jorden. Alt som er ødelagt, leger den.",
+   "want": "Vi kalte den Roten. Den leger jorden. Alt som er ødelagt, leger den.",
+   "spent": 108
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 2.99,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ingen feber, ingen sår, de bare sover.",
+   "want": "Ingen feber, ingen sår. De bare sover.",
+   "spent": 46
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 10.39,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Datteren min har ikke åpnet øynene på tre dager. Hendene hennes er grønne. Hvorfor er hendene hennes grønne?",
+   "want": "Datteren min har ikke åpnet øynene på tre dager. Hendene hennes er grønne. Hvorfor er hendene hennes grønne?",
+   "spent": 140
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 5.95,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jeg sa at den leger. Det er sant. Men den leger med det den finner.",
+   "want": "Jeg sa at den leger. Det er sant. Men den leger med det den finner.",
+   "spent": 87
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 4.95,
+   "match": 0.95,
+   "take": 0,
+   "heard": "Ok, kamera er fortsatt på. Si til mamma at det ikke gjør vondt i det hele tatt.",
+   "want": "Er kameraet fortsatt på? Si til mamma… at det ikke gjør vondt i det hele tatt.",
+   "spent": 73
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 6.4,
+   "match": 0.953,
+   "take": 0,
+   "heard": "Hau byer på ni dager. Fra alt som er rødt kommer de ikke lenger nytt.",
+   "want": "Sju byer på ni dager. Fra alt som er rødt, kommer det ikke lenger nytt.",
+   "spent": 92
+  },
+  "12": {
+   "who": "General",
+   "sec": 4.0,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Det er ingen mennesker igjen i nord. Ilden begynner i natt.",
+   "want": "Det er ingen mennesker igjen i nord. Ilden begynner i natt.",
+   "spent": 58
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 4.32,
+   "match": 0.954,
+   "take": 1,
+   "heard": "Vi har nettopp fått en tekst i hånden. Jeg kommer ikke til å lese den.",
+   "want": "Jeg har nettopp fått en tekst i hånden. Jeg kommer ikke til å lese den.",
+   "spent": 159
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 4.64,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hvis dere hører meg i nord, de er ikke døde. Løp! Nå!",
+   "want": "Hvis dere hører meg i nord: de er ikke døde. Løp. Nå…",
+   "spent": 68
+  },
+  "15": {
+   "who": "Child",
+   "sec": 2.17,
+   "match": 0.909,
+   "take": 0,
+   "heard": "og fjernsynet ødelagt storbror.",
+   "want": "Er fjernsynet ødelagt, storebror?",
+   "spent": 35
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.58,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Vil du lære meg å fiske i morgen?",
+   "want": "Vil du lære meg å fiske i morgen?",
+   "spent": 41
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.11,
+   "match": 0.7,
+   "take": 3,
+   "heard": "Love my death!",
+   "want": "Lov meg det.",
+   "spent": 86
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.76,
+   "match": 1.0,
+   "take": 3,
+   "heard": "Se, det snør.",
+   "want": "Se… det snør.",
+   "spent": 124
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 6.69,
+   "match": 0.933,
+   "take": 2,
+   "heard": "G-akt. Leiren er evakuert. Jajenta, leiren er evakuert.",
+   "want": "Gi akt. Leiren er evakuert. Jeg gjentar: leiren er evakuert.",
+   "spent": 261
+  },
+  "20": {
+   "who": "Child",
+   "sec": 5.56,
+   "match": 0.925,
+   "take": 1,
+   "heard": "Strøper, vi er her! Si til dem at vi fortsatt er her!",
+   "want": "Storebror! Vi er her! Si til dem at vi fortsatt er her!",
+   "spent": 166
+  },
+  "21": {
+   "who": "Child",
+   "sec": 5.44,
+   "match": 0.955,
+   "take": 1,
+   "heard": "Større bror, reis deg! Vær så snill, reis deg!",
+   "want": "Storebror! Reis deg! Vær så snill, reis deg!",
+   "spent": 139
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mamma er fortsatt der inne. De har låst døren fra utsiden.",
+   "want": "Mamma er fortsatt der inne. De har låst døren fra utsiden!",
+   "spent": 51
+  },
+  "23": {
+   "who": "Child",
+   "sec": 2.47,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Du er vakten. Du kan åpne den.",
+   "want": "Du er vakten. Du kan åpne den.",
+   "spent": 39
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.46,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Denne veien, storebror, løp.",
+   "want": "Denne veien, storebror! Løp!",
+   "spent": 39
+  },
+  "25": {
+   "who": "Child",
+   "sec": 2.84,
+   "match": 0.978,
+   "take": 0,
+   "heard": "Det kommer øksa di. Bruk øksa.",
+   "want": "De kommer! Øksa di! Bruk øksa!",
+   "spent": 42
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.02,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jeg kryper under. Du hopper over.",
+   "want": "Jeg kryper under. Du hopper over!",
+   "spent": 32
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.4,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Du klarte det! Pass opp foran deg!",
+   "want": "Du klarte det! Pass opp, foran deg!",
+   "spent": 36
+  }
+ }
+}

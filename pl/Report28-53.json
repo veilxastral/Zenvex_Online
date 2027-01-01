@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.21,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Drzwi są zamknięte. Tu są dzieci.",
+   "want": "Drzwi są zamknięte! Tu są dzieci!",
+   "spent": 183
+  },
+  "29": {
+   "who": "Child",
+   "sec": 2.93,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mocniej, braciszku, z całej siły!",
+   "want": "Mocniej, braciszku! Z całej siły!",
+   "spent": 135
+  },
+  "30": {
+   "who": "Child",
+   "sec": 2.37,
+   "match": 0.968,
+   "take": 0,
+   "heard": "Piękły. Jeszcze raz.",
+   "want": "Pękły! Jeszcze raz!",
+   "spent": 119
+  },
+  "31": {
+   "who": "Child",
+   "sec": 3.02,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Otwierają się ostatni raz.",
+   "want": "Otwierają się! Ostatni raz!",
+   "spent": 143
+  },
+  "32": {
+   "who": "Child",
+   "sec": 4.26,
+   "match": 0.93,
+   "take": 0,
+   "heard": "Krzytrulaj się przez płomienie. Nie parzą, obiecuję.",
+   "want": "Przeturlaj się przez płomienie! Nie parzą, obiecuję!",
+   "spent": 194
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.91,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Mamo!",
+   "want": "Mamo!",
+   "spent": 147
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 3.85,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Elena, moja Elena. Znalazłaś kogoś.",
+   "want": "Elena… Moja Elena. Znalazłaś kogoś.",
+   "spent": 493
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 5.28,
+   "match": 0.99,
+   "take": 0,
+   "heard": "Bignijcie do lasu. Nie oglądajcie się. Elena, trzymaj ich za ręce.",
+   "want": "Biegnijcie do lasu. Nie oglądajcie się. Elena, trzymaj ich za ręce!",
+   "spent": 248
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.47,
+   "match": 0.971,
+   "take": 0,
+   "heard": "Tu warga. W środku nikogo już nie ma. Spalić!",
+   "want": "Tu Varga. W środku nikogo już nie ma. Spalić.",
+   "spent": 214
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 2.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "W środku jest jeszcze dwoje dzieci.",
+   "want": "W środku jest jeszcze dwoje dzieci!",
+   "spent": 123
+  },
+  "38": {
+   "who": "Root",
+   "sec": 6.59,
+   "match": 0.836,
+   "take": 0,
+   "heard": "Tamtej nocy w obozie było 140 osób. W raporcie zapisano zero.",
+   "want": "Tamtej nocy w obozie było sto czterdzieści osób. W raporcie zapisano zero.",
+   "spent": 1103
+  },
+  "39": {
+   "who": "Root",
+   "sec": 2.94,
+   "match": 0.987,
+   "take": 0,
+   "heard": "Korenie policzyły wszystkich co do jednego.",
+   "want": "Korzenie policzyły wszystkich, co do jednego.",
+   "spent": 168
+  },
+  "40": {
+   "who": "Root",
+   "sec": 3.98,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Wszyscy inni puścili. Ty się trzymałeś.",
+   "want": "Wszyscy inni puścili. Ty się trzymałeś.",
+   "spent": 206
+  },
+  "41": {
+   "who": "Root",
+   "sec": 5.41,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dziesięć zim przeszło nad tobą. Dwadzieścia. Trzydzieści.",
+   "want": "Dziesięć zim przeszło nad tobą. Dwadzieścia. Trzydzieści.",
+   "spent": 264
+  },
+  "42": {
+   "who": "Root",
+   "sec": 4.8,
+   "match": 0.972,
+   "take": 0,
+   "heard": "Zjemia jest ciepła. Coś oddycha, ale to nie ty.",
+   "want": "Ziemia jest ciepła. Coś oddycha, ale to nie ty.",
+   "spent": 231
+  },
+  "43": {
+   "who": "Root",
+   "sec": 3.84,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jeden po drugim korzenie puszczają Twoje palce.",
+   "want": "Jeden po drugim korzenie puszczają twoje palce.",
+   "spent": 194
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 1.92,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Kto tam? Nie ruszaj się.",
+   "want": "Kto tam? Nie ruszaj się!",
+   "spent": 279
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 5.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Niemożliwe. Nikt nigdy nie wyszedł żywy spod tego drzewa.",
+   "want": "Niemożliwe… Nikt nigdy nie wyszedł żywy spod tego drzewa.",
+   "spent": 259
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 7.85,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jeśli pamiętasz swoje imię, masz szczęście. Inni pamiętają tylko głód.",
+   "want": "Jeśli pamiętasz swoje imię, masz szczęście. Inni pamiętają tylko głód.",
+   "spent": 369
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 6.29,
+   "match": 0.953,
+   "take": 0,
+   "heard": "Usłyszysz? Noc należy do nich, choć ogień jest blisko.",
+   "want": "Słyszysz? Noc należy do nich. Chodź, ogień jest blisko.",
+   "spent": 321
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 6.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "To jest obóz. Dopóki pali się światło, korzenie się nie zbliżą.",
+   "want": "To jest obóz. Dopóki pali się światło, korzenie się nie zbliżą.",
+   "spent": 297
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 5.92,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jeśli nie możesz spać, nie słuchaj drzewa. Woła cię po imieniu.",
+   "want": "Jeśli nie możesz spać, nie słuchaj drzewa. Woła cię po imieniu.",
+   "spent": 283
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 5.66,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nie śpi od trzydziestu lat. Jego serce wciąż bije pod lasem.",
+   "want": "Nie śpi od trzydziestu lat. Jego serce wciąż bije pod lasem.",
+   "spent": 283
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 9.53,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Siedem krain, siedmiu strażników. Kto dotrze do serca, uleczy ich albo uciszy.",
+   "want": "Siedem krain, siedmiu strażników. Kto dotrze do serca, uleczy ich albo uciszy.",
+   "spent": 432
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 2.94,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Puściło cię, bo ktoś musiał pójść.",
+   "want": "Puściło cię, bo ktoś musiał pójść.",
+   "spent": 163
+  },
+  "53": {
+   "who": "Root",
+   "sec": 4.89,
+   "match": 0.937,
+   "take": 0,
+   "heard": "Bo go oddali. Pośród liści ktoś wymawia Twoje imię.",
+   "want": "W oddali, pośród liści, ktoś wymawia twoje imię.",
+   "spent": 255
+  }
+ }
+}

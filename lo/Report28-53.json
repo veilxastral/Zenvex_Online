@@ -1,0 +1,194 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 2.4,
+   "match": 0.0,
+   "take": 0,
+   "heard": "PATULOK MIE DECK NOY YU THANG NAY",
+   "want": "ປະຕູລັອກ! ມີເດັກນ້ອຍຢູ່ທາງໃນ!",
+   "spent": 208
+  },
+  "29": {
+   "who": "Child",
+   "sec": 2.83,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Hèng kwa ni ai, sút hèng lưỡi.",
+   "want": "ແຮງກວ່ານີ້ ອ້າຍ! ສຸດແຮງເລີຍ!",
+   "spent": 256
+  },
+  "30": {
+   "who": "Child",
+   "sec": 2.22,
+   "match": 0.0,
+   "take": 0,
+   "heard": "M'an teg leo i thua n'u'ng.",
+   "want": "ມັນແຕກແລ້ວ! ອີກເທື່ອໜຶ່ງ!",
+   "spent": 238
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.78,
+   "match": 0.0,
+   "take": 0,
+   "heard": "KAM LANG PEOD LEAW, THERA SU THAI!",
+   "want": "ກຳລັງເປີດແລ້ວ! ເທື່ອສຸດທ້າຍ!",
+   "spent": 240
+  },
+  "32": {
+   "who": "Child",
+   "sec": 3.96,
+   "match": 0.0,
+   "take": 0,
+   "heard": "KING PAN FAYY PAY LÜY BOW HON DOK NONG SANNYA",
+   "want": "ກິ້ງຜ່ານໄຟໄປເລີຍ! ບໍ່ຮ້ອນດອກ ນ້ອງສັນຍາ!",
+   "spent": 316
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.75,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Nee!",
+   "want": "ແມ່!",
+   "spent": 132
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 4.64,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Elena Elena Elena ของแม่ ลูกหาคนพบแล้ว",
+   "want": "ເອເລນາ… ເອເລນາຂອງແມ່ ລູກຫາຄົນພົບແລ້ວ",
+   "spent": 340
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 4.2,
+   "match": 0.0,
+   "take": 0,
+   "heard": "ELEENA จับมือพวกเขาไว้",
+   "want": "ແລ່ນເຂົ້າປ່າ ຢ່າຫຼຽວຫຼັງ ເອເລນາ ຈັບມືພວກເຂົາໄວ້!",
+   "spent": 392
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.76,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Nii Men Vaga. Thang Nai Bomi Pai Leua Lea W. Pau Lea Y.",
+   "want": "ນີ້ແມ່ນວາກາ ທາງໃນບໍ່ມີໃຜເຫຼືອແລ້ວ ເຜົາເລີຍ",
+   "spent": 303
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 3.06,
+   "match": 0.0,
+   "take": 0,
+   "heard": "YANG MIE DECK NOY อีก 2 คนอยู่ทางไหน",
+   "want": "ຍັງມີເດັກນ້ອຍອີກສອງຄົນຢູ່ທາງໃນ!",
+   "spent": 244
+  },
+  "38": {
+   "who": "Root",
+   "sec": 5.81,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Kылนั้นอยู่ไข้มีคนหนึ่ง ห่อย 40 คน รายงานเขียนว่าสูน",
+   "want": "ຄືນນັ້ນຢູ່ຄ້າຍມີຄົນໜຶ່ງຮ້ອຍສີ່ສິບຄົນ ລາຍງານຂຽນວ່າສູນ",
+   "spent": 430
+  },
+  "39": {
+   "who": "Root",
+   "sec": 2.27,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Hากได้ยนับพวกเขาเธอละคน",
+   "want": "ຮາກໄດ້ນັບພວກເຂົາເທື່ອລະຄົນ",
+   "spent": 199
+  },
+  "40": {
+   "who": "Root",
+   "sec": 4.02,
+   "match": 0.0,
+   "take": 0,
+   "heard": "ทุกคนป่อยมือ มีแต่เจ้าที่เงิดไว้",
+   "want": "ທຸກຄົນປ່ອຍມື ມີແຕ່ເຈົ້າທີ່ຍຶດໄວ້",
+   "spent": 314
+  },
+  "41": {
+   "who": "Root",
+   "sec": 4.46,
+   "match": 0.0,
+   "take": 0,
+   "heard": "10 ระดูนาว ผ่านไป ถึงตัวเจา สาว 30",
+   "want": "ສິບລະດູໜາວຜ່ານໄປເທິງຕົວເຈົ້າ ຊາວ ສາມສິບ",
+   "spent": 339
+  },
+  "42": {
+   "who": "Root",
+   "sec": 5.14,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Tidun, mì bāng sīng kํ lăng hài jay, tè măn bò mèn jau.",
+   "want": "ດິນອຸ່ນ ມີບາງສິ່ງກຳລັງຫາຍໃຈ ແຕ່ມັນບໍ່ແມ່ນເຈົ້າ",
+   "spent": 382
+  },
+  "43": {
+   "who": "Root",
+   "sec": 2.66,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Hากป่อยนิวมือของเจ้าเธอละนิว",
+   "want": "ຮາກປ່ອຍນິ້ວມືຂອງເຈົ້າເທື່ອລະນິ້ວ",
+   "spent": 221
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.35,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Pai Johan Yaneng.",
+   "want": "ໃຜຢູ່ຫັ້ນ ຢ່າເໜັງ!",
+   "spent": 231
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 7.32,
+   "match": 0.0,
+   "take": 0,
+   "heard": "It's been a baudhai. Baudhai. Baudhai. Baudhai. Baudhai.",
+   "want": "ເປັນໄປບໍ່ໄດ້… ບໍ່ເຄີຍມີໃຜລອດຊີວິດອອກມາຈາກກ້ອງຕົ້ນໄມ້ນີ້",
+   "spent": 430
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 6.21,
+   "match": 0.0,
+   "take": 0,
+   "heard": "тих珠ชื่อของเจ้าได, เจ้าก็โซกดี, คนอื่นจื่อได้แต่ความหิว.",
+   "want": "ຖ້າເຈົ້າຈື່ຊື່ຂອງເຈົ້າໄດ້ ເຈົ້າກໍໂຊກດີ ຄົນອື່ນຈື່ໄດ້ແຕ່ຄວາມຫິວ",
+   "spent": 508
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 5.92,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Day Ninh Boar, Gakang Khuyni Pekang Pekang Pekang Pekang Pekang",
+   "want": "ໄດ້ຍິນບໍ່ ກາງຄືນເປັນຂອງພວກມັນ ຍ່າງໄປ ໄຟຢູ່ໃກ້ໆ",
+   "spent": 474
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 6.08,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Niemankai, ตาบใดที่แสงยังบดับ, หากก็เข่าใกล้บดัย.",
+   "want": "ນີ້ແມ່ນຄ້າຍ ຕາບໃດທີ່ແສງຍັງບໍ່ດັບ ຮາກກໍເຂົ້າໃກ້ບໍ່ໄດ້",
+   "spent": 437
+  }
+ }
+}

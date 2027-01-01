@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 4.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "La porta è chiusa. Qui dentro ci sono dei bambini.",
+   "want": "La porta è chiusa! Qui dentro ci sono dei bambini!",
+   "spent": 209
+  },
+  "29": {
+   "who": "Child",
+   "sec": 3.66,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Più forte fratellone, con tutta la forza!",
+   "want": "Più forte, fratellone! Con tutta la forza!",
+   "spent": 178
+  },
+  "30": {
+   "who": "Child",
+   "sec": 1.99,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Si è crepata ancora.",
+   "want": "Si è crepata! Ancora!",
+   "spent": 113
+  },
+  "31": {
+   "who": "Child",
+   "sec": 4.26,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Si sta aprendo un'ultima volta!",
+   "want": "Si sta aprendo! Un'ultima volta!",
+   "spent": 212
+  },
+  "32": {
+   "who": "Child",
+   "sec": 3.64,
+   "match": 0.957,
+   "take": 0,
+   "heard": "Rattola tra le fiamme, non brucia, promesso!",
+   "want": "Rotola tra le fiamme! Non brucia, promesso!",
+   "spent": 180
+  },
+  "33": {
+   "who": "Child",
+   "sec": 2.33,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mamma!",
+   "want": "Mamma!",
+   "spent": 131
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 3.74,
+   "match": 0.984,
+   "take": 0,
+   "heard": "Elena Elena Mia Hi Trovato Qualcuno",
+   "want": "Elena… Elena mia. Hai trovato qualcuno.",
+   "spent": 190
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 5.99,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Correte nella foresta. Non guardate indietro. Elena, tienili per mano.",
+   "want": "Correte nella foresta. Non guardate indietro. Elena, tienili per mano!",
+   "spent": 301
+  },
+  "36": {
+   "who": "General",
+   "sec": 5.49,
+   "match": 0.949,
+   "take": 0,
+   "heard": "Chi varga? Dentro non c'è più nessuno. Bruciatelo!",
+   "want": "Qui Varga. Dentro non c'è più nessuno. Bruciatelo.",
+   "spent": 262
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 1.92,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ci sono altri due bambini dentro!",
+   "want": "Ci sono altri due bambini dentro!",
+   "spent": 110
+  },
+  "38": {
+   "who": "Root",
+   "sec": 8.17,
+   "match": 0.867,
+   "take": 0,
+   "heard": "Quella notte nel campo c'erano 140 persone. Il rapporto diceva zero.",
+   "want": "Quella notte nel campo c'erano centoquaranta persone. Il rapporto diceva zero.",
+   "spent": 1234
+  },
+  "39": {
+   "who": "Root",
+   "sec": 3.34,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Le radici li hanno contati uno per uno.",
+   "want": "Le radici li hanno contati uno per uno.",
+   "spent": 174
+  },
+  "40": {
+   "who": "Root",
+   "sec": 5.27,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tutti gli altri hanno mollato. Tu hai resistito.",
+   "want": "Tutti gli altri hanno mollato. Tu hai resistito.",
+   "spent": 252
+  },
+  "41": {
+   "who": "Root",
+   "sec": 7.81,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dieci inverni sono passati sopra di te. Venti. Trenta.",
+   "want": "Dieci inverni sono passati sopra di te. Venti. Trenta.",
+   "spent": 361
+  },
+  "42": {
+   "who": "Root",
+   "sec": 5.43,
+   "match": 1.0,
+   "take": 0,
+   "heard": "La terra è calda. Qualcosa respira e non sei tu.",
+   "want": "La terra è calda. Qualcosa respira, e non sei tu.",
+   "spent": 260
+  },
+  "43": {
+   "who": "Root",
+   "sec": 3.95,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Una a una le radici lasciano le tue dita.",
+   "want": "Una a una, le radici lasciano le tue dita.",
+   "spent": 201
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.37,
+   "match": 0.909,
+   "take": 0,
+   "heard": "Cielà, non muoverti.",
+   "want": "Chi è là? Non muoverti!",
+   "spent": 140
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 6.4,
+   "match": 1.0,
+   "take": 0,
+   "heard": "impossibile nessuno è mai uscito vivo da sotto quest'albero",
+   "want": "Impossibile… Nessuno è mai uscito vivo da sotto quest'albero.",
+   "spent": 317
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 8.26,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Se ricordi il tuo nome, sei fortunato. Gli altri ricordano solo la fame.",
+   "want": "Se ricordi il tuo nome, sei fortunato. Gli altri ricordano solo la fame.",
+   "spent": 390
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 7.13,
+   "match": 0.93,
+   "take": 0,
+   "heard": "La notte è loro. Cammina. Il fuoco è vicino.",
+   "want": "Senti? La notte è loro. Cammina, il fuoco è vicino.",
+   "spent": 335
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 7.43,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Questo è il campo. Finché la luce arde, le radici non si avvicinano.",
+   "want": "Questo è il campo. Finché la luce arde, le radici non si avvicinano.",
+   "spent": 356
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 5.7,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Se non riesci a dormire, non ascoltare l'albero. Ti chiama per nome.",
+   "want": "Se non riesci a dormire, non ascoltare l'albero. Ti chiama per nome.",
+   "spent": 277
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 6.55,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Non dorme da trent'anni. Il suo cuore batte ancora sotto la foresta.",
+   "want": "Non dorme da trent'anni. Il suo cuore batte ancora sotto la foresta.",
+   "spent": 311
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 9.06,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sette regioni, sette guardiani. Chi arriva al cuore li guarirà o li farà tacere.",
+   "want": "Sette regioni, sette guardiani. Chi arriva al cuore li guarirà, o li farà tacere.",
+   "spent": 416
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 3.91,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ti ha lasciato andare perché qualcuno doveva farlo.",
+   "want": "Ti ha lasciato andare, perché qualcuno doveva farlo.",
+   "spent": 203
+  },
+  "53": {
+   "who": "Root",
+   "sec": 5.9,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Lontano tra le foglie qualcuno dice il tuo nome.",
+   "want": "Lontano, tra le foglie, qualcuno dice il tuo nome.",
+   "spent": 283
+  }
+ }
+}

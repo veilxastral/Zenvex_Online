@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 8.42,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Central, je suis sur la route. Ils sont des centaines. Pieds nus, ils ont les yeux fermés.",
+   "want": "Central, je suis sur la route. Ils sont des centaines. Pieds nus… Ils ont les yeux fermés.",
+   "spent": 139
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 2.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Répétez ! Qu'est-ce qu'ils ont leurs yeux ?",
+   "want": "Répétez ? Qu'est-ce qu'ils ont, leurs yeux ?",
+   "spent": 36
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 5.82,
+   "match": 0.914,
+   "take": 0,
+   "heard": "Il dormant. Central. Il marche en dormant.",
+   "want": "Ils dorment, Central. Ils marchent en dormant.",
+   "spent": 95
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 4.13,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Bonsoir. Pour la première fois depuis longtemps, nous commençons par une bonne nouvelle.",
+   "want": "Bonsoir. Pour la première fois depuis longtemps, nous commençons par une bonne nouvelle.",
+   "spent": 81
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.16,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Après dix ans de terre nue, les forêts du Nord ont reverdi.",
+   "want": "Après dix ans de terre nue, les forêts du nord ont reverdi.",
+   "spent": 65
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 7.5,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nous l'avons appelée la racine. Elle répare la terre. Tout ce qui est brisé, elle le répare.",
+   "want": "Nous l'avons appelée la Racine. Elle répare la terre. Tout ce qui est brisé, elle le répare.",
+   "spent": 142
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 4.6,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pas de fièvre, pas de blessure, ils dorment, c'est tout.",
+   "want": "Pas de fièvre, pas de blessure. Ils dorment, c'est tout.",
+   "spent": 90
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 6.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ma fille n'a pas ouvert les yeux depuis trois jours. Ses mains sont vertes. Pourquoi ses mains sont vertes?",
+   "want": "Ma fille n'a pas ouvert les yeux depuis trois jours. Ses mains sont vertes. Pourquoi ses mains sont vertes ?",
+   "spent": 118
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 4.79,
+   "match": 1.0,
+   "take": 0,
+   "heard": "J'ai dit qu'elle réparait. C'est vrai. Mais elle répare avec ce qu'elle trouve.",
+   "want": "J'ai dit qu'elle réparait. C'est vrai. Mais elle répare avec ce qu'elle trouve.",
+   "spent": 94
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 5.42,
+   "match": 0.98,
+   "take": 0,
+   "heard": "La caméra tourne encore, dit à ma mère que je n'ai pas mal du tout.",
+   "want": "La caméra tourne encore ? Dites à ma mère… que je n'ai pas mal du tout.",
+   "spent": 112
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 4.56,
+   "match": 0.948,
+   "take": 0,
+   "heard": "Sepvel en neuf jours. De tout ce qui est en rouge, plus aucune nouvelle.",
+   "want": "Sept villes en neuf jours. De tout ce qui est en rouge, plus aucune nouvelle.",
+   "spent": 90
+  },
+  "12": {
+   "who": "General",
+   "sec": 3.97,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Il n'y a plus personne dans le Nord. Le feu commence ce soir.",
+   "want": "Il n'y a plus personne dans le nord. Le feu commence ce soir.",
+   "spent": 79
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 3.81,
+   "match": 0.937,
+   "take": 0,
+   "heard": "en bien de me remettre un texte. Je ne le lirai pas.",
+   "want": "On vient de me remettre un texte. Je ne le lirai pas.",
+   "spent": 76
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 5.98,
+   "match": 0.957,
+   "take": 0,
+   "heard": "Si vous m'entendez, dans le Nord, ils ne sont pas morts. Fuyez. D'où de suite.",
+   "want": "Si vous m'entendez, dans le nord : ils ne sont pas morts. Fuyez. Tout de suite…",
+   "spent": 115
+  },
+  "15": {
+   "who": "Child",
+   "sec": 1.86,
+   "match": 1.0,
+   "take": 1,
+   "heard": "La télé est cassée, grand frère ?",
+   "want": "La télé est cassée, grand frère ?",
+   "spent": 91
+  },
+  "16": {
+   "who": "Child",
+   "sec": 1.7,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Demain, tu m'apprendras à pêcher ?",
+   "want": "Demain, tu m'apprendras à pêcher ?",
+   "spent": 94
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.69,
+   "match": 0.923,
+   "take": 0,
+   "heard": "Promets les mois.",
+   "want": "Promets-le-moi.",
+   "spent": 44
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.75,
+   "match": 1.0,
+   "take": 3,
+   "heard": "Regarde, il neige.",
+   "want": "Regarde… il neige.",
+   "spent": 189
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 5.44,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Attention, le camp a été évacué. Je répète, le camp a été évacué.",
+   "want": "Attention. Le camp a été évacué. Je répète : le camp a été évacué.",
+   "spent": 105
+  },
+  "20": {
+   "who": "Child",
+   "sec": 3.95,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Grand frère, on est là ! Dis-leur qu'on est encore là !",
+   "want": "Grand frère ! On est là ! Dis-leur qu'on est encore là !",
+   "spent": 82
+  },
+  "21": {
+   "who": "Child",
+   "sec": 4.99,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Grand frère, lève-toi ! S'il te plaît, lève-toi !",
+   "want": "Grand frère ! Lève-toi ! S'il te plaît, lève-toi !",
+   "spent": 101
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.95,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Maman est encore dedans, ils ont verrouillé la porte de l'extérieur.",
+   "want": "Maman est encore dedans. Ils ont verrouillé la porte de l'extérieur !",
+   "spent": 77
+  },
+  "23": {
+   "who": "Child",
+   "sec": 3.2,
+   "match": 1.0,
+   "take": 0,
+   "heard": "C'est toi le garde, toi tu peux l'ouvrir.",
+   "want": "C'est toi, le garde. Toi, tu peux l'ouvrir.",
+   "spent": 64
+  },
+  "24": {
+   "who": "Child",
+   "sec": 1.76,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Par ici, grand frère. Cours.",
+   "want": "Par ici, grand frère ! Cours !",
+   "spent": 39
+  },
+  "25": {
+   "who": "Child",
+   "sec": 2.24,
+   "match": 1.0,
+   "take": 2,
+   "heard": "Ils arrivent ! Ta hache ! Prends ta hache !",
+   "want": "Ils arrivent ! Ta hache ! Prends ta hache !",
+   "spent": 153
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.72,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Moi je passe dessous, toi saute par-dessus.",
+   "want": "Moi, je passe dessous. Toi, saute par-dessus !",
+   "spent": 54
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.72,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tu as réussi ! Attention, devant toi !",
+   "want": "Tu as réussi ! Attention, devant toi !",
+   "spent": 55
+  }
+ }
+}

@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.64,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pintunya terkunci. Ada anak-anak di dalam.",
+   "want": "Pintunya terkunci! Ada anak-anak di dalam!",
+   "spent": 51
+  },
+  "29": {
+   "who": "Child",
+   "sec": 2.72,
+   "match": 0.96,
+   "take": 0,
+   "heard": "Lebih keraskah sekuat tenaga?",
+   "want": "Lebih keras, Kak! Sekuat tenaga!",
+   "spent": 43
+  },
+  "30": {
+   "who": "Child",
+   "sec": 2.72,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sudah retak. Sekali lagi.",
+   "want": "Sudah retak! Sekali lagi!",
+   "spent": 37
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.72,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mulai terbuka sekali lagi saja.",
+   "want": "Mulai terbuka! Sekali lagi saja!",
+   "spent": 36
+  },
+  "32": {
+   "who": "Child",
+   "sec": 4.56,
+   "match": 0.929,
+   "take": 0,
+   "heard": "Pregeling menembus api. Tidak akan terbakar. Janji?",
+   "want": "Berguling menembus api! Tidak akan terbakar, janji!",
+   "spent": 58
+  },
+  "33": {
+   "who": "Child",
+   "sec": 2.23,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Ibu...",
+   "want": "Ibu!",
+   "spent": 63
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 4.61,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Elena, Elena ku, kamu menemukan seseorang.",
+   "want": "Elena… Elena-ku. Kamu menemukan seseorang.",
+   "spent": 66
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 5.0,
+   "match": 0.926,
+   "take": 0,
+   "heard": "Larry Kahutan, Jangan Manoleh, Elena, Pegang Tangan Mereka.",
+   "want": "Lari ke hutan. Jangan menoleh. Elena, pegang tangan mereka!",
+   "spent": 72
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.11,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ini Varga. Tidak ada lagi orang di dalam. Bakar.",
+   "want": "Ini Varga. Tidak ada lagi orang di dalam. Bakar.",
+   "spent": 51
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 3.42,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Masih ada dua anak di dalam.",
+   "want": "Masih ada dua anak di dalam!",
+   "spent": 43
+  },
+  "38": {
+   "who": "Root",
+   "sec": 5.74,
+   "match": 0.808,
+   "take": 0,
+   "heard": "Malam itu ada 140 orang di kamp. Laporannya menulis nol.",
+   "want": "Malam itu ada seratus empat puluh orang di kamp. Laporannya menulis nol.",
+   "spent": 282
+  },
+  "39": {
+   "who": "Root",
+   "sec": 3.18,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Akar-akar itu menghitung mereka satu persatu.",
+   "want": "Akar-akar itu menghitung mereka satu per satu.",
+   "spent": 49
+  },
+  "40": {
+   "who": "Root",
+   "sec": 3.31,
+   "match": 0.986,
+   "take": 0,
+   "heard": "Semua yang lain melepaskan. Kamu bertahan.",
+   "want": "Semua yang lain melepaskan. Kau bertahan.",
+   "spent": 51
+  },
+  "41": {
+   "who": "Root",
+   "sec": 6.56,
+   "match": 0.914,
+   "take": 0,
+   "heard": "Sepuluh musim dingin lewat di atasmu. Dua puluh, tiga puluh, tiga puluh.",
+   "want": "Sepuluh musim dingin lewat di atasmu. Dua puluh. Tiga puluh.",
+   "spent": 93
+  },
+  "42": {
+   "who": "Root",
+   "sec": 6.17,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tanahnya hangat. Ada sesuatu yang bernapas. Tapi itu bukan kau.",
+   "want": "Tanahnya hangat. Ada sesuatu yang bernapas, tapi itu bukan kau.",
+   "spent": 81
+  },
+  "43": {
+   "who": "Root",
+   "sec": 4.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Satu persatu, akar melepaskan jarimu.",
+   "want": "Satu per satu, akar melepaskan jarimu.",
+   "spent": 53
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 3.31,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Siapa di sana? Jangan bergerak.",
+   "want": "Siapa di sana? Jangan bergerak!",
+   "spent": 44
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 6.46,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mustahil, tak pernah ada yang keluar hidup-hidup dari bawah pohon ini.",
+   "want": "Mustahil… Tak pernah ada yang keluar hidup-hidup dari bawah pohon ini.",
+   "spent": 88
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 6.84,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kalau kau ingat namamu, kau beruntung. Yang lain hanya ingat rasa lapar.",
+   "want": "Kalau kau ingat namamu, kau beruntung. Yang lain hanya ingat rasa lapar.",
+   "spent": 85
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 6.21,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dengar itu, malam milik mereka. Jalan, apinya dekat.",
+   "want": "Dengar itu? Malam milik mereka. Jalan, apinya dekat.",
+   "spent": 78
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 6.2,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Inilah kamp. Selama cahayanya menyala, akar tak bisa mendekat.",
+   "want": "Inilah kamp. Selama cahayanya menyala, akar tak bisa mendekat.",
+   "spent": 77
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 5.95,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kalau tak bisa tidur, jangan dengarkan pohon itu. Ia memanggil namamu.",
+   "want": "Kalau tak bisa tidur, jangan dengarkan pohon itu. Ia memanggil namamu.",
+   "spent": 72
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 11.02,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tiga puluh tahun, ia tidak tidur. Jantungnya masih berdetak di bawah hutan.",
+   "want": "Tiga puluh tahun ia tidak tidur. Jantungnya masih berdetak di bawah hutan.",
+   "spent": 127
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 10.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "tujuh wilayah, tujuh penjaga. Siapapun yang mencapai jantung itu akan menyembuhkan mereka atau membungkam mereka.",
+   "want": "Tujuh wilayah, tujuh penjaga. Siapa pun yang mencapai jantung itu akan menyembuhkan mereka, atau membungkam mereka.",
+   "spent": 124
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 4.84,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ia melepasmu karena harus ada yang pergi.",
+   "want": "Ia melepasmu, karena harus ada yang pergi.",
+   "spent": 60
+  },
+  "53": {
+   "who": "Root",
+   "sec": 5.1,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Di kejauhan, di antara dedaunan, seseorang menyebut namamu.",
+   "want": "Di kejauhan, di antara dedaunan, seseorang menyebut namamu.",
+   "spent": 62
+  }
+ }
+}

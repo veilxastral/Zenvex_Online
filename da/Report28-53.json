@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.39,
+   "match": 0.84,
+   "take": 2,
+   "heard": "Der er løst, der er børn her in.",
+   "want": "Døren er låst! Der er børn herinde!",
+   "spent": 218
+  },
+  "29": {
+   "who": "Child",
+   "sec": 3.65,
+   "match": 0.964,
+   "take": 0,
+   "heard": "Hårdere storbror, af all din kraft.",
+   "want": "Hårdere, storebror! Af al din kraft!",
+   "spent": 60
+  },
+  "30": {
+   "who": "Child",
+   "sec": 1.98,
+   "match": 0.947,
+   "take": 1,
+   "heard": "Den revnede én gang til.",
+   "want": "Den revnede! En gang til!",
+   "spent": 79
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.21,
+   "match": 0.974,
+   "take": 3,
+   "heard": "Den går op en siste gang.",
+   "want": "Den går op! En sidste gang!",
+   "spent": 192
+  },
+  "32": {
+   "who": "Child",
+   "sec": 3.18,
+   "match": 0.916,
+   "take": 0,
+   "heard": "Lige om flammerne. Det brænder ikke. Jeg lover det.",
+   "want": "Rul gennem flammerne! Det brænder ikke, jeg lover det!",
+   "spent": 61
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.79,
+   "match": 0.857,
+   "take": 0,
+   "heard": "More!",
+   "want": "Mor!",
+   "spent": 99
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 3.66,
+   "match": 0.875,
+   "take": 0,
+   "heard": "Elena Min Elena Dufentnone.",
+   "want": "Elena… Min Elena. Du fandt nogen.",
+   "spent": 263
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 5.6,
+   "match": 0.957,
+   "take": 1,
+   "heard": "Løb ud i skoven. Se jer ikke tilbage. Alana, hold dem i hånden.",
+   "want": "Løb ud i skoven. Se jer ikke tilbage. Elena, hold dem i hånden!",
+   "spent": 195
+  },
+  "36": {
+   "who": "General",
+   "sec": 3.29,
+   "match": 0.929,
+   "take": 2,
+   "heard": "Det er Vager. Der er ingen tilbage derinde. Brand det!",
+   "want": "Det er Varga. Der er ingen tilbage derinde. Brænd det.",
+   "spent": 203
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 1.74,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Der er to børn mere derinde.",
+   "want": "Der er to børn mere derinde!",
+   "spent": 39
+  },
+  "38": {
+   "who": "Root",
+   "sec": 5.6,
+   "match": 0.804,
+   "take": 0,
+   "heard": "Den nat var der 104 mennesker i lejren. I rapporten stod der 0.",
+   "want": "Den nat var der hundrede og fyrre mennesker i lejren. I rapporten stod der nul.",
+   "spent": 436
+  },
+  "39": {
+   "who": "Root",
+   "sec": 3.46,
+   "match": 0.857,
+   "take": 0,
+   "heard": "Ruddern, tale dem alle, en efter en.",
+   "want": "Rødderne talte dem alle, én efter én.",
+   "spent": 269
+  },
+  "40": {
+   "who": "Root",
+   "sec": 3.72,
+   "match": 0.963,
+   "take": 0,
+   "heard": "Alle andre gaf slip. Du holdt fast.",
+   "want": "Alle andre gav slip. Du holdt fast.",
+   "spent": 87
+  },
+  "41": {
+   "who": "Root",
+   "sec": 5.41,
+   "match": 0.667,
+   "take": 0,
+   "heard": "De vintre er gået over dig. 20.30.",
+   "want": "Ti vintre er gået over dig. Tyve. Tredive.",
+   "spent": 376
+  },
+  "42": {
+   "who": "Root",
+   "sec": 4.79,
+   "match": 0.935,
+   "take": 0,
+   "heard": "Schorten er varm. Noget trækker vejret, men det er ikke dig.",
+   "want": "Jorden er varm. Noget trækker vejret, men det er ikke dig.",
+   "spent": 91
+  },
+  "43": {
+   "who": "Root",
+   "sec": 3.36,
+   "match": 0.914,
+   "take": 0,
+   "heard": "End efter end slipper rødderne dine fingre.",
+   "want": "Én efter én slipper rødderne dine fingre.",
+   "spent": 68
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.48,
+   "match": 0.938,
+   "take": 1,
+   "heard": "Vem der står stille.",
+   "want": "Hvem der? Stå stille!",
+   "spent": 108
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 5.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Umuligt. Ingen er nogensinde kommet levende ud under dette træ.",
+   "want": "Umuligt… Ingen er nogensinde kommet levende ud under dette træ.",
+   "spent": 115
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 7.27,
+   "match": 1.0,
+   "take": 0,
+   "heard": "hvis du husker dit navn, er du heldig, de andre husker kun sulten.",
+   "want": "Hvis du husker dit navn, er du heldig. De andre husker kun sulten.",
+   "spent": 136
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 5.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hører du det? Natten er deres. Gå. Bålet er tæt på.",
+   "want": "Hører du det? Natten er deres. Gå, bålet er tæt på.",
+   "spent": 102
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 5.77,
+   "match": 0.887,
+   "take": 1,
+   "heard": "Her i løren, så længe løsidt brænder, kan rødderne ikke kommer nær.",
+   "want": "Her er lejren. Så længe lyset brænder, kan rødderne ikke komme nær.",
+   "spent": 463
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 5.53,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hvis du ikke kan sove, så lyt ikke til træet. Det kalder dig ved navn.",
+   "want": "Hvis du ikke kan sove, så lyt ikke til træet. Det kalder dig ved navn.",
+   "spent": 106
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 8.18,
+   "match": 0.973,
+   "take": 0,
+   "heard": "Det har ikke sovet i tredje år. Dets hjerte slår stadig under skoven.",
+   "want": "Det har ikke sovet i tredive år. Dets hjerte slår stadig under skoven.",
+   "spent": 149
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 7.26,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Syv egne, syv vogtere. Den der når hjertet, vil hele dem eller gøre dem tavse.",
+   "want": "Syv egne, syv vogtere. Den, der når hjertet, vil hele dem eller gøre dem tavse.",
+   "spent": 332
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 2.41,
+   "match": 0.947,
+   "take": 0,
+   "heard": "Det lå dig gå, fordi nogen skulle gå.",
+   "want": "Det lod dig gå, fordi nogen skulle gå.",
+   "spent": 78
+  },
+  "53": {
+   "who": "Root",
+   "sec": 4.6,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Langt borte, mellem bladene, er der nogen, der siger dit navn.",
+   "want": "Langt borte, mellem bladene, er der nogen, der siger dit navn.",
+   "spent": 89
+  }
+ }
+}

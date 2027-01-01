@@ -1,0 +1,482 @@
+{
+ "engine": "supertonic",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 4.83,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Centrală sunt pe șosea. Sunt sute de oameni, desculți, au ochii închiși.",
+   "want": "Centrală, sunt pe șosea. Sunt sute de oameni. Desculți… Au ochii închiși.",
+   "spent": 14
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 1.82,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Repetați, ce e cu ochii lor?",
+   "want": "Repetați. Ce e cu ochii lor?",
+   "spent": 13
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 1.61,
+   "match": 0.977,
+   "take": 0,
+   "heard": "Dorm centrală. Merg în son.",
+   "want": "Dorm, Centrală. Merg în somn.",
+   "spent": 13
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 4.55,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Bună seara! Pentru prima dată după multă vreme, începem cu o veste bună!",
+   "want": "Bună seara. Pentru prima dată după multă vreme, începem cu o veste bună.",
+   "spent": 13
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.56,
+   "match": 0.936,
+   "take": 0,
+   "heard": "După 10 ani pustii, pădurile din nord au înverzit din nou.",
+   "want": "După zece ani pustii, pădurile din nord au înverzit din nou.",
+   "spent": 13
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 4.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "I-am spus rădăcina, vindecă pământul, repară tot ce este rupt.",
+   "want": "I-am spus Rădăcina. Vindecă pământul. Repară tot ce este rupt.",
+   "spent": 13
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 2.29,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nu au febră, nu au răni. Doar dorm.",
+   "want": "Nu au febră, nu au răni. Doar dorm.",
+   "spent": 12
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 6.12,
+   "match": 0.992,
+   "take": 0,
+   "heard": "Fica mea nu a deschis ochii de trei zile. Are mâinile verzi. De ce are mâinile verzi?",
+   "want": "Fiica mea nu a deschis ochii de trei zile. Are mâinile verzi. De ce are mâinile verzi?",
+   "spent": 14
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 4.61,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Am spus că repară. Este adevărat. Dar repară cu tot ce găsește.",
+   "want": "Am spus că repară. Este adevărat. Dar repară cu tot ce găsește.",
+   "spent": 14
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 3.73,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Camera mai merge. Spuneți imamei că nu doare deloc.",
+   "want": "Camera mai merge? Spuneți-i mamei… că nu doare deloc.",
+   "spent": 13
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 5.03,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Șapte orașe în nouă zile. De peste tot unde este roșu nu mai vine nicio veste.",
+   "want": "Șapte orașe în nouă zile. De peste tot unde este roșu nu mai vine nicio veste.",
+   "spent": 14
+  },
+  "12": {
+   "who": "General",
+   "sec": 3.8,
+   "match": 1.0,
+   "take": 0,
+   "heard": "În nord nu mai sunt oameni. Focul începe în noaptea asta.",
+   "want": "În nord nu mai sunt oameni. Focul începe în noaptea asta.",
+   "spent": 17
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 2.62,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tocmai mi s-a dat un text. Nu îl voi citi.",
+   "want": "Tocmai mi s-a dat un text. Nu îl voi citi.",
+   "spent": 13
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 4.64,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dacă mă auziți, cei din Nord, ei nu sunt morți. Fugiți. Acum...",
+   "want": "Dacă mă auziți, cei din nord: ei nu sunt morți. Fugiți. Acum…",
+   "spent": 14
+  },
+  "15": {
+   "who": "Child",
+   "sec": 2.33,
+   "match": 1.0,
+   "take": 0,
+   "heard": "S-a stricat televizorul, frate mai mare.",
+   "want": "S-a stricat televizorul, frate mai mare?",
+   "spent": 12
+  },
+  "16": {
+   "who": "Child",
+   "sec": 1.81,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mă înveți mâine să pescuiesc.",
+   "want": "Mă înveți mâine să pescuiesc?",
+   "spent": 12
+  },
+  "17": {
+   "who": "Child",
+   "sec": 0.78,
+   "match": 0.947,
+   "take": 0,
+   "heard": "Promitemii.",
+   "want": "Promite-mi.",
+   "spent": 12
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.12,
+   "match": 0.778,
+   "take": 0,
+   "heard": "Uite, ninja!",
+   "want": "Uite… ninge.",
+   "spent": 47
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 5.02,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Atenție! Tabăra a fost evacuată. Repet, tabăra a fost evacuată.",
+   "want": "Atenție. Tabăra a fost evacuată. Repet: tabăra a fost evacuată.",
+   "spent": 14
+  },
+  "20": {
+   "who": "Child",
+   "sec": 4.41,
+   "match": 0.961,
+   "take": 0,
+   "heard": "Freite, suntem aici. Spune-le că suntem încă aici.",
+   "want": "Frate! Suntem aici! Spune-le că suntem încă aici!",
+   "spent": 14
+  },
+  "21": {
+   "who": "Child",
+   "sec": 3.46,
+   "match": 0.943,
+   "take": 0,
+   "heard": "Freite! Ridică-te! Te rog, ridică-te!",
+   "want": "Frate! Ridică-te! Te rog, ridică-te!",
+   "spent": 13
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.43,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mama a rămas înăuntru. Au încuiat ușa pe din afară.",
+   "want": "Mama a rămas înăuntru. Au încuiat ușa pe dinafară!",
+   "spent": 13
+  },
+  "23": {
+   "who": "Child",
+   "sec": 2.85,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tu ești paznicul. Tu poți să o deschizi.",
+   "want": "Tu ești paznicul. Tu poți să o deschizi.",
+   "spent": 13
+  },
+  "24": {
+   "who": "Child",
+   "sec": 1.45,
+   "match": 0.933,
+   "take": 1,
+   "heard": "Pe aici, frete! Fugi!",
+   "want": "Pe aici, frate! Fugi!",
+   "spent": 25
+  },
+  "25": {
+   "who": "Child",
+   "sec": 2.83,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Vin, toporul frate, toporul.",
+   "want": "Vin! Toporul, frate! Toporul!",
+   "spent": 12
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.33,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Eu trec pe dedesubt. Tu sari peste.",
+   "want": "Eu trec pe dedesubt. Tu sari peste!",
+   "spent": 12
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.58,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ai reușit! Atenție în fața ta!",
+   "want": "Ai reușit! Atenție, în fața ta!",
+   "spent": 13
+  },
+  "28": {
+   "who": "Mother",
+   "sec": 2.93,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ușa e încuiată. Sunt copii aici.",
+   "want": "Ușa e încuiată! Sunt copii aici!",
+   "spent": 13
+  },
+  "29": {
+   "who": "Child",
+   "sec": 2.48,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mai tare, frate! Cu toată puterea!",
+   "want": "Mai tare, frate! Cu toată puterea!",
+   "spent": 12
+  },
+  "30": {
+   "who": "Child",
+   "sec": 1.71,
+   "match": 1.0,
+   "take": 0,
+   "heard": "A crăpat. Încă o dată.",
+   "want": "A crăpat! Încă o dată!",
+   "spent": 12
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.45,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Se deschide pentru ultima dată.",
+   "want": "Se deschide! Pentru ultima dată!",
+   "spent": 12
+  },
+  "32": {
+   "who": "Child",
+   "sec": 3.51,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Rostogolește-te prin flăcări. Nu arde, promit.",
+   "want": "Rostogolește-te prin flăcări! Nu arde, promit!",
+   "spent": 13
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.63,
+   "match": 0.75,
+   "take": 0,
+   "heard": "MAMA",
+   "want": "Mamă!",
+   "spent": 45
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 3.14,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Elena, Elena mea, ai găsit pe cineva?",
+   "want": "Elena… Elena mea. Ai găsit pe cineva.",
+   "spent": 13
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 4.91,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Fugiți în pădure! Nu vă uitați înapoi! Elena, ține-i de mână!",
+   "want": "Fugiți în pădure. Nu vă uitați înapoi. Elena, ține-i de mână!",
+   "spent": 14
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Aici varga. Nu mai este nimeni înăuntru. Ardeți totul.",
+   "want": "Aici Varga. Nu mai este nimeni înăuntru. Ardeți totul.",
+   "spent": 13
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 1.91,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mai sunt doi copii înăuntru.",
+   "want": "Mai sunt doi copii înăuntru!",
+   "spent": 12
+  },
+  "38": {
+   "who": "Root",
+   "sec": 5.63,
+   "match": 0.86,
+   "take": 0,
+   "heard": "În noaptea aceea erau 140 de oameni în tabără. Raportul spunea zero.",
+   "want": "În noaptea aceea erau o sută patruzeci de oameni în tabără. Raportul spunea zero.",
+   "spent": 56
+  },
+  "39": {
+   "who": "Root",
+   "sec": 2.31,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Rădăcinile i-au numărat unul câte unul.",
+   "want": "Rădăcinile i-au numărat unul câte unul.",
+   "spent": 12
+  },
+  "40": {
+   "who": "Root",
+   "sec": 3.1,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Toți ceilalți au dat drumul. Tu te-ai ținut.",
+   "want": "Toți ceilalți au dat drumul. Tu te-ai ținut.",
+   "spent": 14
+  },
+  "41": {
+   "who": "Root",
+   "sec": 3.36,
+   "match": 0.62,
+   "take": 0,
+   "heard": "10 iernii au trecut peste tine, 20, 30.",
+   "want": "Zece ierni au trecut peste tine. Douăzeci. Treizeci.",
+   "spent": 52
+  },
+  "42": {
+   "who": "Root",
+   "sec": 2.79,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pământul e cald. Ceva respiră, dar nu ești tu.",
+   "want": "Pământul e cald. Ceva respiră, dar nu ești tu.",
+   "spent": 13
+  },
+  "43": {
+   "who": "Root",
+   "sec": 2.7,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Una câte una rădăcinile îți lasă degetele.",
+   "want": "Una câte una, rădăcinile îți lasă degetele.",
+   "spent": 13
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 1.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Cine e acolo? Nu mișca.",
+   "want": "Cine e acolo? Nu mișca!",
+   "spent": 13
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 5.11,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Imposibil! Nimeni nu a ieșit vreodată viu de sub copacul ăsta.",
+   "want": "Imposibil… Nimeni nu a ieșit vreodată viu de sub copacul ăsta.",
+   "spent": 14
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 5.1,
+   "match": 0.991,
+   "take": 0,
+   "heard": "Dacă-ți amintești numele, ai noroc. Ceilalți își amintesc doar foamea.",
+   "want": "Dacă îți amintești numele, ai noroc. Ceilalți își amintesc doar foamea.",
+   "spent": 14
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 3.41,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Auzi? Noaptea e a lor. Mergi focul e aproape.",
+   "want": "Auzi? Noaptea e a lor. Mergi, focul e aproape.",
+   "spent": 13
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 4.62,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Aceasta este tabăra. Cât timp ar de lumina, rădăcinile nu se apropie.",
+   "want": "Aceasta este tabăra. Cât timp arde lumina, rădăcinile nu se apropie.",
+   "spent": 14
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 4.04,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dacă nu poți dormi, nu asculta copacul. Te strigă pe nume.",
+   "want": "Dacă nu poți dormi, nu asculta copacul. Te strigă pe nume.",
+   "spent": 13
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 4.5,
+   "match": 0.889,
+   "take": 0,
+   "heard": "Nu doarme de 30 de ani. Inima lui bate încă sub pădure.",
+   "want": "Nu doarme de treizeci de ani. Inima lui bate încă sub pădure.",
+   "spent": 53
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 6.46,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Șapte ținuturi, șapte paznici. Cine ajunge la inimă îi va vindeca sau îi va face să tacă.",
+   "want": "Șapte ținuturi, șapte paznici. Cine ajunge la inimă îi va vindeca sau îi va face să tacă.",
+   "spent": 14
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 3.6,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Te-a lăsat să pleci, pentru că cineva trebuia să plece.",
+   "want": "Te-a lăsat să pleci, pentru că cineva trebuia să plece.",
+   "spent": 13
+  },
+  "53": {
+   "who": "Root",
+   "sec": 3.05,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Departe printre frunze, cineva îți rostește numele.",
+   "want": "Departe, printre frunze, cineva îți rostește numele.",
+   "spent": 13
+  }
+ }
+}

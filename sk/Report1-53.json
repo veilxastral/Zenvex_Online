@@ -1,0 +1,482 @@
+{
+ "engine": "supertonic",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 4.55,
+   "match": 0.97,
+   "take": 0,
+   "heard": "Centrála som na ceste. Sú ich stovky. Bossy majú zatvorené oči.",
+   "want": "Centrála, som na ceste. Sú ich stovky. Bosí… Majú zatvorené oči.",
+   "spent": 14
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 1.9,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Zopakujte, čo majú s očami?",
+   "want": "Zopakujte. Čo majú s očami?",
+   "spent": 14
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 2.28,
+   "match": 0.949,
+   "take": 0,
+   "heard": "Oni spíja, centrála, kráčajú v spánku.",
+   "want": "Oni spia, Centrála. Kráčajú v spánku.",
+   "spent": 12
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 4.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dobrý večer. Prvýkrát po dlhom čase začíname dobrou správou.",
+   "want": "Dobrý večer. Prvýkrát po dlhom čase začíname dobrou správou.",
+   "spent": 13
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.34,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Po desiatich holých rokoch sa severné lesy znovu zelenajú.",
+   "want": "Po desiatich holých rokoch sa severné lesy znovu zelenajú.",
+   "spent": 13
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 4.77,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nazvali sme ho koreň. Lieči pôdu. Opravuje všetko, čo je zlomené.",
+   "want": "Nazvali sme ho Koreň. Lieči pôdu. Opravuje všetko, čo je zlomené.",
+   "spent": 14
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 3.09,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Žiadna horúčka, žiadne rany. Iba spia.",
+   "want": "Žiadna horúčka, žiadne rany. Iba spia.",
+   "spent": 12
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 6.19,
+   "match": 0.966,
+   "take": 0,
+   "heard": "Moja dcera už tri dny neotvorila oči. Má zelené ruky. Prečo má zelené ruky?",
+   "want": "Moja dcéra už tri dni neotvorila oči. Má zelené ruky. Prečo má zelené ruky?",
+   "spent": 14
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 4.71,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hovoril som, že opravuje. To je pravda. Ale opravuje tým, čo nájde.",
+   "want": "Hovoril som, že opravuje. To je pravda. Ale opravuje tým, čo nájde.",
+   "spent": 13
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 4.16,
+   "match": 0.963,
+   "take": 0,
+   "heard": "Beží ešte kamera. Poveďte mame, že to vôbec nebolí.",
+   "want": "Beží ešte kamera? Povedzte mame… že to vôbec nebolí.",
+   "spent": 14
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 5.78,
+   "match": 0.915,
+   "take": 1,
+   "heard": "Sedem miest za 9 dní. Odvšadial, kde červená, už neprichádzajú správy.",
+   "want": "Sedem miest za deväť dní. Odvšadiaľ, kde je červená, už neprichádzajú správy.",
+   "spent": 30
+  },
+  "12": {
+   "who": "General",
+   "sec": 4.8,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Na severe už nie sú žiadni ľudia. Oheň sa začne dnes v noci.",
+   "want": "Na severe už nie sú žiadni ľudia. Oheň sa začne dnes v noci.",
+   "spent": 18
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 2.79,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Práve mi podali text. Nebudem ho čítať.",
+   "want": "Práve mi podali text. Nebudem ho čítať.",
+   "spent": 13
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 4.36,
+   "match": 0.976,
+   "take": 0,
+   "heard": "Ak ma na severe počujete, nie sú mŕtvy. Utekajte. Hneď.",
+   "want": "Ak ma na severe počujete: nie sú mŕtvi. Utekajte. Hneď…",
+   "spent": 14
+  },
+  "15": {
+   "who": "Child",
+   "sec": 1.92,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pokazil sa televízor braček.",
+   "want": "Pokazil sa televízor, braček?",
+   "spent": 12
+  },
+  "16": {
+   "who": "Child",
+   "sec": 1.75,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Naučíš ma zajtra chytať ryby.",
+   "want": "Naučíš ma zajtra chytať ryby?",
+   "spent": 12
+  },
+  "17": {
+   "who": "Child",
+   "sec": 0.91,
+   "match": 0.75,
+   "take": 2,
+   "heard": "Slúbnito.",
+   "want": "Sľúb mi to.",
+   "spent": 48
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.29,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pozri, sneží.",
+   "want": "Pozri… sneží.",
+   "spent": 12
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 4.93,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pozor, tábor bol evakuovaný. Opakujem, tábor bol evakuovaný.",
+   "want": "Pozor. Tábor bol evakuovaný. Opakujem: tábor bol evakuovaný.",
+   "spent": 13
+  },
+  "20": {
+   "who": "Child",
+   "sec": 4.19,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Braček, sme tu. Povedz im, že sme stále tu.",
+   "want": "Braček! Sme tu! Povedz im, že sme stále tu!",
+   "spent": 13
+  },
+  "21": {
+   "who": "Child",
+   "sec": 3.01,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Braček, vstaň, prosím, vstaň.",
+   "want": "Braček! Vstaň! Prosím, vstaň!",
+   "spent": 13
+  },
+  "22": {
+   "who": "Child",
+   "sec": 2.99,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mama zostala vnútri. Zamkli dvere zvonku.",
+   "want": "Mama zostala vnútri. Zamkli dvere zvonku!",
+   "spent": 13
+  },
+  "23": {
+   "who": "Child",
+   "sec": 2.23,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ty si strážca. Ty ich otvoríš.",
+   "want": "Ty si strážca. Ty ich otvoríš.",
+   "spent": 13
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.06,
+   "match": 0.95,
+   "take": 0,
+   "heard": "Tadialto braček, utekaj.",
+   "want": "Tadiaľto, braček! Utekaj!",
+   "spent": 13
+  },
+  "25": {
+   "who": "Child",
+   "sec": 3.1,
+   "match": 0.957,
+   "take": 0,
+   "heard": "Už idú. Sekeru, bráček. Sekeru.",
+   "want": "Už idú! Sekeru, braček! Sekeru!",
+   "spent": 14
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.07,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ja podleziem. Ty to preskoč.",
+   "want": "Ja podleziem. Ty to preskoč!",
+   "spent": 13
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.8,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dokázal si to. Pozor pred tebou.",
+   "want": "Dokázal si to! Pozor, pred tebou!",
+   "spent": 13
+  },
+  "28": {
+   "who": "Mother",
+   "sec": 2.62,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dvere sú zamknuté. Sú tu deti.",
+   "want": "Dvere sú zamknuté! Sú tu deti!",
+   "spent": 13
+  },
+  "29": {
+   "who": "Child",
+   "sec": 2.92,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Silnejšie braček. Zo všetkých síl.",
+   "want": "Silnejšie, braček! Zo všetkých síl!",
+   "spent": 13
+  },
+  "30": {
+   "who": "Child",
+   "sec": 1.44,
+   "match": 0.929,
+   "take": 0,
+   "heard": "Prasklí ešte raz.",
+   "want": "Praskli! Ešte raz!",
+   "spent": 13
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.16,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Otvárajú sa. Naposledy.",
+   "want": "Otvárajú sa! Naposledy!",
+   "spent": 13
+  },
+  "32": {
+   "who": "Child",
+   "sec": 4.07,
+   "match": 0.974,
+   "take": 0,
+   "heard": "Prekotúľaj sa cez plamene. Nepáli to, slubujem.",
+   "want": "Prekotúľaj sa cez plamene! Nepáli to, sľubujem!",
+   "spent": 14
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.64,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mami.",
+   "want": "Mami!",
+   "spent": 12
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 3.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Elena, moja Elena. Niekoho si našla.",
+   "want": "Elena… Moja Elena. Niekoho si našla.",
+   "spent": 14
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 4.33,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Bežte do lesa. Neobzerajte sa. Elena, drž ich za ruky.",
+   "want": "Bežte do lesa. Neobzerajte sa. Elena, drž ich za ruky!",
+   "spent": 14
+  },
+  "36": {
+   "who": "General",
+   "sec": 3.48,
+   "match": 0.909,
+   "take": 0,
+   "heard": "Tu Varka. Vnútri už nikto nie je. Spalte to.",
+   "want": "Tu Varga. Vnútri už nikto nie je. Spáľte to.",
+   "spent": 14
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 1.85,
+   "match": 0.947,
+   "take": 0,
+   "heard": "Vnútri sú ešte dve detí.",
+   "want": "Vnútri sú ešte dve deti!",
+   "spent": 13
+  },
+  "38": {
+   "who": "Root",
+   "sec": 4.59,
+   "match": 0.831,
+   "take": 0,
+   "heard": "V tú noc bolo v tábore 140 ľudí. V správe stála nula.",
+   "want": "V tú noc bolo v tábore stoštyridsať ľudí. V správe stála nula.",
+   "spent": 57
+  },
+  "39": {
+   "who": "Root",
+   "sec": 2.15,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Korene ich spočítali jedného po druhom.",
+   "want": "Korene ich spočítali, jedného po druhom.",
+   "spent": 13
+  },
+  "40": {
+   "who": "Root",
+   "sec": 3.12,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Všetci ostatní sa pustili. Ty si sa držal.",
+   "want": "Všetci ostatní sa pustili. Ty si sa držal.",
+   "spent": 14
+  },
+  "41": {
+   "who": "Root",
+   "sec": 3.26,
+   "match": 0.542,
+   "take": 0,
+   "heard": "10 zim prešlo nad tebou. 20. 30.",
+   "want": "Desať zím prešlo nad tebou. Dvadsať. Tridsať.",
+   "spent": 53
+  },
+  "42": {
+   "who": "Root",
+   "sec": 2.88,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Zem je teplá. Niečo dýcha, ale nie si to ty.",
+   "want": "Zem je teplá. Niečo dýcha, ale nie si to ty.",
+   "spent": 13
+  },
+  "43": {
+   "who": "Root",
+   "sec": 2.6,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jeden po druhom púšťajú korene tvoje prsty.",
+   "want": "Jeden po druhom púšťajú korene tvoje prsty.",
+   "spent": 13
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 1.37,
+   "match": 0.933,
+   "take": 0,
+   "heard": "Kto je tam, nehyb sa.",
+   "want": "Kto je tam? Nehýb sa!",
+   "spent": 13
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 4.92,
+   "match": 1.0,
+   "take": 0,
+   "heard": "To nie je možné. Spod tohto stromu nikto nikdy nevyšiel živý.",
+   "want": "To nie je možné… Spod tohto stromu nikto nikdy nevyšiel živý.",
+   "spent": 14
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 5.72,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ak si pamätáš svoje meno, máš šťastie. Ostatní si pamätajú iba hlad.",
+   "want": "Ak si pamätáš svoje meno, máš šťastie. Ostatní si pamätajú iba hlad.",
+   "spent": 15
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 3.69,
+   "match": 0.921,
+   "take": 0,
+   "heard": "Počuješ? Noc patrím. Poď ohenie blízko.",
+   "want": "Počuješ? Noc patrí im. Poď, oheň je blízko.",
+   "spent": 14
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 4.06,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Toto je tábor. Kým horí svetlo, korene sa nepriblížia.",
+   "want": "Toto je tábor. Kým horí svetlo, korene sa nepriblížia.",
+   "spent": 14
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 4.12,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ak nemôžeš spať, nepočúvaj strom. Volá ťa po mene.",
+   "want": "Ak nemôžeš spať, nepočúvaj strom. Volá ťa po mene.",
+   "spent": 14
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 4.06,
+   "match": 0.85,
+   "take": 0,
+   "heard": "30 rokov nespí. Jeho srdce stále vie pod lesom.",
+   "want": "Tridsať rokov nespí. Jeho srdce stále bije pod lesom.",
+   "spent": 55
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 5.6,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sedem krajov, sedem strážcov. Kto dôjde k srdcu, uzdraví ich alebo umlčí.",
+   "want": "Sedem krajov, sedem strážcov. Kto dôjde k srdcu, uzdraví ich, alebo umlčí.",
+   "spent": 15
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 1.85,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pustil ťa, lebo niekto musel ísť?",
+   "want": "Pustil ťa, lebo niekto musel ísť.",
+   "spent": 13
+  },
+  "53": {
+   "who": "Root",
+   "sec": 3.2,
+   "match": 0.923,
+   "take": 0,
+   "heard": "V diálke medzi listím niekto hovorí tvoje meno.",
+   "want": "V diaľke, medzi lístím, niekto hovorí tvoje meno.",
+   "spent": 13
+  }
+ }
+}

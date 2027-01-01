@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 7.95,
+   "match": 0.985,
+   "take": 0,
+   "heard": "Trong tâm, tôi đang ở trên quốc lộ. Có hàng trăm người. Họ đi chân trần. Mắt họ nhắm nghiền.",
+   "want": "Trung tâm, tôi đang ở trên quốc lộ. Có hàng trăm người. Họ đi chân trần… Mắt họ nhắm nghiền.",
+   "spent": 145
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 2.59,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nghe không rõ. Mắt họ làm sao?",
+   "want": "Nghe không rõ. Mắt họ làm sao?",
+   "spent": 44
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 5.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Họ đang ngủ. Trung tâm. Họ vừa ngủ vừa đi.",
+   "want": "Họ đang ngủ, Trung tâm. Họ vừa ngủ vừa đi.",
+   "spent": 94
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 5.57,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Chào buổi tối. Lần đầu tiên sau một thời gian rất dài, chúng tôi bắt đầu bằng một tin vui.",
+   "want": "Chào buổi tối. Lần đầu tiên sau một thời gian rất dài, chúng tôi bắt đầu bằng một tin vui.",
+   "spent": 101
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.52,
+   "match": 0.917,
+   "take": 1,
+   "heard": "Sau 10 năm trơ trụi, những cánh rừng phía Bắc đã sanh trở lại.",
+   "want": "Sau mười năm trơ trụi, những cánh rừng phía bắc đã xanh trở lại.",
+   "spent": 133
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 6.08,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Chúng tôi gọi nó là rễ. Nó chữa lành đất. Cái gì vỡ, nó đều sửa.",
+   "want": "Chúng tôi gọi nó là Rễ. Nó chữa lành đất. Cái gì vỡ, nó đều sửa.",
+   "spent": 111
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 3.33,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Không sốt, không vết thương, họ chỉ ngủ thôi.",
+   "want": "Không sốt, không vết thương. Họ chỉ ngủ thôi.",
+   "spent": 65
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 8.07,
+   "match": 0.973,
+   "take": 0,
+   "heard": "Cô gái tôi đã ba ngày không mở mắt. Tay nó màu xanh. Tại sao tay nó màu xanh?",
+   "want": "Con gái tôi đã ba ngày không mở mắt. Tay nó màu xanh. Tại sao tay nó màu xanh?",
+   "spent": 143
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 7.04,
+   "match": 0.982,
+   "take": 0,
+   "heard": "Tôi đã nói, nó sửa chừa. Đúng vậy. Nhưng nó sửa bằng bất cứ thứ gì nó tìm thấy.",
+   "want": "Tôi đã nói nó sửa chữa. Đúng vậy. Nhưng nó sửa bằng bất cứ thứ gì nó tìm thấy.",
+   "spent": 127
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 3.94,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Máy quay còn chạy không? Nói với mẹ tôi là không đau chút nào.",
+   "want": "Máy quay còn chạy không? Nói với mẹ tôi… là không đau chút nào.",
+   "spent": 75
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 5.41,
+   "match": 0.936,
+   "take": 0,
+   "heard": "Bấy thành phố trong 9 ngày. Nơi nào có màu đỏ, nơi đó không còn tin tức.",
+   "want": "Bảy thành phố trong chín ngày. Nơi nào có màu đỏ, nơi đó không còn tin tức.",
+   "spent": 99
+  },
+  "12": {
+   "who": "General",
+   "sec": 4.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Không còn con người ở phía Bắc. Lửa bắt đầu đêm nay.",
+   "want": "Không còn con người ở phía bắc. Lửa bắt đầu đêm nay.",
+   "spent": 84
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 3.02,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tôi vừa được đưa một văn bản. Tôi sẽ không đọc nó.",
+   "want": "Tôi vừa được đưa một văn bản. Tôi sẽ không đọc nó.",
+   "spent": 60
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 6.72,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nếu ở phía Bắc, các bạn nghe thấy tôi. Họ chưa chết. Chạy đi. Ngay bây giờ...",
+   "want": "Nếu ở phía bắc các bạn nghe thấy tôi: họ chưa chết. Chạy đi. Ngay bây giờ…",
+   "spent": 122
+  },
+  "15": {
+   "who": "Child",
+   "sec": 1.74,
+   "match": 0.8,
+   "take": 1,
+   "heard": "TV Hồng Rồi Hà Anh",
+   "want": "Ti vi hỏng rồi hả anh?",
+   "spent": 149
+  },
+  "16": {
+   "who": "Child",
+   "sec": 1.83,
+   "match": 0.979,
+   "take": 1,
+   "heard": "Ngày mai anh dạy em câu cái nhé.",
+   "want": "Ngày mai anh dạy em câu cá nhé?",
+   "spent": 86
+  },
+  "17": {
+   "who": "Child",
+   "sec": 0.91,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Anh hứa đi.",
+   "want": "Anh hứa đi.",
+   "spent": 25
+  },
+  "18": {
+   "who": "Child",
+   "sec": 2.37,
+   "match": 1.0,
+   "take": 2,
+   "heard": "Nhìn kìa, tuyết rơi.",
+   "want": "Nhìn kìa… tuyết rơi.",
+   "spent": 141
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 6.05,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Chú ý, trại đã được sơ tán. Tôi nhắc lại, trại đã được sơ tán.",
+   "want": "Chú ý. Trại đã được sơ tán. Tôi nhắc lại: trại đã được sơ tán.",
+   "spent": 110
+  },
+  "20": {
+   "who": "Child",
+   "sec": 4.41,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Anh ơi, chúng em ở đây. Nói với họ là chúng em vẫn còn ở đây.",
+   "want": "Anh ơi! Chúng em ở đây! Nói với họ là chúng em vẫn còn ở đây!",
+   "spent": 82
+  },
+  "21": {
+   "who": "Child",
+   "sec": 3.68,
+   "match": 0.9,
+   "take": 0,
+   "heard": "Anh ơi, dạy đi, làm ơn, dạy đi.",
+   "want": "Anh ơi! Dậy đi! Làm ơn, dậy đi!",
+   "spent": 71
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.0,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mẹ em còn ở bên trong, họ khóa cửa từ bên ngoài.",
+   "want": "Mẹ em còn ở bên trong. Họ khóa cửa từ bên ngoài!",
+   "spent": 61
+  },
+  "23": {
+   "who": "Child",
+   "sec": 1.86,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Anh là lính gác. Anh mở được mà.",
+   "want": "Anh là lính gác. Anh mở được mà.",
+   "spent": 82
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.34,
+   "match": 0.941,
+   "take": 0,
+   "heard": "Lỗi này, anh ơi, chạy đi.",
+   "want": "Lối này, anh ơi! Chạy đi!",
+   "spent": 48
+  },
+  "25": {
+   "who": "Child",
+   "sec": 3.97,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Chúng đến kìa, rìu của anh. Dùng rìu đi.",
+   "want": "Chúng đến kìa! Rìu của anh! Dùng rìu đi!",
+   "spent": 74
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.69,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Em chui bên dưới, anh nhảy qua nhé.",
+   "want": "Em chui bên dưới. Anh nhảy qua nhé!",
+   "spent": 53
+  },
+  "27": {
+   "who": "Child",
+   "sec": 3.68,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Anh làm được rồi. Cẩn thận phía trước.",
+   "want": "Anh làm được rồi! Cẩn thận, phía trước!",
+   "spent": 69
+  }
+ }
+}

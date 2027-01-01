@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.13,
+   "match": 1.0,
+   "take": 0,
+   "heard": "La porte est verrouillée. Il y a des enfants ici.",
+   "want": "La porte est verrouillée ! Il y a des enfants ici !",
+   "spent": 207
+  },
+  "29": {
+   "who": "Child",
+   "sec": 3.77,
+   "match": 0.986,
+   "take": 0,
+   "heard": "Plus forte, grand frère de toutes tes forces.",
+   "want": "Plus fort, grand frère ! De toutes tes forces !",
+   "spent": 187
+  },
+  "30": {
+   "who": "Child",
+   "sec": 1.92,
+   "match": 0.938,
+   "take": 2,
+   "heard": "Elle se fond ! Encore !",
+   "want": "Elle se fend ! Encore !",
+   "spent": 319
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.18,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Elle s'ouvre ? Une dernière fois ?",
+   "want": "Elle s'ouvre ! Une dernière fois !",
+   "spent": 121
+  },
+  "32": {
+   "who": "Child",
+   "sec": 3.2,
+   "match": 0.905,
+   "take": 0,
+   "heard": "On est là à travers les flammes, ça ne brûle pas, promis !",
+   "want": "Roule à travers les flammes ! Ça ne brûle pas, promis !",
+   "spent": 161
+  },
+  "33": {
+   "who": "Child",
+   "sec": 2.83,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Maman !",
+   "want": "Maman !",
+   "spent": 153
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 4.23,
+   "match": 0.833,
+   "take": 0,
+   "heard": "Aléna, mon Aléna. Tu a truvé quelqu'un.",
+   "want": "Elena… Mon Elena. Tu as trouvé quelqu'un.",
+   "spent": 808
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 6.53,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Courez vers la forêt. Ne vous retournez pas. Elena, tiens-leur la main.",
+   "want": "Courez vers la forêt. Ne vous retournez pas. Elena, tiens-leur la main !",
+   "spent": 301
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.39,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ici Varga. Il n'y a plus personne à l'intérieur. Brûlez tout.",
+   "want": "Ici Varga. Il n'y a plus personne à l'intérieur. Brûlez tout.",
+   "spent": 215
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 2.3,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Il reste deux enfants à l'intérieur.",
+   "want": "Il reste deux enfants à l'intérieur !",
+   "spent": 162
+  },
+  "38": {
+   "who": "Root",
+   "sec": 5.53,
+   "match": 0.884,
+   "take": 0,
+   "heard": "Cette nuit-là, il y avait 140 personnes dans le camp. Le rapport disait zéro.",
+   "want": "Cette nuit-là, il y avait cent quarante personnes dans le camp. Le rapport disait zéro.",
+   "spent": 1030
+  },
+  "39": {
+   "who": "Root",
+   "sec": 3.14,
+   "match": 0.984,
+   "take": 0,
+   "heard": "Les racines les ont comptées un par un.",
+   "want": "Les racines les ont comptés, un par un.",
+   "spent": 187
+  },
+  "40": {
+   "who": "Root",
+   "sec": 3.57,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tous les autres ont lâché. Toi, tu as tenu.",
+   "want": "Tous les autres ont lâché. Toi, tu as tenu.",
+   "spent": 207
+  },
+  "41": {
+   "who": "Root",
+   "sec": 5.06,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dix hivers sont passés au-dessus de toi. Vingt. Trente.",
+   "want": "Dix hivers sont passés au-dessus de toi. Vingt. Trente.",
+   "spent": 255
+  },
+  "42": {
+   "who": "Root",
+   "sec": 5.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "La terre est chaude. Quelque chose respire et ce n'est pas toi.",
+   "want": "La terre est chaude. Quelque chose respire, et ce n'est pas toi.",
+   "spent": 352
+  },
+  "43": {
+   "who": "Root",
+   "sec": 4.68,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Une à une, les racines lâchent tes doigts.",
+   "want": "Une à une, les racines lâchent tes doigts.",
+   "spent": 266
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.55,
+   "match": 1.0,
+   "take": 2,
+   "heard": "Qui est là ? Ne bouge pas.",
+   "want": "Qui est là ? Ne bouge pas !",
+   "spent": 509
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 5.86,
+   "match": 0.991,
+   "take": 0,
+   "heard": "Impossible. Personne n'est jamais ressorti vivant dessous cet arbre.",
+   "want": "Impossible… Personne n'est jamais ressorti vivant de sous cet arbre.",
+   "spent": 290
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 6.99,
+   "match": 0.979,
+   "take": 0,
+   "heard": "Si tu te souviens de ton nom, tu as de la chance. Les autres ne se souviennent que de la fin.",
+   "want": "Si tu te souviens de ton nom, tu as de la chance. Les autres ne se souviennent que de la faim.",
+   "spent": 336
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 4.95,
+   "match": 0.955,
+   "take": 2,
+   "heard": "Tu entends ? La nuit est à eux. Marche. Le feu est tout prêt.",
+   "want": "Tu entends ? La nuit est à eux. Marche, le feu est tout près.",
+   "spent": 843
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 6.85,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Voici le camp. Tant que la lumière brûle, les racines n'approchent pas.",
+   "want": "Voici le camp. Tant que la lumière brûle, les racines n'approchent pas.",
+   "spent": 369
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 5.47,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Si tu ne dors pas, n'écoute pas l'arbre. Il t'appelle par ton nom.",
+   "want": "Si tu ne dors pas, n'écoute pas l'arbre. Il t'appelle par ton nom.",
+   "spent": 286
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 8.07,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Il ne dort plus depuis trente ans. Son cœur bat encore sous la forêt.",
+   "want": "Il ne dort plus depuis trente ans. Son cœur bat encore sous la forêt.",
+   "spent": 374
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 7.0,
+   "match": 0.969,
+   "take": 1,
+   "heard": "Sept régions, sept gardiens. Qui atteindra le cœur les guérira, ou les fera terre.",
+   "want": "Sept régions, sept gardiens. Qui atteindra le cœur les guérira, ou les fera taire.",
+   "spent": 727
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 4.17,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Il t'a laissé partir parce que quelqu'un devait y aller.",
+   "want": "Il t'a laissé partir, parce que quelqu'un devait y aller.",
+   "spent": 213
+  },
+  "53": {
+   "who": "Root",
+   "sec": 3.9,
+   "match": 0.955,
+   "take": 0,
+   "heard": "En loin, parmi les feuilles, quelqu'un prononce ton nom.",
+   "want": "Au loin, parmi les feuilles, quelqu'un prononce ton nom.",
+   "spent": 201
+  }
+ }
+}

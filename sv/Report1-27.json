@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 9.31,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Centralen, jag är på landsvägen. Det är hundratals. Barfota. De blundar allihop.",
+   "want": "Centralen, jag är på landsvägen. Det är hundratals. Barfota… De blundar allihop.",
+   "spent": 175
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 3.51,
+   "match": 0.982,
+   "take": 0,
+   "heard": "Uppreppa! Vad är det med deras ögon?",
+   "want": "Upprepa. Vad är det med deras ögon?",
+   "spent": 60
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 5.56,
+   "match": 0.912,
+   "take": 0,
+   "heard": "Du sover. Centralen. Din går i sömnen.",
+   "want": "De sover, Centralen. De går i sömnen.",
+   "spent": 101
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 5.26,
+   "match": 0.98,
+   "take": 0,
+   "heard": "Gad kväll. För första gången på länge börjar vi med en god nyhet.",
+   "want": "God kväll. För första gången på länge börjar vi med en god nyhet.",
+   "spent": 102
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.67,
+   "match": 0.987,
+   "take": 0,
+   "heard": "Efter tio kalla år är skogarna i norr gröna igen.",
+   "want": "Efter tio kala år är skogarna i norr gröna igen.",
+   "spent": 63
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 7.2,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Vi kallade den roten. Den läker jorden. Allt som är trasigt läker den.",
+   "want": "Vi kallade den Roten. Den läker jorden. Allt som är trasigt läker den.",
+   "spent": 115
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 3.2,
+   "match": 0.947,
+   "take": 0,
+   "heard": "Ingen feber, inga sår, din bara sover.",
+   "want": "Ingen feber, inga sår. De bara sover.",
+   "spent": 57
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 9.32,
+   "match": 0.964,
+   "take": 0,
+   "heard": "Min daughter har inte öppnat ögonen på tre dagar. Hennes händer är gröna. Varför är hennes händer gröna?",
+   "want": "Min dotter har inte öppnat ögonen på tre dagar. Hennes händer är gröna. Varför är hennes händer gröna?",
+   "spent": 143
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 6.08,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jag sa att den läker. Det är sant. Men den läker med vad den än hittar.",
+   "want": "Jag sa att den läker. Det är sant. Men den läker med vad den än hittar.",
+   "spent": 99
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 6.88,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Är kameran fortfarande på? Säg till mamma att det inte gör ont alls.",
+   "want": "Är kameran fortfarande på? Säg till mamma… att det inte gör ont alls.",
+   "spent": 130
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 6.08,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sju städer på nio dagar. Från allt som är rött kommer inga nyheter längre.",
+   "want": "Sju städer på nio dagar. Från allt som är rött kommer inga nyheter längre.",
+   "spent": 98
+  },
+  "12": {
+   "who": "General",
+   "sec": 3.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Det finns inga människor kvar i norr. Elden börjar i natt.",
+   "want": "Det finns inga människor kvar i norr. Elden börjar i natt.",
+   "spent": 65
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 5.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jag har just fått en text i handen. Jag tänker inte läsa den.",
+   "want": "Jag har just fått en text i handen. Jag tänker inte läsa den.",
+   "spent": 85
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 5.88,
+   "match": 0.986,
+   "take": 0,
+   "heard": "Om ni hör mig norr, de är inte döda. Spring. Nu.",
+   "want": "Om ni hör mig i norr: de är inte döda. Spring. Nu…",
+   "spent": 95
+  },
+  "15": {
+   "who": "Child",
+   "sec": 2.38,
+   "match": 0.905,
+   "take": 0,
+   "heard": "Är tvn sänder? Storebror?",
+   "want": "Är teven sönder, storebror?",
+   "spent": 50
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kan du lära mig fiska imorgon?",
+   "want": "Kan du lära mig fiska i morgon?",
+   "spent": 52
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.1,
+   "match": 0.933,
+   "take": 0,
+   "heard": "Lovar mig.",
+   "want": "Lova mig.",
+   "spent": 27
+  },
+  "18": {
+   "who": "Child",
+   "sec": 2.16,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Titta, det snöar.",
+   "want": "Titta… det snöar.",
+   "spent": 96
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 6.07,
+   "match": 0.929,
+   "take": 0,
+   "heard": "Give act. Legret har utrymts. Jag upprepar. Legret har utrymts.",
+   "want": "Giv akt. Lägret har utrymts. Jag upprepar: lägret har utrymts.",
+   "spent": 100
+  },
+  "20": {
+   "who": "Child",
+   "sec": 4.64,
+   "match": 0.907,
+   "take": 0,
+   "heard": "Ströbror, vi är här! Säg om dem att vi är kvar här!",
+   "want": "Storebror! Vi är här! Säg åt dem att vi är kvar här!",
+   "spent": 75
+  },
+  "21": {
+   "who": "Child",
+   "sec": 4.34,
+   "match": 0.815,
+   "take": 0,
+   "heard": "Starbur! Riesdig! Snella! Riesdig!",
+   "want": "Storebror! Res dig! Snälla, res dig!",
+   "spent": 328
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.81,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mamma är kvar där inne. De har låst dörren utifrån.",
+   "want": "Mamma är kvar där inne. De har låst dörren utifrån!",
+   "spent": 74
+  },
+  "23": {
+   "who": "Child",
+   "sec": 2.15,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Du är vakten. Du kan öppna den.",
+   "want": "Du är vakten. Du kan öppna den.",
+   "spent": 47
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.66,
+   "match": 0.952,
+   "take": 0,
+   "heard": "Hitta åt storebror! Spring!",
+   "want": "Hitåt, storebror! Spring!",
+   "spent": 54
+  },
+  "25": {
+   "who": "Child",
+   "sec": 3.84,
+   "match": 0.978,
+   "take": 1,
+   "heard": "Det kommer din yxa ta din yxa.",
+   "want": "De kommer! Din yxa! Ta din yxa!",
+   "spent": 153
+  },
+  "26": {
+   "who": "Child",
+   "sec": 1.92,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jag kryper under. Du hoppar över.",
+   "want": "Jag kryper under. Du hoppar över!",
+   "spent": 41
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.63,
+   "match": 0.943,
+   "take": 0,
+   "heard": "Du klarar det. Se upp framför dig.",
+   "want": "Du klarade det! Se upp, framför dig!",
+   "spent": 54
+  }
+ }
+}

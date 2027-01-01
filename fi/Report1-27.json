@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 7.18,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Keskus olen maantiellä. Heitä on satoja. Paljain jaloin silmät kiinni.",
+   "want": "Keskus, olen maantiellä. Heitä on satoja. Paljain jaloin… Silmät kiinni.",
+   "spent": 337
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 3.01,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Toista. Mitä heidän silmissään on?",
+   "want": "Toista. Mitä heidän silmissään on?",
+   "spent": 150
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 4.16,
+   "match": 0.917,
+   "take": 0,
+   "heard": "Hii nukkuvat keskus. Hii kävelevät unissaan.",
+   "want": "He nukkuvat, Keskus. He kävelevät unissaan.",
+   "spent": 232
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 6.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hyvää iltaa! Ensimmäistä kertaa pitkään aikaan aloitamme hyvällä uutisella.",
+   "want": "Hyvää iltaa. Ensimmäistä kertaa pitkään aikaan aloitamme hyvällä uutisella.",
+   "spent": 296
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 4.16,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kymmenen paljaan vuoden jälkeen pohjoisen metsät vihertävät taas.",
+   "want": "Kymmenen paljaan vuoden jälkeen pohjoisen metsät vihertävät taas.",
+   "spent": 209
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 7.82,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Annoimme sille nimen juuri. Se korjaa maan. Kaiken rikkoutuneen se korjaa.",
+   "want": "Annoimme sille nimen Juuri. Se korjaa maan. Kaiken rikkoutuneen se korjaa.",
+   "spent": 366
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 4.31,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ei kuumetta, ei haavoja, he vain nukkuvat.",
+   "want": "Ei kuumetta, ei haavoja. He vain nukkuvat.",
+   "spent": 215
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 8.82,
+   "match": 0.989,
+   "take": 0,
+   "heard": "Tittäreni ei ole avannut silmiään kolmeen päivään. Hänen kätensä ovat vihreät. Miksi hänen kätensä ovat vihreät?",
+   "want": "Tyttäreni ei ole avannut silmiään kolmeen päivään. Hänen kätensä ovat vihreät. Miksi hänen kätensä ovat vihreät?",
+   "spent": 409
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 6.47,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sanoin, että se korjaa. Se on totta. Mutta se korjaa sillä, mitä löytää.",
+   "want": "Sanoin, että se korjaa. Se on totta. Mutta se korjaa sillä, mitä löytää.",
+   "spent": 312
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 5.62,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Onko kamera vielä päällä? Kertokaa äidilleni, ettei tämä satu yhtään.",
+   "want": "Onko kamera vielä päällä? Kertokaa äidilleni… ettei tämä satu yhtään.",
+   "spent": 281
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 7.79,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Seitsemän kaupunkia yhdeksässä päivässä. Kaikkialta, missä on punaista, uutiset ovat lakanneet.",
+   "want": "Seitsemän kaupunkia yhdeksässä päivässä. Kaikkialta, missä on punaista, uutiset ovat lakanneet.",
+   "spent": 366
+  },
+  "12": {
+   "who": "General",
+   "sec": 4.67,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pohjoisessa ei ole enää ihmisiä. Tuli alkaa tänä yönä.",
+   "want": "Pohjoisessa ei ole enää ihmisiä. Tuli alkaa tänä yönä.",
+   "spent": 237
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 4.13,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sain juuri käteeni tekstin. En aio lukea sitä.",
+   "want": "Sain juuri käteeni tekstin. En aio lukea sitä.",
+   "spent": 208
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 7.57,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jos kuulette minut pohjoisessa, he eivät ole kuolleita. Paetkaa. Heti.",
+   "want": "Jos kuulette minut pohjoisessa: he eivät ole kuolleita. Paetkaa. Heti…",
+   "spent": 358
+  },
+  "15": {
+   "who": "Child",
+   "sec": 4.12,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Menikö televisio rikki, iso veli?",
+   "want": "Menikö televisio rikki, isoveli?",
+   "spent": 206
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.53,
+   "match": 0.954,
+   "take": 0,
+   "heard": "Pupetatko minut huomenna kalastamaan?",
+   "want": "Opetatko minut huomenna kalastamaan?",
+   "spent": 141
+  },
+  "17": {
+   "who": "Child",
+   "sec": 0.93,
+   "match": 0.667,
+   "take": 3,
+   "heard": "Luukaset.",
+   "want": "Lupaa se.",
+   "spent": 334
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.76,
+   "match": 0.933,
+   "take": 0,
+   "heard": "Katso, sata luntat.",
+   "want": "Katso… sataa lunta.",
+   "spent": 101
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 6.55,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Huomio! Leiri on evakuoitu. Toistan! Leiri on evakuoitu.",
+   "want": "Huomio. Leiri on evakuoitu. Toistan: leiri on evakuoitu.",
+   "spent": 304
+  },
+  "20": {
+   "who": "Child",
+   "sec": 4.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Isoveli, me olemme täällä. Sano heille, että olemme vielä täällä.",
+   "want": "Isoveli! Me olemme täällä! Sano heille, että olemme vielä täällä!",
+   "spent": 237
+  },
+  "21": {
+   "who": "Child",
+   "sec": 5.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Isoveli, nouse ylös. Ole kiltti, nouse.",
+   "want": "Isoveli! Nouse ylös! Ole kiltti, nouse!",
+   "spent": 248
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Äiti on vielä sisällä. He lukitsivat oven ulkopuolelta.",
+   "want": "Äiti on vielä sisällä. He lukitsivat oven ulkopuolelta!",
+   "spent": 176
+  },
+  "23": {
+   "who": "Child",
+   "sec": 3.04,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sinä olet vartija. Sinä saat sen auki.",
+   "want": "Sinä olet vartija. Sinä saat sen auki.",
+   "spent": 154
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.24,
+   "match": 0.978,
+   "take": 0,
+   "heard": "Tätä tietä isoveli juoksee.",
+   "want": "Tätä tietä, isoveli! Juokse!",
+   "spent": 121
+  },
+  "25": {
+   "who": "Child",
+   "sec": 4.16,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ne tulevat. Kirves, isoveli. Kirves.",
+   "want": "Ne tulevat! Kirves, isoveli! Kirves!",
+   "spent": 198
+  },
+  "26": {
+   "who": "Child",
+   "sec": 3.2,
+   "match": 0.92,
+   "take": 0,
+   "heard": "Ei menen alta. Sinä hyppää yli.",
+   "want": "Minä menen alta. Sinä hyppää yli!",
+   "spent": 160
+  },
+  "27": {
+   "who": "Child",
+   "sec": 3.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sinä onnistuit varo edessäsi.",
+   "want": "Sinä onnistuit! Varo, edessäsi!",
+   "spent": 166
+  }
+ }
+}

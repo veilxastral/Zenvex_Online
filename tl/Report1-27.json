@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 7.93,
+   "match": 0.945,
+   "take": 0,
+   "heard": "Sentro, nasa highway ako. Daan-daan sila. Nakayapak nakapikit ang mga mata nila.",
+   "want": "Sentro, nasa haywey ako. Daan-daan sila. Nakayapak… Nakapikit ang mga mata nila.",
+   "spent": 305
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 3.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hindi ko naintindihan. Anong nangyari sa mga mata nila?",
+   "want": "Hindi ko naintindihan. Ano'ng nangyari sa mga mata nila?",
+   "spent": 122
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 4.5,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Natutulog sila, Sentro. Naglalakad sila habang natutulog.",
+   "want": "Natutulog sila, Sentro. Naglalakad sila habang natutulog.",
+   "spent": 171
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 6.87,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Magandang gabi. Sa unang pagkakataon makalipas ang mahabang panahon, magsisimula tayo sa magandang balita.",
+   "want": "Magandang gabi. Sa unang pagkakataon makalipas ang mahabang panahon, magsisimula tayo sa magandang balita.",
+   "spent": 259
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 5.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Matapos ang sampung taong pagkakalbo, luntian na muli ang mga gubat sa Hilaga.",
+   "want": "Matapos ang sampung taong pagkakalbo, luntian na muli ang mga gubat sa hilaga.",
+   "spent": 205
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 8.16,
+   "match": 0.984,
+   "take": 0,
+   "heard": "Tinawag namin itong ugat. Inaayos nito ang lupa. Ano mang sira, inaayos nito.",
+   "want": "Tinawag namin itong Ugat. Inaayos nito ang lupa. Anumang sira, inaayos nito.",
+   "spent": 299
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 4.47,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Walang lagnat. Walang sugat. Natutulog lang sila.",
+   "want": "Walang lagnat, walang sugat. Natutulog lang sila.",
+   "spent": 176
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 7.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tatlong araw nang hindi dumidilat ang anak ko. Berde ang mga kamay niya. Bakit berde ang mga kamay niya?",
+   "want": "Tatlong araw nang hindi dumidilat ang anak ko. Berde ang mga kamay niya. Bakit berde ang mga kamay niya?",
+   "spent": 276
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 8.8,
+   "match": 0.979,
+   "take": 0,
+   "heard": "Sinabi kong nag-aayos ito. Totoo yun. Pero inaayos nito gamit ang kahit anong makita nito.",
+   "want": "Sinabi kong nag-aayos ito. Totoo iyon. Pero inaayos nito gamit ang kahit anong makita nito.",
+   "spent": 325
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 6.4,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Bukas pa ba ang kamera? Pakisabi sa nanay ko, hindi talaga masakit.",
+   "want": "Bukas pa ba ang kamera? Pakisabi sa nanay ko… hindi talaga masakit.",
+   "spent": 244
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 6.68,
+   "match": 0.969,
+   "take": 0,
+   "heard": "Pagpitang lungsod sa loob ng siyam na araw. Sa lahat ng may kulay pula, wala nang dumarating na balita.",
+   "want": "Pitong lungsod sa loob ng siyam na araw. Sa lahat ng may kulay pula, wala nang dumarating na balita.",
+   "spent": 253
+  },
+  "12": {
+   "who": "General",
+   "sec": 5.48,
+   "match": 0.979,
+   "take": 0,
+   "heard": "Wala ng tao sa hilaga. Magsisimula ang apoy ngayong gabi.",
+   "want": "Wala nang tao sa hilaga. Magsisimula ang apoy ngayong gabi.",
+   "spent": 210
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 4.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "May iniabot sa aking pahayag ngayon lang. Hindi ko ito babasahin.",
+   "want": "May iniabot sa aking pahayag ngayon lang. Hindi ko ito babasahin.",
+   "spent": 173
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 5.95,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kung naririnig ninyo ako sa Hilaga, hindi sila patay. Tumakas kayo! Ngayon na.",
+   "want": "Kung naririnig ninyo ako sa hilaga: hindi sila patay. Tumakas kayo. Ngayon na…",
+   "spent": 233
+  },
+  "15": {
+   "who": "Child",
+   "sec": 2.83,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sira na ba ang telebisyon, kuya?",
+   "want": "Sira na ba ang telebisyon, kuya?",
+   "spent": 118
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.47,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tuturuan mo ba akong mangisda bukas?",
+   "want": "Tuturuan mo ba akong mangisda bukas?",
+   "spent": 108
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.32,
+   "match": 1.0,
+   "take": 2,
+   "heard": "Mangako ka.",
+   "want": "Mangako ka.",
+   "spent": 251
+  },
+  "18": {
+   "who": "Child",
+   "sec": 3.04,
+   "match": 0.979,
+   "take": 0,
+   "heard": "Tingnan mo, umuulan ng niebe.",
+   "want": "Tingnan mo… umuulan ng niyebe.",
+   "spent": 124
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 7.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pansin, nailikas na ang kampo. Inuulit ko, nailikas na ang kampo.",
+   "want": "Pansin. Nailikas na ang kampo. Inuulit ko: nailikas na ang kampo.",
+   "spent": 270
+  },
+  "20": {
+   "who": "Child",
+   "sec": 4.86,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kuya, nandito kami! Sabihin mo sa kanila, nandito pa kami!",
+   "want": "Kuya! Nandito kami! Sabihin mo sa kanila, nandito pa kami!",
+   "spent": 188
+  },
+  "21": {
+   "who": "Child",
+   "sec": 3.87,
+   "match": 0.929,
+   "take": 0,
+   "heard": "Kuya! Bangun! Pakiusap! Bumangun ka!",
+   "want": "Kuya! Bangon! Pakiusap, bumangon ka!",
+   "spent": 172
+  },
+  "22": {
+   "who": "Child",
+   "sec": 5.49,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Naiwan si nanay sa loob, ikinandado nila ang pinto mula sa labas.",
+   "want": "Naiwan si Nanay sa loob. Ikinandado nila ang pinto mula sa labas!",
+   "spent": 211
+  },
+  "23": {
+   "who": "Child",
+   "sec": 2.98,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ikaw ang bantay, kaya mong buksan iyan.",
+   "want": "Ikaw ang bantay. Kaya mong buksan iyan.",
+   "spent": 124
+  },
+  "24": {
+   "who": "Child",
+   "sec": 3.62,
+   "match": 0.923,
+   "take": 2,
+   "heard": "Di toku ya! Tak po!",
+   "want": "Dito, kuya! Takbo!",
+   "spent": 311
+  },
+  "25": {
+   "who": "Child",
+   "sec": 4.31,
+   "match": 0.927,
+   "take": 1,
+   "heard": "Paparating na sila! Ang palakul mo, huya! Gabitin mo!",
+   "want": "Paparating na sila! Ang palakol mo, kuya! Gamitin mo!",
+   "spent": 383
+  },
+  "26": {
+   "who": "Child",
+   "sec": 3.02,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dadaan ako sa ilalim. Tumalon ka sa ibabaw.",
+   "want": "Dadaan ako sa ilalim. Tumalon ka sa ibabaw!",
+   "spent": 124
+  },
+  "27": {
+   "who": "Child",
+   "sec": 4.38,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nagawa mo! Mag-ingat ka! Nasa harap mo!",
+   "want": "Nagawa mo! Mag-ingat ka, nasa harap mo!",
+   "spent": 171
+  }
+ }
+}

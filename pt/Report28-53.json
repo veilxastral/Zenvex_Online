@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "A porta está trancada. Tem crianças aqui dentro?",
+   "want": "A porta está trancada! Tem crianças aqui dentro!",
+   "spent": 168
+  },
+  "29": {
+   "who": "Child",
+   "sec": 3.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mais forte, mano. Com toda a sua força.",
+   "want": "Mais forte, mano! Com toda a sua força!",
+   "spent": 155
+  },
+  "30": {
+   "who": "Child",
+   "sec": 1.73,
+   "match": 0.957,
+   "take": 1,
+   "heard": "Racho! De novo!",
+   "want": "Rachou! De novo!",
+   "spent": 287
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.23,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Está abrindo? Só mais uma vez?",
+   "want": "Está abrindo! Só mais uma vez!",
+   "spent": 120
+  },
+  "32": {
+   "who": "Child",
+   "sec": 4.0,
+   "match": 0.96,
+   "take": 0,
+   "heard": "O rolo no meio das chamas não queima, eu prometo!",
+   "want": "Rola no meio das chamas! Não queima, eu prometo!",
+   "spent": 180
+  },
+  "33": {
+   "who": "Child",
+   "sec": 1.34,
+   "match": 1.0,
+   "take": 2,
+   "heard": "Mãe!",
+   "want": "Mãe!",
+   "spent": 313
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 3.79,
+   "match": 0.968,
+   "take": 0,
+   "heard": "Helena. Minha Helena. Você achou alguém.",
+   "want": "Elena… Minha Elena. Você achou alguém.",
+   "spent": 200
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 5.87,
+   "match": 0.982,
+   "take": 0,
+   "heard": "Coram para a floresta. Não olhem para trás. Helena, segura a mão deles.",
+   "want": "Corram para a floresta. Não olhem para trás. Elena, segura a mão deles!",
+   "spent": 273
+  },
+  "36": {
+   "who": "General",
+   "sec": 3.7,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Aqui é Varga. Não há mais ninguém lá dentro. Queimem.",
+   "want": "Aqui é Varga. Não há mais ninguém lá dentro. Queimem.",
+   "spent": 188
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 2.08,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ainda tem duas crianças lá dentro.",
+   "want": "Ainda tem duas crianças lá dentro!",
+   "spent": 116
+  },
+  "38": {
+   "who": "Root",
+   "sec": 7.79,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Naquela noite havia cento e quarenta pessoas no acampamento. O relatório dizia zero.",
+   "want": "Naquela noite havia cento e quarenta pessoas no acampamento. O relatório dizia zero.",
+   "spent": 729
+  },
+  "39": {
+   "who": "Root",
+   "sec": 4.07,
+   "match": 1.0,
+   "take": 0,
+   "heard": "As raízes contaram uma por uma.",
+   "want": "As raízes contaram uma por uma.",
+   "spent": 217
+  },
+  "40": {
+   "who": "Root",
+   "sec": 4.13,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Todos os outros soltaram. Você se segurou.",
+   "want": "Todos os outros soltaram. Você se segurou.",
+   "spent": 205
+  },
+  "41": {
+   "who": "Root",
+   "sec": 4.31,
+   "match": 0.789,
+   "take": 2,
+   "heard": "Dez invernos passaram sobre você. 20. 30.",
+   "want": "Dez invernos passaram sobre você. Vinte. Trinta.",
+   "spent": 985
+  },
+  "42": {
+   "who": "Root",
+   "sec": 6.12,
+   "match": 1.0,
+   "take": 0,
+   "heard": "A terra está morna. Algo respira e não é você.",
+   "want": "A terra está morna. Algo respira, e não é você.",
+   "spent": 361
+  },
+  "43": {
+   "who": "Root",
+   "sec": 4.26,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Uma a uma as raízes soltam os seus dedos.",
+   "want": "Uma a uma, as raízes soltam os seus dedos.",
+   "spent": 211
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.05,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Quem está aí? Não se mexa.",
+   "want": "Quem está aí? Não se mexa!",
+   "spent": 114
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 5.85,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Impossível. Ninguém jamais saiu vivo debaixo desta árvore.",
+   "want": "Impossível… Ninguém jamais saiu vivo de baixo desta árvore.",
+   "spent": 293
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 6.67,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Se você lembra o seu nome, tem sorte. Os outros só se lembram da fome.",
+   "want": "Se você lembra o seu nome, tem sorte. Os outros só se lembram da fome.",
+   "spent": 313
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 6.99,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ouviu? A noite é deles. Ande. Tem fogo perto.",
+   "want": "Ouviu? A noite é deles. Ande, tem fogo perto.",
+   "spent": 325
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 5.83,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Este é o acampamento. Enquanto a luz arder as raízes não chegam perto.",
+   "want": "Este é o acampamento. Enquanto a luz arder, as raízes não chegam perto.",
+   "spent": 282
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 6.45,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Se não conseguir dormir, não escute a árvore. Ela chama você pelo nome.",
+   "want": "Se não conseguir dormir, não escute a árvore. Ela chama você pelo nome.",
+   "spent": 307
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 8.71,
+   "match": 0.937,
+   "take": 0,
+   "heard": "Faz 30 anos que ela não dorme. O coração dela ainda bate debaixo da floresta.",
+   "want": "Faz trinta anos que ela não dorme. O coração dela ainda bate debaixo da floresta.",
+   "spent": 401
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 10.65,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sete regiões, sete guardiões. Quem chegar ao coração vai curá-los ou silenciá-los.",
+   "want": "Sete regiões, sete guardiões. Quem chegar ao coração vai curá-los, ou silenciá-los.",
+   "spent": 480
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 4.18,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ela deixou você ir, porque alguém precisava ir.",
+   "want": "Ela deixou você ir, porque alguém precisava ir.",
+   "spent": 213
+  },
+  "53": {
+   "who": "Root",
+   "sec": 4.75,
+   "match": 0.986,
+   "take": 0,
+   "heard": "Long, entre as folhas, alguém diz o seu nome.",
+   "want": "Longe, entre as folhas, alguém diz o seu nome.",
+   "spent": 233
+  }
+ }
+}

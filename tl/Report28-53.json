@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 4.16,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nakakandado ang pinto. May mga bata rito sa loob.",
+   "want": "Nakakandado ang pinto! May mga bata rito sa loob!",
+   "spent": 53
+  },
+  "29": {
+   "who": "Child",
+   "sec": 3.92,
+   "match": 0.97,
+   "take": 0,
+   "heard": "Lakasin mo pa, kuya. Ibuhos mo ang lakas mo.",
+   "want": "Lakasan mo pa, kuya! Ibuhos mo ang lakas mo!",
+   "spent": 40
+  },
+  "30": {
+   "who": "Child",
+   "sec": 3.28,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Nagkalamat na isa pa!",
+   "want": "Nagkalamat na! Isa pa!",
+   "spent": 80
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.94,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Bumubukas na! Isang huling beses!",
+   "want": "Bumubukas na! Isang huling beses!",
+   "spent": 33
+  },
+  "32": {
+   "who": "Child",
+   "sec": 4.55,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Gumulong ka sa apoy. Hindi ka mapapaso. Pangako!",
+   "want": "Gumulong ka sa apoy! Hindi ka mapapaso, pangako!",
+   "spent": 44
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.96,
+   "match": 0.889,
+   "take": 2,
+   "heard": "Na na!",
+   "want": "Nanay!",
+   "spent": 87
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 3.59,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Elena, Elena Ko. May nahanapka.",
+   "want": "Elena… Elena ko. May nahanap ka.",
+   "spent": 48
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 5.12,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tumakbo kayo sa gubat. Huwag kayong lilingon. Elena, hawakan mo ang mga kamay nila.",
+   "want": "Tumakbo kayo sa gubat. Huwag kayong lilingon. Elena, hawakan mo ang mga kamay nila!",
+   "spent": 64
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.96,
+   "match": 0.971,
+   "take": 0,
+   "heard": "Si Varga ito. Wala ng tao sa loob. Sunugin na.",
+   "want": "Si Varga ito. Wala nang tao sa loob. Sunugin na.",
+   "spent": 62
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 1.92,
+   "match": 1.0,
+   "take": 0,
+   "heard": "May dalawang bata pa sa loob.",
+   "want": "May dalawang bata pa sa loob!",
+   "spent": 30
+  },
+  "38": {
+   "who": "Root",
+   "sec": 8.23,
+   "match": 0.978,
+   "take": 0,
+   "heard": "Noong gabing yon, may isandaan at apatnapung tao sa kampo. Zero ang isinulat sa ulat.",
+   "want": "Noong gabing iyon, may isandaan at apatnapung tao sa kampo. Sero ang isinulat sa ulat.",
+   "spent": 122
+  },
+  "39": {
+   "who": "Root",
+   "sec": 2.88,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Binilang sila ng mga ugat, isa-isa.",
+   "want": "Binilang sila ng mga ugat, isa-isa.",
+   "spent": 48
+  },
+  "40": {
+   "who": "Root",
+   "sec": 4.07,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Bumitaw ang lahat. Ikaw ang kumapit.",
+   "want": "Bumitaw ang lahat. Ikaw ang kumapit.",
+   "spent": 64
+  },
+  "41": {
+   "who": "Root",
+   "sec": 6.97,
+   "match": 0.932,
+   "take": 1,
+   "heard": "Sampung taglamig ang dumaan sa ibabaw mo. Dalawampu. Tatlong po.",
+   "want": "Sampung taglamig ang dumaan sa ibabaw mo. Dalawampu. Tatlumpu.",
+   "spent": 214
+  },
+  "42": {
+   "who": "Root",
+   "sec": 4.69,
+   "match": 0.988,
+   "take": 0,
+   "heard": "Mahinit ang lupa. May humihinga. Pero hindi ikaw iyon.",
+   "want": "Mainit ang lupa. May humihinga, pero hindi ikaw iyon.",
+   "spent": 84
+  },
+  "43": {
+   "who": "Root",
+   "sec": 4.16,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Isa-isang binibitawan ng mga ugat ang mga daliri mo.",
+   "want": "Isa-isang binibitawan ng mga ugat ang mga daliri mo.",
+   "spent": 64
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 3.47,
+   "match": 0.947,
+   "take": 0,
+   "heard": "Sinong nandyan, wag kang gagalaw.",
+   "want": "Sino'ng nandiyan? Huwag kang gagalaw!",
+   "spent": 58
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 5.86,
+   "match": 0.972,
+   "take": 1,
+   "heard": "Impossible. Wala pang nakalabas ng buhay sa ilalim ng punong ito.",
+   "want": "Imposible… Wala pang nakalabas nang buhay sa ilalim ng punong ito.",
+   "spent": 204
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 6.85,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kung naaalala mo ang pangalan mo, masuwerte ka. Gutom lang ang naaalala ng iba.",
+   "want": "Kung naaalala mo ang pangalan mo, masuwerte ka. Gutom lang ang naaalala ng iba.",
+   "spent": 105
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 6.95,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Narinig mo iyon. Kanila ang gabi. Lakad na. Malapit na ang apoy.",
+   "want": "Narinig mo iyon? Kanila ang gabi. Lakad na, malapit na ang apoy.",
+   "spent": 107
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 6.68,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ito ang kampo. Hanggat may ilaw, hindi makalalapit ang mga ugat.",
+   "want": "Ito ang kampo. Hangga't may ilaw, hindi makalalapit ang mga ugat.",
+   "spent": 100
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 6.12,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kung hindi ka makatulog, huwag mong pakinggan ang puno. Tinatawag ka nito sa pangalan mo.",
+   "want": "Kung hindi ka makatulog, huwag mong pakinggan ang puno. Tinatawag ka nito sa pangalan mo.",
+   "spent": 96
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 7.74,
+   "match": 0.987,
+   "take": 0,
+   "heard": "Tatlampung taon na itong hindi natutulog, tumitibok pa rin ang puso nito sa ilalim ng gubat.",
+   "want": "Tatlumpung taon na itong hindi natutulog. Tumitibok pa rin ang puso nito sa ilalim ng gubat.",
+   "spent": 114
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 10.26,
+   "match": 0.994,
+   "take": 0,
+   "heard": "Pitong lupain, pitong tagabantay, ang makaabot sa puso ang magpapagaling sa kanila o magpapatahimik.",
+   "want": "Pitong lupain, pitong tagabantay. Ang makaaabot sa puso ang magpapagaling sa kanila, o magpapatahimik.",
+   "spent": 169
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 4.05,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pinakawalan ka nito dahil may kailangang umalis.",
+   "want": "Pinakawalan ka nito, dahil may kailangang umalis.",
+   "spent": 66
+  },
+  "53": {
+   "who": "Root",
+   "sec": 5.44,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sa malayo, sa gitna ng mga dahon, may bumibigkas ng pangalan mo.",
+   "want": "Sa malayo, sa gitna ng mga dahon, may bumibigkas ng pangalan mo.",
+   "spent": 80
+  }
+ }
+}

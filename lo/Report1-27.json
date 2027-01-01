@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 7.03,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Sūn'Gang Khoi Yiu Thang Lwong, Mie Kron Lai Hói Kron, Treen Peau, Taa Khong Pwok Kharo Lắp Yiu.",
+   "want": "ສູນກາງ ຂ້ອຍຢູ່ທາງຫຼວງ ມີຄົນຫຼາຍຮ້ອຍຄົນ ຕີນເປົ່າ… ຕາຂອງພວກເຂົາຫຼັບຢູ່",
+   "spent": 415
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 2.2,
+   "match": 0.0,
+   "take": 0,
+   "heard": "FANG BOSAT TA KONG PUA KHAO PINNYANG",
+   "want": "ຟັງບໍ່ຊັດ ຕາຂອງພວກເຂົາເປັນຫຍັງ",
+   "spent": 124
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 5.52,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Frua keau non lắp yu. Sūn qang. Frua keau nhang thang tī lắp.",
+   "want": "ພວກເຂົານອນຫຼັບຢູ່ ສູນກາງ ພວກເຂົາຍ່າງທັງທີ່ຫຼັບ",
+   "spent": 278
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 4.64,
+   "match": 0.0,
+   "take": 0,
+   "heard": "SBIH DEE TON KHAMM, PEN THEUR THAM AIT NINI HOT VELA DHN, POP KHAW LEIIMM TUN DUEH KHAW DEE.",
+   "want": "ສະບາຍດີຕອນຄ່ຳ ເປັນເທື່ອທຳອິດໃນຮອບເວລາດົນ ພວກເຮົາເລີ່ມຕົ້ນດ້ວຍຂ່າວດີ",
+   "spent": 320
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.34,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Hèng rèng mazip bì, bá tăng neuer gaba ma keiwa อีกข้าง.",
+   "want": "ຫຼັງຈາກແຫ້ງແລ້ງມາສິບປີ ປ່າທາງເໜືອກັບມາຂຽວອີກຄັ້ງ",
+   "spent": 232
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 7.68,
+   "match": 0.0,
+   "take": 0,
+   "heard": "PUA KEAW EIRN MUN WAHHAG MUN SORM PĀNG DİN SINGH DAY THI TIKH HAK MUN SORM PĀNG DAY MUT",
+   "want": "ພວກເຮົາເອີ້ນມັນວ່າ ຮາກ ມັນສ້ອມແປງດິນ ສິ່ງໃດທີ່ແຕກຫັກ ມັນສ້ອມແປງໄດ້ໝົດ",
+   "spent": 393
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 4.22,
+   "match": 0.0,
+   "take": 0,
+   "heard": "BOMI KAY, BOMI BABAD PAH, POK KHAU PEIYANG TANON LAP,",
+   "want": "ບໍ່ມີໄຂ້ ບໍ່ມີບາດແຜ ພວກເຂົາພຽງແຕ່ນອນຫຼັບ",
+   "spent": 261
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 7.63,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Luk Sāo Khoi, Bodhai Mūn Tā Sāhmu แล้ว, มือข้องลูกเป็นสีเขียว, เป็นยังมือข้องลูกจึงเป็นสีเขียว",
+   "want": "ລູກສາວຂ້ອຍບໍ່ໄດ້ມືນຕາສາມມື້ແລ້ວ ມືຂອງລູກເປັນສີຂຽວ ເປັນຫຍັງມືຂອງລູກຈຶ່ງເປັນສີຂຽວ",
+   "spent": 378
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 6.07,
+   "match": 0.0,
+   "take": 0,
+   "heard": "опер sendoวันูมแป่งนั่นเป็นความจริงแต่มันส่อมแป่งด้วยทุกสิ่งที่มันผบ",
+   "want": "ຂ້ອຍເຄີຍບອກວ່າມັນສ້ອມແປງ ນັ້ນເປັນຄວາມຈິງ ແຕ່ມັນສ້ອມແປງດ້ວຍທຸກສິ່ງທີ່ມັນພົບ",
+   "spent": 379
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 4.5,
+   "match": 0.0,
+   "take": 0,
+   "heard": "GONG YANG PEIRD YU BOR BOK MAH KHOYD DER, WA MUNBOT JEP LEY",
+   "want": "ກ້ອງຍັງເປີດຢູ່ບໍ່ ບອກແມ່ຂ້ອຍແດ່… ວ່າມັນບໍ່ເຈັບເລີຍ",
+   "spent": 285
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 5.06,
+   "match": 0.0,
+   "take": 0,
+   "heard": "JET MEUANG ในเก้ามื้อ ทุกบอนที่เป็นสีแดง บมิคาวออกมาอีกแล้ว",
+   "want": "ເຈັດເມືອງໃນເກົ້າມື້ ທຸກບ່ອນທີ່ເປັນສີແດງ ບໍ່ມີຂ່າວອອກມາອີກແລ້ວ",
+   "spent": 275
+  },
+  "12": {
+   "who": "General",
+   "sec": 3.55,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Boomi kon leื่อยู่ทางเหนือแล้ว, ไฟจะเริมคืนนี้.",
+   "want": "ບໍ່ມີຄົນເຫຼືອຢູ່ທາງເໜືອແລ້ວ ໄຟຈະເລີ່ມຄືນນີ້",
+   "spent": 231
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 2.88,
+   "match": 0.0,
+   "take": 0,
+   "heard": "ე าหวังกี้นี่มีคนเอาคอ ความมาให้คอย คอยจะบออานมัน",
+   "want": "ຫວ່າງກີ້ນີ້ມີຄົນເອົາຂໍ້ຄວາມມາໃຫ້ຂ້ອຍ ຂ້ອຍຈະບໍ່ອ່ານມັນ",
+   "spent": 262
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 4.75,
+   "match": 0.0,
+   "take": 0,
+   "heard": "KON THANG NEUA, THA DAH DAY NHİN KOY, PWA KHAW NYANG BOW TTAI NHEE PAY, DEIWANI",
+   "want": "ຄົນທາງເໜືອ ຖ້າໄດ້ຍິນຂ້ອຍ ພວກເຂົາຍັງບໍ່ຕາຍ ໜີໄປ ດຽວນີ້…",
+   "spent": 353
+  },
+  "15": {
+   "who": "Child",
+   "sec": 2.27,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Tu latshapi lebo ai?",
+   "want": "ໂທລະທັດເພແລ້ວບໍ່ ອ້າຍ",
+   "spent": 158
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.5,
+   "match": 0.0,
+   "take": 0,
+   "heard": "M'u อื่น สอนน้อง ตึกเบ็ด ได้บอ!",
+   "want": "ມື້ອື່ນສອນນ້ອງຕຶກເບັດໄດ້ບໍ່",
+   "spent": 184
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.5,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Senyada.",
+   "want": "ສັນຍາເດີ້",
+   "spent": 102
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.89,
+   "match": 0.0,
+   "take": 0,
+   "heard": "文名ひまと",
+   "want": "ເບິ່ງແມ… ຫິມະຕົກ",
+   "spent": 126
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 5.09,
+   "match": 0.0,
+   "take": 0,
+   "heard": "POSARP, ใครได้หญุกยายออกหมดแล้วขอย่ำ ใครได้หญุกยายออกหมดแล้ว",
+   "want": "ໂປດຊາບ ຄ້າຍໄດ້ຍົກຍ້າຍອອກໝົດແລ້ວ ຂໍຢ້ຳ ຄ້າຍໄດ້ຍົກຍ້າຍອອກໝົດແລ້ວ",
+   "spent": 310
+  },
+  "20": {
+   "who": "Child",
+   "sec": 4.72,
+   "match": 0.0,
+   "take": 0,
+   "heard": "I, พวกเขาอยู่นี่, บอกพวกเขาเด, พวกเขาอยู่นี่.",
+   "want": "ອ້າຍ! ພວກເຮົາຢູ່ນີ້! ບອກພວກເຂົາແດ່ ພວກເຮົາຍັງຢູ່ນີ້!",
+   "spent": 280
+  },
+  "21": {
+   "who": "Child",
+   "sec": 4.04,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Ayy! ลุกขึ้น! ขอห้อนลุกขึ้นแม่!",
+   "want": "ອ້າຍ! ລຸກຂຶ້ນ! ຂໍຮ້ອງ ລຸກຂຶ້ນແມ!",
+   "spent": 225
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.84,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Мэยังอยู่ทางไหน พวกเข้า ล็อกประตูจากทางนอก",
+   "want": "ແມ່ຍັງຢູ່ທາງໃນ ພວກເຂົາລັອກປະຕູຈາກທາງນອກ!",
+   "spent": 276
+  },
+  "23": {
+   "who": "Child",
+   "sec": 2.5,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Hai penyam, ai pedai.",
+   "want": "ອ້າຍເປັນຍາມ ອ້າຍເປີດໄດ້",
+   "spent": 146
+  },
+  "24": {
+   "who": "Child",
+   "sec": 1.92,
+   "match": 0.0,
+   "take": 0,
+   "heard": "Thang ni アイ แรน",
+   "want": "ທາງນີ້ ອ້າຍ! ແລ່ນ!",
+   "spent": 130
+  },
+  "25": {
+   "who": "Child",
+   "sec": 3.65,
+   "match": 0.0,
+   "take": 0,
+   "heard": "卍物 มาเร็ว! ขวน! ไอ้! ไซ่ ขวน!",
+   "want": "ພວກມັນມາແລ້ວ! ຂວານ ອ້າຍ! ໃຊ້ຂວານ!",
+   "spent": 203
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.96,
+   "match": 0.0,
+   "take": 0,
+   "heard": "NONG SIROT ทางรุม ไอ้โดด ข่ามทางถึง",
+   "want": "ນ້ອງຊິລອດທາງລຸ່ມ ອ້າຍໂດດຂ້າມທາງເທິງ!",
+   "spent": 249
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.89,
+   "match": 0.0,
+   "take": 0,
+   "heard": "I had died leo, leo vang yu thangna.",
+   "want": "ອ້າຍເຮັດໄດ້ແລ້ວ! ລະວັງ ຢູ່ທາງໜ້າ!",
+   "spent": 236
+  }
+ }
+}

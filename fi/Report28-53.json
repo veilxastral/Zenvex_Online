@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.0,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ovi on lukossa. Täällä on lapsia.",
+   "want": "Ovi on lukossa! Täällä on lapsia!",
+   "spent": 159
+  },
+  "29": {
+   "who": "Child",
+   "sec": 3.51,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kovempaa iso veli kaikin voimin.",
+   "want": "Kovempaa, isoveli! Kaikin voimin!",
+   "spent": 173
+  },
+  "30": {
+   "who": "Child",
+   "sec": 1.68,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Se halkesi uudestaan.",
+   "want": "Se halkesi! Uudestaan!",
+   "spent": 94
+  },
+  "31": {
+   "who": "Child",
+   "sec": 3.09,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Se aukeaa! Vielä viimeisen kerran!",
+   "want": "Se aukeaa! Vielä viimeisen kerran!",
+   "spent": 149
+  },
+  "32": {
+   "who": "Child",
+   "sec": 4.96,
+   "match": 0.912,
+   "take": 0,
+   "heard": "Kieriliikkiä läpi, se ei polta. Lupaa sen.",
+   "want": "Kieri liekkien läpi! Se ei polta, lupaan sen!",
+   "spent": 234
+  },
+  "33": {
+   "who": "Child",
+   "sec": 1.1,
+   "match": 0.75,
+   "take": 0,
+   "heard": "Ai-ti!",
+   "want": "Äiti!",
+   "spent": 338
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 4.48,
+   "match": 0.966,
+   "take": 1,
+   "heard": "Alena. Minun elenani. Löysit jonkun.",
+   "want": "Elena… Minun Elenani. Löysit jonkun.",
+   "spent": 476
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 6.08,
+   "match": 0.982,
+   "take": 0,
+   "heard": "Huoskaa metsään. Älkää katsoko taaksenne. Elena, pidä heitä kädestä.",
+   "want": "Juoskaa metsään. Älkää katsoko taaksenne. Elena, pidä heitä kädestä!",
+   "spent": 280
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.88,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Täällä varga. Sisällä ei ole enää ketään. Polttakaa.",
+   "want": "Täällä Varga. Sisällä ei ole enää ketään. Polttakaa.",
+   "spent": 232
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 2.22,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sisällä on vielä kaksi lasta.",
+   "want": "Sisällä on vielä kaksi lasta!",
+   "spent": 122
+  },
+  "38": {
+   "who": "Root",
+   "sec": 6.88,
+   "match": 0.818,
+   "take": 0,
+   "heard": "Sinä yönä leirissä oli 140 ihmistä. Raportissa luki nolla.",
+   "want": "Sinä yönä leirissä oli sataneljäkymmentä ihmistä. Raportissa luki nolla.",
+   "spent": 1146
+  },
+  "39": {
+   "who": "Root",
+   "sec": 3.98,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Juuret laskivat heidät yksi kerrallaan.",
+   "want": "Juuret laskivat heidät yksi kerrallaan.",
+   "spent": 197
+  },
+  "40": {
+   "who": "Root",
+   "sec": 4.47,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kaikki muut päästivät irti. Sinä pidit kiinni.",
+   "want": "Kaikki muut päästivät irti. Sinä pidit kiinni.",
+   "spent": 218
+  },
+  "41": {
+   "who": "Root",
+   "sec": 7.17,
+   "match": 0.981,
+   "take": 0,
+   "heard": "Kimmenen talvea kulki ylitsesi kaksikymmentä kolmekymmentä.",
+   "want": "Kymmenen talvea kulki ylitsesi. Kaksikymmentä. Kolmekymmentä.",
+   "spent": 330
+  },
+  "42": {
+   "who": "Root",
+   "sec": 4.64,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Maa on lämmin. Jokin hengittää, mutta se et ole sinä.",
+   "want": "Maa on lämmin. Jokin hengittää, mutta se et ole sinä.",
+   "spent": 223
+  },
+  "43": {
+   "who": "Root",
+   "sec": 3.29,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Yksi kerrallaan juuret päästävät irti sormistasi.",
+   "want": "Yksi kerrallaan juuret päästävät irti sormistasi.",
+   "spent": 173
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.86,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kuka siellä? Älä liiku.",
+   "want": "Kuka siellä? Älä liiku!",
+   "spent": 151
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 6.15,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mahdotonta. Kukaan ei ole koskaan tullut elävänä tämän puun alta.",
+   "want": "Mahdotonta… Kukaan ei ole koskaan tullut elävänä tämän puun alta.",
+   "spent": 292
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 5.94,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jos muistat nimesi, olet onnekas. Muut muistavat vain nälän.",
+   "want": "Jos muistat nimesi, olet onnekas. Muut muistavat vain nälän.",
+   "spent": 283
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 6.78,
+   "match": 0.987,
+   "take": 0,
+   "heard": "Kuuletko? Jyö on heidän. Kävele nuotioon lähellä.",
+   "want": "Kuuletko? Yö on heidän. Kävele, nuotio on lähellä.",
+   "spent": 316
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 5.59,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tämä on leiri. Niin kauan kuin valo palaa, juuret eivät tule lähelle.",
+   "want": "Tämä on leiri. Niin kauan kuin valo palaa, juuret eivät tule lähelle.",
+   "spent": 265
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 5.76,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jos et saa unta, älä kuuntele puuta. Se kutsuu sinua nimeltä.",
+   "want": "Jos et saa unta, älä kuuntele puuta. Se kutsuu sinua nimeltä.",
+   "spent": 270
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 6.24,
+   "match": 0.976,
+   "take": 0,
+   "heard": "Sii ei ole nukkunut kolmeenkymmeneen vuoteen. Sen sydän lyö yhä metsän alla.",
+   "want": "Se ei ole nukkunut kolmeenkymmeneen vuoteen. Sen sydän lyö yhä metsän alla.",
+   "spent": 291
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 10.88,
+   "match": 0.976,
+   "take": 0,
+   "heard": "Zaitsemän seutua, seitsemän vartijaa. Se, joka pääsee sydämeen, parantaa heidät tai vaientaa heidät.",
+   "want": "Seitsemän seutua, seitsemän vartijaa. Se, joka pääsee sydämeen, parantaa heidät tai vaientaa heidät.",
+   "spent": 485
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 3.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Se päästi sinut, koska jonkun oli mentävä.",
+   "want": "Se päästi sinut, koska jonkun oli mentävä.",
+   "spent": 175
+  },
+  "53": {
+   "who": "Root",
+   "sec": 4.08,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kaukana, lehtien keskellä, joku sanoo nimesi.",
+   "want": "Kaukana, lehtien keskellä, joku sanoo nimesi.",
+   "spent": 205
+  }
+ }
+}
