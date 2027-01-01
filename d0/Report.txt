@@ -1,0 +1,39 @@
+Android 10 (API 29) işlemci x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1683 · WaitTime: 1685 · Complete
+[ad_sorusu] süreç 7707 · görüntü 2200 KB
+[ad_yazildi] süreç 7707 · görüntü 1121 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · TotalTime: 900 · WaitTime: 384 · Complete
+0: açıldı 14 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1327 · WaitTime: 1056 · Complete
+1: açıldı 14 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1440 · WaitTime: 1083 · Complete
+2: açıldı 13 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1551 · WaitTime: 1313 · Complete
+3: açıldı 14 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1295 · WaitTime: 984 · Complete
+4: açıldı 13 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · TotalTime: 667 · WaitTime: 368 · Complete
+5: açıldı 13 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1363 · WaitTime: 1025 · Complete
+6: açıldı 12 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1384 · WaitTime: 1102 · Complete
+7: açıldı 13 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1312 · WaitTime: 975 · Complete
+8: açıldı 12 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1233 · WaitTime: 941 · Complete
+9: açıldı 15 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1319 · WaitTime: 1014 · Complete
+10: açıldı 14 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 883 · WaitTime: 884 · Complete
+11: açıldı 13 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1287 · WaitTime: 1037 · Complete
+12: açıldı 13 sn
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1227 · WaitTime: 932 · Complete
+13: açıldı 13 sn
+uzun süren: 0
+SONUÇ: temiz
