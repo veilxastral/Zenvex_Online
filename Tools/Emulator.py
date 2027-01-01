@@ -109,9 +109,12 @@ def emulator_ac():
     paket, sdk = f"system-images;android-{api};{image};{cpu}", str(ev / "cmdline-tools/latest/bin/sdkmanager")
     subprocess.run("""echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
         sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm""", shell=True)
-    for _ in range(3):   # indirme arada yarım kalabiliyor
-        if subprocess.run([sdk, "emulator", "platform-tools", paket], input=b"y\n" * 20, stdout=subprocess.DEVNULL).returncode == 0:
-            break
+    for _ in range(3):   # indirme arada yarım kalabiliyor ya da takılabiliyor
+        try:
+            if subprocess.run([sdk, "emulator", "platform-tools", paket], input=b"y\n" * 20, stdout=subprocess.DEVNULL, timeout=420).returncode == 0:
+                break
+        except subprocess.TimeoutExpired:
+            print("indirme takıldı, yeniden deneniyor", flush=True)
     Path(env["ANDROID_AVD_HOME"]).mkdir(parents=True, exist_ok=True)
     subprocess.run([str(ev / "cmdline-tools/latest/bin/avdmanager"), "create", "avd", "--force", "-n", "phone", "--package", paket, "--device", "pixel_6"],
                    input=b"no\n", check=True)

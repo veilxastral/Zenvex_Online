@@ -19,7 +19,9 @@ class Cinema(private val assets: android.content.res.AssetManager) {
     private var time = 0f
     private var last = 0f
     /** parmak ekranda: atlama halkası dolar */
-    @Volatile var holding = false
+    /** Parmağın indiği an; 0: ekranda parmak yok, -1: sahne atlandı, parmağın kalkması bekleniyor */
+    @Volatile private var pressed = 0L
+    @Volatile private var skip = false
     private var hold = 0f
     private var age = 0f
     private var held = 0f
@@ -43,11 +45,21 @@ class Cinema(private val assets: android.content.res.AssetManager) {
         band += ((if (on && !airing) 1f else 0f) - band) * min(1f, dt * 5f)
         shown += dt; headT += dt; stillT += dt; newsT += dt
         age = if (on) age + dt else 0f
-        if (!on) { hold = 0f; holding = false; if (band < 0.02f) band = 0f; return false }
-        hold = if (holding) hold + dt else (hold - dt * 3f).coerceAtLeast(0f)
-        if (hold < HOLD) return false
-        hold = 0f; holding = false
+        if (!on) { hold = 0f; pressed = 0L; skip = false; if (band < 0.02f) band = 0f; return false }
+        val since = pressed
+        hold = if (since > 0L) (android.os.SystemClock.uptimeMillis() - since) / 1000f else (hold - dt * 3f).coerceAtLeast(0f)
+        if (hold >= HOLD && since > 0L) { skip = true; pressed = -1L }
+        if (!skip) return false
+        skip = false; hold = 0f
         return true
+    }
+
+    /** Basılı tutma gerçek saatle ölçülür: kare yavaş gelse de sahne zamanında atlanır */
+    fun touch(down: Boolean) {
+        val now = android.os.SystemClock.uptimeMillis(); val since = pressed
+        if (down) { if (since == 0L) pressed = now; return }
+        if (since > 0L && now - since >= HOLD * 1000f) skip = true
+        pressed = 0L
     }
 
     fun say(speaker: String, line: String, seconds: Float) { who = speaker; text = line; lines = emptyList(); shown = 0f; time = seconds; Voices.speak(line) }

@@ -4626,7 +4626,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (stage) return false
         if (cinema.on) {
-            cinema.holding = e.actionMasked != MotionEvent.ACTION_UP && e.actionMasked != MotionEvent.ACTION_CANCEL
+            cinema.touch(e.actionMasked != MotionEvent.ACTION_UP && e.actionMasked != MotionEvent.ACTION_CANCEL)
             for (st in listOf(moveStick, atkStick)) { st.pointer = -1; st.vx = 0f; st.vy = 0f }
             return true
         }
