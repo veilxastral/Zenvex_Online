@@ -508,8 +508,8 @@ def opening(apk):
     o = Oyun(); adb("logcat", "-b", "all", "-c"); baslaticiyi_kapat()
     sh("am", "start", "-n", ACT)
     # film bir kez baştan sona akar: her iki saniyede bir kare
-    for k in range(75):
-        o.an(f"a{k:02d}_acilis"); time.sleep(1.2)
+    for k in range(165):
+        o.an(f"a{k:02d}_acilis"); time.sleep(7)
         if k > 3 and not o.surec():
             yaz("ÇÖKME ANI\n" + adb("logcat", "-d", "-v", "time", "-b", "crash", t=60)[-6000:] + "\n----\n" + "\n".join(adb("logcat", "-d", "-v", "time", "-b", "all", t=120).splitlines()[-500:]))
             hata.append("oyun açılış filminde kapandı"); o.gunluk_bak(); return
