@@ -1,0 +1,20 @@
+name: Ear
+on: {push: {branches: [Probe_Ear2]}}
+permissions: {contents: read}
+jobs:
+  ear:
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {dil: [ta, te, mr, ml, pa]}}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, ref: Probe_Take_Out, path: In}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -qq >/dev/null; sudo apt-get install -y -q ffmpeg libsndfile1 >/dev/null
+          pip install -q omnilingual-asr torchaudio==2.8.0 'pyarrow<21' 'pandas<3'; pip list 2>/dev/null | grep -iE "torch|fairseq|omni"
+      - env: {CARD: omniASR_LLM_1B}
+        run: python Ear.py In ${{ matrix.dil }} Ear.json
