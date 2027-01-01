@@ -1,0 +1,35 @@
+name: Redo
+on: {push: {branches: [Probe_Redo12]}}
+permissions: {contents: read}
+jobs:
+  takes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy: {fail-fast: false, matrix: {dil: ["my 1,7,13,19,25,31,37,43,49", "my 2,8,14,20,26,32,38,44,50", "my 3,9,15,21,27,33,39,45,51", "my 4,10,16,22,28,34,40,46,52", "my 5,11,17,23,29,35,41,47,53", "my 6,12,18,24,30,36,42,48", "km 1,7,13,19,25,31,37,43,49", "km 2,8,14,20,26,32,38,44,50", "km 3,9,15,21,27,33,39,45,51", "km 4,10,16,22,28,34,40,46,52", "km 5,11,17,23,29,35,41,47,53", "km 6,12,18,24,30,36,42,48", "lo 1,7,13,19,25,31,37,43,49", "lo 2,8,14,20,26,32,38,44,50", "lo 3,9,15,21,27,33,39,45,51", "lo 4,10,16,22,28,34,40,46,52", "lo 5,11,17,23,29,35,41,47,53", "lo 6,12,18,24,30,36,42,48", "yue 1,4,7,10,13,16,19,22,25", "yue 2,5,8,11,14,17,20,23,26", "yue 3,6,9,12,15,18,21,24,27"]}}
+    env: {MODE: emb, RATE: 22, TRY: 1, OMP_NUM_THREADS: 4}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -qq >/dev/null; sudo apt-get install -y -q ffmpeg libsndfile1 >/dev/null
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q voxcpm soundfile librosa
+      - run: python Takes.py ${{ matrix.dil }} 3
+      - run: |
+          set -- ${{ matrix.dil }}; python -m venv E; . E/bin/activate; pip install -q omnilingual-asr torchaudio==2.8.0 'pyarrow<21' 'pandas<3'
+          CARD=omniASR_LLM_1B python Ear.py Out $1 Ear_$1_${2%%,*}.json; mv Ear_*.json Out/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "out-${{ strategy.job-index }}", path: Out}
+  put:
+    needs: takes
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: Out, merge-multiple: true}
+      - run: |
+          cd Out && git init -q -b x . && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -qm "Yeniden söylenenler" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/Probe_Redo_J
