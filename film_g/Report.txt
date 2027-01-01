@@ -1,0 +1,440 @@
+Android 13 (API 33) işlemci x86_64
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+[a00_acilis] süreç 7985 · görüntü 22 KB
+  RSS    VSZ %CPU COMMAND
+5239564 7248048 250 qemu-system-x86
+Mem:           15983        6030         179          47       10165        9952
+
+[a01_acilis] süreç 7985 · görüntü 19 KB
+[a02_acilis] süreç 7985 · görüntü 45 KB
+[a03_acilis] süreç 7985 · görüntü 12 KB
+[a04_acilis] süreç 7985 · görüntü 12 KB
+[a05_acilis] süreç 7985 · görüntü 12 KB
+[a06_acilis] süreç 7985 · görüntü 12 KB
+  RSS    VSZ %CPU COMMAND
+5313600 7594820 257 qemu-system-x86
+Mem:           15983        6107         198          47       10069        9875
+
+[a07_acilis] süreç 7985 · görüntü 12 KB
+[a08_acilis] süreç 7985 · görüntü 26 KB
+[a09_acilis] süreç 7985 · görüntü 26 KB
+[a10_acilis] süreç 7985 · görüntü 26 KB
+[a11_acilis] süreç 7985 · görüntü 680 KB
+[a12_acilis] süreç 7985 · görüntü 1470 KB
+  RSS    VSZ %CPU COMMAND
+5510940 7800144 275 qemu-system-x86
+Mem:           15983        6289         215          47        9870        9693
+
+[a13_acilis] süreç 7985 · görüntü 2165 KB
+[a14_acilis] süreç 7985 · görüntü 2562 KB
+[a15_acilis] süreç 7985 · görüntü 2856 KB
+[a16_acilis] süreç 7985 · görüntü 2893 KB
+[a17_acilis] süreç 7985 · görüntü 3054 KB
+[a18_acilis] süreç 7985 · görüntü 2907 KB
+  RSS    VSZ %CPU COMMAND
+5510732 7648488 296 qemu-system-x86
+Mem:           15983        6302         182          47        9890        9680
+
+[a19_acilis] süreç 7985 · görüntü 3243 KB
+[a20_acilis] süreç 7985 · görüntü 3069 KB
+[a21_acilis] süreç 7985 · görüntü 3276 KB
+[a22_acilis] süreç 7985 · görüntü 3200 KB
+[a23_acilis] süreç 7985 · görüntü 3307 KB
+[a24_acilis] süreç 7985 · görüntü 3298 KB
+  RSS    VSZ %CPU COMMAND
+5510720 7520380 309 qemu-system-x86
+Mem:           15983        6281         288          47        9805        9701
+
+[a25_acilis] süreç 7985 · görüntü 3299 KB
+[a26_acilis] süreç 7985 · görüntü 3386 KB
+[a27_acilis] süreç 7985 · görüntü 3279 KB
+[a28_acilis] süreç 7985 · görüntü 3482 KB
+[a29_acilis] süreç 7985 · görüntü 3215 KB
+[a30_acilis] süreç 7985 · görüntü 3417 KB
+  RSS    VSZ %CPU COMMAND
+5510684 7487588 319 qemu-system-x86
+Mem:           15983        6298         250          48        9826        9684
+
+[a31_acilis] süreç 7985 · görüntü 3227 KB
+[a32_acilis] süreç 7985 · görüntü 3387 KB
+[a33_acilis] süreç 7985 · görüntü 3304 KB
+[a34_acilis] süreç 7985 · görüntü 3232 KB
+[a35_acilis] süreç 7985 · görüntü 3466 KB
+[a36_acilis] süreç 7985 · görüntü 3268 KB
+  RSS    VSZ %CPU COMMAND
+5510672 7471184 326 qemu-system-x86
+Mem:           15983        6295         233          48        9846        9687
+
+[a37_acilis] süreç 7985 · görüntü 3462 KB
+[a38_acilis] süreç 7985 · görüntü 3335 KB
+[a39_acilis] süreç 7985 · görüntü 3008 KB
+[a40_acilis] süreç 7985 · görüntü 3053 KB
+[a41_acilis] süreç 7985 · görüntü 2989 KB
+[a42_acilis] süreç 7985 · görüntü 3065 KB
+  RSS    VSZ %CPU COMMAND
+5510684 7481312 331 qemu-system-x86
+Mem:           15983        6297         212          48        9865        9685
+
+[a43_acilis] süreç 7985 · görüntü 2970 KB
+[a44_acilis] süreç 7985 · görüntü 3152 KB
+[a45_acilis] süreç 7985 · görüntü 2958 KB
+[a46_acilis] süreç 7985 · görüntü 3064 KB
+[a47_acilis] süreç 7985 · görüntü 2943 KB
+[a48_acilis] süreç 7985 · görüntü 3127 KB
+  RSS    VSZ %CPU COMMAND
+5510684 7481328 336 qemu-system-x86
+Mem:           15983        6294         197          48        9884        9688
+
+[a49_acilis] süreç 7985 · görüntü 2980 KB
+[a50_acilis] süreç 7985 · görüntü 2932 KB
+[a51_acilis] süreç 7985 · görüntü 3278 KB
+[a52_acilis] süreç 7985 · görüntü 3184 KB
+[a53_acilis] süreç 7985 · görüntü 3322 KB
+[a54_acilis] süreç YOK · görüntü 1882 KB
+  RSS    VSZ %CPU COMMAND
+    0      0  332 qemu-system-x86
+Mem:           15983        1388        5299          48        9687       14594
+
+EMÜLATÖR
+-rw------- 1 runner runner 7540838400 Jan  1 10:36 /tmp/core.2976
+
+
+[New LWP 3540]
+[New LWP 3075]
+[New LWP 3090]
+[New LWP 3113]
+[New LWP 3040]
+[New LWP 3492]
+[New LWP 3084]
+[New LWP 3081]
+[New LWP 3510]
+[New LWP 3509]
+[New LWP 3038]
+[New LWP 3958]
+[New LWP 3088]
+[New LWP 3323]
+[New LWP 3168]
+[New LWP 3001]
+[New LWP 3490]
+[New LWP 3068]
+[New LWP 3004]
+[New LWP 3085]
+[New LWP 3491]
+[New LWP 3511]
+[New LWP 3087]
+[New LWP 3083]
+[New LWP 3386]
+[New LWP 3118]
+[New LWP 3325]
+[New LWP 3041]
+[New LWP 3416]
+[New LWP 3487]
+[New LWP 3117]
+[New LWP 3393]
+[New LWP 3077]
+[New LWP 3528]
+[New LWP 3330]
+[New LWP 3527]
+[New LWP 3357]
+[New LWP 3506]
+[New LWP 3463]
+[New LWP 3507]
+[New LWP 3071]
+[New LWP 3082]
+[New LWP 3975]
+[New LWP 3034]
+[New LWP 3116]
+[New LWP 3338]
+[New LWP 3538]
+[New LWP 3525]
+[New LWP 3123]
+[New LWP 3489]
+[New LWP 3488]
+[New LWP 3093]
+[New LWP 3497]
+[New LWP 3080]
+[New LWP 3161]
+[New LWP 3120]
+[New LWP 3541]
+[New LWP 3358]
+[New LWP 3086]
+[New LWP 3360]
+[New LWP 2976]
+[New LWP 3359]
+[New LWP 3328]
+[New LWP 3046]
+[New LWP 3121]
+[New LWP 2978]
+[New LWP 3036]
+[New LWP 3003]
+[New LWP 3170]
+[New LWP 3047]
+[New LWP 3530]
+[New LWP 3028]
+[New LWP 3171]
+[New LWP 3069]
+[New LWP 3529]
+[New LWP 3030]
+[New LWP 3048]
+[New LWP 3326]
+[New LWP 3327]
+[New LWP 3033]
+[New LWP 3037]
+[New LWP 3076]
+[New LWP 3508]
+[New LWP 2990]
+[New LWP 3078]
+[New LWP 3542]
+[New LWP 3361]
+[New LWP 3079]
+[New LWP 3379]
+[New LWP 3070]
+[New LWP 3409]
+[New LWP 2984]
+[New LWP 3356]
+[New LWP 3002]
+[New LWP 3329]
+[New LWP 3029]
+[New LWP 3119]
+[New LWP 3031]
+[New LWP 3122]
+[New LWP 3032]
+[New LWP 3169]
+[New LWP 3049]
+[New LWP 3172]
+[New LWP 3114]
+[New LWP 3115]
+[New LWP 3112]
+[New LWP 3111]
+[New LWP 3035]
+[New LWP 3005]
+[New LWP 3045]
+[New LWP 3074]
+[New LWP 3026]
+[New LWP 3027]
+[New LWP 3539]
+[New LWP 3000]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
+Core was generated by `/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headle'.
+Program terminated with signal SIGSEGV, Segmentation fault.
+#0  0x000055c75f6e7cc1 in ?? ()
+[Current thread is 1 (Thread 0x7f056ea406c0 (LWP 3540))]
+  Id   Target Id                        Frame 
+* 1    Thread 0x7f056ea406c0 (LWP 3540) 0x000055c75f6e7cc1 in ?? ()
+  2    Thread 0x7f05c23fa6c0 (LWP 3075) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  3    Thread 0x7f06cfbf76c0 (LWP 3090) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  4    Thread 0x7f05ab8b16c0 (LWP 3113) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  5    Thread 0x7f06d1bf96c0 (LWP 3040) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  6    Thread 0x7f05853666c0 (LWP 3492) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  7    Thread 0x7f05ba3f26c0 (LWP 3084) 0x00007f06eab3cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  8    Thread 0x7f05bd3f56c0 (LWP 3081) 0x00007f06eab3cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  9    Thread 0x7f057a8386c0 (LWP 3510) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  10   Thread 0x7f057b8396c0 (LWP 3509) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  11   Thread 0x7f06d2dfb6c0 (LWP 3038) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  12   Thread 0x7f05a2d336c0 (LWP 3958) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  13   Thread 0x7f05b63ee6c0 (LWP 3088) 0x00007f06eab3cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  14   Thread 0x7f05927206c0 (LWP 3323) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  15   Thread 0x7f058c9706c0 (LWP 3168) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  16   Thread 0x7f06e58a56c0 (LWP 3001) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  17   Thread 0x7f05873686c0 (LWP 3490) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  18   Thread 0x7f05c63fe6c0 (LWP 3068) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  19   Thread 0x7f06e28a26c0 (LWP 3004) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  20   Thread 0x7f05b93f16c0 (LWP 3085) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  21   Thread 0x7f05863676c0 (LWP 3491) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  22   Thread 0x7f05798376c0 (LWP 3511) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  23   Thread 0x7f05b73ef6c0 (LWP 3087) 0x00007f06eab3cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  24   Thread 0x7f05bb3f36c0 (LWP 3083) 0x00007f06eab3cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  25   Thread 0x7f05920746c0 (LWP 3386) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  26   Thread 0x7f05a85016c0 (LWP 3118) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  27   Thread 0x7f05929216c0 (LWP 3325) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  28   Thread 0x7f06d0bf86c0 (LWP 3041) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  29   Thread 0x7f058224a6c0 (LWP 3416) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  30   Thread 0x7f059251f6c0 (LWP 3487) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  31   Thread 0x7f05a87026c0 (LWP 3117) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  32   Thread 0x7f0591e736c0 (LWP 3393) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  33   Thread 0x7f05c03f86c0 (LWP 3077) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  34   Thread 0x7f0572a446c0 (LWP 3528) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  35   Thread 0x7f058d9b76c0 (LWP 3330) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  36   Thread 0x7f0571a436c0 (LWP 3527) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  37   Thread 0x7f05875696c0 (LWP 3357) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  38   Thread 0x7f0582fc96c0 (LWP 3506) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  39   Thread 0x7f05911576c0 (LWP 3463) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  40   Thread 0x7f0592b226c0 (LWP 3507) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  41   Thread 0x7f05c33fb6c0 (LWP 3071) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  42   Thread 0x7f05bc3f46c0 (LWP 3082) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  43   Thread 0x7f05b3a1b6c0 (LWP 3975) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  44   Thread 0x7f06d6dff6c0 (LWP 3034) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  45   Thread 0x7f05aa6af6c0 (LWP 3116) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  46   Thread 0x7f058776a6c0 (LWP 3338) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  47   Thread 0x7f057efca6c0 (LWP 3538) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  48   Thread 0x7f0582bc76c0 (LWP 3525) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  49   Thread 0x7f05a3d346c0 (LWP 3123) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  50   Thread 0x7f05843656c0 (LWP 3489) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  51   Thread 0x7f0590bbb6c0 (LWP 3488) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  52   LWP 3093                         0x0000000000000000 in ?? ()
+  53   Thread 0x7f05831ca6c0 (LWP 3497) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  54   Thread 0x7f05be3f66c0 (LWP 3080) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  55   Thread 0x7f0592d236c0 (LWP 3161) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  56   Thread 0x7f05a6d376c0 (LWP 3120) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  57   Thread 0x7f0570a426c0 (LWP 3541) 0x00007f06eaaa8a37 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  58   Thread 0x7f057ffcb6c0 (LWP 3358) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  59   Thread 0x7f05b83f06c0 (LWP 3086) 0x00007f06eab3cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  60   Thread 0x7f0576a486c0 (LWP 3360) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  61   Thread 0x7f06ee60a040 (LWP 2976) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  62   Thread 0x7f0577a496c0 (LWP 3359) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  63   Thread 0x7f058f9b96c0 (LWP 3328) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  64   Thread 0x7f06cbae36c0 (LWP 3046) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  65   Thread 0x7f05a5d366c0 (LWP 3121) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  66   Thread 0x7f06ea8aa6c0 (LWP 2978) 0x00007f06eab3cb2d in syscall () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  67   Thread 0x7f06d4dfd6c0 (LWP 3036) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  68   Thread 0x7f06e38a36c0 (LWP 3003) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  69   Thread 0x7f058a96e6c0 (LWP 3170) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  70   Thread 0x7f06caae26c0 (LWP 3047) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  71   Thread 0x7f0573a456c0 (LWP 3530) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  72   Thread 0x7f06dcdff6c0 (LWP 3028) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  73   Thread 0x7f058996d6c0 (LWP 3171) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  74   Thread 0x7f05c53fd6c0 (LWP 3069) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  75   Thread 0x7f0574a466c0 (LWP 3529) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  76   Thread 0x7f06dadfd6c0 (LWP 3030) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  77   Thread 0x7f06c9ae16c0 (LWP 3048) 0x00007f06eab3a65d in ioctl () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  78   Thread 0x7f058796b6c0 (LWP 3326) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  79   Thread 0x7f05909ba6c0 (LWP 3327) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  80   Thread 0x7f06eb5df6c0 (LWP 3033) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  81   Thread 0x7f06d3dfc6c0 (LWP 3037) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  82   Thread 0x7f05c13f96c0 (LWP 3076) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  83   Thread 0x7f057c83a6c0 (LWP 3508) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  84   Thread 0x7f06e68a66c0 (LWP 2990) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  85   Thread 0x7f05bf3f76c0 (LWP 3078) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  86   Thread 0x7f056fa416c0 (LWP 3542) 0x000055c75f6e7cc1 in ?? ()
+  87   Thread 0x7f0575a476c0 (LWP 3361) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  88   Thread 0x7f05c75ff6c0 (LWP 3079) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  89   Thread 0x7f05919a16c0 (LWP 3379) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  90   Thread 0x7f05c43fc6c0 (LWP 3070) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  91   Thread 0x7f0591c726c0 (LWP 3409) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  92   Thread 0x7f06e98a96c0 (LWP 2984) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  93   Thread 0x7f0590f566c0 (LWP 3356) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  94   Thread 0x7f06e48a46c0 (LWP 3002) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  95   Thread 0x7f058e9b86c0 (LWP 3329) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  96   Thread 0x7f06dbdfe6c0 (LWP 3029) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  97   Thread 0x7f05a83006c0 (LWP 3119) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  98   Thread 0x7f06d9dfc6c0 (LWP 3031) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  99   Thread 0x7f05a4d356c0 (LWP 3122) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  100  Thread 0x7f06d8dfb6c0 (LWP 3032) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  101  Thread 0x7f058b96f6c0 (LWP 3169) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  102  Thread 0x7f06c8ae06c0 (LWP 3049) 0x00007f06eab3a65d in ioctl () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  103  Thread 0x7f058896c6c0 (LWP 3172) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  104  Thread 0x7f06cebf66c0 (LWP 3114) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  105  Thread 0x7f05ab6b06c0 (LWP 3115) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  106  Thread 0x7f06d1dfa6c0 (LWP 3112) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  107  Thread 0x7f05abab26c0 (LWP 3111) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  108  Thread 0x7f06d5dfe6c0 (LWP 3035) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  109  Thread 0x7f06e18a16c0 (LWP 3005) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  110  Thread 0x7f06ccae46c0 (LWP 3045) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  111  Thread 0x7f05c77ff6c0 (LWP 3074) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  112  Thread 0x7f06df7ff6c0 (LWP 3026) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  113  Thread 0x7f06de7fe6c0 (LWP 3027) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  114  Thread 0x7f056da3f6c0 (LWP 3539) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+  115  Thread 0x7f06e78a76c0 (LWP 3000) 0x00007f06eaab4852 in ?? () from /usr/lib/x86_64-linux-gnu/libc.so.6
+#0  0x000055c75f6e7cc1 in ?? ()
+#1  0x0000000000000000 in ?? ()
+rax            0xffffffff89a12d00  -1985925888
+rbx            0x55c75f6e3320      94314787910432
+rcx            0x55c74f530010      94314517692432
+rdx            0x489a12d0          1218056912
+rsi            0x489a12d0          1218056912
+rdi            0x55c74e7de010      94314503725072
+rbp            0x55c75f6e3340      0x55c75f6e3340
+rsp            0x7f056ea3c310      0x7f056ea3c310
+r8             0x55c75f6e3100      94314787909888
+r9             0x55c75c63fc10      94314736909328
+r10            0x0                 0
+r11            0x7f06d7c7c380      139667366724480
+r12            0x55c75f6e3330      94314787910448
+r13            0x55c75f6e3070      94314787909744
+r14            0x55c75f6e3310      94314787910416
+r15            0x30c               780
+rip            0x55c75f6e7cc1      0x55c75f6e7cc1
+eflags         0x10a96             [ PF AF SF IF OF RF ]
+cs             0x33                51
+2976 [qemu-system-x86] <defunct>
+3994 /bin/sh -c sleep 20; ls -la /tmp/core* ; B=$(find /usr/local/lib/android/sdk/emulator/qemu -name qemu-system-x86_64-headless | head -1); for c in /tmp/core.*; do timeout 600 gdb -batch -ex 'info 
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1094        5561          48        9721       14888
+Swap:           3071           0        3071
+[    9.609703] audit: type=1400 audit(1798798993.634:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1600 comm="apparmor_parser"
+[    9.977121] Initializing XFRM netlink socket
+[    9.997638] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   10.333490] systemd-fstab-generator[1946]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.209438] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 7 times, consider switching to WQ_UNBOUND
+[   14.676367] systemd-fstab-generator[2159]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   15.058904] Adding 3145724k swap on /swapfile.  Priority:-1 extents:22 across:153100288k 
+[   48.914666] hv_balloon: Max. dynamic memory size: 16384 MB
+[  354.368337] audit: type=1400 audit(1798799338.391:192): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2729 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  354.368347] audit: type=1400 audit(1798799338.391:193): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2729 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  354.508359] audit: type=1400 audit(1798799338.531:194): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=2734 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  354.508378] audit: type=1400 audit(1798799338.531:195): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=2734 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  409.152854] kvm: kvm [2976]: vcpu0, guest rIP: 0xffffffff99664d95 Unhandled WRMSR(0xc0010007) = 0xffff
+[  819.239620] RenderThread[3542]: segfault at 55c6d8f5b1c0 ip 000055c75f6e7cc1 sp 00007f056fa3d310 error 4 likely on CPU 3 (core 1, socket 0)
+[  819.239635] Code: eb d1 66 0f 7e d6 66 0f fe d0 66 41 0f db d3 66 0f 7f 94 24 c0 06 00 00 66 0f 6f f2 66 0f eb f1 66 0f 7e f2 c1 e0 04 48 63 c0 <f3> 0f 6f 9c 08 b0 84 01 00 f3 44 0f 6f ac 08 10 85 01 00 66 44 0f
+o8ae3Rr+RNrOyYbOuSlFen8t449hUSYsLnOnZyxAO/FdiHCTDtuaPGmqqAsNEfX+8//WXyA0CGAKpDQUcDYLXHMVEHKJZgOybgBGFgcwBpCqgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=phone
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4202496
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=cc2acf6c582b63336b71fe51ed136e1a7a577e9e868ae7ba916ef6b3965324e5
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6592
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f06c7801000 as it is in the protected range from 0x7f05c7800000 to 0x7f06c7a00000
+pc_memory_init: above 4g size: 40000000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2976/jwks/f23f1736-4702-4523-85f2-c8fae2860ee3/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2976/jwks/f23f1736-4702-4523-85f2-c8fae2860ee3 for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2976.ini
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 42021 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+INFO         | Changing language, country or locale...
+INFO         | Changing locale to tr-TR
+INFO         | Restarting framework.
+ERROR        | bad color buffer handle 292
+ERROR        | bad color buffer handle 313
+total 16
+drwxr--r--  4 runner runner 4096 Jan  1 10:29 .
+drwxrwxrwt 13 root   root   4096 Jan  1 10:36 ..
+drwx------  6 runner runner 4096 Jan  1 10:29 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner 4096 Jan  1 10:36 netsimd
+
+ÇÖKME ANI
+
+----
+
+oyunun günlüğü:
+
+SONUÇ: HATA
+a54_acilis: oyun kapandı
+oyun açılış filminde kapandı
+sistem günlüğü okunamadı
