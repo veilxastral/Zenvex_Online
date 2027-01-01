@@ -1,0 +1,31 @@
+name: Redo
+on: {push: {branches: [Probe_Redo24]}}
+permissions: {contents: read}
+jobs:
+  ear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy: {fail-fast: false, matrix: {dil: ["yue K 44,47", "yue K 50,53", "yue K 44,47,50,53"]}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          set -- ${{ matrix.dil }}; sudo apt-get update -qq >/dev/null; sudo apt-get install -y -q ffmpeg libsndfile1 >/dev/null
+          git clone -q --depth 1 --single-branch --branch Probe_Redo_$2 https://github.com/${{ github.repository }} Src
+          mkdir -p In/$1 Out; for i in $(echo $3 | tr , ' '); do cp Src/$1/${i}_*.opus In/$1/; done; ls In/$1 | wc -l
+          pip install -q omnilingual-asr torchaudio==2.8.0 'pyarrow<21' 'pandas<3'
+          export CARD=omniASR_LLM_1B; for t in 1 2 3 4; do timeout 400 python Ear.py In $1 Ear_$1_${3%%,*}s.json && break; rm -rf ~/.cache/fairseq2; done; mv Ear_*.json Out/
+      - uses: actions/upload-artifact@v4
+        with: {name: "out-${{ strategy.job-index }}", path: Out}
+  put:
+    needs: ear
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: Out, merge-multiple: true}
+      - run: |
+          cd Out && git init -q -b x . && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -qm "Puanlar" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/Probe_Redo_U
