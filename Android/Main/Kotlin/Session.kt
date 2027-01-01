@@ -559,7 +559,10 @@ object Native {
     external fun setClock(h: Long, utc: Double, x: Float, y: Float, out: FloatArray): Int
     /** Gölün derinlik resmi (saydamlık kanalında) ve dünya kutusu; böyle bir göl yoksa 0 */
     external fun fishing(h: Long, lake: Int, out: FloatArray)
-    external fun scene(h: Long, out: FloatArray)
+    /** Sahnenin kaydı (Scene.rs RECORD); [hold]: çizim açılana kadar sahnenin saati bekler */
+    external fun scene(h: Long, out: FloatArray, hold: Int)
+    /** Seçilen dildeki konuşmaların uzunluğu: kamera konuşanı bekler */
+    external fun sceneVoices(h: Long, times: FloatArray)
     /** Su yüzeyinin fiziği: RGBA resmi ve dünyadaki kutusu (sol, üst, en, boy); görünen su yoksa 0 */
     external fun waves(h: Long, x: Float, y: Float, out: java.nio.ByteBuffer, bounds: FloatArray): Int
     external fun splash(h: Long, x: Float, y: Float, r: Float, force: Float)

@@ -8,7 +8,6 @@
   python3 Tools/Art_Import.py views     <resim> <Sayfa> <klasör>  dört görünüşlü sayfayı böler: Front, Right, Back, Top (aynı boy, aynı ayak)
   python3 Tools/Art_Import.py turns     <klasör>                  dönmüş dört çaprazla birlikte 8 yönü dizer, boyunu ve rengini eşitler, ölçer
   python3 Tools/Art_Import.py moves     <resim> <Sayfa> <klasör>  dört ayaklının üç yönde dört karesini böler: Right_0 … Back_3 (aynı ölçek, aynı ayak)
-  python3 Tools/Art_Import.py scene     <resim> <Sahne> <Katman>  açılışın tam ekran resmi ya da macenta zeminli katmanı: Opening/<Sahne>_<Katman>
   python3 Tools/Art_Import.py document                            Art_Sheets.json'dan Documents/Art_List.md yazar
   python3 Tools/Art_Import.py drop      <anahtar>…                kullanılmayan görselleri atlastan çıkarır
   python3 Tools/Art_Import.py list      [parça]                   atlastaki anahtarlar ve boyları
@@ -542,28 +541,6 @@ def steps(src, name, folder):
     print(f"12 kare: {wide}x{tall}")
 
 
-def scene(src, name, layer):
-    """Sinema resmi küçük piksele indirilmez, 2-4K kalır; katmanın macenta zemini saydam olur, kenarına karışan pembe ayrılır."""
-    im = Image.open(src).convert("RGB")
-    if im.width < 2560:
-        print(f"UYARI: en {im.width}, 2560 ya da 3840 beklenir")
-    if im.width > 3200:
-        im = im.resize((3200, round(im.height * 3200 / im.width)), Image.LANCZOS)
-    a = np.asarray(im).astype(np.float32)
-    stain = np.clip((np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) / 255, 0, 1)
-    free = np.abs(a - np.array(BACK["magenta"][1], np.float32)).max(2) < 60
-    if free.mean() > 0.02:
-        # yalnız zemine komşu iki piksel yumuşar: resmin kendi moru ve pembesi silinmez
-        near = free.copy()
-        for _ in range(2):
-            near[1:] |= near[:-1].copy(); near[:-1] |= near[1:].copy(); near[:, 1:] |= near[:, :-1].copy(); near[:, :-1] |= near[:, 1:].copy()
-        alpha = np.where(free, 0, np.where(near, 1 - stain, 1))
-        a = np.where((near & ~free)[..., None], np.clip((a - stain[..., None] * np.array(BACK["magenta"][1])) / np.maximum(1 - stain[..., None], 0.05), 0, 255), a)
-        im = Image.fromarray(np.dstack([a, alpha * 255]).round().astype(np.uint8), "RGBA")
-    im.save(ASSETS / "Opening" / f"{name}_{layer}.webp", quality=92, method=6)
-    print(f"Opening/{name}_{layer}.webp {im.size}")
-
-
 def lift(im):
     """Dönmüş resmi düz zemininden ayırır: köşeden başlayıp zemine benzeyen her yeri siler."""
     p = np.asarray(im.convert("RGB")).astype(np.float32)
@@ -618,7 +595,7 @@ def drop(*keys):
 
 
 if __name__ == "__main__":
-    jobs = {"drop": drop, "interface": interface, "sprite": sprite, "ground": ground, "sheet": sheet, "document": document, "views": views, "moves": steps, "scene": scene, "turns": turns, "list": list_}
+    jobs = {"drop": drop, "interface": interface, "sprite": sprite, "ground": ground, "sheet": sheet, "document": document, "views": views, "moves": steps, "turns": turns, "list": list_}
     if len(sys.argv) < 2 or sys.argv[1] not in jobs:
         sys.exit(__doc__)
     jobs[sys.argv[1]](*sys.argv[2:])

@@ -369,8 +369,10 @@ One single picture: a military press stand in heavy rain at night, a stern gener
 
 ### 200. 7. Yayının sonu (`News_Silence`)
 
+**Yeniden çizilecek:** gelen resimdeki sunucu başka bir kadın. İsteme hem ortak referansı hem gönderdiğin 194'ün resmini ekle.
+
 ```
-One single picture: the same small television studio, now almost dark, the news presenter stands up behind the desk and holds a sheet of paper torn in half, the big screen behind her shows only grey noise, green roots grow through the ceiling and around a studio lamp, brave quiet mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
+One single picture: the same small television studio as in the attached studio picture, now almost dark, and exactly the same woman presenter as in that picture: the same face, in her forties, the same chin-length wavy honey-brown hair, the same pearl earrings, the same dark green blazer over a dark blouse. Her face is clearly visible and turned to the viewer, mouth closed, determined and sad. She stands up behind the desk and holds a sheet of paper torn in half, the big screen behind her shows only grey noise, green roots grow through the ceiling and around a studio lamp, brave quiet mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
 ```
 
 ### 201. 8. Kampın son akşamı (`Story_Camp`)
@@ -397,33 +399,9 @@ One single picture: the hooded night guard stands alone before a giant gate of l
 One single picture: dawn thirty years later over a wide valley, the hooded figure stands on a hill beside an old oak, below him a small camp with one fire, behind it a ruined city covered with green roots and far away a frozen harbor with one ship, golden light through mist, lonely but hopeful mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
 ```
 
-### Katmanlar (resmi beğendikten sonra)
+### Katmanlar
 
-Kameranın resmin içinde gezinmesi için derinlik gerekiyor. Beğendiğin resmi araca geri ver ve tablodaki her parça için bu istemi bir kez kullan; `PART` yerine parçanın İngilizcesini yaz. Dosya adına parçayı ekle: `News_Studio_Presenter`.
-
-```
-Use the attached picture. Keep only PART, exactly where it is, at exactly the same size, colors and pixels. Everything else becomes flat solid #FF00FF magenta. Same canvas size, do not move, redraw or crop anything.
-```
-
-En arkadaki parça için şu istemi kullan; dosya adı `_Back` ile biter:
-
-```
-Use the attached picture. Remove PART and paint what would be behind it, in the same style, light and pixels. Keep everything else exactly the same. Same canvas size.
-```
-
-| Resim | Ayrılacak parçalar (`PART`) |
-|---|---|
-| `News_Studio` | the presenter · the desk with everything on it |
-| `News_Miracle` | the people and the sapling · the front row of trees |
-| `News_Hospital` | the two nurses · the nearest beds with the people in them |
-| `News_Road` | the police officer · the walking crowd · the cars |
-| `News_Change` | the man · the rubble in front |
-| `News_General` | the general and the microphones · the soldiers |
-| `News_Silence` | the presenter · the desk · the roots |
-| `Story_Camp` | the guard, the girl and the fire · the tents and the tree house |
-| `Story_Fire` | the guard in front · the girl · the burning tents |
-| `Story_Gate` | the guard · the gate of roots |
-| `Story_Dawn` | the figure and the oak · the hill with the camp |
+**Katman çizmene gerek yok.** On bir resmin hepsinde kişileri, arabaları ve eşyaları ben ayırdım, arkalarını da çizimin kendi renkleriyle doldurdum. Bir resmi yeniden çizersen yalnız bütün resmi gönder.
 
 ## Yaprak, dal ve kabuk
 

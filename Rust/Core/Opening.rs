@@ -316,6 +316,7 @@ impl Game {
     }
 
     fn opening_say(&mut self, who: &'static str, text: &'static str, time: f32) {
+        let time = time.max(self.voice_time(text) + 0.25);
         self.events.push(Event::Say { who, text, time });
     }
 

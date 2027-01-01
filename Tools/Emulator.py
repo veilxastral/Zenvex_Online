@@ -507,8 +507,13 @@ def opening(apk):
         return
     o = Oyun(); adb("logcat", "-b", "all", "-c"); baslaticiyi_kapat()
     sh("am", "start", "-n", ACT)
-    for k in range(26):
-        o.an(f"a{k:02d}_acilis"); time.sleep(1.6)
+    # film bir kez baştan sona akar: her iki saniyede bir kare
+    for k in range(75):
+        o.an(f"a{k:02d}_acilis"); time.sleep(1.2)
+        if k > 3 and not o.surec():
+            yaz("ÇÖKME ANI\n" + adb("logcat", "-d", "-v", "time", "-b", "crash", t=60)[-6000:] + "\n----\n" + "\n".join(adb("logcat", "-d", "-v", "time", "-b", "all", t=120).splitlines()[-500:]))
+            hata.append("oyun açılış filminde kapandı"); o.gunluk_bak(); return
+    yaz("bellek: " + " · ".join(re.findall(r"(?:TOTAL PSS|TOTAL|Native Heap|Dalvik Heap|Graphics|GL mtrack):?\s+\d+", sh("dumpsys", "meminfo", PKT))[:8])); o.gunluk_bak(); return
     # ağır emülatörde oyun yavaşlar: son vuruş hep yürünen yöne bakar ki yuvarlanma geri götürmesin
     sag, i, son = (0.12, 0.76), 0, time.time() + 1500
     while time.time() < son:

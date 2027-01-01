@@ -95,8 +95,11 @@ data class Settings(
     val sfx: Float = 0.8f,
     val ambient: Float = 0.6f,
     val uiSound: Float = 0.7f,
+    val speech: Float = 1f,
     // Oyun
     val language: String = "tr",
+    /** konuşmaların dili; boşsa telefonun dili (Voices.chosen) */
+    val voice: String = "",
     /** ilk girişte gösterilen numaralı kontrol rehberi (gösterilince ya da kapatılınca false) */
     val controlsGuide: Boolean = true,
 ) {
@@ -180,12 +183,13 @@ data class Settings(
                 music = p.getFloat("music", d.music),
                 sfx = p.getFloat("sfx", d.sfx),
                 ambient = p.getFloat("ambient", d.ambient),
-                uiSound = p.getFloat("uiSound", d.uiSound),
+                uiSound = p.getFloat("uiSound", d.uiSound), speech = p.getFloat("speech", d.speech), voice = p.getString("voice", d.voice) ?: d.voice,
                 // oyuncu Ayarlar'dan dil seçmediyse her açılışta cihaz dili (destekleniyorsa; yoksa İngilizce)
                 controlsGuide = p.getBoolean("controlsGuide", d.controlsGuide),
                 language = (if (p.getBoolean("langChosen", false)) p.getString("language", null) else null) ?: I18n.deviceDefault(),
             )
             I18n.load(ctx, current.language)
+            com.zenvex.online.game.Voices.load(ctx)
         }
 
         /** Dil ekranı yok: oyun cihaz dilini kullanır; oyuncu Ayarlar'dan dil değiştirince bu işaretlenir ve o dil kalır */
@@ -209,10 +213,11 @@ data class Settings(
                 .putFloat("joystickOpacity", s.joystickOpacity).putInt("haptics", s.haptics)
                 .putBoolean("leftHanded", s.leftHanded).putString("layout", s.layout).putBoolean("controlsGuide", s.controlsGuide).putFloat("master", s.master)
                 .putFloat("music", s.music).putFloat("sfx", s.sfx).putFloat("ambient", s.ambient)
-                .putFloat("uiSound", s.uiSound).putString("language", s.language)
+                .putFloat("uiSound", s.uiSound).putFloat("speech", s.speech).putString("voice", s.voice).putString("language", s.language)
                 .apply()
             Audio.updateVolume()
             if (s.language != I18n.lang) I18n.load(ctx, s.language)
+            com.zenvex.online.game.Voices.load(ctx)
         }
     }
 }
@@ -359,12 +364,68 @@ object Audio {
 
     fun updateVolume() {
         val s = Settings.current
-        val v = (s.master * s.music).coerceIn(0f, 1f) * 0.6f * duckK
+        val v = if (filming) 0f else (s.master * s.music).coerceIn(0f, 1f) * 0.6f * duckK
         quiet { player?.setVolume(v, v) }
     }
 
-    fun pauseMusic() { foreground = false; quiet { player?.pause() } }
-    fun resumeMusic() { foreground = true; quiet { player?.start(); updateVolume() } }
+    fun pauseMusic() { foreground = false; quiet { player?.pause() }; desk.post { for (t in tracks) quiet { t.player.pause() } } }
+    fun resumeMusic() { foreground = true; quiet { player?.start(); updateVolume() }; desk.post { for (t in tracks) quiet { if (!t.done) t.player.start() } } }
+
+    // ------------------------------------------------------------------ açılışın sesleri
+    private enum class Part { Bed, Score, Voice }
+    /** Bir ses kuşağı: [level] istenen güce [pace] hızıyla gider; susan kuşak kapanır */
+    private class Track(val player: MediaPlayer, val part: Part) { var level = 0f; var goal = 1f; var pace = 1f; @Volatile var done = false }
+    private val tracks = ArrayList<Track>()
+    private val desk by lazy { android.os.Handler(android.os.HandlerThread("zenvex-film").apply { start() }.looper) }
+    /** Açılış kendi müziğini çalarken oyunun müziği susar */
+    @Volatile private var filming = false
+    private var mixing = false
+    private val mixer = object : Runnable {
+        override fun run() {
+            val s = Settings.current; val talk = tracks.any { it.part == Part.Voice && !it.done }
+            val it = tracks.iterator()
+            while (it.hasNext()) {
+                val t = it.next()
+                t.level += (t.goal - t.level).coerceIn(-t.pace * 0.05f, t.pace * 0.05f)
+                if (t.done || t.goal <= 0f && t.level <= 0.001f) { quiet { t.player.release() }; it.remove(); continue }
+                // konuşma sırasında ortam ve müzik biraz geri çekilir
+                val v = s.master * t.level * when (t.part) { Part.Bed -> s.ambient / 0.6f * 0.8f * (if (talk) 0.62f else 1f); Part.Score -> s.music / 0.6f * 0.8f * (if (talk) 0.58f else 1f); Part.Voice -> s.speech }
+                quiet { t.player.setVolume(v.coerceIn(0f, 1f), v.coerceIn(0f, 1f)) }
+            }
+            mixing = tracks.isNotEmpty()
+            if (mixing) desk.postDelayed(this, 50)
+            else if (filming) { filming = false; duck(0.05f, 0.1f) }
+        }
+    }
+
+    private fun open(part: Part, file: String, from: Long, size: Long, goal: Float, fade: Float) {
+        val c = ctx ?: return
+        quiet {
+            val t = Track(MediaPlayer(), part)
+            t.player.apply {
+                c.assets.openFd(file).use { setDataSource(it.fileDescriptor, it.startOffset + from, if (size > 0) size else it.length) }
+                isLooping = part == Part.Bed
+                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(if (part == Part.Voice) AudioAttributes.CONTENT_TYPE_SPEECH else AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                setOnCompletionListener { t.done = true }
+                prepare()
+                t.goal = goal; t.level = if (fade <= 0.05f) goal else 0f; t.pace = goal / fade.coerceAtLeast(0.05f)
+                setVolume(0f, 0f)
+                if (foreground) start()
+            }
+            tracks += t
+        }
+        if (!filming && part != Part.Voice) { filming = true; updateVolume() }
+        desk.removeCallbacks(mixer); mixer.run()
+    }
+    private fun hush(part: Part, fade: Float) { for (t in tracks) if (t.part == part) { t.goal = 0f; t.pace = t.level.coerceAtLeast(0.01f) / fade.coerceAtLeast(0.05f) } }
+
+    /** Sürekli arka ses: öncekinin yerini [seconds] sürede alır; "-" susturur */
+    fun bed(name: String, volume: Float, seconds: Float) { desk.post { hush(Part.Bed, seconds); if (name != "-") open(Part.Bed, "Film/$name.ogg", 0, 0, volume, seconds) } }
+    /** Bir kez çalan müzik */
+    fun score(name: String, volume: Float) { desk.post { hush(Part.Score, 1.2f); open(Part.Score, "Film/$name.ogg", 0, 0, volume, 0f) } }
+    /** Paketin içindeki konuşma kaydı; yeni konuşma öncekini keser */
+    fun voice(file: String, from: Long, size: Long) { desk.post { hush(Part.Voice, 0.06f); open(Part.Voice, file, from, size, 1f, 0f) } }
+    fun filmStop(seconds: Float) { desk.post { for (p in Part.values()) hush(p, if (p == Part.Voice) 0.1f else seconds) } }
 }
 
 /**

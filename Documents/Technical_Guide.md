@@ -29,6 +29,12 @@ Yerel kütüphane 16 KB bellek sayfalı cihazlarda da çalışır. Android 7 iç
 `Assets/Figures`: her kahramanın gövde kareleri (5 yön, batı aynadır), silahlar, kanatlar ve araçlar; `Figures.bin` kare yerlerini, el noktasını ve silah
 açısını tutar. Silah ayrı çizimdir, ele kodla oturur (`Art.kt`, `Figures`).
 
+## Açılış filmi ve sesler
+
+`Assets/Film`: her sahnenin arkası (`_Back`), kişileri (`_Cast`) ve derinlik haritası (`_Depth`), ortam sesleri ve müzik. `Rust/Render/Film.txt` kişilerin yerini, ışıkları
+ve havayı; `Rust/Core/Scenes.txt` çekimleri, kesmeleri, sesi ve replikleri yazar. `Assets/Voices/<dil>.pack`: o dilin altyazıları, ses dosyaları ve ağız hareketi.
+Replik listesi `Rust/Core/Voices.txt` içindedir; yeni bir replik oraya ve bütün dil paketlerine eklenir.
+
 ## Bölgeler
 
 `Rust/Core/Region.rs` elle kurulan bölgenin çizelgeleridir: akarsu, köprü, yol, koru ve köşeler. Bir köşeyi taşımak bir satırı değiştirmektir; kenardaki sık orman, zemin ve
