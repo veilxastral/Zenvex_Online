@@ -1,0 +1,122 @@
+{
+ "Doctor_0": {
+  "sec": 14.24,
+  "rtf": 11.410680262560255,
+  "f0": 124.9054871977965,
+  "spread": 1.5315539043675521,
+  "asr": 1.0,
+  "peak": 0.73748379945755,
+  "rms": 0.06679064780473709,
+  "cent": 2109.4091796875,
+  "want": [
+   75,
+   160
+  ],
+  "heard": " We called it the root. It repairs the soil, the trees, the water. Whatever is broken, it repairs. I have given my whole life to this."
+ },
+ "Doctor_1": {
+  "sec": 13.28,
+  "rtf": 14.82108826019678,
+  "f0": 97.99885899543732,
+  "spread": 1.4068785940665482,
+  "asr": 1.0,
+  "peak": 0.35059794783592224,
+  "rms": 0.043602537363767624,
+  "cent": 1245.6768798828125,
+  "want": [
+   75,
+   160
+  ],
+  "heard": " We called it the root. It repairs the soil, the trees, the water. Whatever is broken, it repairs. I have given my whole life to this."
+ },
+ "Doctor_2": {
+  "sec": 10.4,
+  "rtf": 14.584328761467566,
+  "f0": 139.39416681157684,
+  "spread": 2.9451341162010514,
+  "asr": 1.0,
+  "peak": 0.4682580530643463,
+  "rms": 0.04449079930782318,
+  "cent": 2064.755859375,
+  "want": [
+   75,
+   160
+  ],
+  "heard": " We called it the root. It repairs the soil, the trees, the water. Whatever is broken, it repairs. I have given my whole life to this."
+ },
+ "Doctor_3": {
+  "sec": 11.04,
+  "rtf": 14.694182380386023,
+  "f0": 127.82501456536234,
+  "spread": 2.247492069068706,
+  "asr": 1.0,
+  "peak": 0.13972990214824677,
+  "rms": 0.021443570032715797,
+  "cent": 2187.708984375,
+  "want": [
+   75,
+   160
+  ],
+  "heard": " We called it the root. It repairs the soil, the trees, the water. Whatever is broken it repairs. I have given my whole life to this."
+ },
+ "Mother_0": {
+  "sec": 10.56,
+  "rtf": 14.695861642107818,
+  "f0": 168.66611791365608,
+  "spread": 1.3271517423385681,
+  "asr": 1.0,
+  "peak": 0.16746382415294647,
+  "rms": 0.016317076981067657,
+  "cent": 2213.985595703125,
+  "want": [
+   170,
+   280
+  ],
+  "heard": " My daughter has not opened her eyes for three days. Her hands have turned green. Please, somebody tell me why her hands are green."
+ },
+ "Mother_1": {
+  "sec": 8.8,
+  "rtf": 14.680267328565769,
+  "f0": 173.60841241450115,
+  "spread": 1.3433462132657348,
+  "asr": 1.0,
+  "peak": 0.20767329633235931,
+  "rms": 0.016364986076951027,
+  "cent": 2193.50634765625,
+  "want": [
+   170,
+   280
+  ],
+  "heard": " My daughter has not opened her eyes for three days. Her hands have turned green. Please, somebody tell me why her hands are green."
+ },
+ "Mother_2": {
+  "sec": 8.48,
+  "rtf": 14.678456254725186,
+  "f0": 163.86452094349727,
+  "spread": 1.4556531828421875,
+  "asr": 1.0,
+  "peak": 0.23260615766048431,
+  "rms": 0.027366288006305695,
+  "cent": 1910.1600341796875,
+  "want": [
+   170,
+   280
+  ],
+  "heard": " My daughter has not opened her eyes for three days. Her hands have turned green. Please, somebody tell me why her hands are green."
+ },
+ "Mother_3": {
+  "sec": 9.28,
+  "rtf": 14.657572348570003,
+  "f0": 170.6259238017108,
+  "spread": 1.4590853653759535,
+  "asr": 1.0,
+  "peak": 0.1545933037996292,
+  "rms": 0.010018658824265003,
+  "cent": 2647.752197265625,
+  "want": [
+   170,
+   280
+  ],
+  "heard": " My daughter has not opened her eyes for three days. Her hands have turned green. Please, somebody tell me why her hands are green."
+ }
+}

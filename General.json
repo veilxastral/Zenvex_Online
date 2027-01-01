@@ -1,0 +1,122 @@
+{
+ "General_0": {
+  "sec": 7.2,
+  "rtf": 11.692346466912163,
+  "f0": 156.46466200170096,
+  "spread": 1.5183507035340076,
+  "asr": 1.0,
+  "peak": 0.8309134244918823,
+  "rms": 0.11814294755458832,
+  "cent": 2141.07568359375,
+  "want": [
+   65,
+   140
+  ],
+  "heard": " There are no people left in the north. The fire begins tonight. Every road will be closed and no one will be allowed to return."
+ },
+ "General_1": {
+  "sec": 8.8,
+  "rtf": 16.898478079925884,
+  "f0": 161.0494265540188,
+  "spread": 1.9886802704958397,
+  "asr": 1.0,
+  "peak": 0.7866984009742737,
+  "rms": 0.0760015919804573,
+  "cent": 1968.03173828125,
+  "want": [
+   65,
+   140
+  ],
+  "heard": " There are no people left in the north. The fire begins tonight. Every road will be closed, and no one will be allowed to return."
+ },
+ "General_2": {
+  "sec": 7.84,
+  "rtf": 14.20112644531289,
+  "f0": 231.7394279100639,
+  "spread": 2.564144305497111,
+  "asr": 1.0,
+  "peak": 0.5801291465759277,
+  "rms": 0.0916123017668724,
+  "cent": 2293.03125,
+  "want": [
+   65,
+   140
+  ],
+  "heard": " There are no people left in the north. The fire begins tonight. Every road will be closed and no one will be allowed to return."
+ },
+ "General_3": {
+  "sec": 7.04,
+  "rtf": 14.51757973568006,
+  "f0": 132.33275396903284,
+  "spread": 1.5130976009996515,
+  "asr": 1.0,
+  "peak": 0.9165308475494385,
+  "rms": 0.15527667105197906,
+  "cent": 2188.30029296875,
+  "want": [
+   65,
+   140
+  ],
+  "heard": " There are no people left in the north. The fire begins tonight. Every road will be closed and no one will be allowed to return."
+ },
+ "Speaker_0": {
+  "sec": 9.12,
+  "rtf": 14.68189220156586,
+  "f0": 0,
+  "spread": 0,
+  "asr": 0.8181818181818182,
+  "peak": 0.9611590504646301,
+  "rms": 0.11141058802604675,
+  "cent": 2695.099609375,
+  "want": [
+   80,
+   170
+  ],
+  "heard": " Attention! This camp has been evacuated! I repeat, this camp has been evacuated! Stay away from the fences and follow the lights!"
+ },
+ "Speaker_1": {
+  "sec": 8.64,
+  "rtf": 14.531985063243795,
+  "f0": 200.582293629606,
+  "spread": 1.4166712991203507,
+  "asr": 0.8181818181818182,
+  "peak": 0.783697247505188,
+  "rms": 0.09384766221046448,
+  "cent": 2463.0595703125,
+  "want": [
+   80,
+   170
+  ],
+  "heard": " Attention! This camp has been evacuated! I repeat, this camp has been evacuated! Stay away from the fences and follow the lights!"
+ },
+ "Speaker_2": {
+  "sec": 9.12,
+  "rtf": 14.706767311221675,
+  "f0": 234.43211035826658,
+  "spread": 1.5901597681917294,
+  "asr": 0.8181818181818182,
+  "peak": 0.7048230171203613,
+  "rms": 0.11013519763946533,
+  "cent": 2357.664306640625,
+  "want": [
+   80,
+   170
+  ],
+  "heard": " Attention! This camp has been evacuated! I repeat, this camp has been evacuated! Stay away from the fences and follow the lights!"
+ },
+ "Speaker_3": {
+  "sec": 6.88,
+  "rtf": 14.515208886113278,
+  "f0": 266.96973631788717,
+  "spread": 1.432219600462377,
+  "asr": 0.8181818181818182,
+  "peak": 0.7852916121482849,
+  "rms": 0.12437845021486282,
+  "cent": 2716.916748046875,
+  "want": [
+   80,
+   170
+  ],
+  "heard": " Attention! This camp has been evacuated! I repeat, this camp has been evacuated! Stay away from the fences and follow the lights!"
+ }
+}

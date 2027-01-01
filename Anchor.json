@@ -1,0 +1,122 @@
+{
+ "Anchor_0": {
+  "sec": 11.2,
+  "rtf": 8.645590628896441,
+  "f0": 139.39416681157684,
+  "spread": 3.1185576433735984,
+  "asr": 1.0,
+  "peak": 0.8234061002731323,
+  "rms": 0.08869685232639313,
+  "cent": 1917.90380859375,
+  "want": [
+   150,
+   230
+  ],
+  "heard": " Good evening. For the first time in a very long while, we begin tonight with good news. The northern forests are green again, and people are going back to the lakes."
+ },
+ "Anchor_1": {
+  "sec": 11.04,
+  "rtf": 11.712527037530707,
+  "f0": 167.2117474371388,
+  "spread": 2.255321843659975,
+  "asr": 1.0,
+  "peak": 0.6363962292671204,
+  "rms": 0.11484772711992264,
+  "cent": 1569.4405517578125,
+  "want": [
+   150,
+   230
+  ],
+  "heard": " Good evening. For the first time in a very long while, we begin tonight with good news. The northern forests are green again, and people are going back to the lakes."
+ },
+ "Anchor_2": {
+  "sec": 11.52,
+  "rtf": 9.026496505571737,
+  "f0": 168.66611791365608,
+  "spread": 1.389918219842337,
+  "asr": 1.0,
+  "peak": 0.6167372465133667,
+  "rms": 0.1090494841337204,
+  "cent": 1442.7391357421875,
+  "want": [
+   150,
+   230
+  ],
+  "heard": " Good evening. For the first time in a very long while, we begin tonight with good news. The northern forests are green again, and people are going back to the lakes."
+ },
+ "Anchor_3": {
+  "sec": 11.36,
+  "rtf": 14.190890482613739,
+  "f0": 146.8323839587038,
+  "spread": 1.4405930210613624,
+  "asr": 1.0,
+  "peak": 0.6831410527229309,
+  "rms": 0.08504633605480194,
+  "cent": 1737.5601806640625,
+  "want": [
+   150,
+   230
+  ],
+  "heard": " Good evening. For the first time in a very long while, we begin tonight with good news. The northern forests are green again, and people are going back to the lakes."
+ },
+ "Reporter_0": {
+  "sec": 10.24,
+  "rtf": 11.626809695735574,
+  "f0": 146.8323839587038,
+  "spread": 1.4506169975879288,
+  "asr": 1.0,
+  "peak": 0.48496779799461365,
+  "rms": 0.06250496953725815,
+  "cent": 2113.362060546875,
+  "want": [
+   90,
+   175
+  ],
+  "heard": " We are inside the Northern Hospital. Nobody here has a fever, nobody has a wound. They are only sleeping, and every hour more of them arrive."
+ },
+ "Reporter_1": {
+  "sec": 11.68,
+  "rtf": 13.946600299175472,
+  "f0": 79.5998080592208,
+  "spread": 1.5746096463228745,
+  "asr": 1.0,
+  "peak": 0.2227315455675125,
+  "rms": 0.023768102750182152,
+  "cent": 2268.777587890625,
+  "want": [
+   90,
+   175
+  ],
+  "heard": " We are inside the Northern Hospital. Nobody here has a fever. Nobody has a wound. They are only sleeping, and every hour more of them arrive."
+ },
+ "Reporter_2": {
+  "sec": 10.72,
+  "rtf": 11.78608356571909,
+  "f0": 55.0,
+  "spread": 1.0116194403019225,
+  "asr": 1.0,
+  "peak": 0.8970987796783447,
+  "rms": 0.04364815726876259,
+  "cent": 2493.875244140625,
+  "want": [
+   90,
+   175
+  ],
+  "heard": " We are inside the Northern Hospital. Nobody here has a fever. Nobody has a wound. They are only sleeping and every hour more of them arrive."
+ },
+ "Reporter_3": {
+  "sec": 11.36,
+  "rtf": 13.636879329110537,
+  "f0": 114.20898920069013,
+  "spread": 2.29739670999407,
+  "asr": 1.0,
+  "peak": 0.23312096297740936,
+  "rms": 0.04681544750928879,
+  "cent": 1978.4290771484375,
+  "want": [
+   90,
+   175
+  ],
+  "heard": " We are inside the Northern Hospital. Nobody here has a fever, nobody has a wound. They are only sleeping and every hour more of them arrive."
+ }
+}

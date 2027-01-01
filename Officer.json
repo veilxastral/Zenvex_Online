@@ -1,0 +1,122 @@
+{
+ "Officer_0": {
+  "sec": 7.68,
+  "rtf": 8.994390070438385,
+  "f0": 147.682975305829,
+  "spread": 1.8129427068562207,
+  "asr": 1.0,
+  "peak": 0.19499394297599792,
+  "rms": 0.020710231736302376,
+  "cent": 2282.50341796875,
+  "want": [
+   70,
+   150
+  ],
+  "heard": " Dispatch, I am on the highway. There are hundreds of people here. They are barefoot, and every one of them has their eyes closed."
+ },
+ "Officer_1": {
+  "sec": 10.72,
+  "rtf": 12.965658151391725,
+  "f0": 97.43442710125966,
+  "spread": 1.4810975522865641,
+  "asr": 1.0,
+  "peak": 0.11696794629096985,
+  "rms": 0.015448682010173798,
+  "cent": 2161.068359375,
+  "want": [
+   70,
+   150
+  ],
+  "heard": " Dispatch, I am on the highway. There are hundreds of people here. They are barefoot, and every one of them has their eyes closed."
+ },
+ "Officer_2": {
+  "sec": 8.64,
+  "rtf": 11.27708907480593,
+  "f0": 111.27813843321148,
+  "spread": 1.7052286769177658,
+  "asr": 1.0,
+  "peak": 0.08225484937429428,
+  "rms": 0.007222069893032312,
+  "cent": 2587.186767578125,
+  "want": [
+   70,
+   150
+  ],
+  "heard": " Dispatch, I am on the highway. There are hundreds of people here. They are barefoot, and every one of them has their eyes closed."
+ },
+ "Officer_3": {
+  "sec": 9.28,
+  "rtf": 13.049798998339424,
+  "f0": 102.63362906904881,
+  "spread": 1.4306459324352585,
+  "asr": 1.0,
+  "peak": 0.12076421082019806,
+  "rms": 0.008108403533697128,
+  "cent": 2272.840576171875,
+  "want": [
+   70,
+   150
+  ],
+  "heard": " Dispatch, I am on the highway. There are hundreds of people here. They are barefoot, and every one of them has their eyes closed."
+ },
+ "Dispatch_0": {
+  "sec": 6.4,
+  "rtf": 11.113391667604446,
+  "f0": 214.9751930555341,
+  "spread": 1.6114208464256465,
+  "asr": 0.95,
+  "peak": 0.9070485830307007,
+  "rms": 0.0961613655090332,
+  "cent": 2184.372314453125,
+  "want": [
+   165,
+   260
+  ],
+  "heard": " Say again, Unit 4. I did not understand you. What is wrong with their eyes? Please repeat your last message."
+ },
+ "Dispatch_1": {
+  "sec": 8.48,
+  "rtf": 12.824282162594345,
+  "f0": 442.5488940698555,
+  "spread": 1.578258294677283,
+  "asr": 0.85,
+  "peak": 0.47301527857780457,
+  "rms": 0.05572478845715523,
+  "cent": 2303.64013671875,
+  "want": [
+   165,
+   260
+  ],
+  "heard": " Say again, Unit 4! I did not understand you! What is wrong with their eyes? Please repeat your last message!"
+ },
+ "Dispatch_2": {
+  "sec": 8.8,
+  "rtf": 13.028704930435527,
+  "f0": 248.3763125118275,
+  "spread": 2.059772215276734,
+  "asr": 1.0,
+  "peak": 0.9953592419624329,
+  "rms": 0.1851515918970108,
+  "cent": 2224.731201171875,
+  "want": [
+   165,
+   260
+  ],
+  "heard": " Say again unit four. I did not understand you. What is wrong with their eyes? Please repeat your last message"
+ },
+ "Dispatch_3": {
+  "sec": 7.84,
+  "rtf": 13.175401851838949,
+  "f0": 187.14677540918825,
+  "spread": 1.5529626013792242,
+  "asr": 0.95,
+  "peak": 0.48749902844429016,
+  "rms": 0.06933564692735672,
+  "cent": 2459.945068359375,
+  "want": [
+   165,
+   260
+  ],
+  "heard": " Say again, Unit 4. I did not understand you. What is wrong with their eyes? Please repeat your last message."
+ }
+}

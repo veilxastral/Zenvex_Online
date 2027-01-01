@@ -1,0 +1,122 @@
+{
+ "Child_0": {
+  "sec": 10.56,
+  "rtf": 7.875757438666892,
+  "f0": 466.1637615180899,
+  "spread": 1.2469042476788075,
+  "asr": 0.95,
+  "peak": 0.29811638593673706,
+  "rms": 0.04425350949168205,
+  "cent": 2194.48779296875,
+  "want": [
+   240,
+   420
+  ],
+  "heard": " Did the television break? Will you teach me how to fish tomorrow? You promised me, remember? Look, it is snowing!"
+ },
+ "Child_1": {
+  "sec": 10.88,
+  "rtf": 16.765149288317737,
+  "f0": 261.6255653005986,
+  "spread": 1.457335786573173,
+  "asr": 1.0,
+  "peak": 0.16974996030330658,
+  "rms": 0.011831135489046574,
+  "cent": 2343.50146484375,
+  "want": [
+   240,
+   420
+  ],
+  "heard": " Did the television break? Will you teach me how to fish tomorrow? You promised me, remember? Look, it is snowing."
+ },
+ "Child_2": {
+  "sec": 10.24,
+  "rtf": 10.552440118044615,
+  "f0": 383.0422478502946,
+  "spread": 1.72110287448866,
+  "asr": 1.0,
+  "peak": 0.18373523652553558,
+  "rms": 0.03322099521756172,
+  "cent": 2079.61962890625,
+  "want": [
+   240,
+   420
+  ],
+  "heard": " Did the television break? Will you teach me how to fish tomorrow? You promised me, remember? Look, it is snowing."
+ },
+ "Child_3": {
+  "sec": 7.84,
+  "rtf": 13.877542286503072,
+  "f0": 329.62755691287,
+  "spread": 1.6216864924281202,
+  "asr": 1.0,
+  "peak": 0.4574227035045624,
+  "rms": 0.03152081370353699,
+  "cent": 2431.5849609375,
+  "want": [
+   240,
+   420
+  ],
+  "heard": " Did the television break? Will you teach me how to fish tomorrow? You promised me. Remember? Look, it is snowing."
+ },
+ "Silas_0": {
+  "sec": 12.8,
+  "rtf": 16.801507715135813,
+  "f0": 143.47872767421205,
+  "spread": 1.7111900513652043,
+  "asr": 1.0,
+  "peak": 0.32836398482322693,
+  "rms": 0.044659946113824844,
+  "cent": 1826.4886474609375,
+  "want": [
+   70,
+   160
+  ],
+  "heard": " No one has ever come out from under this tree alive. If you still remember your name, then you are lucky. The others only remember hunger."
+ },
+ "Silas_1": {
+  "sec": 10.88,
+  "rtf": 16.03891595321543,
+  "f0": 84.33305895682804,
+  "spread": 1.3195079107728942,
+  "asr": 1.0,
+  "peak": 0.3272242546081543,
+  "rms": 0.019020825624465942,
+  "cent": 1911.297607421875,
+  "want": [
+   70,
+   160
+  ],
+  "heard": " No one has ever come out from under this tree alive. If you still remember your name, then you are lucky. The others only remember hunger."
+ },
+ "Silas_2": {
+  "sec": 8.96,
+  "rtf": 16.22601505368948,
+  "f0": 127.82501456536234,
+  "spread": 1.7013343219017114,
+  "asr": 1.0,
+  "peak": 0.3297983407974243,
+  "rms": 0.04203842207789421,
+  "cent": 2540.218017578125,
+  "want": [
+   70,
+   160
+  ],
+  "heard": " No one has ever come out from under this tree alive. If you still remember your name, then you are lucky. The others only remember hunger."
+ },
+ "Silas_3": {
+  "sec": 10.4,
+  "rtf": 16.318667278839992,
+  "f0": 119.95585059317834,
+  "spread": 2.6543034846771363,
+  "asr": 1.0,
+  "peak": 0.3888089656829834,
+  "rms": 0.03899235650897026,
+  "cent": 2326.826416015625,
+  "want": [
+   70,
+   160
+  ],
+  "heard": " No one has ever come out from under this tree alive. If you still remember your name, then you are lucky. The others only remember hunger."
+ }
+}
