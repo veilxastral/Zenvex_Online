@@ -179,15 +179,15 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Android 10'da ekran kartı bir saniye meşgul kalırsa sistem pencerenin çizim yüzeyini bırakır ve geri almaz: oyun ve dokunma sürer,
-     * arayüz son karede donuk kalır. Donuk pencerede çizim istekleri beklemeden geçer ama hiçbiri ekrana çıkmaz; yavaş telefonda ise
-     * her istek geç de olsa bir kare verir. Saniyede bir kare istenir, üst üste dördü boşa giderse pencerenin yüzeyi yeniden istenir;
-     * yine gelmezse pencere bir an gizlenip açılır (ana ekrana gidip dönmek gibi).
+     * arayüz son karede donuk kalır. Saniyede bir kare istenir; ana iş parçacığı çalıştığı hâlde dört istek karşılıksız kalırsa pencerenin
+     * yüzeyi yeniden istenir, yine gelmezse pencere bir an gizlenip açılır (ana ekrana gidip dönmek gibi). Sayılan istektir, çizime
+     * hazırlık değil: donuk pencere birkaç istekten sonra hazırlığı da bırakır, o sayı hiç dolmaz. Yavaş telefonda her istek geç de olsa
+     * bir kare verir.
      */
     private var watching = false
     private var asked = 0
     private var shownAt = 0L
     private var again = false
-    private val frameAsked = android.view.ViewTreeObserver.OnPreDrawListener { asked++; true }
     private val frameSeen = android.view.Window.OnFrameMetricsAvailableListener { _, _, _ -> asked = 0; again = false; shownAt = android.os.SystemClock.uptimeMillis() }
     private val surfaceCheck = object : Runnable {
         override fun run() {
@@ -200,6 +200,7 @@ class MainActivity : ComponentActivity() {
                 } else windowManager.updateViewLayout(root, root.layoutParams)
                 again = !again; asked = 0; shownAt = android.os.SystemClock.uptimeMillis()
             }
+            asked++
             root.invalidate()
             root.postDelayed(this, 1000L)
         }
@@ -207,7 +208,7 @@ class MainActivity : ComponentActivity() {
     private fun watchSurface(on: Boolean) {
         val root = window.decorView
         asked = 0; shownAt = android.os.SystemClock.uptimeMillis()
-        if (on) { window.addOnFrameMetricsAvailableListener(frameSeen, root.handler); root.viewTreeObserver.addOnPreDrawListener(frameAsked) }
-        else { window.removeOnFrameMetricsAvailableListener(frameSeen); root.viewTreeObserver.removeOnPreDrawListener(frameAsked) }
+        if (on) window.addOnFrameMetricsAvailableListener(frameSeen, root.handler)
+        else window.removeOnFrameMetricsAvailableListener(frameSeen)
     }
 }

@@ -220,7 +220,7 @@ source ember 9 1450 1180 110 60 .56
 source mote 11 1360 800 2500 800 .5
 source ash 46 1360 700 2700 1500 .6
 source smoke 1.0 1450 1080 60 30 .54
-screen 1655 1055 62 50 .90
+screen 1657 1056 68 58 .92
 move Guard breathe .010 .21 .1
 move Guard sway .003 .08 .4
 move Guard turn .72 .14 .22 .045 .07 .2

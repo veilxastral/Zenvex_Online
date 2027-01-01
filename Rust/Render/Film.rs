@@ -199,6 +199,9 @@ void main() {
   gl_FragColor = vec4(col * a, a);
 }";
 
+/// Çizimdeki televizyonun sağa doğru alçalması
+const SLANT: f32 = 0.085;
+
 /// Küçük şeyler: yağmur çizgisi, sıçrama tacı, kıvılcım, kül, toz, duman, gölge, televizyon karıncası, ışık huzmesi
 const BIT: &str = "\
 varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vShape; varying vec2 vView; varying vec2 vPage;
@@ -224,7 +227,7 @@ void main() {
   else if (kind < 6.5) {
     vec2 g = floor(vPlace * vec2(74.0, 58.0)); float h = hash(g + floor(eye.z * 24.0) * 7.0);
     float roll = smoothstep(0.25, 0.0, abs(fract(vPlace.y * 0.5 + eye.z * 0.31) - 0.5)) * 0.5;
-    c *= 0.30 + 0.85 * h + roll; vec2 q = abs(p); a = smoothstep(1.0, 0.90, q.x) * smoothstep(1.0, 0.88, q.y);
+    c *= 0.30 + 0.85 * h + roll; vec2 q = p * p; q *= q; a = smoothstep(1.0, 0.72, dot(q, vec2(1.0)));
   }
   else { float far = p.y * 0.5 + 0.5; float w = 0.16 + 0.84 * far; a = smoothstep(w, w * 0.15, abs(p.x)) * (1.0 - far) * (1.0 - far); a *= 0.65 + 0.7 * texture2D(noise, vView * vec2(3.0, 5.0) + vec2(eye.z * 0.03, 0.0)).r; }
   a *= vColor.a;
@@ -1772,7 +1775,7 @@ impl Film {
         }
     }
 
-    /// Kişinin üstündeki canlı yüzeyler: televizyon camı
+    /// Kişinin üstündeki canlı yüzeyler: televizyon camı (köşeleri yuvarlak, çizimdeki kasa gibi hafif eğik)
     fn panels(&mut self, i: usize, v: &[f32; SIZE]) {
         let name = self.pictures[self.now].cast[i].name;
         if !matches!(name, "Tv" | "Screen") {
@@ -1785,7 +1788,7 @@ impl Film {
             let at = Self::place(v, s, depth);
             self.bit(
                 at,
-                [r[2], 0.0],
+                [r[2], r[2] * SLANT],
                 [0.0, r[3]],
                 [0.46, 0.55, 0.61, k],
                 6.0,
