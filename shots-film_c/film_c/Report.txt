@@ -1,0 +1,144 @@
+Android 9 (API 28) işlemci x86_64,x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+[a00_acilis] süreç 6103 · görüntü 328 KB
+  RSS    VSZ %CPU COMMAND
+2820628 5230876 208 qemu-system-x86
+Mem:           15983        3643        6536          46        6193       12339
+
+[a01_acilis] süreç 6103 · görüntü 43 KB
+[a02_acilis] süreç 6103 · görüntü 12 KB
+[a03_acilis] süreç 6103 · görüntü 12 KB
+[a04_acilis] süreç 6103 · görüntü 12 KB
+[a05_acilis] süreç 6103 · görüntü 26 KB
+[a06_acilis] süreç 6103 · görüntü 26 KB
+  RSS    VSZ %CPU COMMAND
+3073568 5556448 223 qemu-system-x86
+Mem:           15983        3901        6271          46        6201       12081
+
+[a07_acilis] süreç 6103 · görüntü 26 KB
+[a08_acilis] süreç 6103 · görüntü 682 KB
+[a09_acilis] süreç 6103 · görüntü 1914 KB
+[a10_acilis] süreç 6103 · görüntü 2582 KB
+[a11_acilis] süreç 6103 · görüntü 2851 KB
+[a12_acilis] süreç 6103 · görüntü 2925 KB
+  RSS    VSZ %CPU COMMAND
+3076300 5556448 250 qemu-system-x86
+Mem:           15983        3911        6247          47        6215       12071
+
+[a13_acilis] süreç 6103 · görüntü 3046 KB
+[a14_acilis] süreç 6103 · görüntü 3302 KB
+[a15_acilis] süreç 6103 · görüntü 3185 KB
+[a16_acilis] süreç 6103 · görüntü 3269 KB
+[a17_acilis] süreç 6103 · görüntü 3472 KB
+[a18_acilis] süreç 6103 · görüntü 3297 KB
+  RSS    VSZ %CPU COMMAND
+3075944 4846940 275 qemu-system-x86
+Mem:           15983        3910        6224          47        6239       12072
+
+[a19_acilis] süreç 6103 · görüntü 3330 KB
+[a20_acilis] süreç 6103 · görüntü 3440 KB
+[a21_acilis] süreç 6103 · görüntü 3414 KB
+[a22_acilis] süreç 6103 · görüntü 3360 KB
+[a23_acilis] süreç 6103 · görüntü 3355 KB
+[a24_acilis] süreç 6103 · görüntü 3493 KB
+  RSS    VSZ %CPU COMMAND
+3075452 4430620 291 qemu-system-x86
+Mem:           15983        3912        6198          47        6263       12070
+
+[a25_acilis] süreç 6103 · görüntü 3302 KB
+[a26_acilis] süreç 6103 · görüntü 3027 KB
+[a27_acilis] süreç 6103 · görüntü 3132 KB
+[a28_acilis] süreç 6103 · görüntü 2980 KB
+[a29_acilis] süreç 6103 · görüntü 3127 KB
+[a30_acilis] süreç 6103 · görüntü 2957 KB
+  RSS    VSZ %CPU COMMAND
+3075412 4365004 300 qemu-system-x86
+Mem:           15983        3912        6170          47        6292       12070
+
+[a31_acilis] süreç 6103 · görüntü 3044 KB
+[a32_acilis] süreç 6103 · görüntü 3147 KB
+[a33_acilis] süreç 6103 · görüntü 2924 KB
+[a34_acilis] süreç 6103 · görüntü 3267 KB
+[a35_acilis] süreç YOK · görüntü 3004 KB
+EMÜLATÖR
+3459 /bin/sh -c pgrep -fa qemu | cut -c1-200; free -m; sudo dmesg | tail -15; tail -c 3000 /tmp/phone.log; ls -la /tmp/android-*/ | tail -20
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1418        7740          47        7216       14564
+Swap:           3071           0        3071
+[    8.626607] audit: type=1400 audit(1798797943.066:187): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1118 comm="systemd-detect-" capability=38  capname="perfmon"
+[    8.626610] audit: type=1400 audit(1798797943.066:188): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1118 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    8.644120] audit: type=1400 audit(1798797943.084:189): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1037 comm="apparmor_parser"
+[    8.757807] block nvme0n1: No UUID available providing old NGUID
+[    8.768589] loop0: detected capacity change from 0 to 8
+[    8.855040] NET: Registered PF_QIPCRTR protocol family
+[    8.926794] audit: type=1400 audit(1798797943.366:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1249 comm="apparmor_parser"
+[    9.323904] audit: type=1400 audit(1798797943.763:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1440 comm="apparmor_parser"
+[    9.519930] Initializing XFRM netlink socket
+[    9.537637] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[    9.622560] systemd-fstab-generator[1690]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.768971] systemd-fstab-generator[1864]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.019009] Adding 3145724k swap on /swapfile.  Priority:-1 extents:23 across:153100288k SS
+[   49.045119] hv_balloon: Max. dynamic memory size: 16384 MB
+[  322.020959] kvm: kvm [2486]: vcpu0, guest rIP: 0xffffffff96c33894 Unhandled WRMSR(0xc0010007) = 0xffff
+t GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+INFO         | Graphics Device Extensions N/A
+INFO         | Userspace boot properties:
+INFO         |   android.bootanim=0
+INFO         |   android.qemud=1
+INFO         |   androidboot.android_dt_dir=/sys/bus/platform/devices/ANDR0001:00/properties/android/
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+INFO         |   dm="1 vroot none ro 1,0 5159992 verity 1 PARTUUID=863F0C5C-FE9A-4699-A68F-8B2D279829A7WARNING: cannnot unmap ptr 0x7fb75b401000 as it is in the protected range from 0x7fb6db400000 to 0x7fb75b600000
+ PARTUUID=863F0C5C-FE9A-4699-A68F-8B2D279829A7 4096 4096 644999 644999 sha1 fab5465729a8308a46ddc7f3935955b47e0d40de 0beb29fdc3eae6e8c2639b1f7452209a651f5003 1 ignore_zero_blocks"
+INFO         |   qemu=1
+INFO         |   qemu.avd_name=phone
+INFO         |   qemu.camera_hq_edge_processing=0
+INFO         |   qemu.dalvik.vm.heapsize=512m
+INFO         |   qemu.encrypt=1
+INFO         |   qemu.gles=1
+INFO         |   qemu.gltransport=pipe
+INFO         |   qemu.gltransport.drawFlushInterval=800
+INFO         |   qemu.opengles.version=196608
+INFO         |   qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   qemu.skin=1080x2400
+INFO         |   qemu.uirenderer=skiagl
+INFO         |   qemu.vsync=60
+INFO         |   qemu.wifi=1
+INFO         |   root=/dev/dm-0
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2486/jwks/5ad461ed-96d1-46c8-b69b-f524422c2f53/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2486/jwks/5ad461ed-96d1-46c8-b69b-f524422c2f53 for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2486.ini
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 53570 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+INFO         | Changing language, country or locale...
+INFO         | Changing locale to tr-TR
+INFO         | Restarting framework.
+total 12
+drwxr--r--  3 runner runner 4096 Jan  1 10:10 .
+drwxrwxrwt 13 root   root   4096 Jan  1 10:15 ..
+drwx------  6 runner runner 4096 Jan  1 10:10 emu-crash-37.3.10.db
+
+ÇÖKME ANI
+
+----
+
+oyunun günlüğü:
+
+SONUÇ: HATA
+a35_acilis: oyun kapandı
+oyun açılış filminde kapandı
+sistem günlüğü okunamadı

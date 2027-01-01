@@ -1,0 +1,118 @@
+Android 11 (API 30) işlemci x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+[a00_acilis] süreç 7868 · görüntü 588 KB
+  RSS    VSZ %CPU COMMAND
+4209252 7360880 235 qemu-system-x86
+Mem:           15983        5037        4462          47        6876       10945
+
+[a01_acilis] süreç 7868 · görüntü 12 KB
+[a02_acilis] süreç 7868 · görüntü 12 KB
+[a03_acilis] süreç 7868 · görüntü 26 KB
+[a04_acilis] süreç 7868 · görüntü 26 KB
+[a05_acilis] süreç 7868 · görüntü 26 KB
+[a06_acilis] süreç 7868 · görüntü 1886 KB
+  RSS    VSZ %CPU COMMAND
+4464360 7213684 272 qemu-system-x86
+Mem:           15983        5271        4221          47        6882       10711
+
+[a07_acilis] süreç 7868 · görüntü 2884 KB
+[a08_acilis] süreç 7868 · görüntü 3226 KB
+[a09_acilis] süreç 7868 · görüntü 3263 KB
+[a10_acilis] süreç 7868 · görüntü 3249 KB
+[a11_acilis] süreç 7868 · görüntü 3263 KB
+[a12_acilis] süreç 7868 · görüntü 3490 KB
+  RSS    VSZ %CPU COMMAND
+4464064 6766568 326 qemu-system-x86
+Mem:           15983        5284        4186          48        6904       10698
+
+[a13_acilis] süreç 7868 · görüntü 3069 KB
+[a14_acilis] süreç 7868 · görüntü 3124 KB
+[a15_acilis] süreç 7868 · görüntü 3265 KB
+EMÜLATÖR
+2455 [qemu-system-x86] <defunct>
+3137 /bin/sh -c pgrep -fa qemu | cut -c1-200; free -m; sudo dmesg | tail -15; tail -c 3000 /tmp/phone.log; ls -la /tmp/android-*/ | tail -20
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1148        9683          48        5544       14834
+Swap:           3071           0        3071
+[   11.494910] audit: type=1400 audit(1798798128.793:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1446 comm="apparmor_parser"
+[   11.753492] Initializing XFRM netlink socket
+[   11.767685] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   12.899273] systemd-fstab-generator[1727]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   16.032770] systemd-fstab-generator[1884]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   16.321600] Adding 3145724k swap on /swapfile.  Priority:-1 extents:23 across:153100288k SS
+[   48.824514] hv_balloon: Max. dynamic memory size: 16384 MB
+[  140.665834] kvm: kvm [2455]: vcpu0, guest rIP: 0xffffffff8b98a78f Unhandled WRMSR(0xc0010007) = 0xffff
+[  459.031050] RenderThread[2931]: segfault at 55d6c75651c0 ip 000055d6a5739cc1 sp 00007fe123aa6310 error 4
+[  459.031061] RenderThread[2933]: segfault at 55d6c75651c0 ip 000055d6a5739cc1 sp 00007fe121aa4310 error 4
+[  459.031063]  likely on CPU 3 (core 1, socket 0)
+
+[  459.031068] Code: eb d1 66 0f 7e d6 66 0f fe d0 66 41 0f db d3 66 0f 7f 94 24 c0 06 00 00 66 0f 6f f2 66 0f eb f1 66 0f 7e f2 c1 e0 04 48 63 c0 <f3> 0f 6f 9c 08 b0 84 01 00 f3 44 0f 6f ac 08 10 85 01 00 66 44 0f
+[  459.031070]  likely on CPU 1 (core 0, socket 0)
+[  459.031074] Code: eb d1 66 0f 7e d6 66 0f fe d0 66 41 0f db d3 66 0f 7f 94 24 c0 06 00 00 66 0f 6f f2 66 0f eb f1 66 0f 7e f2 c1 e0 04 48 63 c0 <f3> 0f 6f 9c 08 b0 84 01 00 f3 44 0f 6f ac 08 10 85 01 00 66 44 0f
+sions N/A
+INFO         | Disabling sparse binding feature support
+INFO         | Userspace boot properties:
+INFO         |   android.bootanim=0
+INFO         |   android.qemud=1
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=fe75c2a5d8acc56679b9ff248d9bbb4830bcd72c5bca68461d9e9de20914a4e1
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6144
+INFO         |   qemu=1
+INFO         |   qemu.avd_name=phone
+INFO         |   qemu.camera_hq_edge_processing=0
+INFO         |   qemu.camera_protocol_ver=1
+INFO         |   qemu.dalvik.vm.heapsize=576m
+INFO         |   qemu.encrypt=1
+INFO         |   qemu.gles=1
+INFO         |   qemu.gltransport=pipe
+INFO         |   qemu.gltransport.drawFlushInterval=800
+INFO         |   qemu.hwcodec.avcdec=2
+INFO         |   qemu.hwcodec.hevcdec=2
+INFO         |   qemu.hwcodec.vpxdec=2
+INFO         |   qemu.opengles.version=196608
+INFO         |   qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   qemu.skin=1080x2400
+INFO         |   qemu.uirenderer=skiagl
+INFO         |   qemu.virtiowifi=1
+INFO         |   qemu.vsync=60
+WARNING: cannnot unmap ptr 0x7fe27fa01000 as it is in the protected range from 0x7fe1bfa00000 to 0x7fe27fc00000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2455/jwks/66acbf14-93e3-40d9-91fd-f96541c73726/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2455/jwks/66acbf14-93e3-40d9-91fd-f96541c73726 for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2455.ini
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 32081 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+INFO         | Changing language, country or locale...
+INFO         | Changing locale to tr-TR
+INFO         | Restarting framework.
+total 16
+drwxr--r--  4 runner runner 4096 Jan  1 10:10 .
+drwxrwxrwt 14 root   root   4096 Jan  1 10:17 ..
+drwx------  6 runner runner 4096 Jan  1 10:10 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner 4096 Jan  1 10:17 netsimd
+
+ÇÖKME ANI
+
+----
+
+oyunun günlüğü:
+
+SONUÇ: HATA
+oyun açılış filminde kapandı
+sistem günlüğü okunamadı

@@ -1,0 +1,133 @@
+Android 7.0 (API 24) işlemci x86_64,x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+[a00_acilis] süreç 4338 · görüntü 259 KB
+  RSS    VSZ %CPU COMMAND
+2716448 3923384 142 qemu-system-x86
+Mem:           15982        3567        5543          44        7260       12414
+
+[a01_acilis] süreç 4338 · görüntü 311 KB
+[a02_acilis] süreç 4338 · görüntü 45 KB
+[a03_acilis] süreç 4338 · görüntü 22 KB
+[a04_acilis] süreç 4338 · görüntü 12 KB
+[a05_acilis] süreç 4338 · görüntü 12 KB
+[a06_acilis] süreç 4338 · görüntü 12 KB
+  RSS    VSZ %CPU COMMAND
+2808016 4149920 159 qemu-system-x86
+Mem:           15982        3657        5450          44        7263       12324
+
+[a07_acilis] süreç 4338 · görüntü 22 KB
+[a08_acilis] süreç 4338 · görüntü 22 KB
+[a09_acilis] süreç 4338 · görüntü 1481 KB
+[a10_acilis] süreç 4338 · görüntü 2155 KB
+[a11_acilis] süreç 4338 · görüntü 2651 KB
+[a12_acilis] süreç 4338 · görüntü 2776 KB
+  RSS    VSZ %CPU COMMAND
+2978188 4326348 208 qemu-system-x86
+Mem:           15982        3826        5273          44        7272       12155
+
+[a13_acilis] süreç 4338 · görüntü 3014 KB
+[a14_acilis] süreç 4338 · görüntü 2920 KB
+[a15_acilis] süreç 4338 · görüntü 3019 KB
+[a16_acilis] süreç 4338 · görüntü 3056 KB
+[a17_acilis] süreç 4338 · görüntü 3109 KB
+[a18_acilis] süreç 4338 · görüntü 3256 KB
+  RSS    VSZ %CPU COMMAND
+2988596 4336460 239 qemu-system-x86
+Mem:           15982        3853        5226          45        7291       12128
+
+[a19_acilis] süreç 4338 · görüntü 3187 KB
+[a20_acilis] süreç 4338 · görüntü 3389 KB
+[a21_acilis] süreç 4338 · görüntü 3242 KB
+[a22_acilis] süreç 4338 · görüntü 3413 KB
+[a23_acilis] süreç 4338 · görüntü 3263 KB
+[a24_acilis] süreç 4338 · görüntü 3415 KB
+  RSS    VSZ %CPU COMMAND
+2988284 4303652 260 qemu-system-x86
+Mem:           15982        3849        5210          45        7312       12132
+
+[a25_acilis] süreç 4338 · görüntü 3316 KB
+[a26_acilis] süreç 4338 · görüntü 3366 KB
+[a27_acilis] süreç 4338 · görüntü 3409 KB
+[a28_acilis] süreç 4338 · görüntü 3233 KB
+[a29_acilis] süreç 4338 · görüntü 3396 KB
+[a30_acilis] süreç 4338 · görüntü 3212 KB
+  RSS    VSZ %CPU COMMAND
+2988692 4303636 273 qemu-system-x86
+Mem:           15982        3844        5195          45        7332       12137
+
+[a31_acilis] süreç 4338 · görüntü 3424 KB
+[a32_acilis] süreç 4338 · görüntü 3207 KB
+[a33_acilis] süreç 4338 · görüntü 3420 KB
+[a34_acilis] süreç 4338 · görüntü 3272 KB
+[a35_acilis] süreç 4338 · görüntü 3390 KB
+[a36_acilis] süreç 4338 · görüntü 3314 KB
+  RSS    VSZ %CPU COMMAND
+2988504 4303652 284 qemu-system-x86
+Mem:           15982        3844        5175          45        7352       12137
+
+[a37_acilis] süreç 4338 · görüntü 3320 KB
+[a38_acilis] süreç 4338 · görüntü 3426 KB
+[a39_acilis] süreç 4338 · görüntü 3302 KB
+[a40_acilis] süreç 4338 · görüntü 3504 KB
+[a41_acilis] süreç 4338 · görüntü 3288 KB
+[a42_acilis] süreç 4338 · görüntü 3064 KB
+  RSS    VSZ %CPU COMMAND
+2988404 4303652 292 qemu-system-x86
+Mem:           15982        3844        5155          45        7372       12137
+
+[a43_acilis] süreç 4338 · görüntü 2969 KB
+[a44_acilis] süreç 4338 · görüntü 3051 KB
+[a45_acilis] süreç 4338 · görüntü 2989 KB
+[a46_acilis] süreç 4338 · görüntü 3040 KB
+[a47_acilis] süreç 4338 · görüntü 3052 KB
+[a48_acilis] süreç 4338 · görüntü 2964 KB
+  RSS    VSZ %CPU COMMAND
+2988364 4303636 299 qemu-system-x86
+Mem:           15982        3852        5129          45        7390       12129
+
+[a49_acilis] süreç 4338 · görüntü 3052 KB
+[a50_acilis] süreç 4338 · görüntü 2955 KB
+[a51_acilis] süreç 4338 · görüntü 3148 KB
+[a52_acilis] süreç 4338 · görüntü 2957 KB
+[a53_acilis] süreç 4338 · görüntü 3130 KB
+[a54_acilis] süreç 4338 · görüntü 2928 KB
+  RSS    VSZ %CPU COMMAND
+2988220 4303652 304 qemu-system-x86
+Mem:           15982        3853        5110          46        7409       12128
+
+[a55_acilis] süreç 4338 · görüntü 3256 KB
+[a56_acilis] süreç 4338 · görüntü 3209 KB
+[a57_acilis] süreç 4338 · görüntü 3173 KB
+[a58_acilis] süreç 4338 · görüntü 3217 KB
+[a59_acilis] süreç 4338 · görüntü 3129 KB
+[a60_acilis] süreç 4338 · görüntü 4345 KB
+  RSS    VSZ %CPU COMMAND
+3070580 4381556 308 qemu-system-x86
+Mem:           15982        3937        5005          46        7429       12044
+
+[a61_acilis] süreç 4338 · görüntü 12 KB
+[a62_acilis] süreç 4338 · görüntü 4003 KB
+[a63_acilis] süreç 4338 · görüntü 3491 KB
+[a64_acilis] süreç 4338 · görüntü 3517 KB
+[a65_acilis] süreç 4338 · görüntü 3524 KB
+[a66_acilis] süreç 4338 · görüntü 3524 KB
+  RSS    VSZ %CPU COMMAND
+3119560 4430492 311 qemu-system-x86
+Mem:           15982        3987        4937          46        7448       11994
+
+[a67_acilis] süreç 4338 · görüntü 3523 KB
+[a68_acilis] süreç 4338 · görüntü 3530 KB
+[a69_acilis] süreç 4338 · görüntü 3528 KB
+[a70_acilis] süreç 4338 · görüntü 3532 KB
+[a71_acilis] süreç 4338 · görüntü 3501 KB
+[a72_acilis] süreç 4338 · görüntü 3499 KB
+  RSS    VSZ %CPU COMMAND
+3119596 4430476 314 qemu-system-x86
+Mem:           15982        3988        4915          46        7469       11993
+
+[a73_acilis] süreç 4338 · görüntü 3499 KB
+[a74_acilis] süreç 4338 · görüntü 3503 KB
+bellek: Native Heap    46117 · Dalvik Heap   191780 · TOTAL   262044 · Native Heap:    45992 · Graphics:        0 · TOTAL:   262044
+SONUÇ: temiz
