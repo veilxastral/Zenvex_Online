@@ -513,7 +513,7 @@ def opening(apk):
         if k % 6 == 0: yaz(subprocess.run("ps -o rss,vsz,pcpu,comm -C qemu-system-x86_64-headless,qemu-system-x86_64; free -m | sed -n 2p", shell=True, capture_output=True, text=True).stdout)
         pass; time.sleep(1.2)
         if k > 3 and not o.surec():
-            yaz("EMÜLATÖR\n" + subprocess.run("pgrep -fa qemu | cut -c1-200; free -m; sudo dmesg | tail -15; tail -c 3000 /tmp/phone.log; ls -la /tmp/android-*/ | tail -20", shell=True, capture_output=True, text=True).stdout)
+            yaz("EMÜLATÖR\n" + subprocess.run("sleep 20; ls -la /tmp/core* ; B=$(find /usr/local/lib/android/sdk/emulator/qemu -name qemu-system-x86_64-headless | head -1); for c in /tmp/core.*; do timeout 600 gdb -batch -ex 'info threads' -ex 'bt 40' -ex 'info registers' -ex 'x/12i $pc-20' -ex 'info sharedlibrary' $B $c 2>&1 | grep -v warning | cut -c1-260 | head -260; done; pgrep -fa qemu | cut -c1-200; free -m; sudo dmesg | tail -15; tail -c 3000 /tmp/phone.log; ls -la /tmp/android-*/ | tail -20", shell=True, capture_output=True, text=True).stdout)
             yaz("ÇÖKME ANI\n" + adb("logcat", "-d", "-v", "time", "-b", "crash", t=60)[-6000:] + "\n----\n" + "\n".join(adb("logcat", "-d", "-v", "time", "-b", "all", t=120).splitlines()[-500:]))
             hata.append("oyun açılış filminde kapandı"); o.gunluk_bak(); return
     yaz("bellek: " + " · ".join(re.findall(r"(?:TOTAL PSS|TOTAL|Native Heap|Dalvik Heap|Graphics|GL mtrack):?\s+\d+", sh("dumpsys", "meminfo", PKT))[:8])); o.gunluk_bak(); return
