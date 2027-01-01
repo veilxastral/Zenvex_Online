@@ -1,0 +1,544 @@
+{
+ "kn": {
+  "27_0": {
+   "match": 0.88,
+   "heard": "ನೀನು ಗೆದ್ದೆ ಹುಶಾರು ನೀನಮುಂದೆ",
+   "want": "ನೀನು ಗೆದ್ದೆ! ಹುಷಾರು, ನಿನ್ನ ಮುಂದೆ!"
+  },
+  "27_1": {
+   "match": 0.824,
+   "heard": "ನೀನು ಗೆತ್ತೆ ಹುಶಾರು ನಿನ್ಮೌಂದೆ",
+   "want": "ನೀನು ಗೆದ್ದೆ! ಹುಷಾರು, ನಿನ್ನ ಮುಂದೆ!"
+  },
+  "27_2": {
+   "match": 0.852,
+   "heard": "ನೀನು ಗೆದ್ದೆ ಉಶಾರು ನಿನ್ನೀನ್ ಮುಂದೆ",
+   "want": "ನೀನು ಗೆದ್ದೆ! ಹುಷಾರು, ನಿನ್ನ ಮುಂದೆ!"
+  },
+  "27_3": {
+   "match": 0.808,
+   "heard": "ನೀನು ಗೆತ್ತೇ ಹುಶಾರು ನಿನ್ನ ಮೊಂದೆ",
+   "want": "ನೀನು ಗೆದ್ದೆ! ಹುಷಾರು, ನಿನ್ನ ಮುಂದೆ!"
+  },
+  "28_0": {
+   "match": 0.0,
+   "heard": "arclite and weaven dees and origa on cower wond and feet",
+   "want": "ಬಾಗಿಲಿಗೆ ಬೀಗ ಹಾಕಿದೆ! ಒಳಗೆ ಮಕ್ಕಳಿದ್ದಾರೆ!"
+  },
+  "28_1": {
+   "match": 0.0,
+   "heard": "livening burst as jansey war of ivy one mccullough deak",
+   "want": "ಬಾಗಿಲಿಗೆ ಬೀಗ ಹಾಕಿದೆ! ಒಳಗೆ ಮಕ್ಕಳಿದ್ದಾರೆ!"
+  },
+  "28_2": {
+   "match": 0.0,
+   "heard": "and i'm like kind you whirl again mucketized one",
+   "want": "ಬಾಗಿಲಿಗೆ ಬೀಗ ಹಾಕಿದೆ! ಒಳಗೆ ಮಕ್ಕಳಿದ್ದಾರೆ!"
+  },
+  "28_3": {
+   "match": 0.0,
+   "heard": "boggaly get db hockety walla get muck-colored darrae",
+   "want": "ಬಾಗಿಲಿಗೆ ಬೀಗ ಹಾಕಿದೆ! ಒಳಗೆ ಮಕ್ಕಳಿದ್ದಾರೆ!"
+  },
+  "29_0": {
+   "match": 0.642,
+   "heard": "ಇನು ಸುರಾಗಿ ಅನ್ ಯುಲೈಶಕ್ಷಿ ಹಾಕು",
+   "want": "ಇನ್ನೂ ಜೋರಾಗಿ, ಅಣ್ಣ! ಎಲ್ಲ ಶಕ್ತಿ ಹಾಕು!"
+  },
+  "29_1": {
+   "match": 0.712,
+   "heard": "ಇನ್ನೂ ಜೋರ್ಟಾಜಿ ಆನ್ನು ಕೆಲಾ ಶಕ್ತಿಹಾಕು",
+   "want": "ಇನ್ನೂ ಜೋರಾಗಿ, ಅಣ್ಣ! ಎಲ್ಲ ಶಕ್ತಿ ಹಾಕು!"
+  },
+  "29_2": {
+   "match": 0.737,
+   "heard": "ಇನ್ನೂ ಚೋಡಾಗಿ ಅನ್ನು ಗೆಲು ಶಕ್ತಿ ಹಾಕು",
+   "want": "ಇನ್ನೂ ಜೋರಾಗಿ, ಅಣ್ಣ! ಎಲ್ಲ ಶಕ್ತಿ ಹಾಕು!"
+  },
+  "29_3": {
+   "match": 0.56,
+   "heard": "ಇನ್ ನ್ಯೂಜರ್ಜೆ ಅನ್ ಇಲಶಕ್ಸಿ",
+   "want": "ಇನ್ನೂ ಜೋರಾಗಿ, ಅಣ್ಣ! ಎಲ್ಲ ಶಕ್ತಿ ಹಾಕು!"
+  },
+  "30_0": {
+   "match": 0.72,
+   "heard": "ಬಿರುಕುಗೆಚ್ಚುತ್ತೂ ಇನ್ನೊಂದು ಸಲ",
+   "want": "ಬಿರುಕು ಬಿಟ್ಟಿತು! ಇನ್ನೊಂದು ಸಲ!"
+  },
+  "30_1": {
+   "match": 0.816,
+   "heard": "ಬಿರುಕು ಬಿಚ್ಚಿತು ಇನ್ನಂದು ಸಾವು",
+   "want": "ಬಿರುಕು ಬಿಟ್ಟಿತು! ಇನ್ನೊಂದು ಸಲ!"
+  },
+  "30_2": {
+   "match": 0.698,
+   "heard": "ಪೀಕುಪಟ್ಟು ಇನ್ನಂದು ಸಾಲ",
+   "want": "ಬಿರುಕು ಬಿಟ್ಟಿತು! ಇನ್ನೊಂದು ಸಲ!"
+  },
+  "30_3": {
+   "match": 0.816,
+   "heard": "ಬಿರುಕು ಬಿಚ್ಚುತು ಇನ್ನೊಂದು ಸವು",
+   "want": "ಬಿರುಕು ಬಿಟ್ಟಿತು! ಇನ್ನೊಂದು ಸಲ!"
+  },
+  "31_0": {
+   "match": 0.588,
+   "heard": "ತೆಯುತ್ತಿದೆ ಹೂನಿಯ ದಾಸ್ಟ್ ಇಸ್",
+   "want": "ತೆರೆಯುತ್ತಿದೆ! ಕೊನೆಯದಾಗಿ ಒಂದು ಸಲ!"
+  },
+  "31_1": {
+   "match": 0.345,
+   "heard": "ಪ್ರೇದಿಂತ್ ಪ್ರಾಂತಿಶ್ಲಿಯಾಸ್ ಈ ವಂದಿಸಿ",
+   "want": "ತೆರೆಯುತ್ತಿದೆ! ಕೊನೆಯದಾಗಿ ಒಂದು ಸಲ!"
+  },
+  "31_2": {
+   "match": 0.4,
+   "heard": "ನೀಸ್ಟ್ ಕೊನೆ ದಾಂತಿ ವನ್ನಿಸಲ್",
+   "want": "ತೆರೆಯುತ್ತಿದೆ! ಕೊನೆಯದಾಗಿ ಒಂದು ಸಲ!"
+  },
+  "31_3": {
+   "match": 0.667,
+   "heard": "ಪೆರ್ಯೂತಿದೆ ಕೊನೆಯದಾಗಿ ವಾನಸ್",
+   "want": "ತೆರೆಯುತ್ತಿದೆ! ಕೊನೆಯದಾಗಿ ಒಂದು ಸಲ!"
+  },
+  "32_0": {
+   "match": 0.593,
+   "heard": "ಬೆಂಕಿಯೊಡ ಗಿಂದ ಉಡುಗೊ ಹೋಗು ಸಿಡುಗೇಲ್ಸ್ ಕೆನ್ಸ್",
+   "want": "ಬೆಂಕಿಯೊಳಗಿಂದ ಉರುಳಿಕೊಂಡು ಹೋಗು! ಸುಡಲ್ಲ, ಮಾತು ಕೊಡ್ತೀನಿ!"
+  },
+  "32_1": {
+   "match": 0.705,
+   "heard": "ಬೆಂಕಿಯೊಡೆಗಿಂದ ಉಡರ್ ಕೊಂದು ಹೋಗು ಸುಡೈಯು ನಾಟು ಕೊರ್ದಿನಿ",
+   "want": "ಬೆಂಕಿಯೊಳಗಿಂದ ಉರುಳಿಕೊಂಡು ಹೋಗು! ಸುಡಲ್ಲ, ಮಾತು ಕೊಡ್ತೀನಿ!"
+  },
+  "32_2": {
+   "match": 0.688,
+   "heard": "ಬೆಂಕಿಯೊರ್ದ ಗಿಂದಾ ಉಡುರ್ದಿಕೊಂದು ಹೋಗು ಸುದೇವೆ ಮಾಸುಕೊದ್ದಿನಿ",
+   "want": "ಬೆಂಕಿಯೊಳಗಿಂದ ಉರುಳಿಕೊಂಡು ಹೋಗು! ಸುಡಲ್ಲ, ಮಾತು ಕೊಡ್ತೀನಿ!"
+  },
+  "32_3": {
+   "match": 0.3,
+   "heard": "ಬೆಂಕಿ ಹೊರಕೆಂದ ಓಡ ಕೋಂದಿಗೆ ಹೋ ಸರ್ಟಿಸಿಂಗ್ ಐಸ್",
+   "want": "ಬೆಂಕಿಯೊಳಗಿಂದ ಉರುಳಿಕೊಂಡು ಹೋಗು! ಸುಡಲ್ಲ, ಮಾತು ಕೊಡ್ತೀನಿ!"
+  },
+  "33_0": {
+   "match": 0.6,
+   "heard": "ಅನ್ನಾ",
+   "want": "ಅಮ್ಮಾ!"
+  },
+  "33_1": {
+   "match": 0.571,
+   "heard": "ಅಮ",
+   "want": "ಅಮ್ಮಾ!"
+  },
+  "33_2": {
+   "match": 0.6,
+   "heard": "ಅನ್ನಾ",
+   "want": "ಅಮ್ಮಾ!"
+  },
+  "33_3": {
+   "match": 0.444,
+   "heard": "ಅನ್ನ",
+   "want": "ಅಮ್ಮಾ!"
+  },
+  "34_0": {
+   "match": 0.0,
+   "heard": "ellinson in kneeling man i'm in gassity i'm retaken",
+   "want": "ಎಲೆನಾ… ನನ್ನ ಎಲೆನಾ. ನಿನಗೆ ಯಾರೋ ಸಿಕ್ಕರು."
+  },
+  "34_1": {
+   "match": 0.0,
+   "heard": "eleanor just abuse cinq checked her cange tation street",
+   "want": "ಎಲೆನಾ… ನನ್ನ ಎಲೆನಾ. ನಿನಗೆ ಯಾರೋ ಸಿಕ್ಕರು."
+  },
+  "34_2": {
+   "match": 0.0,
+   "heard": "ellenics we cling with your i look in mark and you some worm",
+   "want": "ಎಲೆನಾ… ನನ್ನ ಎಲೆನಾ. ನಿನಗೆ ಯಾರೋ ಸಿಕ್ಕರು."
+  },
+  "34_3": {
+   "match": 0.0,
+   "heard": "and we nanavarison play we spree zow on pies",
+   "want": "ಎಲೆನಾ… ನನ್ನ ಎಲೆನಾ. ನಿನಗೆ ಯಾರೋ ಸಿಕ್ಕರು."
+  },
+  "35_0": {
+   "match": 0.0,
+   "heard": "heed of in from tyant if you howl a rast and really be jane islands on i was two i",
+   "want": "ಕಾಡಿನೊಳಗೆ ಓಡಿ. ಹಿಂದೆ ತಿರುಗಿ ನೋಡಬೇಡಿ. ಎಲೆನಾ, ಅವರ ಕೈ ಹಿಡಿದುಕೋ!"
+  },
+  "35_1": {
+   "match": 0.0,
+   "heard": "catty nulligan morny one lot was and strastee of refeelin light that quith re and one a new van",
+   "want": "ಕಾಡಿನೊಳಗೆ ಓಡಿ. ಹಿಂದೆ ತಿರುಗಿ ನೋಡಬೇಡಿ. ಎಲೆನಾ, ಅವರ ಕೈ ಹಿಡಿದುಕೋ!"
+  },
+  "35_2": {
+   "match": 0.0,
+   "heard": "catty noligay ody the blessed and morning we care believe she unless see buying one in my at",
+   "want": "ಕಾಡಿನೊಳಗೆ ಓಡಿ. ಹಿಂದೆ ತಿರುಗಿ ನೋಡಬೇಡಿ. ಎಲೆನಾ, ಅವರ ಕೈ ಹಿಡಿದುಕೋ!"
+  },
+  "35_3": {
+   "match": 0.0,
+   "heard": "catty nulligay oding in the how and delude of wires break and her white actachysidaphine plough",
+   "want": "ಕಾಡಿನೊಳಗೆ ಓಡಿ. ಹಿಂದೆ ತಿರುಗಿ ನೋಡಬೇಡಿ. ಎಲೆನಾ, ಅವರ ಕೈ ಹಿಡಿದುಕೋ!"
+  },
+  "36_0": {
+   "match": 0.53,
+   "heard": "ನಾನ್ನಾಗಿ ಬ್ರಾಡ್ ವರ್ಡ್ ಆಗೆಯಾದರ್ ವರ್ಲಿ ದಿನ್ ಸುವೆ ಸೂತುಹಾಕಿ",
+   "want": "ನಾನು ವರ್ಗಾ. ಒಳಗೆ ಯಾರೂ ಉಳಿದಿಲ್ಲ. ಸುಟ್ಟುಹಾಕಿ."
+  },
+  "36_1": {
+   "match": 0.0,
+   "heard": "the narrowest what again you conjuring no suttahaki",
+   "want": "ನಾನು ವರ್ಗಾ. ಒಳಗೆ ಯಾರೂ ಉಳಿದಿಲ್ಲ. ಸುಟ್ಟುಹಾಕಿ."
+  },
+  "36_2": {
+   "match": 0.0,
+   "heard": "nan's worset what a gay yarrow worthy dilly so to hockey",
+   "want": "ನಾನು ವರ್ಗಾ. ಒಳಗೆ ಯಾರೂ ಉಳಿದಿಲ್ಲ. ಸುಟ್ಟುಹಾಕಿ."
+  },
+  "36_3": {
+   "match": 0.0,
+   "heard": "nan sing no wagen din tonnen's journey so the hockey",
+   "want": "ನಾನು ವರ್ಗಾ. ಒಳಗೆ ಯಾರೂ ಉಳಿದಿಲ್ಲ. ಸುಟ್ಟುಹಾಕಿ."
+  },
+  "37_0": {
+   "match": 0.0,
+   "heard": "ever ungojin an imbine the porty tine",
+   "want": "ಒಳಗೆ ಇನ್ನೂ ಇಬ್ಬರು ಮಕ್ಕಳಿದ್ದಾರೆ!"
+  },
+  "37_1": {
+   "match": 0.0,
+   "heard": "warda gay indo and warrow amok",
+   "want": "ಒಳಗೆ ಇನ್ನೂ ಇಬ್ಬರು ಮಕ್ಕಳಿದ್ದಾರೆ!"
+  },
+  "37_2": {
+   "match": 0.0,
+   "heard": "oligate indue ibrispine one porting burfeit",
+   "want": "ಒಳಗೆ ಇನ್ನೂ ಇಬ್ಬರು ಮಕ್ಕಳಿದ್ದಾರೆ!"
+  },
+  "37_3": {
+   "match": 0.0,
+   "heard": "what a gay infery of curioned ullaporms to have",
+   "want": "ಒಳಗೆ ಇನ್ನೂ ಇಬ್ಬರು ಮಕ್ಕಳಿದ್ದಾರೆ!"
+  },
+  "38_0": {
+   "match": 0.0,
+   "heard": "i forgew one to fee poor to perstain for a stend of son may if already it lies at you",
+   "want": "ಆ ರಾತ್ರಿ ಶಿಬಿರದಲ್ಲಿ ನೂರ ನಲವತ್ತು ಜನರಿದ್ದರು. ವರದಿಯಲ್ಲಿ ಸೊನ್ನೆ ಎಂದು ಬರೆಯಲಾಯಿತು."
+  },
+  "38_1": {
+   "match": 0.0,
+   "heard": "ah you are quais of you round this friel some math and this belittered",
+   "want": "ಆ ರಾತ್ರಿ ಶಿಬಿರದಲ್ಲಿ ನೂರ ನಲವತ್ತು ಜನರಿದ್ದರು. ವರದಿಯಲ್ಲಿ ಸೊನ್ನೆ ಎಂದು ಬರೆಯಲಾಯಿತು."
+  },
+  "38_2": {
+   "match": 0.0,
+   "heard": "how de rodericks be cambrai for with redee at the revent cain sun mev day",
+   "want": "ಆ ರಾತ್ರಿ ಶಿಬಿರದಲ್ಲಿ ನೂರ ನಲವತ್ತು ಜನರಿದ್ದರು. ವರದಿಯಲ್ಲಿ ಸೊನ್ನೆ ಎಂದು ಬರೆಯಲಾಯಿತು."
+  },
+  "38_3": {
+   "match": 0.0,
+   "heard": "awd fermere forder jaman tree freeness skeer some nentevech my his preed",
+   "want": "ಆ ರಾತ್ರಿ ಶಿಬಿರದಲ್ಲಿ ನೂರ ನಲವತ್ತು ಜನರಿದ್ದರು. ವರದಿಯಲ್ಲಿ ಸೊನ್ನೆ ಎಂದು ಬರೆಯಲಾಯಿತು."
+  },
+  "39_0": {
+   "match": 0.0,
+   "heard": "bedr good away avernon a vuba brag two way",
+   "want": "ಬೇರುಗಳು ಅವರನ್ನು ಒಬ್ಬೊಬ್ಬರಾಗಿ ಎಣಿಸಿದವು."
+  },
+  "39_1": {
+   "match": 0.333,
+   "heard": "ಪערך ಡೋಗ್ ಸ್ವಾನ್ ಅವು ಬುಬ್ಬರಾಕ್",
+   "want": "ಬೇರುಗಳು ಅವರನ್ನು ಒಬ್ಬೊಬ್ಬರಾಗಿ ಎಣಿಸಿದವು."
+  },
+  "39_2": {
+   "match": 0.0,
+   "heard": "better good awee o avoir no wobble baragi",
+   "want": "ಬೇರುಗಳು ಅವರನ್ನು ಒಬ್ಬೊಬ್ಬರಾಗಿ ಎಣಿಸಿದವು."
+  },
+  "39_3": {
+   "match": 0.508,
+   "heard": "ಪೆರ್ಗೆದು ಅವರನ್ನೋ ಪೋಪಾಗಿ ಎರಿಸುಬಸ್",
+   "want": "ಬೇರುಗಳು ಅವರನ್ನು ಒಬ್ಬೊಬ್ಬರಾಗಿ ಎಣಿಸಿದವು."
+  },
+  "40_0": {
+   "match": 0.462,
+   "heard": "ಓಡ的ಬ ಕೈಬ的ಾಟ್ರು ನೀನು ಹೀದುದು ಕೋರ್ನ್ ದೇ",
+   "want": "ಉಳಿದವರೆಲ್ಲ ಕೈಬಿಟ್ಟರು. ನೀನು ಹಿಡಿದುಕೊಂಡೆ."
+  },
+  "40_1": {
+   "match": 0.48,
+   "heard": "ವರ್ಯದಿದ್ದೆ ವರ್ತೈನ್ ಬಿಟ್ರೋ ನೀನು ಹಿದ್ದೆ ಕಾರ್ನ್ ಡೇ",
+   "want": "ಉಳಿದವರೆಲ್ಲ ಕೈಬಿಟ್ಟರು. ನೀನು ಹಿಡಿದುಕೊಂಡೆ."
+  },
+  "40_2": {
+   "match": 0.0,
+   "heard": "oli dhev retretioned ni no hyd dekonde",
+   "want": "ಉಳಿದವರೆಲ್ಲ ಕೈಬಿಟ್ಟರು. ನೀನು ಹಿಡಿದುಕೊಂಡೆ."
+  },
+  "40_3": {
+   "match": 0.0,
+   "heard": "woody the fitsut goody a juro nino heated the condy",
+   "want": "ಉಳಿದವರೆಲ್ಲ ಕೈಬಿಟ್ಟರು. ನೀನು ಹಿಡಿದುಕೊಂಡೆ."
+  },
+  "41_0": {
+   "match": 0.0,
+   "heard": "nenniso maylie hat the best kinnigal accords for ipatu movatu",
+   "want": "ನಿನ್ನ ಮೇಲೆ ಹತ್ತು ಚಳಿಗಾಲಗಳು ಕಳೆದವು. ಇಪ್ಪತ್ತು. ಮೂವತ್ತು."
+  },
+  "41_1": {
+   "match": 0.0,
+   "heard": "nyn nayli het to chellagalagi color day yth that to mova to",
+   "want": "ನಿನ್ನ ಮೇಲೆ ಹತ್ತು ಚಳಿಗಾಲಗಳು ಕಳೆದವು. ಇಪ್ಪತ್ತು. ಮೂವತ್ತು."
+  },
+  "41_2": {
+   "match": 0.0,
+   "heard": "nyn no mayle hatto a chaligal a gettif color to way i putsu mova to",
+   "want": "ನಿನ್ನ ಮೇಲೆ ಹತ್ತು ಚಳಿಗಾಲಗಳು ಕಳೆದವು. ಇಪ್ಪತ್ತು. ಮೂವತ್ತು."
+  },
+  "41_3": {
+   "match": 0.0,
+   "heard": "then may layman had to chaligal a good color that if patu move atu",
+   "want": "ನಿನ್ನ ಮೇಲೆ ಹತ್ತು ಚಳಿಗಾಲಗಳು ಕಳೆದವು. ಇಪ್ಪತ್ತು. ಮೂವತ್ತು."
+  },
+  "42_0": {
+   "match": 0.621,
+   "heard": "ಮನ್ನು ಬೆಚ್ಚುಗಿದೆ ಏನು ಉಸಿರಾರಿಕ್ ತೋರಿದಿಸ್ ವಾದರಿಯಾದು",
+   "want": "ಮಣ್ಣು ಬೆಚ್ಚಗಿದೆ. ಏನೋ ಉಸಿರಾಡುತ್ತಿದೆ, ಆದರೆ ಅದು ನೀನಲ್ಲ."
+  },
+  "42_1": {
+   "match": 0.605,
+   "heard": "ಮನ್ನು ಬೆಚ್ಚುಗಿದೆ ಇನ್ನೂ ವಿಸುವಾರು ತೀದೆ ಆದರೆ ಅದಿನಿಸೆ",
+   "want": "ಮಣ್ಣು ಬೆಚ್ಚಗಿದೆ. ಏನೋ ಉಸಿರಾಡುತ್ತಿದೆ, ಆದರೆ ಅದು ನೀನಲ್ಲ."
+  },
+  "42_2": {
+   "match": 0.437,
+   "heard": "ಮಂದು ಬೆಚ್ಚಗೆ ದೇ eno o ಸರಾರ್ಧೋತ್ ದೇ ಅಂದು ಫರ್ತ್ ದಿಸ್ತೀವ",
+   "want": "ಮಣ್ಣು ಬೆಚ್ಚಗಿದೆ. ಏನೋ ಉಸಿರಾಡುತ್ತಿದೆ, ಆದರೆ ಅದು ನೀನಲ್ಲ."
+  },
+  "42_3": {
+   "match": 0.574,
+   "heard": "ಮಾನ್ ನು ಬೆಚ್ಚುಗಿವೆ ಇನ್ನು ವುಸಿರಾರಿದ್ಸ್ ತಿ ಎದ್ದೊಳ್ದು ಫೀನಲೇಕ್",
+   "want": "ಮಣ್ಣು ಬೆಚ್ಚಗಿದೆ. ಏನೋ ಉಸಿರಾಡುತ್ತಿದೆ, ಆದರೆ ಅದು ನೀನಲ್ಲ."
+  },
+  "43_0": {
+   "match": 0.308,
+   "heard": "ಬೇದಕ್ಕೂದೆಂದೆ ಬೆದರ್ಟುಗಲಂತೆ ಒಂದೈ ಫಿರ್ದಿಫಿ",
+   "want": "ಬೇರುಗಳು ನಿನ್ನ ಬೆರಳುಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಬಿಡುತ್ತಿವೆ."
+  },
+  "43_1": {
+   "match": 0.0,
+   "heard": "better gritterley nennie better to get on that planteau",
+   "want": "ಬೇರುಗಳು ನಿನ್ನ ಬೆರಳುಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಬಿಡುತ್ತಿವೆ."
+  },
+  "43_2": {
+   "match": 0.0,
+   "heard": "better good and then better deluggled of those i for",
+   "want": "ಬೇರುಗಳು ನಿನ್ನ ಬೆರಳುಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಬಿಡುತ್ತಿವೆ."
+  },
+  "43_3": {
+   "match": 0.0,
+   "heard": "peter gallook nen no better to get a land",
+   "want": "ಬೇರುಗಳು ನಿನ್ನ ಬೆರಳುಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಬಿಡುತ್ತಿವೆ."
+  },
+  "44_0": {
+   "match": 0.0,
+   "heard": "yarra din care allo god obeyed",
+   "want": "ಯಾರದು ಅಲ್ಲಿ? ಅಲುಗಾಡಬೇಡ!"
+  },
+  "44_1": {
+   "match": 0.0,
+   "heard": "yar than force are kiyer",
+   "want": "ಯಾರದು ಅಲ್ಲಿ? ಅಲುಗಾಡಬೇಡ!"
+  },
+  "44_2": {
+   "match": 0.0,
+   "heard": "yard the one all of gattabade",
+   "want": "ಯಾರದು ಅಲ್ಲಿ? ಅಲುಗಾಡಬೇಡ!"
+  },
+  "44_3": {
+   "match": 0.0,
+   "heard": "yaridee way a lookat obeyed",
+   "want": "ಯಾರದು ಅಲ್ಲಿ? ಅಲುಗಾಡಬೇಡ!"
+  },
+  "45_0": {
+   "match": 0.0,
+   "heard": "asavi himoreth carrigan into yarrow chief unter vawat howering teast",
+   "want": "ಅಸಾಧ್ಯ… ಈ ಮರದ ಕೆಳಗಿನಿಂದ ಯಾರೂ ಜೀವಂತವಾಗಿ ಹೊರಬಂದಿಲ್ಲ."
+  },
+  "45_1": {
+   "match": 0.0,
+   "heard": "i savee ye mind of carriaging a wise dree see seven two four a",
+   "want": "ಅಸಾಧ್ಯ… ಈ ಮರದ ಕೆಳಗಿನಿಂದ ಯಾರೂ ಜೀವಂತವಾಗಿ ಹೊರಬಂದಿಲ್ಲ."
+  },
+  "45_2": {
+   "match": 0.0,
+   "heard": "i free ye my now she were a drilly vife with more by him and shelf",
+   "want": "ಅಸಾಧ್ಯ… ಈ ಮರದ ಕೆಳಗಿನಿಂದ ಯಾರೂ ಜೀವಂತವಾಗಿ ಹೊರಬಂದಿಲ್ಲ."
+  },
+  "45_3": {
+   "match": 0.0,
+   "heard": "hadsath ewer wall the carriging in the yataro jeevontovachsenhade",
+   "want": "ಅಸಾಧ್ಯ… ಈ ಮರದ ಕೆಳಗಿನಿಂದ ಯಾರೂ ಜೀವಂತವಾಗಿ ಹೊರಬಂದಿಲ್ಲ."
+  },
+  "46_0": {
+   "match": 0.0,
+   "heard": "nin wan hassadri nanapedella with rishtavantu orally the varieging hassawanmat the rede",
+   "want": "ನಿನ್ನ ಹೆಸರು ನೆನಪಿದ್ದರೆ ನೀನು ಅದೃಷ್ಟವಂತ. ಉಳಿದವರಿಗೆ ಹಸಿವು ಮಾತ್ರ ನೆನಪಿದೆ."
+  },
+  "46_1": {
+   "match": 0.0,
+   "heard": "my hessenaturie o the filbrife war de very gay has he with mot tryth anenope they",
+   "want": "ನಿನ್ನ ಹೆಸರು ನೆನಪಿದ್ದರೆ ನೀನು ಅದೃಷ್ಟವಂತ. ಉಳಿದವರಿಗೆ ಹಸಿವು ಮಾತ್ರ ನೆನಪಿದೆ."
+  },
+  "46_2": {
+   "match": 0.0,
+   "heard": "nenniu hesses anenope de lie deno as trees de fun orally dev weggy hesse with the matre nenope day",
+   "want": "ನಿನ್ನ ಹೆಸರು ನೆನಪಿದ್ದರೆ ನೀನು ಅದೃಷ್ಟವಂತ. ಉಳಿದವರಿಗೆ ಹಸಿವು ಮಾತ್ರ ನೆನಪಿದೆ."
+  },
+  "46_3": {
+   "match": 0.0,
+   "heard": "nen hesabation nenepid the racine of the rich davant warlid de vorigi hussy with matre nenepide",
+   "want": "ನಿನ್ನ ಹೆಸರು ನೆನಪಿದ್ದರೆ ನೀನು ಅದೃಷ್ಟವಂತ. ಉಳಿದವರಿಗೆ ಹಸಿವು ಮಾತ್ರ ನೆನಪಿದೆ."
+  },
+  "47_0": {
+   "match": 0.0,
+   "heard": "keir leaseth tree so with tree wall i day bank you with tree to day",
+   "want": "ಕೇಳಿಸಿತಾ? ರಾತ್ರಿ ಅವರದು. ನಡೆ, ಬೆಂಕಿ ಹತ್ತಿರದಲ್ಲೇ ಇದೆ."
+  },
+  "47_1": {
+   "match": 0.0,
+   "heard": "keirliseta roth and shiaf nudde benghof to revendation",
+   "want": "ಕೇಳಿಸಿತಾ? ರಾತ್ರಿ ಅವರದು. ನಡೆ, ಬೆಂಕಿ ಹತ್ತಿರದಲ್ಲೇ ಇದೆ."
+  },
+  "47_2": {
+   "match": 0.0,
+   "heard": "carely city we're ride desked not a bankray foreign face day",
+   "want": "ಕೇಳಿಸಿತಾ? ರಾತ್ರಿ ಅವರದು. ನಡೆ, ಬೆಂಕಿ ಹತ್ತಿರದಲ್ಲೇ ಇದೆ."
+  },
+  "47_3": {
+   "match": 0.0,
+   "heard": "here lee sit dawn ah we fury to us wante benkin steerigan lie",
+   "want": "ಕೇಳಿಸಿತಾ? ರಾತ್ರಿ ಅವರದು. ನಡೆ, ಬೆಂಕಿ ಹತ್ತಿರದಲ್ಲೇ ಇದೆ."
+  },
+  "48_0": {
+   "match": 0.0,
+   "heard": "either shibber barrico orador of a way tating batteridge opardnai",
+   "want": "ಇದೇ ಶಿಬಿರ. ಬೆಳಕು ಆರದಿರುವವರೆಗೆ ಬೇರುಗಳು ಹತ್ತಿರ ಬರಲಾರವು."
+  },
+  "48_1": {
+   "match": 0.0,
+   "heard": "idious chibber bear it a fly lot is for asian be a with thee are mild lot",
+   "want": "ಇದೇ ಶಿಬಿರ. ಬೆಳಕು ಆರದಿರುವವರೆಗೆ ಬೇರುಗಳು ಹತ್ತಿರ ಬರಲಾರವು."
+  },
+  "48_2": {
+   "match": 0.384,
+   "heard": "ಇದೇ ಶಿಬ್ಬರಿ ಬೆರ್ಟ ಕಮ್ಮೌ ಆರ್ ದೇರಾಯು ವನೆಂಗೇಟೆ ಟರ್ಬಾಟರ್ ಲಾರುವಿ - ವರ್",
+   "want": "ಇದೇ ಶಿಬಿರ. ಬೆಳಕು ಆರದಿರುವವರೆಗೆ ಬೇರುಗಳು ಹತ್ತಿರ ಬರಲಾರವು."
+  },
+  "48_3": {
+   "match": 0.0,
+   "heard": "it a shibber bear a come are a dear of a lean guess untenning fa fore now",
+   "want": "ಇದೇ ಶಿಬಿರ. ಬೆಳಕು ಆರದಿರುವವರೆಗೆ ಬೇರುಗಳು ಹತ್ತಿರ ಬರಲಾರವು."
+  },
+  "49_0": {
+   "match": 0.0,
+   "heard": "with why to and thee were a dive i thee nen why hesitated thee you clearieth did they",
+   "want": "ನಿದ್ದೆ ಬರದಿದ್ದರೆ ಮರದ ಮಾತು ಕೇಳಬೇಡ. ಅದು ನಿನ್ನನ್ನು ಹೆಸರಿಡಿದು ಕರೆಯುತ್ತದೆ."
+  },
+  "49_1": {
+   "match": 0.0,
+   "heard": "one dull than knowin for regive why othing nin min will lifer you die carry you",
+   "want": "ನಿದ್ದೆ ಬರದಿದ್ದರೆ ಮರದ ಮಾತು ಕೇಳಬೇಡ. ಅದು ನಿನ್ನನ್ನು ಹೆಸರಿಡಿದು ಕರೆಯುತ್ತದೆ."
+  },
+  "49_2": {
+   "match": 0.0,
+   "heard": "ne thee basteres met her ma to kirl a baird o the nennan hessered a bee with the cale the day",
+   "want": "ನಿದ್ದೆ ಬರದಿದ್ದರೆ ಮರದ ಮಾತು ಕೇಳಬೇಡ. ಅದು ನಿನ್ನನ್ನು ಹೆಸರಿಡಿದು ಕರೆಯುತ್ತದೆ."
+  },
+  "49_3": {
+   "match": 0.0,
+   "heard": "with a denning taberase muttered the matte iolise core the raking of chwer",
+   "want": "ನಿದ್ದೆ ಬರದಿದ್ದರೆ ಮರದ ಮಾತು ಕೇಳಬೇಡ. ಅದು ನಿನ್ನನ್ನು ಹೆಸರಿಡಿದು ಕರೆಯುತ್ತದೆ."
+  },
+  "50_0": {
+   "match": 0.0,
+   "heard": "i wove olif the wordship rees stull and need there i you world to sty and you knew cadinar carried you the nay",
+   "want": "ಅದು ಮೂವತ್ತು ವರ್ಷಗಳಿಂದ ನಿದ್ದೆ ಮಾಡಿಲ್ಲ. ಅದರ ಹೃದಯ ಇನ್ನೂ ಕಾಡಿನ ಕೆಳಗೆ ಬಡಿಯುತ್ತಿದೆ."
+  },
+  "50_1": {
+   "match": 0.0,
+   "heard": "i won war with thee with sugar in the mardi to snah here i'd mind your free this why in new coddig a buddy of thee they",
+   "want": "ಅದು ಮೂವತ್ತು ವರ್ಷಗಳಿಂದ ನಿದ್ದೆ ಮಾಡಿಲ್ಲ. ಅದರ ಹೃದಯ ಇನ್ನೂ ಕಾಡಿನ ಕೆಳಗೆ ಬಡಿಯುತ್ತಿದೆ."
+  },
+  "50_2": {
+   "match": 0.0,
+   "heard": "r pie speruver free shum need this martyr lee i so wild the credio enuer",
+   "want": "ಅದು ಮೂವತ್ತು ವರ್ಷಗಳಿಂದ ನಿದ್ದೆ ಮಾಡಿಲ್ಲ. ಅದರ ಹೃದಯ ಇನ್ನೂ ಕಾಡಿನ ಕೆಳಗೆ ಬಡಿಯುತ್ತಿದೆ."
+  },
+  "50_3": {
+   "match": 0.0,
+   "heard": "i for you wore one for for ace my collars i free and reeled of cody and for i die care",
+   "want": "ಅದು ಮೂವತ್ತು ವರ್ಷಗಳಿಂದ ನಿದ್ದೆ ಮಾಡಿಲ್ಲ. ಅದರ ಹೃದಯ ಇನ್ನೂ ಕಾಡಿನ ಕೆಳಗೆ ಬಡಿಯುತ್ತಿದೆ."
+  },
+  "51_0": {
+   "match": 0.0,
+   "heard": "you're nuff token nae shagruluf kavaluga hurovai howars one subly belowning what her delta bene topper illy vimona vallachistoric",
+   "want": "ಏಳು ಪ್ರದೇಶಗಳು, ಏಳು ಕಾವಲುಗಾರರು. ಹೃದಯವನ್ನು ತಲುಪುವವರು ಅವರನ್ನು ಗುಣಪಡಿಸುತ್ತಾರೆ, ಇಲ್ಲವೇ ಮೌನವಾಗಿಸುತ್ತಾರೆ."
+  },
+  "51_1": {
+   "match": 0.0,
+   "heard": "year twee deesha rive ace and gotta roll hurrah tha with the mees you with that with the plake's poor by dacian stop the calt and deep plone word of swift the doughing",
+   "want": "ಏಳು ಪ್ರದೇಶಗಳು, ಏಳು ಕಾವಲುಗಾರರು. ಹೃದಯವನ್ನು ತಲುಪುವವರು ಅವರನ್ನು ಗುಣಪಡಿಸುತ್ತಾರೆ, ಇಲ್ಲವೇ ಮೌನವಾಗಿಸುತ್ತಾರೆ."
+  },
+  "51_2": {
+   "match": 0.0,
+   "heard": "year to bedeshagen tiu beade and tithe hurrah diavel the ninety one half her mome this bide and in like tunny woodchley teaking revangstery",
+   "want": "ಏಳು ಪ್ರದೇಶಗಳು, ಏಳು ಕಾವಲುಗಾರರು. ಹೃದಯವನ್ನು ತಲುಪುವವರು ಅವರನ್ನು ಗುಣಪಡಿಸುತ್ತಾರೆ, ಇಲ್ಲವೇ ಮೌನವಾಗಿಸುತ್ತಾರೆ."
+  },
+  "51_3": {
+   "match": 0.0,
+   "heard": "ear to the pretty shagal followed i have meant hriddi of a line stirrifield my fearful stace when with a pearful lover woman colour is wooden eye",
+   "want": "ಏಳು ಪ್ರದೇಶಗಳು, ಏಳು ಕಾವಲುಗಾರರು. ಹೃದಯವನ್ನು ತಲುಪುವವರು ಅವರನ್ನು ಗುಣಪಡಿಸುತ್ತಾರೆ, ಇಲ್ಲವೇ ಮೌನವಾಗಿಸುತ್ತಾರೆ."
+  },
+  "52_0": {
+   "match": 0.0,
+   "heard": "on the needne nigh of forkate in suffer shoon thanking creek to this grace",
+   "want": "ಅದು ನಿನ್ನನ್ನು ಬಿಟ್ಟಿತು, ಏಕೆಂದರೆ ಯಾರಾದರೂ ಹೋಗಲೇಬೇಕಿತ್ತು."
+  },
+  "52_1": {
+   "match": 0.0,
+   "heard": "of the sea subs she nomen feet mass to racing self can",
+   "want": "ಅದು ನಿನ್ನನ್ನು ಬಿಟ್ಟಿತು, ಏಕೆಂದರೆ ಯಾರಾದರೂ ಹೋಗಲೇಬೇಕಿತ್ತು."
+  },
+  "52_2": {
+   "match": 0.0,
+   "heard": "i you nin nigh their wife did swerve for a king of thee to hyme",
+   "want": "ಅದು ನಿನ್ನನ್ನು ಬಿಟ್ಟಿತು, ಏಕೆಂದರೆ ಯಾರಾದರೂ ಹೋಗಲೇಬೇಕಿತ್ತು."
+  },
+  "52_3": {
+   "match": 0.0,
+   "heard": "i think tomalin meter and beatrice three stive you can storture",
+   "want": "ಅದು ನಿನ್ನನ್ನು ಬಿಟ್ಟಿತು, ಏಕೆಂದರೆ ಯಾರಾದರೂ ಹೋಗಲೇಬೇಕಿತ್ತು."
+  },
+  "53_0": {
+   "match": 0.0,
+   "heard": "dordelli elegad lendeve yor den hor dis to a cow",
+   "want": "ದೂರದಲ್ಲಿ, ಎಲೆಗಳ ನಡುವೆ, ಯಾರೋ ನಿನ್ನ ಹೆಸರು ಹೇಳುತ್ತಿದ್ದಾರೆ."
+  },
+  "53_1": {
+   "match": 0.0,
+   "heard": "dude of the lasian elegalitch denieurst heaven ovened of the suction",
+   "want": "ದೂರದಲ್ಲಿ, ಎಲೆಗಳ ನಡುವೆ, ಯಾರೋ ನಿನ್ನ ಹೆಸರು ಹೇಳುತ್ತಿದ್ದಾರೆ."
+  },
+  "53_2": {
+   "match": 0.0,
+   "heard": "to the store on it debate him found this to flow",
+   "want": "ದೂರದಲ್ಲಿ, ಎಲೆಗಳ ನಡುವೆ, ಯಾರೋ ನಿನ್ನ ಹೆಸರು ಹೇಳುತ್ತಿದ್ದಾರೆ."
+  },
+  "53_3": {
+   "match": 0.0,
+   "heard": "do it all the steam ach creeding man a half her sing twait",
+   "want": "ದೂರದಲ್ಲಿ, ಎಲೆಗಳ ನಡುವೆ, ಯಾರೋ ನಿನ್ನ ಹೆಸರು ಹೇಳುತ್ತಿದ್ದಾರೆ."
+  }
+ }
+}

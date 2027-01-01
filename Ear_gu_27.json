@@ -1,0 +1,544 @@
+{
+ "gu": {
+  "27_0": {
+   "match": 0.774,
+   "heard": "હોમે કરી બટો વ્યૂ સાચ પૂર્વ જો તમારી સામે",
+   "want": "તમે કરી બતાવ્યું! સાચવજો, તમારી સામે!"
+  },
+  "27_1": {
+   "match": 0.931,
+   "heard": "તમે કરી બતાવ્યું સાચ ફોજો તમારી સામ",
+   "want": "તમે કરી બતાવ્યું! સાચવજો, તમારી સામે!"
+  },
+  "27_2": {
+   "match": 0.75,
+   "heard": "તમે ખરી બત ઓફ યુ સાચ પૂછો તમારી સામ",
+   "want": "તમે કરી બતાવ્યું! સાચવજો, તમારી સામે!"
+  },
+  "27_3": {
+   "match": 0.893,
+   "heard": "અમે કરી બત ઓવ યુ સાચ વજો તમારી સામે",
+   "want": "તમે કરી બતાવ્યું! સાચવજો, તમારી સામે!"
+  },
+  "28_0": {
+   "match": 0.0,
+   "heard": "deraja's a bunten under batercochet",
+   "want": "દરવાજો બંધ છે! અંદર બાળકો છે!"
+  },
+  "28_1": {
+   "match": 0.0,
+   "heard": "to rise as she's done when underbotto cochet",
+   "want": "દરવાજો બંધ છે! અંદર બાળકો છે!"
+  },
+  "28_2": {
+   "match": 0.0,
+   "heard": "if you were one taken to care on their byre can pass",
+   "want": "દરવાજો બંધ છે! અંદર બાળકો છે!"
+  },
+  "28_3": {
+   "match": 0.0,
+   "heard": "the rajan to pray under bottico from back",
+   "want": "દરવાજો બંધ છે! અંદર બાળકો છે!"
+  },
+  "29_0": {
+   "match": 0.837,
+   "heard": "વધારે જોરથી પૂરી તક આથી",
+   "want": "વધારે જોરથી, ભાઈ! પૂરી તાકાતથી!"
+  },
+  "29_1": {
+   "match": 0.913,
+   "heard": "વધારે જો થી પાઈ પૂરી તાકત થી",
+   "want": "વધારે જોરથી, ભાઈ! પૂરી તાકાતથી!"
+  },
+  "29_2": {
+   "match": 0.75,
+   "heard": "વધર જોસી પૂરી તાકતી",
+   "want": "વધારે જોરથી, ભાઈ! પૂરી તાકાતથી!"
+  },
+  "29_3": {
+   "match": 0.773,
+   "heard": "વધાએ જોથી ભાઈ તુરી તાકથી",
+   "want": "વધારે જોરથી, ભાઈ! પૂરી તાકાતથી!"
+  },
+  "30_0": {
+   "match": 0.774,
+   "heard": "કિરણ પડી ફરી એક સાર",
+   "want": "તિરાડ પડી! ફરી એક વાર!"
+  },
+  "30_1": {
+   "match": 0.75,
+   "heard": "સિરોડ પરી ફરી એક ફાર",
+   "want": "તિરાડ પડી! ફરી એક વાર!"
+  },
+  "30_2": {
+   "match": 0.645,
+   "heard": "સીરણ તરી ફરી એક ફાર",
+   "want": "તિરાડ પડી! ફરી એક વાર!"
+  },
+  "30_3": {
+   "match": 0.556,
+   "heard": "સીઅર પડી ફ્રેડિયા ક્વાર",
+   "want": "તિરાડ પડી! ફરી એક વાર!"
+  },
+  "31_0": {
+   "match": 0.875,
+   "heard": "ખૂલે છેલ્લી એક ફાર",
+   "want": "ખૂલે છે! છેલ્લી એક વાર!"
+  },
+  "31_1": {
+   "match": 0.857,
+   "heard": "કુલે છે છેલ્લી એક્વાર",
+   "want": "ખૂલે છે! છેલ્લી એક વાર!"
+  },
+  "31_2": {
+   "match": 0.812,
+   "heard": "કોલે છેલ્લી એક વાર",
+   "want": "ખૂલે છે! છેલ્લી એક વાર!"
+  },
+  "31_3": {
+   "match": 0.75,
+   "heard": "હુલે છે - છેવી એક વાર",
+   "want": "ખૂલે છે! છેલ્લી એક વાર!"
+  },
+  "32_0": {
+   "match": 0.714,
+   "heard": "આગમાંથી ગભડીને નીકળાઓ જાસો નહે",
+   "want": "આગમાંથી ગબડીને નીકળો! દાઝશો નહીં, વચન!"
+  },
+  "32_1": {
+   "match": 0.667,
+   "heard": "આગમાંથી ગભદીને નિક્સ દાસ શુસનેન વચન",
+   "want": "આગમાંથી ગબડીને નીકળો! દાઝશો નહીં, વચન!"
+  },
+  "32_2": {
+   "match": 0.632,
+   "heard": "આગ માસથી કપડીને નિખવર જાસ શો નહીં",
+   "want": "આગમાંથી ગબડીને નીકળો! દાઝશો નહીં, વચન!"
+  },
+  "32_3": {
+   "match": 0.542,
+   "heard": "આપમાં સી કપડીને નિખજો તાસુ શું નાહી",
+   "want": "આગમાંથી ગબડીને નીકળો! દાઝશો નહીં, વચન!"
+  },
+  "33_0": {
+   "match": 0.0,
+   "heard": "ممي",
+   "want": "મમ્મી!"
+  },
+  "33_1": {
+   "match": 0.75,
+   "heard": "મમી",
+   "want": "મમ્મી!"
+  },
+  "33_2": {
+   "match": 0.75,
+   "heard": "મમી",
+   "want": "મમ્મી!"
+  },
+  "33_3": {
+   "match": 0.5,
+   "heard": "મની",
+   "want": "મમ્મી!"
+  },
+  "34_0": {
+   "match": 0.0,
+   "heard": "marie ellen's you know and feel worth meeting",
+   "want": "એલેના… મારી એલેના. તને કોઈ મળી ગયું."
+  },
+  "34_1": {
+   "match": 0.0,
+   "heard": "alan myrie eleanod tamel eyne mowing",
+   "want": "એલેના… મારી એલેના. તને કોઈ મળી ગયું."
+  },
+  "34_2": {
+   "match": 0.0,
+   "heard": "alan t my a aline time off to housing tree",
+   "want": "એલેના… મારી એલેના. તને કોઈ મળી ગયું."
+  },
+  "34_3": {
+   "match": 0.0,
+   "heard": "elena marie elena amor thinky oh for me",
+   "want": "એલેના… મારી એલેના. તને કોઈ મળી ગયું."
+  },
+  "35_0": {
+   "match": 0.0,
+   "heard": "jungle yell turstilla its tas tons ailena amon hotst per second one",
+   "want": "જંગલ તરફ દોડો. પાછળ ન જોતા. એલેના, એમના હાથ પકડી રાખજે!"
+  },
+  "35_1": {
+   "match": 0.424,
+   "heard": "જુંગલર ઓલિફ વન પાચર તુન એલન નો ક્રેટી વન એમોઇન પ્લેવની",
+   "want": "જંગલ તરફ દોડો. પાછળ ન જોતા. એલેના, એમના હાથ પકડી રાખજે!"
+  },
+  "35_2": {
+   "match": 0.0,
+   "heard": "you know it and why on patcher one alan and may taine one conbridge",
+   "want": "જંગલ તરફ દોડો. પાછળ ન જોતા. એલેના, એમના હાથ પકડી રાખજે!"
+  },
+  "35_3": {
+   "match": 0.173,
+   "heard": "યુ એંગ વાઇવ સ્ટોર્ક હોસ્ચર ઇ ઇલિનિસ ટાલન રાત છ આ ટ ફ",
+   "want": "જંગલ તરફ દોડો. પાછળ ન જોતા. એલેના, એમના હાથ પકડી રાખજે!"
+  },
+  "36_0": {
+   "match": 0.0,
+   "heard": "king vrent straight born under coy but su noughty sorgavi do",
+   "want": "હું વર્ગા બોલું છું. અંદર કોઈ બચ્યું નથી. સળગાવી દો."
+  },
+  "36_1": {
+   "match": 0.598,
+   "heard": "હુંગ અને કર્ર બેનર શી અન્ડર કોઈ બટ્સ જ્યું નેફથી સરગાવી દો '",
+   "want": "હું વર્ગા બોલું છું. અંદર કોઈ બચ્યું નથી. સળગાવી દો."
+  },
+  "36_2": {
+   "match": 0.0,
+   "heard": "here do you under field bendisher under to coy but shumneff sa gavido",
+   "want": "હું વર્ગા બોલું છું. અંદર કોઈ બચ્યું નથી. સળગાવી દો."
+  },
+  "36_3": {
+   "match": 0.0,
+   "heard": "hansergi mau too fool under coy butch jew neft shut a gave y doug",
+   "want": "હું વર્ગા બોલું છું. અંદર કોઈ બચ્યું નથી. સળગાવી દો."
+  },
+  "37_0": {
+   "match": 0.0,
+   "heard": "it's like teep leason word",
+   "want": "અંદર હજી બે બાળકો છે!"
+  },
+  "37_1": {
+   "match": 0.343,
+   "heard": "ઇનરે હંડર બય સામ્પે કેમ",
+   "want": "અંદર હજી બે બાળકો છે!"
+  },
+  "37_2": {
+   "match": 0.118,
+   "heard": "ઇ એમેસ્ટ એન્ડ ટાયમન્સ",
+   "want": "અંદર હજી બે બાળકો છે!"
+  },
+  "37_3": {
+   "match": 0.0,
+   "heard": "under haji b-bar chorea",
+   "want": "અંદર હજી બે બાળકો છે!"
+  },
+  "38_0": {
+   "match": 0.404,
+   "heard": "ઇટ્રેટ વંડી વે તેલ્ફ મલ્ક અહેવાલ મત શૂને લક હયો",
+   "want": "એ રાત્રે છાવણીમાં એકસો ચાલીસ લોકો હતા. અહેવાલમાં શૂન્ય લખાયું."
+  },
+  "38_1": {
+   "match": 0.692,
+   "heard": "એ જ્રાત ટ્રિંગ ઇન્ચેમાન એકસો જાલિસ લોકો હતા અહેવાલ મત સૂને લખાયો",
+   "want": "એ રાત્રે છાવણીમાં એકસો ચાલીસ લોકો હતા. અહેવાલમાં શૂન્ય લખાયું."
+  },
+  "38_2": {
+   "match": 0.0,
+   "heard": "e ratari to melm sio chalice local para a heaver limbation war",
+   "want": "એ રાત્રે છાવણીમાં એકસો ચાલીસ લોકો હતા. અહેવાલમાં શૂન્ય લખાયું."
+  },
+  "38_3": {
+   "match": 0.37,
+   "heard": "એક કે ઇન મેં થી જી રતિવે તી અહેવાલો માથ શુમને લાકાયો",
+   "want": "એ રાત્રે છાવણીમાં એકસો ચાલીસ લોકો હતા. અહેવાલમાં શૂન્ય લખાયું."
+  },
+  "39_0": {
+   "match": 0.0,
+   "heard": "moody and twentier whistled eye folk",
+   "want": "મૂળિયાંએ એ બધાંને એક એક કરીને ગણ્યાં."
+  },
+  "39_1": {
+   "match": 0.0,
+   "heard": "mordiyane y stydron keepel",
+   "want": "મૂળિયાંએ એ બધાંને એક એક કરીને ગણ્યાં."
+  },
+  "39_2": {
+   "match": 0.327,
+   "heard": "મોર્ડિયાંડ ઇત પોતે નેર",
+   "want": "મૂળિયાંએ એ બધાંને એક એક કરીને ગણ્યાં."
+  },
+  "39_3": {
+   "match": 0.429,
+   "heard": "મોર્ટિયાંડ બધ નેરેકિયા કે હાય દ",
+   "want": "મૂળિયાંએ એ બધાંને એક એક કરીને ગણ્યાં."
+  },
+  "40_0": {
+   "match": 0.169,
+   "heard": "પદાલ બાર બરદી બરદી કરે જો વાકરી ને સકતિ વાધારે મેં જો નેર મદે કરે જો નેર",
+   "want": "બધાએ હાથ છોડી દીધો. તું પકડી રહ્યો."
+  },
+  "40_1": {
+   "match": 0.552,
+   "heard": "બ દાઇ હાથ ચૂડી દીધો પોકો કીટી ઇમેન્ટ જો",
+   "want": "બધાએ હાથ છોડી દીધો. તું પકડી રહ્યો."
+  },
+  "40_2": {
+   "match": 0.0,
+   "heard": "but i have tony did eh to pug die rel",
+   "want": "બધાએ હાથ છોડી દીધો. તું પકડી રહ્યો."
+  },
+  "40_3": {
+   "match": 0.552,
+   "heard": "બધાએ હાથ જોરથી દીધા તો પખ જો દરમેન થી યા",
+   "want": "બધાએ હાથ છોડી દીધો. તું પકડી રહ્યો."
+  },
+  "41_0": {
+   "match": 0.427,
+   "heard": "દારે ઉપરથી દસ્ત શેરે થીવ્સ વિગત્રીઝ સકતિ વર્ગ ખાઈ ધી",
+   "want": "તારા ઉપરથી દસ શિયાળા પસાર થયા. વીસ. ત્રીસ."
+  },
+  "41_1": {
+   "match": 0.281,
+   "heard": "ડારા બરતે વિધ જમેલ પેસ્ટ ટ્રીઝ",
+   "want": "તારા ઉપરથી દસ શિયાળા પસાર થયા. વીસ. ત્રીસ."
+  },
+  "41_2": {
+   "match": 0.29,
+   "heard": "સ્ટાર્ટ ટર્ટરિન્ટ સ્પર્ટેંચ વિસ્ટ પ્રીસ્ટ",
+   "want": "તારા ઉપરથી દસ શિયાળા પસાર થયા. વીસ. ત્રીસ."
+  },
+  "41_3": {
+   "match": 0.464,
+   "heard": "ડારો પર થી ધસ શેર દાવ પેસ્ટ ફીસ",
+   "want": "તારા ઉપરથી દસ શિયાળા પસાર થયા. વીસ. ત્રીસ."
+  },
+  "42_0": {
+   "match": 0.0,
+   "heard": "mattihu fadhi kinche connack spools and furies to o'er",
+   "want": "માટી હૂંફાળી છે. કંઈક શ્વાસ લે છે, પણ એ તું નથી."
+  },
+  "42_1": {
+   "match": 0.382,
+   "heard": "માટી ખૂનફાર ઇચ્છે ખૂઇંક્સ ફોર ઇન પ્રિયર",
+   "want": "માટી હૂંફાળી છે. કંઈક શ્વાસ લે છે, પણ એ તું નથી."
+  },
+  "42_2": {
+   "match": 0.0,
+   "heard": "moti hugh fardek kong spry yes twinger time tea",
+   "want": "માટી હૂંફાળી છે. કંઈક શ્વાસ લે છે, પણ એ તું નથી."
+  },
+  "42_3": {
+   "match": 0.338,
+   "heard": "માતિ હુનફર્ડ કનિક શ્રોર્ડ મેં ફ્રેફ્ટ નીયર",
+   "want": "માટી હૂંફાળી છે. કંઈક શ્વાસ લે છે, પણ એ તું નથી."
+  },
+  "43_0": {
+   "match": 0.0,
+   "heard": "modia ec ec cornelio hippo",
+   "want": "મૂળિયાં એક એક કરીને તારી આંગળીઓ છોડે છે."
+  },
+  "43_1": {
+   "match": 0.0,
+   "heard": "modif kortnyw tori mai aver yw keneth",
+   "want": "મૂળિયાં એક એક કરીને તારી આંગળીઓ છોડે છે."
+  },
+  "43_2": {
+   "match": 0.419,
+   "heard": "મોડિયા એક્સેલ તેંગેન્દ તારિયો ચોડે",
+   "want": "મૂળિયાં એક એક કરીને તારી આંગળીઓ છોડે છે."
+  },
+  "43_3": {
+   "match": 0.526,
+   "heard": "મૂર્યા એકે કી કોરેં કે ત્રેં છે",
+   "want": "મૂળિયાં એક એક કરીને તારી આંગળીઓ છોડે છે."
+  },
+  "44_0": {
+   "match": 0.0,
+   "heard": "corn choice y call helishnay",
+   "want": "કોણ છે ત્યાં? હલીશ નહીં!"
+  },
+  "44_1": {
+   "match": 0.0,
+   "heard": "corn shirea halishnhing",
+   "want": "કોણ છે ત્યાં? હલીશ નહીં!"
+  },
+  "44_2": {
+   "match": 0.0,
+   "heard": "corn-cheer and squirt halish neen",
+   "want": "કોણ છે ત્યાં? હલીશ નહીં!"
+  },
+  "44_3": {
+   "match": 0.0,
+   "heard": "corn he want you halish nea",
+   "want": "કોણ છે ત્યાં? હલીશ નહીં!"
+  },
+  "45_0": {
+   "match": 0.279,
+   "heard": "અશકીય આ તુ હાવરની ચેફ યુ પાઈન ચાફ ફાઈન દી અને ત્વન્ચેન",
+   "want": "અશક્ય… આ ઝાડ નીચેથી આજ સુધી કોઈ જીવતું બહાર નથી આવ્યું."
+  },
+  "45_1": {
+   "match": 0.0,
+   "heard": "azard nietzsche i ai sudhi koi jeeves to bahari musti auf",
+   "want": "અશક્ય… આ ઝાડ નીચેથી આજ સુધી કોઈ જીવતું બહાર નથી આવ્યું."
+  },
+  "45_2": {
+   "match": 0.0,
+   "heard": "ashuks a sardnicheth one sudi koi go three seba kama thea far",
+   "want": "અશક્ય… આ ઝાડ નીચેથી આજ સુધી કોઈ જીવતું બહાર નથી આવ્યું."
+  },
+  "45_3": {
+   "match": 0.0,
+   "heard": "a shock ah judd salt sudhi koi jewel do bahar nothing of you",
+   "want": "અશક્ય… આ ઝાડ નીચેથી આજ સુધી કોઈ જીવતું બહાર નથી આવ્યું."
+  },
+  "46_0": {
+   "match": 0.0,
+   "heard": "yo one first ball with thirty stavol top chief bee ji on a fuck the pukiache",
+   "want": "જો તને તારું નામ યાદ હોય તો તું નસીબદાર છે. બીજાઓને ફક્ત ભૂખ યાદ છે."
+  },
+  "46_1": {
+   "match": 0.0,
+   "heard": "you tainthations for encaintes to can retraition bee john a fuctit wi you pooh arbal",
+   "want": "જો તને તારું નામ યાદ હોય તો તું નસીબદાર છે. બીજાઓને ફક્ત ભૂખ યાદ છે."
+  },
+  "46_2": {
+   "match": 0.0,
+   "heard": "joe therese therese door namasiba bijaw on foc the pool colonce",
+   "want": "જો તને તારું નામ યાદ હોય તો તું નસીબદાર છે. બીજાઓને ફક્ત ભૂખ યાદ છે."
+  },
+  "46_3": {
+   "match": 0.0,
+   "heard": "chio t m for this girold in laura kawai tie with mine refuge be jow on a fuckbook to walk chair",
+   "want": "જો તને તારું નામ યાદ હોય તો તું નસીબદાર છે. બીજાઓને ફક્ત ભૂખ યાદ છે."
+  },
+  "47_0": {
+   "match": 0.0,
+   "heard": "somber you rottenitza chal step ranti boan you",
+   "want": "સાંભળ્યું? રાત એમની છે. ચાલ, તાપણું નજીક જ છે."
+  },
+  "47_1": {
+   "match": 0.466,
+   "heard": "સોમ્બર્યુ રાહ એમેનિશિયા ચાલ એન્ફાપરન્ટ્રી 'તે '",
+   "want": "સાંભળ્યું? રાત એમની છે. ચાલ, તાપણું નજીક જ છે."
+  },
+  "47_2": {
+   "match": 0.0,
+   "heard": "somber you wroth and wenny ree chal tappantum nudgekin chee",
+   "want": "સાંભળ્યું? રાત એમની છે. ચાલ, તાપણું નજીક જ છે."
+  },
+  "47_3": {
+   "match": 0.0,
+   "heard": "some per you rocked and meet your round chawling topping you and no world free you",
+   "want": "સાંભળ્યું? રાત એમની છે. ચાલ, તાપણું નજીક જ છે."
+  },
+  "48_0": {
+   "match": 0.0,
+   "heard": "ah chawani chea shaya sudhi divo bara chis tod hi mortius all erbree",
+   "want": "આ છાવણી છે. જ્યાં સુધી દીવો બળે છે, ત્યાં સુધી મૂળિયાં નજીક નહીં આવે."
+  },
+  "48_1": {
+   "match": 0.0,
+   "heard": "ah chowarniche he swollen having seweries to willis commoder liking the diaphy for nuflaw",
+   "want": "આ છાવણી છે. જ્યાં સુધી દીવો બળે છે, ત્યાં સુધી મૂળિયાં નજીક નહીં આવે."
+  },
+  "48_2": {
+   "match": 0.0,
+   "heard": "a savonage yourster pied die formente thial sue the moriac many four forth",
+   "want": "આ છાવણી છે. જ્યાં સુધી દીવો બળે છે, ત્યાં સુધી મૂળિયાં નજીક નહીં આવે."
+  },
+  "48_3": {
+   "match": 0.0,
+   "heard": "chauerni she saith sudhi divo barret she film w natchek no a for",
+   "want": "આ છાવણી છે. જ્યાં સુધી દીવો બળે છે, ત્યાં સુધી મૂળિયાં નજીક નહીં આવે."
+  },
+  "49_0": {
+   "match": 0.0,
+   "heard": "wongen no and with the ray shaw shamber toll he tunnerated now with thee beloved",
+   "want": "ઊંઘ ન આવે તો ઝાડનો અવાજ ન સાંભળતો. એ તને નામથી બોલાવે છે."
+  },
+  "49_1": {
+   "match": 0.0,
+   "heard": "one tom and two with thad you are for me a tummery you with a rouckling",
+   "want": "ઊંઘ ન આવે તો ઝાડનો અવાજ ન સાંભળતો. એ તને નામથી બોલાવે છે."
+  },
+  "49_2": {
+   "match": 0.0,
+   "heard": "oom giring to be aloft we just track to lie he tum and tum from all than will frink",
+   "want": "ઊંઘ ન આવે તો ઝાડનો અવાજ ન સાંભળતો. એ તને નામથી બોલાવે છે."
+  },
+  "49_3": {
+   "match": 0.0,
+   "heard": "wom genal lauf en lose ten resomber thor e ton won a rier shoo e to a",
+   "want": "ઊંઘ ન આવે તો ઝાડનો અવાજ ન સાંભળતો. એ તને નામથી બોલાવે છે."
+  },
+  "50_0": {
+   "match": 0.0,
+   "heard": "e tree sweatel for you nelse ennu so lie one in time a nietzsche the peishe",
+   "want": "એ ત્રીસ વર્ષથી ઊંઘ્યું નથી. એનું હૃદય હજી જંગલની નીચે ધબકે છે."
+  },
+  "50_1": {
+   "match": 0.0,
+   "heard": "e trees waters free off for enchie enu wred dai huji jungle ni nietzsche the cashier",
+   "want": "એ ત્રીસ વર્ષથી ઊંઘ્યું નથી. એનું હૃદય હજી જંગલની નીચે ધબકે છે."
+  },
+  "50_2": {
+   "match": 0.0,
+   "heard": "'etree's onerstyce' ty you unty anu ruthea hudgy jungler ni niche the bake",
+   "want": "એ ત્રીસ વર્ષથી ઊંઘ્યું નથી. એનું હૃદય હજી જંગલની નીચે ધબકે છે."
+  },
+  "50_3": {
+   "match": 0.0,
+   "heard": "'' '' ''trees water'' sphershey key wan hee ' ' 'e new rudde hudge jungle in nene che '' cobcol",
+   "want": "એ ત્રીસ વર્ષથી ઊંઘ્યું નથી. એનું હૃદય હજી જંગલની નીચે ધબકે છે."
+  },
+  "51_0": {
+   "match": 0.0,
+   "heard": "saw pradesh satur heleni yo i solely and fie imsurant ole lumi sore a just canacian socco trained a chaix",
+   "want": "સાત પ્રદેશ, સાત રખેવાળ. જે હૃદય સુધી પહોંચશે, તે એમને સાજા કરશે અથવા ચૂપ કરી દેશે."
+  },
+  "51_1": {
+   "match": 0.0,
+   "heard": "sat bradish sat de kevard joe reed sue one i siro no hygine exopsier jorce coin des me",
+   "want": "સાત પ્રદેશ, સાત રખેવાળ. જે હૃદય સુધી પહોંચશે, તે એમને સાજા કરશે અથવા ચૂપ કરી દેશે."
+  },
+  "51_2": {
+   "match": 0.0,
+   "heard": "sat pradesh sat richavard she'll wit read an esu b c she eighteen for me to furring ture",
+   "want": "સાત પ્રદેશ, સાત રખેવાળ. જે હૃદય સુધી પહોંચશે, તે એમને સાજા કરશે અથવા ચૂપ કરી દેશે."
+  },
+  "51_3": {
+   "match": 0.0,
+   "heard": "sot pradesh sot the rakshavor she signed where g sue fay came slight die all of d syric",
+   "want": "સાત પ્રદેશ, સાત રખેવાળ. જે હૃદય સુધી પહોંચશે, તે એમને સાજા કરશે અથવા ચૂપ કરી દેશે."
+  },
+  "52_0": {
+   "match": 0.0,
+   "heard": "irini sodio quarter creek to jawas borean hen to",
+   "want": "એણે તને છોડ્યો, કારણ કે કોઈકે તો જવું જ પડે એમ હતું."
+  },
+  "52_1": {
+   "match": 0.0,
+   "heard": "ear and film in now one mind two r body m hottoo",
+   "want": "એણે તને છોડ્યો, કારણ કે કોઈકે તો જવું જ પડે એમ હતું."
+  },
+  "52_2": {
+   "match": 0.0,
+   "heard": "earned sojio cayern clothing and damning equay not barrack golds for training",
+   "want": "એણે તને છોડ્યો, કારણ કે કોઈકે તો જવું જ પડે એમ હતું."
+  },
+  "52_3": {
+   "match": 0.0,
+   "heard": "hir anti-wosordia kaird jisto we cough the rein heavet to",
+   "want": "એણે તને છોડ્યો, કારણ કે કોઈકે તો જવું જ પડે એમ હતું."
+  },
+  "53_0": {
+   "match": 0.176,
+   "heard": "દોરસ તુ કેન હોય સ્થેટ ર પ્લાસ ગરોરિંગ સેરીંગ",
+   "want": "દૂર, પાંદડાંની વચ્ચે, કોઈ તારું નામ લે છે."
+  },
+  "53_1": {
+   "match": 0.0,
+   "heard": "dour keanderstein de vacche",
+   "want": "દૂર, પાંદડાંની વચ્ચે, કોઈ તારું નામ લે છે."
+  },
+  "53_2": {
+   "match": 0.113,
+   "heard": "ડુર સાય તો એ દિન ન આ માય સર્ફ",
+   "want": "દૂર, પાંદડાંની વચ્ચે, કોઈ તારું નામ લે છે."
+  },
+  "53_3": {
+   "match": 0.0,
+   "heard": "dour pie store an jeh",
+   "want": "દૂર, પાંદડાંની વચ્ચે, કોઈ તારું નામ લે છે."
+  }
+ }
+}
