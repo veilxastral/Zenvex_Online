@@ -1,11 +1,11 @@
 //! Oyun içi sahneler: zaman çizelgesi Scenes.txt'dedir. Sahne sürerken dünya durur; kamera, kişiler, ışık, ses ve yazı çizelgeden gelir.
 //! Her sahne atlanabilir; görülenler kayda yazılır ve albümden yeniden izlenir.
 
-use crate::data::ZKind;
-use crate::game::*;
-use crate::world::{landmark, LAKES, TILE};
 #[allow(unused_imports)]
 use crate::Hyp;
+use crate::data::ZKind;
+use crate::game::*;
+use crate::world::{LAKES, TILE, landmark};
 use std::sync::OnceLock;
 
 /// Bir yer: dünyadaki nokta ve metre kayması
@@ -48,6 +48,16 @@ enum Cue {
     Say(&'static str, f32, &'static str),
     Title(f32, &'static str),
     Picture(&'static str, f32),
+    /// açılış çizimlerinden bir çekim: kamera derinlikte gezinir
+    Take(Take),
+    /// şimşek: gücü
+    Flash(f32),
+    /// yayın paraziti: süresi
+    Static(f32),
+    /// arka plandaki sürekli ses: ad, güç, geçiş süresi
+    Bed(&'static str, f32, f32),
+    /// bir kez çalan müzik: ad, güç
+    Score(&'static str, f32),
     /// haber bandı: süre, başlık, altındaki satır; sürerken görüntü televizyondan izlenir
     News(f32, &'static str, &'static str),
     Light([f32; 3], f32),
@@ -56,6 +66,38 @@ enum Cue {
     Effect(&'static str, Spot, f32),
     Shake(f32),
     End,
+}
+
+/// Bir çekim. İkili değerler başta ve sondadır; ölçüler resmin enine göredir (Render/Film.rs).
+#[derive(Clone, Copy, Debug)]
+struct Take {
+    picture: usize,
+    time: f32,
+    /// çerçevenin ortası ve eni
+    frame: [[f32; 3]; 2],
+    /// derinliğe dalma, yana ve yukarı kayma, odağın yakınlığı, camdaki damla
+    dive: [f32; 2],
+    slide: [[f32; 2]; 2],
+    focus: [f32; 2],
+    glass: [f32; 2],
+    /// kaymanın durduğu yakınlık, bulanıklık, el titremesi, televizyon, yağmur
+    hold: f32,
+    blur: f32,
+    hand: f32,
+    tube: f32,
+    rain: f32,
+}
+
+/// Çizimlerin sırası Render/Film.txt ile aynıdır
+pub const PICTURES: [&str; 11] = [
+    "Road", "Studio", "Miracle", "Hospital", "Change", "General", "Silence", "Camp", "Fire",
+    "Gate", "Dawn",
+];
+
+/// Açılışta seslendirilen satırlar; ses paketlerindeki sıra da budur
+pub fn voiced() -> &'static [&'static str] {
+    static ALL: OnceLock<Vec<&'static str>> = OnceLock::new();
+    ALL.get_or_init(|| include_str!("Voices.txt").lines().collect())
 }
 
 struct Script {
@@ -165,6 +207,50 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
                     .ok_or_else(|| bad("başlık boş"))?,
             ),
             "resim" => Cue::Picture(word()?, num(word()?)?),
+            "çekim" => {
+                let name = word()?;
+                let picture = PICTURES
+                    .iter()
+                    .position(|p| *p == name)
+                    .ok_or_else(|| bad(&format!("bilinmeyen çizim: {name}")))?;
+                let mut pull = || num(word()?);
+                let mut take = Take {
+                    picture,
+                    time: pull()?,
+                    frame: [[pull()?, pull()?, pull()?], [pull()?, pull()?, pull()?]],
+                    dive: [0.0; 2],
+                    slide: [[0.0; 2]; 2],
+                    focus: [0.5; 2],
+                    glass: [0.0; 2],
+                    hold: 0.5,
+                    blur: 0.0,
+                    hand: 1.0,
+                    tube: 0.0,
+                    rain: 1.0,
+                };
+                // ardından istenen sırada: ad ve sayıları
+                let mut rest = line.split_whitespace().skip(10);
+                while let Some(key) = rest.next() {
+                    let mut next = || rest.next().ok_or_else(|| bad("eksik sayı")).and_then(num);
+                    match key {
+                        "dal" => take.dive = [next()?, next()?],
+                        "kay" => take.slide = [[next()?, next()?], [next()?, next()?]],
+                        "odak" => take.focus = [next()?, next()?],
+                        "cam" => take.glass = [next()?, next()?],
+                        "dur" => take.hold = next()?,
+                        "bulanık" => take.blur = next()?,
+                        "el" => take.hand = next()?,
+                        "tüp" => take.tube = next()?,
+                        "yağmur" => take.rain = next()?,
+                        _ => return Err(bad(&format!("bilinmeyen çekim ayarı: {key}"))),
+                    }
+                }
+                Cue::Take(take)
+            }
+            "şimşek" => Cue::Flash(num(word()?)?),
+            "parazit" => Cue::Static(num(word()?)?),
+            "yatak" => Cue::Bed(word()?, num(word()?)?, num(word()?)?),
+            "müzik" => Cue::Score(word()?, num(word()?)?),
             "haber" => {
                 let rest = line
                     .split_once("haber ")
@@ -283,10 +369,24 @@ pub struct Playing {
     camera: Glide<3>,
     light: Glide<3>,
     fade: Glide<1>,
+    /// süren çekim ve başladığı an
+    take: Option<(Take, f32)>,
+    /// şimşeğin gücü ve yaşı, parazitin kalan süresi
+    flash: [f32; 2],
+    fuzz: f32,
+    /// replik uzun gelirse sahne onu bekler: saatin hızı ve bu hızın bittiği an
+    rate: f32,
+    until: f32,
 }
 
 /// Ekrana giden kayıt: sürüyor mu, kamera x, y, görünen yükseklik (m), karartma, ışık r, g, b, süre
-pub const RECORD: usize = 9;
+/// Ardından çekim: çizimin sırası + 1 (0: çekim yok) ve Film.rs'nin 1-18. sayıları
+pub const RECORD: usize = 28;
+
+/// [voice] saniyelik ses [time] saniyelik yerine sığsın diye sahne saatinin hızı
+fn pace(time: f32, voice: f32) -> f32 {
+    (time / (voice + 0.25)).clamp(0.35, 1.0)
+}
 
 impl Game {
     fn spot(&self, s: &Spot) -> (f32, f32) {
@@ -329,6 +429,11 @@ impl Game {
             camera: Glide::new([x, y, 13.0]),
             light: Glide::new([1.0; 3]),
             fade: Glide::new([0.0]),
+            take: None,
+            flash: [0.0, 9.0],
+            fuzz: 0.0,
+            rate: 1.0,
+            until: 0.0,
         });
         self.update_scene(0.0);
         true
@@ -363,12 +468,19 @@ impl Game {
             }
             return false;
         };
+        // uzun dilde cümle yarıda kesilmez: kamera ve kesmeler konuşanı bekler
+        let slow = if s.t < s.until { s.rate } else { 1.0 };
+        s.flash[1] += dt;
+        s.fuzz = (s.fuzz - dt).max(0.0);
+        let dt = if self.scene_hold { 0.0 } else { dt };
+        let whole = dt;
+        let dt = dt * slow;
         s.t += dt;
         for g in [&mut s.camera.t, &mut s.light.t, &mut s.fade.t] {
             *g += dt;
         }
         for a in s.actors.iter_mut() {
-            a.anim_t += dt;
+            a.anim_t += whole;
             a.at.t += dt;
             if a.anim == A_WALK && a.at.t >= a.at.time {
                 a.anim = A_IDLE;
@@ -415,18 +527,41 @@ impl Game {
                     }
                 }
                 Cue::Leave(name) => s.actors.retain(|a| a.name != *name),
-                Cue::Say(who, time, text) => self.events.push(Event::Say {
-                    who,
-                    text,
+                Cue::Say(who, time, text) => {
+                    let long = self.voice_time(text);
+                    s.rate = pace(*time, long);
+                    s.until = at + time;
+                    self.events.push(Event::Say {
+                        who,
+                        text,
+                        time: time.max(long + 0.25),
+                    });
+                }
+                Cue::Take(t) => s.take = Some((*t, *at)),
+                Cue::Flash(v) => s.flash = [*v, 0.0],
+                Cue::Static(v) => s.fuzz = *v,
+                Cue::Bed(name, volume, time) => self.events.push(Event::Bed {
+                    name,
+                    volume: *volume,
                     time: *time,
                 }),
-                Cue::Picture(name, time) => self.events.push(Event::Picture { name, time: *time }),
+                Cue::Score(name, volume) => self.events.push(Event::Score {
+                    name,
+                    volume: *volume,
+                }),
+                Cue::Picture(name, time) => self.events.push(Event::Picture {
+                    name,
+                    time: self.lasting(cues, *at, *time),
+                }),
                 Cue::News(time, text, low) => self.events.push(Event::News {
                     text,
                     low,
-                    time: *time,
+                    time: self.lasting(cues, *at, *time),
                 }),
-                Cue::Title(time, text) => self.events.push(Event::Title { text, time: *time }),
+                Cue::Title(time, text) => self.events.push(Event::Title {
+                    text,
+                    time: self.lasting(cues, *at, *time),
+                }),
                 Cue::Light(c, time) => s.light.go(*c, *time),
                 Cue::Fade(v, time) => s.fade.go([*v], *time),
                 Cue::Sound(name, volume, pitch) => self.events.push(Event::Sound {
@@ -459,7 +594,61 @@ impl Game {
             return [0.0; RECORD];
         };
         let ([x, y, w], [r, g, b], [f]) = (s.camera.now(), s.light.now(), s.fade.now());
-        [1.0, x, y, w, f, r, g, b, s.t]
+        let mut out = [0.0; RECORD];
+        out[..9].copy_from_slice(&[1.0, x, y, w, f, r, g, b, s.t]);
+        if let Some((t, from)) = s.take.filter(|(t, from)| s.t < from + t.time) {
+            // yumuşak kalkar, hiç durmaz: kesmeye hareketle girilir
+            let k = ((s.t - from) / t.time).clamp(0.0, 1.0);
+            let k = k * 0.45 + k * k * (3.0 - 2.0 * k) * 0.55;
+            let mix = |a: f32, b: f32| a + (b - a) * k;
+            let pair = |v: [f32; 2]| mix(v[0], v[1]);
+            let age = s.flash[1];
+            let strike = (-age * 7.0).exp() * (1.0 - 0.75 * (-(age - 0.10).powi(2) * 900.0).exp());
+            out[9] = t.picture as f32 + 1.0;
+            for i in 0..3 {
+                out[10 + i] = mix(t.frame[0][i], t.frame[1][i]);
+            }
+            let rest = [
+                mix(t.slide[0][0], t.slide[1][0]),
+                mix(t.slide[0][1], t.slide[1][1]),
+                pair(t.dive),
+                t.hold,
+                pair(t.focus),
+                t.hand,
+                t.blur,
+                s.flash[0] * strike,
+                pair(t.glass),
+                t.tube + (s.fuzz * 5.0).min(1.0),
+                t.rain,
+                0.0,
+                0.0,
+                0.0,
+                f,
+            ];
+            out[13..].copy_from_slice(&rest);
+        }
+        out
+    }
+
+    /// Bu satırın seçili dildeki sesinin uzunluğu; ses yoksa 0
+    pub(crate) fn voice_time(&self, text: &str) -> f32 {
+        voiced()
+            .iter()
+            .position(|v| *v == text)
+            .and_then(|i| self.voices.get(i))
+            .map_or(0.0, |v| v.clamp(0.0, 20.0))
+    }
+
+    /// Sahnenin [at, at + time] aralığı gerçekte kaç saniye sürer: uzun söz saati yavaşlatır
+    fn lasting(&self, cues: &[(f32, Cue)], at: f32, time: f32) -> f32 {
+        let wait = |(from, cue): &(f32, Cue)| match cue {
+            Cue::Say(_, long, text) => {
+                let shared = (at + time).min(from + long) - at.max(*from);
+                shared.max(0.0) * (1.0 / pace(*long, self.voice_time(text)) - 1.0)
+            }
+            _ => 0.0,
+        };
+        time + cues.iter().map(wait).sum::<f32>()
     }
 
     /// Sahnedeki kişilerin çizim kayıtları
@@ -627,7 +816,7 @@ mod tests {
             let mut g = Game::new(7, Progress::default(), 1);
             assert!(g.play_scene(s.name, false));
             let mut ended = false;
-            for _ in 0..60 * 90 {
+            for _ in 0..60 * 130 {
                 g.step(1.0 / 60.0, Input::default());
                 if !g.scene_on() {
                     ended = true;
@@ -642,29 +831,78 @@ mod tests {
     }
 
     #[test]
-    fn pictures_have_their_layers_and_do_not_overlap() {
-        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../Android/Main/Assets/Opening");
+    fn takes_follow_each_other_and_have_their_drawings() {
+        let folder =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Android/Main/Assets/Film");
+        let layout = include_str!("../Render/Film.txt");
+        let drawn: Vec<&str> = layout
+            .lines()
+            .filter_map(|l| l.strip_prefix("picture ")?.split(' ').next())
+            .collect();
+        assert_eq!(drawn, PICTURES);
+        for name in PICTURES {
+            for part in ["Back", "Cast", "Depth"] {
+                assert!(
+                    folder.join(format!("{name}_{part}.webp")).exists(),
+                    "{name}"
+                );
+            }
+        }
         for s in scripts() {
             let end = s.cues.last().unwrap().0;
             let mut until = 0.0;
             for (at, cue) in &s.cues {
-                if let Cue::Picture(name, time) = cue {
-                    // yayılma haritası ile mikroskop görüntüsü ekran kartında çizilir, dosyası yoktur
-                    assert!(
-                        matches!(*name, "Map" | "Cells")
-                            || folder.join(format!("{name}_Sky.webp")).exists(),
-                        "{name}"
-                    );
-                    assert!(
-                        *at >= until - 0.31 && at + time <= end + 0.01,
-                        "{}: {name}",
-                        s.name
-                    );
-                    until = at + time;
+                let (time, name) = match cue {
+                    Cue::Take(t) => (t.time, PICTURES[t.picture]),
+                    Cue::Picture(name, time) => (*time, *name),
+                    _ => continue,
+                };
+                assert!(
+                    *at >= until - 0.01 && at + time <= end + 0.01,
+                    "{}: {name} {at}",
+                    s.name
+                );
+                until = at + time;
+            }
+        }
+    }
+
+    /// Açılışın her sözü seslendirilir; uzun gelen ses sahneyi bekletir ama durdurmaz
+    #[test]
+    fn opening_lines_have_voices() {
+        for s in &scripts()[..3] {
+            for (_, cue) in &s.cues {
+                if let Cue::Say(_, _, text) = cue {
+                    assert!(voiced().contains(text), "{text}");
                 }
             }
         }
+        let run = |long: f32| {
+            let mut g = Game::new(7, Progress::default(), 1);
+            g.voices = vec![long; voiced().len()];
+            assert!(g.play_scene("o_gece", false));
+            let mut n = 0;
+            while g.scene_on() && n < 60 * 400 {
+                g.step(1.0 / 60.0, Input::default());
+                n += 1;
+            }
+            n
+        };
+        // haber bandı ve harita, altlarındaki sözler uzayınca onlarla birlikte uzar
+        let mut g = Game::new(7, Progress::default(), 1);
+        let cues = &scripts()[0].cues;
+        let (at, time) = cues
+            .iter()
+            .find_map(|(at, c)| match c {
+                Cue::News(time, ..) => Some((*at, *time)),
+                _ => None,
+            })
+            .unwrap();
+        assert!((g.lasting(cues, at, time) - time).abs() < 0.01);
+        g.voices = vec![8.0; voiced().len()];
+        assert!(g.lasting(cues, at, time) > time + 7.0);
+        let (short, long) = (run(1.0), run(6.0));
+        assert!(long > short + 60 * 20 && long < 60 * 260, "{short} {long}");
     }
     #[test]
     fn lines_are_short_and_do_not_overlap() {

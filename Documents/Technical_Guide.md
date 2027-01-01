@@ -29,6 +29,25 @@ Yerel kütüphane 16 KB bellek sayfalı cihazlarda da çalışır. Android 7 iç
 `Assets/Figures`: her kahramanın gövde kareleri (5 yön, batı aynadır), silahlar, kanatlar ve araçlar; `Figures.bin` kare yerlerini, el noktasını ve silah
 açısını tutar. Silah ayrı çizimdir, ele kodla oturur (`Art.kt`, `Figures`).
 
+## Açılış filmi ve sesler
+
+`Assets/Film`: her sahnenin arkası (`_Back`), kişileri (`_Cast`) ve derinlik haritası (`_Depth`), ortam sesleri ve müzik. `Rust/Render/Film.txt` kişilerin yerini, ışıkları
+ve havayı; `Rust/Core/Scenes.txt` çekimleri, kesmeleri, sesi ve replikleri yazar. `Assets/Voices/<dil>.pack`: o dilin altyazıları, ses dosyaları ve ağız hareketi.
+Replik listesi `Rust/Core/Voices.txt` içindedir; yeni bir replik oraya ve bütün dil paketlerine eklenir.
+
+Sesler yapay zekâyla üretildi, hiçbiri gerçek bir kişinin sesi değildir. Kullanılan açık modeller ve izinleri (hepsi satılan oyunda kullanıma izin verir):
+
+| Model | İzin | Diller |
+|---|---|---|
+| [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | Apache-2.0 | tr en es pt ru de fr it id ar zh ja ko hi pl vi th nl yue sv da no fi el he ms tl sw my km lo |
+| [ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini) | Apache-2.0 | ta te mr gu kn ml pa or ka |
+| [Pokka 1.1](https://huggingface.co/bgub/pokka) | Apache-2.0 | fa uk ur bn cs |
+| [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) | OpenRAIL | ro hu hr sk bg |
+
+Her kayıt konuşma tanıma modeliyle geri yazdırılıp metniyle karşılaştırıldı; anadili olan bir dinleyici henüz dinlemedi.
+
+Gölgelendiricide dizi yalnız sabit sayıyla okunur (`lamp[2]`): döngü sayacıyla okumak, dalın içindeyken bazı sürücüleri çökertir. Perde simsiyahken dünya çizilmez.
+
 ## Bölgeler
 
 `Rust/Core/Region.rs` elle kurulan bölgenin çizelgeleridir: akarsu, köprü, yol, koru ve köşeler. Bir köşeyi taşımak bir satırı değiştirmektir; kenardaki sık orman, zemin ve

@@ -691,7 +691,8 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                 android.util.Log.e("zenvex", "kare hatası", e)
             }
             if (appliedRes != Settings.current.resolution) post { applyResolution() }
-            val target = 1_000_000_000L / (if (covered) 20 else Settings.current.effectiveFps)
+            // sinema resmi saniyede 30 kare akar: telefon açılışta boşuna ısınmaz
+            val target = 1_000_000_000L / (if (covered) 20 else if (cinema.pictured) minOf(30, Settings.current.effectiveFps) else Settings.current.effectiveFps)
             val spent = SystemClock.elapsedRealtimeNanos() - now
             if (!covered && c?.ready == true) { Performance.frame(dt, spent / 1e6f); Performance.draws = painter?.draws ?: 0 }
             if (spent < target) Thread.sleep((target - spent) / 1_000_000L, ((target - spent) % 1_000_000L).toInt())
@@ -1005,8 +1006,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
                     burst(x, y, 10, 0xFF9A8A70.toInt(), 160f, 4f)
                     Audio.play("swing", 0.6f, 0.8f); vibrate(20, 80)
                 }
-                "picture" -> cinema.picture(e.optString("name"), e.optDouble("time").toFloat())
-                "news" -> cinema.news(e.optString("text"), e.optString("low"), e.optDouble("time").toFloat())
+                "picture" -> cinema.picture(e.optDouble("time").toFloat())
+                "bed" -> Audio.bed(e.optString("name"), e.optDouble("volume").toFloat(), e.optDouble("time").toFloat())
+                "score" -> Audio.score(e.optString("name"), e.optDouble("volume").toFloat())
+                "news" -> cinema.news(e.optString("text"), e.optDouble("time").toFloat())
                 "title" -> cinema.title(e.optString("text"), e.optDouble("time").toFloat())
                 "name" -> ui.onOpen("name")
                 "say" -> cinema.say(e.optString("who"), e.optString("text"), e.optDouble("time").toFloat())
@@ -1345,11 +1348,11 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
             c.translate((sin(time * 61f) + sin(time * 97f + 1.7f)) * 0.5f * a, (sin(time * 71f + 0.6f) + sin(time * 107f + 2.9f)) * 0.5f * a)
         }
         if (abs(kickX) + abs(kickY) > 0.1f) c.translate(-kickX * density, -kickY * density)
-        if (cinema.pictured) { cinema.drawPicture(c, sw.toFloat(), sh.toFloat(), nature); c.restore(); captions(c); return }
+        if (cinema.pictured) { cinema.drawPicture(c, sw.toFloat(), sh.toFloat()); c.restore(); captions(c); return }
         cinema.rest(c)
         drawGround(c)
         // varışta dünya örtülü: çizilmez ki zemin bütün gücüyle hazırlansın
-        if (arriving) { c.restore(); fill.gradient = null; fill.color = 0xFF0A0908.toInt(); c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill); if (cinema.on) captions(c); return }
+        if (arriving || cinema.dark) { c.restore(); fill.gradient = null; fill.color = 0xFF0A0908.toInt(); c.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), fill); if (cinema.on) captions(c); return }
         drawTracks(c, dt)
         drawPools(c, dt)
         drawChests(c)
@@ -1447,7 +1450,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     }
 
     /** sahnenin bantları ve yazıları */
-    private fun captions(c: Painter) = cinema.draw(c, sw.toFloat(), sh.toFloat(), density, fontBold, fontDisplay) { s, x, y, size, color, big -> drawText(c, s, x, y, size, color, false, if (big) fontDisplay else fontBold, tr = false) }
+    // film yazıları her dilde kolay okunsun: altyazı telefonun düz yazısıyla, başlık ve haber bandı dar büyük yazıyla
+    private val fontCaption: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    private val fontHeadline: Typeface = ResourcesCompat.getFont(context, R.font.display_bold) ?: Typeface.DEFAULT_BOLD
+    private fun captions(c: Painter) = cinema.draw(c, sw.toFloat(), sh.toFloat(), density, fontCaption, fontHeadline) { s, x, y, size, color, big -> drawText(c, s, x, y, size, color, false, if (big) fontHeadline else fontCaption, tr = false) }
 
     /** varış karartması: oyuna girerken ve ışınlanınca, görünen zemin çizilene dek dünya örtülür (parça parça belirmez) */
     private var arriving = false
@@ -1458,7 +1464,10 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     private var groundArea = -2
 
     private fun drawGround(c: Painter) {
-        val ai = if (stage) com.zenvex.online.ui.areaIndexAt(areas, STAGE_X, STAGE_Y) else com.zenvex.online.ui.areaIndexAt(areas, hud[Native.PX], hud[Native.PY])
+        val ai = if (stage) com.zenvex.online.ui.areaIndexAt(areas, STAGE_X, STAGE_Y)
+            // sahne oyuncudan uzakta geçebilir: zemin ve bölge sınırı kameranın gördüğü yere göre
+            else if (cinema.on) com.zenvex.online.ui.areaIndexAt(areas, camX, camY)
+            else com.zenvex.online.ui.areaIndexAt(areas, hud[Native.PX], hud[Native.PY])
         if (ai != groundArea && ai >= 0) {
             groundArea = ai
             nature.rays = areas[ai].id in setOf("forest", "burnt", "bswamp")
@@ -4677,7 +4686,7 @@ class GameView(context: Context, private val ui: GameUi) : SurfaceView(context),
     val cinematic = androidx.compose.runtime.mutableStateOf(false)
     /** açılış gecesinin perdesi (1-9), yoksa 0: göstergeler oyuncu öğrendikçe tek tek gelir */
     val opening = androidx.compose.runtime.mutableIntStateOf(0)
-    private val cinema = Cinema(context.assets, atlas)
+    private val cinema = Cinema(context.assets)
 
     private fun moveStickTo(st: Stick, x: Float, y: Float) {
         val s = Settings.current

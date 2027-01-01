@@ -1,3 +1,4 @@
+use crate::film::{self, Film, Shot};
 use crate::graphics::*;
 use crate::outline::{self, Point};
 use std::collections::HashMap;
@@ -20,6 +21,7 @@ const EFFECT: i32 = 15;
 const MIRROR: i32 = 13;
 const SWARM: i32 = 14;
 const BLOCK: i32 = 18;
+const FILM: i32 = 19;
 const WAVES: i32 = 16;
 const SWASH: i32 = 17;
 /// NATURE komutundaki sayı adedi (Kotlin tarafındaki Painter.nature ile aynı sıra)
@@ -1012,7 +1014,7 @@ void main() {
 }";
 
 /// Ekranı kaplayan geçişler
-const COVER: &str = "\
+pub(crate) const COVER: &str = "\
 attribute vec2 position; varying vec2 vPlace;
 void main() { vPlace = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }";
 
@@ -1039,7 +1041,7 @@ void main() {
   gl_FragColor = vec4((take(vPlace + step.xy) + take(vPlace - step.xy) + take(vPlace + vec2(step.x, -step.y)) + take(vPlace + vec2(-step.x, step.y))) * 0.125, 1.0);
 }";
 
-const BLUR: &str = "\
+pub(crate) const BLUR: &str = "\
 precision mediump float;
 uniform sampler2D page; uniform vec4 step;
 varying vec2 vPlace;
@@ -1121,13 +1123,13 @@ void main() {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct Vertex {
-    position: [f32; 2],
-    place: [f32; 2],
-    blend: [f32; 2],
-    color: [u8; 4],
-    tint: [u8; 4],
-    shape: [f32; 4],
+pub(crate) struct Vertex {
+    pub position: [f32; 2],
+    pub place: [f32; 2],
+    pub blend: [f32; 2],
+    pub color: [u8; 4],
+    pub tint: [u8; 4],
+    pub shape: [f32; 4],
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -1236,8 +1238,8 @@ struct Batch {
     indices: Vec<u16>,
 }
 
-struct Program {
-    id: u32,
+pub(crate) struct Program {
+    pub id: u32,
     screen: i32,
     /// doğa sayılarının yerleri ([`NATURE_FIELDS`] sırasıyla; programda yoksa -1)
     nature: [i32; NATURE_FIELDS.len()],
@@ -1278,10 +1280,10 @@ struct Ink {
 
 /// Çizilip sonra doku olarak okunan yüzey
 #[derive(Default)]
-struct Surface {
-    frame: u32,
-    texture: u32,
-    size: [i32; 2],
+pub(crate) struct Surface {
+    pub frame: u32,
+    pub texture: u32,
+    pub size: [i32; 2],
 }
 
 pub struct Renderer {
@@ -1336,6 +1338,9 @@ pub struct Renderer {
     triangles: Vec<u16>,
     sides: Vec<[Point; 2]>,
     area: f32,
+    /// açılış sineması: ilk çekimde kurulur
+    film: Option<Film>,
+    shot: Option<Shot>,
     pub counters: Counters,
 }
 
@@ -1384,10 +1389,10 @@ unsafe fn shader(kind: u32, text: &str) -> Result<u32, String> {
 
 /// Ekranı kaplayan geçişin programı ve sayılarının yerleri
 #[derive(Default)]
-struct Pass {
-    id: u32,
-    step: i32,
-    look: i32,
+pub(crate) struct Pass {
+    pub id: u32,
+    pub step: i32,
+    pub look: i32,
 }
 
 /// Çizimin yüzeye nasıl karıştığı ([`State::mix`])
@@ -1412,7 +1417,7 @@ fn raised(fragment: &str, on: bool) -> String {
     }
 }
 
-unsafe fn program(vertex: &str, fragment: &str) -> Result<Program, String> {
+pub(crate) unsafe fn program(vertex: &str, fragment: &str) -> Result<Program, String> {
     let id = glCreateProgram();
     let (v, f) = (
         shader(VERTEX_SHADER, vertex)?,
@@ -1448,7 +1453,7 @@ unsafe fn program(vertex: &str, fragment: &str) -> Result<Program, String> {
     })
 }
 
-unsafe fn cover_pass(fragment: &str) -> Result<Pass, String> {
+pub(crate) unsafe fn cover_pass(fragment: &str) -> Result<Pass, String> {
     let id = program(COVER, &fragment.replace("//TAME", TAME))?.id;
     Ok(Pass {
         id,
@@ -1554,7 +1559,7 @@ unsafe fn texture(width: i32, height: i32, filter: i32) -> u32 {
 
 impl Surface {
     /// Boyu değiştiyse yeniden kurar
-    unsafe fn fit(&mut self, width: i32, height: i32) {
+    pub unsafe fn fit(&mut self, width: i32, height: i32) {
         let size = [width.max(1), height.max(1)];
         if self.texture != 0 && size == self.size {
             return;
@@ -1670,6 +1675,8 @@ impl Renderer {
             triangles: Vec::new(),
             sides: Vec::new(),
             area: 0.0,
+            film: None,
+            shot: None,
             counters: Counters::default(),
         })
     }
@@ -1791,7 +1798,7 @@ impl Renderer {
                 0.0,
                 0.0,
             );
-            self.layout(0);
+            layout(0);
             glDrawElements(TRIANGLES, 6, UNSIGNED_SHORT, std::ptr::null());
         }
         glFinish();
@@ -1860,6 +1867,7 @@ impl Renderer {
         self.mirrored = false;
         (self.mix, self.waves) = (0, 0);
         self.swarms.clear();
+        self.shot = None;
         self.area = 0.0;
         self.light.fit(
             self.width / light_divide.max(1),
@@ -1932,6 +1940,19 @@ impl Renderer {
                 MIST => self.mist(&mut r),
                 FALL => self.fall(&mut r),
                 EFFECT => self.effect(&mut r),
+                FILM => {
+                    let textures = [r.whole() as u32, r.whole() as u32, r.whole() as u32];
+                    let picture = r.whole().max(0) as usize;
+                    let mut value = [0.0; film::SIZE];
+                    for v in &mut value {
+                        *v = r.real();
+                    }
+                    self.shot = Some(Shot {
+                        textures,
+                        picture,
+                        value,
+                    });
+                }
                 _ => break, // tanınmayan komut: kalan okunmaz
             }
         }
@@ -2461,6 +2482,15 @@ impl Renderer {
     /// Bütün köşeleri tek seferde gönderir ve yüzeyleri sırayla çizer: ışık, suyun aynası, sahne, parıltı, son geçiş, göstergeler.
     unsafe fn send(&mut self, background: i32, light: Option<i32>) {
         self.catch_up();
+        let filmed = self.shot.is_some();
+        if let Some(shot) = self.shot {
+            if self.film.is_none() {
+                self.film = Film::new().ok();
+            }
+            if let Some(film) = &mut self.film {
+                film.draw(&shot, [self.width, self.height], self.noise, self.cover);
+            }
+        }
         self.joined.clear();
         for b in &self.batches {
             self.joined.extend_from_slice(&b.indices);
@@ -2503,7 +2533,11 @@ impl Renderer {
         glEnable(BLEND);
         glBlendFunc(ONE, ONE_MINUS_SRC_ALPHA);
         let whole = [self.width, self.height];
-        if !self.composed {
+        if filmed {
+            // çekimin üstüne yalnız yazılar ve bantlar gelir
+            self.composed = false;
+            self.pass(Target::Screen, 0, whole, 0);
+        } else if !self.composed {
             self.pass(Target::Scene, background, whole, 0);
         } else {
             let scale = self.look[28].clamp(0.4, 1.0);
@@ -2668,7 +2702,7 @@ impl Renderer {
             }
             if b.section != section {
                 section = b.section;
-                self.layout(section);
+                layout(section);
             }
             let raised = |s: State| {
                 s.relief != 0
@@ -2726,35 +2760,40 @@ impl Renderer {
         );
         glBindBuffer(ARRAY_BUFFER, self.swarm_grains[0]);
         glBindBuffer(INDEX_BUFFER, self.swarm_grains[1]);
-        self.layout(0);
+        layout(0);
         let count = (v[19].clamp(0.0, 1.0) * SWARM_LIMIT as f32).ceil() as i32;
         glDrawElements(TRIANGLES, count * 6, UNSIGNED_SHORT, std::ptr::null());
         glBindBuffer(ARRAY_BUFFER, self.vertex_buffer);
         glBindBuffer(INDEX_BUFFER, self.index_buffer);
     }
+}
 
-    unsafe fn layout(&self, section: usize) {
-        let stride = std::mem::size_of::<Vertex>();
-        let base = section * stride;
-        for (i, (size, kind, normal, offset)) in [
-            (2, FLOAT, 0, 0),
-            (2, FLOAT, 0, 8),
-            (2, FLOAT, 0, 16),
-            (4, UNSIGNED_BYTE, 1, 24),
-            (4, UNSIGNED_BYTE, 1, 28),
-            (4, FLOAT, 0, 32),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            glVertexAttribPointer(
-                i as u32,
-                size,
-                kind,
-                normal,
-                stride as i32,
-                (base + offset) as *const c_void,
-            );
-        }
+/// Köşelerin dizilişi: [`section`]. köşeden başlar
+pub(crate) unsafe fn layout(section: usize) {
+    let stride = std::mem::size_of::<Vertex>();
+    let base = section * stride;
+    for (i, (size, kind, normal, offset)) in [
+        (2, FLOAT, 0, 0),
+        (2, FLOAT, 0, 8),
+        (2, FLOAT, 0, 16),
+        (4, UNSIGNED_BYTE, 1, 24),
+        (4, UNSIGNED_BYTE, 1, 28),
+        (4, FLOAT, 0, 32),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        glVertexAttribPointer(
+            i as u32,
+            size,
+            kind,
+            normal,
+            stride as i32,
+            (base + offset) as *const c_void,
+        );
     }
+}
+
+pub(crate) unsafe fn uniform(id: u32, name: &std::ffi::CStr) -> i32 {
+    glGetUniformLocation(id, name.as_ptr())
 }

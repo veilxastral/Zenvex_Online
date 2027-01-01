@@ -430,18 +430,26 @@ Kat arttıkça zorlaşır, sıralama katla yapılır. Odalar elle yapılmış 40
 
 ## 13. Sinematikler
 
-Bütün sinematikler oyunun kendi motorunda çizilir; yapay zekâ videosu yoktur. Senin kahramanını ve silahını gösterir, yer kaplamaz, 10 dilde çalışır. Sahnede çizici bir
+Bütün sinematikler oyunun kendi motorunda çizilir; yapay zekâ videosu yoktur. Senin kahramanını ve silahını gösterir, yer kaplamaz. Sahnede çizici bir
 kademe yukarı çıkar: bütün yüzeylerde kabartma ışığı, güçlü parıltı, ışık huzmesi, sis ve sinema bandı. Yazılar sabit durur.
 
-**İlk açılış lobiye düşmez:** stüdyo ekranı → otuz yıl önceki yangın gecesi (oynanır, rehber bir çocuktur) → Kök'ün içi → "O hâlde bana adını söyle." → bugünkü kamp. Eski kayıtlar bu
+**İlk açılış lobiye düşmez:** stüdyo ekranı → yağmurlu yolda uyuyanlar → dokuz gün önceye dönen haber bülteni → otuz yıl önceki yangın gecesi (oynanır, rehber bir çocuktur) → Kök'ün içi → "O hâlde bana adını söyle." → bugünkü kamp. Eski kayıtlar bu
 geceyi görmez, Hikâye Defteri'nden izler (`Rust/Core/Opening.rs`).
+
+**Açılış filmi:** on bir büyük çizim kişilere, eşyalara ve derinliğe ayrılır; kamera bu derinliğin içinde gezer (`Rust/Render/Film.rs`, sahne sahne ayarlar
+`Film.txt`). Yağmur damlası düşer, ıslak yere çarpıp sıçrar ve halka açar, yol ışıkları ve arabaları yansıtır, kameranın camındaki damla yavaşça süzülüp iz bırakır.
+Polis ışığı, ateş, şimşek ve televizyon kişilerin yüzüne vurur. Film saniyede 30 kare akar; düşük ayarda ışık ve damla sayısı azalır, görüntünün özü kalır.
+
+**Konuşma:** 53 replik 50 dilde seslidir, altyazısı aynı dildedir; dil telefondan seçilir, Ayarlar'dan değişir. Sesleri yapay zekâ üretir, hiçbiri gerçek bir
+kişinin sesi değildir (`Assets/Licenses.txt`). Sahnenin saati konuşmayı bekler: uzun süren dilde çekim uzar, cümle kesilmez. Ağız sesin gücüyle açılır.
 
 **Oyun içi sahne sistemi:** zaman çizelgesi (kamera, kişi, ışık, hava, ses, yazı) bir metin dosyasıdır; Rust oynatır. Sinema bandı, alan derinliği, yavaş çekim, parçacık. Her sahne
 atlanabilir (basılı tut), sonra Albüm'den yeniden izlenir.
 
 | An | Tür | Süre |
 |---|---|---|
-| Açılış: yangın gecesi | sahne (oynanır) | 2-3 dk |
+| Açılış filmi: yağmurlu yol, bülten, kamp, yangın | sahne | 2 dk |
+| Yangın gecesi ve Kök Kapısı | sahne (oynanır) | 2-3 dk |
 | Uyanış, ağaca dokunma | sahne | 40 sn |
 | İlk Titan'dan kaçış | sahne (oynanır) | 60 sn |
 | Üssün bombalanması | sahne | 25 sn |

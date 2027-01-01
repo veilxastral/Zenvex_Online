@@ -157,6 +157,15 @@ pub enum Event {
     /// katmanlı büyük resim: dünyanın önünü kaplar (Assets/Opening)
     #[serde(rename = "picture")]
     Picture { name: &'static str, time: f32 },
+    /// açılışın sürekli arka sesi ve bir kez çalan müziği
+    #[serde(rename = "bed")]
+    Bed {
+        name: &'static str,
+        volume: f32,
+        time: f32,
+    },
+    #[serde(rename = "score")]
+    Score { name: &'static str, volume: f32 },
     /// haber yayınının bandı: başlık ve altındaki satır
     #[serde(rename = "news")]
     News {
@@ -681,6 +690,10 @@ pub struct Game {
     falls: Option<(f32, f32)>,
     pub fishing: crate::fishing::Fishing,
     pub scene: Option<crate::scene::Playing>,
+    /// seçili dildeki seslerin uzunlukları (`scene::voiced` sırasıyla)
+    pub voices: Vec<f32>,
+    /// çekimin çizimi açılana kadar sahnenin saati durur
+    pub scene_hold: bool,
     /// sırada bekleyen sahne ve kalan süre: pencere açıkken arayüz bekletir
     pub pending_scene: Option<(String, f32)>,
     /// açılış gecesi sürüyor
@@ -1002,6 +1015,8 @@ impl Game {
             utc: day_index as f64 * 86_400.0,
             fishing: Default::default(),
             scene: None,
+            voices: Vec::new(),
+            scene_hold: false,
             pending_scene: None,
             opening: None,
             marks: Vec::new(),
