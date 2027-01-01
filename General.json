@@ -1,0 +1,77 @@
+{
+ "General_10": {
+  "sec": 8.0,
+  "rtf": 37.100212007761,
+  "f0": 205.26725813809762,
+  "spread": 1.3778757974943643,
+  "asr": 1.0,
+  "peak": 0.623898446559906,
+  "rms": 0.09831135720014572,
+  "cent": 2041.7099609375,
+  "want": [
+   65,
+   140
+  ],
+  "heard": " There are no people left in the north. The fire begins tonight. Every road will be closed, and no one will be allowed to return."
+ },
+ "General_11": {
+  "sec": 9.6,
+  "rtf": 40.45516836146514,
+  "f0": 208.85875082513212,
+  "spread": 3.3077063713003154,
+  "asr": 1.0,
+  "peak": 0.9873228073120117,
+  "rms": 0.09322701394557953,
+  "cent": 2174.908447265625,
+  "want": [
+   65,
+   140
+  ],
+  "heard": " There are no people left in the north. The fire begins tonight. Every road will be closed and no one will be allowed to return."
+ },
+ "General_12": {
+  "sec": 8.0,
+  "rtf": 37.26429331302643,
+  "f0": 89.3477635991859,
+  "spread": 1.3522170129701696,
+  "asr": 1.0,
+  "peak": 0.4765569865703583,
+  "rms": 0.05590192228555679,
+  "cent": 2069.2958984375,
+  "want": [
+   65,
+   140
+  ],
+  "heard": " There are no people left in the north. The fire begins tonight. Every road will be closed and no one will be allowed to return."
+ },
+ "General_13": {
+  "sec": 8.96,
+  "rtf": 37.3375800039087,
+  "f0": 110.63722351746388,
+  "spread": 2.337554497122491,
+  "asr": 1.0,
+  "peak": 0.4630015194416046,
+  "rms": 0.04708363488316536,
+  "cent": 1704.685302734375,
+  "want": [
+   65,
+   140
+  ],
+  "heard": " There are no people left in the north. The fire begins tonight. Every road will be closed, and no one will be allowed to return."
+ },
+ "General_14": {
+  "sec": 8.32,
+  "rtf": 40.65697405200738,
+  "f0": 165.76853496220335,
+  "spread": 2.1784360935176106,
+  "asr": 1.0,
+  "peak": 0.36130648851394653,
+  "rms": 0.07562735676765442,
+  "cent": 1849.4315185546875,
+  "want": [
+   65,
+   140
+  ],
+  "heard": " There are no people left in the north. The fire begins tonight. Every road will be closed and no one will be allowed to return."
+ }
+}

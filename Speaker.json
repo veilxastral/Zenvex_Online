@@ -1,0 +1,77 @@
+{
+ "Speaker_10": {
+  "sec": 8.96,
+  "rtf": 41.12644607999495,
+  "f0": 205.26725813809762,
+  "spread": 1.3835139479426881,
+  "asr": 0.9545454545454546,
+  "peak": 0.6326344013214111,
+  "rms": 0.0722363218665123,
+  "cent": 2699.322509765625,
+  "want": [
+   80,
+   170
+  ],
+  "heard": " Attention! This camp has been evacuated. I repeat, this camp has been evacuated. Stay away from the fences and follow the lights."
+ },
+ "Speaker_11": {
+  "sec": 9.12,
+  "rtf": 38.0385622382164,
+  "f0": 193.759420958011,
+  "spread": 2.2762939179187587,
+  "asr": 0.8181818181818182,
+  "peak": 0.5108492374420166,
+  "rms": 0.045813605189323425,
+  "cent": 2880.942138671875,
+  "want": [
+   80,
+   170
+  ],
+  "heard": " Attention! This camp has been evacuated! I repeat, this camp has been evacuated! Stay away from the fences and follow the lights!"
+ },
+ "Speaker_12": {
+  "sec": 9.44,
+  "rtf": 38.293696763151786,
+  "f0": 100.87044475251383,
+  "spread": 2.0894006440575916,
+  "asr": 0.9545454545454546,
+  "peak": 0.3705105781555176,
+  "rms": 0.03278515115380287,
+  "cent": 2536.877685546875,
+  "want": [
+   80,
+   170
+  ],
+  "heard": " Attention! This camp has been evacuated. I repeat, this camp has been evacuated. Stay away from the fences and follow the lights."
+ },
+ "Speaker_13": {
+  "sec": 9.28,
+  "rtf": 38.47087213191493,
+  "f0": 82.88426748110167,
+  "spread": 1.8585425586399176,
+  "asr": 0.9545454545454546,
+  "peak": 0.9499879479408264,
+  "rms": 0.06151241809129715,
+  "cent": 1995.2607421875,
+  "want": [
+   80,
+   170
+  ],
+  "heard": " Attention! This camp has been evacuated. I repeat, this camp has been evacuated. Stay away from the fences and follow the lights."
+ },
+ "Speaker_14": {
+  "sec": 7.2,
+  "rtf": 38.0019877354304,
+  "f0": 127.82501456536234,
+  "spread": 1.8045070363412485,
+  "asr": 0.9545454545454546,
+  "peak": 0.8420038223266602,
+  "rms": 0.08356825262308121,
+  "cent": 2404.6904296875,
+  "want": [
+   80,
+   170
+  ],
+  "heard": " Attention! This camp has been evacuated. I repeat, this camp has been evacuated. Stay away from the fences and follow the lights."
+ }
+}

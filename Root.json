@@ -1,0 +1,77 @@
+{
+ "Root_10": {
+  "sec": 11.04,
+  "rtf": 8.361632582070172,
+  "f0": 150.2644282429835,
+  "spread": 1.7171377452392778,
+  "asr": 1.0,
+  "peak": 0.9633559584617615,
+  "rms": 0.09768174588680267,
+  "cent": 2251.421875,
+  "want": [
+   70,
+   220
+  ],
+  "heard": " Everyone else let go. You held on. Ten winters have passed above you. Twenty, thirty. The earth is warm and something is breathing."
+ },
+ "Root_11": {
+  "sec": 9.6,
+  "rtf": 14.110836684703827,
+  "f0": 99.71184887709214,
+  "spread": 1.6954549431184225,
+  "asr": 1.0,
+  "peak": 0.15627942979335785,
+  "rms": 0.01770290918648243,
+  "cent": 2569.317138671875,
+  "want": [
+   70,
+   220
+  ],
+  "heard": " Everyone else let go. You held on. Ten winters have passed above you. Twenty, thirty. The earth is warm and something is breathing."
+ },
+ "Root_12": {
+  "sec": 13.6,
+  "rtf": 12.356658700634451,
+  "f0": 95.76056196257366,
+  "spread": 1.3503499461681898,
+  "asr": 1.0,
+  "peak": 0.3377210199832916,
+  "rms": 0.02630678564310074,
+  "cent": 1338.792236328125,
+  "want": [
+   70,
+   220
+  ],
+  "heard": " Everyone else let go. You held on. Ten winters have passed above you. Twenty. Thirty. The earth is warm and something is breathing."
+ },
+ "Root_13": {
+  "sec": 11.2,
+  "rtf": 13.82857614329883,
+  "f0": 93.57963188739245,
+  "spread": 2.11892618871859,
+  "asr": 1.0,
+  "peak": 0.6712105870246887,
+  "rms": 0.06172042340040207,
+  "cent": 2077.707763671875,
+  "want": [
+   70,
+   220
+  ],
+  "heard": " Everyone else let go. You held on. Ten winters have passed above you. Twenty. Thirty. The earth is warm and something is breathing."
+ },
+ "Root_14": {
+  "sec": 10.88,
+  "rtf": 14.18480732861687,
+  "f0": 139.39416681157684,
+  "spread": 1.8639002353223082,
+  "asr": 1.0,
+  "peak": 0.6768124103546143,
+  "rms": 0.028653686866164207,
+  "cent": 2370.54833984375,
+  "want": [
+   70,
+   220
+  ],
+  "heard": " Everyone else let go. You held on. Ten winters have passed above you. Twenty. Thirty. The earth is warm and something is breathing."
+ }
+}
