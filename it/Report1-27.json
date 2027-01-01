@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 10.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "centrale sono sulla statale sono centinaia scalzi hanno gli occhi chiusi",
+   "want": "Centrale, sono sulla statale. Sono centinaia. Scalzi… Hanno gli occhi chiusi.",
+   "spent": 459
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 1.99,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ripeta, cos'hanno gli occhi?",
+   "want": "Ripeta. Cos'hanno gli occhi?",
+   "spent": 103
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 4.51,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dormono. Centrale. Camminano nel sonno.",
+   "want": "Dormono, Centrale. Camminano nel sonno.",
+   "spent": 236
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 5.57,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Buonasera. Per la prima volta dopo tanto tempo, apriamo con una buona notizia.",
+   "want": "Buonasera. Per la prima volta dopo tanto tempo, apriamo con una buona notizia.",
+   "spent": 267
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 4.72,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dopo dieci anni spogli, le foreste del nord sono di nuovo verdi.",
+   "want": "Dopo dieci anni spogli, le foreste del nord sono di nuovo verdi.",
+   "spent": 232
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 6.88,
+   "match": 1.0,
+   "take": 0,
+   "heard": "L'abbiamo chiamata la radice. Ripara la terra. Ripara tutto ciò che è rotto.",
+   "want": "L'abbiamo chiamata la Radice. Ripara la terra. Ripara tutto ciò che è rotto.",
+   "spent": 330
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 4.89,
+   "match": 1.0,
+   "take": 0,
+   "heard": "niente febbre niente ferite dormono e basta",
+   "want": "Niente febbre, niente ferite. Dormono e basta.",
+   "spent": 238
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 7.15,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mia figlia non apre gli occhi da tre giorni. Ha le mani verdi. Perché ha le mani verdi?",
+   "want": "Mia figlia non apre gli occhi da tre giorni. Ha le mani verdi. Perché ha le mani verdi?",
+   "spent": 328
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 5.44,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ho detto che ripara. È vero. Ma ripara con quello che trova.",
+   "want": "Ho detto che ripara. È vero. Ma ripara con quello che trova.",
+   "spent": 262
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 5.86,
+   "match": 1.0,
+   "take": 0,
+   "heard": "La telecamera è ancora accesa? Dite a mia madre che non fa male per niente.",
+   "want": "La telecamera è ancora accesa? Dite a mia madre… che non fa male per niente.",
+   "spent": 280
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 5.92,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sette città in nove giorni. Da tutto ciò che è rosso non arrivano più notizie.",
+   "want": "Sette città in nove giorni. Da tutto ciò che è rosso non arrivano più notizie.",
+   "spent": 280
+  },
+  "12": {
+   "who": "General",
+   "sec": 4.21,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Al nord non c'è più nessuno. Il fuoco comincia stanotte.",
+   "want": "Al nord non c'è più nessuno. Il fuoco comincia stanotte.",
+   "spent": 208
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 3.48,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mi hanno appena consegnato un testo. Non lo leggerò.",
+   "want": "Mi hanno appena consegnato un testo. Non lo leggerò.",
+   "spent": 181
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 5.67,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Se al nord mi sentite, non sono morti. Scappate. Subito.",
+   "want": "Se al nord mi sentite: non sono morti. Scappate. Subito…",
+   "spent": 274
+  },
+  "15": {
+   "who": "Child",
+   "sec": 2.66,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Si è rotta la televisione, fratellone!",
+   "want": "Si è rotta la televisione, fratellone?",
+   "spent": 139
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.02,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Domani mi insegni a pescare?",
+   "want": "Domani mi insegni a pescare?",
+   "spent": 140
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.11,
+   "match": 0.96,
+   "take": 1,
+   "heard": "Prometti mello!",
+   "want": "Promettimelo.",
+   "spent": 168
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.75,
+   "match": 0.957,
+   "take": 0,
+   "heard": "Garda nevica.",
+   "want": "Guarda… nevica.",
+   "spent": 106
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 6.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Attenzione! Il campo è stato evacuato. Ripeto, il campo è stato evacuato.",
+   "want": "Attenzione. Il campo è stato evacuato. Ripeto: il campo è stato evacuato.",
+   "spent": 297
+  },
+  "20": {
+   "who": "Child",
+   "sec": 5.25,
+   "match": 0.95,
+   "take": 0,
+   "heard": "Fratelloni, siamo qui! Diggielo, siamo ancora qui!",
+   "want": "Fratellone! Siamo qui! Diglielo, siamo ancora qui!",
+   "spent": 227
+  },
+  "21": {
+   "who": "Child",
+   "sec": 4.6,
+   "match": 0.966,
+   "take": 0,
+   "heard": "Fratelloni, alzati! Ti prego, alzati!",
+   "want": "Fratellone! Alzati! Ti prego, alzati!",
+   "spent": 226
+  },
+  "22": {
+   "who": "Child",
+   "sec": 4.45,
+   "match": 1.0,
+   "take": 0,
+   "heard": "La mamma è ancora dentro! Hanno chiuso la porta da fuori!",
+   "want": "La mamma è ancora dentro. Hanno chiuso la porta da fuori!",
+   "spent": 198
+  },
+  "23": {
+   "who": "Child",
+   "sec": 3.46,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sei tu la guardia, tu puoi aprirla.",
+   "want": "Sei tu la guardia. Tu puoi aprirla.",
+   "spent": 172
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.4,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Di qua fratellone, corri!",
+   "want": "Di qua, fratellone! Corri!",
+   "spent": 127
+  },
+  "25": {
+   "who": "Child",
+   "sec": 3.81,
+   "match": 0.962,
+   "take": 0,
+   "heard": "Arrivano la tua Asia, usa l'Asia!",
+   "want": "Arrivano! La tua ascia! Usa l'ascia!",
+   "spent": 175
+  },
+  "26": {
+   "who": "Child",
+   "sec": 3.6,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Io passo sotto! Tu salta sopra!",
+   "want": "Io passo sotto. Tu salta sopra!",
+   "spent": 338
+  },
+  "27": {
+   "who": "Child",
+   "sec": 3.46,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ce l'hai fatta! Attento! Davanti a te!",
+   "want": "Ce l'hai fatta! Attento, davanti a te!",
+   "spent": 162
+  }
+ }
+}

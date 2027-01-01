@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.09,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Cửa bị khóa. Trong này có trẻ con.",
+   "want": "Cửa bị khóa! Trong này có trẻ con!",
+   "spent": 57
+  },
+  "29": {
+   "who": "Child",
+   "sec": 2.95,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mạnh hơn nữa, anh ơi, dùng hết sức đi.",
+   "want": "Mạnh hơn nữa, anh ơi! Dùng hết sức đi!",
+   "spent": 58
+  },
+  "30": {
+   "who": "Child",
+   "sec": 1.91,
+   "match": 1.0,
+   "take": 2,
+   "heard": "Nứt rồi, thêm lần nữa.",
+   "want": "Nứt rồi! Thêm lần nữa!",
+   "spent": 136
+  },
+  "31": {
+   "who": "Child",
+   "sec": 3.12,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Sắp mở rồi, một lần cuối thôi.",
+   "want": "Sắp mở rồi! Một lần cuối thôi!",
+   "spent": 113
+  },
+  "32": {
+   "who": "Child",
+   "sec": 2.83,
+   "match": 0.969,
+   "take": 0,
+   "heard": "Làn qua ngọn lửa đi. Không bỏng đâu, em hứa.",
+   "want": "Lăn qua ngọn lửa đi! Không bỏng đâu, em hứa!",
+   "spent": 49
+  },
+  "33": {
+   "who": "Child",
+   "sec": 1.28,
+   "match": 1.0,
+   "take": 2,
+   "heard": "Mẹ ơi",
+   "want": "Mẹ ơi!",
+   "spent": 95
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 4.43,
+   "match": 0.943,
+   "take": 0,
+   "heard": "Alena. Alena của mẹ. Con đã tìm được người rồi.",
+   "want": "Elena… Elena của mẹ. Con đã tìm được người rồi.",
+   "spent": 83
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 5.12,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Chạy vào rừng đi. Đừng ngoảnh lại. Elena nắm lấy tay các em.",
+   "want": "Chạy vào rừng đi. Đừng ngoảnh lại. Elena, nắm lấy tay các em!",
+   "spent": 207
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.64,
+   "match": 0.923,
+   "take": 0,
+   "heard": "Đây là và gà. Bên trong không còn ai. Đốt đi.",
+   "want": "Đây là Varga. Bên trong không còn ai. Đốt đi.",
+   "spent": 85
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 1.76,
+   "match": 1.0,
+   "take": 0,
+   "heard": "còn hai đứa trẻ nữa ở bên trong.",
+   "want": "Còn hai đứa trẻ nữa ở bên trong!",
+   "spent": 38
+  },
+  "38": {
+   "who": "Root",
+   "sec": 5.02,
+   "match": 0.736,
+   "take": 0,
+   "heard": "Đêm đó trong trại có 140 người. Báo cáo ghi số 0.",
+   "want": "Đêm đó trong trại có một trăm bốn mươi người. Báo cáo ghi số không.",
+   "spent": 375
+  },
+  "39": {
+   "who": "Root",
+   "sec": 2.54,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Những chiếc rễ đã đếm từng người một.",
+   "want": "Những chiếc rễ đã đếm từng người một.",
+   "spent": 54
+  },
+  "40": {
+   "who": "Root",
+   "sec": 4.1,
+   "match": 0.974,
+   "take": 0,
+   "heard": "Mọi người khác đều buông tay. Chỉ có người bám lại.",
+   "want": "Mọi người khác đều buông tay. Chỉ có ngươi bám lại.",
+   "spent": 80
+  },
+  "41": {
+   "who": "Root",
+   "sec": 5.07,
+   "match": 0.978,
+   "take": 0,
+   "heard": "Mười mùa đông đã trôi qua trên đầu người, hai mươi, ba mươi.",
+   "want": "Mười mùa đông đã trôi qua trên đầu ngươi. Hai mươi. Ba mươi.",
+   "spent": 96
+  },
+  "42": {
+   "who": "Root",
+   "sec": 4.58,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Đất ấm. Có thứ gì đó đang thở, nhưng không phải ngươi.",
+   "want": "Đất ấm. Có thứ gì đó đang thở, nhưng không phải ngươi.",
+   "spent": 88
+  },
+  "43": {
+   "who": "Root",
+   "sec": 3.95,
+   "match": 0.976,
+   "take": 0,
+   "heard": "Từng chiếc một dễ cây buông những ngón tay ngươi ra.",
+   "want": "Từng chiếc một, rễ cây buông những ngón tay ngươi ra.",
+   "spent": 77
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ai ở đó đứng yên.",
+   "want": "Ai ở đó? Đứng yên!",
+   "spent": 48
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 5.44,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Không thể nào, chưa từng có ai sống sót bước ra từ dưới gốc cây này.",
+   "want": "Không thể nào… Chưa từng có ai sống sót bước ra từ dưới gốc cây này.",
+   "spent": 106
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 6.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nếu cậu còn nhớ tên mình, thì cậu may mắn đấy. Những người khác chỉ nhớ cơn đói.",
+   "want": "Nếu cậu còn nhớ tên mình thì cậu may mắn đấy. Những người khác chỉ nhớ cơn đói.",
+   "spent": 119
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 6.72,
+   "match": 0.978,
+   "take": 0,
+   "heard": "Nghe thấy không? Đêm là của chúng. Đi thôi, đóng lửa ở gần đây.",
+   "want": "Nghe thấy không? Đêm là của chúng. Đi thôi, đống lửa ở gần đây.",
+   "spent": 126
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 6.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Đây là trại. Chừng nào ánh sáng còn cháy, rễ cây không thể đến gần.",
+   "want": "Đây là trại. Chừng nào ánh sáng còn cháy, rễ cây không thể đến gần.",
+   "spent": 128
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 6.08,
+   "match": 0.958,
+   "take": 0,
+   "heard": "Nếu không ngủ được, đừng nghe tiếng cây cây. Nó gọi tên cậu đấy.",
+   "want": "Nếu không ngủ được, đừng nghe tiếng cái cây. Nó gọi tên cậu đấy.",
+   "spent": 112
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 4.97,
+   "match": 0.918,
+   "take": 0,
+   "heard": "Nó đã không ngủ suốt 30 năm. Trái tim nó vẫn đập dưới khu rừng.",
+   "want": "Nó đã không ngủ suốt ba mươi năm. Trái tim nó vẫn đập dưới khu rừng.",
+   "spent": 102
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 7.14,
+   "match": 0.972,
+   "take": 0,
+   "heard": "Bấy vùng đất, bấy người canh giữ, ai đến được trái tim sẽ chữa lành cho họ, hoặc bắt họ im lặng.",
+   "want": "Bảy vùng đất, bảy người canh giữ. Ai đến được trái tim sẽ chữa lành cho họ, hoặc bắt họ im lặng.",
+   "spent": 133
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 3.2,
+   "match": 0.96,
+   "take": 0,
+   "heard": "Nó thả cầu ra vì phải có người đi.",
+   "want": "Nó thả cậu ra, vì phải có người đi.",
+   "spent": 64
+  },
+  "53": {
+   "who": "Root",
+   "sec": 4.96,
+   "match": 0.952,
+   "take": 0,
+   "heard": "Ở phía xa, giữa những tàn lá, có ai đó đang gọi tên người.",
+   "want": "Ở phía xa, giữa những tán lá, có ai đó đang gọi tên ngươi.",
+   "spent": 95
+  }
+ }
+}

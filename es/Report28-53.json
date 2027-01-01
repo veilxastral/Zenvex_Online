@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.81,
+   "match": 1.0,
+   "take": 0,
+   "heard": "La puerta está cerrada. Aquí dentro hay niños.",
+   "want": "¡La puerta está cerrada! ¡Aquí dentro hay niños!",
+   "spent": 60
+  },
+  "29": {
+   "who": "Child",
+   "sec": 3.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "más fuerte hermano con todas tus fuerzas",
+   "want": "¡Más fuerte, hermano! ¡Con todas tus fuerzas!",
+   "spent": 51
+  },
+  "30": {
+   "who": "Child",
+   "sec": 2.23,
+   "match": 1.0,
+   "take": 1,
+   "heard": "¿Se agrietó? ¿Otra vez?",
+   "want": "¡Se agrietó! ¡Otra vez!",
+   "spent": 75
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.51,
+   "match": 0.96,
+   "take": 0,
+   "heard": "¡Está abriendo! ¡Una última vez!",
+   "want": "¡Se está abriendo! ¡Una última vez!",
+   "spent": 39
+  },
+  "32": {
+   "who": "Child",
+   "sec": 2.98,
+   "match": 0.917,
+   "take": 0,
+   "heard": "¡Cuidante las llamas! ¡No quema, te lo prometo!",
+   "want": "¡Rueda entre las llamas! ¡No quema, te lo prometo!",
+   "spent": 45
+  },
+  "33": {
+   "who": "Child",
+   "sec": 3.14,
+   "match": 1.0,
+   "take": 1,
+   "heard": "¡Mamá!",
+   "want": "¡Mamá!",
+   "spent": 72
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 4.16,
+   "match": 0.968,
+   "take": 0,
+   "heard": "Elena, me Elena. Encontraste a alguien.",
+   "want": "Elena… Mi Elena. Encontraste a alguien.",
+   "spent": 59
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 5.12,
+   "match": 0.964,
+   "take": 0,
+   "heard": "Corin Albosque. No miren atrás. Elena Dales-Lamano.",
+   "want": "Corran al bosque. No miren atrás. ¡Elena, dales la mano!",
+   "spent": 70
+  },
+  "36": {
+   "who": "General",
+   "sec": 3.48,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Aquí Varga. Ya no queda nadie dentro. ¡Quémenlo!",
+   "want": "Aquí Varga. Ya no queda nadie dentro. Quémenlo.",
+   "spent": 50
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 1.72,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hay dos niños más dentro.",
+   "want": "¡Hay dos niños más dentro!",
+   "spent": 39
+  },
+  "38": {
+   "who": "Root",
+   "sec": 6.88,
+   "match": 0.846,
+   "take": 0,
+   "heard": "A cuela noche había 140 personas en el campamento. El informe decía cero.",
+   "want": "Aquella noche había ciento cuarenta personas en el campamento. El informe decía cero.",
+   "spent": 355
+  },
+  "39": {
+   "who": "Root",
+   "sec": 3.01,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Las raíces los contaron uno a uno.",
+   "want": "Las raíces los contaron uno a uno.",
+   "spent": 44
+  },
+  "40": {
+   "who": "Root",
+   "sec": 3.51,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Todos los demás soltaron. Tú resististe.",
+   "want": "Todos los demás soltaron. Tú resististe.",
+   "spent": 51
+  },
+  "41": {
+   "who": "Root",
+   "sec": 5.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Diez inviernos pasaron sobre ti. Veinte. Treinta.",
+   "want": "Diez inviernos pasaron sobre ti. Veinte. Treinta.",
+   "spent": 75
+  },
+  "42": {
+   "who": "Root",
+   "sec": 5.27,
+   "match": 1.0,
+   "take": 0,
+   "heard": "La tierra está tibia, algo respira y no eres tú.",
+   "want": "La tierra está tibia. Algo respira, y no eres tú.",
+   "spent": 73
+  },
+  "43": {
+   "who": "Root",
+   "sec": 4.4,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Una a una, las raíces sueltan tus dedos.",
+   "want": "Una a una, las raíces sueltan tus dedos.",
+   "spent": 63
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.12,
+   "match": 1.0,
+   "take": 0,
+   "heard": "¿Quién anda ahí? No te muevas.",
+   "want": "¿Quién anda ahí? ¡No te muevas!",
+   "spent": 36
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 6.07,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Imposible. Nadie ha salido vivo de debajo de este árbol.",
+   "want": "Imposible… Nadie ha salido vivo de debajo de este árbol.",
+   "spent": 87
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 8.63,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Si recuerdas tu nombre, tienes suerte. Los demás solo recuerdan el hambre.",
+   "want": "Si recuerdas tu nombre, tienes suerte. Los demás solo recuerdan el hambre.",
+   "spent": 117
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 7.5,
+   "match": 1.0,
+   "take": 0,
+   "heard": "¿Lo oyes? La noche es suya. Camina, hay fuego cerca.",
+   "want": "¿Lo oyes? La noche es suya. Camina, hay fuego cerca.",
+   "spent": 106
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 7.0,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Este es el campamento. Mientras la luz arda, las raíces no se acercan.",
+   "want": "Este es el campamento. Mientras la luz arda, las raíces no se acercan.",
+   "spent": 103
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 5.84,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Si no puedes dormir, no escuches al árbol. Te llama por tu nombre.",
+   "want": "Si no puedes dormir, no escuches al árbol. Te llama por tu nombre.",
+   "spent": 89
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 6.58,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Lleva treinta años sin dormir, su corazón aún late bajo el bosque.",
+   "want": "Lleva treinta años sin dormir. Su corazón aún late bajo el bosque.",
+   "spent": 97
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 8.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Siete regiones, siete guardianes. Quien llegue al corazón los curará o los hará callar.",
+   "want": "Siete regiones, siete guardianes. Quien llegue al corazón los curará, o los hará callar.",
+   "spent": 118
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 3.58,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Te dejó ir porque alguien tenía que hacerlo.",
+   "want": "Te dejó ir, porque alguien tenía que hacerlo.",
+   "spent": 48
+  },
+  "53": {
+   "who": "Root",
+   "sec": 3.67,
+   "match": 1.0,
+   "take": 0,
+   "heard": "A lo lejos, entre las hojas, alguien dice tu nombre.",
+   "want": "A lo lejos, entre las hojas, alguien dice tu nombre.",
+   "spent": 48
+  }
+ }
+}

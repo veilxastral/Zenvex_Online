@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 9.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pusat, saya di lebuh raya. Ada beratus-ratus orang. Berkaki ayam, mata mereka tertutup.",
+   "want": "Pusat, saya di lebuh raya. Ada beratus-ratus orang. Berkaki ayam… Mata mereka tertutup.",
+   "spent": 473
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 2.74,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tak jelas kenapa dengan mata mereka.",
+   "want": "Tak jelas. Kenapa dengan mata mereka?",
+   "spent": 134
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 4.62,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mereka tidur, pusat. Mereka berjalan dalam tidur.",
+   "want": "Mereka tidur, Pusat. Mereka berjalan dalam tidur.",
+   "spent": 237
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 6.53,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Selamat petang. Buat kali pertama sejak sekian lama, kita mulakan dengan berita baik.",
+   "want": "Selamat petang. Buat kali pertama sejak sekian lama, kita mulakan dengan berita baik.",
+   "spent": 305
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 4.64,
+   "match": 0.911,
+   "take": 0,
+   "heard": "Selepas 10 tahun gondol, hutan di utara kembali menghijau.",
+   "want": "Selepas sepuluh tahun gondol, hutan di utara kembali menghijau.",
+   "spent": 228
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 6.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kami namakan ia akar. Ia memulihkan tanah. Apa sahaja yang rosak, ia baiki.",
+   "want": "Kami namakan ia Akar. Ia memulihkan tanah. Apa sahaja yang rosak, ia baiki.",
+   "spent": 314
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 4.25,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tiada demam. Tiada luka. Mereka cuma tidur.",
+   "want": "Tiada demam, tiada luka. Mereka cuma tidur.",
+   "spent": 213
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 7.15,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Anak saya sudah tiga hari tidak membuka mata. Tangannya hijau. Kenapa tangannya hijau?",
+   "want": "Anak saya sudah tiga hari tidak membuka mata. Tangannya hijau. Kenapa tangannya hijau?",
+   "spent": 333
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 6.87,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Saya kata ia membaiki. Itu benar. Tapi ia membaiki dengan apa sahaja yang dijumpainya.",
+   "want": "Saya kata ia membaiki. Itu benar. Tapi ia membaiki dengan apa sahaja yang dijumpainya.",
+   "spent": 326
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 4.16,
+   "match": 0.958,
+   "take": 0,
+   "heard": "Kamera masih hidup, beritahu umat saya. Langsung tak sakit.",
+   "want": "Kamera masih hidup? Beritahu emak saya… langsung tak sakit.",
+   "spent": 215
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 5.9,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tujuh bandar dalam sembilan hari. Dari semua tempat yang merah, tiada lagi berita.",
+   "want": "Tujuh bandar dalam sembilan hari. Dari semua tempat yang merah, tiada lagi berita.",
+   "spent": 288
+  },
+  "12": {
+   "who": "General",
+   "sec": 4.94,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tiada lagi manusia di utara. Api bermula malam ini.",
+   "want": "Tiada lagi manusia di utara. Api bermula malam ini.",
+   "spent": 239
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 6.4,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Saya baru sahaja diberi satu teks. Saya tidak akan membacanya.",
+   "want": "Saya baru sahaja diberi satu teks. Saya tidak akan membacanya.",
+   "spent": 308
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 6.07,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Orang di utara, kalau kamu dengar saya, mereka tidak mati. Lari, sekarang.",
+   "want": "Orang di utara, kalau kamu dengar saya: mereka tidak mati. Lari. Sekarang…",
+   "spent": 295
+  },
+  "15": {
+   "who": "Child",
+   "sec": 2.51,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Televisyen dah rosak ke abang?",
+   "want": "Televisyen dah rosak ke, abang?",
+   "spent": 136
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.51,
+   "match": 0.984,
+   "take": 0,
+   "heard": "Kesok abang ajar saya memancing. Boleh?",
+   "want": "Esok abang ajar saya memancing, boleh?",
+   "spent": 136
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.03,
+   "match": 0.706,
+   "take": 0,
+   "heard": "Keanji Tao.",
+   "want": "Janji tau.",
+   "spent": 404
+  },
+  "18": {
+   "who": "Child",
+   "sec": 2.07,
+   "match": 0.968,
+   "take": 1,
+   "heard": "Tengok, saji turun.",
+   "want": "Tengok… salji turun.",
+   "spent": 219
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 6.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Perhatian. Kem telah dikosongkan. Saya ulang. Kem telah dikosongkan.",
+   "want": "Perhatian. Kem telah dikosongkan. Saya ulang: kem telah dikosongkan.",
+   "spent": 312
+  },
+  "20": {
+   "who": "Child",
+   "sec": 5.37,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Abang, kami di sini. Beritahu mereka. Kami masih di sini.",
+   "want": "Abang! Kami di sini! Beritahu mereka, kami masih di sini!",
+   "spent": 256
+  },
+  "21": {
+   "who": "Child",
+   "sec": 4.12,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Abang! Bangun! Tolonglah! Bangun!",
+   "want": "Abang! Bangun! Tolonglah, bangun!",
+   "spent": 213
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.68,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Emak masih di dalam. Mereka kunci pintu dari luar.",
+   "want": "Emak masih di dalam. Mereka kunci pintu dari luar!",
+   "spent": 182
+  },
+  "23": {
+   "who": "Child",
+   "sec": 1.91,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Abang pengawal. Abang boleh buka.",
+   "want": "Abang pengawal. Abang boleh buka.",
+   "spent": 109
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.17,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Ikut sini, Abang. Lari!",
+   "want": "Ikut sini, abang! Lari!",
+   "spent": 235
+  },
+  "25": {
+   "who": "Child",
+   "sec": 3.72,
+   "match": 0.935,
+   "take": 0,
+   "heard": "Mereka datang! Kapak, Abang! Mula kapak!",
+   "want": "Mereka datang! Kapak, abang! Guna kapak!",
+   "spent": 187
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Saya lalu bawah. Abang lompat atas.",
+   "want": "Saya lalu bawah. Abang lompat atas!",
+   "spent": 154
+  },
+  "27": {
+   "who": "Child",
+   "sec": 4.27,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Abang berjaya. Hati-hati di depan.",
+   "want": "Abang berjaya! Hati-hati, di depan!",
+   "spent": 207
+  }
+ }
+}

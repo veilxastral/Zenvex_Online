@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 2.48,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kapı kilitli. İçeride çocuklar var.",
+   "want": "Kapı kilitli! İçeride çocuklar var!",
+   "spent": 26
+  },
+  "29": {
+   "who": "Child",
+   "sec": 2.5,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Daha sert abi, bütün gücünle.",
+   "want": "Daha sert, abi! Bütün gücünle!",
+   "spent": 25
+  },
+  "30": {
+   "who": "Child",
+   "sec": 1.93,
+   "match": 0.929,
+   "take": 0,
+   "heard": "Çapladı. Bir daha.",
+   "want": "Çatladı! Bir daha!",
+   "spent": 21
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.24,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Açılıyor. Son bir kez.",
+   "want": "Açılıyor! Son bir kez!",
+   "spent": 48
+  },
+  "32": {
+   "who": "Child",
+   "sec": 3.52,
+   "match": 0.967,
+   "take": 0,
+   "heard": "Alemin içinden yuvarlan. Yakmaz. Söz!",
+   "want": "Alevin içinden yuvarlan! Yakmaz, söz!",
+   "spent": 39
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.8,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Anne!",
+   "want": "Anne!",
+   "spent": 18
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 3.73,
+   "match": 0.826,
+   "take": 0,
+   "heard": "Alena Elenem Bolden Birini.",
+   "want": "Elena… Elenam. Buldun birini.",
+   "spent": 166
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 4.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ormana koşun. Arkanıza bakmayın. Elena ellerini tut.",
+   "want": "Ormana koşun. Arkanıza bakmayın. Elena, ellerini tut!",
+   "spent": 56
+  },
+  "36": {
+   "who": "General",
+   "sec": 3.68,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Burası varga. İçeride kimse kalmadı. Yakın.",
+   "want": "Burası Varga. İçeride kimse kalmadı. Yakın.",
+   "spent": 49
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 2.08,
+   "match": 1.0,
+   "take": 0,
+   "heard": "İçeride iki çocuk daha var.",
+   "want": "İçeride iki çocuk daha var!",
+   "spent": 30
+  },
+  "38": {
+   "who": "Root",
+   "sec": 4.8,
+   "match": 0.881,
+   "take": 0,
+   "heard": "O gece kampta 140 kişi vardı. Raporda sıfır yazdı.",
+   "want": "O gece kampta yüz kırk kişi vardı. Raporda sıfır yazdı.",
+   "spent": 264
+  },
+  "39": {
+   "who": "Root",
+   "sec": 2.21,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kökler hepsini tek tek saydı.",
+   "want": "Kökler hepsini tek tek saydı.",
+   "spent": 38
+  },
+  "40": {
+   "who": "Root",
+   "sec": 2.76,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Herkes bıraktı. Sen tutundun.",
+   "want": "Herkes bıraktı. Sen tutundun.",
+   "spent": 47
+  },
+  "41": {
+   "who": "Root",
+   "sec": 4.8,
+   "match": 0.963,
+   "take": 0,
+   "heard": "An kış geçti üstünden, yirmi otuz.",
+   "want": "On kış geçti üstünden. Yirmi. Otuz.",
+   "spent": 71
+  },
+  "42": {
+   "who": "Root",
+   "sec": 4.45,
+   "match": 0.976,
+   "take": 0,
+   "heard": "Taprak sıcak. Bir şey nefes alıyor ama sen değilsin.",
+   "want": "Toprak sıcak. Bir şey nefes alıyor, ama sen değilsin.",
+   "spent": 93
+  },
+  "43": {
+   "who": "Root",
+   "sec": 3.46,
+   "match": 0.973,
+   "take": 0,
+   "heard": "Şökler parmaklarını birer birer bırakıyor.",
+   "want": "Kökler parmaklarını birer birer bırakıyor.",
+   "spent": 53
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.38,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kim var orada? Kımıldama.",
+   "want": "Kim var orada? Kımıldama!",
+   "spent": 39
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 5.05,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Olamaz. Bu ağacın altından kimse sağ çıkmadı.",
+   "want": "Olamaz… Bu ağacın altından kimse sağ çıkmadı.",
+   "spent": 77
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 5.01,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Adını hatırlıyorsan şanslısın. Ötekiler yalnızca açlığı hatırlıyor.",
+   "want": "Adını hatırlıyorsan şanslısın. Ötekiler yalnızca açlığı hatırlıyor.",
+   "spent": 77
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 4.43,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Duydun mu? Gece onlarındır. Yürü ateş yakın.",
+   "want": "Duydun mu? Gece onlarındır. Yürü, ateş yakın.",
+   "spent": 67
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 5.42,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Burası kamp. Işık sönmediği sürece kökler yaklaşamaz.",
+   "want": "Burası kamp. Işık sönmediği sürece kökler yaklaşamaz.",
+   "spent": 80
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 5.38,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Uyuyamazsan ağacın sesini dinleme, seni adınla çağırır.",
+   "want": "Uyuyamazsan ağacın sesini dinleme. Seni adınla çağırır.",
+   "spent": 81
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 5.32,
+   "match": 0.958,
+   "take": 0,
+   "heard": "Otuz yıldır uyumuyor o. Kalbi ormanın altında atıyor hala.",
+   "want": "Otuz yıldır uyumuyor o. Kalbi ormanın altında atıyor hâlâ.",
+   "spent": 81
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 6.19,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Yedi bölge, yedi bekçi, kalbe varan ya iyileştirir onları ya susturur.",
+   "want": "Yedi bölge, yedi bekçi. Kalbe varan ya iyileştirir onları ya susturur.",
+   "spent": 92
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 3.83,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Seni bıraktı çünkü birinin gitmesi gerekiyordu.",
+   "want": "Seni bıraktı çünkü birinin gitmesi gerekiyordu.",
+   "spent": 59
+  },
+  "53": {
+   "who": "Root",
+   "sec": 4.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Uzakta, yaprakların arasında biri adını söylüyor.",
+   "want": "Uzakta, yaprakların arasında biri adını söylüyor.",
+   "spent": 71
+  }
+ }
+}

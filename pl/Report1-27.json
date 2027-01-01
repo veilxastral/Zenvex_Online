@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 8.94,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Centrala, jestem na szosie. Są ich setki. Idą boso, mają zamknięte oczy.",
+   "want": "Centrala, jestem na szosie. Są ich setki. Idą boso… Mają zamknięte oczy.",
+   "spent": 128
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 2.09,
+   "match": 1.0,
+   "take": 3,
+   "heard": "Powtórz! Co z ich oczami?",
+   "want": "Powtórz. Co z ich oczami?",
+   "spent": 123
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 3.97,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Oni śpią centrala. Idą przez sen.",
+   "want": "Oni śpią, Centrala. Idą przez sen.",
+   "spent": 63
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 4.92,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dobry wieczór. Po raz pierwszy od dawna zaczynamy od dobrej wiadomości.",
+   "want": "Dobry wieczór. Po raz pierwszy od dawna zaczynamy od dobrej wiadomości.",
+   "spent": 59
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Po dziesięciu nagich latach lasy północy znów są zielone.",
+   "want": "Po dziesięciu nagich latach lasy północy znów są zielone.",
+   "spent": 53
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 6.77,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nazwaliśmy go korzeń. Naprawia ziemię. Naprawia wszystko, co złamane.",
+   "want": "Nazwaliśmy go Korzeń. Naprawia ziemię. Naprawia wszystko, co złamane.",
+   "spent": 97
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 4.2,
+   "match": 0.959,
+   "take": 0,
+   "heard": "Żadnej gorączki, żadnych ran. Oni tylko śpion.",
+   "want": "Żadnej gorączki, żadnych ran. Oni tylko śpią.",
+   "spent": 63
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 8.27,
+   "match": 0.971,
+   "take": 0,
+   "heard": "Moja kurka od trzech dni nie otworzyła oczu. Ma zielone ręce. Dlaczego ma zielone ręce?",
+   "want": "Moja córka od trzech dni nie otworzyła oczu. Ma zielone ręce. Dlaczego ma zielone ręce?",
+   "spent": 114
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 6.19,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mówiłem, że naprawia. To prawda. Ale naprawia tym, co znajdzie.",
+   "want": "Mówiłem, że naprawia. To prawda. Ale naprawia tym, co znajdzie.",
+   "spent": 88
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 5.49,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Czy kamera jeszcze działa? Powiedzcie mojej mamie, że wcale nie boli.",
+   "want": "Czy kamera jeszcze działa? Powiedzcie mojej mamie… że wcale nie boli.",
+   "spent": 80
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 6.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Siedem miast w dziewięć dni. Zewsząd, gdzie jest czerwono, nie ma już wieści.",
+   "want": "Siedem miast w dziewięć dni. Zewsząd, gdzie jest czerwono, nie ma już wieści.",
+   "spent": 89
+  },
+  "12": {
+   "who": "General",
+   "sec": 5.69,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Na północy nie ma już ludzi. Ogień zacznie się tej nocy.",
+   "want": "Na północy nie ma już ludzi. Ogień zacznie się tej nocy.",
+   "spent": 81
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 3.99,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Przed chwilą wręczono mi tekst. Nie przeczytam go.",
+   "want": "Przed chwilą wręczono mi tekst. Nie przeczytam go.",
+   "spent": 61
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 8.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Jeśli słyszycie mnie na północy, oni nie są martwi. Uciekajcie. Teraz...",
+   "want": "Jeśli słyszycie mnie na północy: oni nie są martwi. Uciekajcie. Teraz…",
+   "spent": 117
+  },
+  "15": {
+   "who": "Child",
+   "sec": 4.31,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Telewizor się zepsuł, braciszku.",
+   "want": "Telewizor się zepsuł, braciszku?",
+   "spent": 62
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "nauczysz mnie jutro łowić ryby?",
+   "want": "Nauczysz mnie jutro łowić ryby?",
+   "spent": 42
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.0,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Obiecaj mi!",
+   "want": "Obiecaj mi.",
+   "spent": 45
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Patrz, pada śnieg.",
+   "want": "Patrz… pada śnieg.",
+   "spent": 23
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 8.48,
+   "match": 0.981,
+   "take": 0,
+   "heard": "Ułaga. Obóz został ewakuowany. Powtarzam. Obóz został ewakuowany.",
+   "want": "Uwaga. Obóz został ewakuowany. Powtarzam: obóz został ewakuowany.",
+   "spent": 118
+  },
+  "20": {
+   "who": "Child",
+   "sec": 6.6,
+   "match": 0.907,
+   "take": 0,
+   "heard": "Bez ścieżku, jesteśmy tutaj! Powiedz im, że wciąż tu jesteśmy!",
+   "want": "Braciszku! Jesteśmy tutaj! Powiedz im, że wciąż tu jesteśmy!",
+   "spent": 98
+  },
+  "21": {
+   "who": "Child",
+   "sec": 3.36,
+   "match": 0.945,
+   "take": 1,
+   "heard": "Braciśku, wstań! Proszę cię, wstań!",
+   "want": "Braciszku! Wstań! Proszę cię, wstań!",
+   "spent": 106
+  },
+  "22": {
+   "who": "Child",
+   "sec": 4.29,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mama została w środku. Zamknęli drzwi od zewnątrz.",
+   "want": "Mama została w środku. Zamknęli drzwi od zewnątrz!",
+   "spent": 61
+  },
+  "23": {
+   "who": "Child",
+   "sec": 3.19,
+   "match": 0.909,
+   "take": 0,
+   "heard": "Czy jesteś strażnikiem? Czy je otworzysz?",
+   "want": "Ty jesteś strażnikiem. Ty je otworzysz.",
+   "spent": 48
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.65,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tędy braciszku, biegnij!",
+   "want": "Tędy, braciszku! Biegnij!",
+   "spent": 41
+  },
+  "25": {
+   "who": "Child",
+   "sec": 3.95,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Idą tu, topór, braciszku, topór.",
+   "want": "Idą tu! Topór, braciszku! Topór!",
+   "spent": 61
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ja przejdę dołem. Ty skacz górą.",
+   "want": "Ja przejdę dołem. Ty skacz górą!",
+   "spent": 37
+  },
+  "27": {
+   "who": "Child",
+   "sec": 4.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Udało ci się! Uważaj przed tobą!",
+   "want": "Udało ci się! Uważaj, przed tobą!",
+   "spent": 66
+  }
+ }
+}

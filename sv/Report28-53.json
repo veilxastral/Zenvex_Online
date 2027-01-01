@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.49,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dörren är låst. Det finns barn här inne.",
+   "want": "Dörren är låst! Det finns barn här inne!",
+   "spent": 53
+  },
+  "29": {
+   "who": "Child",
+   "sec": 3.92,
+   "match": 0.983,
+   "take": 0,
+   "heard": "Hårare storebror med all din kraft.",
+   "want": "Hårdare, storebror! Med all din kraft!",
+   "spent": 55
+  },
+  "30": {
+   "who": "Child",
+   "sec": 2.11,
+   "match": 0.947,
+   "take": 0,
+   "heard": "Den spräck en gång till.",
+   "want": "Den sprack! En gång till!",
+   "spent": 35
+  },
+  "31": {
+   "who": "Child",
+   "sec": 3.0,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Den öppnas en sista gång!",
+   "want": "Den öppnas! En sista gång!",
+   "spent": 45
+  },
+  "32": {
+   "who": "Child",
+   "sec": 4.39,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Rulla genom lågorna. Det bränns inte, jag lovar.",
+   "want": "Rulla genom lågorna! Det bränns inte, jag lovar!",
+   "spent": 64
+  },
+  "33": {
+   "who": "Child",
+   "sec": 1.03,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mamma!",
+   "want": "Mamma!",
+   "spent": 23
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 4.84,
+   "match": 0.981,
+   "take": 0,
+   "heard": "Elena, min Elena, du hitade någon.",
+   "want": "Elena… Min Elena. Du hittade någon.",
+   "spent": 69
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 5.28,
+   "match": 0.909,
+   "take": 0,
+   "heard": "Spring Tilskogen, se er inte om. Elina, holdum i handen.",
+   "want": "Spring till skogen. Se er inte om. Elena, håll dem i handen!",
+   "spent": 73
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.58,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Det här är varga. Det finns ingen kvar där inne. Bränn det!",
+   "want": "Det här är Varga. Det finns ingen kvar där inne. Bränn det.",
+   "spent": 64
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 1.44,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Det är två barn till där inne.",
+   "want": "Det är två barn till där inne!",
+   "spent": 23
+  },
+  "38": {
+   "who": "Root",
+   "sec": 8.29,
+   "match": 0.857,
+   "take": 0,
+   "heard": "Den natten fanns det 140 människor i lägret. I rapporten stod det noll.",
+   "want": "Den natten fanns det etthundrafyrtio människor i lägret. I rapporten stod det noll.",
+   "spent": 397
+  },
+  "39": {
+   "who": "Root",
+   "sec": 3.11,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Rötterna räknade dem, en efter en.",
+   "want": "Rötterna räknade dem, en efter en.",
+   "spent": 48
+  },
+  "40": {
+   "who": "Root",
+   "sec": 4.48,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Alla andra släppte taget. Du höll dig fast.",
+   "want": "Alla andra släppte taget. Du höll dig fast.",
+   "spent": 65
+  },
+  "41": {
+   "who": "Root",
+   "sec": 5.57,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tio vintrar har gått över dig. Tjugo trettio.",
+   "want": "Tio vintrar har gått över dig. Tjugo. Trettio.",
+   "spent": 80
+  },
+  "42": {
+   "who": "Root",
+   "sec": 5.63,
+   "match": 0.972,
+   "take": 0,
+   "heard": "Jordan är varm. Något andas. Men det är inte du.",
+   "want": "Jorden är varm. Något andas, men det är inte du.",
+   "spent": 98
+  },
+  "43": {
+   "who": "Root",
+   "sec": 3.68,
+   "match": 0.971,
+   "take": 0,
+   "heard": "Än efter en släpper rötterna dina fingrar.",
+   "want": "En efter en släpper rötterna dina fingrar.",
+   "spent": 54
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.07,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Vem där rör dig inte?",
+   "want": "Vem där? Rör dig inte!",
+   "spent": 33
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 6.46,
+   "match": 0.982,
+   "take": 0,
+   "heard": "Omöjligt. Ingen har någonsin kommit levande ut under det här träd.",
+   "want": "Omöjligt… Ingen har någonsin kommit levande ut under det här trädet.",
+   "spent": 91
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 5.78,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Om du minns ditt namn har du tur. De andra minns bara hungern.",
+   "want": "Om du minns ditt namn har du tur. De andra minns bara hungern.",
+   "spent": 83
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 7.07,
+   "match": 0.951,
+   "take": 0,
+   "heard": "Hör du? Näten är deras. Gå. Elden är nära.",
+   "want": "Hör du? Natten är deras. Gå, elden är nära.",
+   "spent": 98
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 5.58,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Det här är lägret. Så länge ljuset brinner kommer rötterna inte nära.",
+   "want": "Det här är lägret. Så länge ljuset brinner kommer rötterna inte nära.",
+   "spent": 82
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 6.05,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Om du inte kan sova, lyssna inte på trädet. Det ropar ditt namn.",
+   "want": "Om du inte kan sova, lyssna inte på trädet. Det ropar ditt namn.",
+   "spent": 74
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 6.29,
+   "match": 0.874,
+   "take": 0,
+   "heard": "Oh, det har inte sovit på 30 år. Dess hjärta slår en under skogen.",
+   "want": "Det har inte sovit på trettio år. Dess hjärta slår än under skogen.",
+   "spent": 314
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 7.31,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Sju trakter, sju väktare. Den som når hjärtat helar dem eller tystar dem.",
+   "want": "Sju trakter, sju väktare. Den som når hjärtat helar dem, eller tystar dem.",
+   "spent": 195
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 2.82,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Det släppte dig för att någon måste gå.",
+   "want": "Det släppte dig, för att någon måste gå.",
+   "spent": 43
+  },
+  "53": {
+   "who": "Root",
+   "sec": 5.73,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Långt borta, bland löven, säger någon ditt namn.",
+   "want": "Långt borta, bland löven, säger någon ditt namn.",
+   "spent": 83
+  }
+ }
+}

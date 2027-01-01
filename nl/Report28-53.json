@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.33,
+   "match": 0.938,
+   "take": 0,
+   "heard": "De der zit op slot. Er zijn hier kindera.",
+   "want": "De deur zit op slot! Er zijn hier kinderen!",
+   "spent": 204
+  },
+  "29": {
+   "who": "Child",
+   "sec": 2.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Harder, grote broer, met al je kracht.",
+   "want": "Harder, grote broer! Met al je kracht!",
+   "spent": 152
+  },
+  "30": {
+   "who": "Child",
+   "sec": 2.04,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hij barst! Nog een keer!",
+   "want": "Hij barst! Nog een keer!",
+   "spent": 113
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.83,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hij gaat open! Nog één laatste keer!",
+   "want": "Hij gaat open! Nog één laatste keer!",
+   "spent": 148
+  },
+  "32": {
+   "who": "Child",
+   "sec": 3.51,
+   "match": 0.971,
+   "take": 0,
+   "heard": "Rol door de vlamen. Het brand niet beloofd.",
+   "want": "Rol door de vlammen! Het brandt niet, beloofd!",
+   "spent": 176
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.84,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mama!",
+   "want": "Mama!",
+   "spent": 81
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 3.8,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Elena, mijn Elena. Je hebt iemand gevonden.",
+   "want": "Elena… Mijn Elena. Je hebt iemand gevonden.",
+   "spent": 190
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 5.6,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ren naar het bos. Kijk niet om. Elena, hou hun handen vast.",
+   "want": "Ren naar het bos. Kijk niet om. Elena, hou hun handen vast!",
+   "spent": 259
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.03,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dit is Varga. Er is niemand meer binnen. Verbrand het.",
+   "want": "Dit is Varga. Er is niemand meer binnen. Verbrand het.",
+   "spent": 202
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 1.87,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Er zijn nog twee kinderen binnen?",
+   "want": "Er zijn nog twee kinderen binnen!",
+   "spent": 117
+  },
+  "38": {
+   "who": "Root",
+   "sec": 5.71,
+   "match": 0.838,
+   "take": 0,
+   "heard": "Die necht waren er 140 mensen in het kamp. In het rapport stond nul.",
+   "want": "Die nacht waren er honderdveertig mensen in het kamp. In het rapport stond nul.",
+   "spent": 1175
+  },
+  "39": {
+   "who": "Root",
+   "sec": 2.72,
+   "match": 1.0,
+   "take": 0,
+   "heard": "De wortels hebben ze één voor één geteld.",
+   "want": "De wortels hebben ze één voor één geteld.",
+   "spent": 148
+  },
+  "40": {
+   "who": "Root",
+   "sec": 4.87,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Alle anderen lieten los. Jij hield vast.",
+   "want": "Alle anderen lieten los. Jij hield vast.",
+   "spent": 240
+  },
+  "41": {
+   "who": "Root",
+   "sec": 3.97,
+   "match": 0.938,
+   "take": 0,
+   "heard": "Ten winter's trucken over je heen. Twintig. Dertig.",
+   "want": "Tien winters trokken over je heen. Twintig. Dertig.",
+   "spent": 204
+  },
+  "42": {
+   "who": "Root",
+   "sec": 7.0,
+   "match": 1.0,
+   "take": 0,
+   "heard": "De aarde is warm. Iets ademt, maar jij bent het niet.",
+   "want": "De aarde is warm. Iets ademt, maar jij bent het niet.",
+   "spent": 356
+  },
+  "43": {
+   "who": "Root",
+   "sec": 4.16,
+   "match": 0.958,
+   "take": 0,
+   "heard": "En voor ene laten de wortelsje vingers los.",
+   "want": "Een voor een laten de wortels je vingers los.",
+   "spent": 207
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 1.92,
+   "match": 1.0,
+   "take": 2,
+   "heard": "Wie is daar? Blijf staan.",
+   "want": "Wie is daar? Blijf staan!",
+   "spent": 416
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 4.84,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Onmogelijk. Niemand is ooit levend onder deze boom vandaan gekomen.",
+   "want": "Onmogelijk… Niemand is ooit levend onder deze boom vandaan gekomen.",
+   "spent": 244
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 5.63,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Als je je naam nog weet, heb je geluk. De anderen herinneren zich alleen de honger.",
+   "want": "Als je je naam nog weet, heb je geluk. De anderen herinneren zich alleen de honger.",
+   "spent": 286
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 7.01,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hoor je dat? De nacht is van hen. Loop door, het vuur is dichtbij.",
+   "want": "Hoor je dat? De nacht is van hen. Loop door, het vuur is dichtbij.",
+   "spent": 334
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 5.1,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dit is het kamp. Zolang het licht brandt, komen de wortels niet dichterbij.",
+   "want": "Dit is het kamp. Zolang het licht brandt, komen de wortels niet dichterbij.",
+   "spent": 308
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 5.44,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Als je niet kunt slapen, luister dan niet naar de boom. Hij roept je bij je naam.",
+   "want": "Als je niet kunt slapen, luister dan niet naar de boom. Hij roept je bij je naam.",
+   "spent": 270
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 4.58,
+   "match": 0.929,
+   "take": 0,
+   "heard": "Hij slaapt al 30 jaar niet. Zijn hart klopt nog steeds onder het bos.",
+   "want": "Hij slaapt al dertig jaar niet. Zijn hart klopt nog steeds onder het bos.",
+   "spent": 238
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 10.15,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Zeven gebieden, zeven wachters. Wie het hart bereikt, geneest ze of brengt ze tot zwijgen.",
+   "want": "Zeven gebieden, zeven wachters. Wie het hart bereikt, geneest ze of brengt ze tot zwijgen.",
+   "spent": 462
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 2.81,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hij liet je gaan, omdat iemand moest gaan.",
+   "want": "Hij liet je gaan, omdat iemand moest gaan.",
+   "spent": 162
+  },
+  "53": {
+   "who": "Root",
+   "sec": 3.52,
+   "match": 0.964,
+   "take": 0,
+   "heard": "In een verte, tussen de bladeren, zegt iemand je naam.",
+   "want": "In de verte, tussen de bladeren, zegt iemand je naam.",
+   "spent": 183
+  }
+ }
+}

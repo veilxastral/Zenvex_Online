@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 8.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dispatch, I'm on the highway. There are hundreds of them. Barefoot, their eyes are closed.",
+   "want": "Dispatch, I'm on the highway. There are hundreds of them. Barefoot… Their eyes are closed.",
+   "spent": 71
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 2.09,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Say again? What about their eyes?",
+   "want": "Say again? What about their eyes?",
+   "spent": 21
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 5.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "They're asleep. Dispatch. They're walking in their sleep.",
+   "want": "They're asleep, Dispatch. They're walking in their sleep.",
+   "spent": 46
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 5.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Good evening. For the first time in a long while, we begin with good news.",
+   "want": "Good evening. For the first time in a long while, we begin with good news.",
+   "spent": 45
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 4.12,
+   "match": 0.947,
+   "take": 0,
+   "heard": "After 10 bare years, the northern forests are green again.",
+   "want": "After ten bare years, the northern forests are green again.",
+   "spent": 37
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 7.41,
+   "match": 1.0,
+   "take": 0,
+   "heard": "We called it the root. It mends the soil. Whatever is broken, it mends.",
+   "want": "We called it the Root. It mends the soil. Whatever is broken, it mends.",
+   "spent": 67
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 3.83,
+   "match": 1.0,
+   "take": 0,
+   "heard": "No fever, no wounds. They are only sleeping.",
+   "want": "No fever, no wounds. They are only sleeping.",
+   "spent": 46
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 6.4,
+   "match": 1.0,
+   "take": 0,
+   "heard": "My little girl hasn't opened her eyes in three days. Her hands are green. Why are her hands green?",
+   "want": "My little girl hasn't opened her eyes in three days. Her hands are green. Why are her hands green?",
+   "spent": 68
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 5.34,
+   "match": 1.0,
+   "take": 0,
+   "heard": "I said it mends. That's true. But it mends with whatever it finds.",
+   "want": "I said it mends. That's true. But it mends with whatever it finds.",
+   "spent": 71
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 4.64,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Is the camera still on? Tell my mother it doesn't hurt at all.",
+   "want": "Is the camera still on? Tell my mother… it doesn't hurt at all.",
+   "spent": 61
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 4.64,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Seven cities in nine days. Everywhere in red has gone silent.",
+   "want": "Seven cities in nine days. Everywhere in red has gone silent.",
+   "spent": 61
+  },
+  "12": {
+   "who": "General",
+   "sec": 5.93,
+   "match": 1.0,
+   "take": 0,
+   "heard": "There are no people left in the North. The fire begins tonight.",
+   "want": "There are no people left in the north. The fire begins tonight.",
+   "spent": 76
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 3.97,
+   "match": 1.0,
+   "take": 0,
+   "heard": "I have just been handed a statement. I will not read it.",
+   "want": "I have just been handed a statement. I will not read it.",
+   "spent": 61
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 3.57,
+   "match": 1.0,
+   "take": 0,
+   "heard": "If you can hear me in the north, they are not dead. Run, now.",
+   "want": "If you can hear me in the north: they are not dead. Run. Now…",
+   "spent": 57
+  },
+  "15": {
+   "who": "Child",
+   "sec": 2.53,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Is the television broken, Big Brother?",
+   "want": "Is the television broken, big brother?",
+   "spent": 43
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.45,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Will you teach me how to fish tomorrow?",
+   "want": "Will you teach me how to fish tomorrow?",
+   "spent": 42
+  },
+  "17": {
+   "who": "Child",
+   "sec": 0.85,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Promise me.",
+   "want": "Promise me.",
+   "spent": 21
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.86,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Look, it's snowing.",
+   "want": "Look… it's snowing.",
+   "spent": 34
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 5.31,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Attention. The camp has been evacuated. I repeat, the camp has been evacuated.",
+   "want": "Attention. The camp has been evacuated. I repeat: the camp has been evacuated.",
+   "spent": 78
+  },
+  "20": {
+   "who": "Child",
+   "sec": 3.54,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Big Brother, we're here! Tell them, we're still here!",
+   "want": "Big brother! We're here! Tell them, we're still here!",
+   "spent": 57
+  },
+  "21": {
+   "who": "Child",
+   "sec": 2.82,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Big brother, get up! Please get up!",
+   "want": "Big brother! Get up! Please, get up!",
+   "spent": 47
+  },
+  "22": {
+   "who": "Child",
+   "sec": 4.27,
+   "match": 1.0,
+   "take": 0,
+   "heard": "My mom is still inside. They locked the door from the outside.",
+   "want": "My mom is still inside. They locked the door from the outside!",
+   "spent": 70
+  },
+  "23": {
+   "who": "Child",
+   "sec": 2.48,
+   "match": 1.0,
+   "take": 0,
+   "heard": "You're the guard. You can open it.",
+   "want": "You're the guard. You can open it.",
+   "spent": 42
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.17,
+   "match": 1.0,
+   "take": 0,
+   "heard": "This way, big brother. Run!",
+   "want": "This way, big brother! Run!",
+   "spent": 40
+  },
+  "25": {
+   "who": "Child",
+   "sec": 3.1,
+   "match": 1.0,
+   "take": 0,
+   "heard": "They're coming! Your axe! Use your axe!",
+   "want": "They're coming! Your axe! Use your axe!",
+   "spent": 49
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.38,
+   "match": 1.0,
+   "take": 0,
+   "heard": "I can go under it. You jump over.",
+   "want": "I can go under it. You jump over!",
+   "spent": 41
+  },
+  "27": {
+   "who": "Child",
+   "sec": 3.29,
+   "match": 1.0,
+   "take": 0,
+   "heard": "You did it! Watch out in front of you!",
+   "want": "You did it! Watch out, in front of you!",
+   "spent": 57
+  }
+ }
+}

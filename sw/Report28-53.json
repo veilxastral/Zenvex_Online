@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 4.07,
+   "match": 0.914,
+   "take": 1,
+   "heard": "Langlango mefungwa. Kuna watoto humundani.",
+   "want": "Mlango umefungwa! Kuna watoto humu ndani!",
+   "spent": 428
+  },
+  "29": {
+   "who": "Child",
+   "sec": 3.68,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kwa nguvu zaidi. Kaka, kwa nguvu zako zote.",
+   "want": "Kwa nguvu zaidi, kaka! Kwa nguvu zako zote!",
+   "spent": 177
+  },
+  "30": {
+   "who": "Child",
+   "sec": 3.3,
+   "match": 0.923,
+   "take": 0,
+   "heard": "Ume pasuka! Marangine!",
+   "want": "Umepasuka! Mara nyingine!",
+   "spent": 161
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.71,
+   "match": 0.93,
+   "take": 1,
+   "heard": "Una funguka mara ya mishu.",
+   "want": "Unafunguka! Mara ya mwisho!",
+   "spent": 322
+  },
+  "32": {
+   "who": "Child",
+   "sec": 3.93,
+   "match": 0.962,
+   "take": 0,
+   "heard": "Vivi ringishe kupitia motoni haucho minahidi.",
+   "want": "Jiviringishe kupitia motoni! Hauchomi, naahidi!",
+   "spent": 189
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.84,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mama!",
+   "want": "Mama!",
+   "spent": 78
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 4.0,
+   "match": 0.889,
+   "take": 0,
+   "heard": "Alena Alena Wangu. Umempatam umtu.",
+   "want": "Elena… Elena wangu. Umempata mtu.",
+   "spent": 573
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 5.88,
+   "match": 0.938,
+   "take": 1,
+   "heard": "Kimbiani Mstituni, Msiangali Inuma, Elena, Washike Mikono.",
+   "want": "Kimbieni msituni. Msiangalie nyuma. Elena, washike mikono!",
+   "spent": 554
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.24,
+   "match": 0.961,
+   "take": 0,
+   "heard": "Huyo ni Varga. Hakuna mtu alie baki ndani. Choma.",
+   "want": "Huyu ni Varga. Hakuna mtu aliyebaki ndani. Choma.",
+   "spent": 203
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 3.04,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Kunawa Toto Wengine Wawili Ndani.",
+   "want": "Kuna watoto wengine wawili ndani!",
+   "spent": 289
+  },
+  "38": {
+   "who": "Root",
+   "sec": 7.56,
+   "match": 0.993,
+   "take": 0,
+   "heard": "Usiku ulekambini kulikuwa na watu miyamoja na arobaini. Ripoti iliandika sifuri.",
+   "want": "Usiku ule kambini kulikuwa na watu mia moja na arobaini. Ripoti iliandika sifuri.",
+   "spent": 366
+  },
+  "39": {
+   "who": "Root",
+   "sec": 4.0,
+   "match": 0.988,
+   "take": 0,
+   "heard": "Mizizi ili wahesabu wote, moja baada ya mwingine.",
+   "want": "Mizizi iliwahesabu wote, mmoja baada ya mwingine.",
+   "spent": 196
+  },
+  "40": {
+   "who": "Root",
+   "sec": 3.52,
+   "match": 0.958,
+   "take": 1,
+   "heard": "Mwingine wote wali achia, wewe ulishikilia",
+   "want": "Wengine wote waliachia. Wewe ulishikilia.",
+   "spent": 383
+  },
+  "41": {
+   "who": "Root",
+   "sec": 5.41,
+   "match": 0.98,
+   "take": 0,
+   "heard": "Majira kumi ya baridi ya mepita ju yako, ishirini, telathini.",
+   "want": "Majira kumi ya baridi yamepita juu yako. Ishirini. Thelathini.",
+   "spent": 254
+  },
+  "42": {
+   "who": "Root",
+   "sec": 5.39,
+   "match": 0.987,
+   "take": 0,
+   "heard": "Hudongo unajoto. Kitu kinapumua lakini siwewe.",
+   "want": "Udongo una joto. Kitu kinapumua, lakini si wewe.",
+   "spent": 323
+  },
+  "43": {
+   "who": "Root",
+   "sec": 4.16,
+   "match": 0.957,
+   "take": 0,
+   "heard": "Miemoja baada ya mwingine, mizizi inaachia vidole viako.",
+   "want": "Mmoja baada ya mwingine, mizizi inaachia vidole vyako.",
+   "spent": 204
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.98,
+   "match": 0.923,
+   "take": 0,
+   "heard": "Nani yuko hapo u sisogi.",
+   "want": "Nani yuko hapo? Usisogee!",
+   "spent": 163
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 6.15,
+   "match": 0.979,
+   "take": 0,
+   "heard": "Haiwezekani, hakuna aliewahi kutoka haichini ya mtihu.",
+   "want": "Haiwezekani… Hakuna aliyewahi kutoka hai chini ya mti huu.",
+   "spent": 286
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 6.14,
+   "match": 0.982,
+   "take": 0,
+   "heard": "Kama unakumbuka jina lako, unabahati. Wingine wanakumbuka njaa tu.",
+   "want": "Kama unakumbuka jina lako, una bahati. Wengine wanakumbuka njaa tu.",
+   "spent": 307
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 6.5,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Umesikia usikuniwao tembea motouko karibu.",
+   "want": "Umesikia? Usiku ni wao. Tembea, moto uko karibu.",
+   "spent": 306
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 6.82,
+   "match": 0.99,
+   "take": 0,
+   "heard": "Hii ndiyo kambi. Mradi ta inawaka. Mizizi haiwezi kukaribia.",
+   "want": "Hii ndiyo kambi. Mradi taa inawaka, mizizi haiwezi kukaribia.",
+   "spent": 325
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 7.5,
+   "match": 0.949,
+   "take": 0,
+   "heard": "U kikosa iu zingizi, u siu sikilize mti, una kuita kwa gina lako.",
+   "want": "Ukikosa usingizi, usiusikilize mti. Unakuita kwa jina lako.",
+   "spent": 338
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 6.25,
+   "match": 0.966,
+   "take": 0,
+   "heard": "Hau hialala kwamiaka thelathini. Moyo wake bado una piga chini am situ.",
+   "want": "Haujalala kwa miaka thelathini. Moyo wake bado unapiga chini ya msitu.",
+   "spent": 295
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 8.64,
+   "match": 0.938,
+   "take": 0,
+   "heard": "Meneo saba wa Lindsay saba. Ataka yufikia moyo atawaponya au atawanyamazisha.",
+   "want": "Maeneo saba, walinzi saba. Atakayeufikia moyo atawaponya, au atawanyamazisha.",
+   "spent": 384
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 4.26,
+   "match": 0.957,
+   "take": 0,
+   "heard": "Uli kuachia kwa sababu lazima mentu ayende.",
+   "want": "Ulikuachia, kwa sababu lazima mtu aende.",
+   "spent": 221
+  },
+  "53": {
+   "who": "Root",
+   "sec": 3.48,
+   "match": 0.974,
+   "take": 0,
+   "heard": "Mali katia majani kuna mtu anataja jina lako",
+   "want": "Mbali, kati ya majani, kuna mtu anataja jina lako.",
+   "spent": 178
+  }
+ }
+}

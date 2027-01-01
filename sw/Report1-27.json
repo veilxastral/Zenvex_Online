@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 8.79,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kituo, niko barabarani. Kuna mamia ya watu. Hawana viatu. Macho yao ya mefungwa.",
+   "want": "Kituo, niko barabarani. Kuna mamia ya watu. Hawana viatu… Macho yao yamefungwa.",
+   "spent": 236
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 2.67,
+   "match": 0.939,
+   "take": 0,
+   "heard": "Si ailewa, macho yao yananini.",
+   "want": "Sijaelewa. Macho yao yana nini?",
+   "spent": 69
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 4.86,
+   "match": 0.962,
+   "take": 0,
+   "heard": "Wa melala kituo. Wanatembea wakiwa yuzingizini.",
+   "want": "Wamelala, Kituo. Wanatembea wakiwa usingizini.",
+   "spent": 135
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 7.2,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Habari za jioni. Kwa mara ya kwanza baada ya muda mrefu, tunaanza na habari njema.",
+   "want": "Habari za jioni. Kwa mara ya kwanza baada ya muda mrefu, tunaanza na habari njema.",
+   "spent": 194
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 4.3,
+   "match": 0.991,
+   "take": 0,
+   "heard": "Baada ya miaka kumi ya ukame, misitu ya kaskazini imekua kijani tena.",
+   "want": "Baada ya miaka kumi ya ukame, misitu ya kaskazini imekuwa kijani tena.",
+   "spent": 116
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 8.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Tuliuita, mzizi. Unaponya udongo. Chochote kilichovunjika, unakite ngeneza.",
+   "want": "Tuliuita Mzizi. Unaponya udongo. Chochote kilichovunjika, unakitengeneza.",
+   "spent": 241
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 4.66,
+   "match": 0.941,
+   "take": 0,
+   "heard": "Hawana Homa, Hawana Majaraha, Wamilala Tu.",
+   "want": "Hawana homa, hawana majeraha. Wamelala tu.",
+   "spent": 137
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 8.8,
+   "match": 0.976,
+   "take": 0,
+   "heard": "Mbinti yangu haja funguwa macho kwa siku tatu. Mikono yake ni akijani. Kwa nini mikono yake ni akijani?",
+   "want": "Binti yangu hajafungua macho kwa siku tatu. Mikono yake ni ya kijani. Kwa nini mikono yake ni ya kijani?",
+   "spent": 235
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 6.76,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nilisema unatengeneza. Nikweli. Lakini unatengeneza kwa chochote unachokipata.",
+   "want": "Nilisema unatengeneza. Ni kweli. Lakini unatengeneza kwa chochote unachokipata.",
+   "spent": 190
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 5.74,
+   "match": 0.991,
+   "take": 0,
+   "heard": "Kamera bado inafanya kazi, wambieni mama yangu haini umi hata kidogo.",
+   "want": "Kamera bado inafanya kazi? Mwambieni mama yangu… hainiumi hata kidogo.",
+   "spent": 162
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 6.51,
+   "match": 0.992,
+   "take": 0,
+   "heard": "Miji sabaa kwa siku tisa. Kila mahali palipo na rangi nyekundu, habari zimekatika.",
+   "want": "Miji saba kwa siku tisa. Kila mahali palipo na rangi nyekundu, habari zimekatika.",
+   "spent": 181
+  },
+  "12": {
+   "who": "General",
+   "sec": 4.48,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hakuna watu waliobaki kaskazini. Moto unaanza usiku huu.",
+   "want": "Hakuna watu waliobaki kaskazini. Moto unaanza usiku huu.",
+   "spent": 127
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 3.65,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nimepewa maandishi sasa hivi. Sitaya soma.",
+   "want": "Nimepewa maandishi sasa hivi. Sitayasoma.",
+   "spent": 110
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 7.43,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mlioka skazini. Kama mna nisikia. Hawa jafa. Kimbieni. Sasa hivi.",
+   "want": "Mlio kaskazini, kama mnanisikia: hawajafa. Kimbieni. Sasa hivi…",
+   "spent": 205
+  },
+  "15": {
+   "who": "Child",
+   "sec": 2.98,
+   "match": 0.923,
+   "take": 0,
+   "heard": "Televisioni ime haribika, kaka.",
+   "want": "Televisheni imeharibika, kaka?",
+   "spent": 98
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.88,
+   "match": 0.931,
+   "take": 0,
+   "heard": "Hesho utani fundisha kubua samaki.",
+   "want": "Kesho utanifundisha kuvua samaki?",
+   "spent": 94
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.11,
+   "match": 0.857,
+   "take": 2,
+   "heard": "ni ahiri.",
+   "want": "Niahidi.",
+   "spent": 470
+  },
+  "18": {
+   "who": "Child",
+   "sec": 3.28,
+   "match": 0.905,
+   "take": 0,
+   "heard": "Tazama, veluji inanguka.",
+   "want": "Tazama… theluji inaanguka.",
+   "spent": 102
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 6.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Taha dhari. Kambi ime hamishwa. Narudia. Kambi ime hamishwa.",
+   "want": "Tahadhari. Kambi imehamishwa. Narudia: kambi imehamishwa.",
+   "spent": 176
+  },
+  "20": {
+   "who": "Child",
+   "sec": 4.99,
+   "match": 0.984,
+   "take": 0,
+   "heard": "Kaka, tuko hapa. Wambie bado, tuko hapa.",
+   "want": "Kaka! Tuko hapa! Waambie, bado tuko hapa!",
+   "spent": 147
+  },
+  "21": {
+   "who": "Child",
+   "sec": 5.18,
+   "match": 0.976,
+   "take": 0,
+   "heard": "Kaka! Amka! Tafadali! Amka!",
+   "want": "Kaka! Amka! Tafadhali, amka!",
+   "spent": 166
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.25,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mama amebaki ndani. Walifunga mlango kwa nje.",
+   "want": "Mama amebaki ndani. Walifunga mlango kwa nje!",
+   "spent": 105
+  },
+  "23": {
+   "who": "Child",
+   "sec": 2.72,
+   "match": 0.984,
+   "take": 1,
+   "heard": "Wewe ni mlinzi. Wewe unaweza kufungua.",
+   "want": "Wewe ni mlinzi. Wewe unaweza kuufungua.",
+   "spent": 194
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "huku kaka kimbia",
+   "want": "Huku, kaka! Kimbia!",
+   "spent": 84
+  },
+  "25": {
+   "who": "Child",
+   "sec": 6.72,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Wanakuja shoka lako kaka, tumia shoka.",
+   "want": "Wanakuja! Shoka lako, kaka! Tumia shoka!",
+   "spent": 197
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.53,
+   "match": 0.982,
+   "take": 0,
+   "heard": "Mimini tapita chini. Wewe Ruka Ju.",
+   "want": "Mimi nitapita chini. Wewe ruka juu!",
+   "spent": 84
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.18,
+   "match": 0.87,
+   "take": 2,
+   "heard": "Umobeza, angalia, ambeleako.",
+   "want": "Umeweza! Angalia, mbele yako!",
+   "spent": 344
+  }
+ }
+}

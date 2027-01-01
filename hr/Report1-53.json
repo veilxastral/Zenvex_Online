@@ -1,0 +1,482 @@
+{
+ "engine": "supertonic",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 5.29,
+   "match": 0.991,
+   "take": 0,
+   "heard": "Centrala na cesti sam. Ima ih na stotine. Bossi su, oči su im zatvorene.",
+   "want": "Centrala, na cesti sam. Ima ih na stotine. Bosi su… Oči su im zatvorene.",
+   "spent": 14
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 1.97,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ponovite. Što im je s očima?",
+   "want": "Ponovite. Što im je s očima?",
+   "spent": 12
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 2.11,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Oni spavaju centrala, hodaju u snu.",
+   "want": "Oni spavaju, Centrala. Hodaju u snu.",
+   "spent": 12
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 4.52,
+   "match": 0.972,
+   "take": 0,
+   "heard": "Dobar večer. Prvi put nakon dugo vremena počinjemo dobrom vješću.",
+   "want": "Dobra večer. Prvi put nakon dugo vremena počinjemo dobrom viješću.",
+   "spent": 14
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.5,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nakon deset golih godina, sjeverne šume ponovno su zelene.",
+   "want": "Nakon deset golih godina, sjeverne šume ponovno su zelene.",
+   "spent": 13
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 5.51,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nazvali smo ga korijen. On liječi tlo. Popravlja sve što je slomljeno.",
+   "want": "Nazvali smo ga Korijen. On liječi tlo. Popravlja sve što je slomljeno.",
+   "spent": 14
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 3.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nemaju temperaturu, nemaju rane. Samo spavaju.",
+   "want": "Nemaju temperaturu, nemaju rane. Samo spavaju.",
+   "spent": 13
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 7.16,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Moja kći već tri dana nije otvorila oči. Ruke su joj zelene. Zašto su joj ruke zelene?",
+   "want": "Moja kći već tri dana nije otvorila oči. Ruke su joj zelene. Zašto su joj ruke zelene?",
+   "spent": 15
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 4.86,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Rekao sam da popravlja. To je istina. Ali popravlja onim što nađe.",
+   "want": "Rekao sam da popravlja. To je istina. Ali popravlja onim što nađe.",
+   "spent": 14
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 4.59,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Radi li još kamera? Recite mojoj majci da uopće ne boli.",
+   "want": "Radi li još kamera? Recite mojoj majci… da uopće ne boli.",
+   "spent": 13
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 4.82,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sedam gradova u devet dana. Odasvud gdje je crveno više nema vijesti.",
+   "want": "Sedam gradova u devet dana. Odasvud gdje je crveno više nema vijesti.",
+   "spent": 14
+  },
+  "12": {
+   "who": "General",
+   "sec": 4.05,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Na sjeveru više nema ljudi, vatra počinje noćas.",
+   "want": "Na sjeveru više nema ljudi. Vatra počinje noćas.",
+   "spent": 17
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 3.5,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Upravo su mi dali jedan tekst. Neću ga pročitati.",
+   "want": "Upravo su mi dali jedan tekst. Neću ga pročitati.",
+   "spent": 13
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 4.85,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ako me čujete na sjeveru, oni nisu mrtvi. Bježite. Odmah!",
+   "want": "Ako me čujete na sjeveru: oni nisu mrtvi. Bježite. Odmah…",
+   "spent": 13
+  },
+  "15": {
+   "who": "Child",
+   "sec": 2.02,
+   "match": 0.947,
+   "take": 0,
+   "heard": "Je li se pokvario televizor, Brejte?",
+   "want": "Je li se pokvario televizor, brate?",
+   "spent": 12
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.19,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hoćeš li me sutra naučiti pecati?",
+   "want": "Hoćeš li me sutra naučiti pecati?",
+   "spent": 12
+  },
+  "17": {
+   "who": "Child",
+   "sec": 0.79,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Obećaj mi.",
+   "want": "Obećaj mi.",
+   "spent": 11
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.65,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Gledaj, pada snijeg.",
+   "want": "Gledaj… pada snijeg.",
+   "spent": 12
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 4.67,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pozor! Kamp je evakuiran. Ponavljam, kamp je evakuiran.",
+   "want": "Pozor. Kamp je evakuiran. Ponavljam: kamp je evakuiran.",
+   "spent": 13
+  },
+  "20": {
+   "who": "Child",
+   "sec": 4.28,
+   "match": 0.954,
+   "take": 0,
+   "heard": "Brejte, ovdje smo. Reci im da smo još ovdje.",
+   "want": "Brate! Ovdje smo! Reci im da smo još ovdje!",
+   "spent": 14
+  },
+  "21": {
+   "who": "Child",
+   "sec": 3.02,
+   "match": 0.939,
+   "take": 0,
+   "heard": "Brej te! Ustani! Molim te, ustani!",
+   "want": "Brate! Ustani! Molim te, ustani!",
+   "spent": 13
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.79,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mama je ostala unutra. Zaključali su vrata izvana.",
+   "want": "Mama je ostala unutra. Zaključali su vrata izvana!",
+   "spent": 13
+  },
+  "23": {
+   "who": "Child",
+   "sec": 2.69,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ti si stražar. Ti ih možeš otvoriti.",
+   "want": "Ti si stražar. Ti ih možeš otvoriti.",
+   "spent": 13
+  },
+  "24": {
+   "who": "Child",
+   "sec": 1.69,
+   "match": 0.897,
+   "take": 0,
+   "heard": "Ovu da brejte, trči.",
+   "want": "Ovuda, brate! Trči!",
+   "spent": 48
+  },
+  "25": {
+   "who": "Child",
+   "sec": 3.18,
+   "match": 0.941,
+   "take": 0,
+   "heard": "Dolaze. Sjekira brejte. Sjekira.",
+   "want": "Dolaze! Sjekira, brate! Sjekira!",
+   "spent": 13
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ja ću proći ispod. Ti skoči preko.",
+   "want": "Ja ću proći ispod. Ti skoči preko!",
+   "spent": 13
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.14,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Uspio si. Pazi ispred tebe.",
+   "want": "Uspio si! Pazi, ispred tebe!",
+   "spent": 13
+  },
+  "28": {
+   "who": "Mother",
+   "sec": 3.6,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Vrata su zaključana. Unutra su djeca.",
+   "want": "Vrata su zaključana! Unutra su djeca!",
+   "spent": 13
+  },
+  "29": {
+   "who": "Child",
+   "sec": 1.89,
+   "match": 0.923,
+   "take": 1,
+   "heard": "Jače brejte, svom snagom.",
+   "want": "Jače, brate! Svom snagom!",
+   "spent": 24
+  },
+  "30": {
+   "who": "Child",
+   "sec": 1.82,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Puknula su, još jednom.",
+   "want": "Puknula su! Još jednom!",
+   "spent": 12
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.48,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Otvaraju se. Još samo jednom.",
+   "want": "Otvaraju se! Još samo jednom!",
+   "spent": 12
+  },
+  "32": {
+   "who": "Child",
+   "sec": 3.93,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Otkotrljaj se kroz plamen. Ne peče, obećavam.",
+   "want": "Otkotrljaj se kroz plamen! Ne peče, obećavam!",
+   "spent": 13
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.61,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mama.",
+   "want": "Mama!",
+   "spent": 11
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 3.6,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Elena, moja Elena, našla si nekoga.",
+   "want": "Elena… Moja Elena. Našla si nekoga.",
+   "spent": 13
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 4.84,
+   "match": 0.975,
+   "take": 0,
+   "heard": "Trčite u šumu. Ne osvrčite se. Elena drži ih za ruke.",
+   "want": "Trčite u šumu. Ne osvrćite se. Elena, drži ih za ruke!",
+   "spent": 14
+  },
+  "36": {
+   "who": "General",
+   "sec": 3.68,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ovdje varga. Unutra više nema nikoga. Spalite.",
+   "want": "Ovdje Varga. Unutra više nema nikoga. Spalite.",
+   "spent": 13
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 1.94,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Unutra je još dvoje djece.",
+   "want": "Unutra je još dvoje djece!",
+   "spent": 12
+  },
+  "38": {
+   "who": "Root",
+   "sec": 5.35,
+   "match": 0.86,
+   "take": 0,
+   "heard": "Te je noći u kampu bilo 140 ljudi. U izvještaju je pisalo nula.",
+   "want": "Te je noći u kampu bilo sto četrdeset ljudi. U izvještaju je pisalo nula.",
+   "spent": 55
+  },
+  "39": {
+   "who": "Root",
+   "sec": 2.4,
+   "match": 0.986,
+   "take": 0,
+   "heard": "Korjenje ih je prebrojilo jednog po jednog.",
+   "want": "Korijenje ih je prebrojilo, jednog po jednog.",
+   "spent": 12
+  },
+  "40": {
+   "who": "Root",
+   "sec": 2.45,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Svi su drugi pustili, ti si se držao.",
+   "want": "Svi su drugi pustili. Ti si se držao.",
+   "spent": 12
+  },
+  "41": {
+   "who": "Root",
+   "sec": 3.61,
+   "match": 0.976,
+   "take": 0,
+   "heard": "Deset zima prošla je nad tobom. Dvadeset. Trideset.",
+   "want": "Deset zima prošlo je nad tobom. Dvadeset. Trideset.",
+   "spent": 13
+  },
+  "42": {
+   "who": "Root",
+   "sec": 3.04,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Zemlja je topla. Nešto diše, ali to nisi ti.",
+   "want": "Zemlja je topla. Nešto diše, ali to nisi ti.",
+   "spent": 13
+  },
+  "43": {
+   "who": "Root",
+   "sec": 2.96,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Jedan po jedan korijeni puštaju tvoje prste.",
+   "want": "Jedan po jedan, korijeni puštaju tvoje prste.",
+   "spent": 25
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 1.79,
+   "match": 0.941,
+   "take": 0,
+   "heard": "Tko je tamo? Nemići se.",
+   "want": "Tko je tamo? Ne miči se!",
+   "spent": 12
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 4.73,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nemoguće. Nitko nikada nije izašao živ ispod ovog stabla.",
+   "want": "Nemoguće… Nitko nikada nije izašao živ ispod ovog stabla.",
+   "spent": 14
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 5.62,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ako se sjećaš svog imena, imaš sreće. Ostali se sjećaju samo gladi.",
+   "want": "Ako se sjećaš svog imena, imaš sreće. Ostali se sjećaju samo gladi.",
+   "spent": 14
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 3.76,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Čuješ li? Noć je njihova. Hodaj, vatra je blizu.",
+   "want": "Čuješ li? Noć je njihova. Hodaj, vatra je blizu.",
+   "spent": 13
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 4.71,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ovo je kamp. Dok svjetlo gori, korijenje se ne može približiti.",
+   "want": "Ovo je kamp. Dok svjetlo gori, korijenje se ne može približiti.",
+   "spent": 13
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 4.55,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ako ne možeš spavati, ne slušaj stablo. Zove te po imenu.",
+   "want": "Ako ne možeš spavati, ne slušaj stablo. Zove te po imenu.",
+   "spent": 13
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 4.38,
+   "match": 0.881,
+   "take": 0,
+   "heard": "Ne spava već 30 godina. Srce mu još kuca pod šumom.",
+   "want": "Ne spava već trideset godina. Srce mu još kuca pod šumom.",
+   "spent": 53
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 6.1,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sedam krajeva, sedam čuvara. Tko stigne do srca izliječit će ih ili ušutkati.",
+   "want": "Sedam krajeva, sedam čuvara. Tko stigne do srca, izliječit će ih ili ušutkati.",
+   "spent": 14
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 2.12,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Pustilo te jer je netko morao otići.",
+   "want": "Pustilo te jer je netko morao otići.",
+   "spent": 12
+  },
+  "53": {
+   "who": "Root",
+   "sec": 3.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "U daljini među lišćem netko izgovara tvoje ime.",
+   "want": "U daljini, među lišćem, netko izgovara tvoje ime.",
+   "spent": 13
+  }
+ }
+}

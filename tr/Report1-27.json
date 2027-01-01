@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 6.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Merkez, yoldayım. Yüzlerce kişi var. Yalın ayaklar, gözleri kapalı.",
+   "want": "Merkez, yoldayım. Yüzlerce kişi var. Yalınayaklar… Gözleri kapalı.",
+   "spent": 116
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 1.83,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Anlaşılmadı. Gözleri ne?",
+   "want": "Anlaşılmadı. Gözleri ne?",
+   "spent": 34
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 4.23,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Uyuyorlar. Merkez. Uyurken yürüyorlar.",
+   "want": "Uyuyorlar, Merkez. Uyurken yürüyorlar.",
+   "spent": 79
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 5.08,
+   "match": 1.0,
+   "take": 0,
+   "heard": "İyi akşamlar. Uzun zamandır ilk kez iyi bir haberle başlıyoruz.",
+   "want": "İyi akşamlar. Uzun zamandır ilk kez, iyi bir haberle başlıyoruz.",
+   "spent": 95
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.35,
+   "match": 0.957,
+   "take": 0,
+   "heard": "10 yıldır çıplak duran kuzey ormanları yeniden yeşerdi.",
+   "want": "On yıldır çıplak duran kuzey ormanları yeniden yeşerdi.",
+   "spent": 66
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 4.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Adına kök dedik, toprağı onarıyor, kırılan ne varsa onarıyor.",
+   "want": "Adına Kök dedik. Toprağı onarıyor. Kırılan ne varsa onarıyor.",
+   "spent": 95
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 3.68,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ateşleri yok, yaraları yok, yalnızca uyuyorlar.",
+   "want": "Ateşleri yok, yaraları yok. Yalnızca uyuyorlar.",
+   "spent": 71
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 4.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kızım üç gündür gözünü açmadı. Elleri yeşil. Neden elleri yeşil?",
+   "want": "Kızım üç gündür gözünü açmadı. Elleri yeşil. Neden elleri yeşil?",
+   "spent": 90
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 6.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Onarıyor demiştim. Doğru. Ama ne bulursa onunla onarıyor.",
+   "want": "Onarıyor demiştim. Doğru. Ama ne bulursa onunla onarıyor.",
+   "spent": 117
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 4.29,
+   "match": 0.957,
+   "take": 0,
+   "heard": "Kamera hala açık mı? Anneme söyleyin. Canım hiç acımıyor.",
+   "want": "Kamera hâlâ açık mı? Anneme söyleyin… canım hiç acımıyor.",
+   "spent": 84
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 4.0,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dokuz günde yedi kent. Kırmızı olan her yerden haber kesildi.",
+   "want": "Dokuz günde yedi kent. Kırmızı olan her yerden haber kesildi.",
+   "spent": 78
+  },
+  "12": {
+   "who": "General",
+   "sec": 4.31,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kuzeyde insan kalmadı. Ateş bu gece başlıyor.",
+   "want": "Kuzeyde insan kalmadı. Ateş bu gece başlıyor.",
+   "spent": 84
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 3.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Az önce elime bir metin verildi. Okumayacağım.",
+   "want": "Az önce elime bir metin verildi. Okumayacağım.",
+   "spent": 70
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 4.47,
+   "match": 0.98,
+   "take": 0,
+   "heard": "Zeydekiler, beni duyuyorsanız onlar ölü değil. Kaçın! Hemen!",
+   "want": "Kuzeydekiler, beni duyuyorsanız: onlar ölü değil. Kaçın. Hemen…",
+   "spent": 86
+  },
+  "15": {
+   "who": "Child",
+   "sec": 3.51,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Televizyon. Bozuldu mu? Abi.",
+   "want": "Televizyon bozuldu mu, abi?",
+   "spent": 68
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Yarın bana balık tutmayı öğretir misin?",
+   "want": "Yarın bana balık tutmayı öğretir misin?",
+   "spent": 52
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.12,
+   "match": 1.0,
+   "take": 3,
+   "heard": "Söz ver.",
+   "want": "Söz ver.",
+   "spent": 127
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.7,
+   "match": 1.0,
+   "take": 3,
+   "heard": "Bak, kar yağıyor.",
+   "want": "Bak… kar yağıyor.",
+   "spent": 175
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 5.12,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Dikkat! Kamp boşaltılmıştır. Tekrar ediyorum. Kamp boşaltılmıştır.",
+   "want": "Dikkat. Kamp boşaltılmıştır. Tekrar ediyorum: kamp boşaltılmıştır.",
+   "spent": 94
+  },
+  "20": {
+   "who": "Child",
+   "sec": 3.82,
+   "match": 0.954,
+   "take": 0,
+   "heard": "Ey bi, buradayız. Onlara söyle buradayız.",
+   "want": "Abi! Buradayız! Onlara söyle, buradayız!",
+   "spent": 72
+  },
+  "21": {
+   "who": "Child",
+   "sec": 3.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Abi kalk. Ne olur kalk.",
+   "want": "Abi! Kalk! Ne olur kalk!",
+   "spent": 67
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.84,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Annem içeride kaldı. Kapıyı dışarıdan kilitlediler.",
+   "want": "Annem içeride kaldı. Kapıyı dışarıdan kilitlediler!",
+   "spent": 72
+  },
+  "23": {
+   "who": "Child",
+   "sec": 2.61,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sen nöbetçisin. Sen açarsın.",
+   "want": "Sen nöbetçisin. Sen açarsın.",
+   "spent": 54
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Bu taraftan abi koş.",
+   "want": "Bu taraftan, abi! Koş!",
+   "spent": 48
+  },
+  "25": {
+   "who": "Child",
+   "sec": 3.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Geliyorlar! Baltan abi, Baltan!",
+   "want": "Geliyorlar! Baltan, abi! Baltan!",
+   "spent": 64
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.33,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ben altından geçerim. Sen üstünden atla.",
+   "want": "Ben altından geçerim. Sen üstünden atla!",
+   "spent": 49
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.97,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Başardın! Dikkat et! Önünde!",
+   "want": "Başardın! Dikkat et, önünde!",
+   "spent": 114
+  }
+ }
+}

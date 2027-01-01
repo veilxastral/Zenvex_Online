@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 8.44,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Central, estou na estrada. São centenas. Descalços, estão de olhos fechados.",
+   "want": "Central, estou na estrada. São centenas. Descalços… Estão de olhos fechados.",
+   "spent": 83
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 2.52,
+   "match": 0.96,
+   "take": 0,
+   "heard": "Repita o que tem os olhos deles.",
+   "want": "Repita. O que têm os olhos deles?",
+   "spent": 29
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 5.64,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Estão dormindo. Central. Estão andando enquanto dormem.",
+   "want": "Estão dormindo, Central. Estão andando enquanto dormem.",
+   "spent": 59
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 4.92,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Boa noite. Pela primeira vez em muito tempo, começamos com uma boa notícia.",
+   "want": "Boa noite. Pela primeira vez em muito tempo, começamos com uma boa notícia.",
+   "spent": 52
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 4.48,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Depois de dez anos nuas, as florestas do norte estão verdes de novo.",
+   "want": "Depois de dez anos nuas, as florestas do norte estão verdes de novo.",
+   "spent": 48
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 7.17,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nós a chamamos de raiz. Ela conserta o solo, conserta tudo o que está quebrado.",
+   "want": "Nós a chamamos de Raiz. Ela conserta o solo. Conserta tudo o que está quebrado.",
+   "spent": 73
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 3.78,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Não têm febre, não têm feridas, apenas dormem.",
+   "want": "Não têm febre, não têm feridas. Apenas dormem.",
+   "spent": 48
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 8.9,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Minha filha não abre os olhos há três dias. As mãos dela estão verdes. Por que as mãos dela estão verdes?",
+   "want": "Minha filha não abre os olhos há três dias. As mãos dela estão verdes. Por que as mãos dela estão verdes?",
+   "spent": 116
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 7.03,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Eu disse que ela conserta. É verdade. Mas conserta com o que encontra.",
+   "want": "Eu disse que ela conserta. É verdade. Mas conserta com o que encontra.",
+   "spent": 76
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 4.64,
+   "match": 0.98,
+   "take": 0,
+   "heard": "A câmara ainda está ligada. Digam à minha mãe que não dói nada.",
+   "want": "A câmera ainda está ligada? Digam à minha mãe… que não dói nada.",
+   "spent": 67
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 5.71,
+   "match": 0.992,
+   "take": 0,
+   "heard": "Sete cidades em nove dias. De tudo que está em vermelho, não chega mais notícia.",
+   "want": "Sete cidades em nove dias. De tudo o que está em vermelho, não chega mais notícia.",
+   "spent": 80
+  },
+  "12": {
+   "who": "General",
+   "sec": 5.53,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Não há mais ninguém no norte. O fogo começa esta noite.",
+   "want": "Não há mais ninguém no norte. O fogo começa esta noite.",
+   "spent": 79
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 4.2,
+   "match": 1.0,
+   "take": 0,
+   "heard": "acabaram de me entregar um texto. Eu não vou ler.",
+   "want": "Acabaram de me entregar um texto. Eu não vou ler.",
+   "spent": 63
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 4.8,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Se vocês me ouvem no norte, eles não estão mortos. Fujam. Agora.",
+   "want": "Se vocês me ouvem no norte: eles não estão mortos. Fujam. Agora…",
+   "spent": 69
+  },
+  "15": {
+   "who": "Child",
+   "sec": 1.6,
+   "match": 1.0,
+   "take": 0,
+   "heard": "A televisão quebrou, mano.",
+   "want": "A televisão quebrou, mano?",
+   "spent": 26
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.42,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Amanhã você me ensina a pescar?",
+   "want": "Amanhã você me ensina a pescar?",
+   "spent": 38
+  },
+  "17": {
+   "who": "Child",
+   "sec": 0.8,
+   "match": 0.923,
+   "take": 2,
+   "heard": "Promet.",
+   "want": "Promete.",
+   "spent": 70
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.92,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Olha, está nevando.",
+   "want": "Olha… está nevando.",
+   "spent": 29
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 6.62,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Atenção, o acampamento foi evacuado. Repito, o acampamento foi evacuado.",
+   "want": "Atenção. O acampamento foi evacuado. Repito: o acampamento foi evacuado.",
+   "spent": 89
+  },
+  "20": {
+   "who": "Child",
+   "sec": 5.9,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mano, estamos aqui! Fala pra eles que ainda estamos aqui!",
+   "want": "Mano! Estamos aqui! Fala pra eles que ainda estamos aqui!",
+   "spent": 79
+  },
+  "21": {
+   "who": "Child",
+   "sec": 4.71,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mano, levanta. Por favor, levanta.",
+   "want": "Mano! Levanta! Por favor, levanta!",
+   "spent": 70
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.65,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Minha mãe ficou lá dentro. Trancaram a porta por fora.",
+   "want": "Minha mãe ficou lá dentro. Trancaram a porta por fora!",
+   "spent": 51
+  },
+  "23": {
+   "who": "Child",
+   "sec": 2.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Você é o guarda. Você consegue abrir.",
+   "want": "Você é o guarda. Você consegue abrir.",
+   "spent": 37
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Por aqui, mano! Corre!",
+   "want": "Por aqui, mano! Corre!",
+   "spent": 33
+  },
+  "25": {
+   "who": "Child",
+   "sec": 5.09,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Eles estão vindo. Seu machado, usa o machado.",
+   "want": "Eles estão vindo! Seu machado! Usa o machado!",
+   "spent": 68
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.15,
+   "match": 0.984,
+   "take": 0,
+   "heard": "Eu passo por baixo e você pula por cima.",
+   "want": "Eu passo por baixo. Você pula por cima!",
+   "spent": 33
+  },
+  "27": {
+   "who": "Child",
+   "sec": 3.52,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Você conseguiu cuidado na sua frente?",
+   "want": "Você conseguiu! Cuidado, na sua frente!",
+   "spent": 49
+  }
+ }
+}

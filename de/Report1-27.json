@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 10.05,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Zentrale. Ich bin auf der Landstraße. Es sind hunderte. Barfuß. Ihre Augen sind geschlossen.",
+   "want": "Zentrale, ich bin auf der Landstraße. Es sind Hunderte. Barfuß… Ihre Augen sind geschlossen.",
+   "spent": 210
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 3.27,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nicht verstanden. Was ist mit ihren Augen?",
+   "want": "Nicht verstanden. Was ist mit ihren Augen?",
+   "spent": 53
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 5.46,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sie schlafen. Zentrale. Sie laufen im Schlaf.",
+   "want": "Sie schlafen, Zentrale. Sie laufen im Schlaf.",
+   "spent": 108
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 5.21,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Guten Abend. Zum ersten Mal seit langer Zeit beginnen wir mit einer guten Nachricht.",
+   "want": "Guten Abend. Zum ersten Mal seit langer Zeit beginnen wir mit einer guten Nachricht.",
+   "spent": 94
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 3.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Nach zehn kahlen Jahren sind die Wälder im Norden wieder grün.",
+   "want": "Nach zehn kahlen Jahren sind die Wälder im Norden wieder grün.",
+   "spent": 65
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 6.04,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Wir nannten es die Wurzel, sie heilt den Boden, sie heilt alles, was zerbrochen ist.",
+   "want": "Wir nannten es die Wurzel. Sie heilt den Boden. Sie heilt alles, was zerbrochen ist.",
+   "spent": 110
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 3.64,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kein Fieber, keine Wunden, sie schlafen nur.",
+   "want": "Kein Fieber, keine Wunden. Sie schlafen nur.",
+   "spent": 70
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 8.32,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Meine Tochter hat seit drei Tagen die Augen nicht geöffnet. Ihre Hände sind grün. Warum sind ihre Hände grün?",
+   "want": "Meine Tochter hat seit drei Tagen die Augen nicht geöffnet. Ihre Hände sind grün. Warum sind ihre Hände grün?",
+   "spent": 144
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 7.46,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ich sagte, sie heilt. Das stimmt. Aber sie heilt mit allem, was sie findet.",
+   "want": "Ich sagte, sie heilt. Das stimmt. Aber sie heilt mit allem, was sie findet.",
+   "spent": 134
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 4.76,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Läuft die Kamera noch? sagt meiner Mutter. Es tut überhaupt nicht weh.",
+   "want": "Läuft die Kamera noch? Sagt meiner Mutter… es tut überhaupt nicht weh.",
+   "spent": 88
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 6.08,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Sieben Städte in neun Tagen. Aus allem was rot ist, kommt keine Nachricht mehr.",
+   "want": "Sieben Städte in neun Tagen. Aus allem, was rot ist, kommt keine Nachricht mehr.",
+   "spent": 200
+  },
+  "12": {
+   "who": "General",
+   "sec": 6.38,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Im Norden gibt es keine Menschen mehr. Das Feuer beginnt heute Nacht.",
+   "want": "Im Norden gibt es keine Menschen mehr. Das Feuer beginnt heute Nacht.",
+   "spent": 118
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 3.89,
+   "match": 0.954,
+   "take": 0,
+   "heard": "Marvel wurde gerade ein Text gereicht. Ich werde ihn nicht vorlesen.",
+   "want": "Mir wurde gerade ein Text gereicht. Ich werde ihn nicht vorlesen.",
+   "spent": 77
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 6.13,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Wenn ihr mich im Norden hört, sie sind nicht tot. Lauft. Sofort.",
+   "want": "Wenn ihr mich im Norden hört: Sie sind nicht tot. Lauft. Sofort…",
+   "spent": 113
+  },
+  "15": {
+   "who": "Child",
+   "sec": 3.45,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ist der Fernseher kaputt? Großer Bruder?",
+   "want": "Ist der Fernseher kaputt, großer Bruder?",
+   "spent": 65
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.75,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Bringst du mir morgen das Angeln bei?",
+   "want": "Bringst du mir morgen das Angeln bei?",
+   "spent": 63
+  },
+  "17": {
+   "who": "Child",
+   "sec": 1.22,
+   "match": 0.966,
+   "take": 0,
+   "heard": "Verspricht es mir.",
+   "want": "Versprich es mir.",
+   "spent": 30
+  },
+  "18": {
+   "who": "Child",
+   "sec": 2.45,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Schau, es schneit.",
+   "want": "Schau… es schneit.",
+   "spent": 50
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 5.28,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Achtung! Das Lager ist geräumt. Ich wiederhole. Das Lager ist geräumt.",
+   "want": "Achtung. Das Lager ist geräumt. Ich wiederhole: Das Lager ist geräumt.",
+   "spent": 94
+  },
+  "20": {
+   "who": "Child",
+   "sec": 4.28,
+   "match": 0.917,
+   "take": 0,
+   "heard": "Großer Bruder, ihr seid hier. Sag es ihnen, wir sind auch hier.",
+   "want": "Großer Bruder! Wir sind hier! Sag es ihnen, wir sind noch hier!",
+   "spent": 80
+  },
+  "21": {
+   "who": "Child",
+   "sec": 2.93,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Großer Bruder, steh auf, bitte steh auf.",
+   "want": "Großer Bruder! Steh auf! Bitte, steh auf!",
+   "spent": 64
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.64,
+   "match": 0.959,
+   "take": 0,
+   "heard": "Mama ist noch drinnen. Sie hat die Tür von außen verriegelt.",
+   "want": "Mama ist noch drinnen. Sie haben die Tür von außen verriegelt!",
+   "spent": 69
+  },
+  "23": {
+   "who": "Child",
+   "sec": 3.81,
+   "match": 0.912,
+   "take": 0,
+   "heard": "Du bist der Wachposten. Du klickst sie auf.",
+   "want": "Du bist der Wachposten. Du kriegst sie auf.",
+   "spent": 73
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hier entlang, großer Bruder, lauf!",
+   "want": "Hier entlang, großer Bruder! Lauf!",
+   "spent": 51
+  },
+  "25": {
+   "who": "Child",
+   "sec": 2.84,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sie kommen! Deine Axt! Nimm deine Axt!",
+   "want": "Sie kommen! Deine Axt! Nimm deine Axt!",
+   "spent": 57
+  },
+  "26": {
+   "who": "Child",
+   "sec": 3.64,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ich krieche drunter durch. Du springst drüber.",
+   "want": "Ich krieche drunter durch. Du springst drüber!",
+   "spent": 70
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Geschafft! Pass auf, vor dir!",
+   "want": "Geschafft! Pass auf, vor dir!",
+   "spent": 51
+  }
+ }
+}

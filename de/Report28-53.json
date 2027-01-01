@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.47,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Die Tür ist verriegelt. Hier drinnen sind Kinder.",
+   "want": "Die Tür ist verriegelt! Hier drinnen sind Kinder!",
+   "spent": 76
+  },
+  "29": {
+   "who": "Child",
+   "sec": 3.5,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Fester, großer Bruder, mit aller Kraft.",
+   "want": "Fester, großer Bruder! Mit aller Kraft!",
+   "spent": 58
+  },
+  "30": {
+   "who": "Child",
+   "sec": 2.4,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sie hat einen Riss noch einmal.",
+   "want": "Sie hat einen Riss! Noch einmal!",
+   "spent": 44
+  },
+  "31": {
+   "who": "Child",
+   "sec": 3.27,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sie geht auf! Ein letztes Mal!",
+   "want": "Sie geht auf! Ein letztes Mal!",
+   "spent": 57
+  },
+  "32": {
+   "who": "Child",
+   "sec": 3.69,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Roll dich durch die Flammen, es brennt nicht, versprochen.",
+   "want": "Roll dich durch die Flammen! Es brennt nicht, versprochen!",
+   "spent": 76
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.85,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mama!",
+   "want": "Mama!",
+   "spent": 31
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 4.22,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Elena. Meine Elena. Du hast jemanden gefunden.",
+   "want": "Elena… Meine Elena. Du hast jemanden gefunden.",
+   "spent": 70
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 6.33,
+   "match": 0.99,
+   "take": 0,
+   "heard": "Lauft in den Wald. Schaut nicht zurück. Elena, halt ihr Hände fest.",
+   "want": "Lauft in den Wald. Schaut nicht zurück. Elena, halt ihre Hände fest!",
+   "spent": 130
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.23,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hier spricht Varga. Da drinnen ist niemand mehr. Verbrennt es!",
+   "want": "Hier spricht Varga. Da drinnen ist niemand mehr. Verbrennt es.",
+   "spent": 82
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 1.7,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Es sind noch zwei Kinder drinnen.",
+   "want": "Es sind noch zwei Kinder drinnen!",
+   "spent": 36
+  },
+  "38": {
+   "who": "Root",
+   "sec": 6.12,
+   "match": 0.855,
+   "take": 1,
+   "heard": "In jener Nacht waren 140 Menschen im Lager. Im Bericht stand Null.",
+   "want": "In jener Nacht waren hundertvierzig Menschen im Lager. Im Bericht stand null.",
+   "spent": 407
+  },
+  "39": {
+   "who": "Root",
+   "sec": 3.81,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Die Wurzeln haben jeden Einzelnen gezählt.",
+   "want": "Die Wurzeln haben jeden Einzelnen gezählt.",
+   "spent": 86
+  },
+  "40": {
+   "who": "Root",
+   "sec": 6.21,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Alle anderen ließen los. Du hast dich festgehalten.",
+   "want": "Alle anderen ließen los. Du hast dich festgehalten.",
+   "spent": 115
+  },
+  "41": {
+   "who": "Root",
+   "sec": 4.37,
+   "match": 1.0,
+   "take": 2,
+   "heard": "Zehn Winter sind über dich hinweggezogen. Zwanzig. Dreißig.",
+   "want": "Zehn Winter sind über dich hinweggezogen. Zwanzig. Dreißig.",
+   "spent": 281
+  },
+  "42": {
+   "who": "Root",
+   "sec": 5.18,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Die Erde ist warm, etwas atmet, aber das bist nicht du.",
+   "want": "Die Erde ist warm. Etwas atmet, aber das bist nicht du.",
+   "spent": 130
+  },
+  "43": {
+   "who": "Root",
+   "sec": 4.62,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Eine nach der anderen lassen die Wurzeln deine Finger los.",
+   "want": "Eine nach der anderen lassen die Wurzeln deine Finger los.",
+   "spent": 92
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.66,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Wer ist da? Keine Bewegung.",
+   "want": "Wer ist da? Keine Bewegung!",
+   "spent": 58
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 5.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Unmöglich, unter diesem Baum ist noch nie jemand lebend hervorgekommen.",
+   "want": "Unmöglich… Unter diesem Baum ist noch nie jemand lebend hervorgekommen.",
+   "spent": 123
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 7.48,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Wenn du deinen Namen noch weißt, hast du Glück. Die anderen kennen nur noch den Hunger.",
+   "want": "Wenn du deinen Namen noch weißt, hast du Glück. Die anderen kennen nur noch den Hunger.",
+   "spent": 146
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 6.9,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Hörst du das? Die Nacht gehört ihnen. Geh, das Feuer ist nah.",
+   "want": "Hörst du das? Die Nacht gehört ihnen. Geh, das Feuer ist nah.",
+   "spent": 129
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 6.31,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Das ist das Lager. Solange das Licht brennt, kommen die Wurzeln nicht näher.",
+   "want": "Das ist das Lager. Solange das Licht brennt, kommen die Wurzeln nicht näher.",
+   "spent": 118
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 5.71,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Wenn du nicht schlafen kannst, hör nicht auf den Baum. Er ruft dich bei deinem Namen.",
+   "want": "Wenn du nicht schlafen kannst, hör nicht auf den Baum. Er ruft dich bei deinem Namen.",
+   "spent": 107
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 7.5,
+   "match": 0.93,
+   "take": 0,
+   "heard": "Seit 30 Jahren schläft er nicht. Sein Herz schlägt noch immer unter dem Wald.",
+   "want": "Seit dreißig Jahren schläft er nicht. Sein Herz schlägt noch immer unter dem Wald.",
+   "spent": 139
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 7.84,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Sieben Gebiete, sieben Wächter. Wer das Herz erreicht, heilt sie oder bringt sie zum Schweigen.",
+   "want": "Sieben Gebiete, sieben Wächter. Wer das Herz erreicht, heilt sie oder bringt sie zum Schweigen.",
+   "spent": 144
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 3.36,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Er hat dich gehen lassen, weil jemand gehen musste.",
+   "want": "Er hat dich gehen lassen, weil jemand gehen musste.",
+   "spent": 67
+  },
+  "53": {
+   "who": "Root",
+   "sec": 3.99,
+   "match": 1.0,
+   "take": 0,
+   "heard": "In der Ferne, zwischen den Blättern, spricht jemand deinen Namen.",
+   "want": "In der Ferne, zwischen den Blättern, spricht jemand deinen Namen.",
+   "spent": 77
+  }
+ }
+}

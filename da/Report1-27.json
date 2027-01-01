@@ -1,0 +1,248 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "1": {
+   "who": "Officer",
+   "sec": 7.83,
+   "match": 0.95,
+   "take": 0,
+   "heard": "Central. Jeg er på landevejen. Der er hundredvis af dem. Bare fod. Deres øjne er lukket.",
+   "want": "Central, jeg er på landevejen. Der er hundredvis af dem. Barfodede… Deres øjne er lukkede.",
+   "spent": 200
+  },
+  "2": {
+   "who": "Dispatch",
+   "sec": 2.76,
+   "match": 0.926,
+   "take": 0,
+   "heard": "Gentæg. Hvad er det med deres øjne?",
+   "want": "Gentag. Hvad er der med deres øjne?",
+   "spent": 65
+  },
+  "3": {
+   "who": "Officer",
+   "sec": 5.33,
+   "match": 0.923,
+   "take": 1,
+   "heard": "Dissover, central. Dengår i søvne.",
+   "want": "De sover, Central. De går i søvne.",
+   "spent": 274
+  },
+  "4": {
+   "who": "Anchor",
+   "sec": 5.42,
+   "match": 0.917,
+   "take": 0,
+   "heard": "For første gang i lang tid begynder vi med en god nyhed.",
+   "want": "Godaften. For første gang i lang tid begynder vi med en god nyhed.",
+   "spent": 137
+  },
+  "5": {
+   "who": "Anchor",
+   "sec": 2.88,
+   "match": 0.947,
+   "take": 0,
+   "heard": "Efter 10 nøgne år er skovene i Nordgrønne igen.",
+   "want": "Efter ti nøgne år er skovene i nord grønne igen.",
+   "spent": 82
+  },
+  "6": {
+   "who": "Doctor",
+   "sec": 7.83,
+   "match": 0.945,
+   "take": 0,
+   "heard": "Vi kaldte den råden. Den hæler jorden. Alt, hvad der er brudt, hæler den.",
+   "want": "Vi kaldte den Roden. Den heler jorden. Alt, hvad der er brudt, heler den.",
+   "spent": 193
+  },
+  "7": {
+   "who": "Reporter",
+   "sec": 3.96,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ingen feber. Ingen sår. De sover bare.",
+   "want": "Ingen feber, ingen sår. De sover bare.",
+   "spent": 106
+  },
+  "8": {
+   "who": "Mother",
+   "sec": 6.88,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Min datter har ikke åbnet øjnene i tre dage. Hendes hænder er grønne. Hvorfor er hendes hænder grønne?",
+   "want": "Min datter har ikke åbnet øjnene i tre dage. Hendes hænder er grønne. Hvorfor er hendes hænder grønne?",
+   "spent": 172
+  },
+  "9": {
+   "who": "Doctor",
+   "sec": 7.04,
+   "match": 0.966,
+   "take": 0,
+   "heard": "Jeg sagde, at den hæler. Det er sandt, men den hæler med alt, hvad den finder.",
+   "want": "Jeg sagde, at den heler. Det er sandt. Men den heler med alt, hvad den finder.",
+   "spent": 191
+  },
+  "10": {
+   "who": "Reporter",
+   "sec": 5.24,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Kører kameraet stadig? Sig til min mor, at det slet ikke gør ondt.",
+   "want": "Kører kameraet stadig? Sig til min mor… at det slet ikke gør ondt.",
+   "spent": 147
+  },
+  "11": {
+   "who": "Anchor",
+   "sec": 5.08,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Syv byer på ni dage. Fra alt det røde kommer der ikke længere nyt.",
+   "want": "Syv byer på ni dage. Fra alt det røde kommer der ikke længere nyt.",
+   "spent": 142
+  },
+  "12": {
+   "who": "General",
+   "sec": 3.3,
+   "match": 0.949,
+   "take": 0,
+   "heard": "Der er ingen mennesker tilbage i nord, inden den begynder i nat.",
+   "want": "Der er ingen mennesker tilbage i nord. Ilden begynder i nat.",
+   "spent": 101
+  },
+  "13": {
+   "who": "Anchor",
+   "sec": 3.66,
+   "match": 0.938,
+   "take": 0,
+   "heard": "Nihema, jeg har lige fået en tekst i hånden. Jeg læser den ikke op.",
+   "want": "Jeg har lige fået en tekst i hånden. Jeg læser den ikke op.",
+   "spent": 111
+  },
+  "14": {
+   "who": "Anchor",
+   "sec": 3.6,
+   "match": 0.933,
+   "take": 0,
+   "heard": "Hvis jeg kan høre mig i nord, de er ikke døde. Lø. Nu.",
+   "want": "Hvis I kan høre mig i nord: de er ikke døde. Løb. Nu…",
+   "spent": 108
+  },
+  "15": {
+   "who": "Child",
+   "sec": 2.24,
+   "match": 0.985,
+   "take": 0,
+   "heard": "Er fjernsynet gået i stykker, Storbror?",
+   "want": "Er fjernsynet gået i stykker, storebror?",
+   "spent": 70
+  },
+  "16": {
+   "who": "Child",
+   "sec": 2.02,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Vil du lære mig at fiske i morgen?",
+   "want": "Vil du lære mig at fiske i morgen?",
+   "spent": 65
+  },
+  "17": {
+   "who": "Child",
+   "sec": 0.85,
+   "match": 0.778,
+   "take": 0,
+   "heard": "Løv mig dit.",
+   "want": "Lov mig det.",
+   "spent": 171
+  },
+  "18": {
+   "who": "Child",
+   "sec": 1.71,
+   "match": 0.889,
+   "take": 3,
+   "heard": "Se, det snar.",
+   "want": "Se… det sner.",
+   "spent": 302
+  },
+  "19": {
+   "who": "Speaker",
+   "sec": 6.74,
+   "match": 0.933,
+   "take": 0,
+   "heard": "Giv agti. Lejren er evakuerede. Jeg gentager. Lejren er evakuerede.",
+   "want": "Giv agt. Lejren er evakueret. Jeg gentager: lejren er evakueret.",
+   "spent": 182
+  },
+  "20": {
+   "who": "Child",
+   "sec": 3.62,
+   "match": 0.937,
+   "take": 2,
+   "heard": "Storbrug, vi er her. Sig til dem, at vi stadig er her.",
+   "want": "Storebror! Vi er her! Sig til dem, at vi stadig er her!",
+   "spent": 367
+  },
+  "21": {
+   "who": "Child",
+   "sec": 3.18,
+   "match": 0.868,
+   "take": 2,
+   "heard": "Storbror, rejs de. Kom nu, rejs de.",
+   "want": "Storebror! Rejs dig! Kom nu, rejs dig!",
+   "spent": 429
+  },
+  "22": {
+   "who": "Child",
+   "sec": 3.36,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Mor er stadig derinde. De har låst døren udefra.",
+   "want": "Mor er stadig derinde. De har låst døren udefra!",
+   "spent": 203
+  },
+  "23": {
+   "who": "Child",
+   "sec": 3.31,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Du er vagten. Du kan åbne den.",
+   "want": "Du er vagten. Du kan åbne den.",
+   "spent": 95
+  },
+  "24": {
+   "who": "Child",
+   "sec": 2.24,
+   "match": 1.0,
+   "take": 1,
+   "heard": "Denne vej, storebror, løb!",
+   "want": "Denne vej, storebror! Løb!",
+   "spent": 151
+  },
+  "25": {
+   "who": "Child",
+   "sec": 3.52,
+   "match": 0.923,
+   "take": 1,
+   "heard": "Vi kommer, din økse, brug din økse.",
+   "want": "De kommer! Din økse! Brug din økse!",
+   "spent": 202
+  },
+  "26": {
+   "who": "Child",
+   "sec": 2.04,
+   "match": 0.926,
+   "take": 0,
+   "heard": "Jeg prøvler under. Du hopper over.",
+   "want": "Jeg kravler under. Du hopper over!",
+   "spent": 64
+  },
+  "27": {
+   "who": "Child",
+   "sec": 2.69,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Du klarede det. Pas på foran dig.",
+   "want": "Du klarede det! Pas på, foran dig!",
+   "spent": 80
+  }
+ }
+}

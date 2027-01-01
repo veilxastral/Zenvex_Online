@@ -1,0 +1,239 @@
+{
+ "engine": "voxcpm",
+ "lines": {
+  "28": {
+   "who": "Mother",
+   "sec": 3.17,
+   "match": 1.0,
+   "take": 0,
+   "heard": "The door is locked. There are children in here.",
+   "want": "The door is locked! There are children in here!",
+   "spent": 34
+  },
+  "29": {
+   "who": "Child",
+   "sec": 3.16,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Harder, big brother, with all your strength.",
+   "want": "Harder, big brother! With all your strength!",
+   "spent": 28
+  },
+  "30": {
+   "who": "Child",
+   "sec": 2.06,
+   "match": 1.0,
+   "take": 0,
+   "heard": "It cracked! Again!",
+   "want": "It cracked! Again!",
+   "spent": 23
+  },
+  "31": {
+   "who": "Child",
+   "sec": 2.4,
+   "match": 1.0,
+   "take": 0,
+   "heard": "It's opening, one last time.",
+   "want": "It's opening! One last time!",
+   "spent": 24
+  },
+  "32": {
+   "who": "Child",
+   "sec": 4.43,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Roll through the flames! It won't burn, I promise!",
+   "want": "Roll through the flames! It won't burn, I promise!",
+   "spent": 39
+  },
+  "33": {
+   "who": "Child",
+   "sec": 0.84,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Mom!",
+   "want": "Mom!",
+   "spent": 13
+  },
+  "34": {
+   "who": "Mother",
+   "sec": 3.56,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Elena, my Elena, you found someone.",
+   "want": "Elena… My Elena. You found someone.",
+   "spent": 32
+  },
+  "35": {
+   "who": "Mother",
+   "sec": 4.95,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Run to the forest. Don't look back. Elena, hold their hands.",
+   "want": "Run to the forest. Don't look back. Elena, hold their hands!",
+   "spent": 52
+  },
+  "36": {
+   "who": "General",
+   "sec": 4.77,
+   "match": 1.0,
+   "take": 0,
+   "heard": "This is Varga. There is no one left inside. Burn it.",
+   "want": "This is Varga. There is no one left inside. Burn it.",
+   "spent": 61
+  },
+  "37": {
+   "who": "Mother",
+   "sec": 2.08,
+   "match": 1.0,
+   "take": 0,
+   "heard": "There are two more children inside.",
+   "want": "There are two more children inside!",
+   "spent": 31
+  },
+  "38": {
+   "who": "Root",
+   "sec": 6.03,
+   "match": 0.84,
+   "take": 0,
+   "heard": "That night, there were 140 people in the camp. The report said zero.",
+   "want": "That night there were a hundred and forty people in the camp. The report said zero.",
+   "spent": 313
+  },
+  "39": {
+   "who": "Root",
+   "sec": 2.82,
+   "match": 1.0,
+   "take": 0,
+   "heard": "The roots counted every one of them.",
+   "want": "The roots counted every one of them.",
+   "spent": 52
+  },
+  "40": {
+   "who": "Root",
+   "sec": 3.3,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Everyone else let go. You held on.",
+   "want": "Everyone else let go. You held on.",
+   "spent": 53
+  },
+  "41": {
+   "who": "Root",
+   "sec": 5.22,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Ten winters passed above you. Twenty. Thirty.",
+   "want": "Ten winters passed above you. Twenty. Thirty.",
+   "spent": 71
+  },
+  "42": {
+   "who": "Root",
+   "sec": 6.21,
+   "match": 1.0,
+   "take": 0,
+   "heard": "The earth is warm, something is breathing, and it isn't you.",
+   "want": "The earth is warm. Something is breathing, and it isn't you.",
+   "spent": 99
+  },
+  "43": {
+   "who": "Root",
+   "sec": 4.16,
+   "match": 1.0,
+   "take": 0,
+   "heard": "one by one the roots let go of your fingers",
+   "want": "One by one, the roots let go of your fingers.",
+   "spent": 60
+  },
+  "44": {
+   "who": "Silas",
+   "sec": 2.66,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Who's there? Don't move.",
+   "want": "Who's there? Don't move!",
+   "spent": 37
+  },
+  "45": {
+   "who": "Silas",
+   "sec": 5.74,
+   "match": 1.0,
+   "take": 0,
+   "heard": "impossible. No one has ever come out from under this tree alive.",
+   "want": "Impossible… No one has ever come out from under this tree alive.",
+   "spent": 73
+  },
+  "46": {
+   "who": "Silas",
+   "sec": 5.61,
+   "match": 1.0,
+   "take": 0,
+   "heard": "If you remember your name, you're lucky. The others only remember hunger.",
+   "want": "If you remember your name, you're lucky. The others only remember hunger.",
+   "spent": 83
+  },
+  "47": {
+   "who": "Silas",
+   "sec": 7.02,
+   "match": 1.0,
+   "take": 0,
+   "heard": "hear that the night belongs to them walk there's a fire close by",
+   "want": "Hear that? The night belongs to them. Walk, there's a fire close by.",
+   "spent": 88
+  },
+  "48": {
+   "who": "Silas",
+   "sec": 5.83,
+   "match": 1.0,
+   "take": 0,
+   "heard": "This is the camp. As long as the light burns, the roots can't come near.",
+   "want": "This is the camp. As long as the light burns, the roots can't come near.",
+   "spent": 81
+  },
+  "49": {
+   "who": "Silas",
+   "sec": 5.64,
+   "match": 1.0,
+   "take": 0,
+   "heard": "If you can't sleep, don't listen to the tree. It calls you by your name.",
+   "want": "If you can't sleep, don't listen to the tree. It calls you by your name.",
+   "spent": 70
+  },
+  "50": {
+   "who": "Silas",
+   "sec": 6.09,
+   "match": 0.93,
+   "take": 0,
+   "heard": "It hasn't slept in 30 years. Its heart still beats beneath the forest.",
+   "want": "It hasn't slept in thirty years. Its heart still beats beneath the forest.",
+   "spent": 85
+  },
+  "51": {
+   "who": "Silas",
+   "sec": 7.66,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Seven regions, seven keepers. Whoever reaches the heart will heal them or silence them.",
+   "want": "Seven regions, seven keepers. Whoever reaches the heart will heal them, or silence them.",
+   "spent": 105
+  },
+  "52": {
+   "who": "Silas",
+   "sec": 3.47,
+   "match": 1.0,
+   "take": 0,
+   "heard": "It let you go because someone had to.",
+   "want": "It let you go, because someone had to.",
+   "spent": 50
+  },
+  "53": {
+   "who": "Root",
+   "sec": 5.5,
+   "match": 1.0,
+   "take": 0,
+   "heard": "Far away among the leaves, someone is saying your name.",
+   "want": "Far away, among the leaves, someone is saying your name.",
+   "spent": 79
+  }
+ }
+}
