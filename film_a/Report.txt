@@ -1,0 +1,159 @@
+Android 9 (API 28) işlemci x86_64,x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+[a00_acilis] süreç 5972 · görüntü 367 KB
+  RSS    VSZ %CPU COMMAND
+3958116 6278804 222 qemu-system-x86
+Mem:           15983        4782        5383          47        6208       11200
+
+[a01_acilis] süreç 5972 · görüntü 12 KB
+[a02_acilis] süreç 5972 · görüntü 12 KB
+[a03_acilis] süreç 5972 · görüntü 12 KB
+[a04_acilis] süreç 5972 · görüntü 12 KB
+[a05_acilis] süreç 5972 · görüntü 26 KB
+[a06_acilis] süreç 5972 · görüntü 675 KB
+  RSS    VSZ %CPU COMMAND
+4166868 5947848 241 qemu-system-x86
+Mem:           15983        4981        5180          47        6213       11001
+
+[a07_acilis] süreç 5972 · görüntü 1474 KB
+[a08_acilis] süreç 5972 · görüntü 2165 KB
+[a09_acilis] süreç 5972 · görüntü 2811 KB
+[a10_acilis] süreç 5972 · görüntü 2891 KB
+[a11_acilis] süreç 5972 · görüntü 2951 KB
+[a12_acilis] süreç 5972 · görüntü 3237 KB
+  RSS    VSZ %CPU COMMAND
+4166580 5556220 276 qemu-system-x86
+Mem:           15983        4985        5157          48        6233       10997
+
+[a13_acilis] süreç 5972 · görüntü 3068 KB
+[a14_acilis] süreç 5972 · görüntü 3271 KB
+[a15_acilis] süreç 5972 · görüntü 3201 KB
+[a16_acilis] süreç 5972 · görüntü 3303 KB
+[a17_acilis] süreç 5972 · görüntü 3391 KB
+[a18_acilis] süreç 5972 · görüntü 3278 KB
+  RSS    VSZ %CPU COMMAND
+4166368 5467996 297 qemu-system-x86
+Mem:           15983        4984        5137          48        6253       10998
+
+[a19_acilis] süreç 5972 · görüntü 3363 KB
+[a20_acilis] süreç 5972 · görüntü 3413 KB
+[a21_acilis] süreç 5972 · görüntü 3240 KB
+[a22_acilis] süreç 5972 · görüntü 3447 KB
+[a23_acilis] süreç 5972 · görüntü 3317 KB
+[a24_acilis] süreç 5972 · görüntü 3465 KB
+  RSS    VSZ %CPU COMMAND
+4166348 5435172 310 qemu-system-x86
+Mem:           15983        4982        5110          48        6282       11000
+
+[a25_acilis] süreç 5972 · görüntü 3270 KB
+[a26_acilis] süreç 5972 · görüntü 3458 KB
+[a27_acilis] süreç 5972 · görüntü 3339 KB
+[a28_acilis] süreç 5972 · görüntü 3008 KB
+[a29_acilis] süreç 5972 · görüntü 3059 KB
+[a30_acilis] süreç 5972 · görüntü 2990 KB
+  RSS    VSZ %CPU COMMAND
+4166364 5435172 317 qemu-system-x86
+Mem:           15983        4989        5085          48        6302       10993
+
+[a31_acilis] süreç 5972 · görüntü 3071 KB
+[a32_acilis] süreç 5972 · görüntü 2970 KB
+[a33_acilis] süreç 5972 · görüntü 3159 KB
+[a34_acilis] süreç 5972 · görüntü 2959 KB
+[a35_acilis] süreç 5972 · görüntü 3083 KB
+[a36_acilis] süreç 5972 · görüntü 2954 KB
+  RSS    VSZ %CPU COMMAND
+4166364 5435172 323 qemu-system-x86
+Mem:           15983        4989        5066          48        6320       10993
+
+[a37_acilis] süreç 5972 · görüntü 3148 KB
+[a38_acilis] süreç 5972 · görüntü 2996 KB
+[a39_acilis] süreç 5972 · görüntü 2944 KB
+[a40_acilis] süreç 5972 · görüntü 3302 KB
+[a41_acilis] süreç 5972 · görüntü 3199 KB
+[a42_acilis] süreç YOK · görüntü 1410 KB
+  RSS    VSZ %CPU COMMAND
+    0      0  304 qemu-system-x86
+Mem:           15983        1208        8757          48        6409       14774
+
+EMÜLATÖR
+4248 /bin/sh -c pgrep -fa qemu | cut -c1-200; free -m; sudo dmesg | tail -15; tail -c 3000 /tmp/phone.log; ls -la /tmp/android-*/ | tail -20
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1206        8754          48        6415       14776
+Swap:           3071           0        3071
+[   61.037162] pci 69db:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   61.276819] mlx5_core 69db:00:02.0: enabling device (0000 -> 0002)
+[   61.282486] mlx5_core 69db:00:02.0: firmware version: 14.30.5026
+[   61.419777] mlx5_core 69db:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   61.504916] hv_netvsc 7ced8d89-edd9-7ced-8d89-edd97ced8d89 eth0: VF registering: eth1
+[   61.504969] mlx5_core 69db:00:02.0 eth1: joined to eth0
+[   61.505520] mlx5_core 69db:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   61.520284] mlx5_core 69db:00:02.0 enP27099s1: renamed from eth1
+[   61.556825] MACsec IEEE 802.1AE
+[   61.664471] mlx5_core 69db:00:02.0 enP27099s1: Link up
+[   61.696809] hv_netvsc 7ced8d89-edd9-7ced-8d89-edd97ced8d89 eth0: Data path switched to VF: enP27099s1
+[   61.697080] mlx5_core 69db:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[  121.554433] kvm: kvm [3139]: vcpu0, guest rIP: 0xffffffffa3a33894 Unhandled WRMSR(0xc0010007) = 0xffff
+[  550.260894] RenderThread[3730]: segfault at 5628682071c0 ip 000056285ff2fcc1 sp 00007f0d90137310 error 4 likely on CPU 1 (core 0, socket 0)
+[  550.260908] Code: eb d1 66 0f 7e d6 66 0f fe d0 66 41 0f db d3 66 0f 7f 94 24 c0 06 00 00 66 0f 6f f2 66 0f eb f1 66 0f 7e f2 c1 e0 04 48 63 c0 <f3> 0f 6f 9c 08 b0 84 01 00 f3 44 0f 6f ac 08 10 85 01 00 66 44 0f
+t GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+INFO         | Graphics Device Extensions N/A
+INFO         | Userspace boot properties:
+INFO         |   android.bootanim=0
+INFO         |   android.qemud=1
+INFO         |   androidboot.android_dt_dir=/sys/bus/platform/devices/ANDR0001:00/properties/android/
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.verifiedbootstate=orange
+INFO         |   androidboot.veritymode=enforcing
+INFO         |   dm="1 vroot none ro 1,0 5159992 verity 1 PARTUUID=863F0C5C-FE9A-4699-A68F-8B2D279829A7WARNING: cannnot unmap ptr 0x7f0ec8e01000 as it is in the protected range from 0x7f0e08e00000 to 0x7f0ec9000000
+ PARTUUID=863F0C5C-FE9A-4699-A68F-8B2D279829A7 4096 4096 644999 644999 sha1 fab5465729a8308a46ddc7f3935955b47e0d40de 0beb29fdc3eae6e8c2639b1f7452209a651f5003 1 ignore_zero_blocks"
+INFO         |   qemu=1
+INFO         |   qemu.avd_name=phone
+INFO         |   qemu.camera_hq_edge_processing=0
+INFO         |   qemu.dalvik.vm.heapsize=576m
+INFO         |   qemu.encrypt=1
+INFO         |   qemu.gles=1
+INFO         |   qemu.gltransport=pipe
+INFO         |   qemu.gltransport.drawFlushInterval=800
+INFO         |   qemu.opengles.version=196608
+INFO         |   qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   qemu.skin=1080x2400
+INFO         |   qemu.uirenderer=skiagl
+INFO         |   qemu.vsync=60
+INFO         |   qemu.wifi=1
+INFO         |   root=/dev/dm-0
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/3139/jwks/3f7cf445-11b0-41c1-9f24-c93e8704914e/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/3139/jwks/3f7cf445-11b0-41c1-9f24-c93e8704914e for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_3139.ini
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 64089 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+INFO         | Changing language, country or locale...
+INFO         | Changing locale to tr-TR
+INFO         | Restarting framework.
+total 12
+drwxr--r--  3 runner runner 4096 Jan  1 10:10 .
+drwxrwxrwt 13 root   root   4096 Jan  1 10:18 ..
+drwx------  6 runner runner 4096 Jan  1 10:10 emu-crash-37.3.10.db
+
+ÇÖKME ANI
+
+----
+
+oyunun günlüğü:
+
+SONUÇ: HATA
+a42_acilis: oyun kapandı
+oyun açılış filminde kapandı
+sistem günlüğü okunamadı

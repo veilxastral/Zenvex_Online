@@ -1,0 +1,168 @@
+Android 13 (API 33) işlemci x86_64
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+[a00_acilis] süreç 8331 · görüntü 1366 KB
+  RSS    VSZ %CPU COMMAND
+5364208 7254900 302 qemu-system-x86
+Mem:           15982        6183         208          47        9982        9798
+
+[a01_acilis] süreç 8331 · görüntü 45 KB
+[a02_acilis] süreç 8331 · görüntü 12 KB
+[a03_acilis] süreç 8331 · görüntü 12 KB
+[a04_acilis] süreç 8331 · görüntü 12 KB
+[a05_acilis] süreç 8331 · görüntü 12 KB
+[a06_acilis] süreç 8331 · görüntü 26 KB
+  RSS    VSZ %CPU COMMAND
+5366640 7344892 304 qemu-system-x86
+Mem:           15982        6150         243          47        9979        9831
+
+[a07_acilis] süreç 8331 · görüntü 26 KB
+[a08_acilis] süreç 8331 · görüntü 26 KB
+[a09_acilis] süreç 8331 · görüntü 708 KB
+[a10_acilis] süreç 8331 · görüntü 1885 KB
+[a11_acilis] süreç 8331 · görüntü 2425 KB
+[a12_acilis] süreç 8331 · görüntü 2682 KB
+  RSS    VSZ %CPU COMMAND
+5422280 7413880 311 qemu-system-x86
+Mem:           15982        6223         271          47        9879        9758
+
+[a13_acilis] süreç 8331 · görüntü 2942 KB
+[a14_acilis] süreç 8331 · görüntü 2885 KB
+[a15_acilis] süreç 8331 · görüntü 3075 KB
+[a16_acilis] süreç 8331 · görüntü 2940 KB
+[a17_acilis] süreç 8331 · görüntü 3102 KB
+[a18_acilis] süreç 8331 · görüntü 3140 KB
+  RSS    VSZ %CPU COMMAND
+5422300 7413880 318 qemu-system-x86
+Mem:           15982        6258         203          48        9912        9723
+
+[a19_acilis] süreç 8331 · görüntü 3223 KB
+[a20_acilis] süreç 8331 · görüntü 3312 KB
+[a21_acilis] süreç 8331 · görüntü 3350 KB
+[a22_acilis] süreç 8331 · görüntü 3301 KB
+[a23_acilis] süreç 8331 · görüntü 3326 KB
+[a24_acilis] süreç 8331 · görüntü 3384 KB
+  RSS    VSZ %CPU COMMAND
+5422252 7413848 324 qemu-system-x86
+Mem:           15982        6244         196          48        9934        9737
+
+[a25_acilis] süreç 8331 · görüntü 3442 KB
+[a26_acilis] süreç 8331 · görüntü 3408 KB
+[a27_acilis] süreç 8331 · görüntü 3210 KB
+[a28_acilis] süreç 8331 · görüntü 3446 KB
+[a29_acilis] süreç 8331 · görüntü 3233 KB
+[a30_acilis] süreç 8331 · görüntü 3434 KB
+  RSS    VSZ %CPU COMMAND
+5455092 7446624 329 qemu-system-x86
+Mem:           15982        6263         270          48        9841        9718
+
+[a31_acilis] süreç 8331 · görüntü 3254 KB
+[a32_acilis] süreç 8331 · görüntü 3384 KB
+[a33_acilis] süreç 8331 · görüntü 3372 KB
+[a34_acilis] süreç 8331 · görüntü 3356 KB
+[a35_acilis] süreç 8331 · görüntü 2958 KB
+[a36_acilis] süreç 8331 · görüntü 3037 KB
+  RSS    VSZ %CPU COMMAND
+5455068 7401636 333 qemu-system-x86
+Mem:           15982        6267         246          48        9861        9714
+
+[a37_acilis] süreç 8331 · görüntü 3014 KB
+[a38_acilis] süreç 8331 · görüntü 3039 KB
+[a39_acilis] süreç 8331 · görüntü 3073 KB
+[a40_acilis] süreç 8331 · görüntü 2974 KB
+[a41_acilis] süreç 8331 · görüntü 3065 KB
+[a42_acilis] süreç 8331 · görüntü 2956 KB
+  RSS    VSZ %CPU COMMAND
+5455068 7401636 336 qemu-system-x86
+Mem:           15982        6266         229          48        9879        9715
+
+[a43_acilis] süreç 8331 · görüntü 3122 KB
+[a44_acilis] süreç 8331 · görüntü 3081 KB
+[a45_acilis] süreç 8331 · görüntü 3015 KB
+[a46_acilis] süreç 8331 · görüntü 2934 KB
+[a47_acilis] süreç 8331 · görüntü 3263 KB
+[a48_acilis] süreç 8331 · görüntü 3267 KB
+  RSS    VSZ %CPU COMMAND
+5455044 7378956 339 qemu-system-x86
+Mem:           15982        6270         205          48        9898        9711
+
+[a49_acilis] süreç 8331 · görüntü 3194 KB
+[a50_acilis] süreç YOK · görüntü 1650 KB
+EMÜLATÖR
+3439 /bin/sh -c pgrep -fa qemu | cut -c1-200; free -m; sudo dmesg | tail -15; tail -c 3000 /tmp/phone.log; ls -la /tmp/android-*/ | tail -20
+               total        used        free      shared  buff/cache   available
+Mem:           15982        1176       12296          48        2888       14805
+Swap:           3071           0        3071
+[    9.402817] audit: type=1400 audit(1798798192.212:187): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1136 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.403104] audit: type=1400 audit(1798798192.212:188): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1136 comm="systemd-detect-" capability=38  capname="perfmon"
+[    9.403366] audit: type=1400 audit(1798798192.212:189): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1136 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    9.475917] block nvme0n1: No UUID available providing old NGUID
+[    9.541917] loop0: detected capacity change from 0 to 8
+[    9.590093] NET: Registered PF_QIPCRTR protocol family
+[    9.725316] audit: type=1400 audit(1798798192.534:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1258 comm="apparmor_parser"
+[   10.141220] audit: type=1400 audit(1798798192.950:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1444 comm="apparmor_parser"
+[   10.345023] Initializing XFRM netlink socket
+[   10.358502] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   10.588674] systemd-fstab-generator[1723]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.891774] systemd-fstab-generator[1870]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   14.139483] Adding 3145724k swap on /swapfile.  Priority:-1 extents:23 across:153100288k SS
+[   49.384517] hv_balloon: Max. dynamic memory size: 16384 MB
+[   96.741588] kvm: kvm [2373]: vcpu0, guest rIP: 0xffffffff8f064d95 Unhandled WRMSR(0xc2) = 0xffff
+ahjHLzfzAs60P/mJyqv9cfDYttSA8H4uZubTzHKP/2qDCxMgINx4jiGQ4vEHhWZySrA5HmXPUYs436dAwKvn1C0vs+KbVsp997EHmgLzgiwNQ0/sVGwCzjkEH+IO1cBgCBL7xRdcL/S/C+Nv/51SyY2rJAscixzCjwFnntFrt02RW7+LbEGZ7+iFtjjZUd2nDtAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=phone
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4202496
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=cc2acf6c582b63336b71fe51ed136e1a7a577e9e868ae7ba916ef6b3965324e5
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6592
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f3a30601000 as it is in the protected range from 0x7f3930600000 to 0x7f3a30800000
+pc_memory_init: above 4g size: 40000000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2373/jwks/1425d7c2-7868-4d67-b232-8a5c205d998c/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2373/jwks/1425d7c2-7868-4d67-b232-8a5c205d998c for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2373.ini
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 81674 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+INFO         | Changing language, country or locale...
+INFO         | Changing locale to tr-TR
+INFO         | Restarting framework.
+total 16
+drwxr--r--  4 runner runner 4096 Jan  1 10:11 .
+drwxrwxrwt 13 root   root   4096 Jan  1 10:18 ..
+drwx------  6 runner runner 4096 Jan  1 10:11 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner 4096 Jan  1 10:18 netsimd
+
+ÇÖKME ANI
+
+----
+
+oyunun günlüğü:
+
+SONUÇ: HATA
+a50_acilis: oyun kapandı
+oyun açılış filminde kapandı
+sistem günlüğü okunamadı
