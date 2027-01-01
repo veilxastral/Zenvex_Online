@@ -1,0 +1,55 @@
+# Oyunun tamamı: çekirdek ve sunucu denetimi, imzalı release APK, Android 7-17 emülatörlerinde o APK'nın kendisiyle oynama.
+# main dalında hepsi geçerse APK yayın sayfasına konur. Görüntüler ve özetler "Shots" dalında.
+name: Probe_Film
+
+on:
+  push:
+    branches: [Probe_Film]
+    paths-ignore: ["Documents/**", "**/*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: game-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # sürüm adı sabit; her derlemede yalnız sürüm kodu artar, telefon güncellemeyi ondan tanır
+  VERSION_NAME: 1.0.0
+  JAVA: "25"
+  GRADLE: "9.9.4"
+  SDK: ndk;30.0.16248370 platforms;android-37.2 build-tools;37.0.0
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { include: [{mode: film_a, api: '28', mem: '3072'}, {mode: film_b, api: '28', mem: '3072'}, {mode: film_c, api: '28', mem: '2048'}, {mode: film_d, api: '28', mem: '3072'}, {mode: film_e, api: '24', mem: '2048'}, {mode: film_f, api: '30', mem: '3072'}, {mode: film_g, api: '33', mem: '4096'}, {mode: film_h, api: '35', mem: '4096'}] } }
+    env: { API: "${{ matrix.api }}", CPU: x86_64, MEMORY: "${{ matrix.mem }}", IMAGE: google_apis, LOCALE: tr-TR }
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: "Tools\nRust/Core" }
+      - uses: actions/download-artifact@v8
+        with: { name: apk, path: Package, run-id: 53121619644, github-token: "${{ github.token }}" }
+      - run: python3 Tools/Emulator.py opening 'Package/*.apk'
+      - run: mkdir -p Results Shots && mv Results Shots/${{ matrix.mode }}
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "shots-${{ matrix.mode }}", path: Shots/ }
+  shots:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: Tools }
+      - uses: actions/download-artifact@v8
+        with: { pattern: "shots-*", path: Shots, merge-multiple: true }
+      - run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
+          find Shots -name '*.png' | xargs -P 4 -I{} sh -c 'convert "$1" -resize 1200x -quality 82 "${1%.png}.jpg"; rm -f "$1"' _ {}
+          GITHUB_TOKEN="${{ github.token }}" python3 Tools/Emulator.py publish Shots Probe_Film_Shots

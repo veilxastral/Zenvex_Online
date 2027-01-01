@@ -89,7 +89,7 @@ android {
         jniLibs { useLegacyPackaging = false }
     }
     androidResources {
-        noCompress += listOf("png", "wav", "webp", "ogg")
+        noCompress += listOf("png", "wav", "webp", "ogg", "pack")
     }
     sourceSets {
         getByName("main") {

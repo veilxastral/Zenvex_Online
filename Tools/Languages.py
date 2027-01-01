@@ -325,7 +325,7 @@ def main():
     found = set()
     for f in glob.glob(os.path.join(ROOT, "Android/Main/Kotlin/*.kt"), recursive=True):
         src = open(f, encoding="utf-8").read()
-        src = re.sub(r"object AssetName \{.*?\n\}|val FILES = mapOf\(.*?\n    \)", "", src, flags=re.S)  # dosya adları, metin değil
+        src = re.sub(r"object AssetName \{.*?\n\}|val (?:FILES|LANGUAGES) = (?:linkedM|m)apOf\(.*?\n    \)|val (?:PICTURES|SPEAKERS) = .*", "", src, flags=re.S)  # dosya adları, metin değil
         found.update(kotlin_strings(src))
     for f in glob.glob(os.path.join(ROOT, "Rust/Core/*.rs")) + glob.glob(os.path.join(ROOT, "Rust/Server/*.rs")):
         if "Test" in os.path.basename(f):  # deneme botu: oyuncuya görünmez
@@ -340,9 +340,6 @@ def main():
         head = re.match(r"[\d.]+\s+başlık\s+[\d.]+\s+(.+)", line)
         if head and head[1].strip() != "ZENVEX ONLINE":
             extra.add(head[1].strip())
-        band = re.match(r"[\d.]+\s+haber\s+[\d.]+\s+(.+?)\s*\|\s*(.+)", line)
-        if band:
-            extra.update(t.strip() for t in band.groups())
         said = re.match(r"[\d.]+\s+söz\s+(.+?)\s+[\d.]+\s+(.+)", line)
         if said:
             extra.update(t.strip() for t in said.groups() if len(t.strip()) > 1)
@@ -353,7 +350,12 @@ def main():
     pages = legal["pages"].values() if isinstance(legal["pages"], dict) else legal["pages"]
     extra.update(p["title"] for p in pages)
     # çalışma anında baştaki/sondaki boşluklar ayrı tutulur; anahtar kırpılmış metindir
-    keys = sorted(({s.strip() for s in found if translatable(s)} | extra) - {"", "Sounds"})  # Sounds: klasör adı
+    # açılışın konuşmaları ve başlıkları 50 dilde ses paketlerindedir (Assets/Voices)
+    with open(os.path.join(ROOT, "Android/Main/Assets/Voices/Turkish.pack"), "rb") as pack:
+        words = json.loads(pack.read(int.from_bytes(pack.read(4), "big")))
+    spoken = {r["key"] for r in words["lines"]} | {w for w in words["words"] if w.isupper()}
+    shots = {"Back", "Cast", "Depth", "Polis", "Road", "Studio", "Miracle", "Hospital", "Change", "General", "Silence", "Camp", "Gate", "Dawn", "çekim", "şimşek", "müzik", "yağmur", "bulanık", "tüp", "eksik sayı", "Ses paketi açılamadı: {0}"}
+    keys = sorted(({s.strip() for s in found if translatable(s)} | extra) - spoken - shots - {"", "Sounds"})  # Sounds: klasör adı
     os.makedirs(OUT, exist_ok=True)
     json.dump(keys, open(CATALOG, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     for lang in LANGS:

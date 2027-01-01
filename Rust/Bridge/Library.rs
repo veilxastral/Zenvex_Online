@@ -334,10 +334,31 @@ pub extern "system" fn Java_com_zenvex_online_game_Native_scene<'l>(
     _c: JClass<'l>,
     h: jlong,
     out: JFloatArray<'l>,
+    hold: jint,
 ) {
     call(env, |env| {
         if let Some(g) = game(h) {
+            g.scene_hold = hold != 0;
             let _ = out.set_region(env, 0, &g.scene_record());
+        }
+    })
+}
+
+/// Açılıştaki konuşmaların seçilen dildeki uzunlukları (`scene::voiced` sırasıyla)
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_zenvex_online_game_Native_sceneVoices<'l>(
+    env: EnvUnowned<'l>,
+    _c: JClass<'l>,
+    h: jlong,
+    times: JFloatArray<'l>,
+) {
+    call(env, |env| {
+        if let Some(g) = game(h) {
+            let mut all = vec![0.0f32; zenvex_core::scene::voiced().len()];
+            let count = times.len(env).unwrap_or(0).min(all.len());
+            all.truncate(count);
+            let _ = times.get_region(env, 0, &mut all);
+            g.voices = all;
         }
     })
 }

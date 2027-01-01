@@ -221,3 +221,19 @@ Impact Sounds (1.0)
 	Follow on Twitter for updates:
 	http://twitter.com/KenneyNL
 
+================================================================================
+Voices of the opening (AI-generated speech)
+================================================================================
+
+Every spoken line in Assets/Voices was generated with artificial intelligence. The characters' voices were
+designed from written descriptions; they do not imitate or belong to any real person. Tools:
+
+- VoxCPM2 by OpenBMB, Apache License 2.0, https://huggingface.co/openbmb/VoxCPM2
+- ZONOS3-Mini by Zyphra, Apache License 2.0, https://huggingface.co/Zyphra/ZONOS3-Mini
+  (Georgian, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia)
+- Pokka by Ben Gubler, Apache License 2.0, https://huggingface.co/bgub/pokka
+  (Persian, Ukrainian, Urdu, Bengali, Czech)
+- Supertonic 3 by Supertone, OpenRAIL license, https://huggingface.co/Supertone/supertonic-3
+  (Croatian, Hungarian, Romanian, Slovak, Bulgarian)
+
+The music and the background sounds of the opening (Assets/Film) were computed by our own code.

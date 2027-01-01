@@ -161,13 +161,14 @@ fun SettingsScreen(back: () -> Unit, inGame: Boolean = false, onReset: () -> Uni
                     Col {
                         Slider("Efektler", s.sfx, 0f, 1f, pct = true) { set(s.copy(sfx = it)) }
                         Slider("Ortam Sesleri", s.ambient, 0f, 1f, pct = true) { set(s.copy(ambient = it)) }
+                        Slider("Konuşmalar", s.speech, 0f, 1f, pct = true) { set(s.copy(speech = it)) }
                         Slider("Arayüz Sesleri", s.uiSound, 0f, 1f, pct = true) { set(s.copy(uiSound = it)) }
                     }
                 }
                 3 -> NotificationSettings()
                 4 -> if (Mode.online) AccountSettings(inGame, onReset) else PlayerSettings(inGame, onReset)
                 5 -> SupportSection()
-                6 -> LanguageSection(s.language) { Settings.markLanguageChosen(ctx); set(s.copy(language = it)) }
+                6 -> LanguageSection(s, { Settings.markLanguageChosen(ctx); set(s.copy(language = it)) }, { set(s.copy(voice = it)) })
                 8 -> PerformancePanel()
                 9 -> Cols {
                     Col {
@@ -307,23 +308,27 @@ private fun ColumnScope.NotificationSettings() {
 
 /** Dil seçimi: her dil kendi adıyla yazılır (seçen kişi okuyabilsin); seçince tüm arayüz hemen değişir. */
 @Composable
-private fun ColumnScope.LanguageSection(current: String, pick: (String) -> Unit) {
+private fun ColumnScope.LanguageSection(s: Settings, pick: (String) -> Unit, speak: (String) -> Unit) {
     PT(if (Mode.online) "Oyunun dili. Oyuncuların sohbet mesajları çevrilmez." else "Oyunun dili.", 12.sp, Px.Sub, maxLines = 2)
     Spacer(Modifier.height(6.dp))
-    Cols {
-        for (chunk in com.zenvex.online.game.I18n.LANGS.entries.toList().chunked(4)) Col {
-            for ((code, name) in chunk) {
-                val on = code == current
-                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if (on) Px.Green else Px.PanelDark).border(2.dp, Px.Edge)
-                    .clickable { pick(code) }.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    // ad çevrilmesin: düz Text
-                    androidx.compose.material3.Text(name, color = if (on) Color.White else Px.Text,
-                        style = androidx.compose.ui.text.TextStyle(fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = 15.sp), maxLines = 1)
-                    Spacer(Modifier.weight(1f))
-                    if (on) Icon("check", 18.dp, Color.White)
-                }
-            }
-        }
+    Cols { for (chunk in com.zenvex.online.game.I18n.LANGS.entries.toList().chunked(4)) Col { for ((code, name) in chunk) Tongue(name, code == s.language) { pick(code) } } }
+    Spacer(Modifier.height(10.dp))
+    Head("Konuşmaların Dili")
+    PT("Hikâye 50 dilde seslendirilir. Sesler yapay zekâyla üretildi, gerçek kişilere ait değildir.", 12.sp, Px.Sub, maxLines = 3)
+    Spacer(Modifier.height(6.dp))
+    val all = com.zenvex.online.game.Voices.LANGUAGES.entries.toList()
+    Cols { for (chunk in all.chunked((all.size + 2) / 3)) Col { for ((code, name) in chunk) Tongue(name.second, code == com.zenvex.online.game.Voices.chosen(s)) { speak(code) } } }
+}
+
+@Composable
+private fun Tongue(name: String, on: Boolean, pick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if (on) Px.Green else Px.PanelDark).border(2.dp, Px.Edge)
+        .clickable { pick() }.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // ad çevrilmesin: düz Text
+        androidx.compose.material3.Text(name, color = if (on) Color.White else Px.Text,
+            style = androidx.compose.ui.text.TextStyle(fontFamily = PixelFont, fontFeatureSettings = NO_LIGA, fontSize = 15.sp), maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        if (on) Icon("check", 18.dp, Color.White)
     }
 }
 

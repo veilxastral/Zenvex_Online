@@ -620,6 +620,8 @@ class Painter {
             put(shineAt[i + 7] + if (shineAt[i + 7] > 7) 0.25f else 0f); put(shineAt[i + 5]); put(shineAt[i + 6]); put(shineAt[i + 8]); put(shineAt[i + 9])
         }
     }
+    /** Açılışın bir çekimi: arka, oyuncular ve derinlik dokuları, çizimin sırası ve sayıları (Rust/Render/Film.rs) */
+    fun film(back: Int, cast: Int, depth: Int, picture: Int, v: FloatArray) { room(5 + v.size); put(FILM); put(back); put(cast); put(depth); put(picture); for (x in v) put(x) }
     /** Ekran kartında uçan taneler; ayarlar [Swarm] içindedir */
     fun swarm(s: Swarm) { matrix(); room(26); put(SWARM); for (v in s.v) put(v) }
     /** Her karede yeniden yazılan küçük doku (su yüzeyi): yoksa açılır, [data] ekran kartına gider */
@@ -651,7 +653,7 @@ class Painter {
     private companion object {
         const val MATRIX = 1; const val IMAGE = 2; const val SHAPE = 3; const val POLYGON = 4; const val STROKE = 5; const val CLIP = 6
         const val LIGHT = 7; const val SCREEN = 8; const val NATURE = 9; const val WATER = 10; const val MIST = 11; const val FALL = 12; const val MIRROR = 13; const val SWARM = 14; const val EFFECT = 15
-        const val WAVES = 16; const val SWASH = 17; const val BLOCK = 18
+        const val WAVES = 16; const val SWASH = 17; const val BLOCK = 18; const val FILM = 19
     }
 }
 
