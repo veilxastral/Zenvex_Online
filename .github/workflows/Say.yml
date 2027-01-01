@@ -1,0 +1,37 @@
+name: Say
+on: {push: {branches: [Probe_Bake_Say]}}
+permissions: {contents: read}
+concurrency: {group: say, cancel-in-progress: true}
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix: {include: [{l: tr, r: 1-27}, {l: tr, r: 28-53}, {l: en, r: 1-27}, {l: en, r: 28-53}, {l: es, r: 1-27}, {l: es, r: 28-53}, {l: pt, r: 1-27}, {l: pt, r: 28-53}, {l: ru, r: 1-27}, {l: ru, r: 28-53}, {l: de, r: 1-27}, {l: de, r: 28-53}, {l: fr, r: 1-27}, {l: fr, r: 28-53}, {l: it, r: 1-27}, {l: it, r: 28-53}, {l: id, r: 1-27}, {l: id, r: 28-53}, {l: ar, r: 1-27}, {l: ar, r: 28-53}, {l: fa, r: 1-53}, {l: uk, r: 1-53}, {l: ur, r: 1-53}, {l: bn, r: 1-53}, {l: cs, r: 1-53}, {l: ro, r: 1-53}, {l: hu, r: 1-53}, {l: ta, r: 1-53}, {l: te, r: 1-53}, {l: mr, r: 1-53}, {l: gu, r: 1-53}, {l: kn, r: 1-53}, {l: ml, r: 1-53}, {l: pa, r: 1-53}, {l: or, r: 1-53}, {l: ka, r: 1-53}, {l: sk, r: 1-53}, {l: bg, r: 1-53}, {l: hr, r: 1-53}, {l: zh, r: 1-27}, {l: zh, r: 28-53}, {l: ja, r: 1-27}, {l: ja, r: 28-53}, {l: ko, r: 1-27}, {l: ko, r: 28-53}, {l: hi, r: 1-27}, {l: hi, r: 28-53}, {l: pl, r: 1-27}, {l: pl, r: 28-53}, {l: vi, r: 1-27}, {l: vi, r: 28-53}, {l: th, r: 1-27}, {l: th, r: 28-53}, {l: nl, r: 1-27}, {l: nl, r: 28-53}, {l: yue, r: 1-27}, {l: yue, r: 28-53}, {l: sv, r: 1-27}, {l: sv, r: 28-53}, {l: da, r: 1-27}, {l: da, r: 28-53}, {l: no, r: 1-27}, {l: no, r: 28-53}, {l: fi, r: 1-27}, {l: fi, r: 28-53}, {l: el, r: 1-27}, {l: el, r: 28-53}, {l: he, r: 1-27}, {l: he, r: 28-53}, {l: ms, r: 1-27}, {l: ms, r: 28-53}, {l: tl, r: 1-27}, {l: tl, r: 28-53}, {l: sw, r: 1-27}, {l: sw, r: 28-53}, {l: my, r: 1-27}, {l: my, r: 28-53}, {l: km, r: 1-27}, {l: km, r: 28-53}, {l: lo, r: 1-27}, {l: lo, r: 28-53}]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get install -y -q ffmpeg >/dev/null
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          case " ka ta te mr gu kn ml pa or " in *" ${{ matrix.l }} "*) P='transformers@git+https://github.com/huggingface/transformers accelerate';; *) case " fa cs uk ur bn " in *" ${{ matrix.l }} "*) P=pokka-tts;; *) case " hr hu ro sk bg " in *" ${{ matrix.l }} "*) P=supertonic;; *) P=voxcpm;; esac;; esac;; esac
+          pip install -q $P soundfile librosa
+          pip install -q faster-whisper
+      - run: python Say.py ${{ matrix.l }} ${{ matrix.r }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "out-${{ matrix.l }}-${{ matrix.r }}", path: Out}
+  put:
+    needs: say
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: Out, merge-multiple: true}
+      - run: |
+          cd Out && git init -q -b x . && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -qm "50 dilde ses" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/Probe_Bake_Say_Out
