@@ -1,0 +1,20 @@
+name: Topla
+on: {push: {branches: [Probe_Collect]}}
+permissions: {contents: write, actions: read}
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with: {pattern: "shots-film_*", path: Gelen, merge-multiple: false, run-id: "53241309008", github-token: "${{ github.token }}", repository: "${{ github.repository }}"}
+      - run: |
+          pip install -q pillow && python3 - <<'P'
+          import glob, os
+          from multiprocessing.pool import ThreadPool
+          from PIL import Image
+          def yap(f):
+              o = "Shots/" + f[6:-3] + "jpg"; os.makedirs(os.path.dirname(o), exist_ok=True)
+              im = Image.open(f).convert("RGB"); im.thumbnail((1200, 1200)); im.save(o, quality=85)
+          ThreadPool(4).map(yap, glob.glob("Gelen/**/*.png", recursive=True))
+          P
+          cd Shots && git init -q -b x . && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -qm "Resimler" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/Probe_Collect_Out
