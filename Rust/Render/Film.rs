@@ -2,7 +2,7 @@
 //! Kamera derinlikte gezinir, ışıklar yüzeyi yeniden aydınlatır, yağmur damlası düştüğü yere çarpar, halka halka yayılır, ıslak yol
 //! gördüğünü yansıtır, kameranın camına vuran damla yavaşça süzülüp iz bırakır.
 //! Ölçü: resmin eni 1, yüksekliği 0,5625; y aşağı doğru artar. Yakınlık 0 (ufuk) ile 1 (kameranın dibi) arasındadır.
-use crate::acting::{self, Face, Head, Hit, Key, Stance, Strand, FACE, REST};
+use crate::acting::{self, Doll, Face, Head, Hit, Key, Stance, Strand, FACE, REST};
 use crate::graphics::*;
 use crate::renderer::{cover_pass, layout, program, uniform, Pass, Surface, Vertex, BLUR};
 use std::f32::consts::{PI, TAU};
@@ -215,13 +215,19 @@ void main() {
   }
   else if (kind < 7.5) { float far = p.y * 0.5 + 0.5; float w = 0.16 + 0.84 * far; a = smoothstep(w, w * 0.15, abs(p.x)) * (1.0 - far) * (1.0 - far); a *= 0.65 + 0.7 * texture2D(noise, vView * vec2(3.0, 5.0) + vec2(eye.z * 0.03, 0.0)).r; }
   else if (kind < 8.5) {
-    // alev topu: içi ak sarı, dışı kızıl, soğudukça kara duman
-    float r = length(p); vec2 q = p * 0.30 + vec2(seed * 3.1, seed * 5.7 - age * 0.32);
-    float w = texture2D(noise, q).r * 0.55 + texture2D(noise, q * 2.3 + 0.4).g * 0.30 + texture2D(noise, q * 4.9 - 0.2).r * 0.15;
-    float body = 1.12 - r * (0.92 + 0.25 * age) + (w - 0.5) * 1.9 - age * age * 0.85;
-    a = smoothstep(0.08, 0.50, body) * smoothstep(1.0, 0.86, r);
-    float heat = clamp(body * 1.05 + (w - 0.5) * 0.9 + 0.55 - age * 2.3, 0.0, 1.6);
-    c = mix(vec3(0.040, 0.034, 0.036) + scatter(vBlend) * 0.10, vec3(0.55, 0.10, 0.025), smoothstep(0.05, 0.40, heat));
+    // alev topu: içi ak sarı, dışı kızıl; soğudukça karnabahar gibi kabaran, ışık alan dumana döner
+    float lobe = texture2D(noise, normalize(p + 0.001) * 0.11 + vec2(seed * 7.3, seed * 2.9 + age * 0.05)).g;
+    float r = length(p) * (1.0 + 1.5 * clamp(lobe - 0.32, 0.0, 0.5)); vec2 q = p * 0.34 + vec2(seed * 3.1, seed * 5.7 - age * 0.26);
+    q += (texture2D(noise, q * 1.3 + 0.21).rg - 0.5) * 0.17;
+    float big = 1.0 - abs(texture2D(noise, q).r * 2.0 - 1.0), mid = 1.0 - abs(texture2D(noise, q * 2.7 + 0.4).g * 2.0 - 1.0);
+    float small = 1.0 - abs(texture2D(noise, q * 6.3 - 0.2).r * 2.0 - 1.0), dust = texture2D(noise, q * 14.0 + 0.1).g;
+    float old = smoothstep(0.35, 0.80, age), w = big * (0.44 + 0.12 * old) + mid * (0.29 + 0.03 * old) + (small * 0.18 + dust * 0.09) * (1.0 - 0.8 * old);
+    float body = 1.00 - r * (1.02 + 0.13 * age) + (w - 0.60) * 1.7 - age * age * 0.75;
+    a = smoothstep(0.05, 0.34, body) * smoothstep(1.0, 0.88, r);
+    float heat = clamp(body * 0.95 + (w - 0.60) * 1.5 + 0.62 - age * 2.3, 0.0, 1.6);
+    float swell = clamp((mid - 0.5) * 0.8 + (small - 0.5) * 0.7 * (1.0 - 0.7 * old) + (big - 0.5) * 0.5 + 0.55, 0.0, 1.3);
+    c = mix(vec3(0.055, 0.046, 0.046), haze.rgb * 0.30 + vec3(0.175, 0.150, 0.145), 0.25 + 0.55 * age) * (0.30 + 1.05 * swell) + scatter(vBlend) * (0.10 + 0.22 * swell);
+    c = mix(c, vec3(0.55, 0.10, 0.025), smoothstep(0.05, 0.40, heat));
     c = mix(c, vec3(1.15, 0.42, 0.09), smoothstep(0.35, 0.80, heat)); c = mix(c, vec3(1.9, 1.45, 0.75), smoothstep(0.80, 1.45, heat));
     a *= 1.0 - smoothstep(0.72, 1.0, age);
   }
@@ -477,6 +483,7 @@ struct Picture {
     faces: Vec<Face>,
     heads: Vec<Head>,
     strands: Vec<Strand>,
+    dolls: Vec<Doll>,
     /// kişinin sakin duruşu
     moods: Vec<(usize, Stance)>,
     keys: Vec<Key>,
@@ -568,7 +575,7 @@ fn pictures() -> Vec<Picture> {
                     p.cast[i].moves.push(what);
                 }
             }
-            "face" | "head" | "hair" | "mood" | "key" | "shine" => {
+            "face" | "head" | "hair" | "doll" | "mood" | "key" | "shine" => {
                 let all = head == "key" && words[0] == "@";
                 let Some(cast) = (if all { Some(CAMERA) } else { who(p, words[0]) }) else {
                     continue;
@@ -576,6 +583,7 @@ fn pictures() -> Vec<Picture> {
                 let nums: Vec<f32> = (1..words.len()).map(&n).collect();
                 match head {
                     "face" => p.faces.push(Face::new(cast, &nums)),
+                    "doll" => p.dolls.push(Doll::new(cast, &nums)),
                     "head" => p.heads.push(Head {
                         cast,
                         at: [u(1), u(2)],
@@ -1010,6 +1018,9 @@ impl Film {
             }
         }
         let at = [left + u * w, top + v * h];
+        if let Some(d) = p.dolls.iter().find(|d| d.loose && d.cast == i) {
+            return d.skin(at);
+        }
         if let Some(s) = self.stances.get(i) {
             for head in p.heads.iter().filter(|h| h.cast == i) {
                 let b = head.bend(at, s);
@@ -1154,7 +1165,15 @@ impl Film {
         let soft = p.strands.iter().any(|s| s.cast == i);
         let live = soft || p.heads.iter().any(|h| h.cast == i);
         let cell = if v[19] >= 1.0 { 190.0 } else { 120.0 };
-        let (cols, rows) = if flip {
+        // savrulan bedenin ağı en sıkısıdır: kol gövdeden ayrılınca aradaki gözler yırtılır
+        let thrown = p.dolls.iter().any(|d| d.loose && d.cast == i);
+        let (cols, rows) = if thrown {
+            if flip {
+                (16, 40)
+            } else {
+                (30, 80)
+            }
+        } else if flip {
             (5, 8)
         } else if live {
             (
@@ -1202,9 +1221,25 @@ impl Film {
             }
         }
         let n = self.vertices.len() as u16;
+        let most = (c.spot[2] / cols as f32).hypot(c.spot[3] / rows as f32) * 1.9;
+        let torn = |a: usize, b: usize| {
+            let (a, b) = (corners[a].blend, corners[b].blend);
+            thrown && (a[0] - b[0]).hypot(a[1] - b[1]) > most
+        };
+        let mut whole = Vec::with_capacity(cols * rows);
+        for r in 0..rows {
+            for q in 0..cols {
+                let a = r * (cols + 1) + q;
+                let b = a + cols + 1;
+                whole.push(!torn(a, b + 1) && !torn(a + 1, b));
+            }
+        }
         self.vertices.extend(corners);
         for r in 0..rows as u16 {
             for q in 0..cols as u16 {
+                if !whole[r as usize * cols + q as usize] {
+                    continue;
+                }
                 let a = n + r * (cols as u16 + 1) + q;
                 let b = a + cols as u16 + 1;
                 self.indices.extend([a, a + 1, b + 1, a, b + 1, b]);
@@ -1330,6 +1365,10 @@ impl Film {
                 self.wave = [x, y, depth, 0.0];
                 self.trauma = (self.trauma + 0.35 + 0.45 * k).min(1.0);
                 self.gust = self.gust.max(1.2 * k);
+                let now = self.now;
+                for d in &mut self.pictures[now].dolls {
+                    d.kick(at, k);
+                }
                 for i in 0..13 {
                     let (q, w, e) = (self.span(0.0, TAU), self.roll(), self.roll());
                     let far = if i < 4 { 0.25 } else { 1.0 };
@@ -1340,7 +1379,7 @@ impl Film {
                     add(
                         self,
                         Grain::Blaze,
-                        at,
+                        [x + speed[0] * 0.45, y + speed[1] * 0.30],
                         speed,
                         0.75 + 0.9 * e,
                         (0.050 + 0.045 * w) * k,
@@ -1672,6 +1711,9 @@ impl Film {
             s.age < s.life
         });
         self.sway(dt, t);
+        for d in &mut self.pictures[now].dolls {
+            d.step(dt);
+        }
         self.trickle(dt, v[12] * rain.max(0.4), wide, t);
     }
 
@@ -1820,6 +1862,9 @@ impl Film {
             self.rings.clear();
             self.specks.clear();
             self.cracks.clear();
+            for d in &mut self.pictures[self.now].dolls {
+                d.stand();
+            }
             (self.trauma, self.gust, self.nod) = (0.0, 0.0, [0.0; 2]);
             (self.burst[4], self.wave[3]) = (9.0, 9.0);
             self.owed = [0.0; 8];
@@ -2587,14 +2632,16 @@ impl Film {
                             0.80,
                         ]
                     } else {
+                        // patlamadan yeni çıkan parça kor hâlinde, uçarken kararır
+                        let hot = smooth(0.35, 0.05, f);
                         [
-                            0.07 + l[0] * 0.30,
-                            0.06 + l[1] * 0.26,
-                            0.055 + l[2] * 0.22,
+                            0.07 + l[0] * 0.30 + 1.6 * hot,
+                            0.06 + l[1] * 0.26 + 0.9 * hot,
+                            0.055 + l[2] * 0.22 + 0.25 * hot,
                             1.0,
                         ]
                     };
-                    let fade = smooth(1.0, 0.8, f);
+                    let fade = smooth(1.0, 0.8, f) * smooth(0.0, 0.10, f);
                     self.bit(
                         at,
                         [s.size * a.cos(), s.size * a.sin()],

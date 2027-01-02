@@ -39,12 +39,13 @@ vec2 lips(vec2 p) {
   float away = abs(l.x) - 1.0;
   if (side < 0.5) l.y += smile * 0.26 * exp(-away * away * 2.6 - l.y * l.y * 0.7) * smoothstep(-nose * 1.28, -nose * 0.55, l.y);
   float far = smoothstep(2.15, 0.60, abs(l.x)) * smoothstep(-nose * 1.25, -nose * 0.30, l.y) * smoothstep(chin * 0.95, chin * 0.25, l.y);
+  float cry = clamp(-smile, 0.0, 1.6) * (1.0 - side);
   float broad = (wide > 0.0 ? 0.14 : 0.34) * wide - 0.13 * open * (1.0 - max(wide, 0.0));
   float s = l.x / mix(1.0, 1.0 + broad, far * (1.0 - side));
   // yuvarlak ağızda kenar elips, gerili ağızda yay gibidir
   float m = side < 0.5 ? max(0.0, 1.0 - s * s) : clamp((s + 1.0) * 0.5, 0.0, 1.0);
   m = mix(m, sqrt(m), side < 0.5 ? clamp(0.85 - 0.60 * wide, 0.0, 1.0) : 0.35);
-  float low = open * face[5].z * (1.0 - 0.25 * max(wide, 0.0)) + bite * 0.13, up = open * 0.36 * face[5].z + bite * 0.10 + max(wide, 0.0) * open * 0.12;
+  float low = open * face[5].z * (1.0 - 0.25 * max(wide, 0.0) - 0.14 * cry) + bite * 0.13, up = open * (0.36 + 0.34 * cry) * face[5].z + bite * 0.10 + max(wide, 0.0) * open * 0.12;
   float round = max(-wide, 0.0), line = face[5].y * s * s, y = l.y - line, top = -up * m, bottom = low * m;
   float front = side < 0.5 ? 1.0 : 0.62 + 0.25 * y;
   if (y > top && y < bottom && s > -1.0 && s < front) {
@@ -54,7 +55,7 @@ vec2 lips(vec2 p) {
     float tongue = smoothstep(0.0, 0.16, y - bottom + (0.42 - 0.20 * s * s) * open * face[5].z);
     c = mix(c, vec3(0.50, 0.20, 0.18) * (0.75 + 0.35 * g), tongue * 0.85);
     float across = smoothstep(0.86, 0.58, abs(s)) * (side < 0.5 ? 1.0 : smoothstep(-0.5, 0.2, s));
-    float teeth = smoothstep(0.035, -0.035, y - (0.150 - 0.13 * s * s) * (1.0 - 0.55 * round)) * across;
+    float teeth = smoothstep(0.035, -0.035, y - (0.150 - 0.13 * s * s) * (1.0 - 0.55 * round) - (top * (0.55 * min(cry, 1.0)))) * across;
     float under = smoothstep(0.03, -0.03, bottom - y - 0.16) * smoothstep(0.03, 0.09, bottom - y) * smoothstep(0.70, 0.40, abs(s)) * smoothstep(0.45, 0.75, low) * 0.5;
     vec3 ivory = vec3(0.74, 0.665, 0.575) * (0.62 + 0.38 * smoothstep(0.0, 0.16, y - top)) * (1.0 - 0.34 * s * s);
     ivory *= 1.0 - 0.10 * smoothstep(0.30, 0.50, abs(fract(s * 4.2) - 0.5));
@@ -340,6 +341,185 @@ impl Strand {
         let a = if i == 0 { [0.0; 2] } else { self.at[i - 1] };
         let b = self.at[i.min(LINKS - 1)];
         ([0, 1].map(|k| a[k] + (b[k] - a[k]) * f), w)
+    }
+}
+
+const JOINTS: usize = 14;
+
+/// Eklemleri birbirine bağlayan çubuklar: baş, omuzlar, bel, kalçalar, dirsek ve eller, diz ve ayaklar
+const BARS: [(usize, usize); 17] = [
+    (1, 2),
+    (1, 3),
+    (2, 3),
+    (4, 5),
+    (3, 4),
+    (3, 5),
+    (0, 1),
+    (0, 2),
+    (1, 6),
+    (6, 7),
+    (2, 8),
+    (8, 9),
+    (4, 10),
+    (10, 11),
+    (5, 12),
+    (12, 13),
+    (4, 12),
+];
+
+/// Bükülmenin sınırı: iki eklem bu orandan çok yaklaşamaz ya da uzaklaşamaz
+const LIMITS: [(usize, usize, f32, f32); 12] = [
+    (1, 4, 0.72, 1.14),
+    (2, 5, 0.72, 1.14),
+    (0, 3, 0.86, 1.06),
+    (1, 7, 0.52, 1.01),
+    (2, 9, 0.52, 1.01),
+    (4, 11, 0.55, 1.01),
+    (5, 13, 0.55, 1.01),
+    (1, 10, 0.62, 1.10),
+    (2, 12, 0.62, 1.10),
+    (10, 12, 0.60, 2.20),
+    (11, 13, 0.40, 2.60),
+    (7, 9, 0.50, 2.60),
+];
+
+/// Kemikler: iki ucun eklemleri ve bedenin boyuna göre yarı kalınlık
+const BONES: [([usize; 2], [usize; 2], f32); 11] = [
+    ([1, 2], [0, 0], 0.062),
+    ([3, 3], [1, 2], 0.098),
+    ([3, 3], [4, 5], 0.088),
+    ([1, 1], [6, 6], 0.036),
+    ([6, 6], [7, 7], 0.032),
+    ([2, 2], [8, 8], 0.036),
+    ([8, 8], [9, 9], 0.032),
+    ([4, 4], [10, 10], 0.050),
+    ([10, 10], [11, 11], 0.042),
+    ([5, 5], [12, 12], 0.050),
+    ([12, 12], [13, 13], 0.042),
+];
+
+/// Patlamanın savurduğu beden: eklemleri gevşer, yer çekimiyle düşer, yere çarpınca yığılır
+pub struct Doll {
+    pub cast: usize,
+    /// yıkıldı mı
+    pub loose: bool,
+    rest: [[f32; 2]; JOINTS],
+    at: [[f32; 2]; JOINTS],
+    was: [[f32; 2]; JOINTS],
+    floor: f32,
+    tall: f32,
+    owed: f32,
+}
+
+impl Doll {
+    /// Çizgi: 14 eklemin x y yerleri, son sayı yerin çizgisi
+    pub fn new(cast: usize, n: &[f32]) -> Self {
+        let g = |i: usize| n.get(i).copied().unwrap_or(0.0) / 2720.0;
+        let rest = std::array::from_fn(|i| [g(i * 2), g(i * 2 + 1)]);
+        Doll {
+            cast,
+            loose: false,
+            rest,
+            at: rest,
+            was: rest,
+            floor: g(JOINTS * 2),
+            tall: (rest[13][1] - rest[0][1]).abs().max(1e-3),
+            owed: 0.0,
+        }
+    }
+
+    pub fn stand(&mut self) {
+        (self.loose, self.at, self.was, self.owed) = (false, self.rest, self.rest, 0.0);
+    }
+
+    const TICK: f32 = 1.0 / 240.0;
+
+    /// Patlama gövdeyi iter; baş, eller ve ayaklar geride kalır, beden kendiliğinden kıvrılır
+    pub fn kick(&mut self, from: [f32; 2], power: f32) {
+        if self.loose {
+            return;
+        }
+        self.loose = true;
+        const SHARE: [f32; JOINTS] = [
+            0.62, 1.10, 0.95, 1.12, 1.05, 0.95, 0.80, 0.30, 0.95, 0.70, 0.70, 0.20, 0.80, 0.42,
+        ];
+        for (i, share) in SHARE.iter().enumerate() {
+            let side = if self.at[i][0] < from[0] { -1.0 } else { 1.0 };
+            let v = [side * 0.235 * power * share, -0.30 * power * share];
+            self.was[i] = [0, 1].map(|k| self.at[i][k] - v[k] * Self::TICK);
+        }
+    }
+
+    fn hold(&mut self, a: usize, b: usize, near: f32, far: f32) {
+        let gap = |p: &[[f32; 2]; JOINTS]| (p[b][0] - p[a][0]).hypot(p[b][1] - p[a][1]);
+        let (now, rest) = (gap(&self.at).max(1e-5), gap(&self.rest));
+        let want = now.clamp(rest * near, rest * far);
+        let k = (now - want) / now * 0.5;
+        for c in 0..2 {
+            let d = (self.at[b][c] - self.at[a][c]) * k;
+            self.at[a][c] += d;
+            self.at[b][c] -= d;
+        }
+    }
+
+    pub fn step(&mut self, dt: f32) {
+        if !self.loose {
+            return;
+        }
+        self.owed = (self.owed + dt).min(0.25);
+        while self.owed >= Self::TICK {
+            self.owed -= Self::TICK;
+            for i in 0..JOINTS {
+                let p = self.at[i];
+                let v = [0, 1].map(|c| (p[c] - self.was[i][c]) * 0.9985);
+                self.was[i] = p;
+                self.at[i] = [p[0] + v[0], p[1] + v[1] + 1.15 * Self::TICK * Self::TICK];
+            }
+            for _ in 0..6 {
+                for (a, b) in BARS {
+                    self.hold(a, b, 1.0, 1.0);
+                }
+                for (a, b, near, far) in LIMITS {
+                    self.hold(a, b, near, far);
+                }
+                for i in 0..JOINTS {
+                    // gövde yerde biraz yukarıda durur: kalınlığı vardır
+                    let thick = if i < 6 { 0.055 } else { 0.022 } * self.tall;
+                    let low = self.floor - thick;
+                    if self.at[i][1] > low {
+                        self.at[i][1] = low;
+                        self.was[i][0] += (self.at[i][0] - self.was[i][0]) * 0.10;
+                        self.was[i][1] = low + (low - self.was[i][1]).min(0.0) * 0.1;
+                    }
+                }
+            }
+        }
+    }
+
+    /// Bedenin o noktasının kayması: yakınındaki kemiklerle birlikte döner
+    pub fn skin(&self, p: [f32; 2]) -> [f32; 2] {
+        let mid =
+            |q: &[[f32; 2]; JOINTS], j: [usize; 2]| [0, 1].map(|c| (q[j[0]][c] + q[j[1]][c]) * 0.5);
+        let (mut sum, mut all) = ([0.0f32; 2], 0.0f32);
+        for (from, to, half) in BONES {
+            let (a, b) = (mid(&self.rest, from), mid(&self.rest, to));
+            let (c, d) = (mid(&self.at, from), mid(&self.at, to));
+            let (u, v) = ([b[0] - a[0], b[1] - a[1]], [d[0] - c[0], d[1] - c[1]]);
+            let q = [p[0] - a[0], p[1] - a[1]];
+            let long = (u[0] * u[0] + u[1] * u[1]).max(1e-9);
+            let k = ((q[0] * u[0] + q[1] * u[1]) / long).clamp(0.0, 1.0);
+            let off = (q[0] - u[0] * k).hypot(q[1] - u[1] * k) / (half * self.tall);
+            let w = (1.0 / (0.25 + off * off)).powi(5);
+            let size = (long * (v[0] * v[0] + v[1] * v[1]).max(1e-9)).sqrt();
+            let (cos, sin) = (
+                (u[0] * v[0] + u[1] * v[1]) / size,
+                (u[0] * v[1] - u[1] * v[0]) / size,
+            );
+            sum[0] += w * (c[0] + q[0] * cos - q[1] * sin - p[0]);
+            sum[1] += w * (c[1] + q[0] * sin + q[1] * cos - p[1]);
+            all += w;
+        }
+        [sum[0] / all, sum[1] / all]
     }
 }
 

@@ -48,7 +48,7 @@ Her kayıt konuşma tanıma modeliyle geri yazdırılıp metniyle karşılaştı
 
 Gölgelendiricide dizi yalnız sabit sayıyla okunur (`lamp[2]`): döngü sayacıyla okumak, dalın içindeyken bazı sürücüleri çökertir. Perde simsiyahken dünya çizilmez.
 
-Oyunculuk `Rust/Render/Acting.rs` içindedir. `Film.txt` satırları: `face` ağız, göz ve kaşın çizimdeki yeri; `head` başın dönme kutusu; `hair` saç ya da kumaş şeridi (kök, uç, yarı en, gevşeklik); `mood` sakin yüz; `key` zaman çizelgesi (`an:değer`, `<` hızlanarak, `>` yavaşlayarak; `@` kamera); `shine` parlayan göz; `hit` anlık olay (patlama, kıvılcım, mermi izi, füze, jet, gölge, cam, mercek çatlağı, sarsıntı, esinti); `wind` rüzgâr. Anlar `Scenes.txt` saatiyledir.
+Oyunculuk `Rust/Render/Acting.rs` içindedir. `Film.txt` satırları: `face` ağız, göz ve kaşın çizimdeki yeri; `head` başın dönme kutusu; `hair` saç ya da kumaş şeridi (kök, uç, yarı en, gevşeklik); `mood` sakin yüz; `key` zaman çizelgesi (`an:değer`, `<` hızlanarak, `>` yavaşlayarak; `@` kamera); `shine` parlayan göz; `hit` anlık olay (patlama, kıvılcım, mermi izi, füze, jet, gölge, cam, mercek çatlağı, sarsıntı, esinti); `wind` rüzgâr. `doll` patlamada savrulan beden: 14 eklemin yeri (baş, iki omuz, bel, iki kalça, dirsek ve el, diz ve ayak), patlama ona itiş verir, gerisini yerçekimi ve zemin hesaplar. Anlar `Scenes.txt` saatiyledir.
 
 Ağız izi her dilin paketinde durur: saniyede 25 kare, karede 5 rakam (açıklık, gerilme, dudakların kapanması, dişin dudağa değmesi, vurgu). Kayıttaki harflerin anından bir kez hesaplandı.
 
