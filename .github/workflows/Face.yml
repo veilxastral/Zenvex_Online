@@ -1,0 +1,36 @@
+name: Face
+on: {push: {branches: [Probe_Face]}}
+permissions: {contents: read}
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get install -y -q ffmpeg >/dev/null
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q voxcpm soundfile librosa faster-whisper
+      - run: python Say.py
+      - uses: actions/upload-artifact@v4
+        with: {name: say, path: Out}
+  ear:
+    needs: say
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with: {name: say, path: Out}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -qq >/dev/null; sudo apt-get install -y -q ffmpeg libsndfile1 >/dev/null
+          pip install -q omnilingual-asr torchaudio==2.8.0 'pyarrow<21' 'pandas<3' librosa
+      - run: python Align.py
+      - uses: actions/upload-artifact@v4
+        with: {name: face, path: Out}
