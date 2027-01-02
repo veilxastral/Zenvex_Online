@@ -1,0 +1,90 @@
+Android 11 (API 30) işlemci x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2403 · WaitTime: 2405 · Complete
+[ad_sorusu] süreç 7911 · görüntü 2199 KB
+[ad_yazildi] süreç 7911 · görüntü 1137 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[lobi] geldi
+[oyun] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1443 · WaitTime: 1445 · Complete
+[lobi] geldi
+[Bataklık_Devi_giriş_1] süreç 9013 · görüntü 30 KB
+[Bataklık_Devi_giriş_2] süreç 9013 · görüntü 2380 KB
+[Bataklık_Devi dövüşü] geldi
+[Bataklık_Devi_dövüş_1] süreç 9013 · görüntü 3366 KB
+[Bataklık_Devi_dövüş_2] süreç 9013 · görüntü 3271 KB
+[Bataklık_Devi_dövüş_3] süreç 9013 · görüntü 3290 KB
+[Bataklık_Devi_dövüş_4] süreç 9013 · görüntü 1820 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2291 · WaitTime: 2293 · Complete
+[lobi] geldi
+[Bataklık_Devi yeniden] geldi
+[Bataklık_Devi_dövüş_5] süreç 9753 · görüntü 3359 KB
+[Bataklık_Devi_dövüş_6] süreç 9753 · görüntü 3368 KB
+[Bataklık_Devi_dövüş_7] süreç 9753 · görüntü 3476 KB
+[Bataklık_Devi_dövüş_8] süreç 9753 · görüntü 1812 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1473 · WaitTime: 1474 · Complete
+[lobi] geldi
+[Demir_Titan_giriş_1] süreç 10513 · görüntü 31 KB
+[Demir_Titan_giriş_2] süreç 10513 · görüntü 2390 KB
+[Demir_Titan dövüşü] geldi
+[Demir_Titan_dövüş_1] süreç 10513 · görüntü 4804 KB
+[Demir_Titan_dövüş_2] süreç 10513 · görüntü 4724 KB
+[Demir_Titan_dövüş_3] süreç 10513 · görüntü 4619 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1655 · WaitTime: 1656 · Complete
+[lobi] geldi
+[Demir_Titan yeniden] geldi
+[Demir_Titan_dövüş_4] süreç 11167 · görüntü 4675 KB
+[Demir_Titan_dövüş_5] süreç 11167 · görüntü 4549 KB
+[Demir_Titan_dövüş_6] süreç 11167 · görüntü 4632 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1663 · WaitTime: 1666 · Complete
+[lobi] geldi
+[Demir_Titan yeniden] geldi
+[Demir_Titan_dövüş_7] süreç 11854 · görüntü 4571 KB
+[Demir_Titan_dövüş_8] süreç 11854 · görüntü 4409 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1956 · WaitTime: 1975 · Complete
+[lobi] geldi
+[Varga_giriş_1] süreç 12460 · görüntü 31 KB
+[Varga_giriş_2] süreç 12460 · görüntü 2387 KB
+[Varga dövüşü] geldi
+[Varga_dövüş_1] süreç 12460 · görüntü 3821 KB
+[Varga_dövüş_2] süreç 12460 · görüntü 3722 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1796 · WaitTime: 1807 · Complete
+[lobi] geldi
+[Varga yeniden] geldi
+[Varga_dövüş_3] süreç 13068 · görüntü 2630 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2083 · WaitTime: 2100 · Complete
+[lobi] geldi
+[Varga yeniden] geldi
+[Varga_dövüş_4] süreç 13555 · görüntü 3676 KB
+[Varga_dövüş_5] süreç 13555 · görüntü 3869 KB
+[Varga_dövüş_6] süreç 13555 · görüntü 3764 KB
+[Varga_dövüş_7] süreç 13555 · görüntü 2246 KB
+[Varga_dövüş_8] süreç 13555 · görüntü 2249 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2068 · WaitTime: 2069 · Complete
+[lobi] geldi
+[Arşiv_sahne_1] süreç 14330 · görüntü 31 KB
+[Arşiv_sahne_2] süreç 14330 · görüntü 2146 KB
+[Arşiv_sahne_3] süreç 14330 · görüntü 1923 KB
+[Arşiv_sahne_4] süreç 14330 · görüntü 1577 KB
+[Arşiv_sahne_5] süreç 14330 · görüntü 3420 KB
+[Arşiv_sahne_6] süreç 14330 · görüntü 3495 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2000 · WaitTime: 2006 · Complete
+[lobi] geldi
+[İtiraf_sahne_1] süreç 14757 · görüntü 32 KB
+[İtiraf_sahne_2] süreç 14757 · görüntü 2147 KB
+[İtiraf_sahne_3] süreç 14757 · görüntü 1878 KB
+[İtiraf_sahne_4] süreç 14757 · görüntü 1849 KB
+[İtiraf_sahne_5] süreç 14757 · görüntü 1588 KB
+[İtiraf_sahne_6] süreç 14757 · görüntü 3109 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1387 · WaitTime: 1389 · Complete
+[lobi] geldi
+[Gemi_sahne_1] süreç 15180 · görüntü 2338 KB
+[Gemi_sahne_2] süreç 15180 · görüntü 2920 KB
+[Gemi_sahne_3] süreç 15180 · görüntü 2332 KB
+[Gemi_sahne_4] süreç 15180 · görüntü 1448 KB
+[Gemi_sahne_5] süreç 15180 · görüntü 3702 KB
+[Gemi_sahne_6] süreç 15180 · görüntü 3660 KB
+SONUÇ: temiz

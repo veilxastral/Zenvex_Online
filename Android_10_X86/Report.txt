@@ -1,0 +1,41 @@
+Android 10 (API 29) işlemci x86
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · TotalTime: 1333 · WaitTime: 807 · Complete
+[01_open] süreç 8148 · görüntü 26 KB
+[ad_sorusu] süreç 8148 · görüntü 2206 KB
+[ad_yazildi] süreç 8148 · görüntü 1126 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[02_lobby] süreç 8148 · görüntü 2608 KB
+[lobi] geldi
+[oyun] geldi
+[04_play] süreç 8148 · görüntü 3693 KB
+[dönüş] geldi
+[05_return] süreç 8148 · görüntü 3679 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.google.android.apps.nexuslauncher/.NexusLauncherActivity · TotalTime: 1094 · WaitTime: 735 · Complete
+[yeniden açılış: ad sorulmaz, lobi gelir] geldi
+[06_reopen] süreç 9615 · görüntü 366 KB
+[lobi] geldi
+[oyun] geldi
+[07_play_again] süreç 9615 · görüntü 3699 KB
+[lobiye dönüş 1] geldi
+[oyuna giriş 1] geldi
+[lobiye dönüş 2] geldi
+[oyuna giriş 2] geldi
+[lobiye dönüş 3] geldi
+[oyuna giriş 3] geldi
+[lobiye dönüş 4] geldi
+[oyuna giriş 4] geldi
+[lobiye dönüş 5] geldi
+[oyuna giriş 5] geldi
+[08_after_trips] süreç 9615 · görüntü 3716 KB
+işlemci: çekirdek başına %90
+kare: Total frames rendered: 46
+kare: 50th percentile: 121ms
+kare: 90th percentile: 200ms
+kare: 99th percentile: 500ms
+bellek: Native Heap   210027 · Dalvik Heap    56985 · TOTAL   297088 · Native Heap:   209980 · Graphics:        0 · TOTAL:   297088
+arayüz yüzeyi 3 kez yeniden açıldı
+SONUÇ: temiz

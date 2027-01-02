@@ -1,0 +1,56 @@
+Android 11 (API 30) işlemci x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1694 · WaitTime: 1696 · Complete
+[ad_sorusu] süreç 8081 · görüntü 2197 KB
+[ad_yazildi] süreç 8081 · görüntü 1147 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[lobi] geldi
+[oyun] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1851 · WaitTime: 1852 · Complete
+[lobi] geldi
+[nehir] geldi
+[nehir] süreç 9149 · görüntü 3624 KB
+[nehir_gece] süreç 9149 · görüntü 3120 KB
+[nehir_güz] süreç 9149 · görüntü 3754 KB
+[nehir_kış] süreç 9149 · görüntü 3551 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1856 · WaitTime: 1857 · Complete
+[lobi] geldi
+[iskele] geldi
+[iskele] süreç 9763 · görüntü 3891 KB
+[iskele_gece] süreç 9763 · görüntü 3424 KB
+[iskele_güz] süreç 9763 · görüntü 3932 KB
+[iskele_kış] süreç 9763 · görüntü 3581 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1763 · WaitTime: 1766 · Complete
+[lobi] geldi
+[şelale] geldi
+[şelale] süreç 10298 · görüntü 3645 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1626 · WaitTime: 1627 · Complete
+[lobi] geldi
+[köprü_dağ] geldi
+[köprü_dağ] süreç 10717 · görüntü 3990 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1633 · WaitTime: 1635 · Complete
+[lobi] geldi
+[telsiz] geldi
+[telsiz] süreç 11125 · görüntü 4207 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1873 · WaitTime: 1903 · Complete
+[lobi] geldi
+[barınak] geldi
+[barınak] süreç 11530 · görüntü 4548 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1805 · WaitTime: 1807 · Complete
+[lobi] geldi
+[çiftlik] geldi
+[çiftlik] süreç 11973 · görüntü 4356 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1706 · WaitTime: 1708 · Complete
+[lobi] geldi
+[çayır] geldi
+[çayır] süreç 12385 · görüntü 4612 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2111 · WaitTime: 2125 · Complete
+[lobi] geldi
+[kenar] geldi
+[kenar] süreç 12800 · görüntü 3924 KB
+[harita] süreç 12800 · görüntü 2960 KB
+[harita_genis] süreç 12800 · görüntü 1955 KB
+SONUÇ: temiz

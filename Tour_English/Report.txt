@@ -1,0 +1,38 @@
+kurulum yeniden denenecek: yanıt gelmedi
+Android 7.0 (API 24) işlemci x86
+kurulum: Performing Push Install
+Success
+Package/Zenvex_Online_1.0.0.apk: 1 file pushed, 0 skipped. 355.0 MB/s (132732841 bytes in 0.357s)
+oyunun işlemci türü: x86
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1621 · TotalTime: 1621 · WaitTime: 1693 · Complete
+[ad_sorusu] süreç 4564 · görüntü 2403 KB
+[ad_yazildi] süreç 4564 · görüntü 1178 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[lobi] 8 düğme: Deneme Lv 1 | Mail | Settings | Hero | Bag | Quests | Skills | 1.0.0
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1526 · TotalTime: 1526 · WaitTime: 1533 · Complete
+[lobi] geldi
+[oyun] geldi
+[oyun] 11 düğme: (121,115) | Quests | Skills | Mail | Menu | 50 0 | 1 | 2 | 3 | 4 | Bag
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · Activity: com.zenvex.online/.MainActivity · ThisTime: 1012 · TotalTime: 1012 · WaitTime: 1021 · Complete
+[lobi] geldi
+[oyun] geldi
+[dunya_00] süreç 6819 · görüntü 4019 KB
+[dunya_01] süreç 6819 · görüntü 4239 KB
+[dunya_02] süreç 6819 · görüntü 4265 KB
+[dunya_03] süreç 6819 · görüntü 4094 KB
+[dunya_04] süreç 6819 · görüntü 2471 KB
+[dunya_05] süreç 6819 · görüntü 3743 KB
+[dunya_06] süreç 6819 · görüntü 3733 KB
+[dunya_07] süreç 6819 · görüntü 3745 KB
+[dunya_08] süreç 6819 · görüntü 4046 KB
+[dunya_09] süreç 6819 · görüntü 4498 KB
+[dunya_10] süreç 6819 · görüntü 4755 KB
+[dunya_11] süreç 6819 · görüntü 4384 KB
+işlemci: çekirdek başına %15
+kare: Total frames rendered: 5
+kare: 50th percentile: 121ms
+kare: 90th percentile: 150ms
+kare: 99th percentile: 150ms
+bellek: Native Heap    42637 · Dalvik Heap   197933 · TOTAL   268151 · Native Heap:    42580 · Graphics:        0 · TOTAL:   268151
+SONUÇ: temiz

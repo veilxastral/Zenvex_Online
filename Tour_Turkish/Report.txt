@@ -1,0 +1,41 @@
+Android 14 (API 34) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2693 · WaitTime: 2699 · Complete
+[ad_sorusu] süreç 6831 · görüntü 2202 KB
+[ad_yazildi] süreç 6831 · görüntü 939 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[lobi] 8 düğme: Deneme Sv 1 | Posta | Ayarlar | Kahraman | Çanta | Görevler | Yetenekler | 1.0.0
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1638 · WaitTime: 1643 · Complete
+[lobi] geldi
+[oyun] geldi
+[oyun] 11 düğme: (121,115) | Görevler | Yetenekler | Posta | Menü | 50 0 | 1 | 2 | 3 | 4 | Çanta
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1866 · WaitTime: 1868 · Complete
+[lobi] geldi
+[oyun] geldi
+[yerlesim_once] süreç 8856 · görüntü 2957 KB
+[yerlesim_kaydet] süreç 8856 · görüntü 2963 KB
+[yerlesim_kaydet_oyun] süreç 8856 · görüntü 3716 KB
+[yerlesim_sıfırla] süreç 8856 · görüntü 2974 KB
+[yerlesim_sıfırla_oyun] süreç 8856 · görüntü 3727 KB
+[dunya_00] süreç 8856 · görüntü 3947 KB
+[dunya_01] süreç 8856 · görüntü 4150 KB
+[dunya_02] süreç 8856 · görüntü 4400 KB
+[dunya_03] süreç 8856 · görüntü 4399 KB
+[dunya_04] süreç 8856 · görüntü 4376 KB
+[dunya_05] süreç 8856 · görüntü 4386 KB
+[dunya_06] süreç 8856 · görüntü 4313 KB
+[dunya_07] süreç 8856 · görüntü 4284 KB
+[dunya_08] süreç 8856 · görüntü 4321 KB
+[dunya_09] süreç 8856 · görüntü 4270 KB
+[dunya_10] süreç 8856 · görüntü 2482 KB
+[dunya_11] süreç 8856 · görüntü 4185 KB
+işlemci: çekirdek başına %62
+kare: Total frames rendered: 7
+kare: 50th percentile: 150ms
+kare: 90th percentile: 650ms
+kare: 99th percentile: 650ms
+bellek: Native Heap   221563 · Dalvik Heap    67152 · TOTAL   317486 · Native Heap:   221480 · Graphics:        0 · TOTAL PSS:   317486
+SONUÇ: temiz

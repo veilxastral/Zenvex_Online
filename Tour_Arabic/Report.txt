@@ -1,0 +1,36 @@
+Android 15 (API 35) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2895 · WaitTime: 2897 · Complete
+[ad_sorusu] süreç 4938 · görüntü 2232 KB
+[ad_yazildi] süreç 4938 · görüntü 989 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[lobi] 8 düğme: Deneme مستوى 1 | البريد | الإعدادات | البطل | الحقيبة | المهام | المهارات | 1.0.0
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2147 · WaitTime: 2152 · Complete
+[lobi] geldi
+[oyun] geldi
+[oyun] 11 düğme: (121,115) | المهام | المهارات | البريد | القائمة | 50 0 | 1 | 2 | 3 | 4 | الحقيبة
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2276 · WaitTime: 2299 · Complete
+[lobi] geldi
+[oyun] geldi
+[dunya_00] süreç 7009 · görüntü 4003 KB
+[dunya_01] süreç 7009 · görüntü 4236 KB
+[dunya_02] süreç 7009 · görüntü 4434 KB
+[dunya_03] süreç 7009 · görüntü 4381 KB
+[dunya_04] süreç 7009 · görüntü 2638 KB
+[dunya_05] süreç 7009 · görüntü 3734 KB
+[dunya_06] süreç 7009 · görüntü 3742 KB
+[dunya_07] süreç 7009 · görüntü 3744 KB
+[dunya_08] süreç 7009 · görüntü 4065 KB
+[dunya_09] süreç 7009 · görüntü 4508 KB
+[dunya_10] süreç 7009 · görüntü 4750 KB
+[dunya_11] süreç 7009 · görüntü 4555 KB
+işlemci: çekirdek başına %68
+kare: Total frames rendered: 0
+kare: 50th percentile: 4950ms
+kare: 90th percentile: 4950ms
+kare: 99th percentile: 4950ms
+bellek: Native Heap   190402 · Dalvik Heap    61326 · TOTAL   281527 · Native Heap:   190300 · Graphics:        0 · TOTAL PSS:   281527
+SONUÇ: temiz

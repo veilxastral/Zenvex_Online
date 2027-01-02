@@ -1,0 +1,86 @@
+Android 17 (API 37) işlemci x86_64,arm64-v8a
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1851 · WaitTime: 1967 · Complete
+[ad_sorusu] süreç 5729 · görüntü 2194 KB
+[ad_yazildi] süreç 5729 · görüntü 936 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[lobi] geldi
+[oyun] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2319 · WaitTime: 2321 · Complete
+[lobi] geldi
+[oyun] geldi
+[bandaj_1_oyun] süreç 7352 · görüntü 3652 KB
+bellek bandaj_1_oyun: RssAnon:	  296476 kB · VmSwap:	      96 kB
+[bandaj_2_Çanta] süreç 7352 · görüntü 1126 KB
+bellek bandaj_2_Çanta: RssAnon:	  305580 kB · VmSwap:	      96 kB
+[bandaj_3_Üret] süreç 7352 · görüntü 755 KB
+bellek bandaj_3_Üret: RssAnon:	  316872 kB · VmSwap:	      96 kB
+[bandaj_4_Bandaj] süreç 7352 · görüntü 757 KB
+bellek bandaj_4_Bandaj: RssAnon:	  302392 kB · VmSwap:	      96 kB
+[bandaj_5_Üret] süreç 7352 · görüntü 727 KB
+bellek bandaj_5_Üret: RssAnon:	  310032 kB · VmSwap:	      96 kB
+[bandaj_6_sonra] süreç 7352 · görüntü 727 KB
+bellek bandaj_6_sonra: RssAnon:	  314472 kB · VmSwap:	      96 kB
+[bandaj_7_oyunda] süreç 7352 · görüntü 3759 KB
+bellek bandaj_7_oyunda: RssAnon:	  311200 kB · VmSwap:	      96 kB
+[bandaj_8_bekledi] süreç 7352 · görüntü 3712 KB
+bellek bandaj_8_bekledi: RssAnon:	  320824 kB · VmSwap:	      96 kB
+kayıt: {"name":"Deneme","level":2,"xp":0,"points":1,"skills":[0,0,0,0,0,0,0,0,0,0,0,0],"gold":70,"gems":25,"inv":{"slots":[null,null,null,null,{"item":15,"count":4},{"item":17,"count":2},{"item":0,"count":6},{"item":1,"count":4},{"item":56,"count":1},null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"pk":true,"pages":[20]},"eq":{"weapon":"","helmet":"","jacket":"","boots":"","bag":"","cloak":"","ring":"","necklace":"","pants":"","wear":[0,0,0,0,0,0,0,0]},"mags":[],"character":0,"unlocked":[true,false,false,false],"char_level":[1,0,0,0],"char_xp":[0,0,0,0],"char_cards":[1,0,0,0],"char_daily":{"day":0,"kills":[0,0,0,0],"claimed":[false,false,false,false]},"quests":{"main":0,"main_progress":0,"day":20820,"daily":[["d_toxic",0,false],["d_chop",0,false],["d_gold",20,false],["d_cook",0,false],["d_dark",0,false]],"week":2974,"weekly":[["w_dog",0,false],["w_base",0,false],["w_craft",1,false],["w_kill",0,false]],"season":[["sm_kill",0,false],["sm_titan",0,false],["sm_base",0,false],["sm_soldier",0,false],["sm_craft",1,false],["sm_chop",0,false],["sm_mine",0,false],["sq_s02",0,false]]},"pass":{"xp":0,"normal":false,"elite":false,"claimed_free":[],"claimed_premium":[],"season":2},"cosmetics":[],"frame":"","tag":"","costume":["","","",""],"skins":[],"skin_char":"","skin_vehicle":"","wings":"","wings_grant":"","veh_eq":"","titan_killed":-9223372036854775808,"veh_hp":[200.0,500.0],"veh_ready":[0.0,0.0],"veh_wear":[0.0,0.0],"drone_targets":[true,true,true],"kills":0,"kills_by":[0,0,0,0,0,0,0,0],"trees":0,"crates":0,"crafted":1,"deaths":0,"boss_kills":0,"gold_earned":20,"play_time":82.87537547573447,"morning":1798861041.332,"city_entered":false,"tree":[],"dog_owned":false,"dog_lv":[0,0,0],"extra_points":0,"tree_spent":0,"tree_credit":0,"fog":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3758096384,0,0,8321499136,0,0,8321499136,0,0,8321499136,0,0,3758096384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"story":{"guide":4,"guide_on":true,"guide_n":0,"main":0,"main_on":false,"main_n":0,"guide_v":4,"main_v":2},"chests":[],"home_spawn":false,"benches":[],"caravan_bought":[],"fish":{"rod":0,"bait":0,"baits":[0,0,0,0,0,0,0,0],"creel":[],"best":[],"caught":[],"meal":0,"meal_t":0.0,"
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1882 · WaitTime: 1888 · Complete
+[lobi] geldi
+[bandaj_9_lobi] süreç 8984 · görüntü 2607 KB
+bellek bandaj_9_lobi: RssAnon:	  214292 kB · VmSwap:	      96 kB
+[bandaj_10_yeniden_oyun] süreç 8984 · görüntü 3671 KB
+bellek bandaj_10_yeniden_oyun: RssAnon:	  297776 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1377 · WaitTime: 1396 · Complete
+[lobi] geldi
+[guide_01_g2] süreç 9764 · görüntü 3865 KB
+bellek guide_01_g2: RssAnon:	  304000 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1268 · WaitTime: 1296 · Complete
+[lobi] geldi
+[guide_04_g4b] süreç 10421 · görüntü 3679 KB
+bellek guide_04_g4b: RssAnon:	  293040 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2141 · WaitTime: 2165 · Complete
+[lobi] geldi
+[guide_07_g4d] süreç 11148 · görüntü 3737 KB
+bellek guide_07_g4d: RssAnon:	  296032 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1718 · WaitTime: 1728 · Complete
+[lobi] geldi
+[guide_10_g4g] süreç 11897 · görüntü 3706 KB
+bellek guide_10_g4g: RssAnon:	  299260 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1492 · WaitTime: 1604 · Complete
+[lobi] geldi
+[guide_13_g5b] süreç 12619 · görüntü 3786 KB
+bellek guide_13_g5b: RssAnon:	  313068 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1399 · WaitTime: 1427 · Complete
+[lobi] geldi
+[guide_16_g6b] süreç 13337 · görüntü 3785 KB
+bellek guide_16_g6b: RssAnon:	  299596 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1948 · WaitTime: 1949 · Complete
+[lobi] geldi
+[guide_19_g6e] süreç 13977 · görüntü 3688 KB
+bellek guide_19_g6e: RssAnon:	  291968 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2043 · WaitTime: 2054 · Complete
+[lobi] geldi
+[guide_22_g7b] süreç 14677 · görüntü 3690 KB
+bellek guide_22_g7b: RssAnon:	  313148 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2027 · WaitTime: 2033 · Complete
+[lobi] geldi
+[main_00_0] süreç 15341 · görüntü 3921 KB
+bellek main_00_0: RssAnon:	  302876 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1723 · WaitTime: 1727 · Complete
+[lobi] geldi
+[main_12_12] süreç 16001 · görüntü 3644 KB
+bellek main_12_12: RssAnon:	  296756 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1977 · WaitTime: 2001 · Complete
+[lobi] geldi
+[main_24_24] süreç 16723 · görüntü 3800 KB
+bellek main_24_24: RssAnon:	  323576 kB · VmSwap:	      96 kB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1940 · WaitTime: 1959 · Complete
+[lobi] geldi
+[main_36_36] süreç 17372 · görüntü 3832 KB
+bellek main_36_36: RssAnon:	  306432 kB · VmSwap:	      96 kB
+SONUÇ: temiz

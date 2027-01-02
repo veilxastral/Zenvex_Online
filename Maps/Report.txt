@@ -1,0 +1,78 @@
+Android 11 (API 30) işlemci x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+kurulum: Performing Streamed Install
+Success
+oyunun işlemci türü: x86_64
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1998 · WaitTime: 2000 · Complete
+[ad_sorusu] süreç 7786 · görüntü 2209 KB
+[ad_yazildi] süreç 7786 · görüntü 1141 KB
+[bugüne uyanış] geldi
+[lobi] geldi
+[lobi] geldi
+[oyun] geldi
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1817 · WaitTime: 1818 · Complete
+[lobi] geldi
+[şehir] geldi
+[şehir_1] süreç 8876 · görüntü 3217 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2073 · WaitTime: 2075 · Complete
+[lobi] geldi
+[şehir] geldi
+[şehir_2] süreç 9287 · görüntü 3263 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1932 · WaitTime: 1934 · Complete
+[lobi] geldi
+[yanık] geldi
+[yanık_1] süreç 9705 · görüntü 4070 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2251 · WaitTime: 2263 · Complete
+[lobi] geldi
+[yanık] geldi
+[yanık_2] süreç 10123 · görüntü 3644 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2177 · WaitTime: 2192 · Complete
+[lobi] geldi
+[çöl] geldi
+[çöl_1] süreç 10557 · görüntü 3479 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2521 · WaitTime: 2523 · Complete
+[lobi] geldi
+[çöl] geldi
+[çöl_2] süreç 10964 · görüntü 3349 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1675 · WaitTime: 1676 · Complete
+[lobi] geldi
+[bataklık] geldi
+[bataklık_1] süreç 11374 · görüntü 3202 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1695 · WaitTime: 1700 · Complete
+[lobi] geldi
+[bataklık] geldi
+[bataklık_2] süreç 11783 · görüntü 3045 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1598 · WaitTime: 1600 · Complete
+[lobi] geldi
+[liman] geldi
+[liman_1] süreç 12195 · görüntü 3518 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1836 · WaitTime: 1838 · Complete
+[lobi] geldi
+[liman] geldi
+[liman_2] süreç 12605 · görüntü 3601 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 2231 · WaitTime: 2234 · Complete
+[lobi] geldi
+[cephe] geldi
+[cephe_1] süreç 13013 · görüntü 4175 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1661 · WaitTime: 1663 · Complete
+[lobi] geldi
+[cephe] geldi
+[cephe_2] süreç 13424 · görüntü 4152 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1672 · WaitTime: 1737 · Complete
+[lobi] geldi
+[üs] geldi
+[üs_1] süreç 13832 · görüntü 3446 KB
+Starting: Intent { cmp=com.zenvex.online/.MainActivity } · Status: ok · LaunchState: COLD · Activity: com.zenvex.online/.MainActivity · TotalTime: 1829 · WaitTime: 1830 · Complete
+[lobi] geldi
+[şelale] geldi
+[şelale_Yaz_öğle] süreç 14254 · görüntü 3646 KB
+[şelale_Yaz_gece] süreç 14254 · görüntü 3183 KB
+[şelale_Sonbahar_akşam] süreç 14254 · görüntü 3672 KB
+[şelale_Kış_öğle] süreç 14254 · görüntü 3635 KB
+[şelale_İlkbahar_öğle] süreç 14254 · görüntü 3797 KB
+işlemci: çekirdek başına %69
+kare: Total frames rendered: 0
+kare: 50th percentile: 4950ms
+kare: 90th percentile: 4950ms
+kare: 99th percentile: 4950ms
+bellek: Native Heap   232057 · Dalvik Heap    69684 · TOTAL   328400 · Native Heap:   231984 · Graphics:        0 · TOTAL PSS:   328400
+SONUÇ: temiz
