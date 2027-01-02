@@ -3,6 +3,9 @@
 //! Saç ve kumaş: kökü bedene bağlı yaylı zincirler; baş dönünce geride kalır, rüzgârda ve patlamada savrulur.
 //! Ölçü: resmin eni 1; y aşağı doğru artar.
 
+use crate::film::smooth;
+use std::f32::consts::{PI, TAU};
+
 /// Yüzü oynatan gölgelendirici parçası: çizimdeki noktadan geriye gider, açılan ağzın içini kendisi boyar
 pub const FACE: &str = "\
 uniform vec4 face[6]; uniform vec4 pose[3]; uniform vec4 sheet;
@@ -368,7 +371,9 @@ const BARS: [(usize, usize); 17] = [
 ];
 
 /// Bükülmenin sınırı: iki eklem bu orandan çok yaklaşamaz ya da uzaklaşamaz
-const LIMITS: [(usize, usize, f32, f32); 12] = [
+const LIMITS: [(usize, usize, f32, f32); 14] = [
+    (1, 8, 0.90, 1.25),
+    (2, 6, 0.90, 1.25),
     (1, 4, 0.72, 1.14),
     (2, 5, 0.72, 1.14),
     (0, 3, 0.86, 1.06),
@@ -383,20 +388,16 @@ const LIMITS: [(usize, usize, f32, f32); 12] = [
     (7, 9, 0.50, 2.60),
 ];
 
-/// Kemikler: iki ucun eklemleri ve bedenin boyuna göre yarı kalınlık
-const BONES: [([usize; 2], [usize; 2], f32); 11] = [
-    ([1, 2], [0, 0], 0.062),
-    ([3, 3], [1, 2], 0.098),
-    ([3, 3], [4, 5], 0.088),
-    ([1, 1], [6, 6], 0.036),
-    ([6, 6], [7, 7], 0.032),
-    ([2, 2], [8, 8], 0.036),
-    ([8, 8], [9, 9], 0.032),
-    ([4, 4], [10, 10], 0.050),
-    ([10, 10], [11, 11], 0.042),
-    ([5, 5], [12, 12], 0.050),
-    ([12, 12], [13, 13], 0.042),
-];
+/// Baş, göğüs ve kalça üçgenleri: gövde dönebilir ama tersine katlanamaz
+const PLATES: [[usize; 3]; 3] = [[0, 1, 2], [1, 2, 3], [3, 4, 5]];
+
+/// Uzuvlar arkadan öne çizilir: iki bacak, gövde, iki kol. Sayılar kök, orta ve uç eklemdir
+const LIMBS: [[usize; 3]; 5] = [[4, 10, 11], [5, 12, 13], [1, 3, 4], [1, 6, 7], [2, 8, 9]];
+
+/// Savrulan bedenin parça sayısı
+pub const PIECES: usize = LIMBS.len();
+
+const TRUNK: usize = 2;
 
 /// Patlamanın savurduğu beden: eklemleri gevşer, yer çekimiyle düşer, yere çarpınca yığılır
 pub struct Doll {
@@ -409,10 +410,12 @@ pub struct Doll {
     floor: f32,
     tall: f32,
     owed: f32,
+    /// kolların gövdeye bakan yarı eni: omuz, dirsek, el
+    wide: [[f32; 3]; 2],
 }
 
 impl Doll {
-    /// Çizgi: 14 eklemin x y yerleri, son sayı yerin çizgisi
+    /// Çizgi: 14 eklemin x y yerleri, yerin çizgisi, sonra iki kolun omuz, dirsek ve el yarı eni
     pub fn new(cast: usize, n: &[f32]) -> Self {
         let g = |i: usize| n.get(i).copied().unwrap_or(0.0) / 2720.0;
         let rest = std::array::from_fn(|i| [g(i * 2), g(i * 2 + 1)]);
@@ -425,6 +428,7 @@ impl Doll {
             floor: g(JOINTS * 2),
             tall: (rest[13][1] - rest[0][1]).abs().max(1e-3),
             owed: 0.0,
+            wide: [0, 3].map(|a| [1, 2, 3].map(|i| g(JOINTS * 2 + a + i).max(1e-4))),
         }
     }
 
@@ -462,6 +466,27 @@ impl Doll {
         }
     }
 
+    /// Üçgen daralıp öbür yüzüne geçecekse köşeleri geri iter
+    fn open(&mut self, [a, b, c]: [usize; 3]) {
+        let area = |p: &[[f32; 2]; JOINTS]| {
+            (p[b][0] - p[a][0]) * (p[c][1] - p[a][1]) - (p[b][1] - p[a][1]) * (p[c][0] - p[a][0])
+        };
+        let (now, rest) = (area(&self.at), area(&self.rest) * 0.85);
+        if now * rest.signum() >= rest.abs() {
+            return;
+        }
+        let p = &self.at;
+        let gb = [p[c][1] - p[a][1], p[a][0] - p[c][0]];
+        let gc = [p[a][1] - p[b][1], p[b][0] - p[a][0]];
+        let ga = [-gb[0] - gc[0], -gb[1] - gc[1]];
+        let all: f32 = [ga, gb, gc].iter().flatten().map(|g| g * g).sum();
+        let k = (now - rest) / all.max(1e-9);
+        for (j, g) in [(a, ga), (b, gb), (c, gc)] {
+            self.at[j][0] -= g[0] * k;
+            self.at[j][1] -= g[1] * k;
+        }
+    }
+
     pub fn step(&mut self, dt: f32) {
         if !self.loose {
             return;
@@ -482,6 +507,9 @@ impl Doll {
                 for (a, b, near, far) in LIMITS {
                     self.hold(a, b, near, far);
                 }
+                for plate in PLATES {
+                    self.open(plate);
+                }
                 for i in 0..JOINTS {
                     // gövde yerde biraz yukarıda durur: kalınlığı vardır
                     let thick = if i < 6 { 0.055 } else { 0.022 } * self.tall;
@@ -496,30 +524,103 @@ impl Doll {
         }
     }
 
-    /// Bedenin o noktasının kayması: yakınındaki kemiklerle birlikte döner
-    pub fn skin(&self, p: [f32; 2]) -> [f32; 2] {
-        let mid =
-            |q: &[[f32; 2]; JOINTS], j: [usize; 2]| [0, 1].map(|c| (q[j[0]][c] + q[j[1]][c]) * 0.5);
-        let (mut sum, mut all) = ([0.0f32; 2], 0.0f32);
-        for (from, to, half) in BONES {
-            let (a, b) = (mid(&self.rest, from), mid(&self.rest, to));
-            let (c, d) = (mid(&self.at, from), mid(&self.at, to));
-            let (u, v) = ([b[0] - a[0], b[1] - a[1]], [d[0] - c[0], d[1] - c[1]]);
-            let q = [p[0] - a[0], p[1] - a[1]];
+    /// Uzvun üç eklemi; gövdede omuzların ve kalçaların ortası
+    fn chain(q: &[[f32; 2]; JOINTS], limb: usize) -> [[f32; 2]; 3] {
+        if limb == TRUNK {
+            let mid = |a: usize, b: usize| [0, 1].map(|c| (q[a][c] + q[b][c]) * 0.5);
+            [mid(1, 2), q[3], mid(4, 5)]
+        } else {
+            LIMBS[limb].map(|j| q[j])
+        }
+    }
+
+    /// Noktanın bir kola uzaklığı (1 kolun kenarı), koldaki yeri (0 omuz, 1 dirsek, 2 el) ve dış yanda mı
+    fn near(&self, arm: usize, p: [f32; 2]) -> (f32, f32, bool) {
+        let c = Self::chain(&self.rest, TRUNK + 1 + arm);
+        let side = (c[0][0] - self.rest[3][0]).signum();
+        let mut best = (f32::MAX, 0.0, false);
+        for i in 0..2 {
+            let (a, b) = (c[i], c[i + 1]);
+            let (u, q) = ([b[0] - a[0], b[1] - a[1]], [p[0] - a[0], p[1] - a[1]]);
             let long = (u[0] * u[0] + u[1] * u[1]).max(1e-9);
             let k = ((q[0] * u[0] + q[1] * u[1]) / long).clamp(0.0, 1.0);
-            let off = (q[0] - u[0] * k).hypot(q[1] - u[1] * k) / (half * self.tall);
-            let w = (1.0 / (0.25 + off * off)).powi(5);
-            let size = (long * (v[0] * v[0] + v[1] * v[1]).max(1e-9)).sqrt();
-            let (cos, sin) = (
-                (u[0] * v[0] + u[1] * v[1]) / size,
-                (u[0] * v[1] - u[1] * v[0]) / size,
-            );
-            sum[0] += w * (c[0] + q[0] * cos - q[1] * sin - p[0]);
-            sum[1] += w * (c[1] + q[0] * sin + q[1] * cos - p[1]);
-            all += w;
+            let r = self.wide[arm][i] + (self.wide[arm][i + 1] - self.wide[arm][i]) * k;
+            let d = [q[0] - u[0] * k, q[1] - u[1] * k];
+            let out = d[0] * side > 0.0;
+            let off = d[0].hypot(d[1]) / r * if out { 0.7 } else { 1.0 };
+            if off < best.0 {
+                best = (off, i as f32 + k, out);
+            }
         }
-        [sum[0] / all, sum[1] / all]
+        best
+    }
+
+    /// Noktanın o uzuvdaki payı: uzuvlar eklemde üst üste biner, kenarları yumuşar
+    pub fn share(&self, limb: usize, p: [f32; 2]) -> f32 {
+        if limb > TRUNK {
+            return smooth(1.20, 0.75, self.near(limb - TRUNK - 1, p).0);
+        }
+        // kolun altında kalan yer gövdeden ve bacaktan çıkar, omuz başı gövdede kalır
+        let taken = [0, 1].map(|arm| {
+            let (off, along, out) = self.near(arm, p);
+            // elin rengi kumaşta iz bırakmasın: orada pay yoktur
+            let hand = smooth(1.45, 1.70, along);
+            let under = if out && off < 2.5 {
+                1.0
+            } else {
+                smooth(0.95 + 0.50 * hand, 0.45 + 0.65 * hand, off)
+            };
+            under * smooth(0.10, 0.45, along)
+        });
+        let free = 1.0 - taken[0].max(taken[1]);
+        let c = Self::chain(&self.rest, TRUNK);
+        let u = [c[2][0] - c[1][0], c[2][1] - c[1][1]];
+        let low = ((p[0] - c[1][0]) * u[0] + (p[1] - c[1][1]) * u[1])
+            / (u[0] * u[0] + u[1] * u[1]).max(1e-9);
+        if limb == TRUNK {
+            return free * smooth(1.9, 1.2, low);
+        }
+        let far = |limb: usize| {
+            let c = Self::chain(&self.rest, limb);
+            let at = |a: [f32; 2], b: [f32; 2]| {
+                let (u, q) = ([b[0] - a[0], b[1] - a[1]], [p[0] - a[0], p[1] - a[1]]);
+                let k = ((q[0] * u[0] + q[1] * u[1]) / (u[0] * u[0] + u[1] * u[1]).max(1e-9))
+                    .clamp(0.0, 1.0);
+                (q[0] - u[0] * k).hypot(q[1] - u[1] * k)
+            };
+            at(c[0], c[1]).min(at(c[1], c[2])) / (0.05 * self.tall)
+        };
+        let over = 0.15 + 0.65 * smooth(2.9, 2.1, low);
+        free * smooth(0.3, 0.8, low) * smooth(-0.35, 0.05, far(1 - limb) - far(limb) + over)
+    }
+
+    /// Noktanın o uzuvla birlikte kayması: diz ve dirsek kırılmadan, yay çizerek bükülür
+    pub fn carry(&self, limb: usize, p: [f32; 2]) -> [f32; 2] {
+        let (a, b) = (Self::chain(&self.rest, limb), Self::chain(&self.at, limb));
+        let way =
+            |q: &[[f32; 2]; 3], i: usize| (q[i + 1][1] - q[i][1]).atan2(q[i + 1][0] - q[i][0]);
+        let wrap = |x: f32| (x + PI).rem_euclid(TAU) - PI;
+        let first = wrap(way(&b, 0) - way(&a, 0));
+        let bend = wrap(way(&b, 1) - way(&a, 1) - first);
+        let u = [a[2][0] - a[0][0], a[2][1] - a[0][1]];
+        let long = u[0].hypot(u[1]).max(1e-5);
+        let past = ((p[0] - a[1][0]) * u[0] + (p[1] - a[1][1]) * u[1]) / long;
+        let soft = if limb > TRUNK { 0.035 } else { 0.060 } * self.tall;
+        let turn = |i: usize, angle: f32| {
+            let (s, c) = angle.sin_cos();
+            let q = [p[0] - a[i][0], p[1] - a[i][1]];
+            [b[i][0] + q[0] * c - q[1] * s, b[i][1] + q[0] * s + q[1] * c]
+        };
+        let knee = turn(1, first + bend * smooth(-soft, soft, past));
+        let root = turn(0, first);
+        let up = smooth(-0.9, -0.5, past / (long * 0.5));
+        [0, 1].map(|c| knee[c] + (root[c] - knee[c]) * (1.0 - up) - p[c])
+    }
+
+    /// Bedenin o noktasının kayması: noktayı taşıyan en öndeki uzuv
+    pub fn skin(&self, p: [f32; 2]) -> [f32; 2] {
+        let limb = (0..PIECES).rev().find(|i| self.share(*i, p) > 0.5);
+        self.carry(limb.unwrap_or(TRUNK), p)
     }
 }
 

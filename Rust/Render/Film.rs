@@ -787,7 +787,7 @@ pub struct Film {
     indices: Vec<u16>,
 }
 
-fn smooth(a: f32, b: f32, x: f32) -> f32 {
+pub fn smooth(a: f32, b: f32, x: f32) -> f32 {
     let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
@@ -1165,15 +1165,10 @@ impl Film {
         let soft = p.strands.iter().any(|s| s.cast == i);
         let live = soft || p.heads.iter().any(|h| h.cast == i);
         let cell = if v[19] >= 1.0 { 190.0 } else { 120.0 };
-        // savrulan bedenin ağı en sıkısıdır: kol gövdeden ayrılınca aradaki gözler yırtılır
-        let thrown = p.dolls.iter().any(|d| d.loose && d.cast == i);
-        let (cols, rows) = if thrown {
-            if flip {
-                (16, 40)
-            } else {
-                (30, 80)
-            }
-        } else if flip {
+        if p.dolls.iter().any(|d| d.loose && d.cast == i) {
+            return self.fallen(i, v, flip, show);
+        }
+        let (cols, rows) = if flip {
             (5, 8)
         } else if live {
             (
@@ -1221,30 +1216,84 @@ impl Film {
             }
         }
         let n = self.vertices.len() as u16;
-        let most = (c.spot[2] / cols as f32).hypot(c.spot[3] / rows as f32) * 1.9;
-        let torn = |a: usize, b: usize| {
-            let (a, b) = (corners[a].blend, corners[b].blend);
-            thrown && (a[0] - b[0]).hypot(a[1] - b[1]) > most
-        };
-        let mut whole = Vec::with_capacity(cols * rows);
-        for r in 0..rows {
-            for q in 0..cols {
-                let a = r * (cols + 1) + q;
-                let b = a + cols + 1;
-                whole.push(!torn(a, b + 1) && !torn(a + 1, b));
-            }
-        }
         self.vertices.extend(corners);
         for r in 0..rows as u16 {
             for q in 0..cols as u16 {
-                if !whole[r as usize * cols + q as usize] {
-                    continue;
-                }
                 let a = n + r * (cols as u16 + 1) + q;
                 let b = a + cols as u16 + 1;
                 self.indices.extend([a, a + 1, b + 1, a, b + 1, b]);
             }
         }
+    }
+
+    /// Savrulan beden: her uzuv kendi parçasıdır, arkadan öne üst üste çizilir
+    fn fallen(&mut self, i: usize, v: &[f32; SIZE], flip: bool, show: f32) {
+        let p = &self.pictures[self.now];
+        let (c, page) = (&p.cast[i], p.page);
+        let Some(d) = p.dolls.iter().find(|d| d.cast == i) else {
+            return;
+        };
+        let cell = if flip { 10.0 } else { 4.0 } / 2720.0;
+        let (cols, rows) = (
+            (c.spot[2] / cell).ceil() as usize,
+            (c.spot[3] / cell).ceil() as usize,
+        );
+        let foot = c.spot[1] + c.spot[3] * 0.985;
+        let mut corners = Vec::new();
+        let mut faces: Vec<u16> = Vec::new();
+        let first = self.vertices.len();
+        let mut spot = vec![(0.0f32, u16::MAX); (cols + 1) * (rows + 1)];
+        for limb in 0..acting::PIECES {
+            let of = |n: usize| {
+                let (x, y) = (
+                    (n % (cols + 1)) as f32 / cols as f32,
+                    (n / (cols + 1)) as f32 / rows as f32,
+                );
+                (x, y, [c.spot[0] + c.spot[2] * x, c.spot[1] + c.spot[3] * y])
+            };
+            for (n, s) in spot.iter_mut().enumerate() {
+                *s = (d.share(limb, of(n).2), u16::MAX);
+            }
+            for r in 0..rows {
+                for q in 0..cols {
+                    let a = r * (cols + 1) + q;
+                    let four = [a, a + 1, a + cols + 1, a + cols + 2];
+                    if four.iter().all(|n| spot[*n].0 <= 0.0) {
+                        continue;
+                    }
+                    for n in four {
+                        if spot[n].1 != u16::MAX {
+                            continue;
+                        }
+                        let (x, y, own) = of(n);
+                        let b = d.carry(limb, own);
+                        let (s, depth) = self.come(i, [own[0] + b[0], own[1] + b[1]]);
+                        let to = if flip {
+                            let (f, _) = self.come(i, [own[0] + b[0], foot]);
+                            [s[0], f[1] + (f[1] - s[1]) * 0.94]
+                        } else {
+                            s
+                        };
+                        spot[n].1 = (first + corners.len()) as u16;
+                        corners.push(Vertex {
+                            position: Self::place(v, to, depth),
+                            place: [
+                                (c.page[0] + c.page[2] * x) / page[0],
+                                (c.page[1] + c.page[3] * y) / page[1],
+                            ],
+                            blend: s,
+                            color: [127, 0, 0, 255],
+                            tint: [0; 4],
+                            shape: [depth, f32::from(u8::from(flip)), show * spot[n].0, 1.0 - y],
+                        });
+                    }
+                    let [a, b, e, f] = four.map(|n| spot[n].1);
+                    faces.extend([a, b, f, a, f, e]);
+                }
+            }
+        }
+        self.vertices.extend(corners);
+        self.indices.extend(faces);
     }
 
     /// Kişilerin o andaki duruşu: çizelge, konuşma ve boş durmayan küçük hareketler
