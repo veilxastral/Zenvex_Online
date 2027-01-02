@@ -422,7 +422,7 @@ object Audio {
     /** Sürekli arka ses: öncekinin yerini [seconds] sürede alır; "-" susturur */
     fun bed(name: String, volume: Float, seconds: Float) { desk.post { hush(Part.Bed, seconds); if (name != "-") open(Part.Bed, "Film/$name.ogg", 0, 0, volume, seconds) } }
     /** Bir kez çalan müzik */
-    fun score(name: String, volume: Float) { desk.post { hush(Part.Score, 1.2f); open(Part.Score, "Film/$name.ogg", 0, 0, volume, 0f) } }
+    fun score(name: String, volume: Float) { desk.post { hush(Part.Score, 1.2f); if (name != "-") open(Part.Score, "Film/$name.ogg", 0, 0, volume, 0f) } }
     /** Paketin içindeki konuşma kaydı; yeni konuşma öncekini keser */
     fun voice(file: String, from: Long, size: Long) { desk.post { hush(Part.Voice, 0.06f); open(Part.Voice, file, from, size, 1f, 0f) } }
     fun filmStop(seconds: Float) { desk.post { for (p in Part.values()) hush(p, if (p == Part.Voice) 0.1f else seconds) } }

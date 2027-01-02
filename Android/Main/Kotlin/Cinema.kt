@@ -8,7 +8,7 @@ import kotlin.math.min
  * Kamera, kişiler ve zaman çizelgesi Rust'tadır (Scene.rs, Scenes.txt); çekimleri ekran kartında Film.rs çizer.
  */
 class Cinema(private val assets: android.content.res.AssetManager) {
-    private val now = FloatArray(28)
+    private val now = FloatArray(29)
     private val fill = Ink()
     private val ring = Ink(line = true)
     private var band = 0f
@@ -79,7 +79,7 @@ class Cinema(private val assets: android.content.res.AssetManager) {
 
     // ------------------------------------------------------------------ çekimler
     private val sheets = Sheets(assets, PICTURES.flatMap { n -> listOf("Back", "Cast", "Depth").map { "Film/${n}_$it.webp" } }, null)
-    private val shot = FloatArray(21)
+    private val shot = FloatArray(28)
     private val filming get() = now[9] > 0.5f
     private fun shown(picture: Int) = ready == picture
     private var ready = -1
@@ -116,7 +116,8 @@ class Cinema(private val assets: android.content.res.AssetManager) {
         if (calm) { shot[9] = 0f; shot[6] *= 0.4f }
         if (dim) { shot[11] *= 0.25f; shot[13] = min(shot[13], 0.6f) }
         shot[19] = fine.toFloat()
-        shot[20] = if (SPEAKERS[PICTURES[k]] == who) Voices.mouth() else 0f
+        Voices.mouth(shot, 20, SPEAKERS[PICTURES[k]] == who)
+        shot[25] = now[8]; shot[26] = if (calm) 0f else now[28]; shot[27] = if (dim) 1f else 0f
         c.film(pages[0]!!.id, pages[1]!!.id, pages[2]!!.id, k, shot)
         if (PICTURES[k] != "Fire" && PICTURES[k] != "Gate") ahead(c, k + 1)
         sheets.trim(500, c) { it / 3 in k..k + 1 }
@@ -276,12 +277,17 @@ object Voices {
         Audio.voice(p.file, p.base + l.from, l.size)
     }
 
-    /** Ağzın o andaki açıklığı (0-1): kaydın ses yüksekliğinden, saniyede 25 değer */
-    fun mouth(): Float {
-        val l = spoken ?: return 0f
-        val at = (android.os.SystemClock.uptimeMillis() - since - 60) / 40f; val i = at.toInt()
-        if (at < 0f || i >= l.mouth.length) return 0f
-        fun v(k: Int) = (l.mouth.getOrElse(k) { '0' } - '0') / 9f
-        return v(i) + (v(i + 1) - v(i)) * (at - i)
+    /**
+     * Konuşanın ağzı: [at] yerinden başlayarak açıklık, gerilme (eksi: büzülme), dudakların birleşmesi, dişin dudağa değmesi, vurgu.
+     * Kayıttaki her harfin anından hesaplandı; saniyede 25 kare, karede 5 rakam.
+     */
+    fun mouth(out: FloatArray, at: Int, seen: Boolean) {
+        for (k in 0 until PARTS) out[at + k] = 0f
+        val l = (if (seen) spoken else null) ?: return
+        val t = (android.os.SystemClock.uptimeMillis() - since - 60) / 40f; val i = kotlin.math.floor(t).toInt(); val f = t - i
+        if (i < 0 || (i + 2) * PARTS > l.mouth.length) return
+        for (k in 0 until PARTS) { val a = l.mouth[i * PARTS + k] - '0'; val b = l.mouth[(i + 1) * PARTS + k] - '0'; out[at + k] = (a + (b - a) * f) / 9f }
+        out[at + 1] = out[at + 1] * 2.25f - 1f
     }
+    private const val PARTS = 5
 }

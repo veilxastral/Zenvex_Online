@@ -2,20 +2,22 @@
 //! Kamera derinlikte gezinir, ışıklar yüzeyi yeniden aydınlatır, yağmur damlası düştüğü yere çarpar, halka halka yayılır, ıslak yol
 //! gördüğünü yansıtır, kameranın camına vuran damla yavaşça süzülüp iz bırakır.
 //! Ölçü: resmin eni 1, yüksekliği 0,5625; y aşağı doğru artar. Yakınlık 0 (ufuk) ile 1 (kameranın dibi) arasındadır.
+use crate::acting::{self, Face, Head, Hit, Key, Stance, Strand, FACE, REST};
 use crate::graphics::*;
-use crate::renderer::{BLUR, Pass, Surface, Vertex, cover_pass, layout, program, uniform};
+use crate::renderer::{cover_pass, layout, program, uniform, Pass, Surface, Vertex, BLUR};
 use std::f32::consts::{PI, TAU};
 use std::ffi::c_void;
 
 const LAYOUT: &str = include_str!("Film.txt");
 const TALL: f32 = 0.5625;
 /// Çekimin sayıları: 0 saat, 1-2 çerçevenin ortası, 3 eni, 4-5 kayma, 6 derinliğe dalma, 7 kaymanın durduğu yakınlık, 8 odağın yakınlığı,
-/// 9 elde tutma, 10 odak dışı bulanıklık, 11 şimşek, 12 camdaki damla, 13 televizyon, 14 yağmur, 15-18 perde rengi ve örtüsü, 19 ayar, 20 ağız
-pub const SIZE: usize = 21;
+/// 9 elde tutma, 10 odak dışı bulanıklık, 11 şimşek, 12 camdaki damla, 13 televizyon, 14 yağmur, 15-18 perde rengi ve örtüsü, 19 ayar,
+/// 20 ağzın açıklığı, 21 dudağın gerilmesi (eksi: büzülmesi), 22 dudakların birleşmesi, 23 dişin dudağa değmesi, 24 vurgu, 25 sahnenin saati, 26 yatma (derece), 27 parlama kısık
+pub const SIZE: usize = 28;
 const LAMPS: usize = 6;
 const FALLING: usize = 420;
 const RINGS: usize = 260;
-const GRAINS: usize = 520;
+const GRAINS: usize = 760;
 
 const HEAD: &str = "\
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -25,7 +27,7 @@ precision mediump float;
 #endif
 uniform sampler2D page; uniform sampler2D noise; uniform sampler2D relief; uniform sampler2D light; uniform sampler2D mirror;
 uniform vec4 frame; uniform vec4 view; uniform vec4 eye; uniform vec4 haze; uniform vec4 base; uniform vec4 rain;
-uniform vec4 lamp[6]; uniform vec4 tone[6];
+uniform vec4 lamp[6]; uniform vec4 tone[6]; uniform vec4 turn;
 vec4 map(vec2 s) { return texture2D(relief, vec2(s.x, s.y * 1.7777778)); }
 // lambalar döngüsüz yazılır: dalın içindeki sayaçla dizi okumak bazı sürücüleri çökertir
 vec3 lit1(vec4 l, vec4 c, vec2 s, float d, vec3 n) {
@@ -67,7 +69,7 @@ vec3 glint1(vec4 l, vec4 c, vec2 s, float shift, float shake) {
 }
 void main() {
   float t = eye.z;
-  vec2 p = frame.xy + vec2(vPlace.x - 0.5, 0.5 - vPlace.y) * frame.zw;
+  vec2 o = vec2(vPlace.x - 0.5, 0.5 - vPlace.y) * frame.zw; vec2 p = frame.xy + vec2(o.x * turn.x - o.y * turn.y, o.x * turn.y + o.y * turn.x);
   vec2 lean = view.xy - view.z * (p - eye.xy);
   vec2 s = p; vec4 m = vec4(0.0);
   for (int i = 0; i < STEPS; i++) { m = map(s); s = p + (m.r - view.w) * lean; }
@@ -131,10 +133,10 @@ void main() {
 const ACTOR_VERTEX: &str = "\
 attribute vec2 position; attribute vec2 place; attribute vec2 blend; attribute vec4 color; attribute vec4 tint; attribute vec4 shape;
 varying vec2 vPlace; varying vec2 vBlend; varying vec4 vColor; varying vec4 vShape; varying vec2 vView; varying vec2 vPage;
-uniform vec4 frame;
+uniform vec4 frame; uniform vec4 turn;
 void main() {
   vPlace = place; vBlend = blend; vColor = color; vShape = shape; vView = position;
-  vec2 q = (position - frame.xy) / frame.zw; vPage = vec2(q.x + 0.5, 0.5 - q.y);
+  vec2 o = position - frame.xy; vec2 q = vec2(o.x * turn.x + o.y * turn.y, o.y * turn.x - o.x * turn.y) / frame.zw; vPage = vec2(q.x + 0.5, 0.5 - q.y);
   gl_Position = vec4(q.x * 2.0, -q.y * 2.0, 0.0, 1.0);
 }";
 
@@ -147,42 +149,22 @@ vec3 rim1(vec4 l, vec4 c, vec2 at, vec2 e, float solid) {
   return max(c.rgb, 0.0) * a * max(0.0, solid - texture2D(mirror, at + normalize(v + 0.0001) * e * 2.6).a);
 }
 void main() {
-  float d = vShape.x, mode = vShape.y;
-  vec2 at = vPlace; float show = 1.0;
-  if (mode > 0.5 && mode < 1.5) {
+  float d = vShape.x;
+  vec2 at = vPlace; float show = vShape.z;
+  if (vShape.y > 0.5) {
     vec4 m = map(vView + (d - view.w) * (view.xy - view.z * (vView - eye.xy)));
     vec4 r = texture2D(light, vPage);
     vec2 calm = vec2(texture2D(noise, vView * vec2(4.0, 15.0) + eye.z * 0.03).r, 0.5) - 0.5;
-    at += ((r.rg - r.ba) * vec2(0.055, 0.05) + calm * vec2(0.010, 0.0)) * vShape.z;
-    show = m.g * eye.w * (0.62 - 0.45 * vShape.w);
+    at += (r.rg - r.ba) * vec2(0.055, 0.05) + calm * vec2(0.010, 0.0);
+    show *= m.g * eye.w * (0.62 - 0.45 * vShape.w);
   }
-  vec2 l = vColor.xy * 2.0 - 1.0;
-  float gap = 0.0, deep = 0.0, u = l.x / 0.53;
-  if (mode > 1.5 && mode < 2.5) {
-    // çene: dudak çizgisinin altı aşağı iner, yanak ve boyunda sıfıra söner; açılan yer ağzın içidir
-    float m = max(0.0, 1.0 - u * u), wide = max(0.0, 1.0 - l.x * l.x);
-    if (vColor.w > 0.0) l = (floor(l * vColor.w * 127.5) + 0.5) / (vColor.w * 127.5);
-    u = l.x / 0.53; m = max(0.0, 1.0 - u * u);
-    float y = l.y + 0.9 + (vColor.z - 0.5) * min(u * u, 1.6);
-    // çizimde zaten açık olan ağız yalnız esner
-    if (mode > 2.2) m = 0.0;
-    gap = vShape.z * m; deep = y;
-    if (y > gap) at.y -= vShape.w * vShape.z * mix(m, wide * wide * 0.8, smoothstep(0.0, 0.6, y)) * smoothstep(1.85, 0.75, y);
-  }
+#ifdef FACE
+  at = act(at);
   vec4 c = texture2D(mirror, at);
-  if (mode > 1.5) {
-    float k = dot(l, l);
-    show = smoothstep(1.0, 0.72, k);
-    if (mode < 2.5) {
-      show = smoothstep(1.0, 0.94, abs(l.x)) * smoothstep(1.0, 0.94, abs(l.y));
-      if (deep > 0.0 && deep < gap) {
-        float g = deep / gap;
-        float teeth = smoothstep(0.46, 0.32, g) * smoothstep(0.88, 0.62, abs(u)) * smoothstep(0.10, 0.26, vShape.z) * step(vColor.w, 0.0);
-        c = vec4(mix(mix(vec3(0.15, 0.05, 0.05), vec3(0.40, 0.14, 0.13), smoothstep(0.55, 1.0, g)), vec3(0.72, 0.65, 0.58), teeth * 0.85), 1.0);
-      }
-    }
-    if (mode > 3.5) c.rgb *= 1.0 - 0.55 * smoothstep(0.45, 0.8, l.y);
-  }
+  c.rgb = mix(c.rgb * dark, hollow.rgb * c.a, hollow.a);
+#else
+  vec4 c = texture2D(mirror, at);
+#endif
   if (only.x > 0.5) { if (c.a * show < 0.5) discard; gl_FragColor = vec4(abs(d - haze_focus())); return; }
   if (c.a * show < 0.004) discard;
   vec3 col = c.rgb / max(c.a, 0.02);
@@ -191,6 +173,8 @@ void main() {
   vec3 n = normalize(vec3(dot(left - c.rgb, vec3(0.5)), dot(top - c.rgb, vec3(0.5)), 1.0));
   vec3 sum = lit(vBlend, d, n);
   vec3 rim = rim1(lamp[0], tone[0], at, e, c.a) + rim1(lamp[1], tone[1], at, e, c.a) + rim1(lamp[2], tone[2], at, e, c.a);
+  // kumaşın kıvrımı: dalganın ışığa dönen yüzü açılır
+  col *= 0.40 + 1.20 * vColor.r;
   col = col * (base.rgb + sum) + rim * (0.35 + 0.65 * col) * 0.9;
   col += col * rain.z * vec3(1.5, 1.7, 2.1) * (0.4 + 0.6 * max(0.0, c.a - texture2D(mirror, at - vec2(0.0, e.y * 3.0)).a));
   vec3 air = haze.rgb * (1.0 + rain.z * 1.6) + scatter(vBlend);
@@ -229,7 +213,41 @@ void main() {
     float roll = smoothstep(0.25, 0.0, abs(fract(vPlace.y * 0.5 + eye.z * 0.31) - 0.5)) * 0.5;
     c *= 0.30 + 0.85 * h + roll; vec2 q = p * p; q *= q; a = smoothstep(1.0, 0.72, dot(q, vec2(1.0)));
   }
-  else { float far = p.y * 0.5 + 0.5; float w = 0.16 + 0.84 * far; a = smoothstep(w, w * 0.15, abs(p.x)) * (1.0 - far) * (1.0 - far); a *= 0.65 + 0.7 * texture2D(noise, vView * vec2(3.0, 5.0) + vec2(eye.z * 0.03, 0.0)).r; }
+  else if (kind < 7.5) { float far = p.y * 0.5 + 0.5; float w = 0.16 + 0.84 * far; a = smoothstep(w, w * 0.15, abs(p.x)) * (1.0 - far) * (1.0 - far); a *= 0.65 + 0.7 * texture2D(noise, vView * vec2(3.0, 5.0) + vec2(eye.z * 0.03, 0.0)).r; }
+  else if (kind < 8.5) {
+    // alev topu: içi ak sarı, dışı kızıl, soğudukça kara duman
+    float r = length(p); vec2 q = p * 0.30 + vec2(seed * 3.1, seed * 5.7 - age * 0.32);
+    float w = texture2D(noise, q).r * 0.55 + texture2D(noise, q * 2.3 + 0.4).g * 0.30 + texture2D(noise, q * 4.9 - 0.2).r * 0.15;
+    float body = 1.12 - r * (0.92 + 0.25 * age) + (w - 0.5) * 1.9 - age * age * 0.85;
+    a = smoothstep(0.08, 0.50, body) * smoothstep(1.0, 0.86, r);
+    float heat = clamp(body * 1.05 + (w - 0.5) * 0.9 + 0.55 - age * 2.3, 0.0, 1.6);
+    c = mix(vec3(0.040, 0.034, 0.036) + scatter(vBlend) * 0.10, vec3(0.55, 0.10, 0.025), smoothstep(0.05, 0.40, heat));
+    c = mix(c, vec3(1.15, 0.42, 0.09), smoothstep(0.35, 0.80, heat)); c = mix(c, vec3(1.9, 1.45, 0.75), smoothstep(0.80, 1.45, heat));
+    a *= 1.0 - smoothstep(0.72, 1.0, age);
+  }
+  else if (kind < 9.5) {
+    // camın ardındaki gölge: yürüyen biri
+    float walk = sin(age * 5.2 + seed * 9.0); vec2 q = vec2(p.x * 0.62 + 0.03 * walk * (1.0 - p.y), p.y);
+    float hd = length((q - vec2(0.03 * walk, -0.72)) * vec2(1.25, 1.0)) - 0.135;
+    float bd = length(vec2(max(abs(q.x) - 0.07, 0.0), max(abs(q.y + 0.18) - 0.26, 0.0))) - 0.15;
+    float l1 = length(vec2(q.x - 0.09 - 0.09 * walk * (q.y - 0.1), max(abs(q.y - 0.55) - 0.42, 0.0))) - 0.065;
+    float l2 = length(vec2(q.x + 0.09 + 0.09 * walk * (q.y - 0.1), max(abs(q.y - 0.55) - 0.42, 0.0))) - 0.065;
+    float arm = length(vec2(abs(q.x) - 0.25 - 0.05 * walk * sign(q.x), max(abs(q.y + 0.10) - 0.30, 0.0))) - 0.045;
+    a = smoothstep(0.10, -0.05, min(min(min(hd, bd), min(l1, l2)), arm));
+  }
+  else if (kind < 10.5) { a = pow(max(0.0, 1.0 - p.x * p.x), 2.0) * smoothstep(-1.0, 0.7, p.y) * smoothstep(1.0, 0.92, p.y); c = mix(c, vec3(1.5), a * a * 0.8); }
+  else if (kind < 11.5) {
+    // jet: burnu aşağıda (p.y = 1) ok biçimi
+    float y = p.y * 0.5 + 0.5, x = abs(p.x), h = 0.0;
+    h = max(h, step(x, 0.10 * smoothstep(1.0, 0.72, y)) * step(0.02, y));
+    h = max(h, step(x, 0.92 * smoothstep(0.66, 0.24, y)) * step(0.20, y) * step(y, 0.66));
+    h = max(h, step(x, 0.36 * smoothstep(0.20, 0.03, y)) * step(0.0, y) * step(y, 0.18));
+    a = h;
+  }
+  else if (kind < 12.5) { float r = length(p); a = exp(-r * r * 9.0) + 0.55 * exp(-abs(p.y) * 34.0) * exp(-abs(p.x) * 2.6) + 0.20 * exp(-abs(p.x) * 40.0) * exp(-abs(p.y) * 5.0); a *= smoothstep(1.0, 0.6, r); c += exp(-r * r * 40.0) * 1.2; }
+  else {
+    float h = min(p.y + 0.9, 0.95 - p.y - abs(p.x) * 1.9); a = smoothstep(0.0, 0.08, h); c = c * (0.35 + 0.9 * smoothstep(0.16, 0.0, h) + 0.5 * smoothstep(0.1, 0.0, abs(p.x - p.y * 0.4)));
+  }
   a *= vColor.a;
   gl_FragColor = vec4(c * a, a * vShape.w);
 }";
@@ -275,9 +293,24 @@ precision highp float;
 precision mediump float;
 #endif
 uniform sampler2D page; uniform sampler2D noise; uniform sampler2D spill; uniform sampler2D waves;
-uniform vec4 look[4];
+uniform vec4 look[9];
 varying vec2 vPlace;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// kameranın camındaki çatlak: çarpılan yerden çıkan çizgiler ve aralarındaki halkalar; xy kayma, z çizginin parlaklığı
+vec3 crack(vec4 k, vec2 at) {
+  vec2 v = (at - k.xy) * vec2(look[0].x, 1.0); float r = length(v) / max(k.z, 0.001);
+  if (r > 1.0) return vec3(0.0);
+  float n = 15.0, a = (atan(v.y, v.x) / 6.28318 + 0.5) * n + 0.35 * sin(r * 9.0 + k.w) * r;
+  float i = floor(a), f = fract(a), h0 = hash(vec2(mod(i, n), k.w)), h1 = hash(vec2(mod(i + 1.0, n), k.w));
+  float lo = f - 0.28 * h0, hi = 1.0 - f + 0.28 * h1, wide = r * 6.28318 / n * k.z;
+  float line = max(smoothstep(0.0024, 0.0, abs(lo) * wide) * step(r, 0.35 + 0.65 * h0), smoothstep(0.0024, 0.0, abs(hi) * wide) * step(r, 0.35 + 0.65 * h1));
+  float ring = 0.0, cell = 0.0;
+  float b1 = 0.16 + 0.10 * h0, b2 = 0.36 + 0.16 * h1, b3 = 0.62 + 0.20 * h0;
+  ring = max(smoothstep(0.0026, 0.0, abs(r - b1 - 0.05 * f) * k.z), max(smoothstep(0.0024, 0.0, abs(r - b2 + 0.06 * f) * k.z) * step(0.25, h1), smoothstep(0.0022, 0.0, abs(r - b3 - 0.05 * f) * k.z) * step(0.55, h0)));
+  cell = i + 20.0 * (step(b1, r) + step(b2, r) + step(b3, r));
+  vec2 off = vec2(hash(vec2(cell, 3.0 + k.w)), hash(vec2(cell, 7.0 + k.w))) - 0.5;
+  return vec3(off * 0.022 * (1.0 - r), max(line, ring) * (1.0 - r * 0.7) + 0.5 * smoothstep(0.07, 0.0, r));
+}
 vec3 focus(vec2 at, float far) {
   vec4 c = texture2D(page, at);
 #ifdef FOCUS
@@ -301,15 +334,30 @@ void main() {
   vec4 g = texture2D(waves, vPlace);
   vec2 n = g.a > 0.02 ? (g.rg / g.a * 2.0 - 1.0) : vec2(0.0);
   vec2 bent = at - vec2(n.x / look[0].x, -n.y) * 0.13 * g.a;
+  // basınç dalgası: halka görüntüyü dışarı büker
+  if (look[4].w > 0.0) { vec2 v = (bent - look[4].xy) * vec2(look[0].x, 1.0); float r = length(v), w = (r - look[4].z) * 9.0; bent -= v / max(r, 0.01) * exp(-w * w) * look[4].w * vec2(1.0 / look[0].x, 1.0); }
+  vec3 glass = vec3(0.0);
+  if (look[6].z > 0.0) { glass = crack(look[6], vPlace); if (look[7].z > 0.0) { vec3 two = crack(look[7], vPlace); glass = vec3(glass.xy + two.xy, max(glass.z, two.z)); } bent += glass.xy; }
+#ifdef MOVE
+  // hızlı kamerada her kare kendi yolu boyunca yayılır
+  vec3 c = vec3(0.0); vec2 path = look[5].xy + (bent - 0.5) * look[5].z; float from = hash(vPlace * vec2(531.0, 877.0) + fract(t));
+  for (int i = 0; i < 10; i++) c += texture2D(page, bent + path * ((float(i) + from) / 10.0 - 0.5)).rgb;
+  c *= 0.1;
+#else
   vec3 c = focus(bent, far * (1.0 - g.a));
+#endif
+#ifndef MOVE
   float split = 0.0011 * dot(q, q) * 4.0 + tv * 0.0012;
   c.r = mix(c.r, texture2D(page, bent + vec2(split, 0.0)).r, 0.6 * step(far * (texture2D(page, at).a - 0.05), 0.04));
   c.b = mix(c.b, texture2D(page, bent - vec2(split, 0.0)).b, 0.6 * step(far * (texture2D(page, at).a - 0.05), 0.04));
+#endif
   // damlanın kenarı kararır, üstünde küçük bir ışık durur
   float edge = dot(n, n) * g.a;
   c *= 1.0 - 0.38 * smoothstep(0.50, 1.0, edge);
   c += g.a * smoothstep(0.24, 0.0, length(n - vec2(-0.34, 0.42))) * (0.16 + c * 1.1);
   c += texture2D(spill, bent).rgb * look[2].w;
+  c = c * (1.0 - 0.25 * glass.z) + glass.z * (0.14 + c * 0.9);
+  c += look[8].rgb * (0.10 + c * 1.3) * look[8].w;
   // film rengi: gölgeye ve ışığa ayrı ton, sonra yumuşak omuz
   float grey = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(vec3(grey), c, look[1].w);
@@ -376,24 +424,6 @@ struct Cast {
     moves: Vec<Move>,
 }
 
-struct Mouth {
-    cast: usize,
-    /// ağız çizgisinin ortası, yarı eni, çenenin boyu, açılınca indiği yol
-    at: [f32; 2],
-    half: f32,
-    chin: f32,
-    drop: f32,
-    /// dudak çizgisinin bükümü (artı: gülümser) ve kaba çizimde yarım yamadaki piksel sayısı; eksi: ağız çizimde zaten açık
-    bow: f32,
-    block: f32,
-}
-
-struct Eye {
-    cast: usize,
-    at: [f32; 2],
-    half: [f32; 2],
-}
-
 #[derive(Clone, Copy, PartialEq)]
 enum Grain {
     Ember,
@@ -401,10 +431,26 @@ enum Grain {
     Mote,
     Smoke,
     Spray,
+    /// patlamanın alev topu, kıvılcımı, savrulan parçası
+    Blaze,
+    Spark,
+    Chunk,
+    /// kırılan cam
+    Shard,
+    /// mermi izi, füze, jet, namlu parıltısı, camın ardındaki gölge
+    Tracer,
+    Rocket,
+    Jet,
+    Flare,
+    Shade,
 }
 
 /// Işık huzmesi: başı, ucu, yarı eni, yakınlığı, gücü
 type Beam = ([f32; 2], [f32; 2], f32, f32, f32);
+
+/// Kişi değil kamera: sarsıntı, yaklaşma, yatma, esinti, ağır çekim, hızlı geçiş izi
+const CAMERA: usize = usize::MAX;
+const LENS: [&str; 6] = ["shake", "push", "roll", "gust", "slow", "whip"];
 
 struct Source {
     kind: Grain,
@@ -428,8 +474,17 @@ struct Picture {
     bright: [f32; 4],
     cast: Vec<Cast>,
     lamps: Vec<Lamp>,
-    mouths: Vec<Mouth>,
-    eyes: Vec<Eye>,
+    faces: Vec<Face>,
+    heads: Vec<Head>,
+    strands: Vec<Strand>,
+    /// kişinin sakin duruşu
+    moods: Vec<(usize, Stance)>,
+    keys: Vec<Key>,
+    hits: Vec<Hit>,
+    /// parlayan gözler: kişi, yer, boy, renk
+    sparks: Vec<(usize, [f32; 2], f32, [f32; 3])>,
+    /// rüzgâr: x, y, çalkantı
+    wind: [f32; 3],
     sources: Vec<Source>,
     screens: Vec<([f32; 4], f32)>,
     beams: Vec<Beam>,
@@ -513,28 +568,53 @@ fn pictures() -> Vec<Picture> {
                     p.cast[i].moves.push(what);
                 }
             }
-            "mouth" => {
-                if let Some(cast) = who(p, words[0]) {
-                    p.mouths.push(Mouth {
-                        cast,
-                        at: [u(1), u(2)],
-                        half: u(3),
-                        chin: u(4),
-                        drop: u(5),
-                        bow: n(6),
-                        block: n(7),
-                    });
-                }
-            }
-            "eye" => {
-                if let Some(cast) = who(p, words[0]) {
-                    p.eyes.push(Eye {
+            "face" | "head" | "hair" | "mood" | "key" | "shine" => {
+                let all = head == "key" && words[0] == "@";
+                let Some(cast) = (if all { Some(CAMERA) } else { who(p, words[0]) }) else {
+                    continue;
+                };
+                let nums: Vec<f32> = (1..words.len()).map(&n).collect();
+                match head {
+                    "face" => p.faces.push(Face::new(cast, &nums)),
+                    "head" => p.heads.push(Head {
                         cast,
                         at: [u(1), u(2)],
                         half: [u(3), u(4)],
-                    });
+                    }),
+                    "hair" => p.strands.push(Strand::new(
+                        cast,
+                        [u(1), u(2), u(3), u(4), u(5), n(6)],
+                        (p.strands.len() as f32 * 0.137).fract(),
+                    )),
+                    "shine" => p
+                        .sparks
+                        .push((cast, [u(1), u(2)], u(3), [n(4), n(5), n(6)])),
+                    "mood" => {
+                        let mut s = [0.0; acting::PARTS.len()];
+                        for w in &words[1..] {
+                            let Some((part, v)) = w.split_once('=') else {
+                                continue;
+                            };
+                            if let Some(k) = acting::PARTS.iter().position(|q| *q == part) {
+                                s[k] = v.parse().unwrap_or(0.0);
+                            }
+                        }
+                        p.moods.push((cast, s));
+                    }
+                    _ => {
+                        let list: &[&str] = if all { &LENS } else { &acting::PARTS };
+                        if let Some(part) = list.iter().position(|q| *q == words[1]) {
+                            p.keys.push(Key::new(cast, part, &words[2..]));
+                        }
+                    }
                 }
             }
+            "hit" => p.hits.push(Hit {
+                at: n(0),
+                kind: words[1],
+                n: [u(2), u(3), n(4), n(5), n(6), n(7)],
+            }),
+            "wind" => p.wind = [n(0), n(1), n(2)],
             "source" => p.sources.push(Source {
                 kind: match words[0] {
                     "ember" => Grain::Ember,
@@ -631,16 +711,19 @@ struct Bead {
 #[derive(Clone, Copy, PartialEq)]
 enum Brush {
     Actor,
+    /// yüzü oynayan kişi; sayı yüzün sırasıdır
+    Face(usize),
     Bit,
 }
 
 struct Work {
     id: u32,
-    places: [i32; 10],
+    places: [i32; 14],
 }
 
-const FIELDS: [&std::ffi::CStr; 10] = [
+const FIELDS: [&std::ffi::CStr; 14] = [
     c"frame", c"view", c"eye", c"haze", c"base", c"rain", c"lamp", c"tone", c"only", c"point",
+    c"turn", c"face", c"pose", c"sheet",
 ];
 
 /// Bir karenin istediği görüntü
@@ -656,7 +739,8 @@ pub struct Film {
     works: Vec<Work>,
     shine: Pass,
     blur: Pass,
-    last: [Pass; 2],
+    /// düz, odaklı, hızlı kamera
+    last: [Pass; 3],
     scene: Surface,
     ripple: Surface,
     glass: Surface,
@@ -672,6 +756,23 @@ pub struct Film {
     rings: Vec<Ring>,
     specks: Vec<Speck>,
     beads: Vec<Bead>,
+    /// sahnenin saati; olaylar bununla başlar
+    clock: f32,
+    stances: Vec<Stance>,
+    /// yürüyenlerin attığı yol: durunca birikmez
+    walked: Vec<f32>,
+    /// konuşanın başı: kalkması ve hızı
+    nod: [f32; 2],
+    /// sarsıntı (0-1), esinti, patlamanın ışığı (yer, yakınlık, güç) ve yaşı
+    trauma: f32,
+    gust: f32,
+    burst: [f32; 5],
+    /// basınç dalgası: yer, yakınlık, yaş
+    wave: [f32; 4],
+    cracks: Vec<[f32; 4]>,
+    /// bir önceki karenin çerçevesi
+    frame: [f32; 3],
+    path: [f32; 3],
     lamps: [[f32; 4]; LAMPS],
     tones: [[f32; 4]; LAMPS],
     vertices: Vec<Vertex>,
@@ -710,6 +811,8 @@ impl Film {
             (ACTOR_VERTEX, DROP.to_string()),
             (crate::renderer::COVER, format!("{weak}{STAGE}")),
             (ACTOR_VERTEX, format!("{weak}{ACTOR}")),
+            (ACTOR_VERTEX, format!("#define FACE\n{full}{FACE}{ACTOR}")),
+            (ACTOR_VERTEX, format!("#define FACE\n{weak}{FACE}{ACTOR}")),
         ] {
             let id = program(vertex, &body)?.id;
             works.push(Work {
@@ -725,6 +828,7 @@ impl Film {
             last: [
                 cover_pass(LAST)?,
                 cover_pass(&format!("#define FOCUS\n{LAST}"))?,
+                cover_pass(&format!("#define MOVE\n{LAST}"))?,
             ],
             scene: Surface::default(),
             ripple: Surface::default(),
@@ -740,6 +844,17 @@ impl Film {
             rings: Vec::new(),
             specks: Vec::new(),
             beads: Vec::new(),
+            clock: 0.0,
+            stances: Vec::new(),
+            walked: Vec::new(),
+            nod: [0.0; 2],
+            trauma: 0.0,
+            gust: 0.0,
+            burst: [0.0, 0.0, 0.0, 0.0, 9.0],
+            wave: [0.0, 0.0, 0.0, 9.0],
+            cracks: Vec::new(),
+            frame: [0.5, 0.28, 1.0],
+            path: [0.0; 3],
             lamps: [[0.0; 4]; LAMPS],
             tones: [[0.0; 4]; LAMPS],
             vertices: Vec::new(),
@@ -811,6 +926,15 @@ impl Film {
                 l.spread * glow / live.abs().max(0.05),
             ];
         }
+        // patlama kendi ışığını getirir: üçüncü lambanın yerine geçer
+        let [x, y, depth, k, age] = self.burst;
+        // zaten alev içindeki sahnede parlama görüntüyü yakmaz
+        let k = k * (-age * 3.2).exp() * (1.0 - 0.45 * self.pictures[self.now].flame);
+        if k > 0.03 {
+            let f = k * (1.0 + 0.25 * drift(t * 23.0, 0.4));
+            self.lamps[2] = [x, y, depth, 1.0 / 1.1];
+            self.tones[2] = [2.6 * f, 1.35 * f, 0.55 * f, 0.10];
+        }
     }
 
     /// Bir noktaya düşen canlı ışık: parçacıklar bununla parlar
@@ -827,8 +951,11 @@ impl Film {
     }
 
     /// Bedenin o andaki biçimi: kutudaki bir noktanın kayması
-    fn bend(cast: &Cast, u: f32, v: f32, t: f32) -> [f32; 2] {
-        let [_, _, w, h] = cast.spot;
+    fn bend(&self, i: usize, u: f32, v: f32, t: f32) -> [f32; 2] {
+        let p = &self.pictures[self.now];
+        let cast = &p.cast[i];
+        let [left, top, w, h] = cast.spot;
+        let walked = self.walked.get(i).copied().unwrap_or(t);
         let (mut x, mut y) = (0.0, 0.0);
         for m in &cast.moves {
             match *m {
@@ -853,7 +980,7 @@ impl Film {
                     }
                 }
                 Move::Walk(rate, phase, _) => {
-                    let step = (t * rate + phase) * TAU;
+                    let step = (walked * rate + phase) * TAU;
                     let side = if u < 0.5 { 0.0 } else { PI };
                     let leg = smooth(0.52, 0.98, v);
                     let split = smooth(0.0, 0.10, (u - 0.5).abs());
@@ -882,16 +1009,75 @@ impl Film {
                 }
             }
         }
+        let at = [left + u * w, top + v * h];
+        if let Some(s) = self.stances.get(i) {
+            for head in p.heads.iter().filter(|h| h.cast == i) {
+                let b = head.bend(at, s);
+                x += b[0];
+                y += b[1];
+            }
+        }
         [x, y]
     }
 
+    /// Saçın ve kumaşın o noktadaki savruluşu; üçüncü sayı kıvrımın ışığıdır
+    fn flow(&self, i: usize, at: [f32; 2]) -> [f32; 3] {
+        let (mut sum, mut all, mut most) = ([0.0f32; 2], 0.0f32, 0.0f32);
+        for s in self.pictures[self.now]
+            .strands
+            .iter()
+            .filter(|s| s.cast == i)
+        {
+            let (d, w) = s.pull(at);
+            sum = [sum[0] + d[0] * w, sum[1] + d[1] * w];
+            all += w;
+            most = most.max(w);
+        }
+        if all <= 0.0 {
+            return [0.0; 3];
+        }
+        let k = most / all;
+        [sum[0] * k, sum[1] * k, sum[0] * k]
+    }
+
     /// Uyurgezer yaklaşır: ufuktaki kaçış noktasından dışarı doğru büyür
-    fn come(&self, cast: &Cast, s: [f32; 2], t: f32) -> ([f32; 2], f32) {
+    fn come(&self, i: usize, s: [f32; 2]) -> ([f32; 2], f32) {
         let p = &self.pictures[self.now];
+        let cast = &p.cast[i];
+        let (s, depth) = self.near_by(i, s);
+        let Some(k) = self.stances.get(i) else {
+            return (s, depth);
+        };
+        // hamle: ayağın çevresinde büyür, yatar ve yer değiştirir
+        let (foot, _) = self.near_by(
+            i,
+            [
+                cast.spot[0] + cast.spot[2] * 0.5,
+                cast.spot[1] + cast.spot[3],
+            ],
+        );
+        let (sin, cos) = k[acting::R].to_radians().sin_cos();
+        let (x, y) = (
+            (s[0] - foot[0]) * k[acting::S],
+            (s[1] - foot[1]) * k[acting::S],
+        );
+        (
+            [
+                foot[0] + k[acting::X] + x * cos - y * sin,
+                foot[1] + k[acting::Y] + x * sin + y * cos,
+            ],
+            depth + k[acting::Z],
+        )
+    }
+
+    fn near_by(&self, i: usize, s: [f32; 2]) -> ([f32; 2], f32) {
+        let p = &self.pictures[self.now];
+        let cast = &p.cast[i];
+        let walked = self.walked.get(i).copied().unwrap_or(0.0);
         for m in &cast.moves {
             if let Move::Walk(_, _, rate) = *m {
                 if rate != 0.0 {
-                    let k = (rate * (t - self.since).clamp(0.0, 40.0)).exp();
+                    let k = (rate * walked.clamp(0.0, 40.0)).exp();
                     let foot = [
                         cast.spot[0] + cast.spot[2] * 0.5,
                         cast.spot[1] + cast.spot[3],
@@ -960,21 +1146,44 @@ impl Film {
         let t = v[0];
         let p = &self.pictures[self.now];
         let c = &p.cast[i];
-        let (cols, rows) = if flip { (5, 8) } else { (8, 14) };
+        let show = 1.0 - self.stances.get(i).map_or(0.0, |s| s[acting::HIDE]);
+        if show <= 0.0 {
+            return;
+        }
+        // saçı ya da başı oynayanın ağı sıktır: tutamlar birbirinden ayrı kayar
+        let soft = p.strands.iter().any(|s| s.cast == i);
+        let live = soft || p.heads.iter().any(|h| h.cast == i);
+        let cell = if v[19] >= 1.0 { 190.0 } else { 120.0 };
+        let (cols, rows) = if flip {
+            (5, 8)
+        } else if live {
+            (
+                ((c.spot[2] * cell) as usize).clamp(10, 40),
+                ((c.spot[3] * cell) as usize).clamp(16, 56),
+            )
+        } else {
+            (8, 14)
+        };
         let page = p.page;
         let mut corners = Vec::with_capacity((cols + 1) * (rows + 1));
         let foot = c.spot[1] + c.spot[3] * 0.985;
         for r in 0..=rows {
             for q in 0..=cols {
                 let (x, y) = (q as f32 / cols as f32, r as f32 / rows as f32);
-                let b = Self::bend(c, x, y, t);
-                let raw = [
-                    c.spot[0] + c.spot[2] * x + b[0],
-                    c.spot[1] + c.spot[3] * y + b[1],
-                ];
-                let (s, depth) = self.come(c, raw, t);
+                let b = self.bend(i, x, y, t);
+                let own = [c.spot[0] + c.spot[2] * x, c.spot[1] + c.spot[3] * y];
+                let f = if soft { self.flow(i, own) } else { [0.0; 3] };
+                let raw = [own[0] + b[0] + f[0], own[1] + b[1] + f[1]];
+                let fold = if soft {
+                    let step = c.spot[2] / cols as f32;
+                    let next = self.flow(i, [own[0] + step, own[1]]);
+                    ((next[2] - f[2]) / step * 0.9).clamp(-0.28, 0.28)
+                } else {
+                    0.0
+                };
+                let (s, depth) = self.come(i, raw);
                 let to = if flip {
-                    let (f, _) = self.come(c, [raw[0], foot], t);
+                    let (f, _) = self.come(i, [raw[0], foot]);
                     [s[0], f[1] + (f[1] - s[1]) * 0.94]
                 } else {
                     s
@@ -986,9 +1195,9 @@ impl Film {
                         (c.page[1] + c.page[3] * y) / page[1],
                     ],
                     blend: s,
-                    color: [255; 4],
+                    color: [((0.5 + fold) * 255.0) as u8, 0, 0, 255],
                     tint: [0; 4],
-                    shape: [depth, if flip { 1.0 } else { 0.0 }, 1.0, 1.0 - y],
+                    shape: [depth, if flip { 1.0 } else { 0.0 }, show, 1.0 - y],
                 });
             }
         }
@@ -1003,46 +1212,240 @@ impl Film {
         }
     }
 
-    /// Yüzün bir parçası: sayfadan alınan yer ve konduğu yer; kenarı yumuşak bir elips
-    fn patch(
-        &mut self,
-        i: usize,
-        v: &[f32; SIZE],
-        at: [f32; 2],
-        half: [f32; 2],
-        [mode, from]: [f32; 2],
-        [open, bow, block]: [f32; 3],
-    ) {
-        let t = v[0];
+    /// Kişilerin o andaki duruşu: çizelge, konuşma ve boş durmayan küçük hareketler
+    fn stand(&mut self, dt: f32, v: &[f32; SIZE]) -> [f32; LENS.len()] {
+        let (t, now) = (v[0], self.clock);
         let p = &self.pictures[self.now];
-        let c = &p.cast[i];
-        let page = p.page;
-        let of = |s: [f32; 2]| {
-            [
-                (s[0] - c.spot[0]) / c.spot[2],
-                (s[1] - c.spot[1]) / c.spot[3],
-            ]
-        };
-        let step = c.page[3] * half[1] / c.spot[3] / page[1];
-        let corners = [(0u8, 0u8), (255, 0), (255, 255), (0, 255)].map(|(a, b)| {
-            let (x, y) = (a as f32 / 127.5 - 1.0, b as f32 / 127.5 - 1.0);
-            let spot = [at[0] + half[0] * x, at[1] + half[1] * y];
-            let (o, f) = (of(spot), of([spot[0], spot[1] + from]));
-            let b_ = Self::bend(c, o[0], o[1], t);
-            let (s, depth) = self.come(c, [spot[0] + b_[0], spot[1] + b_[1]], t);
-            Vertex {
-                position: Self::place(v, s, depth),
-                place: [
-                    (c.page[0] + c.page[2] * f[0]) / page[0],
-                    (c.page[1] + c.page[3] * f[1]) / page[1],
-                ],
-                blend: s,
-                color: [a, b, (127.5 + bow * 255.0) as u8, (block * 2.0) as u8],
-                tint: [0; 4],
-                shape: [depth, mode, open, step],
+        let mut lens = [0.0; LENS.len()];
+        self.stances.clear();
+        self.stances.resize(p.cast.len(), REST);
+        for (i, mood) in &p.moods {
+            for (a, b) in self.stances[*i].iter_mut().zip(mood) {
+                *a += b;
             }
-        });
-        self.quad(corners);
+        }
+        for k in &p.keys {
+            if k.cast == CAMERA {
+                lens[k.part] += k.at(now);
+            } else if matches!(k.part, acting::S | acting::PACE) {
+                self.stances[k.cast][k.part] *= k.at(now);
+            } else {
+                self.stances[k.cast][k.part] += k.at(now);
+            }
+        }
+        // vurgulu hece başı öne iter, baş yay gibi geri gelir
+        let pull = (v[24] - 0.45).max(0.0) * 60.0 - self.nod[0] * 90.0 - self.nod[1] * 11.0;
+        self.nod[1] += pull * dt;
+        self.nod[0] = (self.nod[0] + self.nod[1] * dt).clamp(-0.5, 1.0);
+        for (n, f) in p.faces.iter().enumerate() {
+            let s = &mut self.stances[f.cast];
+            let a = n as f32 * 0.61 + 0.13;
+            s[acting::YAW] += 0.30 * drift(t * 0.9, a);
+            s[acting::NOD] += 0.22 * drift(t * 0.7, a + 0.3) + self.nod[0] * 0.9;
+            s[acting::TILT] += 0.018 * drift(t * 0.6, a + 0.7) + 0.02 * self.nod[0];
+            s[acting::BROW] += 0.16 * drift(t * 1.1, a + 0.5) + 0.55 * (v[24] - 0.35).max(0.0);
+            s[acting::SMILE] += 0.10 * drift(t * 0.5, a);
+            // bakış sıçrayarak değişir, sıçrarken göz kırpılır
+            let hop = (t * 0.62 + a).floor();
+            s[acting::GAZE] += 0.30 * drift(hop * 7.3, a);
+            s[acting::DOWN] += 0.15 * drift(hop * 5.1, a + 0.2);
+            let beat = (t * 0.31 + a).fract() / 0.31;
+            let shut = (1.0 - ((beat - 0.10).abs() / 0.085).min(1.0)).powf(0.6);
+            s[acting::LID] = s[acting::LID].max(shut).clamp(0.0, 1.0);
+        }
+        for (i, w) in self.walked.iter_mut().enumerate() {
+            *w += dt * self.stances.get(i).map_or(1.0, |s| s[acting::PACE]);
+        }
+        lens
+    }
+
+    /// Yüzün gölgelendiriciye giden hâli
+    fn pose(s: &Stance, v: &[f32; SIZE]) -> [[f32; 4]; 3] {
+        use acting::*;
+        // sesin olduğu yerde ağız sesi izler, sustuğunda yüzün kendi ifadesi kalır
+        [
+            [
+                (s[OPEN] * (1.0 - 0.7 * (v[20] * 3.0).min(1.0)) + v[20]).clamp(0.0, 1.25)
+                    * (1.0 - v[22]),
+                (v[21] - s[ROUND]).clamp(-1.0, 1.0),
+                (s[PRESS] + v[22]).clamp(0.0, 1.0),
+                v[23],
+            ],
+            [s[BROW] + s[ASKEW], s[BROW] - s[ASKEW], s[KNIT], s[SMILE]],
+            [s[LID], s[STARE], s[GAZE], s[DOWN]],
+        ]
+    }
+
+    /// Saç ve kumaş zincirleri: kök bedeni izler, rüzgâr ve patlama iter
+    fn sway(&mut self, dt: f32, t: f32) {
+        let now = self.now;
+        let mut strands = std::mem::take(&mut self.pictures[now].strands);
+        let wind = self.pictures[now].wind;
+        let g = self.gust.min(1.3);
+        for s in &mut strands {
+            let c = &self.pictures[now].cast[s.cast];
+            let r = s.root();
+            let (u, v) = (
+                (r[0] - c.spot[0]) / c.spot[2],
+                (r[1] - c.spot[1]) / c.spot[3],
+            );
+            let b = self.bend(s.cast, u, v, t);
+            let k = self.stances.get(s.cast).copied().unwrap_or(REST);
+            let base = [b[0] + k[acting::X], b[1] + k[acting::Y]];
+            let air = 0.75 + 0.45 * drift(t * 0.9 + r[0] * 5.0, 0.2);
+            let side = if wind[0] < 0.0 { -1.0 } else { 1.0 };
+            s.step(
+                dt,
+                t,
+                base,
+                [wind[0] * air, wind[1] * air, wind[2]],
+                [g * side, -g * 0.35],
+            );
+        }
+        self.pictures[now].strands = strands;
+    }
+
+    /// Sahnenin olayı başlar
+    fn strike(&mut self, h: &Hit) {
+        let [x, y, depth, size, a, b] = h.n;
+        let at = [x, y];
+        let add = |f: &mut Self, kind, at, speed, life, size, seed| {
+            if f.specks.len() < GRAINS {
+                f.specks.push(Speck {
+                    kind,
+                    at,
+                    speed,
+                    depth,
+                    age: 0.0,
+                    life,
+                    size,
+                    seed,
+                });
+            }
+        };
+        let k = size;
+        match h.kind {
+            "blast" => {
+                self.burst = [x, y - 0.03 * k, depth, 1.0_f32.min(0.35 + 0.5 * k), 0.0];
+                self.wave = [x, y, depth, 0.0];
+                self.trauma = (self.trauma + 0.35 + 0.45 * k).min(1.0);
+                self.gust = self.gust.max(1.2 * k);
+                for i in 0..13 {
+                    let (q, w, e) = (self.span(0.0, TAU), self.roll(), self.roll());
+                    let far = if i < 4 { 0.25 } else { 1.0 };
+                    let speed = [
+                        q.cos() * 0.11 * k * far * (0.4 + w),
+                        -(0.03 + 0.15 * w * far) * k - q.sin().abs() * 0.04 * k,
+                    ];
+                    add(
+                        self,
+                        Grain::Blaze,
+                        at,
+                        speed,
+                        0.75 + 0.9 * e,
+                        (0.050 + 0.045 * w) * k,
+                        e,
+                    );
+                }
+                for _ in 0..46 {
+                    let (q, w, e) = (self.span(-PI, 0.0), self.roll(), self.roll());
+                    let fast = (0.16 + 0.75 * w * w) * k.sqrt();
+                    let speed = [q.cos() * fast, q.sin() * fast * 0.9];
+                    add(
+                        self,
+                        Grain::Spark,
+                        at,
+                        speed,
+                        0.5 + 0.9 * e,
+                        0.0010 + 0.0011 * w,
+                        e,
+                    );
+                }
+                for _ in 0..16 {
+                    let (q, w, e) = (self.span(-PI, 0.0), self.roll(), self.roll());
+                    let fast = (0.14 + 0.40 * w) * k.sqrt();
+                    let speed = [q.cos() * fast, q.sin() * fast - 0.08];
+                    add(
+                        self,
+                        Grain::Chunk,
+                        at,
+                        speed,
+                        1.6,
+                        (0.0025 + 0.0065 * e * e) * k.sqrt(),
+                        w,
+                    );
+                }
+                for _ in 0..6 {
+                    let (w, e) = (self.span(-1.0, 1.0), self.roll());
+                    let speed = [w * 0.02, -0.05 - 0.03 * e];
+                    add(
+                        self,
+                        Grain::Smoke,
+                        [x + w * 0.04 * k, y - 0.03 * k],
+                        speed,
+                        4.0,
+                        0.05 * k,
+                        e,
+                    );
+                }
+            }
+            "spark" => {
+                // a, b: kıvılcımın yönü
+                for _ in 0..(26.0 * k) as usize {
+                    let (q, w, e) = (self.span(-0.7, 0.7), self.roll(), self.roll());
+                    let fast = 0.10 + 0.55 * w;
+                    let speed = [
+                        (a * q.cos() - b * q.sin()) * fast,
+                        (b * q.cos() + a * q.sin()) * fast,
+                    ];
+                    add(
+                        self,
+                        Grain::Spark,
+                        at,
+                        speed,
+                        0.25 + 0.5 * e,
+                        0.0009 + 0.0008 * w,
+                        e,
+                    );
+                }
+                add(self, Grain::Flare, at, [0.0; 2], 0.10, 0.05 * k, 0.5);
+            }
+            "shot" => {
+                // namlu ağzı ve a, b noktasına giden iz
+                let to = [a / 2720.0, b / 2720.0];
+                let life = 0.10;
+                add(self, Grain::Flare, at, [0.0; 2], 0.07, 0.030 * k, 0.3);
+                let speed = [(to[0] - x) / life, (to[1] - y) / life];
+                add(self, Grain::Tracer, at, speed, life, 0.0016 * k, 0.5);
+                self.burst = [x, y, depth, 0.30 * k, 0.12];
+            }
+            "rocket" => add(self, Grain::Rocket, at, [a, b], 2.2, 0.0024 * k, 0.5),
+            "jet" => add(self, Grain::Jet, at, [a, b], 2.5, 0.05 * k, 0.5),
+            "shade" => {
+                let seed = self.roll();
+                add(self, Grain::Shade, at, [a, 0.0], b.max(0.5), 0.09 * k, seed);
+            }
+            "glass" => {
+                for _ in 0..(34.0 * k) as usize {
+                    let (q, w, e) = (self.span(0.0, TAU), self.roll(), self.roll());
+                    let fast = 0.10 + 0.5 * w;
+                    let speed = [q.cos() * fast, q.sin() * fast - 0.12];
+                    add(self, Grain::Shard, at, speed, 1.1, 0.003 + 0.009 * e * e, w);
+                }
+            }
+            // ekranın x, y yerinde çatlak
+            "crack" => {
+                if self.cracks.len() > 1 {
+                    self.cracks.remove(0);
+                }
+                let seed = (self.roll() * 50.0).floor();
+                self.cracks.push([x * 2720.0, 1.0 - y * 2720.0, size, seed]);
+                self.trauma = (self.trauma + 0.5).min(1.0);
+            }
+            "shake" => self.trauma = (self.trauma + x * 2720.0).min(1.0),
+            "gust" => self.gust = self.gust.max(x * 2720.0),
+            _ => {}
+        }
     }
 
     /// Zamanı ilerletir: yağmur, halkalar, kıvılcımlar ve camdaki damlalar
@@ -1206,9 +1609,53 @@ impl Film {
             }
         }
         let t = v[0];
+        // füze arkasında duman bırakır, yanan parça da tüter
+        let mut left = Vec::new();
+        for s in &self.specks {
+            let often = match s.kind {
+                Grain::Rocket => 60.0,
+                Grain::Chunk if s.size > 0.004 => 16.0,
+                _ => 0.0,
+            };
+            if often > 0.0 && (s.age * often).floor() != ((s.age + dt) * often).floor() {
+                left.push((
+                    s.at,
+                    s.depth,
+                    s.size,
+                    s.kind == Grain::Rocket,
+                    s.seed + s.age,
+                ));
+            }
+        }
+        for (at, depth, size, rocket, seed) in left {
+            if self.specks.len() < GRAINS {
+                self.specks.push(Speck {
+                    kind: if rocket { Grain::Smoke } else { Grain::Blaze },
+                    at,
+                    speed: [0.0, -0.01],
+                    depth,
+                    age: if rocket { 0.5 } else { 0.35 },
+                    life: if rocket { 2.6 } else { 1.0 },
+                    size: size * if rocket { 2.6 } else { 2.0 },
+                    seed: (seed * 7.7).fract(),
+                });
+            }
+        }
         self.specks.retain_mut(|s| {
             s.age += dt;
+            let near = Self::near(s.depth).sqrt();
             match s.kind {
+                Grain::Blaze => {
+                    let slow = (-dt * 2.6).exp();
+                    s.speed = [s.speed[0] * slow, s.speed[1] * slow - 0.035 * dt];
+                }
+                Grain::Spark => {
+                    let slow = (-dt * 1.9).exp();
+                    s.speed = [s.speed[0] * slow, s.speed[1] * slow + 0.42 * near * dt];
+                }
+                Grain::Chunk | Grain::Shard => s.speed[1] += 0.85 * near * dt,
+                Grain::Rocket => s.speed = s.speed.map(|v| v * (1.0 + 1.1 * dt)),
+                Grain::Tracer | Grain::Jet | Grain::Flare | Grain::Shade => {}
                 Grain::Spray => s.speed[1] += 0.95 * Self::near(s.depth) * dt,
                 Grain::Ember => s.speed[0] += drift(t * 2.0 + s.at[1] * 30.0, s.seed) * 0.11 * dt,
                 Grain::Ash => s.speed[0] = 0.02 + 0.026 * drift(t * 1.2 + s.at[1] * 14.0, s.seed),
@@ -1224,6 +1671,7 @@ impl Film {
             s.at[1] += s.speed[1] * dt;
             s.age < s.life
         });
+        self.sway(dt, t);
         self.trickle(dt, v[12] * rain.max(0.4), wide, t);
     }
 
@@ -1333,7 +1781,7 @@ impl Film {
         self.beads.retain(|b| b.size > 0.0026 && b.at[1] < 1.08);
     }
 
-    unsafe fn bind(&self, w: &Work, v: &[f32; SIZE], only: [f32; 4], tall: f32) {
+    unsafe fn bind(&self, w: &Work, v: &[f32; SIZE], only: [f32; 4], tall: f32, roll: f32) {
         let p = &self.pictures[self.now];
         glUseProgram(w.id);
         let sets: [[f32; 4]; 6] = [
@@ -1344,6 +1792,8 @@ impl Film {
             p.base,
             [p.rain * v[14], 0.10, v[11], p.flame],
         ];
+        let (sin, cos) = roll.to_radians().sin_cos();
+        glUniform4f(w.places[10], cos, sin, 0.0, 0.0);
         for (place, s) in w.places.iter().zip(&sets) {
             glUniform4f(*place, s[0], s[1], s[2], s[3]);
         }
@@ -1362,49 +1812,110 @@ impl Film {
         if shot.picture >= self.pictures.len() {
             return;
         }
-        if shot.picture != self.now || v[0] < self.time - 0.05 {
+        if shot.picture != self.now || v[0] < self.time - 0.05 || v[25] < self.clock - 0.05 {
             // kesme: camdaki damlalar kalır, sahnenin kendisi baştan kurulur ve yağmur çoktan yağıyordur
             self.now = shot.picture;
             self.since = v[0];
             self.falling.clear();
             self.rings.clear();
             self.specks.clear();
+            self.cracks.clear();
+            (self.trauma, self.gust, self.nod) = (0.0, 0.0, [0.0; 2]);
+            (self.burst[4], self.wave[3]) = (9.0, 9.0);
             self.owed = [0.0; 8];
             self.time = v[0];
+            self.clock = v[25];
+            self.frame = [v[1], v[2], v[3]];
+            self.walked = vec![0.0; self.pictures[self.now].cast.len()];
             let warm = if self.pictures[self.now].sources.is_empty() {
                 40
             } else {
                 130
             };
             for _ in 0..warm {
+                self.stand(0.0, &v);
                 self.tick(1.0 / 24.0, &v, wide);
             }
         }
-        let mut left = (v[0] - self.time).clamp(0.0, 0.25);
+        let whole = (v[0] - self.time).clamp(0.0, 0.25);
         self.time = v[0];
+        // olaylar sahnenin saatiyle başlar
+        let from = self.clock;
+        self.clock = v[25];
+        let due: Vec<Hit> = self.pictures[self.now]
+            .hits
+            .iter()
+            .filter(|h| h.at > from && h.at <= v[25])
+            .cloned()
+            .collect();
+        for h in &due {
+            self.strike(h);
+        }
+        let mut left = whole;
+        let mut lens = self.stand(0.0, &v);
         while left > 0.0 {
             let dt = left.min(1.0 / 30.0);
-            self.tick(dt, &v, wide);
+            // ağır çekimde parçacıklar da yavaşlar
+            let slow = 1.0 - lens[4].clamp(0.0, 0.95);
+            lens = self.stand(dt, &v);
+            self.tick(dt * slow, &v, wide);
+            self.trauma = (self.trauma - dt * (0.55 + 0.9 * self.trauma)).max(0.0);
+            self.gust *= (-dt * 1.7 * slow).exp();
+            self.burst[4] += dt * slow;
+            self.wave[3] += dt * slow;
             left -= dt;
         }
-        // elde tutulan kamera
+        let calm = v[9] == 0.0;
+        self.gust = self.gust.max(lens[3]);
+        if calm {
+            // hareketi azalt: kamera yatmaz, savrulmaz
+            (lens[1], lens[2], lens[5]) = (lens[1] * 0.3, 0.0, 0.0);
+        }
+        // elde tutulan kamera, sarsıntı ve yatma
         let (t, hand) = (v[0], v[9]);
-        v[1] += hand * v[3] * 0.0052 * drift(t * 1.15, 0.3);
-        v[2] += hand * v[3] * 0.0046 * drift(t * 1.32, 0.8);
+        let jolt = (self.trauma.max(lens[0])).powi(2) * if calm { 0.15 } else { 1.0 };
+        v[3] *= 1.0 - lens[1].clamp(-0.5, 0.9);
+        v[1] += v[3] * (hand * 0.0052 * drift(t * 1.15, 0.3) + jolt * 0.050 * drift(t * 31.0, 0.1));
+        v[2] += v[3] * (hand * 0.0046 * drift(t * 1.32, 0.8) + jolt * 0.038 * drift(t * 37.0, 0.6));
         v[4] += hand * 0.004 * drift(t * 0.9, 0.1);
         v[5] += hand * 0.003 * drift(t * 0.8, 0.6);
+        let roll =
+            v[26] + lens[2] + hand * 0.35 * drift(t * 0.8, 0.5) + jolt * 2.6 * drift(t * 27.0, 0.9);
         let tall = v[3] / wide;
+        let (sin, cos) = roll.to_radians().sin_cos();
+        let reach = [
+            (v[3] * cos.abs() + tall * sin.abs()) * 0.5,
+            (tall * cos.abs() + v[3] * sin.abs()) * 0.5,
+        ];
         // geniş ekranda çerçeve resmin dışına taşmaz
-        v[2] = if tall < TALL {
-            v[2].clamp(tall * 0.5, TALL - tall * 0.5)
+        v[2] = if reach[1] * 2.0 < TALL {
+            v[2].clamp(reach[1], TALL - reach[1])
         } else {
             TALL * 0.5
         };
-        v[1] = if v[3] < 1.0 {
-            v[1].clamp(v[3] * 0.5, 1.0 - v[3] * 0.5)
+        v[1] = if reach[0] < 0.5 {
+            v[1].clamp(reach[0], 1.0 - reach[0])
         } else {
             0.5
         };
+        // kameranın bu karedeki yolu: hızlıysa görüntü iz bırakır
+        if whole > 0.0 {
+            let was = self.frame;
+            // aynı çizimde kesme: çerçeve bir anda atlarsa iz kalmaz
+            let far = ((v[1] - was[0]).abs() + (v[2] - was[1]).abs()) / v[3];
+            let cut = far > 0.14 + whole * 2.0 || (was[2] / v[3]).ln().abs() > 0.25 + whole * 3.0;
+            let open = if cut {
+                0.0
+            } else {
+                (1.0 / 40.0 / whole).min(1.2)
+            };
+            self.path = [
+                (v[1] - was[0]) / v[3] * open + lens[5] * 0.25,
+                -(v[2] - was[1]) / tall * open,
+                (was[2] / v[3] - 1.0) * open,
+            ];
+        }
+        self.frame = [v[1], v[2], v[3]];
         self.lights(t);
         let fine = v[19];
         let scale = if fine >= 2.0 {
@@ -1415,7 +1926,7 @@ impl Film {
             0.66
         };
         let body = size.map(|s| (s as f32 * scale).round() as i32);
-        let (stage, actor) = if fine >= 1.0 { (0, 1) } else { (5, 6) };
+        let (stage, actor, mask) = if fine >= 1.0 { (0, 1, 7) } else { (5, 6, 8) };
         self.scene.fit(body[0], body[1]);
         self.ripple.fit(size[0] / 3, size[1] / 3);
         self.glass.fit(size[0] / 2, size[1] / 2);
@@ -1498,7 +2009,11 @@ impl Film {
             }
             let foot = [c.spot[0] + c.spot[2] * 0.5, c.spot[1] + c.spot[3] * 0.985];
             let half = c.spot[2] * 0.55;
-            let (s, depth) = self.come(c, foot, t);
+            let (half, foot, depth0) = (half, foot, c.depth);
+            let (s, depth) = self.come(i, foot);
+            if depth - depth0 > 0.5 {
+                continue;
+            }
             let at = Self::place(&v, s, depth);
             self.bit(
                 at,
@@ -1525,23 +2040,34 @@ impl Film {
             std::mem::take(&mut self.falling),
             std::mem::take(&mut self.specks),
         );
-        let mut from = -1.0f32;
-        for i in 0..=count {
-            let to = if i < count {
-                self.pictures[self.now].cast[i].depth
+        let mut order: Vec<usize> = (0..count).collect();
+        let far = |f: &Self, i: usize| f.pictures[f.now].cast[i].depth + f.stances[i][acting::Z];
+        order.sort_by(|a, b| {
+            let d = |i: usize| self.stances[i][acting::Z] != 0.0;
+            if d(*a) || d(*b) {
+                far(self, *a).total_cmp(&far(self, *b))
             } else {
-                9.0
-            };
+                a.cmp(b)
+            }
+        });
+        let mut from = -1.0f32;
+        for n in 0..=count {
+            let i = order.get(n).copied().unwrap_or(0);
+            let to = if n < count { far(self, i) } else { 9.0 };
             self.small(&v, &falling, &rings, &specks, from, to.max(from));
             plan.push((Brush::Bit, self.indices.len()));
-            if i == count {
+            if n == count {
                 break;
             }
             from = to.max(from);
             self.actor(i, &v, false);
-            self.face(i, &v);
-            plan.push((Brush::Actor, self.indices.len()));
+            let face = self.pictures[self.now]
+                .faces
+                .iter()
+                .position(|f| f.cast == i);
+            plan.push((face.map_or(Brush::Actor, Brush::Face), self.indices.len()));
             self.panels(i, &v);
+            self.eyes(i, &v);
             plan.push((Brush::Bit, self.indices.len()));
         }
         (self.falling, self.specks, self.rings) = (falling, specks, rings);
@@ -1593,12 +2119,12 @@ impl Film {
         open(&self.glass);
         if glass {
             glBlendFunc(ONE, ONE_MINUS_SRC_ALPHA);
-            self.bind(&self.works[4], &v, [0.0; 4], tall);
+            self.bind(&self.works[4], &v, [0.0; 4], tall, 0.0);
             run(0, glass_end);
         }
         open(&self.ripple);
         glBlendFunc(ONE, ONE);
-        self.bind(&self.works[3], &v, [0.0; 4], tall);
+        self.bind(&self.works[3], &v, [0.0; 4], tall, roll);
         run(glass_end, ring_end);
         bind(0, shot.textures[0]);
         bind(2, noise);
@@ -1613,7 +2139,7 @@ impl Film {
         bind(5, shot.textures[1]);
         open(&self.scene);
         glDisable(BLEND);
-        self.bind(&self.works[stage], &v, [0.0; 4], tall);
+        self.bind(&self.works[stage], &v, [0.0; 4], tall, roll);
         glBindBuffer(ARRAY_BUFFER, cover);
         for i in 1..6 {
             glDisableVertexAttribArray(i);
@@ -1631,15 +2157,42 @@ impl Film {
         glColorMask(1, 1, 1, 0);
         let page = self.pictures[self.now].page;
         let fine_step = [0.0, 0.0, 2.6 / page[0], 2.6 / page[1]];
-        self.bind(&self.works[actor], &v, fine_step, tall);
-        self.bind(&self.works[2], &v, fine_step, tall);
+        self.bind(&self.works[actor], &v, fine_step, tall, roll);
+        if !self.pictures[self.now].faces.is_empty() {
+            self.bind(&self.works[mask], &v, fine_step, tall, roll);
+        }
+        self.bind(&self.works[2], &v, fine_step, tall, roll);
         let (mut at, mut last) = (ring_end, None);
         for &(brush, to) in &plan {
             if to == at {
                 continue;
             }
             if last != Some(brush) {
-                glUseProgram(self.works[if brush == Brush::Actor { actor } else { 2 }].id);
+                match brush {
+                    Brush::Actor => glUseProgram(self.works[actor].id),
+                    Brush::Bit => glUseProgram(self.works[2].id),
+                    Brush::Face(n) => {
+                        let (w, p) = (&self.works[mask], &self.pictures[self.now]);
+                        let f = &p.faces[n];
+                        let c = &p.cast[f.cast];
+                        let set = Self::pose(&self.stances[f.cast], &v);
+                        // sayfadaki yerden çizimdeki yere geçiş
+                        let k = [
+                            page[0] * c.spot[2] / c.page[2],
+                            page[1] * c.spot[3] / c.page[3],
+                        ];
+                        glUseProgram(w.id);
+                        glUniform4fv(w.places[11], 6, f.set.as_ptr() as *const f32);
+                        glUniform4fv(w.places[12], 3, set.as_ptr() as *const f32);
+                        glUniform4f(
+                            w.places[13],
+                            k[0],
+                            k[1],
+                            c.spot[0] - c.page[0] / page[0] * k[0],
+                            c.spot[1] - c.page[1] / page[1] * k[1],
+                        );
+                    }
+                }
                 last = Some(brush);
             }
             run(at, to);
@@ -1655,10 +2208,11 @@ impl Film {
                 &v,
                 [1.0, 0.0, fine_step[2], fine_step[3]],
                 tall,
+                roll,
             );
             let mut at = ring_end;
             for (k, &(brush, to)) in plan.iter().enumerate() {
-                if brush == Brush::Actor && !(wet && k == 1) {
+                if brush != Brush::Bit && !(wet && k == 1) {
                     run(at, to);
                 }
                 at = to;
@@ -1706,15 +2260,48 @@ impl Film {
         bind(6, self.glow[0].texture);
         bind(7, self.glass.texture);
         let p = &self.pictures[self.now];
-        let pass = &self.last[usize::from(focus)];
+        let quick = fine >= 1.0
+            && (self.path[0].abs() + self.path[1].abs() > 0.006 || self.path[2].abs() > 0.012);
+        let pass = &self.last[if quick { 2 } else { usize::from(focus) }];
+        // çizimdeki noktanın ekrandaki yeri
+        let seen = |x: f32, y: f32, depth: f32| {
+            let at = Self::place(&v, [x, y], depth);
+            let d = [at[0] - v[1], at[1] - v[2]];
+            [
+                0.5 + (d[0] * cos + d[1] * sin) / v[3],
+                0.5 - (d[1] * cos - d[0] * sin) / tall,
+            ]
+        };
+        let age = self.wave[3];
+        let ring = seen(self.wave[0], self.wave[1], self.wave[2]);
+        let wave = if age < 0.8 && fine >= 1.0 {
+            [
+                ring[0],
+                ring[1],
+                0.05 + age * 1.5,
+                0.045 * (1.0 - age / 0.8).powi(2),
+            ]
+        } else {
+            [0.0; 4]
+        };
+        let warm = self.burst[3]
+            * (-self.burst[4] * 5.0).exp()
+            * (1.0 - 0.75 * v[27])
+            * (1.0 - 0.45 * self.pictures[self.now].flame);
+        let split = |n: usize| self.cracks.get(n).copied().unwrap_or([0.0; 4]);
         glUseProgram(pass.id);
-        let look: [[f32; 4]; 4] = [
+        let look: [[f32; 4]; 9] = [
             [wide, v[0] % 512.0, v[13], blur],
             p.dark,
             p.bright,
             [v[15], v[16], v[17], v[18]],
+            wave,
+            [self.path[0], self.path[1], self.path[2], 0.0],
+            split(0),
+            split(1),
+            [1.0, 0.62, 0.30, warm],
         ];
-        glUniform4fv(pass.look, 4, look.as_ptr() as *const f32);
+        glUniform4fv(pass.look, 9, look.as_ptr() as *const f32);
         let screen = Surface {
             frame: 0,
             texture: 0,
@@ -1729,49 +2316,40 @@ impl Film {
         glActiveTexture(TEXTURE_0);
     }
 
-    /// Ağız ve göz kapağı: çene konuşmanın sesiyle iner, göz arada bir kırpılır
-    fn face(&mut self, i: usize, v: &[f32; SIZE]) {
-        let p = &self.pictures[self.now];
-        let mouths: Vec<([f32; 2], [f32; 3], [f32; 2])> = p
-            .mouths
-            .iter()
-            .filter(|m| m.cast == i)
-            .map(|m| (m.at, [m.half, m.chin, m.drop], [m.bow, m.block]))
-            .collect();
-        let eyes: Vec<([f32; 2], [f32; 2])> = p
-            .eyes
-            .iter()
-            .filter(|e| e.cast == i)
-            .map(|e| (e.at, e.half))
-            .collect();
-        let open = v[20].clamp(0.0, 1.0);
-        for (at, [half, chin, drop], lip) in mouths {
-            if open < 0.04 {
-                continue;
-            }
-            self.patch(
-                i,
-                v,
-                [at[0], at[1] + chin * 0.9],
-                [half * 1.9, chin],
-                [if lip[1] < 0.0 { 2.4 } else { 2.0 }, 0.0],
-                [(drop / chin).min(0.42) * open, lip[0], lip[1].max(0.0)],
-            );
+    /// Karanlıkta parlayan gözler: başla birlikte gider
+    fn eyes(&mut self, i: usize, v: &[f32; SIZE]) {
+        let k = self.stances[i][acting::GLOW];
+        if k <= 0.0 {
+            return;
         }
-        let t = v[0];
-        let beat = (t * 0.27 + i as f32 * 0.37).fract() * 3.7;
-        let shut = 1.0 - ((beat - 0.09).abs() / 0.09).min(1.0);
-        if shut > 0.25 {
-            for (at, half) in eyes {
-                self.patch(
-                    i,
-                    v,
-                    [at[0], at[1] - half[1] * (1.0 - shut) * 0.8],
-                    [half[0], half[1]],
-                    [4.0, -half[1] * 1.9],
-                    [1.0, 0.0, 0.0],
-                );
-            }
+        let list: Vec<_> = self.pictures[self.now]
+            .sparks
+            .iter()
+            .filter(|s| s.0 == i)
+            .copied()
+            .collect();
+        for (_, at, r, c) in list {
+            let spot = self.pictures[self.now].cast[i].spot;
+            let b = self.bend(
+                i,
+                (at[0] - spot[0]) / spot[2],
+                (at[1] - spot[1]) / spot[3],
+                v[0],
+            );
+            let (s, depth) = self.come(i, [at[0] + b[0], at[1] + b[1]]);
+            let live = k * (0.85 + 0.15 * drift(v[0] * 7.0, at[0] * 9.0));
+            let r = r * self.stances[i][acting::S];
+            self.bit(
+                Self::place(v, s, depth),
+                [r, 0.0],
+                [0.0, r],
+                [c[0], c[1], c[2], live.min(1.0)],
+                12.0,
+                0.0,
+                0.0,
+                0.0,
+                s,
+            );
         }
     }
 
@@ -1940,6 +2518,154 @@ impl Film {
                         0.0,
                         0.0,
                         0.0,
+                        s.at,
+                    );
+                }
+                Grain::Blaze => {
+                    let r = s.size * (0.45 + 1.25 * f.sqrt());
+                    let a = s.seed * TAU;
+                    self.bit(
+                        at,
+                        [r * a.cos(), r * a.sin()],
+                        [-r * a.sin(), r * a.cos()],
+                        [1.0, 1.0, 1.0, smooth(0.0, 0.05, f)],
+                        8.0,
+                        s.seed,
+                        f,
+                        0.94,
+                        s.at,
+                    );
+                }
+                Grain::Spark | Grain::Tracer | Grain::Rocket => {
+                    let fast = (s.speed[0].powi(2) + s.speed[1].powi(2)).sqrt().max(1e-4);
+                    let long = match s.kind {
+                        Grain::Tracer => 0.11,
+                        Grain::Rocket => 0.016,
+                        _ => (fast * 0.030).max(s.size * 1.5),
+                    };
+                    let d = [s.speed[0] / fast, s.speed[1] / fast];
+                    let cool = if s.kind == Grain::Spark { f } else { 0.0 };
+                    self.bit(
+                        at,
+                        [-d[1] * s.size, d[0] * s.size],
+                        [d[0] * long, d[1] * long],
+                        [
+                            1.0,
+                            0.80 - 0.45 * cool,
+                            0.45 - 0.35 * cool,
+                            smooth(1.0, 0.5, f),
+                        ],
+                        10.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        s.at,
+                    );
+                    if s.kind == Grain::Rocket {
+                        self.bit(
+                            at,
+                            [s.size * 11.0, 0.0],
+                            [0.0, s.size * 11.0],
+                            [1.0, 0.66, 0.32, 0.9],
+                            12.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            s.at,
+                        );
+                    }
+                }
+                Grain::Chunk | Grain::Shard => {
+                    let a = s.seed * TAU + s.age * (5.0 + 14.0 * s.seed);
+                    let flat = (s.age * (6.0 + 9.0 * s.seed) + s.seed * 9.0).cos();
+                    let l = self.light_at(s.at, s.depth);
+                    let c = if s.kind == Grain::Shard {
+                        [
+                            0.55 + l[0] * 0.5,
+                            0.64 + l[1] * 0.5,
+                            0.70 + l[2] * 0.5,
+                            0.80,
+                        ]
+                    } else {
+                        [
+                            0.07 + l[0] * 0.30,
+                            0.06 + l[1] * 0.26,
+                            0.055 + l[2] * 0.22,
+                            1.0,
+                        ]
+                    };
+                    let fade = smooth(1.0, 0.8, f);
+                    self.bit(
+                        at,
+                        [s.size * a.cos(), s.size * a.sin()],
+                        [-s.size * a.sin() * flat, s.size * a.cos() * flat],
+                        [c[0], c[1], c[2], c[3] * fade],
+                        if s.kind == Grain::Shard { 13.0 } else { 3.0 },
+                        0.0,
+                        0.0,
+                        if s.kind == Grain::Shard { 0.35 } else { 1.0 },
+                        s.at,
+                    );
+                }
+                Grain::Jet => {
+                    let fast = (s.speed[0].powi(2) + s.speed[1].powi(2)).sqrt().max(1e-4);
+                    let d = [s.speed[0] / fast, s.speed[1] / fast];
+                    self.bit(
+                        at,
+                        [-d[1] * s.size, d[0] * s.size * 0.45],
+                        [d[0] * s.size, d[1] * s.size],
+                        [haze[0] * 0.30, haze[1] * 0.30, haze[2] * 0.36, 1.0],
+                        11.0,
+                        0.0,
+                        0.0,
+                        1.0,
+                        s.at,
+                    );
+                    let tail = [
+                        s.at[0] - d[0] * s.size * 0.95,
+                        s.at[1] - d[1] * s.size * 0.95,
+                    ];
+                    self.bit(
+                        Self::place(v, tail, s.depth),
+                        [s.size * 0.5, 0.0],
+                        [0.0, s.size * 0.5],
+                        [1.0, 0.60, 0.28, 0.95],
+                        12.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        tail,
+                    );
+                }
+                Grain::Flare => {
+                    let k = (1.0 - f) * (1.0 - f);
+                    self.bit(
+                        at,
+                        [s.size * (0.7 + 0.5 * f), 0.0],
+                        [0.0, s.size * (0.7 + 0.5 * f)],
+                        [1.0, 0.82, 0.52, k],
+                        12.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        s.at,
+                    );
+                }
+                Grain::Shade => {
+                    self.bit(
+                        at,
+                        [s.size * 0.62, 0.0],
+                        [0.0, s.size],
+                        [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.82 * smooth(0.0, 0.25, f) * smooth(1.0, 0.9, f),
+                        ],
+                        9.0,
+                        s.seed,
+                        s.age,
+                        1.0,
                         s.at,
                     );
                 }

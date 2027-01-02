@@ -1,121 +1,186 @@
 # Oyun içi sahneler. Her satır: saniye komut … ; yerler: kamp, ağaç, göl, ateş, oyuncu ya da LANDMARKS kimliği, ardından metre olarak kayma.
 # kamera yer dx dy genişlik(m) süre | kişi ad tür yer dx dy yön | yürü ad yer dx dy süre | poz ad anim | git ad | söz ad süre metin
 # başlık süre metin | kapı, gece: açılış gecesinin yerleri; çocuk: küçük kız | ışık r g b süre | karart miktar süre | ses ad güç hız | efekt ad yer dx dy boy | sars güç | bitir
-# çekim çizim süre x y en x y en [dal kay odak cam dur bulanık el tüp yağmur]: açılış çiziminde gezen kamera (Render/Film.rs); resim Map süre: yayılma haritası
+# çekim çizim süre x y en x y en [dal kay odak cam dur bulanık el tüp yağmur yat tempo]: açılış çiziminde gezen kamera (Render/Film.rs; yat: derece, tempo: 1 çarparak durur, 2 hızlanarak dalar); resim Map süre: yayılma haritası
 # şimşek güç | parazit süre | yatak ses güç geçiş (- susturur) | müzik ad güç
 # haber süre başlık |: haber bandı; sürerken görüntü televizyondan izlenir
 
 sahne o_gece
-# yağmurlu yol: su birikintisine düşen damladan uyuyanlara
+# yağmurlu yol: yüzler, kalabalık, ayaklar; sonra hepsi durur ve bakar
 0    karart 1 0
-0    yatak Rain 0.9 2.5
-0    çekim Road 11.6 .486 .505 .17 .500 .372 .60 dal .02 .10 odak .80 .52 dur .78 cam 0 .5 bulanık 2.2 el .7
-0.2  karart 0 2.6
-1.2  müzik Hush 0.9
-5.0  söz Polis 4.4 Merkez, yoldayım. Yüzlerce kişi var. Yalınayaklar… Gözleri kapalı.
-9.6  söz Merkez 1.8 Anlaşılmadı. Gözleri ne?
-11.6 çekim Road 4.4 .325 .372 .42 .345 .368 .32 dal .06 .16 kay -.02 0 .02 0 odak .59 .59 dur .59 cam .45 .6 bulanık 4 el 1.3
-11.8 söz Polis 3.2 Uyuyorlar, Merkez. Uyurken yürüyorlar.
-14.9 şimşek 1
-14.9 ses thunder 0.9 0.8
-16.0 çekim Road 2.6 .30 .36 .74 .36 .35 .62 dal .10 .20 odak .74 .74 dur .6 cam .9 1 bulanık 3 el 2
-18.3 parazit 0.5
-18.3 ses static 0.8 1
-18.6 karart 1 0
-18.6 yatak - 0 0.1
-18.9 başlık 2.5 DOKUZ GÜN ÖNCE
-21.8 karart 0 0
+0    yatak Rain 0.9 0.2
+0    karart 0 0.5
+0    ses braam 0.8 1
+0    çekim Road 1.7 .262 .414 .180 .258 .414 .130 dal .03 .07 odak .733 .733 dur .733 cam .5 .7 bulanık 4.4 el 1.6 yat -5 -2 tempo 1
+0.3  müzik Hush 0.9
+0.5  söz Polis 6.5 Merkez, yoldayım. Yüzlerce kişi var. Yalınayaklar… Gözleri kapalı.
+1.7  ses whoosh 0.5 0.9
+1.7  çekim Road 2.9 .52 .27 .98 .47 .33 .74 dal .02 .20 odak .5 .55 dur .5 cam .3 .4 bulanık 2.2 el 1.1 yat 4 0
+4.6  çekim Road 2.5 .250 .520 .30 .350 .400 .27 dal .05 .12 kay -.03 .01 .03 0 odak .80 .62 dur .70 cam .4 .5 bulanık 4 el 1.4 yat -3 3
+7.1  çekim Road 4.4 .500 .340 .46 .430 .345 .30 dal .06 .18 kay -.03 0 .03 0 odak .51 .59 dur .55 cam .5 .6 bulanık 3.6 el 1.5 yat 2 -3
+7.2  söz Polis 4.5 Uyuyorlar, Merkez. Uyurken yürüyorlar.
+10.7 yatak - 0 0.5
+10.7 müzik - 0
+11.5 çekim Road 1.5 .113 .446 .150 .113 .446 .118 dal .02 .05 odak .824 .824 dur .824 cam .6 .6 bulanık 4.6 el .5 yat 0 -9 tempo 2
+12.2 ses crate 0.8 0.5
+12.3 ses spirit 0.9 0.6
+13.0 yatak Rain 1 0.05
+13.0 ses thunder 1 0.9
+13.0 şimşek 1.2
+13.0 çekim Road 1.25 .270 .395 .56 .262 .402 .34 dal .06 .20 odak .733 .80 dur .74 cam .7 .8 bulanık 2.6 el 3 yat 5 -4 tempo 2
+13.35 ses zattack 1 0.75
+13.9 ses groan1 0.9 0.7
+14.25 ses whoosh 0.9 1.2
+14.25 çekim Road 1.25 .36 .32 .80 .42 .32 .66 dal .08 .24 odak .42 .42 dur .5 cam .8 .9 bulanık 1.6 el 4.4 yat -8 5 tempo 1
+14.4 ses explosion 1 0.8
+15.3 ses static 0.9 1
+15.3 parazit 0.2
+15.5 karart 1 0
+15.5 yatak - 0 0.1
+15.7 başlık 1.9 DOKUZ GÜN ÖNCE
+17.7 karart 0 0
 # haber bülteni
-21.8 parazit 0.45
-21.8 ses static 0.6 1.2
-21.8 yatak Studio 0.7 0.3
-21.8 müzik News 0.8
-21.8 haber 9.2 ORMANLAR YENİDEN YEŞERDİ |
-21.8 çekim Studio 4.6 .50 .285 .96 .545 .275 .80 dal .03 .08 kay -.02 0 .02 0 odak .455 .455 dur .45 bulanık 2.4 tüp .35 el .4
-22.6 söz Spiker 3.9 İyi akşamlar. Uzun zamandır ilk kez, iyi bir haberle başlıyoruz.
-26.4 çekim Studio 4.6 .662 .248 .40 .672 .244 .33 dal .06 .09 odak .455 .455 dur .455 bulanık 3.6 tüp .35 el .5
-26.7 söz Spiker 3.6 On yıldır çıplak duran kuzey ormanları yeniden yeşerdi.
-31.0 yatak Forest 0.8 0.5
-31.0 çekim Miracle 6.0 .50 .25 .92 .452 .272 .60 dal .04 .12 odak .50 .47 dur .47 bulanık 2.6 tüp .30 el .8
-31.5 söz Dr. Aldric 4.8 Adına Kök dedik. Toprağı onarıyor. Kırılan ne varsa onarıyor.
-37.0 parazit 0.35
-37.0 ses static 0.5 1.3
-37.0 yatak Hospital 0.9 0.2
-37.0 müzik Dread 0.75
-37.0 haber 9.4 HASTALAR UYANMIYOR |
-37.0 çekim Hospital 4.4 .50 .30 .94 .53 .29 .74 dal .04 .14 odak .44 .44 dur .44 bulanık 2.6 tüp .35 el 1.4
-37.4 söz Muhabir 3.4 Ateşleri yok, yaraları yok. Yalnızca uyuyorlar.
-41.4 çekim Hospital 5.0 .46 .33 .44 .60 .255 .36 dal .05 .14 odak .50 .26 dur .44 bulanık 4 tüp .35 el 1.8
-41.5 söz Bir Kadın 4.5 Kızım üç gündür gözünü açmadı. Elleri yeşil. Neden elleri yeşil?
-46.4 parazit 0.35
-46.4 ses static 0.5 1.1
-46.4 yatak Tunnel 0.9 0.2
-46.4 haber 9.8 KÖK BEDENİ ONARIYOR |
-46.4 çekim Change 4.6 .30 .36 .46 .32 .30 .40 dal .05 .12 kay .02 0 -.02 0 odak .60 .60 dur .60 bulanık 3.6 tüp .35 el 1.6
-46.8 söz Dr. Aldric 3.9 Onarıyor demiştim. Doğru. Ama ne bulursa onunla onarıyor.
-51.0 çekim Change 5.2 .365 .215 .42 .360 .205 .29 dal .08 .14 odak .62 .62 dur .62 bulanık 4 tüp .35 el 2.2
-51.2 söz Muhabir 4.7 Kamera hâlâ açık mı? Anneme söyleyin… canım hiç acımıyor.
-56.2 yatak Studio 0.6 0.3
-56.2 haber 5.2 DOKUZ GÜNDE YEDİ KENT |
-56.2 resim Map 5.2
-56.6 söz Spiker 4.5 Dokuz günde yedi kent. Kırmızı olan her yerden haber kesildi.
-61.4 parazit 0.35
-61.4 ses static 0.5 0.9
-61.4 yatak Rain 0.9 0.2
-61.4 haber 7.0 "ARINMA" EMRİ İMZALANDI |
-61.4 çekim General 3.4 .52 .30 .92 .48 .29 .78 dal .03 .10 kay -.03 0 .03 0 odak .66 .66 dur .6 cam .5 .5 bulanık 2.4 tüp .30 el .9
-62.0 söz General Varga 3.4 Kuzeyde insan kalmadı. Ateş bu gece başlıyor.
-64.8 çekim General 3.6 .262 .205 .36 .272 .190 .26 dal .06 .10 odak .66 .66 dur .66 cam .3 .3 bulanık 4 tüp .30 el .8
-66.2 şimşek 0.8
-68.4 yatak Studio 0.5 0.4
-68.4 müzik Warn 0.9
-68.4 çekim Silence 5.0 .56 .29 .84 .58 .26 .52 dal .04 .12 odak .17 .17 dur .2 bulanık 2.4 tüp .40 el 1
-68.9 söz Spiker 3.9 Az önce elime bir metin verildi. Okumayacağım.
-73.4 çekim Silence 5.0 .592 .238 .34 .598 .233 .235 dal .06 .10 odak .17 .17 dur .17 bulanık 4 tüp .45 el 1.6
-73.5 söz Spiker 4.6 Kuzeydekiler, beni duyuyorsanız: onlar ölü değil. Kaçın. Hemen…
-78.0 parazit 0.5
-78.0 ses static 1.0 0.9
+17.7 parazit 0.35
+17.7 ses static 0.5 1.2
+17.7 yatak Studio 0.7 0.3
+17.7 müzik News 0.8
+17.7 haber 9.3 ORMANLAR YENİDEN YEŞERDİ |
+17.7 çekim Studio 1.8 .50 .285 .98 .600 .262 .52 dal .02 .12 odak .455 .455 dur .455 bulanık 2.4 tüp .35 el .5 tempo 1
+17.9 söz Spiker 3.7 On yıldır çıplak duran kuzey ormanları yeniden yeşerdi.
+19.5 çekim Studio 2.2 .668 .224 .24 .674 .222 .195 dal .05 .08 odak .455 .455 dur .455 bulanık 4.2 tüp .35 el .7
+21.7 yatak Forest 0.8 0.5
+21.7 çekim Miracle 1.5 .470 .500 .30 .496 .420 .24 dal .05 .14 odak .522 .522 dur .522 bulanık 4 tüp .30 el .8 yat -4 0
+21.9 söz Dr. Aldric 5.2 Adına Kök dedik. Toprağı onarıyor. Kırılan ne varsa onarıyor.
+23.2 çekim Miracle 2.3 .450 .262 .24 .445 .258 .175 dal .05 .10 odak .463 .463 dur .463 bulanık 4 tüp .30 el .8
+25.5 çekim Miracle 1.5 .492 .345 .36 .500 .290 .96 dal .16 .02 odak .50 .50 dur .5 bulanık 2.4 tüp .30 el .9 tempo 1
+27.0 parazit 0.25
+27.0 ses static 0.5 1.3
+27.0 ses braam 0.6 0.84
+27.0 yatak Hospital 0.9 0.2
+27.0 müzik Dread 0.8
+27.0 haber 5.5 HASTALAR UYANMIYOR |
+27.0 çekim Hospital 1.8 .50 .28 .96 .53 .28 .66 dal .02 .22 odak .44 .44 dur .44 bulanık 2.4 tüp .35 el 1.6 yat 2 -1
+27.2 söz Bir Kadın 5.2 Kızım üç gündür gözünü açmadı. Elleri yeşil. Neden elleri yeşil?
+28.8 çekim Hospital 1.7 .44 .30 .40 .415 .285 .28 dal .06 .14 odak .443 .443 dur .443 bulanık 4 tüp .35 el 2
+30.5 çekim Hospital 2.0 .110 .405 .30 .068 .402 .125 dal .04 .10 odak .871 .871 dur .871 bulanık 4.4 tüp .35 el 1.4 yat 0 -7 tempo 2
+31.7 ses static 0.7 1.6
+31.7 karart .55 0.04
+31.85 karart .1 0.03
+31.95 karart .45 0.05
+32.2 ses groan0 0.9 0.6
+32.5 karart 0 0
+32.5 parazit 0.25
+32.5 ses static 0.5 1.1
+32.5 yatak Tunnel 0.9 0.2
+32.5 haber 11.6 KÖK BEDENİ ONARIYOR |
+32.5 çekim Change 2.2 .54 .28 .96 .47 .28 .68 dal .04 .20 kay .03 0 -.02 0 odak .60 .60 dur .60 bulanık 2.4 tüp .35 el 1.9 yat -3 2
+32.7 söz Dr. Aldric 6.5 Onarıyor demiştim. Doğru. Ama ne bulursa onunla onarıyor.
+34.7 çekim Change 2.2 .195 .440 .22 .265 .270 .20 dal .05 .09 odak .60 .60 dur .60 bulanık 4 tüp .35 el 1.5 yat 5 -2
+36.9 çekim Change 2.4 .365 .222 .32 .360 .222 .26 dal .06 .12 kay -.02 0 .02 0 odak .60 .60 dur .60 bulanık 4 tüp .35 el 2
+39.3 söz Muhabir 4.6 Kamera hâlâ açık mı? Anneme söyleyin… canım hiç acımıyor.
+39.3 çekim Change 2.7 .357 .226 .230 .357 .234 .190 dal .04 .07 odak .60 .60 dur .60 bulanık 4.4 tüp .35 el 1.6 yat 1 -2
+42.0 çekim Change 2.1 .44 .235 .52 .46 .235 .44 dal .04 .10 odak .60 .68 dur .62 bulanık 3 tüp .35 el 2.6 yat -2 1
+43.4 ses crate 1 0.8
+43.4 ses glass 1 0.9
+43.7 ses whoosh 0.8 0.7
+# yayılma haritası
+44.1 parazit 0.25
+44.1 ses braam 1 0.75
+44.1 ses static 0.5 0.9
+44.1 yatak Studio 0.5 0.1
+44.1 haber 1.9 DOKUZ GÜNDE YEDİ KENT |
+44.1 resim Map 1.9
+46.0 ses whoosh 0.6 0.8
+46.0 yatak Rain 0.9 0.2
+46.0 haber 6.1 "ARINMA" EMRİ İMZALANDI |
+46.0 çekim General 1.7 .50 .33 .96 .44 .27 .74 dal .02 .16 kay -.04 0 .02 0 odak .66 .66 dur .6 cam .5 .5 bulanık 2.2 tüp .30 el 1.2 yat -4 1
+46.2 söz General Varga 4.6 Kuzeyde insan kalmadı. Ateş bu gece başlıyor.
+46.5 ses jet 0.9 1
+47.7 çekim General 2.3 .268 .190 .24 .276 .182 .18 dal .05 .09 odak .66 .66 dur .66 cam .3 .3 bulanık 4 tüp .30 el 1
+48.3 şimşek 0.8
+50.0 ses rocket 1 0.8
+50.0 çekim General 2.1 .66 .30 .66 .70 .20 .50 dal .04 .16 odak .5 .2 dur .4 cam .4 .5 bulanık 1.8 tüp .30 el 2.2 yat 3 -3
+50.3 ses rocket 0.9 0.9
+50.6 ses rocket 0.8 0.75
+51.2 ses explosion 0.8 0.6
+51.6 ses explosion 0.9 0.5
+52.1 parazit 0.25
+52.1 ses static 0.6 1
+52.1 yatak Studio 0.5 0.4
+52.1 müzik Warn 0.9
+52.1 çekim Silence 1.8 .60 .29 .86 .61 .26 .60 dal .02 .16 odak .17 .17 dur .2 bulanık 2.2 tüp .40 el 1.3 yat 2 0
+52.4 söz Spiker 4.7 Kuzeydekiler, beni duyuyorsanız: onlar ölü değil. Kaçın. Hemen…
+53.9 çekim Silence 2.5 .600 .245 .22 .603 .240 .16 dal .05 .09 odak .17 .17 dur .17 bulanık 4 tüp .45 el 1.7
+55.0 ses hit_heavy 0.8 0.6
+55.8 ses hit_heavy 1 0.55
+56.4 çekim Silence 1.4 .62 .26 .62 .66 .255 .40 dal .06 .16 odak .17 .12 dur .17 bulanık 2.4 tüp .45 el 3 yat -3 4 tempo 2
+56.8 ses glass 1 0.8
+56.8 ses zattack 0.9 0.6
+57.3 karart .8 0.05
+57.4 karart .2 0.04
+57.55 karart 1 0.04
+57.6 parazit 0.4
+57.6 ses static 1 0.9
 # televizyonun camından geriye: son sakin akşam
-78.4 yatak Camp 0.9 0.4
-78.4 çekim Camp 9.6 .6085 .388 .05 .545 .335 .66 dal .05 .10 odak .463 .47 dur .47 bulanık 2.6 el .5 yağmur 0
-79.4 müzik Home 0.9
-81.6 söz Küçük Kız 2.0 Televizyon bozuldu mu, abi?
-84.6 söz Küçük Kız 2.6 Yarın bana balık tutmayı öğretir misin?
-88.0 çekim Camp 7.6 .440 .375 .36 .452 .362 .27 dal .05 .09 odak .46 .46 dur .46 bulanık 4 el .6
-88.9 söz Küçük Kız 1.2 Söz ver.
-91.6 söz Küçük Kız 2.4 Bak… kar yağıyor.
-94.4 ses explosion 0.5 0.5
-94.4 sars 6
-95.0 ses explosion 0.9 0.55
-95.2 şimşek 1
-95.6 yatak Fire 1 0.15
-95.6 sars 12
-95.6 müzik Ash 1
-95.6 çekim Fire 5.0 .47 .29 .95 .50 .30 .74 dal .05 .18 odak .6 .6 dur .6 bulanık 1.8 el 3
-96.4 söz Hoparlör 3.8 Dikkat. Kamp boşaltılmıştır. Tekrar ediyorum: kamp boşaltılmıştır.
-100.6 çekim Fire 4.4 .485 .355 .42 .480 .345 .30 dal .08 .16 kay .03 0 -.02 0 odak .52 .52 dur .52 bulanık 3.6 el 3.4
-100.9 söz Küçük Kız 3.4 Abi! Buradayız! Onlara söyle, buradayız!
-104.4 ses explosion 1.0 0.6
-104.4 sars 16
-104.4 şimşek 1.4
-104.8 karart 1 0.15
+58.0 karart 0 0
+58.0 yatak Camp 0.9 0.4
+58.0 müzik Home 0.9
+58.0 çekim Camp 3.1 .6085 .388 .05 .545 .335 .62 dal .05 .10 odak .463 .47 dur .47 bulanık 2.6 el .5 yağmur 0 tempo 1
+59.0 söz Küçük Kız 2.8 Yarın bana balık tutmayı öğretir misin?
+61.1 çekim Camp 2.8 .455 .358 .19 .462 .354 .135 dal .05 .08 odak .46 .46 dur .46 bulanık 4.4 el .7
+62.2 söz Küçük Kız 1.4 Söz ver.
+63.9 söz Küçük Kız 2.0 Bak… kar yağıyor.
+63.9 çekim Camp 1.9 .466 .350 .12 .460 .335 .22 dal .04 .10 odak .46 .46 dur .46 bulanık 4 el .7 yat 0 -3
+64.9 müzik - 0
+65.5 ses jet 1 0.9
+65.8 çekim Camp 2.0 .50 .30 .86 .50 .215 .74 dal .03 .18 odak .46 .3 dur .46 bulanık 1.6 el 2.2 yat 3 -4 tempo 1
+66.8 ses explosion 0.7 0.5
+67.3 ses explosion 1 0.6
+67.3 şimşek 1.2
+# son gece
+67.8 yatak Fire 1 0.1
+67.8 müzik Chase 1
+67.8 ses braam 0.9 0.7
+67.8 çekim Fire 2.0 .47 .29 .96 .50 .30 .70 dal .04 .24 odak .6 .6 dur .6 bulanık 1.6 el 3.4 yat -6 3 tempo 1
+68.0 söz Hoparlör 5.4 Dikkat. Kamp boşaltılmıştır. Tekrar ediyorum: kamp boşaltılmıştır.
+68.4 ses explosion 1 0.7
+69.8 ses whoosh 0.8 1.1
+69.8 çekim Fire 1.6 .60 .33 .36 .68 .335 .30 dal .06 .14 odak .25 .22 dur .25 bulanık 2.4 el 3 yat 4 -2
+70.1 ses shot_rifle 0.8 0.9
+70.4 ses shot_rifle 0.8 1
+70.8 ses shot_rifle 0.7 0.95
+71.1 ses explosion 0.8 0.8
+71.4 ses whoosh 0.7 0.9
+71.4 çekim Fire 2.2 .30 .31 .50 .36 .31 .40 dal .06 .26 kay .04 0 -.03 0 odak .75 .6 dur .70 bulanık 2.4 el 4.6 yat -4 5
+71.9 ses shot_rifle 0.7 0.9
+72.1 ses shot_rifle 0.7 1
+72.5 ses explosion 1 0.65
+73.6 söz Küçük Kız 4.1 Abi! Buradayız! Onlara söyle, buradayız!
+73.6 çekim Fire 2.3 .492 .345 .24 .492 .336 .165 dal .06 .14 odak .52 .55 dur .52 bulanık 4 el 3 yat 3 -2
+75.9 ses whoosh 0.6 0.6
+75.9 çekim Fire 2.0 .46 .31 .52 .44 .31 .42 dal .08 .22 odak .6 .6 dur .6 bulanık 2.2 el 2 yat -2 4
+76.5 ses explosion 1 0.5
+76.5 ses treefall 0.9 0.8
+77.7 ses explosion 1 0.45
+77.7 karart 1 0.12
+77.7 müzik Ash 1
 # oyunun içinde uyanış
-105.0 ışık 0.46 0.36 0.42 0
-105.0 yatak Fire 0.45 1.5
-105.6 kişi kahraman hero gece 0 0 2
-105.6 poz kahraman yat
-105.6 kamera gece 1 -0.4 6 0
-106.0 karart 0 1.4
-106.2 kişi kız çocuk gece 9 0.6 6
-106.2 yürü kız gece 1.3 0.5 2.2
-106.2 kamera gece 0.7 -0.4 5.2 4
-108.4 söz Küçük Kız 2.0 Abi! Kalk! Ne olur kalk!
-109.8 poz kahraman kalk
-110.6 poz kahraman dur
-110.8 söz Küçük Kız 3.0 Annem içeride kaldı. Kapıyı dışarıdan kilitlediler!
-114.2 söz Küçük Kız 2.4 Sen nöbetçisin. Sen açarsın.
-115.2 yürü kız gece 3 0.2 0.8
-117.0 bitir
+78.3 ışık 0.46 0.36 0.42 0
+78.3 yatak Fire 0.45 1.5
+78.9 kişi kahraman hero gece 0 0 2
+78.9 poz kahraman yat
+78.9 kamera gece 1 -0.4 6 0
+79.3 karart 0 1.4
+79.5 kişi kız çocuk gece 9 0.6 6
+79.5 yürü kız gece 1.3 0.5 2.2
+79.5 kamera gece 0.7 -0.4 5.2 4
+81.7 söz Küçük Kız 2.0 Abi! Kalk! Ne olur kalk!
+83.1 poz kahraman kalk
+83.9 poz kahraman dur
+84.1 söz Küçük Kız 3.0 Annem içeride kaldı. Kapıyı dışarıdan kilitlediler!
+87.5 söz Küçük Kız 2.4 Sen nöbetçisin. Sen açarsın.
+88.5 yürü kız gece 3 0.2 0.8
+90.3 bitir
 sahne kapı
 0    ışık 0.50 0.38 0.40 0
 0    yatak Fire 0.6 0.5

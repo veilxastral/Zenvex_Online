@@ -86,6 +86,9 @@ struct Take {
     hand: f32,
     tube: f32,
     rain: f32,
+    /// kameranın yatması (derece) ve hızının biçimi: 0 düzgün, 1 çarparak durur, 2 hızlanarak dalar
+    lean: [f32; 2],
+    tempo: f32,
 }
 
 /// Çizimlerin sırası Render/Film.txt ile aynıdır
@@ -227,6 +230,8 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
                     hand: 1.0,
                     tube: 0.0,
                     rain: 1.0,
+                    lean: [0.0; 2],
+                    tempo: 0.0,
                 };
                 // ardından istenen sırada: ad ve sayıları
                 let mut rest = line.split_whitespace().skip(10);
@@ -242,6 +247,8 @@ fn parse(text: &'static str) -> Result<Vec<Script>, String> {
                         "el" => take.hand = next()?,
                         "tüp" => take.tube = next()?,
                         "yağmur" => take.rain = next()?,
+                        "yat" => take.lean = [next()?, next()?],
+                        "tempo" => take.tempo = next()?,
                         _ => return Err(bad(&format!("bilinmeyen çekim ayarı: {key}"))),
                     }
                 }
@@ -380,8 +387,8 @@ pub struct Playing {
 }
 
 /// Ekrana giden kayıt: sürüyor mu, kamera x, y, görünen yükseklik (m), karartma, ışık r, g, b, süre
-/// Ardından çekim: çizimin sırası + 1 (0: çekim yok) ve Film.rs'nin 1-18. sayıları
-pub const RECORD: usize = 28;
+/// Ardından çekim: çizimin sırası + 1 (0: çekim yok) ve Film.rs'nin 1-18. sayıları, en sonda kameranın yatması
+pub const RECORD: usize = 29;
 
 /// [voice] saniyelik ses [time] saniyelik yerine sığsın diye sahne saatinin hızı
 fn pace(time: f32, voice: f32) -> f32 {
@@ -599,7 +606,11 @@ impl Game {
         if let Some((t, from)) = s.take.filter(|(t, from)| s.t < from + t.time) {
             // yumuşak kalkar, hiç durmaz: kesmeye hareketle girilir
             let k = ((s.t - from) / t.time).clamp(0.0, 1.0);
-            let k = k * 0.45 + k * k * (3.0 - 2.0 * k) * 0.55;
+            let k = match t.tempo as u8 {
+                1 => 1.0 - (1.0 - k).powi(4) * (1.0 - 0.06 * k),
+                2 => k * k * k,
+                _ => k * 0.45 + k * k * (3.0 - 2.0 * k) * 0.55,
+            };
             let mix = |a: f32, b: f32| a + (b - a) * k;
             let pair = |v: [f32; 2]| mix(v[0], v[1]);
             let age = s.flash[1];
@@ -624,6 +635,7 @@ impl Game {
                 0.0,
                 0.0,
                 f,
+                pair(t.lean),
             ];
             out[13..].copy_from_slice(&rest);
         }
@@ -863,6 +875,46 @@ mod tests {
                     s.name
                 );
                 until = at + time;
+            }
+        }
+    }
+
+    /// Çizimdeki hamleler ve olaylar o çizimin göründüğü süreye denk gelir, adları tanınır
+    #[test]
+    fn staged_moments_are_seen() {
+        let acting = include_str!("../Render/Acting.rs");
+        let film = include_str!("../Render/Film.rs");
+        let mut seen = std::collections::HashMap::<&str, Vec<(f32, f32)>>::new();
+        for (at, cue) in scripts().iter().flat_map(|s| &s.cues) {
+            if let Cue::Take(t) = cue {
+                let spans = seen.entry(PICTURES[t.picture]).or_default();
+                spans.push((*at, at + t.time));
+            }
+        }
+        let mut picture = "";
+        for line in include_str!("../Render/Film.txt").lines() {
+            let w: Vec<&str> = line.split(' ').collect();
+            match w[0] {
+                "picture" => picture = w[1],
+                "hit" => {
+                    let at: f32 = w[1].parse().unwrap();
+                    assert!(
+                        seen[picture].iter().any(|s| at >= s.0 && at <= s.1),
+                        "{picture}: {line}"
+                    );
+                    assert!(film.contains(&format!("\"{}\" =>", w[2])), "{line}");
+                }
+                "key" => {
+                    let list = if w[1] == "@" { film } else { acting };
+                    assert!(list.contains(&format!("\"{}\"", w[2])), "{line}");
+                    assert!(
+                        w[3..]
+                            .iter()
+                            .all(|m| m.split([':', '<', '>']).all(|n| n.parse::<f32>().is_ok())),
+                        "{line}"
+                    );
+                }
+                _ => {}
             }
         }
     }

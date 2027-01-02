@@ -48,6 +48,10 @@ Her kayıt konuşma tanıma modeliyle geri yazdırılıp metniyle karşılaştı
 
 Gölgelendiricide dizi yalnız sabit sayıyla okunur (`lamp[2]`): döngü sayacıyla okumak, dalın içindeyken bazı sürücüleri çökertir. Perde simsiyahken dünya çizilmez.
 
+Oyunculuk `Rust/Render/Acting.rs` içindedir. `Film.txt` satırları: `face` ağız, göz ve kaşın çizimdeki yeri; `head` başın dönme kutusu; `hair` saç ya da kumaş şeridi (kök, uç, yarı en, gevşeklik); `mood` sakin yüz; `key` zaman çizelgesi (`an:değer`, `<` hızlanarak, `>` yavaşlayarak; `@` kamera); `shine` parlayan göz; `hit` anlık olay (patlama, kıvılcım, mermi izi, füze, jet, gölge, cam, mercek çatlağı, sarsıntı, esinti); `wind` rüzgâr. Anlar `Scenes.txt` saatiyledir.
+
+Ağız izi her dilin paketinde durur: saniyede 25 kare, karede 5 rakam (açıklık, gerilme, dudakların kapanması, dişin dudağa değmesi, vurgu). Kayıttaki harflerin anından bir kez hesaplandı.
+
 ## Bölgeler
 
 `Rust/Core/Region.rs` elle kurulan bölgenin çizelgeleridir: akarsu, köprü, yol, koru ve köşeler. Bir köşeyi taşımak bir satırı değiştirmektir; kenardaki sık orman, zemin ve
