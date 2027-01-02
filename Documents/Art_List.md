@@ -1,11 +1,11 @@
 # Görsel istemleri
 
-**99 resim, 171 çizim kaldı.** Eksik olan her şey ve değişmesi gereken her şey burada; daha önce gönderdiklerin yeniden istenmiyor.
+**96 resim kaldı.** Eksik olan her şey ve değişmesi gereken her şey burada; daha önce gönderdiklerin yeniden istenmiyor.
 
 ## Nasıl yapılır
 
 1. [Örnek resmi](Pictures/Style_Reference.png) indir ve **her istemle birlikte ekle**. Piksel boyunu, rengi ve kenar çizgisini tutturan şey bu.
-2. İstemi kutunun sağındaki düğmeyle kopyala. En büyük boyu seç. Kare olsun; yalnız haber bülteni ve açılış resimleri yatay 16:9.
+2. İstemi kutunun sağındaki düğmeyle kopyala. En büyük boyu seç. Kare olsun; yalnız açılış filminin dört yakın planı yatay 16:9.
 3. Çıkan resmi sayfanın adıyla (örneğin `Zombie_Sleeper_Man`) gönder. Bir resimde birden çok çizim varsa ben ayırırım.
 
 **Yürüme, koşma ve vuruş karelerini çizmene gerek yok.** İki ayaklıları dört görünüşlerinden ben canlandırıyorum; Kael'in 54 hareketi böyle çıktı. Bunun için kolların ve bacakların gövdeden ayrı görünmesi şart, istemlerde yazıyor. Dört ayaklılar tek resimde üç yönün koşusunu ister.
@@ -14,16 +14,111 @@
 
 ## Çizim sırası
 
-1. **Uyuyanlar: her yerde görülen zombiler:** 147-158 (12 resim)
-2. **Bölgelerin mutasyonları:** 159-176 (18 resim)
-3. **Askerler:** 177-180 (4 resim)
-4. **Patronların dört görünüşü:** 181-187 (7 resim)
-5. **Köpekler ve eksik kişiler:** 188-193 (6 resim)
-6. **Haber bülteni ve açılış resimleri:** 194-204 (11 resim)
+1. **Yeni açılış filminin yüzleri ve yakın planları:** 246-256 (11 resim), önce yalnız 246
+2. **Uyuyanlar: her yerde görülen zombiler:** 147-158 (12 resim)
+3. **Bölgelerin mutasyonları:** 159-176 (18 resim)
+4. **Askerler:** 177-180 (4 resim)
+5. **Patronların dört görünüşü:** 181-187 (7 resim)
+6. **Köpekler ve eksik kişiler:** 188-193 (6 resim)
 7. **Yaprak, dal ve kabuk:** 205-206 (2 resim)
 8. **Zeminler:** 207-214 (8 resim)
 9. **Önden görünen binalar:** 215-242 (28 resim)
-10. **Harita kapıları ve etkinlik resimleri:** 243-245 (3 resim)
+
+## Yeni açılış filminin yüzleri ve yakın planları
+
+Film metni onaylanınca çiz. Konuşan her yüz için dokuz ağız biçimi istiyorum: bugünkü ağızları kod boyuyor, yamuk durmasının nedeni bu. Yeni filmde ağız, ses hangi harfi söylüyorsa senin çizdiğin biçime geçecek.
+
+- **Ekle:** her istemin altında yazan resmi istemle birlikte ekle. Ortak örnek resim burada gerekmez.
+- **Boy:** yüz sayfaları kare, en büyük boy. Yakın planlar yatay 16:9, en büyük boy.
+- **Yeniden ürettir:** dokuz yüzden biri başka birine benziyorsa, baş bir karede büyük bir karede küçükse, gözlerden biri kaybolmuşsa ya da ağız yüze sonradan yapıştırılmış gibiyse.
+
+### 246. Spiker, sakin (`Face_Presenter`)
+
+Eklenecek resim: **194**. **İlk bunu çiz.** Ağzı bununla oynatıp sana göstereceğim; iyi olursa kalanlara geçersin.
+
+```
+One square picture, a face animation sheet with exactly 9 drawings in 3 rows and 3 columns, equal cells, one large head with neck and shoulders centered in each cell and filling most of it, clear gaps, nothing touches, nothing is cut off. The subject: a woman news presenter in her forties, chin-length wavy honey-brown hair, pearl earrings, dark green blazer over a dark blouse, exactly the same person as in the attached scene picture, the same face, hair, clothes and age. Front view, looking straight at the viewer, eye level, warm studio light. All 9 drawings are the same drawing: identical head size, identical place in the cell, identical head angle, hair, clothes, light and colors. Only the mouth, the jaw and the cheeks change, as when a real person speaks. Feeling in all drawings: warm, hopeful, a light smile in the eyes. Row 1, first: mouth closed and relaxed. Row 1, second: lips pressed firmly together, as in the sound mm. Row 1, third: mouth a little open, teeth close together and just visible, as in the sound ss. Row 2, first: mouth wide open, jaw dropped, tongue low, as in the sound aa. Row 2, second: mouth half open, corners pulled wide, as in the sound ee. Row 2, third: round open mouth, as in the sound oo in door. Row 3, first: small round lips pushed forward, as in the sound oo in moon. Row 3, second: lower lip under the upper teeth, as in the sound ff. Row 3, third: mouth closed and both eyes fully closed, as in a blink. Real mouths: the jaw really moves down, the cheeks stretch, the lips keep their thickness, the teeth are partly in shadow and never one white strip, left and right sides match. Style: highly detailed cinematic pixel art for a game intro, exactly the look of the attached scene picture, small crisp square pixels on one shared grid, rich real light and deep shadows, believable anatomy, no 3D render, no photo, no cartoon, no blur. No text, no letters, no numbers, no logo, no watermark, no lines between cells. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 247. Spiker, kaygılı (`Face_Presenter_Alarm`)
+
+Eklenecek resim: **194 ve 246**.
+
+```
+One square picture, a face animation sheet with exactly 9 drawings in 3 rows and 3 columns, equal cells, one large head with neck and shoulders centered in each cell and filling most of it, clear gaps, nothing touches, nothing is cut off. The subject: the same woman news presenter in her forties, chin-length wavy honey-brown hair a little untidy, pearl earrings, dark green blazer over a dark blouse, exactly the same person as in the attached scene picture, the same face, hair, clothes and age. Front view, looking straight at the viewer, eye level, cold dim light from one side. All 9 drawings are the same drawing: identical head size, identical place in the cell, identical head angle, hair, clothes, light and colors. Only the mouth, the jaw and the cheeks change, as when a real person speaks. Feeling in all drawings: alarmed but brave, inner ends of the eyebrows raised, tense forehead, wet eyes. Row 1, first: mouth closed and relaxed. Row 1, second: lips pressed firmly together, as in the sound mm. Row 1, third: mouth a little open, teeth close together and just visible, as in the sound ss. Row 2, first: mouth wide open, jaw dropped, tongue low, as in the sound aa. Row 2, second: mouth half open, corners pulled wide, as in the sound ee. Row 2, third: round open mouth, as in the sound oo in door. Row 3, first: small round lips pushed forward, as in the sound oo in moon. Row 3, second: lower lip under the upper teeth, as in the sound ff. Row 3, third: mouth closed and both eyes fully closed, as in a blink. Real mouths: the jaw really moves down, the cheeks stretch, the lips keep their thickness, the teeth are partly in shadow and never one white strip, left and right sides match. Style: highly detailed cinematic pixel art for a game intro, exactly the look of the attached scene picture, small crisp square pixels on one shared grid, rich real light and deep shadows, believable anatomy, no 3D render, no photo, no cartoon, no blur. No text, no letters, no numbers, no logo, no watermark, no lines between cells. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 248. Dr. Aldric (`Face_Aldric`)
+
+Eklenecek resim: **195**.
+
+```
+One square picture, a face animation sheet with exactly 9 drawings in 3 rows and 3 columns, equal cells, one large head with neck and shoulders centered in each cell and filling most of it, clear gaps, nothing touches, nothing is cut off. The subject: an elderly scientist, short grey hair, trimmed grey beard and moustache, thin round metal glasses, cream field jacket over a dark shirt, exactly the same person as in the attached scene picture, the same face, hair, clothes and age. Three-quarter view turned to the right, looking at the viewer, eye level, soft green morning light. The lips are clearly visible inside the beard. All 9 drawings are the same drawing: identical head size, identical place in the cell, identical head angle, hair, clothes, light and colors. Only the mouth, the jaw and the cheeks change, as when a real person speaks. Feeling in all drawings: proud and gentle. Row 1, first: mouth closed and relaxed. Row 1, second: lips pressed firmly together, as in the sound mm. Row 1, third: mouth a little open, teeth close together and just visible, as in the sound ss. Row 2, first: mouth wide open, jaw dropped, tongue low, as in the sound aa. Row 2, second: mouth half open, corners pulled wide, as in the sound ee. Row 2, third: round open mouth, as in the sound oo in door. Row 3, first: small round lips pushed forward, as in the sound oo in moon. Row 3, second: lower lip under the upper teeth, as in the sound ff. Row 3, third: mouth closed and both eyes fully closed, as in a blink. Real mouths: the jaw really moves down, the cheeks stretch, the lips keep their thickness, the teeth are partly in shadow and never one white strip, left and right sides match. Style: highly detailed cinematic pixel art for a game intro, exactly the look of the attached scene picture, small crisp square pixels on one shared grid, rich real light and deep shadows, believable anatomy, no 3D render, no photo, no cartoon, no blur. No text, no letters, no numbers, no logo, no watermark, no lines between cells. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 249. Muhabir Tomas (`Face_Reporter`)
+
+Eklenecek resim: **198**.
+
+```
+One square picture, a face animation sheet with exactly 9 drawings in 3 rows and 3 columns, equal cells, one large head with neck and shoulders centered in each cell and filling most of it, clear gaps, nothing touches, nothing is cut off. The subject: a tired man in his thirties, messy short brown hair, stubble, dust and small scratches on the face, torn dark shirt, one shoulder rebuilt out of concrete, rusty rebar and thin glowing green roots that climb up the neck, exactly the same person as in the attached scene picture, the same face, hair, clothes and age. Front view turned very slightly to the left, looking straight at the viewer, both eyes clearly drawn with pupils, lit from below by a flashlight. All 9 drawings are the same drawing: identical head size, identical place in the cell, identical head angle, hair, clothes, light and colors. Only the mouth, the jaw and the cheeks change, as when a real person speaks. Feeling in all drawings: confused, sad, strangely calm. Row 1, first: mouth closed and relaxed. Row 1, second: lips pressed firmly together, as in the sound mm. Row 1, third: mouth a little open, teeth close together and just visible, as in the sound ss. Row 2, first: mouth wide open, jaw dropped, tongue low, as in the sound aa. Row 2, second: mouth half open, corners pulled wide, as in the sound ee. Row 2, third: round open mouth, as in the sound oo in door. Row 3, first: small round lips pushed forward, as in the sound oo in moon. Row 3, second: lower lip under the upper teeth, as in the sound ff. Row 3, third: mouth closed and both eyes fully closed, as in a blink. Real mouths: the jaw really moves down, the cheeks stretch, the lips keep their thickness, the teeth are partly in shadow and never one white strip, left and right sides match. Style: highly detailed cinematic pixel art for a game intro, exactly the look of the attached scene picture, small crisp square pixels on one shared grid, rich real light and deep shadows, believable anatomy, no 3D render, no photo, no cartoon, no blur. No text, no letters, no numbers, no logo, no watermark, no lines between cells. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 250. General Varga (`Face_General`)
+
+Eklenecek resim: **199**.
+
+```
+One square picture, a face animation sheet with exactly 9 drawings in 3 rows and 3 columns, equal cells, one large head with neck and shoulders centered in each cell and filling most of it, clear gaps, nothing touches, nothing is cut off. The subject: a stern general in his sixties, short combed-back grey hair, hard wrinkles, long dark military coat with collar, rain drops on the face, exactly the same person as in the attached scene picture, the same face, hair, clothes and age. Three-quarter front view turned to the right, both eyes visible, looking at the viewer, eye level, cold night light with a weak orange glow from behind. All 9 drawings are the same drawing: identical head size, identical place in the cell, identical head angle, hair, clothes, light and colors. Only the mouth, the jaw and the cheeks change, as when a real person speaks. Feeling in all drawings: cold, certain, without mercy. Row 1, first: mouth closed and relaxed. Row 1, second: lips pressed firmly together, as in the sound mm. Row 1, third: mouth a little open, teeth close together and just visible, as in the sound ss. Row 2, first: mouth wide open, jaw dropped, tongue low, as in the sound aa. Row 2, second: mouth half open, corners pulled wide, as in the sound ee. Row 2, third: round open mouth, as in the sound oo in door. Row 3, first: small round lips pushed forward, as in the sound oo in moon. Row 3, second: lower lip under the upper teeth, as in the sound ff. Row 3, third: mouth closed and both eyes fully closed, as in a blink. Real mouths: the jaw really moves down, the cheeks stretch, the lips keep their thickness, the teeth are partly in shadow and never one white strip, left and right sides match. Style: highly detailed cinematic pixel art for a game intro, exactly the look of the attached scene picture, small crisp square pixels on one shared grid, rich real light and deep shadows, believable anatomy, no 3D render, no photo, no cartoon, no blur. No text, no letters, no numbers, no logo, no watermark, no lines between cells. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 251. Ateşin başında yakın plan (`Story_Camp_Close`)
+
+Eklenecek resim: **201**. Yatay 16:9.
+
+```
+One single picture: a close shot of two people sitting side by side on a log in a forest camp at dusk, seen from the front at eye level, from the chest up. Left: a grown night guard in a hooded dark coat with a short dark beard, kind tired eyes. Right: a seven year old girl with two red-brown braids and a khaki coat, she leans against his arm. Both look at an old television that stands outside the picture at the lower right, its soft blue light falls on their faces from the lower right, warm campfire light from below. Mouths closed. Blurred tents and trees far behind them, a tin cup of water on the log in front. Wide horizontal 16:9 picture that fills the whole canvas, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, exactly the look of the attached scene picture, small crisp square pixels on one shared grid, rich real light and deep shadows, believable anatomy, no 3D render, no photo, no cartoon, no blur. No text, no letters, no numbers, no logo, no watermark, no frame.
+```
+
+### 252. Küçük kız, sakin (`Face_Girl`)
+
+Eklenecek resim: **251**.
+
+```
+One square picture, a face animation sheet with exactly 9 drawings in 3 rows and 3 columns, equal cells, one large head with neck and shoulders centered in each cell and filling most of it, clear gaps, nothing touches, nothing is cut off. The subject: a seven year old girl with two red-brown braids and a khaki coat, exactly the same person as in the attached scene picture, the same face, hair, clothes and age. Exactly the same head angle and the same light as the girl in the attached picture. All 9 drawings are the same drawing: identical head size, identical place in the cell, identical head angle, hair, clothes, light and colors. Only the mouth, the jaw and the cheeks change, as when a real person speaks. Feeling in all drawings: curious, trusting. Row 1, first: mouth closed and relaxed. Row 1, second: lips pressed firmly together, as in the sound mm. Row 1, third: mouth a little open, teeth close together and just visible, as in the sound ss. Row 2, first: mouth wide open, jaw dropped, tongue low, as in the sound aa. Row 2, second: mouth half open, corners pulled wide, as in the sound ee. Row 2, third: round open mouth, as in the sound oo in door. Row 3, first: small round lips pushed forward, as in the sound oo in moon. Row 3, second: lower lip under the upper teeth, as in the sound ff. Row 3, third: mouth closed and both eyes fully closed, as in a blink. Real mouths: the jaw really moves down, the cheeks stretch, the lips keep their thickness, the teeth are partly in shadow and never one white strip, left and right sides match. Style: highly detailed cinematic pixel art for a game intro, exactly the look of the attached scene picture, small crisp square pixels on one shared grid, rich real light and deep shadows, believable anatomy, no 3D render, no photo, no cartoon, no blur. No text, no letters, no numbers, no logo, no watermark, no lines between cells. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 253. Küçük kız, çığlık (`Face_Girl_Scream`)
+
+Eklenecek resim: **202 ve 252**.
+
+```
+One square picture, a face animation sheet with exactly 9 drawings in 3 rows and 3 columns, equal cells, one large head with neck and shoulders centered in each cell and filling most of it, clear gaps, nothing touches, nothing is cut off. The subject: the same seven year old girl with two red-brown braids and a khaki coat, soot on one cheek, exactly the same person as in the attached scene picture, the same face, hair, clothes and age. Front view turned slightly to the left, looking at the viewer, strong orange fire light from behind and from the right. All 9 drawings are the same drawing: identical head size, identical place in the cell, identical head angle, hair, clothes, light and colors. Only the mouth, the jaw and the cheeks change, as when a real person speaks. Feeling in all drawings: terrified, shouting for help, eyebrows raised in the middle, tears. Row 1, first: mouth closed and relaxed. Row 1, second: lips pressed firmly together, as in the sound mm. Row 1, third: mouth a little open, teeth close together and just visible, as in the sound ss. Row 2, first: mouth wide open, jaw dropped, tongue low, as in the sound aa. Row 2, second: mouth half open, corners pulled wide, as in the sound ee. Row 2, third: round open mouth, as in the sound oo in door. Row 3, first: small round lips pushed forward, as in the sound oo in moon. Row 3, second: lower lip under the upper teeth, as in the sound ff. Row 3, third: mouth closed and both eyes fully closed, as in a blink. Real mouths: the jaw really moves down, the cheeks stretch, the lips keep their thickness, the teeth are partly in shadow and never one white strip, left and right sides match. Style: highly detailed cinematic pixel art for a game intro, exactly the look of the attached scene picture, small crisp square pixels on one shared grid, rich real light and deep shadows, believable anatomy, no 3D render, no photo, no cartoon, no blur. No text, no letters, no numbers, no logo, no watermark, no lines between cells. Background: flat solid #FF00FF magenta everywhere.
+```
+
+### 254. Uyuyan yüzler (`News_Road_Close`)
+
+Eklenecek resim: **197**. Yatay 16:9.
+
+```
+One single picture: a close shot at night in the rain on a highway, three ordinary people in nightclothes stand close together and face the viewer, from the shoulders up: an elderly man in striped pyjamas in the middle and very near, a young woman on the left, a man on the right a little behind. All have their eyes fully closed like sleepers, calm faces, wet hair, rain runs over the closed eyelids, very thin green root veins on the temples. Many more sleepers and car headlights far behind them in the dark. Wide horizontal 16:9 picture that fills the whole canvas, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, exactly the look of the attached scene picture, small crisp square pixels on one shared grid, rich real light and deep shadows, believable anatomy, no 3D render, no photo, no cartoon, no blur. No text, no letters, no numbers, no logo, no watermark, no frame.
+```
+
+### 255. Uyanan yüzler (`News_Road_Awake`)
+
+Eklenecek resim: **254**. Yatay 16:9. 254 ile birebir aynı resim, yalnız gözler açık.
+
+```
+One single picture: exactly the attached picture with the same three people, the same places, the same size, the same rain and the same light. Only one change: all eyes are now wide open and stare straight at the viewer, the irises glow green, the root veins on the temples glow brighter. Everything else stays identical. Wide horizontal 16:9 picture that fills the whole canvas, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, exactly the look of the attached scene picture, small crisp square pixels on one shared grid, rich real light and deep shadows, believable anatomy, no 3D render, no photo, no cartoon, no blur. No text, no letters, no numbers, no logo, no watermark, no frame.
+```
+
+### 256. Hastanede yakın plan (`News_Hospital_Close`)
+
+Eklenecek resim: **196**. Yatay 16:9.
+
+```
+One single picture: a close shot in a dark hospital corridor at night, a tired nurse with a light blue cap and a surgical mask that fully covers the mouth leans over a bed and looks at the viewer with frightened eyes, with both hands the nurse holds the hand of a sleeping old man, this hand is large in the foreground, glowing green root veins run under its skin from the fingers to the wrist, one flickering ceiling lamp, other beds far behind in the dark. Wide horizontal 16:9 picture that fills the whole canvas, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, exactly the look of the attached scene picture, small crisp square pixels on one shared grid, rich real light and deep shadows, believable anatomy, no 3D render, no photo, no cartoon, no blur. No text, no letters, no numbers, no logo, no watermark, no frame.
+```
 
 ## Uyuyanlar: her yerde görülen zombiler
 
@@ -327,82 +422,6 @@ One square picture, a model turnaround sheet with exactly four views of one and 
 One square picture, a model turnaround sheet with exactly four views of one and the same subject in 2 rows and 2 columns, equal cells, one view centered in each cell, wide empty gaps, nothing touches, nothing is cut off. The subject: an eleven year old girl, blue raincoat, black braid, a small lantern on her belt, serious face. Body: realistic proportions of a real child of that age. Materials look real: worn cloth with folds, skin, bark, stone, scratched metal and creased leather, each clearly different, not a toy, not a doll, not chibi. Pose: calm neutral stance, feet a little apart, both arms hanging slightly away from the body so that background is visible between arms, body and legs, nothing covers the legs, exactly the same pose in all four views. Top left cell: front view, facing the viewer. Top right cell: exact right side view, turned 90 degrees, facing the right edge of the picture, the right shoulder toward the viewer. Bottom left cell: exact back view, facing away. Bottom right cell: top view, seen straight down from directly above, its front pointing to the bottom edge of the picture. The first three views share one camera: slightly from above at a three-quarter angle, no perspective, no tilt to the left or right. All four views have the same scale: identical height and feet on the same line in the first three, identical width in the front, back and top views. Every item, strap, color and scar stays on the same side of the body in every view. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
-## Haber bülteni ve açılış resimleri
-
-Bunlar oyunun içindeki küçük çizimler değil, tam ekran sinema resimleri. **Yatay 16:9 al, en büyük boyda: 3840 x 2160, olmuyorsa 2560 x 1440.** Zemin rengi yok, resmin tamamı dolu. Beğendiğin resmi gönderince altındaki tabloyla katmanlarını ayırırız.
-
-### 194. 1. Akşam bülteni (`News_Studio`)
-
-```
-One single picture: a small regional television news studio thirty years ago, a woman news presenter in her forties in a dark green blazer sits behind a curved desk looking straight at the viewer, papers in her hands, behind her a big screen with a healthy green forest at sunrise, warm studio lamps, camera cables on the floor, calm hopeful mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
-```
-
-### 195. 2. Ormanın mucizesi (`News_Miracle`)
-
-```
-One single picture: a field report in front of a huge forest that has just turned green again, faint green light runs through roots in the soil, five scientists in plain grey jackets and one young forester smile and plant a small sapling, dead grey trees far away on the left, morning light, hopeful mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
-```
-
-### 196. 3. Uyumayan şehir (`News_Hospital`)
-
-```
-One single picture: a crowded hospital corridor at night, many beds in two rows, people of every age lie asleep with thin glowing green root veins on their hands and necks, two tired nurses with masks, one flickering ceiling lamp, wet floor reflections, worried silent mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
-```
-
-### 197. 4. Uyuyanlar yürüyor (`News_Road`)
-
-```
-One single picture: a highway at night, hundreds of ordinary people in nightclothes walk slowly in the same direction with closed eyes toward a dark forest that glows green on the horizon, stopped cars with headlights on, a police officer stands alone in the middle with lowered hands, light rain, eerie mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
-```
-
-### 198. 5. Değişim (`News_Change`)
-
-```
-One single picture: a damaged subway tunnel lit by one fallen flashlight, a man slowly rises from the rubble, half of his body rebuilt out of concrete, rusty rebar and green glowing roots, his human hand still reaches toward the viewer, dust in the light beam, frightening and sad mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
-```
-
-### 199. 6. Arınma emri (`News_General`)
-
-```
-One single picture: a military press stand in heavy rain at night, a stern general with grey hair and a long coat speaks behind microphones, rows of soldiers with fuel tanks on their backs and trucks behind him, orange fire glow in the clouds over a forest far away, threatening mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
-```
-
-### 200. 7. Yayının sonu (`News_Silence`)
-
-**Yeniden çizilecek:** gelen resimdeki sunucu başka bir kadın. İsteme hem ortak referansı hem gönderdiğin 194'ün resmini ekle.
-
-```
-One single picture: the same small television studio as in the attached studio picture, now almost dark, and exactly the same woman presenter as in that picture: the same face, in her forties, the same chin-length wavy honey-brown hair, the same pearl earrings, the same dark green blazer over a dark blouse. Her face is clearly visible and turned to the viewer, mouth closed, determined and sad. She stands up behind the desk and holds a sheet of paper torn in half, the big screen behind her shows only grey noise, green roots grow through the ceiling and around a studio lamp, brave quiet mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
-```
-
-### 201. 8. Kampın son akşamı (`Story_Camp`)
-
-```
-One single picture: a survivors camp in a forest clearing at dusk, a night guard in a hooded dark coat and a seven year old girl with two red-brown braids and a khaki coat sit together by a small fire watching an old portable television with grey noise on its screen, patched tents, a wooden tree house with lit windows, pink evening sky, warm safe mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
-```
-
-### 202. 9. Yangın gecesi (`Story_Fire`)
-
-```
-One single picture: the same forest camp at night in flames, tents and the tree house burn, soldiers with flamethrowers are dark shapes in the smoke, in the foreground the hooded night guard is seen from behind, the little girl with braids and khaki coat runs toward him, embers everywhere, red sky, desperate mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
-```
-
-### 203. 10. Kök Kapısı (`Story_Gate`)
-
-```
-One single picture: the hooded night guard stands alone before a giant gate of living roots in a black dead forest, bright green light and floating leaves pour out of the gate, his cape blows toward it, roots reach gently around his boots, silent wonder. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
-```
-
-### 204. 11. Otuz yıl sonra (`Story_Dawn`)
-
-```
-One single picture: dawn thirty years later over a wide valley, the hooded figure stands on a hill beside an old oak, below him a small camp with one fire, behind it a ruined city covered with green roots and far away a frozen harbor with one ship, golden light through mist, lonely but hopeful mood. Wide horizontal 16:9 picture that fills the whole canvas, seen from eye level, with a clear foreground, middle and far background. Style: highly detailed cinematic pixel art for a game intro, colors and light close to the attached reference image, small crisp square pixels on one shared grid, rich real light and deep shadows, believable adult anatomy and faces, no 3D render, no photo, no cartoon. No text, no letters, no numbers, no logo, no watermark, no frame.
-```
-
-### Katmanlar
-
-**Katman çizmene gerek yok.** On bir resmin hepsinde kişileri, arabaları ve eşyaları ben ayırdım, arkalarını da çizimin kendi renkleriyle doldurdum. Bir resmi yeniden çizersen yalnız bütün resmi gönder.
-
 ## Yaprak, dal ve kabuk
 
 Ağaca vurunca vurduğun yerden bunlar düşecek, sonbaharda da rüzgârla savrulacak. Şimdilik kendi ağaçlarının yapraklarından kesip kullanıyorum; bunlar gelince yerlerine geçer.
@@ -681,34 +700,6 @@ One picture with exactly 3 separate drawings in 1 row and 3 columns, equal cells
 One picture with exactly 3 separate drawings in 1 row and 3 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) a tree house built into one thick old tree with a rope ladder, only the stone foundation and a wooden frame; 2) a tree house built into one thick old tree with a rope ladder, half built with open walls; 3) a tree house built into one thick old tree with a rope ladder, finished, warm light in the windows. View of every drawing: building seen straight from the front by a high camera: the front wall is flat and faces the viewer, every horizontal edge is exactly horizontal, the roof is visible above the front wall, no corner turned toward the viewer, no isometric angle, no diagonal ground line, whole building inside the picture, the same building every time at the same size. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
 ```
 
-## Harita kapıları ve etkinlik resimleri
-
-Büyücünün haritasındaki uçan mor adalar ve kızıl aylı etkinlik resimleri başka bir oyundan gibi duruyor; hikâyedeki Kök'e göre yenileri.
-
-### 243. Bölge kapıları (`Region_Gates`)
-
-Orman, Şehir, Yanık orman, Çöl, Bataklık, Cephe, Liman, Kişisel üs
-
-```
-One picture with exactly 8 separate drawings in 2 rows and 4 columns, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) a green forest with a river and a small camp fire; 2) a ruined city street with roots on the houses; 3) black burnt trees and embers; 4) a desert highway with a wrecked car; 5) a foggy swamp with a shack on stilts; 6) trenches and a military flag; 7) a frozen harbor with a ship in the ice; 8) a small log cabin with a garden. View of every drawing: a round miniature landscape framed by a ring of living brown roots with a soft green glow, seen from the front at a slight high angle. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark, no lines between cells, no ground, no cast shadow. Background: flat solid #FF00FF magenta everywhere.
-```
-
-### 244. Etkinlik resimleri 1 (`Event_Pictures_1`)
-
-Üs fırtınası, Kanlı ay, Kök'ün nefesi
-
-```
-One picture with exactly 3 separate drawings in 3 rows and 1 column, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) soldiers defend a walled military base in a storm at night, searchlights; 2) sleepwalkers walk through a dark forest under a red moon; 3) green glowing mist pours out of a giant root gate. View of every drawing: a very wide panoramic scene, about four times wider than tall, completely filled, no empty background inside the picture. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark. A flat solid #FF00FF magenta gap between the three pictures.
-```
-
-### 245. Etkinlik resimleri 2 (`Event_Pictures_2`)
-
-Sürü, Hurda, Titan
-
-```
-One picture with exactly 3 separate drawings in 3 rows and 1 column, equal cells, one drawing centered in each cell, wide empty gaps, nothing touches. In reading order: 1) a pack of infected wolves on a snowy ridge at dusk; 2) survivors collect car parts in a scrapyard at sunset; 3) a colossal root titan rises behind a burning town. View of every drawing: a very wide panoramic scene, about four times wider than tall, completely filled, no empty background inside the picture. Style: match the art style of the attached reference image, same pixel size, same colors, same outline, same light, but do not copy its objects. 32-bit era pixel art, every drawing on one shared pixel grid, hard square pixels, no blur, no smooth gradients, no painterly texture, no 3D render. One-pixel warm near-black outline, 4 to 5 shades per color, cool shadows and warm highlights, muted earthy palette, clear silhouette, light from the top-left, dark post-apocalyptic survival mood. No text, no letters, no numbers, no watermark. A flat solid #FF00FF magenta gap between the three pictures.
-```
-
 ## Gelenler
 
 Bunların hepsi bende, yeniden çizme. Köşesi dönük binalar önden görünen çizimleri gelene kadar oyunda kalır.
@@ -728,3 +719,5 @@ Bunların hepsi bende, yeniden çizme. Köşesi dönük binalar önden görünen
 - **Karakterler, dört görünüş:** 122-128
 - **Yollar ve köprüler:** 129-134
 - **Bölge simgeleri:** 135-146
+- **Haber bülteni ve açılış resimleri:** 194-204. On biri de yeni filmde kalıyor; 200'ü yeniden çizmen gerekmiyor.
+- **Harita kapıları ve etkinlik resimleri:** 243-245
